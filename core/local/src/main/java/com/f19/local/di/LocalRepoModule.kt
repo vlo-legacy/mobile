@@ -1,0 +1,31 @@
+package com.f19.local.di
+
+import android.content.Context
+import com.f19.local.dao.QuoteDAO
+import com.f19.local.repository.QuoteLocalRepository
+import com.f19.local.repository.SettingLocalRepository
+import com.f19.local.repository.impl.QuoteLocalRepositoryImpl
+import com.f19.local.repository.impl.SettingLocalRepositoryImpl
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+
+@Module
+@InstallIn(SingletonComponent::class)
+object LocalRepoModule {
+    @Provides
+    @Singleton
+    fun provideQuoteLocalRepository(quoteDAO: QuoteDAO): QuoteLocalRepository {
+        return QuoteLocalRepositoryImpl(quoteDAO)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSettingLocalRepository(@ApplicationContext context: Context): SettingLocalRepository {
+        return SettingLocalRepositoryImpl(context)
+    }
+}

@@ -1,0 +1,47 @@
+package com.f19.domain.di
+
+import com.f19.domain.usecase.quote.GetQuotesUseCase
+import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
+import com.f19.domain.usecase.settings.GetConfigUseCase
+import com.f19.domain.usecase.settings.SetConfigUseCase
+import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
+import com.f19.domain.usecase.settings.impl.SetConfigUseCaseImpl
+import com.f19.local.repository.QuoteLocalRepository
+import com.f19.local.repository.SettingLocalRepository
+import com.f19.remote.quote.QuoteRepository
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+object DomainModule {
+    @Provides
+    @Singleton
+    fun provideGetQuoteUseCase(
+        quoteRepository: QuoteRepository,
+        quoteLocalRepository: QuoteLocalRepository,
+    ): GetQuotesUseCase {
+        return GetQuotesUseCaseImpl(quoteRepository, quoteLocalRepository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetConfigUseCase(
+        settingLocalRepository: SettingLocalRepository
+    ): GetConfigUseCase {
+        return GetConfigUseCaseImpl(settingLocalRepository)
+    }
+
+
+    @Provides
+    @Singleton
+    fun provideSetConfigUseCase(
+        settingLocalRepository: SettingLocalRepository,
+        quoteLocalRepository: QuoteLocalRepository
+    ): SetConfigUseCase {
+        return SetConfigUseCaseImpl(settingLocalRepository, quoteLocalRepository)
+    }
+}
