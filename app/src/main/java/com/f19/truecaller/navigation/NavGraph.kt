@@ -4,15 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.navigation
+import com.f19.auth.login_screen.log_in_otp_screen.navigation.loginOtp
+import com.f19.auth.login_screen.log_in_otp_screen.navigation.loginPassword
+import com.f19.auth.login_screen.log_in_otp_screen.navigation.otpCheck
 import com.f19.auth.welcome_screen.navigation.welcomeScreen
 import com.f19.common.constants.Destination
-import com.f19.common.constants.NavRoute
-import com.f19.favorite.navigation.favoriteScreen
-import com.f19.profile.navigation.profileScreen
-import com.f19.quotedetail.navigation.quoteDetailScreen
-import com.f19.quotes.navigation.quotesScreen
-
 
 
 @Composable
@@ -26,13 +22,8 @@ fun NavGraph(
         modifier = modifier,
     ) {
         welcomeScreen(navController = navHostController)
-        navigation(
-            startDestination = Destination.Quotes.path,
-            route = NavRoute.HomeRoute.route
-        ) {
-            quotesScreen(navController = navHostController)
-            favoriteScreen(navController = navHostController)
-            profileScreen(navController = navHostController)
-        }
+        loginOtp(navController = navHostController)
+        loginPassword(navController = navHostController)
+        otpCheck(navController = navHostController)
     }
 }

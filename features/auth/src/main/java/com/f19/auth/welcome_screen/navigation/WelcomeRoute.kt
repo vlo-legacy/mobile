@@ -13,6 +13,7 @@ fun WelcomeRoute(
 ) {
     WelcomeScreen(
         viewModel = viewModel,
+        navController= navController
     )
 
 }

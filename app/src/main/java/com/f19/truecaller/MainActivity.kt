@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.f19.common.logging.AppLogger
 import com.f19.designsystem.theme.TrueCallerAppTheme
 import com.f19.truecaller.ui.AdaptiveApp
 import com.f19.truecaller.viewmodel.MainViewModel
@@ -20,7 +21,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         installSplashScreen()
-
+        AppLogger.e(message = "ok")
         setContent {
             val viewModel: MainViewModel = hiltViewModel()
             val appConfig by viewModel.appConfig.collectAsStateWithLifecycle()

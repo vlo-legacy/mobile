@@ -23,7 +23,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.f19.auth.welcome_screen.ui.viewmodel.WelcomeViewModel
+import com.f19.common.constants.Destination
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.model.WelcomePage
 import com.google.accompanist.pager.HorizontalPager
@@ -36,6 +38,7 @@ import com.google.accompanist.pager.rememberPagerState
 @Composable
 fun WelcomeScreen(
     viewModel: WelcomeViewModel,
+    navController: NavController
 ) {
     val pages = listOf(
         WelcomePage(
@@ -130,7 +133,7 @@ fun WelcomeScreen(
                             pagerState.animateScrollToPage(pagerState.currentPage + 1)
                         }
                     } else {
-//                        navigateToHome()
+                        navController.navigate(Destination.LoginOtp.path)
                     }
                 },
                 modifier = Modifier
