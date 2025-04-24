@@ -13,6 +13,6 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object LoginOtp : Destination(path = "LoginOtp"){}
     data object LoginPassword : Destination(path = "LoginPassword"){}
     data object OtpCheck : Destination(path = "OtpCheck"){}
-    data object Register : Destination(path = "register"){}
+    data object SignUp : Destination(path = "sign_up"){}
 
 }

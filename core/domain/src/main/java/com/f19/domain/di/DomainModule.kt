@@ -6,9 +6,12 @@ import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
 import com.f19.domain.usecase.settings.impl.SetConfigUseCaseImpl
+import com.f19.domain.usecase.user.RegisterUserUseCase
+import com.f19.domain.usecase.user.impl.RegisterUserUseCaseImpl
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
 import com.f19.remote.quote.QuoteRepository
+import com.f19.remote.user.UserRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -44,4 +47,11 @@ object DomainModule {
     ): SetConfigUseCase {
         return SetConfigUseCaseImpl(settingLocalRepository, quoteLocalRepository)
     }
+
+    @Singleton
+    @Provides
+    fun provideRegisterUserUseCase(
+        userRepository: UserRepository
+    ): RegisterUserUseCase =
+        RegisterUserUseCaseImpl(userRepository)
 }

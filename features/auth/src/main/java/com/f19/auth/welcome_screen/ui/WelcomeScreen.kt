@@ -133,7 +133,7 @@ fun WelcomeScreen(
                             pagerState.animateScrollToPage(pagerState.currentPage + 1)
                         }
                     } else {
-                        navController.navigate(Destination.LoginOtp.path)
+                        navController.navigate(Destination.SignUp.path)
                     }
                 },
                 modifier = Modifier
