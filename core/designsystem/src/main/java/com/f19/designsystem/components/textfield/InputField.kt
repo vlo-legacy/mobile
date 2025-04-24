@@ -1,5 +1,7 @@
 package com.f19.designsystem.components.textfield
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +18,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -31,6 +35,7 @@ fun InputField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    clearIcon: @Composable (() -> Unit)? = null,
     textStyle: TextStyle = LocalTextStyle.current,
     textAlign: TextAlign = TextAlign.Start,
     shape: Shape = RoundedCornerShape(12.dp),
@@ -45,8 +50,10 @@ fun InputField(
 ) {
     // Kiểm tra lỗi bằng hàm validate
     val validationError = if (showValidationError) validator(value) else null
-
+    val interactionSource = remember { MutableInteractionSource() }
+    val isFocused by interactionSource.collectIsFocusedAsState()
     OutlinedTextField(
+        interactionSource = interactionSource,
         visualTransformation = visualTransformation,
         value = value,
         onValueChange = onValueChange,
@@ -66,12 +73,16 @@ fun InputField(
         leadingIcon = leadingIcon,
         trailingIcon = {
             Row {
-                if (onClearClick != null && value.isNotEmpty()) {
+                if (onClearClick != null && value.isNotEmpty() && isFocused) {
                     IconButton(onClick = onClearClick) {
-                        Icon(
-                            imageVector = Icons.Default.Clear,
-                            contentDescription = "Clear"
-                        )
+                        if (clearIcon != null) {
+                            clearIcon() // sử dụng icon truyền vào nếu có
+                        } else {
+                            Icon(
+                                imageVector = Icons.Default.Clear,
+                                contentDescription = "Clear"
+                            )
+                        }
                     }
                 }
                 if (trailingIcon != null) {
@@ -86,7 +97,7 @@ fun InputField(
             keyboardType = keyboardType
         ),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = if (validationError != null) Color.Red else Color(0xFF0BB0F0),
+            focusedBorderColor = if (validationError != null) Color.Red else Color(0xFF59ACCD),
             unfocusedBorderColor = if (validationError != null) Color.Red else Color.Gray,
             cursorColor = MaterialTheme.colorScheme.primary
         )

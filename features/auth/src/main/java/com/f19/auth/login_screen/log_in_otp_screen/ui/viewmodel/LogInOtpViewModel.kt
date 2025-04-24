@@ -1,4 +1,4 @@
-package com.f19.auth.login_screen.log_in_otp_screen.viewmodel
+package com.f19.auth.login_screen.log_in_otp_screen.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +33,6 @@ class LoginOtpViewModel : ViewModel() {
 
     // Xử lý mất focus
     fun onPhoneFocusLost() {
-        _isError.value = _phoneNumber.value.isBlank()
+        _isError.value = _phoneNumber.value.isBlank() || _errorMessage.value != null
     }
 }
