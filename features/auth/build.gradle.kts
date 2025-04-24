@@ -60,6 +60,7 @@ dependencies {
 
     // Hilt
     implementation(libs.hilt.android)
+    implementation(libs.androidx.benchmark.common)
     kapt(libs.hilt.android.compiler)
 
     // Navigation

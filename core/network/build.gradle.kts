@@ -29,6 +29,8 @@ dependencies {
     implementation (libs.converter.gson)
     implementation(libs.hilt.android)
     kapt(libs.hilt.android.compiler)
+    implementation (libs.squareup.okhttp3)
+    implementation(libs.squareup.okhttp3.logging.interceptor)
 
     implementation(project(":core:model"))
 }

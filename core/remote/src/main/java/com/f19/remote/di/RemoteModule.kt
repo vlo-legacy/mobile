@@ -1,8 +1,11 @@
 package com.f19.remote.di
 
 import com.f19.network.api.QuoteApi
+import com.f19.network.api.UserApi
 import com.f19.remote.quote.QuoteRepository
 import com.f19.remote.quote.impl.QuoteRepositoryImpl
+import com.f19.remote.user.UserRepository
+import com.f19.remote.user.impl.UserRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -18,4 +21,9 @@ object RemoteModule {
     fun provideQuoteRepository(quoteApi: QuoteApi): QuoteRepository {
         return QuoteRepositoryImpl(quoteApi)
     }
+
+    @Provides
+    @Singleton
+    fun provideUserRepository(userApi: UserApi): UserRepository =
+        UserRepositoryImpl(userApi)
 }
