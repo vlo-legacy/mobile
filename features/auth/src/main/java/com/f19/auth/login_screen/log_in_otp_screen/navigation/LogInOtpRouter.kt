@@ -13,13 +13,12 @@ fun LoginOtpRoute(
     viewModel: LoginOtpViewModel = hiltViewModel(),
 ) {
     LoginOtpScreen(
-        viewModel = viewModel,
+        viewModel = viewModel, // Truyền viewModel vào LoginOtpScreen
         onLoginWithPassword = {
-            navController.navigate(Destination.LoginPassword.path)
+            navController.navigate(Destination.LoginPassword.path) // Điều hướng đến màn hình LoginPassword
         },
         onLoginWithOTP = {
-            navController.navigate(Destination.OtpCheck.path)
+            navController.navigate(Destination.OtpCheck.path) // Điều hướng đến màn hình OtpCheck
         }
     )
-
 }

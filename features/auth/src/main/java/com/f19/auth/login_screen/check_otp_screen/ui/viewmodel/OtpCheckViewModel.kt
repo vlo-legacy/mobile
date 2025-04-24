@@ -1,34 +1,54 @@
-package com.f19.auth.login_screen.log_in_otp_screen.ui.viewmodel
+package com.f19.auth.login_screen.check_otp_screen.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 class OtpCheckViewModel : ViewModel() {
     private val _otp = MutableStateFlow("")
     val otp = _otp.asStateFlow()
-
-    private val _countdown = MutableStateFlow(90)
+    private var countdownJob: Job? = null
+    private val _countdown = MutableStateFlow(15)
     val countdown = _countdown.asStateFlow()
-
-    private val _isError = MutableStateFlow(false)
-    val isError = _isError.asStateFlow()
+    private val _time = 10
 
     fun updateOtp(value: String) {
         _otp.value = value
     }
-
-    fun markError(isError: Boolean) {
-        _isError.value = isError
-    }
-
     fun resetCountdown() {
-        _countdown.value = 90
+        _countdown.value = _time
+        startCountdown()
     }
 
-    fun decreaseCountdown() {
-        if (_countdown.value > 0) {
-            _countdown.value = _countdown.value - 1
+    fun resendOtp(onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            // Giả lập API gửi lại OTP (thực hiện bất đồng bộ)
+            delay(2000)
+            val success = true
+            if(success){
+            }
+            onResult(success)
         }
     }
+
+    fun startCountdown() {
+        countdownJob?.cancel()
+
+        countdownJob = viewModelScope.launch {
+            while (_countdown.value > 0) {
+                delay(1000)
+                _countdown.value -= 1
+            }
+        }
+    }
+
+    override fun onCleared() {
+        countdownJob?.cancel()
+        super.onCleared()
+    }
+
 }

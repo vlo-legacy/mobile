@@ -1,9 +1,5 @@
-package com.piashcse.hilt_mvvm_compose_movie.ui.screens.sign_in
+package com.f19.auth.login_screen.log_in_password_screen.ui
 
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.statusBars
-import com.f19.auth.login_screen.log_in_otp_screen.ui.viewmodel.LoginPasswordViewModel
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,40 +9,51 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.f19.auth.login_screen.log_in_password_screen.ui.viewmodel.LoginPasswordViewModel
+import com.f19.designsystem.components.button.GradientButton
+import com.f19.designsystem.components.textfield.InputField
 import com.f19.resource.R
 import androidx.compose.material3.Icon as Icon1
-import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Preview(showBackground = true)
 @Composable
@@ -70,6 +77,8 @@ fun LoginPasswordScreen(
     val isError by viewModel.isError.collectAsState()
     val rememberMe by viewModel.rememberMe.collectAsState()
     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    val errorMessage by viewModel.errorMessage.collectAsState()
+    var isPasswordVisible by remember { mutableStateOf(false) }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -118,73 +127,73 @@ fun LoginPasswordScreen(
 
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    OutlinedTextField(
+                    InputField(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        textStyle = TextStyle(fontSize = 12.sp),
                         value = phoneNumber,
                         onValueChange = { viewModel.onPhoneNumberChange(it) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        placeholder = { Text("Số điện thoại") },
+                        hint = "Nhập số điện thoại",
                         leadingIcon = {
                             Icon1(
                                 imageVector = Icons.Default.Phone,
-                                contentDescription = "Số điện thoại",
-                                tint = Color.Gray
+                                contentDescription = "Phone",
+                                modifier = Modifier.size(20.dp)
                             )
                         },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedBorderColor = Color.Gray,
-                            focusedBorderColor = Color.White,
-                            cursorColor = Color.White // con trỏ
-                        ),
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
+                        onClearClick = { viewModel.onPhoneNumberChange("") },
+                        keyboardType = KeyboardType.Phone,
+                        validator = {
+                            when {
+                                it.isBlank() -> "Không để trống trường thông tin"
+                                it.length != 10 -> "Số điện thoại phải gồm 10 chữ số"
+                                it.any { char -> !char.isDigit() } -> "Số điện thoại chỉ chứa chữ số"
+                                else -> null
+                            }
+                        },
+                        showValidationError = isError && errorMessage != null
                     )
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(30.dp))
 
-                    // TextField mật khẩu
-                    OutlinedTextField(
+                    InputField(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        textStyle = TextStyle(fontSize = 12.sp),
                         value = password,
                         onValueChange = { viewModel.onPasswordChange(it) },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        placeholder = { Text("Mật khẩu") },
+                        hint = "Nhập mật khẩu",
                         leadingIcon = {
                             Icon1(
                                 imageVector = Icons.Default.Lock,
-                                contentDescription = "Mật khẩu",
-                                tint = Color.Gray
+                                contentDescription = "Password",
+                                modifier = Modifier.size(20.dp)
                             )
                         },
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            unfocusedBorderColor = if (isError) Color.Red else Color.Gray,
-                            focusedBorderColor = if (isError) Color.Red else Color.White,
-                            cursorColor = Color.White // con trỏ
-                        ),
-                        isError = isError,
                         trailingIcon = {
-                            if (isError) {
+                            IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
                                 Icon1(
-                                    imageVector = Icons.Default.Error,
-                                    contentDescription = "Lỗi",
-                                    tint = Color.Red
+                                    imageVector = if (isPasswordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                    contentDescription = if (isPasswordVisible) "Ẩn mật khẩu" else "Hiện mật khẩu",
+                                    modifier = Modifier.size(16.dp)
                                 )
                             }
-                        }
+                        },
+                        visualTransformation = if (isPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                        onClearClick = { viewModel.onPasswordChange("") },
+                        keyboardType = KeyboardType.Password,
+                        validator = {
+                            when {
+                                it.isBlank() -> "Không để trống trường thông tin"
+                                it.length < 6 -> "Mật khẩu phải ít nhất 6 ký tự"
+                                else -> null
+                            }
+                        },
+                        showValidationError = isError && errorMessage != null
                     )
 
-                    if (isError) {
-                        Text(
-                            text = "Số điện thoại hoặc mật khẩu không đúng",
-                            color = Color.Red,
-                            style = MaterialTheme.typography.labelSmall,
-                            modifier = Modifier
-                                .padding(top = 4.dp)
-                                .align(Alignment.Start)
-                        )
-                    }
 
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -218,28 +227,21 @@ fun LoginPasswordScreen(
                     }
 
                     Spacer(modifier = Modifier.height(32.dp))
-
-                    // Button đăng nhập
-                    Button(
+                    GradientButton(
+                        text = "Đăng nhập",
+                        gradient = Brush.horizontalGradient(listOf(Color(0xFF8A2BE2), Color(0xFFDA70D6))),
                         onClick = {
-                            if (phoneNumber.isNotBlank() && password.isNotBlank()) {
+                            if (viewModel.validate()) {
                                 viewModel.onLogin()
                                 onLogin()
-                            } else {
-                                viewModel.onPhoneNumberChange(phoneNumber) // Validate
-                                viewModel.onPasswordChange(password) // Validate
                             }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF7F00FF)
-                        )
-                    ) {
-                        Text("Đăng nhập", color = Color.White)
-                    }
+                            .padding(vertical = 16.dp)
+                            .height(50.dp)
+                    )
+                    // Button đăng nhập
 
                     Spacer(modifier = Modifier.height(24.dp))
 
