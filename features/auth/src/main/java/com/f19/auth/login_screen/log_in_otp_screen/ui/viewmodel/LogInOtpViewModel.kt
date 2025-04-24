@@ -15,24 +15,28 @@ class LoginOtpViewModel : ViewModel() {
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage
 
-    // Xử lý thay đổi số điện thoại
     fun onPhoneNumberChange(value: String) {
         _phoneNumber.value = value
-        // Khi có sự thay đổi, xóa lỗi
-        if (_isError.value) {
-            _isError.value = false
-        }
-        // Kiểm tra lỗi mới
-        _errorMessage.value = when {
-            value.isBlank() -> "Không để trống trường thông tin"
-            value.length != 10 -> "Số điện thoại phải gồm 10 chữ số"
-            value.any { char -> !char.isDigit() } -> "Số điện thoại chỉ chứa chữ số"
-            else -> null
-        }
+        clearError()
+        _errorMessage.value = validatePhone(value)
     }
 
-    // Xử lý mất focus
-    fun onPhoneFocusLost() {
-        _isError.value = _phoneNumber.value.isBlank() || _errorMessage.value != null
+    fun validate(): Boolean {
+        val error = validatePhone(_phoneNumber.value)
+        _errorMessage.value = error
+        _isError.value = error != null
+        return error == null
+    }
+
+    private fun validatePhone(value: String): String? =
+        when {
+            value.isBlank() -> "Không để trống trường thông tin"
+            value.length != 10 -> "Số điện thoại phải gồm 10 chữ số"
+            value.any { !it.isDigit() } -> "Số điện thoại chỉ chứa chữ số"
+            else -> null
+        }
+
+    private fun clearError() {
+        if (_isError.value) _isError.value = false
     }
 }

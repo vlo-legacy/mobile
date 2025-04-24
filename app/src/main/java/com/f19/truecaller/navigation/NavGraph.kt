@@ -10,6 +10,7 @@ import com.f19.auth.login_screen.log_in_otp_screen.navigation.otpCheck
 import com.f19.auth.sign_up_screen.sign_up.navigation.signUpScreen
 import com.f19.auth.welcome_screen.navigation.welcomeScreen
 import com.f19.common.constants.Destination
+import com.f19.home.home_screen.navigation.home
 
 
 @Composable
@@ -26,6 +27,7 @@ fun NavGraph(
         loginOtp(navController = navHostController)
         loginPassword(navController = navHostController)
         otpCheck(navController = navHostController)
+        home(navController = navHostController)
         signUpScreen(navController = navHostController)
     }
 }
