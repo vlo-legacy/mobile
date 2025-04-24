@@ -1,16 +1,19 @@
-package com.f19.auth.login_screen.check_otp_screen.ui
-
+package com.f19.designsystem.components.otpview
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,7 +41,9 @@ import androidx.compose.ui.unit.sp
 fun CustomOtpView(
     otpLength: Int = 5,
     onOtpComplete: (String) -> Unit,
-    modifier: Modifier = Modifier,
+    onResendCode: () -> Unit,
+    countdown: Int, // Thêm countdown vào parameter
+    @SuppressLint("ModifierParameter") modifier: Modifier = Modifier,
     boxSize: Dp = 56.dp,
     boxSpacing: Dp = 16.dp,
     cornerRadius: Dp = 12.dp,
@@ -49,7 +54,6 @@ fun CustomOtpView(
 ) {
     var otpText by remember { mutableStateOf("") }
     val focusRequesters = List(otpLength) { FocusRequester() }
-
     BasicTextField(
         value = TextFieldValue(otpText, selection = TextRange(otpText.length)),
         onValueChange = { newValue ->
@@ -81,7 +85,7 @@ fun CustomOtpView(
                             .clip(RoundedCornerShape(cornerRadius))
                             .border(
                                 width = borderWidth,
-                                color = if (isFocused) borderColor else borderColor.copy(alpha = 0.6f),
+                                color = if (isFocused) borderColor else borderColor.copy(alpha = 0.4f),
                                 shape = RoundedCornerShape(cornerRadius)
                             )
                             .background(backgroundColor)
@@ -117,5 +121,26 @@ fun CustomOtpView(
         if (otpText.isEmpty()) {
             focusRequesters[0].requestFocus()
         }
+    }
+
+    // Countdown text logic
+    if (countdown > 0) {
+        Text(
+            text = "Gửi lại mã sau ${countdown / 60}:${"%02d".format(countdown % 60)}",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .clickable(enabled = false) { /* Không click được khi đang đếm ngược */ }
+                .padding(top = 16.dp)
+        )
+    } else {
+        Text(
+            text = "Gửi lại mã",
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier
+                .clickable(enabled = true) {
+                    onResendCode() // Gọi lại chức năng resend khi countdown = 0
+                }
+                .padding(top = 16.dp)
+        )
     }
 }
