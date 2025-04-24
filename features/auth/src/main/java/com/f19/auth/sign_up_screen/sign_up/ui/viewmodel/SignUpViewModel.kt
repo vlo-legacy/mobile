@@ -1,5 +1,7 @@
 package com.f19.auth.sign_up_screen.sign_up.ui.viewmodel
 
+import androidx.compose.runtime.State
+import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -23,62 +25,59 @@ class SignUpViewModel @Inject constructor(
     private val registerUseCase: RegisterUserUseCase
 ) : ViewModel() {
 
-    private val _phoneNumber = MutableStateFlow("")
-    val phoneNumber: StateFlow<String> = _phoneNumber
+//    private val _state = mutableStateOf(SignUpState())
+//    val state: State<SignUpState> = _state
 
-    private val _password = MutableStateFlow("")
-    val password: StateFlow<String> = _password
+    private val _state = MutableStateFlow(SignUpState())
+    val state: StateFlow<SignUpState> = _state
 
-    private val _rePassword = MutableStateFlow("")
-    val rePassword: StateFlow<String> = _rePassword
-
-    // trạng thái validation đơn giản cho nút SignUp
-    val isFormValid: StateFlow<Boolean> = combine(
-        phoneNumber, password, rePassword
-    ) { phone, pass, rePass ->
-        phone.isNotBlank() && pass.length >= 6 && pass == rePass
-    }.stateIn(viewModelScope, SharingStarted.Lazily, false)
-
-    // 3. StateFlow để giữ trạng thái register
-    private val _signUpState = MutableStateFlow<SignUpState>(SignUpState.Idle)
-    val signUpState: StateFlow<SignUpState> = _signUpState
-
-    fun onPhoneNumberChange(value: String) {
-        _phoneNumber.value = value
+    fun onPhoneChange(value: String) {
+        _state.value = _state.value.copy(phoneNumber = value, error = null)
     }
 
     fun onPasswordChange(value: String) {
-        _password.value = value
+        _state.value = _state.value.copy(password = value, error = null)
     }
 
     fun onRePasswordChange(value: String) {
-        _rePassword.value = value
+        _state.value = _state.value.copy(rePassword = value, error = null)
     }
 
-    // 4. Hàm gọi API
+    fun onToggleAgree() {
+        _state.value = _state.value.copy(agreed = !_state.value.agreed)
+    }
+
+    fun onToggleTerms(show: Boolean) {
+        _state.value = _state.value.copy(showTerms = show)
+    }
+
     fun register() {
-        // if form chưa valid, bạn có thể báo lỗi hoặc return sớm
-        if (!isFormValid.value) {
-            _signUpState.value = SignUpState.Error("Thông tin chưa hợp lệ")
+        val state = _state.value
+        if (!state.agreed) {
+            _state.value = state.copy(error = "Bạn phải đồng ý điều khoản")
             return
         }
-
+        if (state.password != state.rePassword) {
+            _state.value = state.copy(error = "Mật khẩu không khớp")
+            return
+        }
+        _state.value = state.copy(isLoading = true, error = null)
         viewModelScope.launch {
-            _signUpState.value = SignUpState.Loading
+            _state.value = SignUpState(isLoading = true)
 
             // Tạo request từ state hiện tại
             val request = RegisterRequest(
-                phone = phoneNumber.value,
-                password = password.value,
-                confirmPassword= rePassword.value
+                phone = state.phoneNumber.toString(),
+                password = state.password,
+                confirmPassword= state.rePassword
             )
 
             registerUseCase.execute(request)
                 .onSuccess { resp ->
-                    _signUpState.value = SignUpState.Success(resp)
+                    _state.value = _state.value.copy(error=null)
                 }
                 .onFailure { err ->
-                    _signUpState.value = SignUpState.Error(err.message ?: "Lỗi không xác định")
+                    _state.value = _state.value.copy(error=err.message ?: "Lỗi không xác định")
                 }
         }
     }
