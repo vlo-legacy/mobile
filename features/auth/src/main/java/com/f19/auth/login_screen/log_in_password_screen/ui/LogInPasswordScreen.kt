@@ -43,11 +43,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -270,12 +273,23 @@ fun LoginPasswordScreen(
                         )
                         // Button đăng nhập
 
-                        Spacer(modifier = Modifier.height(24.dp))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1f) // ⬅️ Chiếm hết chiều cao còn lại
+
+                        )
 
                         Text(
-                            text = "Bạn chưa có tài khoản? Đăng ký",
-                            color = Color.White,
-                            modifier = Modifier.clickable { /* Xử lý đăng ký */ }
+                            text = buildAnnotatedString {
+                                withStyle(style = SpanStyle(color = Color.White)) {
+                                    append("Bạn chưa có tài khoản? ")
+                                }
+                                withStyle(style = SpanStyle(color = Color(0xFF7F00FF))) { // tím
+                                    append("Đăng ký")
+                                }
+                            },
+                            modifier = Modifier.clickable { }
                         )
                     }
                 }

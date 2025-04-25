@@ -52,7 +52,7 @@ fun OtpCheckScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Image(
-            painter = painterResource(id = R.drawable.bg_login),
+            painter = painterResource(id = R.drawable.bg_login_otp),
             contentDescription = "Background",
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()

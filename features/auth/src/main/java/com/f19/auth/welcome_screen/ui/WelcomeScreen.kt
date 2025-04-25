@@ -30,9 +30,9 @@ import com.f19.designsystem.components.button.GradientButton
 import com.f19.model.WelcomePage
 import com.google.accompanist.pager.HorizontalPager
 import com.google.accompanist.pager.HorizontalPagerIndicator
+import com.google.accompanist.pager.rememberPagerState
 import kotlinx.coroutines.launch
 import com.f19.resource.R as rResource
-import com.google.accompanist.pager.rememberPagerState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
