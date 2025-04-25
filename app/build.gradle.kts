@@ -114,6 +114,7 @@ dependencies {
     implementation(project(":features:quotedetail"))
     implementation(project(":features:favorite"))
     implementation(project(":features:profile"))
+    implementation(project(":core:notification"))
 
 //    implementation(project(":dynamicfeature:df1"))
 }

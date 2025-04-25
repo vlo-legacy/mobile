@@ -1,4 +1,4 @@
-package com.f19.firebase
+package com.f19.notification
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,6 +19,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.f19.firebase.test", appContext.packageName)
+        assertEquals("com.f19.notification.test", appContext.packageName)
     }
 }

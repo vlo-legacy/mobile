@@ -1,4 +1,4 @@
-package com.f19.firebase
+package com.f19.notification
 
 import org.junit.Test
 
