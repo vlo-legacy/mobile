@@ -1,24 +1,15 @@
 package com.f19.auth.sign_up_screen.sign_up.ui.viewmodel
 
-import androidx.compose.runtime.State
-import androidx.compose.runtime.mutableStateOf
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.domain.usecase.user.RegisterUserUseCase
 import com.f19.model.request.RegisterRequest
-import com.f19.model.response.RegisterResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
-import perfetto.protos.UiState
 import javax.inject.Inject
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
 
 @HiltViewModel
 class SignUpViewModel @Inject constructor(
@@ -70,7 +61,7 @@ class SignUpViewModel @Inject constructor(
                 phone = state.phoneNumber.toString(),
                 password = state.password,
                 confirmPassword= state.rePassword,
-                fcmToken = "test",
+                fcmToken = FIREBASE_TOKEN,
                 platform = "ANDROID",
             )
 

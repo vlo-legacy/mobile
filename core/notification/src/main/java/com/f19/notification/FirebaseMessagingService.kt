@@ -44,7 +44,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)
-        Log.d("FCM", "New token: $token")
+//        FIREBASE_TOKEN=token
+//        Log.d("FCM", "New token: $token")
         // You can send this token to your server
     }
 }
