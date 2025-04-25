@@ -3,6 +3,9 @@ agp = "8.8.0"
 appUpdate = "2.1.0"
 assetDelivery = "2.3.0"
 coilCompose = "3.1.0"
+coilComposeBaseVersion = "2.7.0"
+coilComposeVersion = "2.6.0"
+coilVersion = "2.7.0"
 constraintlayoutCompose = "1.1.1"
 converterGson = "2.11.0"
 core = "2.0.3"
@@ -58,7 +61,10 @@ androidx-material3-adaptive-navigation-suite = { module = "androidx.compose.mate
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 app-update = { module = "com.google.android.play:app-update", version.ref = "appUpdate" }
 asset-delivery = { module = "com.google.android.play:asset-delivery", version.ref = "assetDelivery" }
+coil = { module = "io.coil-kt:coil", version.ref = "coilVersion" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
+coil-compose-base = { module = "io.coil-kt:coil-compose-base", version.ref = "coilComposeBaseVersion" }
+coil-kt-coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilComposeVersion" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coilCompose" }
 core = { module = "com.google.android.play:core", version.ref = "core" }
 feature-delivery = { module = "com.google.android.play:feature-delivery", version.ref = "featureDelivery" }

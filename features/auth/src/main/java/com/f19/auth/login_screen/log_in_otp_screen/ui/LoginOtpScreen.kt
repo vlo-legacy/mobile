@@ -139,10 +139,8 @@ fun LoginOtpScreen(
                         text =  "Đăng nhập bằng OTP",
                         gradient = Brush.horizontalGradient(listOf(Color(0xFF8A2BE2), Color(0xFFDA70D6))),
                         onClick = {
-                            viewModel.onPhoneFocusLost() // Kiểm tra lỗi khi mất focus
-//                            showError = true
-                            if (viewModel.errorMessage.value == null) {
-                                onLoginWithOTP() // Chỉ gọi khi không có lỗi
+                            if (viewModel.validate()) {
+                                onLoginWithOTP()
                             }
                         },
                         modifier = Modifier

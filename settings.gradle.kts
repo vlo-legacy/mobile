@@ -38,3 +38,4 @@ include(":features:quotedetail")
 include(":features:auth")
 
 include(":features:home")
+include(":core:notification")

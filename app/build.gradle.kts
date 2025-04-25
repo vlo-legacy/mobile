@@ -108,12 +108,13 @@ dependencies {
     implementation(project(":core:l10n"))
     implementation(project(":core:domain"))
     implementation(project(":core:model"))
-
+    implementation(project(":features:home"))
     implementation(project(":features:auth"))
     implementation(project(":features:quotes"))
     implementation(project(":features:quotedetail"))
     implementation(project(":features:favorite"))
     implementation(project(":features:profile"))
+    implementation(project(":core:notification"))
 
 //    implementation(project(":dynamicfeature:df1"))
 }
