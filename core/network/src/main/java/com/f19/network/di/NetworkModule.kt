@@ -18,7 +18,7 @@ object NetworkModule {
     @Singleton
     @Provides
     fun provideBaseUrl(): String {
-        return "http://192.168.24.101:8602/"
+        return "https://api-truecaller.osdev.cloud/"
     }
 
     @Singleton

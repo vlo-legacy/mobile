@@ -9,4 +9,5 @@ object AppConstants {
     const val DIS_SWIPE_RIGHT_THRESHOLD = 700f
     const val SWC_ICON_ROTATE = 180f
     const val CARD_RATIO = 0.7f
+    val FIREBASE_TOKEN=""
 }

@@ -140,7 +140,9 @@ fun SignUpOtpScreen(
                         onClick = {
                             if (otp.length == 5) {
 //                                onVerify(otp)
-                                navController.navigate(Destination.CompleteProfile.path)
+                                if(otp=="00000"){
+                                    navController.navigate(Destination.CompleteProfile.path)
+                                }
                             } else {
 
                             }

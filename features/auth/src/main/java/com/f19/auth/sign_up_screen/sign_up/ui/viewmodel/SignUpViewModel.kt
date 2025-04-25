@@ -51,7 +51,7 @@ class SignUpViewModel @Inject constructor(
         _state.value = _state.value.copy(showTerms = show)
     }
 
-    fun register() {
+    fun register(onSuccess: () -> Unit) {
         val state = _state.value
         if (!state.agreed) {
             _state.value = state.copy(error = "Bạn phải đồng ý điều khoản")
@@ -69,12 +69,15 @@ class SignUpViewModel @Inject constructor(
             val request = RegisterRequest(
                 phone = state.phoneNumber.toString(),
                 password = state.password,
-                confirmPassword= state.rePassword
+                confirmPassword= state.rePassword,
+                fcmToken = "test",
+                platform = "ANDROID",
             )
 
             registerUseCase.execute(request)
                 .onSuccess { resp ->
-                    _state.value = _state.value.copy(error=null)
+                    _state.value = _state.value.copy(error=null, status = "200", responseData = resp)
+                    onSuccess()
                 }
                 .onFailure { err ->
                     _state.value = _state.value.copy(error=err.message ?: "Lỗi không xác định")
