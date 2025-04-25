@@ -9,10 +9,13 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     }
     data object Favorite : Destination(path = "favorite")
     data object Profile : Destination(path = "profile")
-    data object Welcome : Destination(path = "welcome"){}
-    data object LoginOtp : Destination(path = "LoginOtp"){}
-    data object LoginPassword : Destination(path = "LoginPassword"){}
-    data object OtpCheck : Destination(path = "OtpCheck"){}
-    data object SignUp : Destination(path = "sign_up"){}
-
+    data object Welcome : Destination(path = "welcome")
+    data object LoginOtp : Destination(path = "LoginOtp")
+    data object LoginPassword : Destination(path = "LoginPassword")
+    data object OtpCheck : Destination(path = "OtpCheck")
+    data object SignUp : Destination(path = "sign_up")
+    data object SignUpOtp : Destination(path = "sign_up_otp"){
+        const val phone="phone"
+    }
+    data object CompleteProfile : Destination(path = "complete_profile")
 }

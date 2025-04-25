@@ -54,6 +54,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.f19.auth.components.AuthTextField
 import com.f19.auth.components.GradientButton
 import com.f19.auth.sign_up_screen.sign_up.ui.viewmodel.SignUpViewModel
+import com.f19.auth.sign_up_screen.terms.ui.TermsBottomSheet
+import com.f19.common.constants.Destination
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -77,7 +79,7 @@ fun SignUpScreen(
             .fillMaxSize()
     ) {
         Image(
-            painter = painterResource(id = R.drawable.bg_login),
+            painter = painterResource(id = R.drawable.bg_sign_up),
             contentDescription = "Background",
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize()
@@ -146,7 +148,7 @@ fun SignUpScreen(
                         keyboard = KeyboardType.Password
                     )
                     Spacer(Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.CenterHorizontally).clickable { viewModel.onToggleTerms(true) }) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.Start).clickable { viewModel.onToggleTerms(true) }) {
                         Checkbox(
                             checked = state.agreed,
                             onCheckedChange = { viewModel.onToggleAgree() },
@@ -158,7 +160,6 @@ fun SignUpScreen(
                                 append("Tôi đồng ý với ")
                                 withStyle(SpanStyle(color = Color.Magenta, fontWeight = FontWeight.Bold)) { append("Điều khoản sử dụng") }
                             },
-                            modifier = Modifier.alignment(Al,
                             color = Color.White,
                         )
                     }
@@ -168,9 +169,25 @@ fun SignUpScreen(
                         enabled = !state.isLoading,
                         onClick = {
                             //viewModel.submit { navController.navigate("verify/${state.phoneNumber}") }
+                            navController.navigate(Destination.SignUpOtp.withArgs(state.phoneNumber))
                         }
                     )
+                }
 
+                if (state.showTerms) {
+                    ModalBottomSheet(
+                        onDismissRequest = { viewModel.onToggleTerms(false) },
+                        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .align(Alignment.BottomEnd)
+                            .height(sheetHeight)
+                    ) {
+                        TermsBottomSheet(
+                            onAgree = { viewModel.onToggleTerms(false) },
+                            onDecline = { viewModel.onToggleTerms(false) }
+                        )
+                    }
                 }
             }
         }

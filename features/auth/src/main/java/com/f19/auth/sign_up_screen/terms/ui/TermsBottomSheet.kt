@@ -1,0 +1,47 @@
+package com.f19.auth.sign_up_screen.terms.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import com.f19.auth.components.GradientButton
+
+@Composable
+fun TermsBottomSheet(onAgree: () -> Unit, onDecline: () -> Unit) {
+    Column(modifier = Modifier
+        .fillMaxSize()
+        .padding(16.dp)) {
+        Text("Terms & Conditions", fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(8.dp))
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Text("[Chi tiết điều khoản sử dụng]")
+        }
+        GradientButton(text = "Đồng ý", enabled = true) { onAgree() }
+        Spacer(Modifier.height(8.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp)
+                .background(Color.LightGray, RoundedCornerShape(24.dp))
+                .clickable { onDecline() },
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Từ chối")
+        }
+    }
+}
