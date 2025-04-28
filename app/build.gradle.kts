@@ -21,9 +21,17 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-
+    signingConfigs {
+        create("release") {
+            storeFile = file("/Users/longkhongfive/Documents/Flutter/release.keystore") // Đường dẫn keystore
+            storePassword = "f19truecaller" // Mật khẩu keystore của bạn
+            keyAlias = "f19truecaller" // Alias của key
+            keyPassword = "f19truecaller" // Mật khẩu key của bạn
+        }
+    }
     buildTypes {
-        release {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release") // Liên kết signing config với bản release
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
