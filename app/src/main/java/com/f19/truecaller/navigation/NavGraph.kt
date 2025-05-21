@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.f19.auth.check_phone.navigation.checkPhone
 import com.f19.auth.login_screen.log_in_otp_screen.navigation.loginOtp
 import com.f19.auth.login_screen.log_in_otp_screen.navigation.loginPassword
 import com.f19.auth.login_screen.log_in_otp_screen.navigation.otpCheck
@@ -22,7 +23,7 @@ fun NavGraph(
 ) {
     NavHost(
         navController = navHostController,
-        startDestination = Destination.Welcome.path,
+        startDestination = Destination.CheckPhone.path,
         modifier = modifier,
     ) {
         welcomeScreen(navController = navHostController)
@@ -33,5 +34,6 @@ fun NavGraph(
         signUpScreen(navController = navHostController)
         signUpOtpScreen(navController = navHostController)
         completeProfileScreen(navController = navHostController)
+        checkPhone(navController = navHostController)
     }
 }
