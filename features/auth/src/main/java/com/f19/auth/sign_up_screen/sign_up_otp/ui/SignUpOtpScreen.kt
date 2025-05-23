@@ -53,107 +53,101 @@ fun SignUpOtpScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Image(
-            painter = painterResource(id = R.drawable.bg_sign_up),
-            contentDescription = "Background",
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = 48.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(145.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .clip(RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp))
-                    .border(
-                        1.dp,
-                        Color.White.copy(alpha = 0.5f),
-                        RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp)
-                    )
-                    .background(Color.White.copy(alpha = 0.1f))
-            ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    Text(
-                        text = "Đăng nhập bằng OTP",
-                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        textAlign = TextAlign.Start
-                    )
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    Text(
-                        text = "Nhập mã 5 chữ số mà chúng tôi vừa gửi đến số điện thoại \n$phoneNumber",
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    CustomOtpView(
-                        otpLength = 5,
-                        onOtpComplete = { otp ->
-                            viewModel.updateOtp(otp)
-                        },
-                        countdown = countdown,
-                        onResendCode = {
-                            viewModel.resendOtp { success ->
-                                if (success) {
-                                    viewModel.resetCountdown()
-//                                    onResendCode()
-                                    Toast.makeText(
-                                        context,
-                                        "Gửi lại mã thành công",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                } else {
-                                    // Hiển thị thông báo lỗi
-                                    Toast.makeText(
-                                        context,
-                                        "Gửi lại mã không thành công",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }
-                        }
-                    )
-
-                    Spacer(modifier = Modifier.height(32.dp))
-                    GradientButton(
-                        text = "Tiếp tục",
-                        gradient = Brush.horizontalGradient(
-                            listOf(
-                                Color(0xFF8A2BE2),
-                                Color(0xFFDA70D6)
-                            )
-                        ),
-                        onClick = {
-                            if (otp.length == 5) {
-//                                onVerify(otp)
-                                if(otp=="00000"){
-                                    navController.navigate(Destination.CompleteProfile.path)
-                                }
-                            } else {
-
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp)
-                            .height(50.dp)
-                    )
-                }
-            }
+//            Spacer(modifier = Modifier.height(145.dp))
+//            Box(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .weight(1f)
+//                    .clip(RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp))
+//                    .border(
+//                        1.dp,
+//                        Color.White.copy(alpha = 0.5f),
+//                        RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp)
+//                    )
+//                    .background(Color.White.copy(alpha = 0.1f))
+//            ) {
+//                Column(
+//                    modifier = Modifier.padding(16.dp),
+//                    horizontalAlignment = Alignment.Start
+//                ) {
+//                    Text(
+//                        text = "Đăng nhập bằng OTP",
+//                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+//                        color = MaterialTheme.colorScheme.onBackground,
+//                        textAlign = TextAlign.Start
+//                    )
+//
+//                    Spacer(modifier = Modifier.height(16.dp))
+//
+//                    Text(
+//                        text = "Nhập mã 5 chữ số mà chúng tôi vừa gửi đến số điện thoại \n$phoneNumber",
+//                        style = MaterialTheme.typography.bodyMedium,
+//                        textAlign = TextAlign.Center,
+//                        color = MaterialTheme.colorScheme.onSurfaceVariant
+//                    )
+//
+//                    Spacer(modifier = Modifier.height(32.dp))
+//
+//                    CustomOtpView(
+//                        otpLength = 5,
+//                        onOtpComplete = { otp ->
+//                            viewModel.updateOtp(otp)
+//                        },
+//                        countdown = countdown,
+//                        onResendCode = {
+//                            viewModel.resendOtp { success ->
+//                                if (success) {
+//                                    viewModel.resetCountdown()
+////                                    onResendCode()
+//                                    Toast.makeText(
+//                                        context,
+//                                        "Gửi lại mã thành công",
+//                                        Toast.LENGTH_SHORT
+//                                    ).show()
+//                                } else {
+//                                    // Hiển thị thông báo lỗi
+//                                    Toast.makeText(
+//                                        context,
+//                                        "Gửi lại mã không thành công",
+//                                        Toast.LENGTH_SHORT
+//                                    ).show()
+//                                }
+//                            }
+//                        }
+//                    )
+//
+//                    Spacer(modifier = Modifier.height(32.dp))
+//                    GradientButton(
+//                        text = "Tiếp tục",
+//                        gradient = Brush.horizontalGradient(
+//                            listOf(
+//                                Color(0xFF8A2BE2),
+//                                Color(0xFFDA70D6)
+//                            )
+//                        ),
+//                        onClick = {
+//                            if (otp.length == 5) {
+////                                onVerify(otp)
+//                                if(otp=="00000"){
+//                                    navController.navigate(Destination.CompleteProfile.path)
+//                                }
+//                            } else {
+//
+//                            }
+//                        },
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .padding(vertical = 16.dp)
+//                            .height(50.dp)
+//                    )
+//                }
+//            }
         }
     }
 }

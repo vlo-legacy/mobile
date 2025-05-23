@@ -11,10 +11,11 @@ fun NavGraphBuilder.checkPhone(
 ) {
     composable(route = Destination.CheckPhone.path) {
         CheckPhoneScreen(
-            onContinue = { fullPhoneNumber ->
-                // Navigate to OTP check or Home screen after phone number submission
-                navController.navigate(Destination.Home.path)
-            }
+//            onContinue = { fullPhoneNumber ->
+//                // Navigate to OTP check or Home screen after phone number submission
+//                navController.navigate(Destination.Home.path)
+//            }
+            navController
         )
     }
 }

@@ -32,7 +32,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 import com.f19.auth.components.DeviceUtils
+import com.f19.common.constants.Destination
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.resource.R
 import kotlinx.coroutines.launch
@@ -40,7 +42,8 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CheckPhoneScreen(
-    onContinue: (String) -> Unit
+//    onContinue: (String) -> Unit,
+    navController: NavController
 ) {
     val phoneNumber = remember { mutableStateOf("") }
     val countryCode = remember { mutableStateOf("+84") }
@@ -134,11 +137,10 @@ fun CheckPhoneScreen(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() }
                     ),
-                color = Color(0xFF131313),
-                fontSize = 28.sp,
-                fontWeight = FontWeight.W900,
-                lineHeight = 36.sp,
-                fontStyle = FontStyle.Normal
+                style = PoppinsTextStyles.style28W600.copy(
+                    color = Color(0xFF131313),
+                    lineHeight = 36.sp,
+                )
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -151,11 +153,10 @@ fun CheckPhoneScreen(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() }
                     ),
-                color = Color(0xFF595959),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.W400,
-                lineHeight = 20.sp,
-                fontStyle = FontStyle.Normal
+                style = PoppinsTextStyles.style14W400.copy(
+                    color = Color(0xFF595959),
+                    lineHeight = 20.sp,
+                )
             )
             Spacer(modifier = Modifier.height(64.dp))
             Text(
@@ -186,7 +187,7 @@ fun CheckPhoneScreen(
                     focusManager.clearFocus()
                     val fullPhoneNumber = "${countryCode.value}${phoneNumber.value}"
                     if (phoneNumber.value.isNotEmpty()) {
-                        onContinue(fullPhoneNumber)
+                        navController.navigate(Destination.Home.path)
                     }
                 },
                 modifier = Modifier

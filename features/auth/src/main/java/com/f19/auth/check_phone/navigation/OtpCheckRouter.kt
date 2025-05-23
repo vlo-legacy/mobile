@@ -14,9 +14,10 @@ fun CheckPhoneRouter(
     viewModel: CheckPhoneViewModel = hiltViewModel(), // Can be removed if not used
 ) {
     CheckPhoneScreen(
-        onContinue = { fullPhoneNumber ->
-            // Simulate verification logic (e.g., navigate to Home if phone number is valid)
-            navController.navigate(Destination.Home.path)
-        }
+//        onContinue = { fullPhoneNumber ->
+//            // Simulate verification logic (e.g., navigate to Home if phone number is valid)
+//            navController.navigate(Destination.OtpCheck.path)
+//        },
+        navController = navController
     )
 }
