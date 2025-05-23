@@ -1,5 +1,6 @@
 package com.f19.designsystem.theme
 
+import AppTypography
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -289,7 +290,7 @@ fun TrueCallerAppTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-//        typography = AppTypography,
+        typography = AppTypography,
         content = content
     )
 }

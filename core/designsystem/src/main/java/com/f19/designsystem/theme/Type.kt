@@ -1,169 +1,57 @@
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 
-import androidx.compose.ui.text.googlefonts.GoogleFont
-import androidx.compose.ui.text.googlefonts.Font
 import com.f19.designsystem.R
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.unit.sp
 
-val provider = GoogleFont.Provider(
-    providerAuthority = "com.google.android.gms.fonts",
-    providerPackage = "com.google.android.gms",
-    certificates = R.array.com_google_android_gms_fonts_certs
+val fzPoppins = FontFamily(
+    Font(R.font.fz_poppins_thin, FontWeight.Thin),
+    Font(R.font.fz_poppins_thin_italic, FontWeight.Thin, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_extra_light, FontWeight.ExtraLight),
+    Font(R.font.fz_poppins_extra_light_italic, FontWeight.ExtraLight, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_light, FontWeight.Light),
+    Font(R.font.fz_poppins_light_italic, FontWeight.Light, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_regular, FontWeight.Normal),
+    Font(R.font.fz_poppins_italic, FontWeight.Normal, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_medium, FontWeight.Medium),
+    Font(R.font.fz_poppins_medium_italic, FontWeight.Medium, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_semi_bold, FontWeight.SemiBold),
+    Font(R.font.fz_poppins_semi_bold_italic, FontWeight.SemiBold, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_bold, FontWeight.Bold),
+    Font(R.font.fz_poppins_bold_italic, FontWeight.Bold, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_extra_bold, FontWeight.ExtraBold),
+    Font(R.font.fz_poppins_extra_bold_italic, FontWeight.ExtraBold, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_black, FontWeight.Black),
+    Font(R.font.fz_poppins_black_italic, FontWeight.Black, FontStyle.Italic)
 )
 
-val poppinsFontFamily = FontFamily(
-    Font(GoogleFont("Poppins"), provider),
+val baseline = Typography()
+
+val AppTypography = Typography(
+    displayLarge = baseline.displayLarge.copy(fontFamily = fzPoppins),
+    displayMedium = baseline.displayMedium.copy(fontFamily = fzPoppins),
+    displaySmall = baseline.displaySmall.copy(fontFamily = fzPoppins),
+    headlineLarge = baseline.headlineLarge.copy(fontFamily = fzPoppins),
+    headlineMedium = baseline.headlineMedium.copy(fontFamily = fzPoppins),
+    headlineSmall = baseline.headlineSmall.copy(fontFamily = fzPoppins),
+    titleLarge = baseline.titleLarge.copy(fontFamily = fzPoppins),
+    titleMedium = baseline.titleMedium.copy(fontFamily = fzPoppins),
+    titleSmall = baseline.titleSmall.copy(fontFamily = fzPoppins),
+    bodyLarge = baseline.bodyLarge.copy(fontFamily = fzPoppins),
+    bodyMedium = baseline.bodyMedium.copy(fontFamily = fzPoppins),
+    bodySmall = baseline.bodySmall.copy(fontFamily = fzPoppins),
+    labelLarge = baseline.labelLarge.copy(fontFamily = fzPoppins),
+    labelMedium = baseline.labelMedium.copy(fontFamily = fzPoppins),
+    labelSmall = baseline.labelSmall.copy(fontFamily = fzPoppins),
 )
-
-object PoppinsTextStyles {
-
-    val style12W400 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.W400
-    )
-
-    val style12W500 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.W500
-    )
-
-    val style12W600 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.W600
-    )
-
-    val style12W700 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 12.sp,
-        fontWeight = FontWeight.W700
-    )
-
-    val style14W400 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.W400
-    )
-
-    val style14W500 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.W500
-    )
-
-    val style14W600 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.W600
-    )
-
-    val style14W700 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.W700
-    )
-
-    val style16W400 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.W400
-    )
-
-    val style16W500 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.W500
-    )
-
-    val style16W600 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.W600
-    )
-
-    val style16W700 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 16.sp,
-        fontWeight = FontWeight.W700
-    )
-
-    val style20W400 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.W400
-    )
-
-    val style20W500 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.W500
-    )
-
-    val style20W600 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.W600
-    )
-
-    val style20W700 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 20.sp,
-        fontWeight = FontWeight.W700
-    )
-
-    val style24W400 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 24.sp,
-        fontWeight = FontWeight.W400
-    )
-
-    val style24W500 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 24.sp,
-        fontWeight = FontWeight.W500
-    )
-
-    val style24W600 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 24.sp,
-        fontWeight = FontWeight.W600
-    )
-
-    val style24W700 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 24.sp,
-        fontWeight = FontWeight.W700
-    )
-
-    val style28W400 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 28.sp,
-        fontWeight = FontWeight.W400
-    )
-
-    val style28W500 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 28.sp,
-        fontWeight = FontWeight.W500
-    )
-
-    val style28W600 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 28.sp,
-        fontWeight = FontWeight.W600
-    )
-
-    val style28W700 = TextStyle(
-        fontFamily = poppinsFontFamily,
-        fontSize = 28.sp,
-        fontWeight = FontWeight.W700
-    )
-
-}
-
 

@@ -37,6 +37,7 @@ import com.f19.auth.components.DeviceUtils
 import com.f19.common.constants.Destination
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.resource.R
+import fzPoppins
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,7 +82,7 @@ fun CheckPhoneScreen(
                 .padding(top = DeviceUtils.statusBarHeight() + 22.dp)
                 .clip(RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp))
                 .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+//            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
                 modifier = Modifier
@@ -128,19 +129,16 @@ fun CheckPhoneScreen(
             }
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = "Xin chào,",
+                text = "Xin chào!",
                 textAlign = TextAlign.Start,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(
-                        onClick = { focusManager.clearFocus() },
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ),
-                style = PoppinsTextStyles.style28W600.copy(
-                    color = Color(0xFF131313),
+                style = TextStyle(
+                    fontSize = 28.sp,
                     lineHeight = 36.sp,
-                )
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(600),
+                    color = Color(0xFF333333),
+
+                    )
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -153,10 +151,14 @@ fun CheckPhoneScreen(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() }
                     ),
-                style = PoppinsTextStyles.style14W400.copy(
-                    color = Color(0xFF595959),
+                style = TextStyle(
+                    fontSize = 14.sp,
                     lineHeight = 20.sp,
-                )
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xFF595959),
+
+                    )
             )
             Spacer(modifier = Modifier.height(64.dp))
             Text(

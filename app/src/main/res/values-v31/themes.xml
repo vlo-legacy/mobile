@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--<resources>-->
+
+<!--    <style name="Theme.MyApp.Splash" parent="Theme.SplashScreen.IconBackground">-->
+<!--        &lt;!&ndash; màu nền &ndash;&gt;-->
+<!--        <item name="windowSplashScreenBackground">@color/navy</item>-->
+
+<!--        &lt;!&ndash; chỉ icon foreground (ko bao gồm background trắng) &ndash;&gt;-->
+<!--        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>-->
+
+<!--        &lt;!&ndash; bỏ khung trắng mặc định &ndash;&gt;-->
+<!--        <item name="android:windowSplashScreenBackground">@android:color/transparent</item>-->
+
+<!--        &lt;!&ndash; nếu logo trắng, có thể tint lại &ndash;&gt;-->
+<!--        <item name="android:windowSplashScreenIconTint">@color/white</item>-->
+
+<!--        &lt;!&ndash; chuyển sang theme chính sau splash &ndash;&gt;-->
+<!--        <item name="postSplashScreenTheme">@style/Theme.MyApp</item>-->
+<!--    </style>-->
+<!--</resources>-->
+
+<resources>
+<!-- Theme gốc cho toàn app, kế thừa Material3 NoActionBar -->
+    <style name="Theme.MyApp.Splash" parent="Theme.SplashScreen.IconBackground">
+        <!-- Màu chính (nếu cần dùng trong View hệ thống) -->
+        <item name="colorPrimary">@color/navy</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <!-- Màu nền mặc định cho Window -->
+        <item name="android:windowBackground">@color/navy</item>
+        <!-- Ẩn ActionBar nếu có -->
+        <item name="windowActionBar">false</item>
+        <item name="android:windowSplashScreenBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>
