@@ -1,7 +1,9 @@
 package com.f19.remote.user.impl
 
+import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest
 import com.f19.model.response.RegisterResponse
+import com.f19.model.response.VerifyOtpResponse
 import com.f19.network.api.UserApi
 import com.f19.remote.user.UserRepository
 import javax.inject.Inject
@@ -11,4 +13,8 @@ class UserRepositoryImpl @Inject constructor(
 ) : UserRepository {
     override suspend fun register(request: RegisterRequest): RegisterResponse =
         userApi.registerUser(request)
+
+    override suspend fun login(request: LoginRequest): VerifyOtpResponse =
+        userApi.login(request)
+
 }

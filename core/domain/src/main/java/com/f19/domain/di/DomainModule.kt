@@ -7,7 +7,9 @@ import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
 import com.f19.domain.usecase.settings.impl.SetConfigUseCaseImpl
 import com.f19.domain.usecase.user.RegisterUserUseCase
+import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.domain.usecase.user.impl.RegisterUserUseCaseImpl
+import com.f19.domain.usecase.user.impl.VerifyOtpUseCaseImpl
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
 import com.f19.remote.quote.QuoteRepository
@@ -38,6 +40,12 @@ object DomainModule {
         return GetConfigUseCaseImpl(settingLocalRepository)
     }
 
+    @Singleton
+    @Provides
+    fun provideVerifyOtpUseCase(
+        userRepository: UserRepository
+    ): VerifyOtpUseCase =
+        VerifyOtpUseCaseImpl(userRepository)
 
     @Provides
     @Singleton

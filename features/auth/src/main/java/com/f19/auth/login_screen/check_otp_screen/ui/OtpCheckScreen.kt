@@ -58,10 +58,9 @@ fun OtpCheckScreen(
     onResendCode: () -> Unit,
     viewModel: OtpCheckViewModel = viewModel()
 ) {
-    val otpLength = 6
-    var otpValue by remember { mutableStateOf("") }
-    val isOtpFilled = otpValue.length == otpLength
     val state by viewModel.state.collectAsState()
+    var otpValue by remember { mutableStateOf("") }
+    val isOtpFilled = state.code.none { it == null } //
 
     val focusRequesters = remember {
         List(6) { FocusRequester() }
@@ -162,7 +161,15 @@ fun OtpCheckScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
         Button(
-            onClick = { },
+            onClick = {
+                viewModel.verifyOtp(
+                    phoneNumber = "SỐ_ĐIỆN_THOẠI_Ở_ĐÂY",
+                    onSuccess = {
+                        // TODO: Chuyển màn hình hoặc xử lý khi thành công
+                        println("Xác thực thành công!")
+                    }
+                )
+            },
             enabled = isOtpFilled,
             colors = ButtonDefaults.buttonColors(
                 containerColor = if (isOtpFilled) Color(0xFF24A85D) else Color(0xFFBDE5CE),

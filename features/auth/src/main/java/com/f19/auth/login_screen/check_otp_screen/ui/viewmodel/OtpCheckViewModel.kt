@@ -6,6 +6,10 @@ import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreen
 import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreenState
 import com.f19.auth.sign_up_screen.sign_up.ui.viewmodel.SignUpState
 import com.f19.designsystem.components.otpview.OtpAction
+import com.f19.domain.usecase.user.RegisterUserUseCase
+import com.f19.domain.usecase.user.VerifyOtpUseCase
+import com.f19.model.request.LoginRequest
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,10 +18,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-
-class OtpCheckViewModel : ViewModel() {
+import javax.inject.Inject
+@HiltViewModel
+class OtpCheckViewModel @Inject constructor(
+    private val verifyOtpUseCase: VerifyOtpUseCase
+) : ViewModel() {
 //    private val _state = MutableStateFlow(OtpCheckScreenState())
-//    val state: StateFlow<OtpCheckScreenState> = _state
     private val _state = MutableStateFlow(OtpCheckScreenState())
     val state = _state.asStateFlow()
 
@@ -47,6 +53,38 @@ class OtpCheckViewModel : ViewModel() {
         }
     }
 
+    fun verifyOtp(phoneNumber: String, onSuccess: () -> Unit) {
+        val state = _state.value
+        val otpCode = state.code.joinToString("") { it?.toString() ?: "" }
+        if (otpCode.length != 6) {
+            _state.update { it.copy(error = "Vui lòng nhập đủ 6 chữ số OTP") }
+            println("Error: OTP length is ${otpCode.length}")
+            return
+        }
+
+        _state.update { it.copy(isLoading = true, error = null) }
+        viewModelScope.launch {
+            val request = LoginRequest( // Sửa thành VerifyOtpRequest
+                phone = phoneNumber,
+                otp = otpCode
+            )
+            println("Sending request: $request")
+            verifyOtpUseCase.execute(request)
+                .onSuccess { resp ->
+                    println("API Success: $resp")
+                    _state.update { it.copy(isLoading = false, error = null, status = "200") }
+                    onSuccess()
+                }
+                .onFailure { err ->
+                    println("API Failure: ${err.message}")
+                    _state.update { it.copy(
+                        isLoading = false,
+                        error = err.message ?: "Lỗi xác thực OTP",
+                        status = null
+                    ) }
+                }
+        }
+    }
     private fun enterNumber(number: Int?, index: Int) {
         val newCode = state.value.code.mapIndexed { currentIndex, currentNumber ->
             if(currentIndex == index) {
