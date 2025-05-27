@@ -189,7 +189,7 @@ fun CheckPhoneScreen(
                     focusManager.clearFocus()
                     val fullPhoneNumber = "${countryCode.value}${phoneNumber.value}"
                     if (phoneNumber.value.isNotEmpty()) {
-                        navController.navigate(Destination.Home.path)
+                        navController.navigate(Destination.OtpCheck.path)
                     }
                 },
                 modifier = Modifier

@@ -2,53 +2,110 @@ package com.f19.auth.login_screen.check_otp_screen.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreen
+import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreenState
+import com.f19.auth.sign_up_screen.sign_up.ui.viewmodel.SignUpState
+import com.f19.designsystem.components.otpview.OtpAction
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 class OtpCheckViewModel : ViewModel() {
-    private val _otp = MutableStateFlow("")
-    val otp = _otp.asStateFlow()
-    private var countdownJob: Job? = null
-    private val _countdown = MutableStateFlow(15)
-    val countdown = _countdown.asStateFlow()
-    private val _time = 10
+//    private val _state = MutableStateFlow(OtpCheckScreenState())
+//    val state: StateFlow<OtpCheckScreenState> = _state
+    private val _state = MutableStateFlow(OtpCheckScreenState())
+    val state = _state.asStateFlow()
 
-    fun updateOtp(value: String) {
-        _otp.value = value
-    }
-    fun resetCountdown() {
-        _countdown.value = _time
-        startCountdown()
-    }
-
-    fun resendOtp(onResult: (Boolean) -> Unit) {
-        viewModelScope.launch {
-            // Giả lập API gửi lại OTP (thực hiện bất đồng bộ)
-            delay(2000)
-            val success = true
-            if(success){
+    fun onAction(action: OtpAction) {
+        when(action) {
+            is OtpAction.OnChangeFieldFocused -> {
+                _state.update { it.copy(
+                    focusedIndex = action.index
+                ) }
             }
-            onResult(success)
-        }
-    }
-
-    fun startCountdown() {
-        countdownJob?.cancel()
-
-        countdownJob = viewModelScope.launch {
-            while (_countdown.value > 0) {
-                delay(1000)
-                _countdown.value -= 1
+            is OtpAction.OnEnterNumber -> {
+                enterNumber(action.number, action.index)
+            }
+            OtpAction.OnKeyboardBack -> {
+                val previousIndex = getPreviousFocusedIndex(state.value.focusedIndex)
+                _state.update { it.copy(
+                    code = it.code.mapIndexed { index, number ->
+                        if(index == previousIndex) {
+                            null
+                        } else {
+                            number
+                        }
+                    },
+                    focusedIndex = previousIndex
+                ) }
             }
         }
     }
 
-    override fun onCleared() {
-        countdownJob?.cancel()
-        super.onCleared()
+    private fun enterNumber(number: Int?, index: Int) {
+        val newCode = state.value.code.mapIndexed { currentIndex, currentNumber ->
+            if(currentIndex == index) {
+                number
+            } else {
+                currentNumber
+            }
+        }
+        val wasNumberRemoved = number == null
+        _state.update { it.copy(
+            code = newCode,
+            focusedIndex = if(wasNumberRemoved || it.code.getOrNull(index) != null) {
+                it.focusedIndex
+            } else {
+                getNextFocusedTextFieldIndex(
+                    currentCode = it.code,
+                    currentFocusedIndex = it.focusedIndex
+                )
+            },
+            isValid = if(newCode.none { it == null }) {
+                newCode.joinToString("") == "0000"
+            } else null
+        ) }
     }
 
+    private fun getPreviousFocusedIndex(currentIndex: Int?): Int? {
+        return currentIndex?.minus(1)?.coerceAtLeast(0)
+    }
+
+    private fun getNextFocusedTextFieldIndex(
+        currentCode: List<Int?>,
+        currentFocusedIndex: Int?
+    ): Int? {
+        if(currentFocusedIndex == null) {
+            return null
+        }
+
+        if(currentFocusedIndex == 5) {
+            return currentFocusedIndex
+        }
+
+        return getFirstEmptyFieldIndexAfterFocusedIndex(
+            code = currentCode,
+            currentFocusedIndex = currentFocusedIndex
+        )
+    }
+
+    private fun getFirstEmptyFieldIndexAfterFocusedIndex(
+        code: List<Int?>,
+        currentFocusedIndex: Int
+    ): Int {
+        code.forEachIndexed { index, number ->
+            if(index <= currentFocusedIndex) {
+                return@forEachIndexed
+            }
+            if(number == null) {
+                return index
+            }
+        }
+        return currentFocusedIndex
+    }
 }
