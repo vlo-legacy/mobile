@@ -36,6 +36,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +59,7 @@ fun CreateNameScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val focusManager = LocalFocusManager.current // Thêm FocusManager để kiểm soát focus
 
     // Hiển thị Snackbar cho lỗi
     LaunchedEffect(state.error) {
@@ -90,7 +92,12 @@ fun CreateNameScreen(
                 .background(Color(0xFFFFFFFF))
                 .padding(paddingValues)
                 .padding(horizontal = 24.dp)
-                .padding(top = 8.dp),
+                .padding(top = 8.dp)
+                .clickable(
+                    onClick = { focusManager.clearFocus() }, // Bỏ focus khi nhấn vào ngoài text field
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                ),
             horizontalAlignment = Alignment.Start
         ) {
             Box(
@@ -168,7 +175,7 @@ fun CreateNameScreen(
                         .height(56.dp)
                 ) {
                     Text(
-                        text = "Hoàn tất", // Đổi thành "Hoàn tất" để khớp với giao diện
+                        text = "Hoàn tất",
                         textAlign = TextAlign.Center,
                         style = TextStyle(
                             fontSize = 16.sp,
@@ -224,7 +231,7 @@ fun NameTextField(
                     isFocused = focusState.isFocused
                 },
             textStyle = TextStyle(
-                fontFamily = fzPoppins, // Thêm fzPoppins để đồng nhất
+                fontFamily = fzPoppins,
                 fontSize = 16.sp,
                 color = Color.Black
             ),
@@ -233,7 +240,7 @@ fun NameTextField(
                     Text(
                         text = "Nhập tên",
                         style = TextStyle(
-                            fontFamily = fzPoppins, // Thêm fzPoppins
+                            fontFamily = fzPoppins,
                             fontSize = 16.sp,
                             color = Color.Gray
                         )
