@@ -38,15 +38,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavController
 import com.f19.auth.login_screen.check_otp_screen.ui.viewmodel.OtpCheckViewModel
+import com.f19.common.constants.Destination
 import com.f19.designsystem.components.otpview.OtpAction
 import com.f19.designsystem.components.otpview.OtpInputField
 import fzPoppins
 
 @Composable
 fun OtpCheckScreen(
+    navController: NavController, //
     phoneNumber: String,
-    onVerify: (String) -> Unit,
     onResendCode: () -> Unit,
     viewModel: OtpCheckViewModel = viewModel()
 ) {
@@ -176,7 +178,10 @@ fun OtpCheckScreen(
                     onClick = {
                         viewModel.verifyOtp(
                             phoneNumber = phoneNumber,
-                            onSuccess = { onVerify(phoneNumber) }
+                            onSuccess = {
+                                navController.currentBackStackEntry?.savedStateHandle?.set("phoneNumber", phoneNumber)
+                                navController.navigate(Destination.CreateName.path)
+                            }
                         )
                     },
                     enabled = state.code.none { it == null },
@@ -202,7 +207,11 @@ fun OtpCheckScreen(
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text(
                     "Chưa nhận được mã OTP?",
                     style = TextStyle(
@@ -228,6 +237,7 @@ fun OtpCheckScreen(
                     )
                 }
             }
+
         }
     }
 }

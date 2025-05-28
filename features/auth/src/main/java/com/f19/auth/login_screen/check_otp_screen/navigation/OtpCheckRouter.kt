@@ -16,8 +16,6 @@ fun OtpCheckRouter(
         viewModel = viewModel,
         onResendCode = {},
         phoneNumber = "0386113227",
-        onVerify = {
-            navController.navigate(Destination.Home.path)
-        }
+        navController = navController
     )
 }

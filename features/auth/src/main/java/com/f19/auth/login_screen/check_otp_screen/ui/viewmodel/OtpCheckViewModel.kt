@@ -99,6 +99,7 @@ class OtpCheckViewModel @Inject constructor(
                                 status = resp.code.toString()
                             )
                         }
+                        onSuccess()
                     }
                 }
                 .onFailure { err ->
@@ -145,7 +146,7 @@ class OtpCheckViewModel @Inject constructor(
             return null
         }
 
-        if(currentFocusedIndex == 5) {
+        if(currentFocusedIndex == 4) {
             return currentFocusedIndex
         }
 
