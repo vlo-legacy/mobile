@@ -1,4 +1,4 @@
-package com.f19.auth.create_name_screen.ui.viewmodel
+package com.f19.auth.login_screen.create_name_screen.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
