@@ -18,6 +18,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object LoginOtp : Destination(path = "login_otp"){}
     data object LoginPassword : Destination(path = "login_password"){}
     data object OtpCheck : Destination(path = "otp_check"){}
+    data object SentOtp : Destination(path = "sent_otp"){}
     data object CreateName : Destination(path = "create_name"){}
     data object CheckPhone : Destination(path = "check_phone"){}
     data object SignUp : Destination(path = "sign_up"){}
