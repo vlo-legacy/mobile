@@ -65,7 +65,7 @@ class CheckPhoneViewModel : ViewModel() {
         val q = state.value.countrySearchQuery
         return if (q.isBlank()) allCountries
         else allCountries.filter {
-            it.code.contains(q, true) // hoặc filter theo tên nếu có
+            it.code.contains(q, true)
         }
     }
 
