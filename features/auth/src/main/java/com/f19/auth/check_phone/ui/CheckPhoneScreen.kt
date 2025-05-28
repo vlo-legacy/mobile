@@ -370,11 +370,7 @@ fun CheckPhoneScreen(
                         listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                     ),
                     onClick = {
-//                    focusManager.clearFocus()
-//                    val fullPhoneNumber = "${countryCode.value}${phoneNumber.value}"
-//                    if (phoneNumber.value.isNotEmpty()) {
-//                        navController.navigate(Destination.OtpCheck.path)
-//                    }
+                        navController.navigate(Destination.OtpCheck.path)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
