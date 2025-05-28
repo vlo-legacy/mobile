@@ -46,7 +46,12 @@ import fzPoppins
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.input.TextObfuscationMode.Companion.Hidden
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.ListItem
+import androidx.compose.material.ModalBottomSheetLayout
+import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -54,6 +59,10 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.ui.semantics.Role
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,37 +73,29 @@ fun CheckPhoneScreen(
 ) {
 
     val state by viewModel.state.collectAsState()
-    val focusManager = LocalFocusManager.current
-    val imageHeight = DeviceUtils.statusBarHeight() + 264.dp
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val scope = rememberCoroutineScope()
-
-    LaunchedEffect(state.showCountrySheet) {
-        if (state.showCountrySheet) sheetState.show() else sheetState.hide()
-    }
-
-    val suggested = viewModel.getSuggestedCountries()
-    val filtered  = viewModel.getFilteredCountries()
-
-    val scaffoldState = rememberBottomSheetScaffoldState()
-
     val configuration = LocalConfiguration.current
     val screenHeightDp = configuration.screenHeightDp
 
     val twoThirdsHeight = with(LocalDensity.current) {
         (screenHeightDp.dp * 5f / 6f)
     }
+    var skipHalfExpanded by remember { mutableStateOf(true) }
+    val sheetState = androidx.compose.material.rememberModalBottomSheetState(
+        initialValue = ModalBottomSheetValue.Hidden,
+        skipHalfExpanded = skipHalfExpanded
+    )
+    val scope = rememberCoroutineScope()
     val scroll = rememberScrollState()
 
-    BottomSheetScaffold(
-        sheetContainerColor=Color(0xffF2F3F5),
-        scaffoldState = scaffoldState,
-        sheetDragHandle     = null,
-        sheetShadowElevation      = 0.dp,
-        sheetPeekHeight = 0.dp,
+    val suggested = viewModel.getSuggestedCountries()
+    val filtered  = viewModel.getFilteredCountries()
+    val imageHeight = DeviceUtils.statusBarHeight() + 264.dp
+    val focusManager = LocalFocusManager.current
+    ModalBottomSheetLayout(
+        sheetState = sheetState,
+        sheetBackgroundColor = Color(0xffF2F3F5),
+        sheetShape        = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         sheetContent = {
-//            val scrollState = rememberScrollState()
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -111,7 +112,9 @@ fun CheckPhoneScreen(
                         .size(12.dp)
                         .align(Alignment.End)
                         .pointerInput(Unit) {
-                            detectTapGestures(onTap = {scope.launch { scaffoldState.bottomSheetState.hide() }})
+                            detectTapGestures(onTap = {
+                                scope.launch { sheetState.hide() }
+                            })
                         }
                 )
 
@@ -174,7 +177,7 @@ fun CheckPhoneScreen(
                                             viewModel.onEvent(
                                                 CheckPhoneScreenEvent.CountrySelected(c.code, c.flagRes)
                                             )
-                                            scope.launch { scaffoldState.bottomSheetState.hide() }
+                                            scope.launch { sheetState.hide() }
                                         },
                                     )
                                 }
@@ -214,11 +217,8 @@ fun CheckPhoneScreen(
                                         viewModel.onEvent(
                                             CheckPhoneScreenEvent.CountrySelected(c.code, c.flagRes)
                                         )
-                                        scope.launch { scaffoldState.bottomSheetState.hide() }
+                                        scope.launch { sheetState.hide() }
                                     },
-//                                modifier    = Modifier
-//                                    .fillMaxWidth()
-//                                    .padding(horizontal = 16.dp, vertical = 8.dp)
                                 )
                             }
                         }
@@ -227,8 +227,7 @@ fun CheckPhoneScreen(
                     Spacer(Modifier.height(48.dp))
                 }
             }
-
-        },
+        }
     ) {
         Box(
             modifier = Modifier
@@ -359,9 +358,8 @@ fun CheckPhoneScreen(
                     isFocused      = false,
                     onEvent        = viewModel::onEvent,
                     onShowSheet = {
-                        scope.launch {
-                            scaffoldState.bottomSheetState.expand()
-                        }
+//                        skipHalfExpanded = !skipHalfExpanded
+                        scope.launch { sheetState.show() }
                     }
                 )
 
@@ -402,6 +400,324 @@ fun CheckPhoneScreen(
             }
         }
     }
+
+//    BottomSheetScaffold(
+//        sheetContainerColor=Color(0xffF2F3F5),
+//        scaffoldState = scaffoldState,
+//        sheetDragHandle     = null,
+//        sheetShadowElevation      = 0.dp,
+//        sheetPeekHeight = 0.dp,
+////        scrimColor          = Color.Black.copy(alpha = 0.5f),
+//        sheetContent = {
+////            val scrollState = rememberScrollState()
+//
+//            Column(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .height(twoThirdsHeight)
+//                    .padding(horizontal = 20.dp)
+//            ) {
+//                Spacer(Modifier.height(24.dp))
+//
+//                Image(
+//                    painter       = painterResource(R.drawable.ic_delete),
+//                    contentDescription = null,
+//                    colorFilter   = ColorFilter.tint(Color.Black),
+//                    modifier      = Modifier
+//                        .size(12.dp)
+//                        .align(Alignment.End)
+//                        .pointerInput(Unit) {
+//                            detectTapGestures(onTap = {scope.launch { scaffoldState.bottomSheetState.hide() }})
+//                        }
+//                )
+//
+//                Spacer(Modifier.height(24.dp))
+//
+//                // Search field
+//                OutlinedTextField(
+//                    value         = state.countrySearchQuery,
+//                    onValueChange = { viewModel.onEvent(CheckPhoneScreenEvent.CountrySearchChanged(it)) },
+//                    modifier      = Modifier
+//                        .fillMaxWidth()
+//                        .height(56.dp),
+//                    placeholder   = { Text("Tìm kiếm mã quốc gia", color = Color(0xFF8E8E93)) },
+//                    leadingIcon   = {
+//                        Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF595959))
+//                    },
+//                    singleLine    = true,
+//                    shape         = RoundedCornerShape(100.dp),
+//                    colors        = OutlinedTextFieldDefaults.colors(
+//                        focusedContainerColor   = Color.White,
+//                        unfocusedContainerColor = Color.White,
+//                        cursorColor             = Color.Black,
+//                        focusedTextColor= Color.Black,
+//                        focusedBorderColor      = Color.Transparent,
+//                        unfocusedBorderColor    = Color.Transparent
+//                    )
+//                )
+//
+//                Spacer(Modifier.height(24.dp))
+//
+//                Column (modifier = Modifier.verticalScroll(scroll)){
+//                    if (suggested.isNotEmpty()) {
+//                        Text(
+//                            "Mã quốc gia đề xuất",
+//                            style = TextStyle(
+//                                fontSize   = 14.sp,
+//                                lineHeight = 20.sp,
+//                                fontFamily = fzPoppins,
+//                                fontWeight = FontWeight.Normal,
+//                                color      = Color(0xFF595959),
+//                                textAlign  = TextAlign.Start
+//                            ),
+//                            modifier = Modifier.fillMaxWidth()
+//                        )
+//                        Spacer(Modifier.height(8.dp))
+//
+//                        Box(
+//                            modifier = Modifier
+//                                .fillMaxWidth()
+//                                .clip(RoundedCornerShape(20.dp))
+//                                .background(Color.White)
+//                        ) {
+//                            Column {
+//                                suggested.forEach { c ->
+//                                    CountryOption(
+//                                        flagRes     = c.flagRes,
+//                                        countryName = "${c.name} (${c.code})",
+//                                        isSelected  = c.code == state.countryCode,
+//                                        onClick     = {
+//                                            viewModel.onEvent(
+//                                                CheckPhoneScreenEvent.CountrySelected(c.code, c.flagRes)
+//                                            )
+//                                            scope.launch { scaffoldState.bottomSheetState.hide() }
+//                                        },
+//                                    )
+//                                }
+//                            }
+//                        }
+//                        Spacer(Modifier.height(24.dp))
+//                    }
+//
+//                    // === Tất cả quốc gia ===
+//                    Text(
+//                        "Tất cả quốc gia",
+//                        style = TextStyle(
+//                            fontSize   = 14.sp,
+//                            lineHeight = 20.sp,
+//                            fontFamily = fzPoppins,
+//                            fontWeight = FontWeight.Normal,
+//                            color      = Color(0xFF595959),
+//                            textAlign  = TextAlign.Start
+//                        ),
+//                        modifier = Modifier.fillMaxWidth()
+//                    )
+//                    Spacer(Modifier.height(8.dp))
+//
+//                    Box(
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .clip(RoundedCornerShape(20.dp))
+//                            .background(Color.White)
+//                    ) {
+//                        Column {
+//                            filtered.forEach { c ->
+//                                CountryOption(
+//                                    flagRes     = c.flagRes,
+//                                    countryName = "${c.name} (${c.code})",
+//                                    isSelected  = c.code == state.countryCode,
+//                                    onClick     = {
+//                                        viewModel.onEvent(
+//                                            CheckPhoneScreenEvent.CountrySelected(c.code, c.flagRes)
+//                                        )
+//                                        scope.launch { scaffoldState.bottomSheetState.hide() }
+//                                    },
+////                                modifier    = Modifier
+////                                    .fillMaxWidth()
+////                                    .padding(horizontal = 16.dp, vertical = 8.dp)
+//                                )
+//                            }
+//                        }
+//                    }
+//
+//                    Spacer(Modifier.height(48.dp))
+//                }
+//            }
+//
+//        },
+//    ) {
+//        Box(
+//            modifier = Modifier
+//                .fillMaxSize()
+//                .background(Color.White)
+//                .clickable(
+//                    onClick = { /* clear focus nếu cần */ },
+//                    indication = null,
+//                    interactionSource = remember { MutableInteractionSource() }
+//                )
+//        ) {
+//            Image(
+//                painter = painterResource(id = R.drawable.bg_checkphone),
+//                contentDescription = "Hình nền",
+//                contentScale = ContentScale.Crop,
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .height(imageHeight)
+//                    .align(Alignment.TopCenter)
+//                    .clickable(
+//                        onClick = { focusManager.clearFocus() },
+//                        indication = null,
+//                        interactionSource = remember { MutableInteractionSource() }
+//                    )
+//            )
+//
+//            Column(
+//                modifier = Modifier
+//                    .fillMaxSize()
+//                    .padding(horizontal = 24.dp, vertical = 16.dp)
+//            ) {
+//                Row(
+//                    modifier = Modifier
+//                        .fillMaxWidth(),
+//                    verticalAlignment = Alignment.Top
+//                ) {
+//                    Image(
+//                        painter = painterResource(id = R.drawable.image_phone),
+//                        contentDescription = "Biểu tượng điện thoại",
+//                        modifier = Modifier
+//                            .size(46.dp)
+//                            .clip(RoundedCornerShape(4.dp))
+//                            .clickable(
+//                                onClick = { focusManager.clearFocus() },
+//                                indication = null,
+//                                interactionSource = remember { MutableInteractionSource() }
+//                            )
+//                    )
+//                    Spacer(modifier = Modifier.weight(1f))
+//                    Box(
+//                        modifier = Modifier
+//                            .background(
+//                                color = Color(0x336D6D6D),
+//                                shape = RoundedCornerShape(8.dp)
+//                            )
+//                            .border(
+//                                width = 1.dp,
+//                                color = Color.White.copy(alpha = 0.04f),
+//                                shape = RoundedCornerShape(8.dp)
+//                            )
+//                            .padding(vertical = 4.dp, horizontal = 10.dp)
+//                            .clickable(
+//                                onClick = { focusManager.clearFocus() },
+//                                indication = null,
+//                                interactionSource = remember { MutableInteractionSource() }
+//                            )
+//                    ) {
+//                        Text(
+//                            text = "ENG >",
+//                            color = Color.White,
+//                            fontSize = 14.sp
+//                        )
+//                    }
+//                }
+//                Spacer(modifier = Modifier.height(24.dp))
+//                Text(
+//                    text = "Xin chào!",
+//                    textAlign = TextAlign.Start,
+//                    style = TextStyle(
+//                        fontSize = 28.sp,
+//                        lineHeight = 36.sp,
+//                        fontFamily = fzPoppins,
+//                        fontWeight = FontWeight(600),
+//                        color = Color(0xFF333333),
+//
+//                        )
+//                )
+//                Spacer(modifier = Modifier.height(8.dp))
+//                Text(
+//                    text = "Rất vui được gặp bạn, VLO có mặt để giúp bạn có những trải nghiệm gọi an toàn!",
+//                    textAlign = TextAlign.Start,
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .clickable(
+//                            onClick = { focusManager.clearFocus() },
+//                            indication = null,
+//                            interactionSource = remember { MutableInteractionSource() }
+//                        ),
+//                    style = TextStyle(
+//                        fontSize = 14.sp,
+//                        lineHeight = 20.sp,
+//                        fontFamily = fzPoppins,
+//                        fontWeight = FontWeight(400),
+//                        color = Color(0xFF595959),
+//
+//                        )
+//                )
+//                Spacer(modifier = Modifier.height(64.dp))
+//                Text(
+//                    text = "Số điện thoại",
+//                    textAlign = TextAlign.Start,
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .clickable(
+//                            onClick = { focusManager.clearFocus() },
+//                            indication = null,
+//                            interactionSource = remember { MutableInteractionSource() }
+//                        ),
+//                    color = Color(0xFF595959)
+//                )
+//                Spacer(modifier = Modifier.height(12.dp))
+//
+//                // TextField phone với country picker
+//                PhoneNumberTextField(
+//                    phoneNumber    = state.phoneNumber,
+//                    countryCode    = state.countryCode,
+//                    countryFlagRes = state.countryFlagRes,
+//                    isFocused      = false,
+//                    onEvent        = viewModel::onEvent,
+//                    onShowSheet = {
+//                        scope.launch {
+//                            scaffoldState.bottomSheetState.expand()
+//                        }
+//                    }
+//                )
+//
+//                Spacer(Modifier.height(32.dp))
+//                GradientButton(
+//                    text = "Truy cập ngay",
+//                    gradient = Brush.horizontalGradient(
+//                        listOf(Color(0xFF24A85D), Color(0xFF24A85D))
+//                    ),
+//                    onClick = {
+////                    focusManager.clearFocus()
+////                    val fullPhoneNumber = "${countryCode.value}${phoneNumber.value}"
+////                    if (phoneNumber.value.isNotEmpty()) {
+////                        navController.navigate(Destination.OtpCheck.path)
+////                    }
+//                    },
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .height(50.dp),
+//                    textStyle = TextStyle(
+//                        color = Color.White,
+//                        fontSize = 16.sp,
+//                        fontWeight = FontWeight.SemiBold,
+//                        lineHeight = 24.sp
+//                    )
+//                )
+//
+//
+////            GradientButton(
+////                text     = "Truy cập ngay",
+////                enabled  = state.isContinueEnabled,
+////                onClick  = {
+////                    viewModel.onEvent(CheckPhoneScreenEvent.ContinueClicked)
+////                    navController.navigate(Destination.OtpCheck.path)
+////                },
+////                modifier = Modifier.fillMaxWidth().height(50.dp)
+////            )
+//            }
+//        }
+//    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
