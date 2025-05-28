@@ -1,8 +1,11 @@
 package com.f19.remote.user
 
+import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest
 import com.f19.model.response.RegisterResponse
+import com.f19.model.response.VerifyOtpResponse
 
 interface UserRepository {
     suspend fun register(request: RegisterRequest): RegisterResponse
+    suspend fun login(request: LoginRequest): VerifyOtpResponse
 }
