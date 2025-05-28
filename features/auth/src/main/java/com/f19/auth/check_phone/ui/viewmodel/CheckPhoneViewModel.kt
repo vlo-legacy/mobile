@@ -1,5 +1,6 @@
 package com.f19.auth.check_phone.ui.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import com.f19.auth.check_phone.ui.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.CheckPhoneScreenState
@@ -10,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 class CheckPhoneViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(CheckPhoneScreenState())
+    private val _uiState = MutableStateFlow(CheckPhoneScreenState(countries = emptyList()))
     val state = _uiState.asStateFlow()
 
     private val allCountries = listOf(
@@ -25,6 +26,14 @@ class CheckPhoneViewModel : ViewModel() {
         CountryData(R.drawable.ar, "Argentina", "+54"),
         CountryData(R.drawable.am, "Armenia", "+374")
     )
+
+    init {
+        runCatching {
+            _uiState.update { it.copy(countries = getFilteredCountries()) }
+        }.onFailure { ex ->
+            Log.e("CheckPhoneVM", "Failed to init countries", ex)
+        }
+    }
 
     fun onEvent(event: CheckPhoneScreenEvent) {
         when (event) {
@@ -46,15 +55,37 @@ class CheckPhoneViewModel : ViewModel() {
                 _uiState.update { it.copy(showCountrySheet = false, countrySearchQuery = "") }
             }
             is CheckPhoneScreenEvent.CountrySearchChanged -> {
-                _uiState.update { it.copy(countrySearchQuery = event.query) }
+                val q = event.query.trim()
+                val filtered = if (q.isEmpty()) {
+                    emptyList()  // hoặc allCountries nếu bạn muốn show full list
+                } else {
+                    allCountries.filter {
+                        it.name.contains(q, ignoreCase = true) ||
+                                it.code.contains(q)
+                    }
+                }
+                _uiState.update {
+                    it.copy(
+                        countrySearchQuery = event.query,
+                        countriesSearch = filtered
+                    )
+                }
             }
             is CheckPhoneScreenEvent.CountrySelected -> {
                 _uiState.update {
                     it.copy(
-                        countryCode = event.code,
-                        countryFlagRes = event.flagRes,
+                        selectedCountryData = event.selectedCountry,
                         showCountrySheet = false,
-                        countrySearchQuery = ""
+                        countrySearchQuery = "",
+                        countriesSearch = emptyList()
+                    )
+                }
+            }
+            is CheckPhoneScreenEvent.GetAllCountry -> {
+                _uiState.update {
+                    it.copy(
+                        countrySearchQuery = "",
+                        countries = allCountries,
                     )
                 }
             }
@@ -72,5 +103,4 @@ class CheckPhoneViewModel : ViewModel() {
     fun getSuggestedCountries(): List<CountryData> =
         getFilteredCountries().take(3)
 
-    fun getAllCountries(): List<CountryData> = allCountries
 }
