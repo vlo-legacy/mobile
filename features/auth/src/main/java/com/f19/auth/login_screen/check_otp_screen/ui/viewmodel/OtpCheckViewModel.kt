@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreen
 import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreenState
-import com.f19.auth.sign_up_screen.sign_up.ui.viewmodel.SignUpState
 import com.f19.designsystem.components.otpview.OtpAction
 import com.f19.domain.usecase.user.RegisterUserUseCase
 import com.f19.domain.usecase.user.VerifyOtpUseCase

@@ -1,16 +1,15 @@
-package com.f19.auth.sign_up_screen.complete_profile.navigation
+package com.f19.auth.login_screen.send_message_screen.navigation
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import com.f19.auth.sign_up_screen.sign_up.navigation.SignUpRoute
 import com.f19.common.constants.Destination
 
-fun NavGraphBuilder.completeProfileScreen(
+fun NavGraphBuilder.sendMessage(
     navController: NavController
 ) {
-    composable(route = Destination.CompleteProfile.path) {
-        CompleteProfileRoute(
+    composable(route = Destination.SentOtp.path) {
+        SendMessageRouter(
             navController = navController,
         )
     }

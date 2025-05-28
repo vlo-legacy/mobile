@@ -1,6 +1,5 @@
 package com.f19.auth.login_screen.check_otp_screen.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape

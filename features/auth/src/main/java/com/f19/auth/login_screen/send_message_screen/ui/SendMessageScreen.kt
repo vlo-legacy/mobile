@@ -1,5 +1,6 @@
-package com.f19.auth.login_screen.sent_otp_screen.ui
+package com.f19.auth.login_screen.send_message_screen.ui
 
+import android.content.Intent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,29 +25,37 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.f19.auth.login_screen.sent_otp_screen.ui.viewmodel.SentOtpViewModel
 import com.f19.auth.login_screen.check_otp_screen.ui.SimpleSnackbar
-import com.f19.common.constants.Destination
+import com.f19.auth.login_screen.send_message_screen.ui.viewmodel.SendMessageViewModel
 import com.f19.resource.R
+import kotlinx.coroutines.launch
 
 @Composable
-fun SentOtpScreen(
+fun SendMessageScreen(
     navController: NavController,
-    viewModel: SentOtpViewModel = viewModel()
+    viewModel: SendMessageViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val clipboardManager = LocalClipboardManager.current
+    val coroutineScope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     // Hiển thị Snackbar cho lỗi
     LaunchedEffect(state.error) {
@@ -107,7 +116,7 @@ fun SentOtpScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Chúng tôi sẽ gọi hoặc nhắn tin đến số ${state.phoneNumber}",
+                text = "Vui lòng gửi nội dung dưới đây tới số 12345678 để xác nhận tài khoản",
                 style = TextStyle(
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
@@ -115,12 +124,21 @@ fun SentOtpScreen(
                     color = Color(0xFF595959)
                 )
             )
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(64.dp))
+            Text(
+                text = "Mã xác nhận",
+                textAlign = TextAlign.Start,
+                modifier = Modifier
+                    .fillMaxWidth()
+                ,
+                color = Color(0xFF595959)
+            )
+            Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFFF5F5F5), RoundedCornerShape(8.dp))
+                    .background(Color(0xFFF5F5F5), RoundedCornerShape(100.dp))
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
@@ -133,42 +151,56 @@ fun SentOtpScreen(
                     )
                 )
                 Image(
-                    painter = painterResource(id = R.drawable.ar), // Giả định icon checkmark
-                    contentDescription = "Đã xác nhận",
-                    modifier = Modifier.size(20.dp)
+                    painter = painterResource(id = R.drawable.copy),
+                    contentDescription = "Sao chép số điện thoại",
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clickable {
+                            clipboardManager.setText(AnnotatedString(state.phoneNumber))
+                            coroutineScope.launch {
+                                snackbarHostState.showSnackbar("Đã sao chép vào bộ nhớ tạm")
+                            }
+                        }
                 )
             }
 
             Spacer(modifier = Modifier.height(24.dp))
-            Button(
-                onClick = {
-                    viewModel.sendOtp(
-                        onSuccess = {
-                            navController.currentBackStackEntry?.savedStateHandle?.set("phoneNumber", state.phoneNumber)
-                            navController.navigate(Destination.OtpCheck.path)
-                        }
-                    )
-                },
-                enabled = !state.isLoading,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (!state.isLoading) Color(0xFF24A85D) else Color(0xFFBDE5CE),
-                    disabledContainerColor = Color(0xFFBDE5CE)
-                ),
-                shape = RoundedCornerShape(8.dp),
+            Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
             ) {
-                Text(
-                    text = "Gửi ngay",
-                    textAlign = TextAlign.Center,
-                    style = TextStyle(
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                        fontWeight = FontWeight(600),
-                        color = Color.White
+                Button(
+                    onClick = {
+                        // Mở ứng dụng tin nhắn mặc định
+                        val intent = Intent(Intent.ACTION_VIEW).apply {
+                            data = "sms:0386113225".toUri()
+                            putExtra("sms_body", state.phoneNumber)
+                        }
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        context.startActivity(intent)
+
+                    },
+                    enabled = true,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF24A85D),
+                        disabledContainerColor = Color(0xFFBDE5CE)
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                ) {
+                    Text(
+                        text = "Sao chép và gửi ngay",
+                        textAlign = TextAlign.Center,
+                        style = TextStyle(
+                            fontSize = 16.sp,
+                            lineHeight = 24.sp,
+                            fontWeight = FontWeight(600),
+                            color = Color.White
+                        )
                     )
-                )
+                }
             }
         }
     }

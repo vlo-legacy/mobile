@@ -1,7 +1,7 @@
-package com.f19.auth.login_screen.sent_otp_screen.ui.viewmodel
+package com.f19.auth.login_screen.send_message_screen.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
-import com.f19.auth.login_screen.sent_otp_screen.ui.SentOtpScreenState
+import com.f19.auth.login_screen.send_message_screen.ui.SendMessageScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -9,8 +9,8 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @HiltViewModel
-class SentOtpViewModel @Inject constructor() : ViewModel() {
-    private val _state = MutableStateFlow(SentOtpScreenState())
+class SendMessageViewModel @Inject constructor() : ViewModel() {
+    private val _state = MutableStateFlow(SendMessageScreenState())
     val state = _state.asStateFlow()
 
     fun clearMessage() {
