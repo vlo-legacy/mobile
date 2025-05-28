@@ -19,6 +19,7 @@ fun NavGraph(
     NavHost(
         navController = navHostController,
         startDestination = Destination.CheckPhone.path,
+//        startDestination = Destination.SentOtp.path,
         modifier = modifier,
     ) {
         otpCheck(navController = navHostController)

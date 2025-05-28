@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -17,7 +18,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
@@ -101,10 +102,9 @@ fun CheckPhoneScreen(
 
     LaunchedEffect(sheetState.isVisible) {
         focusManager.clearFocus()
-//        if (sheetState.isVisible) {
-//            viewModel.onEvent(CheckPhoneScreenEvent.GetAllCountry)
-//        }
     }
+
+    var showError by remember { mutableStateOf(false) }
 
     ModalBottomSheetLayout(
         sheetState = sheetState,
@@ -258,8 +258,8 @@ fun CheckPhoneScreen(
                     phoneNumber    = state.phoneNumber,
                     countryCode    = state.selectedCountryData.code,
                     countryFlagRes = state.selectedCountryData.flagRes,
-                    isFocused      = false,
                     onEvent        = viewModel::onEvent,
+                    showError =showError,
                     onShowSheet = {
 //                        skipHalfExpanded = !skipHalfExpanded
                         scope.launch { sheetState.show() }
@@ -273,9 +273,14 @@ fun CheckPhoneScreen(
                         listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                     ),
                     onClick = {
-//                        val fullPhoneNumber = "${countryCode.value}${phoneNumber.value}"
-                        if (state.phoneNumber.isNotEmpty()) {
-                            showDialog=true
+                        if (state.phoneNumber.isBlank()) {
+                            showError = true
+                            focusManager.clearFocus()
+                        } else {
+                            showError = false
+                            showDialog = true
+//                            focusManager.clearFocus()
+//                            navController.navigate(Destination.OtpCheck.path)
                         }
                     },
                     modifier = Modifier
@@ -327,14 +332,13 @@ fun PhoneNumberTextField(
     phoneNumber: String,
     countryCode: String,
     countryFlagRes: Int,
-    isFocused: Boolean,
+    showError: Boolean,
 //    showSheet: Boolean,
 //    searchQuery: String,
 //    filteredCountries: List<CountryData>,
     onEvent: (CheckPhoneScreenEvent) -> Unit,
     onShowSheet:()-> Unit
 ) {
-    var showError by remember { mutableStateOf(false) }
 
     Column {
         Row(
@@ -368,7 +372,8 @@ fun PhoneNumberTextField(
                         fontWeight = FontWeight(400),
                         color = Color(0xFF333333),
 
-                        )                )
+                        )
+                )
                 Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = Color(0xff333333))
                 Spacer(modifier = Modifier.width(10.dp))
                 Divider(
@@ -385,25 +390,56 @@ fun PhoneNumberTextField(
             BasicTextField(
                 value = phoneNumber,
                 keyboardOptions = KeyboardOptions.Default.copy(
-                    keyboardType = KeyboardType.Number
+                    keyboardType = KeyboardType.Phone
                 ),
-                onValueChange = { if(it.length==0) showError=true else onEvent(CheckPhoneScreenEvent.PhoneNumberChanged(it)) },
-                modifier = Modifier.weight(1f)
+                textStyle = TextStyle(
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xFF333333),
+                    ),
+                onValueChange = { newValue ->
+                    if (newValue.length <= 10) {
+                        onEvent(CheckPhoneScreenEvent.PhoneNumberChanged(newValue))
+                    } },
+
+                modifier = Modifier.weight(1f),
+                decorationBox = { innerTextField ->
+                    Box {
+                        if (phoneNumber.isEmpty()) {
+                            Text(
+                                text = "Vd:012345678",
+                                style = TextStyle(
+                                    fontSize = 16.sp,
+                                    lineHeight = 24.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFFA1A1A1),
+                                ),
+                            )
+                        }
+                        innerTextField()
+                    }
+                }
             )
         }
 
-        if(showError)Text(
-            "Không để trống số điện thoại, vui lòng nhập",
-            style = TextStyle(
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
-                fontFamily = fzPoppins,
-                fontWeight = FontWeight(400),
-                color = Color(0xFFE82B2E),
-                textAlign = TextAlign.Center
+        if(showError){
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "Không để trống số điện thoại, vui lòng nhập",
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xFFE82B2E),
 
-                )
-        )
+                ),
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 
@@ -644,23 +680,34 @@ fun ConfirmPhoneDialog(
             color = Color.White,
             tonalElevation = 8.dp,
             modifier = Modifier
-                .fillMaxWidth(0.9f)
+                .padding()
+                .height(340.dp)
+                .fillMaxWidth()
         ) {
             Column(
                 modifier = Modifier
-                    .padding(vertical = 24.dp, horizontal = 20.dp)
+                    .padding(horizontal = 20.dp, vertical = 20.dp),
+//                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 // Tiêu đề
                 Text(
                     text = "Tiếp tục với",
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = TextStyle(
+                        fontSize = 28.sp,
+                        lineHeight = 36.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(600),
+                        color = Color(0xFF333333),
+
+                        ),
                     modifier = Modifier.align(Alignment.CenterHorizontally)
                 )
 
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(19.dp))
 
-                // Radio cho số cũ nếu có
-                currentNumber?.let { number ->
+                Column (modifier = Modifier.width(180.dp), horizontalAlignment = Alignment.Start){
+                    currentNumber?.let { number ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
@@ -669,20 +716,30 @@ fun ConfirmPhoneDialog(
                                 selected = number
                                 onSelectNumber(number)
                             }
-                            .padding(vertical = 8.dp)
                     ) {
                         RadioButton(
                             selected = selected == number,
                             onClick = {
                                 selected = number
                                 onSelectNumber(number)
-                            }
+                            },
+                            colors = RadioButtonDefaults.colors(
+                                selectedColor = Color(0xFF24A85D),
+                                unselectedColor = Color.Gray
+                            )
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
                             text = number,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = if (selected == number) Color.Black else Color.Gray
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 22.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = if (selected == number) Color.Black else Color(0xFFA1A1A1),
+
+                                textAlign = TextAlign.Center,
+                            )
                         )
                     }
                 }
@@ -696,7 +753,6 @@ fun ConfirmPhoneDialog(
                             selected = "other"
                             onSelectNumber(null)
                         }
-                        .padding(vertical = 8.dp)
                 ) {
                     RadioButton(
                         selected = selected == "other",
@@ -712,24 +768,105 @@ fun ConfirmPhoneDialog(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = "Nhập số khác",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = if (selected == "other") Color.Black else Color.Gray
+                        style = TextStyle(
+                            fontSize = 16.sp,
+                            lineHeight = 22.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = if (selected == "other") Color.Black else Color(0xFFA1A1A1),
+
+                            textAlign = TextAlign.Center,
+                        )
                     )
                 }
+                }
+//                // Radio cho số cũ nếu có
+//                currentNumber?.let { number ->
+//                    Row(
+//                        verticalAlignment = Alignment.CenterVertically,
+//                        modifier = Modifier
+//                            .fillMaxWidth()
+//                            .clickable {
+//                                selected = number
+//                                onSelectNumber(number)
+//                            }
+//                    ) {
+//                        RadioButton(
+//                            selected = selected == number,
+//                            onClick = {
+//                                selected = number
+//                                onSelectNumber(number)
+//                            },
+//                            colors = RadioButtonDefaults.colors(
+//                                selectedColor = Color(0xFF24A85D),
+//                                unselectedColor = Color.Gray
+//                            )
+//                        )
+//                        Spacer(Modifier.width(8.dp))
+//                        Text(
+//                            text = number,
+//                            style = TextStyle(
+//                                fontSize = 16.sp,
+//                                lineHeight = 22.sp,
+//                                fontFamily = fzPoppins,
+//                                fontWeight = FontWeight(400),
+//                                color = if (selected == number) Color.Black else Color(0xFFA1A1A1),
+//
+//                                textAlign = TextAlign.Center,
+//                            )
+//                        )
+//                    }
+//                }
+//
+//                // Radio cho nhập số khác
+//                Row(
+//                    verticalAlignment = Alignment.CenterVertically,
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .clickable {
+//                            selected = "other"
+//                            onSelectNumber(null)
+//                        }
+//                ) {
+//                    RadioButton(
+//                        selected = selected == "other",
+//                        onClick = {
+//                            selected = "other"
+//                            onSelectNumber(null)
+//                        },
+//                        colors = RadioButtonDefaults.colors(
+//                            selectedColor = Color(0xFF24A85D),
+//                            unselectedColor = Color.Gray
+//                        )
+//                    )
+//                    Spacer(Modifier.width(8.dp))
+//                    Text(
+//                        text = "Nhập số khác",
+//                        style = TextStyle(
+//                            fontSize = 16.sp,
+//                            lineHeight = 22.sp,
+//                            fontFamily = fzPoppins,
+//                            fontWeight = FontWeight(400),
+//                            color = if (selected == "other") Color.Black else Color(0xFFA1A1A1),
+//
+//                            textAlign = TextAlign.Center,
+//                        )
+//                    )
+//                }
 
                 Spacer(Modifier.height(24.dp))
 
                 // Nút Tiếp tục
                 Button(
                     onClick = onConfirm,
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(100),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF24A85D),
                         contentColor = Color.White
                     ),
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
+                        .width(145.dp)
+                        .height(56.dp)
                 ) {
                     Text(text = "Tiếp tục", style = MaterialTheme.typography.titleMedium)
                 }
@@ -739,7 +876,14 @@ fun ConfirmPhoneDialog(
                 // Text Hủy
                 Text(
                     text = "Hủy",
-                    style = MaterialTheme.typography.bodyLarge.copy(color = Color.Gray),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(600),
+                        color = Color.Black,
+
+                        ),
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .clickable(onClick = onDismiss)
