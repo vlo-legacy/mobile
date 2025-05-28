@@ -1,0 +1,11 @@
+package com.f19.auth.check_phone.ui
+
+
+sealed class CheckPhoneScreenEvent {
+    data class PhoneNumberChanged(val number: String): CheckPhoneScreenEvent()
+    object ContinueClicked: CheckPhoneScreenEvent()
+    object ToggleCountrySheet: CheckPhoneScreenEvent()
+    data class CountrySelected(val code: String, val flagRes: Int): CheckPhoneScreenEvent()
+    data class CountrySearchChanged(val query: String): CheckPhoneScreenEvent()
+    object DismissCountrySheet: CheckPhoneScreenEvent()
+}
