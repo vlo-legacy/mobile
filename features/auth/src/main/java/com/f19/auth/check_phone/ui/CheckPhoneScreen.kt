@@ -68,6 +68,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,7 +77,7 @@ import androidx.compose.ui.window.Dialog
 fun CheckPhoneScreen(
 //    onContinue: (String) -> Unit,
     navController: NavController,
-    viewModel: CheckPhoneViewModel = viewModel()
+    viewModel: CheckPhoneViewModel = hiltViewModel()
 ) {
 
     val state by viewModel.state.collectAsState()
@@ -102,6 +104,13 @@ fun CheckPhoneScreen(
 
     LaunchedEffect(sheetState.isVisible) {
         focusManager.clearFocus()
+    }
+
+    LaunchedEffect(state.checkPhoneData) {
+        state.checkPhoneData?.let { data ->
+            // Điều hướng sang màn OTP
+            navController.navigate(Destination.OtpCheck.path)
+        }
     }
 
     var showError by remember { mutableStateOf(false) }
@@ -302,25 +311,29 @@ fun CheckPhoneScreen(
                             // numberOrNull == số cũ → chọn lại
                         },
                         onConfirm = {
-                            // Xử lý tiếp tục
-                            showDialog = false
+                            showDialog=false
+                            focusManager.clearFocus()
+                            viewModel.onEvent(CheckPhoneScreenEvent.ContinueClicked)
                         },
                         onDismiss = {
                             showDialog = false
                         }
                     )
                 }
+            }
+        }
 
-
-//            GradientButton(
-//                text     = "Truy cập ngay",
-//                enabled  = state.isContinueEnabled,
-//                onClick  = {
-//                    viewModel.onEvent(CheckPhoneScreenEvent.ContinueClicked)
-//                    navController.navigate(Destination.OtpCheck.path)
-//                },
-//                modifier = Modifier.fillMaxWidth().height(50.dp)
-//            )
+        if (state.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.4f)),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    color = Color.Green,
+                    modifier = Modifier.size(48.dp)
+                )
             }
         }
     }

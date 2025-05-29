@@ -6,7 +6,7 @@ data class VerifyOtpResponse(
     override val success: Boolean,
     val data: VerifyOtpData? = null
 ) : BaseResponse {
-    // Constructor phụ
+//     Constructor phụ
     constructor(data: VerifyOtpData? = null) : this(
         code = 0,
         message = "",

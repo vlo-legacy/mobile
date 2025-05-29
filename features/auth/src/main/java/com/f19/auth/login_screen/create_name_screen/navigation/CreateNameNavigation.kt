@@ -10,7 +10,7 @@ fun NavGraphBuilder.otpCheck(
     navController: NavController
 ) {
     composable(route = Destination.OtpCheck.path) {
-        OtpCheckRouter( // Sửa từ CreateRouter thành OtpCheckRouter (giả định lỗi đánh máy)
+        OtpCheckRouter(
             navController = navController
         )
     }

@@ -1,4 +1,5 @@
 package com.f19.auth.check_phone.ui
+import com.f19.model.response.CheckPhoneData
 import com.f19.resource.R
 data class CheckPhoneScreenState(
     val phoneNumber: String = "",
@@ -9,5 +10,8 @@ data class CheckPhoneScreenState(
     val showCountrySheet: Boolean = false,
     val countrySearchQuery: String = "",
     val countries: List<CountryData> = emptyList(),
-    val countriesSearch: List<CountryData> = emptyList()
+    val countriesSearch: List<CountryData> = emptyList(),
+    val isLoading: Boolean = false,
+    val error: String? = null,
+    val checkPhoneData : CheckPhoneData?=null,
 )

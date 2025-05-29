@@ -2,15 +2,27 @@ package com.f19.auth.check_phone.ui.viewmodel
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.f19.auth.check_phone.ui.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.CheckPhoneScreenState
 import com.f19.auth.check_phone.ui.CountryData
+import com.f19.domain.usecase.user.CheckPhoneUseCase
+import com.f19.domain.usecase.user.VerifyOtpUseCase
+import com.f19.model.request.CheckPhoneRequest
+import com.f19.model.request.LoginRequest
 import com.f19.resource.R
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+import kotlin.collections.joinToString
 
-class CheckPhoneViewModel : ViewModel() {
+@HiltViewModel
+class CheckPhoneViewModel @Inject constructor(
+    private val checkPhoneUseCase: CheckPhoneUseCase
+) : ViewModel(){
     private val _uiState = MutableStateFlow(CheckPhoneScreenState(countries = emptyList()))
     val state = _uiState.asStateFlow()
 
@@ -34,6 +46,11 @@ class CheckPhoneViewModel : ViewModel() {
             Log.e("CheckPhoneVM", "Failed to init countries", ex)
         }
     }
+//    fun checkPhone(phoneNumber: String, onSuccess: () -> Unit) {
+////        val state = _uiState.value
+//
+//
+//    }
 
     fun onEvent(event: CheckPhoneScreenEvent) {
         when (event) {
@@ -46,7 +63,51 @@ class CheckPhoneViewModel : ViewModel() {
                 }
             }
             CheckPhoneScreenEvent.ContinueClicked -> {
-                // xữ lý khi nhấn tiếp tục (ví dụ gọi API hoặc điều hướng)
+                val phone = state.value.phoneNumber
+                if (phone.isBlank()) return
+
+                viewModelScope.launch {
+                    _uiState.update { it.copy(isLoading = true,) }
+
+                    val request = CheckPhoneRequest(
+                        phone = phone,
+                        fullName = "String",
+                        transactionId = "String",
+                        fcmToken = "String",
+                        platform = "ANDROID",
+                        deviceModel = "haha123",
+                        manufacturer = "String",
+                        retryCount = 1221,
+                    )
+
+                    checkPhoneUseCase.execute(request)
+                        .onSuccess { resp ->
+                            if (resp.code == 200) {
+                                _uiState.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        checkPhoneData = resp.data
+                                    )
+                                }
+                                // Thông báo UI điều hướng bằng callback, event khác, v.v.
+                            } else {
+                                _uiState.update {
+                                    it.copy(
+                                        isLoading = false,
+                                    )
+                                }
+                            }
+                        }
+                        .onFailure { err ->
+                            Log.e("CheckPhoneVM", "API error", err)
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+//                                    errorMessage = err.localizedMessage ?: "Lỗi không xác định"
+                                )
+                            }
+                        }
+                }
             }
             CheckPhoneScreenEvent.ToggleCountrySheet -> {
                 _uiState.update { it.copy(showCountrySheet = !it.showCountrySheet) }

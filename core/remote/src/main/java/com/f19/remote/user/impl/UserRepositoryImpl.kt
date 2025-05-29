@@ -1,7 +1,9 @@
 package com.f19.remote.user.impl
 
+import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest
+import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.RegisterResponse
 import com.f19.model.response.VerifyOtpResponse
 import com.f19.network.api.UserApi
@@ -16,5 +18,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun login(request: LoginRequest): VerifyOtpResponse =
         userApi.login(request)
-        //
+
+    override suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse =
+        userApi.checkPhone(request)
 }
