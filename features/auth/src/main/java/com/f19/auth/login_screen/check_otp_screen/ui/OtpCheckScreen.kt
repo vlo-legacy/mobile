@@ -50,8 +50,10 @@ import fzPoppins
 
 @Composable
 fun OtpCheckScreen(
-    navController: NavController, //
+    navController: NavController,
     phoneNumber: String,
+    step: String,
+    transactionId: String,
     onResendCode: () -> Unit,
     viewModel: OtpCheckViewModel = viewModel()
 ) {
@@ -194,8 +196,12 @@ fun OtpCheckScreen(
                     onClick = {
                         viewModel.verifyOtp(
                             phoneNumber = phoneNumber,
+                            step = step,
+                            transactionId = transactionId,
                             onSuccess = {
-                                navController.currentBackStackEntry?.savedStateHandle?.set("phoneNumber", phoneNumber)
+                                navController.currentBackStackEntry?.savedStateHandle?.set("0386113224", phoneNumber)
+                                navController.currentBackStackEntry?.savedStateHandle?.set("LOGIN", step)
+                                navController.currentBackStackEntry?.savedStateHandle?.set("0123131", transactionId)
                                 navController.navigate(Destination.CreateName.path)
                             }
                         )
