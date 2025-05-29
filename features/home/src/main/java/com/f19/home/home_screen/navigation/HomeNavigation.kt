@@ -11,7 +11,6 @@ fun NavGraphBuilder.home(
     composable(route = Destination.Home.path) {
         HomeRouter(
             navController = navController,
-
         )
     }
 }

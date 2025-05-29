@@ -39,12 +39,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import com.f19.auth.check_phone.ui.viewmodel.CheckPhoneViewModel
 import com.f19.auth.login_screen.check_otp_screen.ui.viewmodel.OtpCheckViewModel
 import com.f19.common.constants.Destination
+import com.f19.common.constants.NavRoute
 import com.f19.designsystem.components.otpview.OtpAction
 import com.f19.designsystem.components.otpview.OtpInputField
+import com.f19.model.response.CheckPhoneData
 import com.f19.resource.R
 import fzPoppins
 
@@ -52,10 +56,8 @@ import fzPoppins
 fun OtpCheckScreen(
     navController: NavController,
     phoneNumber: String,
-    step: String,
-    transactionId: String,
-    onResendCode: () -> Unit,
-    viewModel: OtpCheckViewModel = viewModel()
+    viewModel: OtpCheckViewModel,
+    checkPhoneData:CheckPhoneData?
 ) {
     val state by viewModel.state.collectAsState()
     var otpValue by remember { mutableStateOf("") }
@@ -63,6 +65,9 @@ fun OtpCheckScreen(
     val focusRequesters = remember { List(5) { FocusRequester() } }
     val focusManager = LocalFocusManager.current
     val keyboardManager = LocalSoftwareKeyboardController.current
+
+
+
 
     ShowSnackbar(
         message = state.error,
@@ -196,12 +201,12 @@ fun OtpCheckScreen(
                     onClick = {
                         viewModel.verifyOtp(
                             phoneNumber = phoneNumber,
-                            step = step,
-                            transactionId = transactionId,
+                            step = checkPhoneData!!.step,
+                            transactionId = checkPhoneData.transactionId,
                             onSuccess = {
                                 navController.currentBackStackEntry?.savedStateHandle?.set("0386113224", phoneNumber)
-                                navController.currentBackStackEntry?.savedStateHandle?.set("LOGIN", step)
-                                navController.currentBackStackEntry?.savedStateHandle?.set("0123131", transactionId)
+                                navController.currentBackStackEntry?.savedStateHandle?.set("LOGIN", checkPhoneData.step)
+                                navController.currentBackStackEntry?.savedStateHandle?.set("0123131", checkPhoneData.transactionId)
                                 navController.navigate(Destination.CreateName.path)
                             }
                         )
@@ -245,7 +250,7 @@ fun OtpCheckScreen(
                         textAlign = TextAlign.Center
                     )
                 )
-                TextButton(onClick = onResendCode) {
+                TextButton(onClick = {}) {
                     Text(
                         "Gửi lại",
                         style = TextStyle(

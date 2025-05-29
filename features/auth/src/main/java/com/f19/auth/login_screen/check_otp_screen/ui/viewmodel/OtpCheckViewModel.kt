@@ -1,5 +1,6 @@
 package com.f19.auth.login_screen.check_otp_screen.ui.viewmodel
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreen
@@ -8,6 +9,7 @@ import com.f19.designsystem.components.otpview.OtpAction
 import com.f19.domain.usecase.user.RegisterUserUseCase
 import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.model.request.LoginRequest
+import com.f19.model.response.CheckPhoneResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -20,9 +22,13 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 @HiltViewModel
 class OtpCheckViewModel @Inject constructor(
+//    savedStateHandle: SavedStateHandle,
     private val verifyOtpUseCase: VerifyOtpUseCase
 ) : ViewModel() {
 //    private val _state = MutableStateFlow(OtpCheckScreenState())
+
+//    val checkPhoneData: CheckPhoneResponse? =
+//        savedStateHandle.get<CheckPhoneResponse>("checkPhoneData")
     private val _state = MutableStateFlow(OtpCheckScreenState())
     val state = _state.asStateFlow()
     fun clearMessage() {

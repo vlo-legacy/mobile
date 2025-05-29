@@ -1,25 +1,25 @@
 package com.f19.auth.login_screen.check_otp_screen.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreen
 import com.f19.auth.login_screen.check_otp_screen.ui.viewmodel.OtpCheckViewModel
+import com.f19.common.constants.NavRoute
+import com.f19.model.response.CheckPhoneData
+import com.f19.model.response.CheckPhoneResponse
 
 @Composable
 fun OtpCheckRouter(
     navController: NavController,
     phoneNumber: String?,
-    step: String?,
-    transactionId: String?,
-    viewModel: OtpCheckViewModel = hiltViewModel(),
 ) {
+    val recipe = navController.previousBackStackEntry?.savedStateHandle?.get<CheckPhoneData>("checkPhoneData")
     OtpCheckScreen(
-        viewModel = viewModel,
-        onResendCode = {},
-        phoneNumber = phoneNumber ?: "", // Giá trị mặc định nếu phoneNumber là null
-        step = step ?: "", // Giá trị mặc định nếu step là null
-        transactionId = transactionId ?: "", // Giá trị mặc định nếu transactionId là null
-        navController = navController
+        viewModel = hiltViewModel(),
+        phoneNumber = phoneNumber ?: "",
+        navController = navController,
+        checkPhoneData = recipe
     )
 }

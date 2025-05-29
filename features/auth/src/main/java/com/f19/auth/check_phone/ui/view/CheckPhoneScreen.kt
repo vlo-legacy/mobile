@@ -1,15 +1,11 @@
-package com.f19.auth.check_phone.ui
+package com.f19.auth.check_phone.ui.view
 
-import android.widget.ImageButton
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -20,64 +16,47 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.f19.auth.check_phone.ui.viewmodel.CheckPhoneViewModel
 import com.f19.auth.components.DeviceUtils
-import com.f19.auth.login_screen.check_otp_screen.ui.viewmodel.OtpCheckViewModel
 import com.f19.common.constants.Destination
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextObfuscationMode.Companion.Hidden
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.ListItem
 import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-
+import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CheckPhoneScreen(
 //    onContinue: (String) -> Unit,
     navController: NavController,
-    viewModel: CheckPhoneViewModel = hiltViewModel()
+    viewModel: CheckPhoneViewModel
 ) {
 
     val state by viewModel.state.collectAsState()
@@ -88,7 +67,7 @@ fun CheckPhoneScreen(
         (screenHeightDp.dp * 5f / 6f)
     }
     var skipHalfExpanded by remember { mutableStateOf(true) }
-    val sheetState = androidx.compose.material.rememberModalBottomSheetState(
+    val sheetState = rememberModalBottomSheetState(
         initialValue = ModalBottomSheetValue.Hidden,
         skipHalfExpanded = skipHalfExpanded
     )
@@ -109,7 +88,10 @@ fun CheckPhoneScreen(
     LaunchedEffect(state.checkPhoneData) {
         state.checkPhoneData?.let { data ->
             // Điều hướng sang màn OTP
-            navController.navigate(Destination.OtpCheck.path)
+            navController.currentBackStackEntry
+                ?.savedStateHandle
+                ?.set("checkPhoneData", state.checkPhoneData)
+            navController.navigate(Destination.OtpCheck.withArgs(state.phoneNumber))
         }
     }
 

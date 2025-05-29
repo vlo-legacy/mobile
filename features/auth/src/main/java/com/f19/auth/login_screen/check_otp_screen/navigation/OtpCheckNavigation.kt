@@ -11,36 +11,23 @@ import com.f19.common.constants.Destination
 fun NavGraphBuilder.otpCheck(navController: NavController) {
     composable(
         route = Destination.OtpCheck.withArgsFormat(
-            Destination.OtpCheck.phoneNumber,
-            Destination.OtpCheck.step,
-            Destination.OtpCheck.transactionId
+            Destination.OtpCheck.phoneNum,
         ),
         arguments = listOf(
-            navArgument(Destination.OtpCheck.phoneNumber) {
+            navArgument( Destination.OtpCheck.phoneNum) {
                 type = NavType.StringType
                 nullable = false
             },
-            navArgument(Destination.OtpCheck.step) {
-                type = NavType.StringType
-                nullable = false
-            },
-            navArgument(Destination.OtpCheck.transactionId) {
-                type = NavType.StringType
-                nullable = false
-            }
         ),
         deepLinks = listOf(navDeepLink {
-            uriPattern = "auth_app://{${Destination.OtpCheck.path}}/{${Destination.OtpCheck.phoneNumber}}/{${Destination.OtpCheck.step}}/{${Destination.OtpCheck.transactionId}}"
+            uriPattern =
+                "truecaller://{${Destination.OtpCheck.path}}/{${Destination.OtpCheck.phoneNum}}"
         })
     ) {
-        val phoneNumber = it.arguments?.getString(Destination.OtpCheck.phoneNumber)
-        val step = it.arguments?.getString(Destination.OtpCheck.step)
-        val transactionId = it.arguments?.getString(Destination.OtpCheck.transactionId)
+        val phoneNum = it.arguments?.getString(Destination.OtpCheck.phoneNum)
         OtpCheckRouter(
             navController = navController,
-            phoneNumber = phoneNumber,
-            step = step,
-            transactionId = transactionId
+            phoneNumber = phoneNum,
         )
     }
 }

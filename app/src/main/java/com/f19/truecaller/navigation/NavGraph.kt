@@ -4,11 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.navigation
 import com.f19.auth.check_phone.navigation.checkPhone
 import com.f19.auth.login_screen.check_otp_screen.navigation.otpCheck
 import com.f19.auth.login_screen.create_name_screen.navigation.createName
 import com.f19.auth.login_screen.send_message_screen.navigation.sendMessage
 import com.f19.common.constants.Destination
+import com.f19.common.constants.NavRoute
 import com.f19.home.home_screen.navigation.home
 
 
@@ -19,14 +21,25 @@ fun NavGraph(
 ) {
     NavHost(
         navController = navHostController,
-        startDestination = Destination.CheckPhone.path,
-//        startDestination = Destination.SentOtp.path,
+        startDestination = NavRoute.AuthRoute.route,
         modifier = modifier,
     ) {
-        otpCheck(navController = navHostController)
-        home(navController = navHostController)
-        checkPhone(navController = navHostController)
-        sendMessage(navController = navHostController)
-        createName(navController = navHostController)
+
+        navigation(
+            startDestination = Destination.CheckPhone.path,
+            route = NavRoute.AuthRoute.route
+        ) {
+            checkPhone(navController = navHostController)
+            otpCheck(navController = navHostController)
+            sendMessage(navController = navHostController)
+            createName(navController = navHostController)
+        }
+
+//        navigation(
+//            startDestination = Destination.Home.path,
+//            route = NavRoute.HomeRoute.route
+//        ) {
+//            home(navController = navHostController)
+//        }
     }
 }
