@@ -55,61 +55,116 @@ class OtpCheckViewModel @Inject constructor(
         }
     }
 
-    fun verifyOtp(phoneNumber: String, onSuccess: () -> Unit) {
+    fun verifyOtp(phoneNumber: String, step: String, transactionId: String, onSuccess: () -> Unit) {
         val state = _state.value
         val otpCode = state.code.joinToString("") { it?.toString() ?: "" }
         if (otpCode.length != 5) {
-            _state.update { it.copy(error = "Vui lòng nhập đủ 6 chữ số OTP") }
+            _state.update { it.copy(error = "Vui lòng nhập đủ 5 chữ số OTP") }
             println("Error: OTP length is ${otpCode.length}")
             return
         }
 
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
-            val request = LoginRequest( // Sửa thành VerifyOtpRequest
-                phone = phoneNumber,
-                otp = otpCode,
-                transactionId= phoneNumber,
-            )
-            println("Sending request: $request")
-            verifyOtpUseCase.execute(request)
-                .onSuccess { resp ->
-                    println("API Success: ${resp.message}")
-                    if (resp.code == 200) {
-                        _state.update {
-                            it.copy(
-                                isLoading = false,
-                                error = null,
-                                successMessage = "Xác thực OTP thành công!",
-                                status = resp.code.toString()
-                            )
+            when (step) {
+                "LOGIN" -> {
+                    val request = LoginRequest(
+                        phone = phoneNumber,
+                        otp = otpCode,
+                        transactionId = transactionId
+                    )
+                    println("Sending LOGIN request: $request")
+                    verifyOtpUseCase.execute(request)
+                        .onSuccess { resp ->
+                            println("API Success: ${resp.message}")
+                            if (resp.code == 200) {
+                                _state.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        error = null,
+                                        successMessage = "Đăng nhập thành công!",
+                                        status = resp.code.toString()
+                                    )
+                                }
+                                onSuccess()
+                            } else {
+                                println("Error: ${resp.message}")
+                                val userFriendlyError = resp.message
+                                _state.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        error = userFriendlyError,
+                                        successMessage = null,
+                                        status = resp.code.toString()
+                                    )
+                                }
+                            }
                         }
-                        onSuccess()
-                    } else {
-                        println("Error: ${resp.message}")
-                        val userFriendlyError = when (resp.message) {
-                            else -> resp.message
+                        .onFailure { err ->
+                            println("API Failure: ${err.message}")
+                            _state.update {
+                                it.copy(
+                                    isLoading = false,
+                                    error = err.message ?: "Lỗi xác thực OTP",
+                                    status = null
+                                )
+                            }
                         }
-                        _state.update {
-                            it.copy(
-                                isLoading = false,
-                                error = userFriendlyError,
-                                successMessage = null,
-                                status = resp.code.toString()
-                            )
-                        }
-                        onSuccess()
+                }
+//                "REGISTER" -> {
+//                    val request = RegisterRequest(
+//                        phone = phoneNumber,
+//                        otp = otpCode,
+//                        transactionId = transactionId
+//                    )
+//                    println("Sending REGISTER request: $request")
+//                    registerUserUseCase.execute(request)
+//                        .onSuccess { resp ->
+//                            println("API Success: ${resp.message}")
+//                            if (resp.code == 200) {
+//                                _state.update {
+//                                    it.copy(
+//                                        isLoading = false,
+//                                        error = null,
+//                                        successMessage = "Đăng ký thành công!",
+//                                        status = resp.code.toString()
+//                                    )
+//                                }
+//                                onSuccess()
+//                            } else {
+//                                println("Error: ${resp.message}")
+//                                val userFriendlyError = resp.message ?: "Lỗi không xác định"
+//                                _state.update {
+//                                    it.copy(
+//                                        isLoading = false,
+//                                        error = userFriendlyError,
+//                                        successMessage = null,
+//                                        status = resp.code.toString()
+//                                    )
+//                                }
+//                            }
+//                        }
+//                        .onFailure { err ->
+//                            println("API Failure: ${err.message}")
+//                            _state.update {
+//                                it.copy(
+//                                    isLoading = false,
+//                                    error = err.message ?: "Lỗi đăng ký",
+//                                    status = null
+//                                )
+//                            }
+//                        }
+//                }
+                else -> {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = "Step không hợp lệ: $step",
+                            successMessage = null
+                        )
                     }
                 }
-                .onFailure { err ->
-                    println("API Failure: ${err.message}")
-                    println(err.message)
-                    _state.update { it.copy(
-                        isLoading = false,
-                        error = err.message ?: "Lỗi xác thực OTP",
-                        status = null
-                    ) }
-                }
+            }
         }
     }
     private fun enterNumber(number: Int?, index: Int) {

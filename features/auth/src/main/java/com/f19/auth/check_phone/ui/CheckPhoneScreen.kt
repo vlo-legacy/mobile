@@ -370,7 +370,11 @@ fun CheckPhoneScreen(
                         listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                     ),
                     onClick = {
-                        navController.navigate(Destination.OtpCheck.path)
+                        val phoneNumber = "0386113222" // Thay bằng giá trị thực tế
+                        val step = "REGISTER" // Thay bằng giá trị thực tế
+                        val transactionId = "transaction123" // Thay bằng giá trị thực tế
+                        val route = Destination.OtpCheck.withArgs(phoneNumber, step, transactionId)
+                        navController.navigate(route)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
