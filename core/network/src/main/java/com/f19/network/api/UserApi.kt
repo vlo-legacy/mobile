@@ -18,6 +18,10 @@ interface UserApi {
     suspend fun login(
         @Body body: LoginRequest
     ): VerifyOtpResponse
+    @POST("v1/users/register")
+    suspend fun register(
+        @Body body: LoginRequest
+    ): VerifyOtpResponse
     @POST("v1/users/check")
     suspend fun checkPhone(
         @Body body: CheckPhoneRequest

@@ -8,7 +8,9 @@ import com.f19.model.response.RegisterResponse
 import com.f19.model.response.VerifyOtpResponse
 
 interface UserRepository {
-    suspend fun register(request: RegisterRequest): RegisterResponse
+//    suspend fun register(request: RegisterRequest): RegisterResponse
     suspend fun login(request: LoginRequest): VerifyOtpResponse
+    suspend fun register(request: LoginRequest): VerifyOtpResponse
     suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse
+
 }

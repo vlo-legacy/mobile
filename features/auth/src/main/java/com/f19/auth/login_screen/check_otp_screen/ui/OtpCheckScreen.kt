@@ -132,8 +132,7 @@ fun OtpCheckScreen(
                 modifier = Modifier
                     .height(56.dp) // Chiều cao của vùng bấm
                     .padding(end = 10.dp)
-                    .clickable { navController.popBackStack()
-                               },
+                    .clickable { navController.popBackStack() },
                 contentAlignment = Alignment.CenterStart // Căn hình ảnh theo chiều dọc
             ) {
                 Image(
@@ -205,15 +204,21 @@ fun OtpCheckScreen(
                             step = checkPhoneData!!.step,
                             transactionId = checkPhoneData.transactionId,
                             onSuccess = {
-                                if(checkPhoneData.step=="REGISTER"){
-                                    navController.currentBackStackEntry?.savedStateHandle?.set("0386113224", phoneNumber)
-                                    navController.currentBackStackEntry?.savedStateHandle?.set("LOGIN", checkPhoneData.step)
-                                    navController.currentBackStackEntry?.savedStateHandle?.set("0123131", checkPhoneData.transactionId)
-                                    navController.navigate(Destination.CreateName.path)
-                                }else{
-                                    navController.navigate(NavRoute.HomeRoute.route) {
-                                        popUpTo(NavRoute.AuthRoute.route) { inclusive = true }
+//                                navController.currentBackStackEntry?.savedStateHandle?.set("0386113224", phoneNumber)
+//                                navController.currentBackStackEntry?.savedStateHandle?.set("LOGIN", checkPhoneData.step)
+//                                navController.currentBackStackEntry?.savedStateHandle?.set("0123131", checkPhoneData.transactionId)
+                                try {
+                                    if(checkPhoneData!!.step=="LOGIN"){
+                                        navController.navigate(Destination.Home.path)
+                                        println(" LOGIN SUCCESS ${checkPhoneData!!.step}")
                                     }
+
+                                    else{
+                                        println(" LOGIN NO ${checkPhoneData!!.step}")
+                                        navController.navigate(Destination.CreateName.path)
+                                    }
+                                } catch (e: Exception) {
+                                    println("Navigation error: ${e.message}")
                                 }
                             }
                         )

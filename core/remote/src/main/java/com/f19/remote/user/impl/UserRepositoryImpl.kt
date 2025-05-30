@@ -13,11 +13,14 @@ import javax.inject.Inject
 class UserRepositoryImpl @Inject constructor(
     private val userApi: UserApi
 ) : UserRepository {
-    override suspend fun register(request: RegisterRequest): RegisterResponse =
-        userApi.registerUser(request)
+//    override suspend fun register(request: RegisterRequest): RegisterResponse =
+//        userApi.registerUser(request)
 
     override suspend fun login(request: LoginRequest): VerifyOtpResponse =
         userApi.login(request)
+
+    override suspend fun register(request: LoginRequest): VerifyOtpResponse =
+        userApi.register(request)
 
     override suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse =
         userApi.checkPhone(request)
