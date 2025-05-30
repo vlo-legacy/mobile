@@ -13,6 +13,7 @@ interface UserRepository {
 //    suspend fun register(request: RegisterRequest): RegisterResponse
     suspend fun login(request: LoginRequest): VerifyOtpResponse
     suspend fun register(request: LoginRequest): VerifyOtpResponse
+    suspend fun resendOtp(request: LoginRequest): VerifyOtpResponse
     suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse
 
     suspend fun createName(request: CreateNameRequest): CreateNameResponse

@@ -24,6 +24,10 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun register(request: LoginRequest): VerifyOtpResponse =
         userApi.register(request)
 
+    override suspend fun resendOtp(request: LoginRequest): VerifyOtpResponse  =
+    userApi.resendOtp(request)
+
+
     override suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse =
         userApi.checkPhone(request)
 

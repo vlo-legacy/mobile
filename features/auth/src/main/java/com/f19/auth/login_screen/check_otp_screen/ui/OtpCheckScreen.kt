@@ -40,9 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.f19.auth.check_phone.ui.viewmodel.CheckPhoneViewModel
 import com.f19.auth.login_screen.check_otp_screen.ui.viewmodel.OtpCheckViewModel
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
@@ -51,6 +49,7 @@ import com.f19.designsystem.components.otpview.OtpInputField
 import com.f19.model.response.CheckPhoneData
 import com.f19.resource.R
 import fzPoppins
+import kotlinx.coroutines.delay
 
 @Composable
 fun OtpCheckScreen(
@@ -66,6 +65,8 @@ fun OtpCheckScreen(
     val focusRequesters = remember { List(5) { FocusRequester() } }
     val focusManager = LocalFocusManager.current
     val keyboardManager = LocalSoftwareKeyboardController.current
+    var resendTimer by remember { mutableStateOf(60) }
+    var isTimerActive by remember { mutableStateOf(false) }
 
     ShowSnackbar(
         message = state.error,
@@ -96,7 +97,6 @@ fun OtpCheckScreen(
         }
     }
 
-    // Theo dõi state.verifyOtpData để lưu vào SavedStateHandle và điều hướng
     LaunchedEffect(state.verifyOtpData, state.successMessage) {
         if (state.successMessage == "Đăng ký thành công!" && state.verifyOtpData != null) {
             println("LaunchedEffect: Saving VerifyOtpData to SavedStateHandle: ${state.verifyOtpData}")
@@ -114,6 +114,13 @@ fun OtpCheckScreen(
                     )
                 )
             }
+        }
+    }
+
+    LaunchedEffect(isTimerActive, resendTimer) {
+        if (isTimerActive && resendTimer > 0) {
+            delay(1000L)
+            resendTimer -= 1
         }
     }
 
@@ -219,7 +226,7 @@ fun OtpCheckScreen(
                     onClick = {
                         viewModel.verifyOtp(
                             phoneNumber = phoneNumber,
-                            step = checkPhoneData?.step ?: "", // Xử lý null an toàn
+                            step = checkPhoneData?.step ?: "",
                             transactionId = checkPhoneData?.transactionId ?: transactionId,
                             onSuccess = {
                                 if (checkPhoneData?.step == "LOGIN") {
@@ -227,7 +234,6 @@ fun OtpCheckScreen(
                                     navController.navigate(Destination.Home.path)
                                     println("LOGIN SUCCESS ${checkPhoneData.step}")
                                 }
-                                // Điều hướng cho REGISTER được xử lý trong LaunchedEffect
                             }
                         )
                     },
@@ -259,29 +265,54 @@ fun OtpCheckScreen(
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(
-                    "Chưa nhận được mã OTP?",
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF595959),
-                        textAlign = TextAlign.Center
-                    )
-                )
-                TextButton(onClick = {}) {
+                if (isTimerActive) {
                     Text(
-                        "Gửi lại",
+                        text = "Bạn có thể yêu cầu gửi lại sau: 0:${resendTimer.toString().padStart(2, '0')}",
                         style = TextStyle(
                             fontSize = 14.sp,
                             lineHeight = 20.sp,
                             fontFamily = fzPoppins,
                             fontWeight = FontWeight(400),
-                            color = Color(0xFF24A85D),
+                            color = Color(0xFF595959),
                             textAlign = TextAlign.Center
                         )
                     )
+                } else {
+                    Text(
+                        "Chưa nhận được mã OTP?",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF595959),
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                    TextButton(onClick = {
+                        viewModel.resendOtp(
+                            phoneNumber = phoneNumber,
+                            transactionId = checkPhoneData?.transactionId ?: transactionId,
+                            onSuccess = { success ->
+                                if (success) {
+                                    resendTimer = 60
+                                    isTimerActive = true
+                                }
+                            }
+                        )
+                    }) {
+                        Text(
+                            "Gửi lại",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF24A85D),
+                                textAlign = TextAlign.Center
+                            )
+                        )
+                    }
                 }
             }
         }

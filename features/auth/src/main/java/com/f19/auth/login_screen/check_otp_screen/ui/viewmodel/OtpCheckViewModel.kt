@@ -1,29 +1,25 @@
 package com.f19.auth.login_screen.check_otp_screen.ui.viewmodel
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreen
 import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreenState
 import com.f19.designsystem.components.otpview.OtpAction
 import com.f19.domain.usecase.user.RegisterUseCase
+import com.f19.domain.usecase.user.ResendOtpUseCase
 import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.model.request.LoginRequest
-import com.f19.model.response.CheckPhoneResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
+
 @HiltViewModel
 class OtpCheckViewModel @Inject constructor(
     private val verifyOtpUseCase: VerifyOtpUseCase,
-    private val registerUseCase: RegisterUseCase
+    private val registerUseCase: RegisterUseCase,
+    private val resendOtpUseCase: ResendOtpUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(OtpCheckScreenState())
     val state = _state.asStateFlow()
@@ -51,6 +47,58 @@ class OtpCheckViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    fun resendOtp(phoneNumber: String, transactionId: String?, onSuccess: (Boolean) -> Unit) {
+        _state.update { it.copy(isLoading = true, error = null) }
+        viewModelScope.launch {
+            val request = LoginRequest(
+                phone = phoneNumber,
+                oldTransactionId = transactionId
+            )
+            println("Sending RESEND OTP request: $request")
+            resendOtpUseCase.execute(request)
+                .onSuccess { resp ->
+                    println("API Success: ${resp.message}, data=${resp.data}")
+                    if (resp.success) {
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                error = null,
+                                successMessage = "Gửi lại mã OTP thành công!",
+                                status = resp.code.toString(),
+                                verifyOtpData = resp.data
+                            )
+                        }
+                        println("Calling onSuccess for RESEND OTP with true")
+                        onSuccess(true)
+                    } else {
+                        println("Error: ${resp.message}")
+                        val userFriendlyError = resp.message
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                error = userFriendlyError,
+                                successMessage = null,
+                                status = resp.code.toString(),
+                                verifyOtpData = resp.data
+                            )
+                        }
+                        onSuccess(false)
+                    }
+                }
+                .onFailure { err ->
+                    println("API Failure: ${err.message}")
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = err.message ?: "Lỗi gửi lại mã OTP",
+                            status = null
+                        )
+                    }
+                    onSuccess(false)
+                }
         }
     }
 

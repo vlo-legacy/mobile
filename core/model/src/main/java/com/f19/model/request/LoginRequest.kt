@@ -5,7 +5,8 @@ class LoginRequest (
     val otp: String? = null,
     val transactionId: String? = null,
     val step: String? = null,
-    val retryCount: String? = null
+    val retryCount: String? = null,
+    val oldTransactionId: String? = null,
     )
 
 //{
