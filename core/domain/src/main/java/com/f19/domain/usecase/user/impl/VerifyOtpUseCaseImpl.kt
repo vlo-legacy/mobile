@@ -1,6 +1,5 @@
 package com.f19.domain.usecase.user.impl
 
-import com.f19.domain.usecase.user.RegisterUserUseCase
 import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest

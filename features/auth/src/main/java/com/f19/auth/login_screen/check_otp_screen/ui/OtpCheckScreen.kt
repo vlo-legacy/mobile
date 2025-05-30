@@ -199,15 +199,28 @@ fun OtpCheckScreen(
             ) {
                 Button(
                     onClick = {
+                        print(" LOGINSending LOGIN request: ${checkPhoneData!!.step}")
                         viewModel.verifyOtp(
                             phoneNumber = phoneNumber,
                             step = checkPhoneData!!.step,
                             transactionId = checkPhoneData.transactionId,
                             onSuccess = {
-                                navController.currentBackStackEntry?.savedStateHandle?.set("0386113224", phoneNumber)
-                                navController.currentBackStackEntry?.savedStateHandle?.set("LOGIN", checkPhoneData.step)
-                                navController.currentBackStackEntry?.savedStateHandle?.set("0123131", checkPhoneData.transactionId)
-                                navController.navigate(Destination.CreateName.path)
+//                                navController.currentBackStackEntry?.savedStateHandle?.set("0386113224", phoneNumber)
+//                                navController.currentBackStackEntry?.savedStateHandle?.set("LOGIN", checkPhoneData.step)
+//                                navController.currentBackStackEntry?.savedStateHandle?.set("0123131", checkPhoneData.transactionId)
+                                try {
+                                    if(checkPhoneData!!.step=="LOGIN"){
+                                        navController.navigate(Destination.Home.path)
+                                        println(" LOGIN SUCCESS ${checkPhoneData!!.step}")
+                                    }
+
+                                    else{
+                                        println(" LOGIN NO ${checkPhoneData!!.step}")
+                                        navController.navigate(Destination.CreateName.path)
+                                    }
+                                } catch (e: Exception) {
+                                    println("Navigation error: ${e.message}")
+                                }
                             }
                         )
                     },

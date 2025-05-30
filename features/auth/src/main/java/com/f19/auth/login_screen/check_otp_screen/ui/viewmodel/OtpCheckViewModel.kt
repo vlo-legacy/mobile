@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreen
 import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreenState
 import com.f19.designsystem.components.otpview.OtpAction
-import com.f19.domain.usecase.user.RegisterUserUseCase
+import com.f19.domain.usecase.user.RegisterUseCase
 import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.model.request.LoginRequest
 import com.f19.model.response.CheckPhoneResponse
@@ -23,7 +23,8 @@ import javax.inject.Inject
 @HiltViewModel
 class OtpCheckViewModel @Inject constructor(
 //    savedStateHandle: SavedStateHandle,
-    private val verifyOtpUseCase: VerifyOtpUseCase
+    private val verifyOtpUseCase: VerifyOtpUseCase,
+    private val registerUseCase: RegisterUseCase
 ) : ViewModel() {
 //    private val _state = MutableStateFlow(OtpCheckScreenState())
 
@@ -82,8 +83,8 @@ class OtpCheckViewModel @Inject constructor(
                     println("Sending LOGIN request: $request")
                     verifyOtpUseCase.execute(request)
                         .onSuccess { resp ->
-                            println("API Success: ${resp.message}")
-                            if (resp.code == 200) {
+                            println("API Success: ${resp.message}.  ${resp.code}")
+                            if (resp.success) {
                                 _state.update {
                                     it.copy(
                                         isLoading = false,
@@ -91,7 +92,9 @@ class OtpCheckViewModel @Inject constructor(
                                         successMessage = "Đăng nhập thành công!",
                                         status = resp.code.toString()
                                     )
+
                                 }
+                                println("Calling onSuccess for LOGIN")
                                 onSuccess()
                             } else {
                                 println("Error: ${resp.message}")
@@ -117,50 +120,51 @@ class OtpCheckViewModel @Inject constructor(
                             }
                         }
                 }
-//                "REGISTER" -> {
-//                    val request = RegisterRequest(
-//                        phone = phoneNumber,
-//                        otp = otpCode,
-//                        transactionId = transactionId
-//                    )
-//                    println("Sending REGISTER request: $request")
-//                    registerUserUseCase.execute(request)
-//                        .onSuccess { resp ->
-//                            println("API Success: ${resp.message}")
-//                            if (resp.code == 200) {
-//                                _state.update {
-//                                    it.copy(
-//                                        isLoading = false,
-//                                        error = null,
-//                                        successMessage = "Đăng ký thành công!",
-//                                        status = resp.code.toString()
-//                                    )
-//                                }
-//                                onSuccess()
-//                            } else {
-//                                println("Error: ${resp.message}")
-//                                val userFriendlyError = resp.message ?: "Lỗi không xác định"
-//                                _state.update {
-//                                    it.copy(
-//                                        isLoading = false,
-//                                        error = userFriendlyError,
-//                                        successMessage = null,
-//                                        status = resp.code.toString()
-//                                    )
-//                                }
-//                            }
-//                        }
-//                        .onFailure { err ->
-//                            println("API Failure: ${err.message}")
-//                            _state.update {
-//                                it.copy(
-//                                    isLoading = false,
-//                                    error = err.message ?: "Lỗi đăng ký",
-//                                    status = null
-//                                )
-//                            }
-//                        }
-//                }
+                "REGISTER" -> {
+                    val request = LoginRequest(
+                        phone = phoneNumber,
+                        otp = otpCode,
+                        transactionId = transactionId
+                    )
+                    println("Sending REGISTER request: $request")
+                    registerUseCase.execute(request)
+                        .onSuccess { resp ->
+                            println("API Success: ${resp.message}")
+                            if (resp.success) {
+                                _state.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        error = null,
+                                        successMessage = "Đăng ký thành công!",
+                                        status = resp.code.toString()
+                                    )
+                                }
+                                println("Calling onSuccess for REGISTER")
+                                onSuccess()
+                            } else {
+                                println("Error: ${resp.message}")
+                                val userFriendlyError = resp.message
+                                _state.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        error = userFriendlyError,
+                                        successMessage = null,
+                                        status = resp.code.toString()
+                                    )
+                                }
+                            }
+                        }
+                        .onFailure { err ->
+                            println("API Failure: ${err.message}")
+                            _state.update {
+                                it.copy(
+                                    isLoading = false,
+                                    error = err.message ?: "Lỗi đăng ký",
+                                    status = null
+                                )
+                            }
+                        }
+                }
                 else -> {
                     _state.update {
                         it.copy(

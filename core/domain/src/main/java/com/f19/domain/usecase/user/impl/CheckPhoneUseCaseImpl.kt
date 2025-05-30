@@ -1,7 +1,6 @@
 package com.f19.domain.usecase.user.impl
 
 import com.f19.domain.usecase.user.CheckPhoneUseCase
-import com.f19.domain.usecase.user.RegisterUserUseCase
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.RegisterRequest
 import com.f19.model.response.CheckPhoneResponse
