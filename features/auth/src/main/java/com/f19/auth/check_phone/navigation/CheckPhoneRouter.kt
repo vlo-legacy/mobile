@@ -9,7 +9,7 @@ import com.f19.auth.check_phone.ui.viewmodel.CheckPhoneViewModel
 @Composable
 fun CheckPhoneRouter(
     navController: NavController,
-    viewModel: CheckPhoneViewModel = hiltViewModel(), // Can be removed if not used
+    viewModel: CheckPhoneViewModel = hiltViewModel(),
 ) {
     CheckPhoneScreen(
 //        onContinue = { fullPhoneNumber ->

@@ -83,7 +83,7 @@ class OtpCheckViewModel @Inject constructor(
                     verifyOtpUseCase.execute(request)
                         .onSuccess { resp ->
                             println("API Success: ${resp.message}")
-                            if (resp.code == 200) {
+                            if (resp.success) {
                                 _state.update {
                                     it.copy(
                                         isLoading = false,

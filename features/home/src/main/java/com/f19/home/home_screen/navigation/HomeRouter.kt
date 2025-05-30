@@ -1,21 +1,18 @@
 package com.f19.home.home_screen.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.f19.home.home_screen.ui.HomeScreen
+import com.f19.home.home_screen.ui.view.HomeScreen
+import com.f19.home.home_screen.ui.viewmodel.HomeScreenViewModel
 
 @Composable
 fun HomeRouter(
     navController: NavController,
-//    viewModel: LoginOtpViewModel = hiltViewModel(),
+    viewModel: HomeScreenViewModel = hiltViewModel(),
 ) {
     HomeScreen(
-//        viewModel = viewModel, // Truyền viewModel vào LoginOtpScreen
-//        onLoginWithPassword = {
-//            navController.navigate(Destination.LoginPassword.path) // Điều hướng đến màn hình LoginPassword
-//        },
-//        onLoginWithOTP = {
-//            navController.navigate(Destination.OtpCheck.path) // Điều hướng đến màn hình OtpCheck
-//        }
+        viewModel = viewModel,
+        navController = navController
     )
 }

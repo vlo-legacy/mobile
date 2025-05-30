@@ -49,6 +49,10 @@ class CheckPhoneViewModel @Inject constructor(
 //
 //    }
 
+    fun clearCheckPhoneData() {
+        _uiState.update { it.copy(checkPhoneData = null) }
+    }
+
     fun onEvent(event: CheckPhoneScreenEvent) {
         when (event) {
             is CheckPhoneScreenEvent.PhoneNumberChanged -> {

@@ -35,11 +35,11 @@ fun NavGraph(
             createName(navController = navHostController)
         }
 
-//        navigation(
-//            startDestination = Destination.Home.path,
-//            route = NavRoute.HomeRoute.route
-//        ) {
-//            home(navController = navHostController)
-//        }
+        navigation(
+            startDestination = Destination.Home.path,
+            route = NavRoute.HomeRoute.route
+        ) {
+            home(navController = navHostController)
+        }
     }
 }
