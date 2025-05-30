@@ -49,6 +49,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true // Bật desugaring
     }
     kotlinOptions {
         jvmTarget = "11"
@@ -66,6 +67,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3") // Cập nhật lên 2.1.3
 
     // Common
     implementation(libs.androidx.core.ktx)
@@ -99,7 +101,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
-    // splash
+    // Splash
     implementation(libs.splash.screen)
 
     // For dynamic features
@@ -109,20 +111,21 @@ dependencies {
 //    implementation(libs.review)
 //    implementation(libs.app.update)
 
-
     // Modules
     implementation(project(":core:designsystem"))
     implementation(project(":core:common"))
     implementation(project(":core:l10n"))
     implementation(project(":core:domain"))
     implementation(project(":core:model"))
+    implementation(project(":core:remote"))
+    implementation(project(":core:local"))
+    implementation(project(":core:notification"))
     implementation(project(":features:home"))
     implementation(project(":features:auth"))
     implementation(project(":features:quotes"))
     implementation(project(":features:quotedetail"))
     implementation(project(":features:favorite"))
     implementation(project(":features:profile"))
-    implementation(project(":core:notification"))
     implementation("com.google.firebase:firebase-messaging:24.1.1")
 //    implementation(project(":dynamicfeature:df1"))
 }

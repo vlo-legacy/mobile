@@ -46,6 +46,7 @@ accompanistPagerVersion="0.36.0"
 accompanistPagerIndicatorsVersion="0.36.0"
 benchmarkCommonVersion = "1.3.4"
 squareupOkhttp3Version = "4.9.3"
+playServicesBasementVersion = "18.7.0"
 
 [libraries]
 androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayoutCompose" }
@@ -107,6 +108,7 @@ accompanist-pager-indicators = { group = "com.google.accompanist", name = "accom
 androidx-benchmark-common = { group = "androidx.benchmark", name = "benchmark-common", version.ref = "benchmarkCommonVersion" }
 squareup-okhttp3 = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "squareupOkhttp3Version" }
 squareup-okhttp3-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "squareupOkhttp3Version" }
+play-services-basement = { group = "com.google.android.gms", name = "play-services-basement", version.ref = "playServicesBasementVersion" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
