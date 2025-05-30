@@ -96,7 +96,7 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             Column {
-                // Search bar
+                Spacer(modifier = Modifier.height(50.dp))
                 OutlinedTextField(
                     value = search,
                     onValueChange = { search = it },
