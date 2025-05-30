@@ -1,9 +1,11 @@
 package com.f19.network.api
 
 import com.f19.model.request.CheckPhoneRequest
+import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest
 import com.f19.model.response.CheckPhoneResponse
+import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.RegisterResponse
 import com.f19.model.response.VerifyOtpResponse
 import retrofit2.http.Body
@@ -26,4 +28,8 @@ interface UserApi {
     suspend fun checkPhone(
         @Body body: CheckPhoneRequest
     ): CheckPhoneResponse
+    @POST("v1/users/completion-info")
+    suspend fun createName(
+        @Body body: CreateNameRequest
+    ): CreateNameResponse
 }

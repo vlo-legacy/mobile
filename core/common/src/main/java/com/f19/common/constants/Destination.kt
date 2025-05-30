@@ -12,9 +12,14 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object Profile : Destination(path = "profile")
     data object OtpCheck : Destination(path = "otp_check") {
         const val phoneNum = "phoneNum"
+
     }
     data object SentOtp : Destination(path = "sent_otp"){}
-    data object CreateName : Destination(path = "create_name"){}
+    data object CreateName : Destination(path = "create_name"){
+        const val phoneNumber = "phoneNum"
+        const val transactionId = "transactionId"
+        const val sessionToken = "sessionToken"
+    }
     data object CheckPhone : Destination(path = "check_phone"){}
 
 }

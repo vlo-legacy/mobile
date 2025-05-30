@@ -22,47 +22,39 @@ import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 @HiltViewModel
 class OtpCheckViewModel @Inject constructor(
-//    savedStateHandle: SavedStateHandle,
     private val verifyOtpUseCase: VerifyOtpUseCase,
     private val registerUseCase: RegisterUseCase
 ) : ViewModel() {
-//    private val _state = MutableStateFlow(OtpCheckScreenState())
-
-//    val checkPhoneData: CheckPhoneResponse? =
-//        savedStateHandle.get<CheckPhoneResponse>("checkPhoneData")
     private val _state = MutableStateFlow(OtpCheckScreenState())
     val state = _state.asStateFlow()
+
     fun clearMessage() {
         _state.update { it.copy(error = null, successMessage = null) }
     }
 
     fun onAction(action: OtpAction) {
-        when(action) {
+        when (action) {
             is OtpAction.OnChangeFieldFocused -> {
-                _state.update { it.copy(
-                    focusedIndex = action.index
-                ) }
+                _state.update { it.copy(focusedIndex = action.index) }
             }
             is OtpAction.OnEnterNumber -> {
                 enterNumber(action.number, action.index)
             }
             OtpAction.OnKeyboardBack -> {
                 val previousIndex = getPreviousFocusedIndex(state.value.focusedIndex)
-                _state.update { it.copy(
-                    code = it.code.mapIndexed { index, number ->
-                        if(index == previousIndex) {
-                            null
-                        } else {
-                            number
-                        }
-                    },
-                    focusedIndex = previousIndex
-                ) }
+                _state.update {
+                    it.copy(
+                        code = it.code.mapIndexed { index, number ->
+                            if (index == previousIndex) null else number
+                        },
+                        focusedIndex = previousIndex
+                    )
+                }
             }
         }
     }
 
-    fun verifyOtp(phoneNumber: String, step: String, transactionId: String, onSuccess: () -> Unit) {
+    fun verifyOtp(phoneNumber: String, step: String, transactionId: String?, onSuccess: () -> Unit) {
         val state = _state.value
         val otpCode = state.code.joinToString("") { it?.toString() ?: "" }
         if (otpCode.length != 5) {
@@ -83,16 +75,18 @@ class OtpCheckViewModel @Inject constructor(
                     println("Sending LOGIN request: $request")
                     verifyOtpUseCase.execute(request)
                         .onSuccess { resp ->
-                            println("API Success: ${resp.message}")
+                            println("API Success: ${resp.message}, data=${resp.data}")
                             if (resp.success) {
                                 _state.update {
                                     it.copy(
                                         isLoading = false,
                                         error = null,
                                         successMessage = "Đăng nhập thành công!",
-                                        status = resp.code.toString()
+                                        status = resp.code.toString(),
+                                        verifyOtpData = resp.data
                                     )
                                 }
+                                println("Calling onSuccess for LOGIN")
                                 onSuccess()
                             } else {
                                 println("Error: ${resp.message}")
@@ -102,7 +96,8 @@ class OtpCheckViewModel @Inject constructor(
                                         isLoading = false,
                                         error = userFriendlyError,
                                         successMessage = null,
-                                        status = resp.code.toString()
+                                        status = resp.code.toString(),
+                                        verifyOtpData = resp.data
                                     )
                                 }
                             }
@@ -127,17 +122,19 @@ class OtpCheckViewModel @Inject constructor(
                     println("Sending REGISTER request: $request")
                     registerUseCase.execute(request)
                         .onSuccess { resp ->
-                            println("API Success: ${resp.message}")
+                            println("API Success: ${resp.message}, data=${resp.data}")
                             if (resp.success) {
                                 _state.update {
                                     it.copy(
                                         isLoading = false,
                                         error = null,
                                         successMessage = "Đăng ký thành công!",
-                                        status = resp.code.toString()
+                                        status = resp.code.toString(),
+                                        verifyOtpData = resp.data
                                     )
                                 }
                                 println("Calling onSuccess for REGISTER")
+                                println("Đăng ký thành ${resp.data}")
                                 onSuccess()
                             } else {
                                 println("Error: ${resp.message}")
@@ -147,7 +144,8 @@ class OtpCheckViewModel @Inject constructor(
                                         isLoading = false,
                                         error = userFriendlyError,
                                         successMessage = null,
-                                        status = resp.code.toString()
+                                        status = resp.code.toString(),
+                                        verifyOtpData = resp.data
                                     )
                                 }
                             }
@@ -175,25 +173,28 @@ class OtpCheckViewModel @Inject constructor(
             }
         }
     }
+
     private fun enterNumber(number: Int?, index: Int) {
         val newCode = state.value.code.mapIndexed { currentIndex, currentNumber ->
-            if(currentIndex == index) number else currentNumber
+            if (currentIndex == index) number else currentNumber
         }
         val wasNumberRemoved = number == null
-        _state.update { it.copy(
-            code = newCode,
-            focusedIndex = if(wasNumberRemoved || it.code.getOrNull(index) != null) {
-                it.focusedIndex
-            } else {
-                getNextFocusedTextFieldIndex(
-                    currentCode = it.code,
-                    currentFocusedIndex = it.focusedIndex
-                )
-            },
-            isValid = if(newCode.none { it == null }) {
-                newCode.joinToString("") == "0000"
-            } else null
-        ) }
+        _state.update {
+            it.copy(
+                code = newCode,
+                focusedIndex = if (wasNumberRemoved || it.code.getOrNull(index) != null) {
+                    it.focusedIndex
+                } else {
+                    getNextFocusedTextFieldIndex(
+                        currentCode = it.code,
+                        currentFocusedIndex = it.focusedIndex
+                    )
+                },
+                isValid = if (newCode.none { it == null }) {
+                    newCode.joinToString("") == "0000"
+                } else null
+            )
+        }
     }
 
     private fun getPreviousFocusedIndex(currentIndex: Int?): Int? {
@@ -204,11 +205,11 @@ class OtpCheckViewModel @Inject constructor(
         currentCode: List<Int?>,
         currentFocusedIndex: Int?
     ): Int? {
-        if(currentFocusedIndex == null) {
+        if (currentFocusedIndex == null) {
             return null
         }
 
-        if(currentFocusedIndex == 4) {
+        if (currentFocusedIndex == 4) {
             return currentFocusedIndex
         }
 
@@ -223,10 +224,10 @@ class OtpCheckViewModel @Inject constructor(
         currentFocusedIndex: Int
     ): Int {
         code.forEachIndexed { index, number ->
-            if(index <= currentFocusedIndex) {
+            if (index <= currentFocusedIndex) {
                 return@forEachIndexed
             }
-            if(number == null) {
+            if (number == null) {
                 return index
             }
         }

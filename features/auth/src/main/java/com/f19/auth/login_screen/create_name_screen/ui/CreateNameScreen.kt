@@ -43,23 +43,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.f19.auth.login_screen.create_name_screen.ui.viewmodel.CreateNameViewModel
 import com.f19.auth.login_screen.check_otp_screen.ui.SimpleSnackbar
+import com.f19.auth.login_screen.create_name_screen.ui.viewmodel.CreateNameViewModel
+import com.f19.common.constants.Destination
+import com.f19.model.response.VerifyOtpData
 import com.f19.resource.R
 import fzPoppins
 
 @Composable
 fun CreateNameScreen(
     navController: NavController,
-    phoneNumber: String,
-    onNameUpdated: () -> Unit,
-    viewModel: CreateNameViewModel = viewModel()
+    phoneNumber: String?,
+    transactionId: String?,
+    sessionToken: String?,
+    viewModel: CreateNameViewModel = hiltViewModel(),
+    verifyOtpData: VerifyOtpData?
 ) {
     val state by viewModel.state.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val focusManager = LocalFocusManager.current // Thêm FocusManager để kiểm soát focus
+    val focusManager = LocalFocusManager.current
+
+    // Debug giá trị đầu vào
+    LaunchedEffect(Unit) {
+        println("CreateNameScreen: phoneNumber=$phoneNumber, transactionId=$transactionId, sessionToken=$sessionToken, verifyOtpData=$verifyOtpData")
+    }
 
     // Hiển thị Snackbar cho lỗi
     LaunchedEffect(state.error) {
@@ -94,7 +103,7 @@ fun CreateNameScreen(
                 .padding(horizontal = 24.dp)
                 .padding(top = 8.dp)
                 .clickable(
-                    onClick = { focusManager.clearFocus() }, // Bỏ focus khi nhấn vào ngoài text field
+                    onClick = { focusManager.clearFocus() },
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() }
                 ),
@@ -150,7 +159,7 @@ fun CreateNameScreen(
             Spacer(modifier = Modifier.height(8.dp))
             NameTextField(
                 onValueChange = { name ->
-                    viewModel.onNameChanged(name) // Kết nối với ViewModel
+                    viewModel.onNameChanged(name)
                     Log.d("NameInput", name)
                 }
             )
@@ -162,9 +171,18 @@ fun CreateNameScreen(
             ) {
                 Button(
                     onClick = {
-                        viewModel.updateName(onSuccess = onNameUpdated) // Gọi hàm updateName
+                        viewModel.createName(
+                            phoneNumber = phoneNumber ?: "",
+                            transactionId = verifyOtpData?.transactionId ?: transactionId ?: "",
+                            sessionToken = verifyOtpData?.sessionToken ?: sessionToken ?: "",
+                            fullName = state.name, // Lấy từ input của người dùng
+                            onSuccess = {
+                                println("CreateName Success: Navigating to Home")
+                                navController.navigate(Destination.Home.path)
+                            }
+                        )
                     },
-                    enabled = state.name.isNotBlank() && !state.isLoading, // Sáng khi có tên
+                    enabled = state.name.isNotBlank() && !state.isLoading,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (state.name.isNotBlank()) Color(0xFF24A85D) else Color(0xFFBDE5CE),
                         disabledContainerColor = Color(0xFFBDE5CE)

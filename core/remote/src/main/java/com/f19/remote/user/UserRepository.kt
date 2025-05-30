@@ -1,9 +1,11 @@
 package com.f19.remote.user
 
 import com.f19.model.request.CheckPhoneRequest
+import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest
 import com.f19.model.response.CheckPhoneResponse
+import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.RegisterResponse
 import com.f19.model.response.VerifyOtpResponse
 
@@ -12,5 +14,7 @@ interface UserRepository {
     suspend fun login(request: LoginRequest): VerifyOtpResponse
     suspend fun register(request: LoginRequest): VerifyOtpResponse
     suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse
+
+    suspend fun createName(request: CreateNameRequest): CreateNameResponse
 
 }

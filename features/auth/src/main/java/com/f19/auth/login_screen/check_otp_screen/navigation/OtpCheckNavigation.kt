@@ -25,9 +25,11 @@ fun NavGraphBuilder.otpCheck(navController: NavController) {
         })
     ) {
         val phoneNum = it.arguments?.getString(Destination.OtpCheck.phoneNum)
+        val transactionId = it.arguments?.getString(Destination.OtpCheck.phoneNum)
         OtpCheckRouter(
             navController = navController,
             phoneNumber = phoneNum,
+            transactionId = "2313"
         )
     }
 }

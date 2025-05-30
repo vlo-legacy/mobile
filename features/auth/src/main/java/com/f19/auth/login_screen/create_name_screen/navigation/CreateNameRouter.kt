@@ -3,27 +3,34 @@ package com.f19.auth.login_screen.create_name_screen.navigation
 import androidx.compose.runtime.Composable
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.f19.auth.login_screen.create_name_screen.ui.viewmodel.CreateNameViewModel
 import com.f19.auth.login_screen.create_name_screen.ui.CreateNameScreen
-import com.f19.common.constants.Destination
+import com.f19.auth.login_screen.create_name_screen.ui.viewmodel.CreateNameViewModel
+import com.f19.model.response.CheckPhoneData
+import com.f19.model.response.VerifyOtpData
+import com.f19.model.response.VerifyOtpResponse
 
 @Composable
 fun CreateNameRouter(
     navController: NavController,
-    viewModel: CreateNameViewModel = hiltViewModel()
+    phoneNumber: String?,
+    transactionId: String?,
+    sessionToken: String?,
+    viewModel: CreateNameViewModel = hiltViewModel(),
 ) {
-    // Lấy phoneNumber từ savedStateHandle
-    val phoneNumber = navController.previousBackStackEntry?.savedStateHandle?.get<String>("phoneNumber") ?: ""
+    // Lấy VerifyOtpResponse từ SavedStateHandle
+    val verifyOtpData = navController.previousBackStackEntry?.savedStateHandle?.get<VerifyOtpData>("verifyOtp")
+
+    // Debug giá trị và các key trong SavedStateHandle
+    println("CreateNameRouter: phoneNumber=$phoneNumber, transactionId=$transactionId, sessionToken=$sessionToken")
+    println("VerifyOtpResponse: $verifyOtpData")
+    println("SavedStateHandle keys: ${navController.previousBackStackEntry?.savedStateHandle?.keys()}")
 
     CreateNameScreen(
+        navController = navController,
         phoneNumber = phoneNumber,
-        onNameUpdated = {
-            // Điều hướng sang Home sau khi cập nhật tên thành công
-            navController.navigate(Destination.Home.path) {
-                popUpTo(Destination.CreateName.path) { inclusive = true }
-            }
-        },
+        transactionId = transactionId,
+        sessionToken = sessionToken,
         viewModel = viewModel,
-        navController = navController
+        verifyOtpData = verifyOtpData
     )
 }

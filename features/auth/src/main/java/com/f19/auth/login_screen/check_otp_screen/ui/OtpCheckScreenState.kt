@@ -1,5 +1,7 @@
 package com.f19.auth.login_screen.check_otp_screen.ui
 
+import com.f19.model.response.VerifyOtpData
+
 data class  OtpCheckScreenState (
     val code: List<Int?> = (1..5).map { null },
     val focusedIndex: Int? = null,
@@ -8,5 +10,6 @@ data class  OtpCheckScreenState (
     val error: String? = null,     // Thêm trạng thái lỗi
     val status: String? = null,
     val successMessage: String? = null, //
-)
+    val verifyOtpData: VerifyOtpData? =null
 
+)

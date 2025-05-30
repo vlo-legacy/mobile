@@ -7,9 +7,11 @@ import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
 import com.f19.domain.usecase.settings.impl.SetConfigUseCaseImpl
 import com.f19.domain.usecase.user.CheckPhoneUseCase
+import com.f19.domain.usecase.user.CreateNameUseCase
 import com.f19.domain.usecase.user.RegisterUseCase
 import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.domain.usecase.user.impl.CheckPhoneUseCaseImpl
+import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
 import com.f19.domain.usecase.user.impl.RegisterUseCaseImpl
 import com.f19.domain.usecase.user.impl.VerifyOtpUseCaseImpl
 import com.f19.local.repository.QuoteLocalRepository
@@ -64,6 +66,14 @@ object DomainModule {
         userRepository: UserRepository
     ): RegisterUseCase =
         RegisterUseCaseImpl(userRepository)
+
+    @Singleton
+    @Provides
+    fun provideCreateNameUseCase(
+        userRepository: UserRepository
+    ): CreateNameUseCase =
+        CreateNameUseCaseImpl(userRepository)
+
 
     @Singleton
     @Provides

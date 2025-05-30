@@ -14,12 +14,14 @@ import com.f19.model.response.CheckPhoneResponse
 fun OtpCheckRouter(
     navController: NavController,
     phoneNumber: String?,
+    transactionId: String?,
 ) {
     val recipe = navController.previousBackStackEntry?.savedStateHandle?.get<CheckPhoneData>("checkPhoneData")
     OtpCheckScreen(
         viewModel = hiltViewModel(),
         phoneNumber = phoneNumber ?: "",
         navController = navController,
+        transactionId = transactionId?: "",
         checkPhoneData = recipe
     )
 }

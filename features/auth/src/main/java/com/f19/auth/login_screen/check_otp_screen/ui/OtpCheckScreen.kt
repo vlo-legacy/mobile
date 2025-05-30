@@ -56,8 +56,9 @@ import fzPoppins
 fun OtpCheckScreen(
     navController: NavController,
     phoneNumber: String,
+    transactionId: String,
     viewModel: OtpCheckViewModel,
-    checkPhoneData:CheckPhoneData?
+    checkPhoneData: CheckPhoneData?
 ) {
     val state by viewModel.state.collectAsState()
     var otpValue by remember { mutableStateOf("") }
@@ -65,9 +66,6 @@ fun OtpCheckScreen(
     val focusRequesters = remember { List(5) { FocusRequester() } }
     val focusManager = LocalFocusManager.current
     val keyboardManager = LocalSoftwareKeyboardController.current
-
-
-
 
     ShowSnackbar(
         message = state.error,
@@ -95,6 +93,27 @@ fun OtpCheckScreen(
             focusRequesters.forEach { it.freeFocus() }
             focusManager.clearFocus()
             keyboardManager?.hide()
+        }
+    }
+
+    // Theo dõi state.verifyOtpData để lưu vào SavedStateHandle và điều hướng
+    LaunchedEffect(state.verifyOtpData, state.successMessage) {
+        if (state.successMessage == "Đăng ký thành công!" && state.verifyOtpData != null) {
+            println("LaunchedEffect: Saving VerifyOtpData to SavedStateHandle: ${state.verifyOtpData}")
+            navController.currentBackStackEntry?.savedStateHandle?.set(
+                "verifyOtp",
+                state.verifyOtpData
+            )
+            if (checkPhoneData?.step != "LOGIN") {
+                println("LaunchedEffect: Navigating to CreateName: phoneNumber=$phoneNumber, transactionId=${checkPhoneData?.transactionId ?: transactionId}, sessionToken=${state.verifyOtpData?.sessionToken}")
+                navController.navigate(
+                    Destination.CreateName.withArgs(
+                        phoneNumber,
+                        checkPhoneData?.transactionId ?: transactionId,
+                        state.verifyOtpData?.sessionToken ?: ""
+                    )
+                )
+            }
         }
     }
 
@@ -130,10 +149,10 @@ fun OtpCheckScreen(
         ) {
             Box(
                 modifier = Modifier
-                    .height(56.dp) // Chiều cao của vùng bấm
+                    .height(56.dp)
                     .padding(end = 10.dp)
                     .clickable { navController.popBackStack() },
-                contentAlignment = Alignment.CenterStart // Căn hình ảnh theo chiều dọc
+                contentAlignment = Alignment.CenterStart
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.arrow_back),
@@ -193,33 +212,22 @@ fun OtpCheckScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
             Row(
-                modifier = Modifier
-                    .fillMaxWidth(), // cho Row chiếm hết chiều ngang
-                horizontalArrangement = Arrangement.Center // căn giữa theo chiều ngang
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
             ) {
                 Button(
                     onClick = {
                         viewModel.verifyOtp(
                             phoneNumber = phoneNumber,
-                            step = checkPhoneData!!.step,
-                            transactionId = checkPhoneData.transactionId,
+                            step = checkPhoneData?.step ?: "", // Xử lý null an toàn
+                            transactionId = checkPhoneData?.transactionId ?: transactionId,
                             onSuccess = {
-//                                navController.currentBackStackEntry?.savedStateHandle?.set("0386113224", phoneNumber)
-//                                navController.currentBackStackEntry?.savedStateHandle?.set("LOGIN", checkPhoneData.step)
-//                                navController.currentBackStackEntry?.savedStateHandle?.set("0123131", checkPhoneData.transactionId)
-                                try {
-                                    if(checkPhoneData!!.step=="LOGIN"){
-                                        navController.navigate(Destination.Home.path)
-                                        println(" LOGIN SUCCESS ${checkPhoneData!!.step}")
-                                    }
-
-                                    else{
-                                        println(" LOGIN NO ${checkPhoneData!!.step}")
-                                        navController.navigate(Destination.CreateName.path)
-                                    }
-                                } catch (e: Exception) {
-                                    println("Navigation error: ${e.message}")
+                                if (checkPhoneData?.step == "LOGIN") {
+                                    println("Navigating to Home for LOGIN")
+                                    navController.navigate(Destination.Home.path)
+                                    println("LOGIN SUCCESS ${checkPhoneData.step}")
                                 }
+                                // Điều hướng cho REGISTER được xử lý trong LaunchedEffect
                             }
                         )
                     },
@@ -276,7 +284,6 @@ fun OtpCheckScreen(
                     )
                 }
             }
-
         }
     }
 }
