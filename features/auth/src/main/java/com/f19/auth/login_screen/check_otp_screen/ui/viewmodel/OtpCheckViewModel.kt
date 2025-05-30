@@ -9,6 +9,7 @@ import com.f19.domain.usecase.user.ResendOtpUseCase
 import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.model.request.LoginRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -53,6 +54,7 @@ class OtpCheckViewModel @Inject constructor(
     fun resendOtp(phoneNumber: String, transactionId: String?, onSuccess: (Boolean) -> Unit) {
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
+            delay(3000) // Đợi 3 giây trước khi gọi API
             val request = LoginRequest(
                 phone = phoneNumber,
                 oldTransactionId = transactionId

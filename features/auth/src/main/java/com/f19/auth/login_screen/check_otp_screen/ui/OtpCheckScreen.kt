@@ -99,13 +99,13 @@ fun OtpCheckScreen(
 
     LaunchedEffect(state.verifyOtpData, state.successMessage) {
         if (state.successMessage == "Đăng ký thành công!" && state.verifyOtpData != null) {
-            println("LaunchedEffect: Saving VerifyOtpData to SavedStateHandle: ${state.verifyOtpData}")
+            println("LaunchedEffect: Lưu VerifyOtpData vào SavedStateHandle: ${state.verifyOtpData}")
             navController.currentBackStackEntry?.savedStateHandle?.set(
                 "verifyOtp",
                 state.verifyOtpData
             )
             if (checkPhoneData?.step != "LOGIN") {
-                println("LaunchedEffect: Navigating to CreateName: phoneNumber=$phoneNumber, transactionId=${checkPhoneData?.transactionId ?: transactionId}, sessionToken=${state.verifyOtpData?.sessionToken}")
+                println("LaunchedEffect: Điều hướng đến CreateName: phoneNumber=$phoneNumber, transactionId=${checkPhoneData?.transactionId ?: transactionId}, sessionToken=${state.verifyOtpData?.sessionToken}")
                 navController.navigate(
                     Destination.CreateName.withArgs(
                         phoneNumber,
@@ -136,185 +136,191 @@ fun OtpCheckScreen(
         viewModel.onAction(action)
     }
 
-    Scaffold(
-        snackbarHost = {
-            SimpleSnackbar(
-                snackbarHostState = snackbarHostState,
-                isError = state.error != null
-            )
-        },
-        modifier = Modifier.fillMaxSize()
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color(0xFFFFFFFF))
-                .padding(paddingValues)
-                .padding(horizontal = 24.dp)
-                .padding(top = 8.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            Box(
+    // Sử dụng Box để chứa giao diện và lớp phủ loading
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            snackbarHost = {
+                SimpleSnackbar(
+                    snackbarHostState = snackbarHostState,
+                    isError = state.error != null
+                )
+            },
+            modifier = Modifier.fillMaxSize()
+        ) { paddingValues ->
+            Column(
                 modifier = Modifier
-                    .height(56.dp)
-                    .padding(end = 10.dp)
-                    .clickable { navController.popBackStack() },
-                contentAlignment = Alignment.CenterStart
+                    .fillMaxSize()
+                    .background(Color(0xFFFFFFFF))
+                    .padding(paddingValues)
+                    .padding(horizontal = 24.dp)
+                    .padding(top = 8.dp),
+                horizontalAlignment = Alignment.Start
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.arrow_back),
-                    contentDescription = "Biểu tượng back",
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-            Text(
-                textAlign = TextAlign.Start,
-                text = "Nhập mã OTP",
-                style = TextStyle(
-                    fontSize = 28.sp,
-                    lineHeight = 36.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(600),
-                    color = Color(0xFF333333)
-                )
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Một mã OTP đang được gửi tới số điện thoại của bạn: $phoneNumber",
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF595959)
-                )
-            )
-            Spacer(modifier = Modifier.height(40.dp))
-
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
-            ) {
-                state.code.forEachIndexed { index, number ->
-                    OtpInputField(
-                        number = number,
-                        focusRequester = focusRequesters[index],
-                        onFocusChanged = { isFocused ->
-                            if (isFocused) {
-                                handleOtpAction(OtpAction.OnChangeFieldFocused(index))
-                            }
-                        },
-                        onNumberChanged = { newNumber ->
-                            handleOtpAction(OtpAction.OnEnterNumber(newNumber, index))
-                        },
-                        onKeyboardBack = {
-                            handleOtpAction(OtpAction.OnKeyboardBack)
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .aspectRatio(1f)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Button(
-                    onClick = {
-                        viewModel.verifyOtp(
-                            phoneNumber = phoneNumber,
-                            step = checkPhoneData?.step ?: "",
-                            transactionId = checkPhoneData?.transactionId ?: transactionId,
-                            onSuccess = {
-                                if (checkPhoneData?.step == "LOGIN") {
-                                    println("Navigating to Home for LOGIN")
-                                    navController.navigate(Destination.Home.path)
-                                    println("LOGIN SUCCESS ${checkPhoneData.step}")
-                                }
-                            }
-                        )
-                    },
-                    enabled = state.code.none { it == null },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (state.code.none { it == null }) Color(0xFF24A85D) else Color(0xFFBDE5CE),
-                        disabledContainerColor = Color(0xFFBDE5CE)
-                    ),
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
                         .height(56.dp)
+                        .padding(end = 10.dp)
+                        .clickable { navController.popBackStack() },
+                    contentAlignment = Alignment.CenterStart
                 ) {
-                    Text(
-                        "Xác nhận",
-                        textAlign = TextAlign.Center,
-                        style = TextStyle(
-                            fontSize = 16.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(600),
-                            color = Color.White
-                        )
+                    Image(
+                        painter = painterResource(id = R.drawable.arrow_back),
+                        contentDescription = "Biểu tượng back",
+                        modifier = Modifier.size(20.dp)
                     )
                 }
-            }
-            Spacer(modifier = Modifier.height(24.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (isTimerActive) {
-                    Text(
-                        text = "Bạn có thể yêu cầu gửi lại sau: 0:${resendTimer.toString().padStart(2, '0')}",
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = Color(0xFF595959),
-                            textAlign = TextAlign.Center
-                        )
+                Text(
+                    textAlign = TextAlign.Start,
+                    text = "Nhập mã OTP",
+                    style = TextStyle(
+                        fontSize = 28.sp,
+                        lineHeight = 36.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(600),
+                        color = Color(0xFF333333)
                     )
-                } else {
-                    Text(
-                        "Chưa nhận được mã OTP?",
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = Color(0xFF595959),
-                            textAlign = TextAlign.Center
-                        )
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Một mã OTP đang được gửi tới số điện thoại của bạn: $phoneNumber",
+                    style = TextStyle(
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF595959)
                     )
-                    TextButton(onClick = {
-                        viewModel.resendOtp(
-                            phoneNumber = phoneNumber,
-                            transactionId = checkPhoneData?.transactionId ?: transactionId,
-                            onSuccess = { success ->
-                                if (success) {
-                                    resendTimer = 60
-                                    isTimerActive = true
+                )
+                Spacer(modifier = Modifier.height(40.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
+                ) {
+                    state.code.forEachIndexed { index, number ->
+                        OtpInputField(
+                            number = number,
+                            focusRequester = focusRequesters[index],
+                            onFocusChanged = { isFocused ->
+                                if (isFocused) {
+                                    handleOtpAction(OtpAction.OnChangeFieldFocused(index))
                                 }
-                            }
+                            },
+                            onNumberChanged = { newNumber ->
+                                handleOtpAction(OtpAction.OnEnterNumber(newNumber, index))
+                            },
+                            onKeyboardBack = {
+                                handleOtpAction(OtpAction.OnKeyboardBack)
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f)
                         )
-                    }) {
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center
+                ) {
+                    Button(
+                        onClick = {
+                            viewModel.verifyOtp(
+                                phoneNumber = phoneNumber,
+                                step = checkPhoneData?.step ?: "",
+                                transactionId = checkPhoneData?.transactionId ?: transactionId,
+                                onSuccess = {
+                                    if (checkPhoneData?.step == "LOGIN") {
+                                        println("Điều hướng đến Home cho LOGIN")
+                                        navController.navigate(Destination.Home.path)
+                                        println("ĐĂNG NHẬP THÀNH CÔNG ${checkPhoneData.step}")
+                                    }
+                                }
+                            )
+                        },
+                        enabled = state.code.none { it == null },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (state.code.none { it == null }) Color(0xFF24A85D) else Color(0xFFBDE5CE),
+                            disabledContainerColor = Color(0xFFBDE5CE)
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                    ) {
                         Text(
-                            "Gửi lại",
+                            "Xác nhận",
+                            textAlign = TextAlign.Center,
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(600),
+                                color = Color.White
+                            )
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (isTimerActive) {
+                        Text(
+                            text = "Bạn có thể yêu cầu gửi lại sau: 0:${resendTimer.toString().padStart(2, '0')}",
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,
                                 fontFamily = fzPoppins,
                                 fontWeight = FontWeight(400),
-                                color = Color(0xFF24A85D),
+                                color = Color(0xFF595959),
                                 textAlign = TextAlign.Center
                             )
                         )
+                    } else {
+                        Text(
+                            "Chưa nhận được mã OTP?",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF595959),
+                                textAlign = TextAlign.Center
+                            )
+                        )
+                        TextButton(onClick = {
+                            viewModel.resendOtp(
+                                phoneNumber = phoneNumber,
+                                transactionId = checkPhoneData?.transactionId ?: transactionId,
+                                onSuccess = { success ->
+                                    if (success) {
+                                        resendTimer = 60
+                                        isTimerActive = true
+                                    }
+                                }
+                            )
+                        }) {
+                            Text(
+                                "Gửi lại",
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF24A85D),
+                                    textAlign = TextAlign.Center
+                                )
+                            )
+                        }
                     }
                 }
             }
         }
+
+        // Gọi LoadingDialog và truyền trạng thái isLoading từ ViewModel
+        LoadingDialog(isLoading = state.isLoading)
     }
 }
