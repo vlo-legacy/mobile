@@ -1,4 +1,4 @@
-package com.f19.auth.login_screen.check_otp_screen.ui
+package com.f19.auth.login_screen.check_otp_screen.ui.view
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode

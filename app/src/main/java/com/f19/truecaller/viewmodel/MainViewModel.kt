@@ -1,5 +1,6 @@
 package com.f19.truecaller.viewmodel
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
@@ -35,6 +36,11 @@ class MainViewModel @Inject constructor(
             }
         }
 
+    }
+
+    private var _snackbarHostState: SnackbarHostState? = null
+    fun setSnackbarHostState(state: SnackbarHostState) {
+        _snackbarHostState = state
     }
 
     override fun onPause(owner: LifecycleOwner) {

@@ -2,7 +2,7 @@ package com.f19.auth.login_screen.check_otp_screen.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.auth.login_screen.check_otp_screen.ui.OtpCheckScreenState
+import com.f19.auth.login_screen.check_otp_screen.ui.state.OtpCheckScreenState
 import com.f19.designsystem.components.otpview.OtpAction
 import com.f19.domain.usecase.user.RegisterUseCase
 import com.f19.domain.usecase.user.ResendOtpUseCase
@@ -150,11 +150,12 @@ class OtpCheckViewModel @Inject constructor(
                                         verifyOtpData = resp.data
                                     )
                                 }
+
                             }
                         }
                         .onFailure { err ->
                             println("API Failure: ${err.message}")
-                            _state.update {
+                             _state.update {
                                 it.copy(
                                     isLoading = false,
                                     error = err.message ?: "Lỗi xác thực OTP",

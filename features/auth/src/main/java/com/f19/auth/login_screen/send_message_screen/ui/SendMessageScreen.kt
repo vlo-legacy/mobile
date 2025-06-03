@@ -41,7 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import com.f19.auth.login_screen.check_otp_screen.ui.SimpleSnackbar
+//import com.f19.auth.login_screen.check_otp_screen.ui.view.SimpleSnackbar
 import com.f19.auth.login_screen.send_message_screen.ui.viewmodel.SendMessageViewModel
 import com.f19.resource.R
 import kotlinx.coroutines.launch
@@ -75,10 +75,10 @@ fun SendMessageScreen(
 
     Scaffold(
         snackbarHost = {
-            SimpleSnackbar(
-                snackbarHostState = snackbarHostState,
-                isError = state.error != null
-            )
+//            SimpleSnackbar(
+//                snackbarHostState = snackbarHostState,
+//                isError = state.error != null
+//            )
         },
         modifier = Modifier.fillMaxSize()
     ) { paddingValues ->

@@ -1,5 +1,6 @@
 package com.f19.truecaller.navigation
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -11,12 +12,14 @@ import com.f19.auth.login_screen.create_name_screen.navigation.createName
 import com.f19.auth.login_screen.send_message_screen.navigation.sendMessage
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.home.home_screen.navigation.home
 
 
 @Composable
 fun NavGraph(
     navHostController: NavHostController,
+    snackbarViewModel: AppSnackbarViewModel,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
@@ -29,8 +32,8 @@ fun NavGraph(
             startDestination = Destination.CheckPhone.path,
             route = NavRoute.AuthRoute.route
         ) {
-            checkPhone(navController = navHostController)
-            otpCheck(navController = navHostController)
+            checkPhone(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            otpCheck(navController = navHostController,snackbarViewModel=snackbarViewModel)
             sendMessage(navController = navHostController)
             createName(navController = navHostController)
         }

@@ -1,4 +1,4 @@
-package com.f19.auth.login_screen.check_otp_screen.ui
+package com.f19.auth.login_screen.check_otp_screen.ui.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,13 +40,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.auth.login_screen.check_otp_screen.ui.viewmodel.OtpCheckViewModel
 import com.f19.common.constants.Destination
-import com.f19.common.constants.NavRoute
+import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.otpview.OtpAction
 import com.f19.designsystem.components.otpview.OtpInputField
+//import com.f19.designsystem.global_snackbar.GlobalSnackbarHost
 import com.f19.model.response.CheckPhoneData
 import com.f19.resource.R
 import fzPoppins
@@ -57,30 +59,15 @@ fun OtpCheckScreen(
     phoneNumber: String,
     transactionId: String,
     viewModel: OtpCheckViewModel,
-    checkPhoneData: CheckPhoneData?
+    checkPhoneData: CheckPhoneData?,
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
     val state by viewModel.state.collectAsState()
-    var otpValue by remember { mutableStateOf("") }
-    val snackbarHostState = remember { SnackbarHostState() }
     val focusRequesters = remember { List(5) { FocusRequester() } }
     val focusManager = LocalFocusManager.current
     val keyboardManager = LocalSoftwareKeyboardController.current
     var resendTimer by remember { mutableStateOf(60) }
     var isTimerActive by remember { mutableStateOf(false) }
-
-    ShowSnackbar(
-        message = state.error,
-        isError = true,
-        snackbarHostState = snackbarHostState,
-        onDismiss = { viewModel.clearMessage() }
-    )
-
-    ShowSnackbar(
-        message = state.successMessage,
-        isError = false,
-        snackbarHostState = snackbarHostState,
-        onDismiss = { viewModel.clearMessage() }
-    )
 
     LaunchedEffect(state.focusedIndex) {
         state.focusedIndex?.let { index ->
@@ -136,15 +123,31 @@ fun OtpCheckScreen(
         viewModel.onAction(action)
     }
 
-    // Sử dụng Box để chứa giao diện và lớp phủ loading
-    Box(modifier = Modifier.fillMaxSize()) {
+    LaunchedEffect(state.error) {
+        state.error?.let { errMsg ->
+            // push vào global snackbar kèm callback retry
+            snackbarViewModel.showError(
+                message = errMsg,
+                retryAction = {
+                    // Khi user bấm Retry, sẽ invoke callback này
+                    viewModel.verifyOtp(
+                        phoneNumber = phoneNumber,
+                        transactionId = transactionId,
+                        step = checkPhoneData?.step ?: "",
+                        onSuccess = {
+                        }
+                    )
+                }
+            )
+            viewModel.clearMessage()
+        }
+    }
+
+    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
         Scaffold(
-            snackbarHost = {
-                SimpleSnackbar(
-                    snackbarHostState = snackbarHostState,
-                    isError = state.error != null
-                )
-            },
+//            snackbarHost = {
+//                SnackbarHost(hostState = snackbarHostState)
+//            },
             modifier = Modifier.fillMaxSize()
         ) { paddingValues ->
             Column(
@@ -231,11 +234,14 @@ fun OtpCheckScreen(
                                 step = checkPhoneData?.step ?: "",
                                 transactionId = checkPhoneData?.transactionId ?: transactionId,
                                 onSuccess = {
-                                    if (checkPhoneData?.step == "LOGIN") {
-                                        println("Điều hướng đến Home cho LOGIN")
-                                        navController.navigate(Destination.Home.path)
-                                        println("ĐĂNG NHẬP THÀNH CÔNG ${checkPhoneData.step}")
-                                    }
+//                                    if (checkPhoneData?.step == "LOGIN") {
+//                                        navController.navigate(NavRoute.HomeRoute.route) {
+//                                            popUpTo(NavRoute.AuthRoute.route) {
+//                                                inclusive = true
+//                                            }
+//                                            launchSingleTop = true
+//                                        }
+//                                    }
                                 }
                             )
                         },
@@ -319,8 +325,5 @@ fun OtpCheckScreen(
                 }
             }
         }
-
-        // Gọi LoadingDialog và truyền trạng thái isLoading từ ViewModel
-        LoadingDialog(isLoading = state.isLoading)
     }
 }

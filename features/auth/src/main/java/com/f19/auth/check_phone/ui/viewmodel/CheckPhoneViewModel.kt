@@ -52,7 +52,9 @@ class CheckPhoneViewModel @Inject constructor(
     fun clearCheckPhoneData() {
         _uiState.update { it.copy(checkPhoneData = null) }
     }
-
+    fun clearMessage() {
+        _uiState.update { it.copy(error = null, ) }
+    }
     fun onEvent(event: CheckPhoneScreenEvent) {
         when (event) {
             is CheckPhoneScreenEvent.PhoneNumberChanged -> {
@@ -103,7 +105,7 @@ class CheckPhoneViewModel @Inject constructor(
                             _uiState.update {
                                 it.copy(
                                     isLoading = false,
-//                                    errorMessage = err.localizedMessage ?: "Lỗi không xác định"
+                                    error = err.localizedMessage ?: "Lỗi không xác định"
                                 )
                             }
                         }

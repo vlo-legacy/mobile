@@ -45,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.f19.auth.login_screen.check_otp_screen.ui.SimpleSnackbar
+//import com.f19.auth.login_screen.check_otp_screen.ui.view.SimpleSnackbar
 import com.f19.auth.login_screen.create_name_screen.ui.viewmodel.CreateNameViewModel
 import com.f19.common.constants.Destination
 import com.f19.model.response.VerifyOtpData
@@ -88,10 +88,10 @@ fun CreateNameScreen(
 
     Scaffold(
         snackbarHost = {
-            SimpleSnackbar(
-                snackbarHostState = snackbarHostState,
-                isError = state.error != null
-            )
+//            SimpleSnackbar(
+//                snackbarHostState = snackbarHostState,
+//                isError = state.error != null
+//            )
         },
         modifier = Modifier.fillMaxSize()
     ) { paddingValues ->
