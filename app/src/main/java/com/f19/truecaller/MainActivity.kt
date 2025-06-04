@@ -58,20 +58,18 @@ class MainActivity : ComponentActivity() {
                 snackbarViewModel.snackbarFlow.collect { msg ->
                     // Xác định actionLabel tùy msg
                     val actionLabel = when (msg) {
-                        is AppSnackbarMessage.Error ->
-                            if (msg.retryAction != null) "Retry" else "error"
-                        is AppSnackbarMessage.Success -> "success"
-                        is AppSnackbarMessage.Info    -> "info"
+                        is AppSnackbarMessage.Error -> {
+                            if (msg.retryAction != null) "Retry" else null
+                        }
+                        else -> null
                     }
 
-                    // showSnackbar sẽ suspend cho đến khi timeout hoặc user bấm action
                     val result = globalSnackbarHostState.showSnackbar(
                         message = msg.message,
                         actionLabel = actionLabel,
-                        duration = SnackbarDuration.Long // ~10s rồi tự tắt
+                        duration = SnackbarDuration.Short // ~10s rồi tự tắt
                     )
 
-                    // Nếu user bấm nút “Retry” thì gọi callback
                     if (result == SnackbarResult.ActionPerformed) {
                         if (msg is AppSnackbarMessage.Error) {
                             msg.retryAction?.invoke()

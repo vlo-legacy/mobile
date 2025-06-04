@@ -43,16 +43,18 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 //import com.f19.auth.login_screen.check_otp_screen.ui.view.SimpleSnackbar
 import com.f19.auth.login_screen.send_message_screen.ui.viewmodel.SendMessageViewModel
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.resource.R
 import kotlinx.coroutines.launch
 
 @Composable
 fun SendMessageScreen(
     navController: NavController,
+    snackbarViewModel: AppSnackbarViewModel,
     viewModel: SendMessageViewModel = viewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
+//    val snackbarHostState = remember { SnackbarHostState() }
     val clipboardManager = LocalClipboardManager.current
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -60,7 +62,7 @@ fun SendMessageScreen(
     // Hiển thị Snackbar cho lỗi
     LaunchedEffect(state.error) {
         state.error?.let { message ->
-            snackbarHostState.showSnackbar(message)
+            snackbarViewModel.showError(message)
             viewModel.clearMessage()
         }
     }
@@ -68,18 +70,18 @@ fun SendMessageScreen(
     // Hiển thị Snackbar cho thành công
     LaunchedEffect(state.successMessage) {
         state.successMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
+            snackbarViewModel.showSuccess(message)
             viewModel.clearMessage()
         }
     }
 
     Scaffold(
-        snackbarHost = {
-//            SimpleSnackbar(
-//                snackbarHostState = snackbarHostState,
-//                isError = state.error != null
-//            )
-        },
+//        snackbarHost = {
+////            SimpleSnackbar(
+////                snackbarHostState = snackbarHostState,
+////                isError = state.error != null
+////            )
+//        },
         modifier = Modifier.fillMaxSize()
     ) { paddingValues ->
         Column(
@@ -158,7 +160,7 @@ fun SendMessageScreen(
                         .clickable {
                             clipboardManager.setText(AnnotatedString(state.phoneNumber))
                             coroutineScope.launch {
-                                snackbarHostState.showSnackbar("Đã sao chép vào bộ nhớ tạm")
+                                snackbarViewModel.showSuccess("Đã sao chép vào bộ nhớ tạm")
                             }
                         }
                 )

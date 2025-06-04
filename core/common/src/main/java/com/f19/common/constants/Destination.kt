@@ -7,9 +7,11 @@ sealed class Destination(val path: String) : BaseDestination(path) {
         const val author = "author"
         const val quote = "quote"
     }
-    data object Home : Destination(path = "home"){}
     data object Favorite : Destination(path = "favorite")
+
     data object Profile : Destination(path = "profile")
+
+    //Auth
     data object OtpCheck : Destination(path = "otp_check") {
         const val phoneNum = "phoneNum"
 
@@ -22,4 +24,11 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     }
     data object CheckPhone : Destination(path = "check_phone"){}
 
+    //Home
+    data object Home : Destination(path = "home"){}
+    data object Phone : Destination(path = "phone"){}
+    data object Message : Destination(path = "message"){}
+    data object Contacts : Destination(path = "contacts"){}
+    data object Account : Destination(path = "account"){}
+    data object Setting : Destination(path = "setting"){}
 }

@@ -48,6 +48,7 @@ import androidx.navigation.NavController
 //import com.f19.auth.login_screen.check_otp_screen.ui.view.SimpleSnackbar
 import com.f19.auth.login_screen.create_name_screen.ui.viewmodel.CreateNameViewModel
 import com.f19.common.constants.Destination
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.model.response.VerifyOtpData
 import com.f19.resource.R
 import fzPoppins
@@ -59,10 +60,11 @@ fun CreateNameScreen(
     transactionId: String?,
     sessionToken: String?,
     viewModel: CreateNameViewModel = hiltViewModel(),
-    verifyOtpData: VerifyOtpData?
+    verifyOtpData: VerifyOtpData?,
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
     val state by viewModel.state.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
+//    val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
 
     // Debug giá trị đầu vào
@@ -73,7 +75,7 @@ fun CreateNameScreen(
     // Hiển thị Snackbar cho lỗi
     LaunchedEffect(state.error) {
         state.error?.let { message ->
-            snackbarHostState.showSnackbar(message)
+            snackbarViewModel.showError(message)
             viewModel.clearMessage()
         }
     }
@@ -81,18 +83,18 @@ fun CreateNameScreen(
     // Hiển thị Snackbar cho thành công
     LaunchedEffect(state.successMessage) {
         state.successMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
+            snackbarViewModel.showSuccess(message)
             viewModel.clearMessage()
         }
     }
 
     Scaffold(
-        snackbarHost = {
-//            SimpleSnackbar(
-//                snackbarHostState = snackbarHostState,
-//                isError = state.error != null
-//            )
-        },
+//        snackbarHost = {
+////            SimpleSnackbar(
+////                snackbarHostState = snackbarHostState,
+////                isError = state.error != null
+////            )
+//        },
         modifier = Modifier.fillMaxSize()
     ) { paddingValues ->
         Column(

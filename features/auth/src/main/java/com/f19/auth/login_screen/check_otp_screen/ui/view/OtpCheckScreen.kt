@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.f19.auth.login_screen.check_otp_screen.ui.viewmodel.OtpCheckViewModel
 import com.f19.common.constants.Destination
+import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.otpview.OtpAction
@@ -128,16 +129,16 @@ fun OtpCheckScreen(
             // push vào global snackbar kèm callback retry
             snackbarViewModel.showError(
                 message = errMsg,
-                retryAction = {
-                    // Khi user bấm Retry, sẽ invoke callback này
-                    viewModel.verifyOtp(
-                        phoneNumber = phoneNumber,
-                        transactionId = transactionId,
-                        step = checkPhoneData?.step ?: "",
-                        onSuccess = {
-                        }
-                    )
-                }
+//                retryAction = {
+//                    // Khi user bấm Retry, sẽ invoke callback này
+//                    viewModel.verifyOtp(
+//                        phoneNumber = phoneNumber,
+//                        transactionId = transactionId,
+//                        step = checkPhoneData?.step ?: "",
+//                        onSuccess = {
+//                        }
+//                    )
+//                }
             )
             viewModel.clearMessage()
         }
@@ -234,14 +235,14 @@ fun OtpCheckScreen(
                                 step = checkPhoneData?.step ?: "",
                                 transactionId = checkPhoneData?.transactionId ?: transactionId,
                                 onSuccess = {
-//                                    if (checkPhoneData?.step == "LOGIN") {
-//                                        navController.navigate(NavRoute.HomeRoute.route) {
-//                                            popUpTo(NavRoute.AuthRoute.route) {
-//                                                inclusive = true
-//                                            }
-//                                            launchSingleTop = true
-//                                        }
-//                                    }
+                                    if (checkPhoneData?.step == "LOGIN") {
+                                        navController.navigate(NavRoute.HomeRoute.route) {
+                                            popUpTo(NavRoute.AuthRoute.route) {
+                                                inclusive = true
+                                            }
+                                            launchSingleTop = true
+                                        }
+                                    }
                                 }
                             )
                         },

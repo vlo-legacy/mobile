@@ -5,6 +5,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.auth.login_screen.create_name_screen.ui.CreateNameScreen
 import com.f19.auth.login_screen.create_name_screen.ui.viewmodel.CreateNameViewModel
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.model.response.CheckPhoneData
 import com.f19.model.response.VerifyOtpData
 import com.f19.model.response.VerifyOtpResponse
@@ -15,6 +16,7 @@ fun CreateNameRouter(
     phoneNumber: String?,
     transactionId: String?,
     sessionToken: String?,
+    snackbarViewModel: AppSnackbarViewModel,
     viewModel: CreateNameViewModel = hiltViewModel(),
 ) {
     // Lấy VerifyOtpResponse từ SavedStateHandle
@@ -31,6 +33,7 @@ fun CreateNameRouter(
         transactionId = transactionId,
         sessionToken = sessionToken,
         viewModel = viewModel,
-        verifyOtpData = verifyOtpData
+        verifyOtpData = verifyOtpData,
+        snackbarViewModel=snackbarViewModel,
     )
 }

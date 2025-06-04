@@ -8,8 +8,9 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.f19.common.constants.Destination
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 
-fun NavGraphBuilder.createName(navController: NavController) {
+fun NavGraphBuilder.createName(navController: NavController,snackbarViewModel: AppSnackbarViewModel,) {
     composable(
         route = Destination.CreateName.withArgsFormat(
             Destination.CreateName.phoneNumber,
@@ -48,6 +49,7 @@ fun NavGraphBuilder.createName(navController: NavController) {
             transactionId=transactionId,
             phoneNumber=phoneNumber,
             sessionToken=sessionToken,
+            snackbarViewModel=snackbarViewModel,
         )
     }
 }

@@ -28,5 +28,10 @@
     <string name="profile_dl_clearCacheTitleDescription">Tất cả dữ liệu cục bộ sẽ bị xóa</string>
     <string name="profile_dl_clearCacheConfirm">Xóa bộ nhớ đệm</string>
     <string name="profile_dl_clearCacheCancel">Hủy</string>
+    <string name="phone">Cuộc gọi</string>
+    <string name="message">Tin nhắn</string>
+    <string name="contacts">Danh bạ</string>
+    <string name="account">Tài khoản</string>
+    <string name="setting">Cài đặt</string>
     <!-- End - Profile Menu -->
 </resources>
