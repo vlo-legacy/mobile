@@ -1,13 +1,11 @@
-package com.f19.home.constants
+package com.f19.home_container
 
 import androidx.annotation.StringRes
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import com.f19.common.constants.Destination
 import com.f19.l10n.R
 import com.f19.resource.R as AppImages
 
-enum class AppDestinations(
+enum class HomeContainerDestinations(
     @StringRes val label: Int,
     val icon: Int,
     val route: String,

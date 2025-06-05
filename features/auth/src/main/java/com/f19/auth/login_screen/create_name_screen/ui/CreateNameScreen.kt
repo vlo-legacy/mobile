@@ -180,7 +180,7 @@ fun CreateNameScreen(
                             fullName = state.name, // Lấy từ input của người dùng
                             onSuccess = {
                                 println("CreateName Success: Navigating to Home")
-                                navController.navigate(Destination.Home.path)
+                                navController.navigate(Destination.HomeContainer.path)
                             }
                         )
                     },

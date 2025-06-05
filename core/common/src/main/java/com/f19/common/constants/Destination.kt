@@ -25,7 +25,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object CheckPhone : Destination(path = "check_phone"){}
 
     //Home
-    data object Home : Destination(path = "home"){}
+    data object HomeContainer : Destination(path = "home_container"){}
     data object Phone : Destination(path = "phone"){}
     data object Message : Destination(path = "message"){}
     data object Contacts : Destination(path = "contacts"){}

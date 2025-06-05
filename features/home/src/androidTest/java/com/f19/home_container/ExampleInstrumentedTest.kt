@@ -1,4 +1,4 @@
-package com.f19.home
+package com.f19.home_container
 
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4

@@ -50,4 +50,5 @@ dependencies {
 
     //UI
     implementation(libs.material3)
+    implementation(libs.androidx.lifecycle.viewmodel.android)
 }

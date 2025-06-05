@@ -1,6 +1,5 @@
 package com.f19.truecaller.navigation
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -15,7 +14,8 @@ import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.contacts.navigation.contacts
-import com.f19.home.home_screen.navigation.home
+import com.f19.home_container.HomeContainerDestinations
+import com.f19.home_container.homeContainer
 import com.f19.message.navigation.message
 import com.f19.phone.navigation.phone
 import com.f19.setting.navigation.setting
@@ -44,15 +44,23 @@ fun NavGraph(
         }
 
         navigation(
-            startDestination = Destination.Home.path,
+            startDestination = HomeContainerDestinations.PHONE.route,
             route = NavRoute.HomeRoute.route
         ) {
-            home(navController = navHostController)
-            phone(navController = navHostController)
-            message(navController = navHostController)
-            contacts(navController = navHostController)
-            account(navController = navHostController)
-            setting(navController = navHostController)
+            // Chỉ cần gọi homeContainer ở đây, nó sẽ đăng ký đúng route NavRoute.HomeRoute.route
+            homeContainer(navController = navHostController)
         }
+
+//        navigation(
+//            startDestination = Destination.HomeContainer.path,
+//            route = NavRoute.HomeRoute.route
+//        ) {
+//            homeContainer(navController = navHostController)
+//            phone(navController = navHostController)
+//            message(navController = navHostController)
+//            contacts(navController = navHostController)
+//            account(navController = navHostController)
+//            setting(navController = navHostController)
+//        }
     }
 }
