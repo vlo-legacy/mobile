@@ -8,10 +8,8 @@ import com.f19.message.ui.viewmodel.MessageScreenViewModel
 @Composable
 fun HomeContainerRouter(
     navController: NavController,
-    viewModel: MessageScreenViewModel = hiltViewModel(),
 ) {
-//    MessageScreen(
-//        viewModel = viewModel,
-//        navController = navController
-//    )
+    HomeContainerScreen(
+        navController = navController
+    )
 }

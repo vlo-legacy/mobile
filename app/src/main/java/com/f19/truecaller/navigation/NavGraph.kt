@@ -44,23 +44,10 @@ fun NavGraph(
         }
 
         navigation(
-            startDestination = HomeContainerDestinations.PHONE.route,
+            startDestination = Destination.HomeContainer.path,
             route = NavRoute.HomeRoute.route
         ) {
-            // Chỉ cần gọi homeContainer ở đây, nó sẽ đăng ký đúng route NavRoute.HomeRoute.route
             homeContainer(navController = navHostController)
         }
-
-//        navigation(
-//            startDestination = Destination.HomeContainer.path,
-//            route = NavRoute.HomeRoute.route
-//        ) {
-//            homeContainer(navController = navHostController)
-//            phone(navController = navHostController)
-//            message(navController = navHostController)
-//            contacts(navController = navHostController)
-//            account(navController = navHostController)
-//            setting(navController = navHostController)
-//        }
     }
 }

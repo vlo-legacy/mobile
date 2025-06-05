@@ -38,11 +38,6 @@ class MainViewModel @Inject constructor(
 
     }
 
-    private var _snackbarHostState: SnackbarHostState? = null
-    fun setSnackbarHostState(state: SnackbarHostState) {
-        _snackbarHostState = state
-    }
-
     override fun onPause(owner: LifecycleOwner) {
         loadConfigJob?.cancel()
         super.onPause(owner)

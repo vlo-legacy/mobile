@@ -39,8 +39,6 @@ class MainActivity : ComponentActivity() {
                     Log.w("FCM", "Fetching FCM registration token failed", task.exception)
                     return@addOnCompleteListener
                 }
-
-                // Gán token vào biến toàn cục
                 val token = task.result
                 FIREBASE_TOKEN = token
                 Log.d("FCM", "FCM Token on app start: $token")
@@ -56,7 +54,6 @@ class MainActivity : ComponentActivity() {
 
             LaunchedEffect(Unit) {
                 snackbarViewModel.snackbarFlow.collect { msg ->
-                    // Xác định actionLabel tùy msg
                     val actionLabel = when (msg) {
                         is AppSnackbarMessage.Error -> {
                             if (msg.retryAction != null) "Retry" else null
@@ -67,7 +64,7 @@ class MainActivity : ComponentActivity() {
                     val result = globalSnackbarHostState.showSnackbar(
                         message = msg.message,
                         actionLabel = actionLabel,
-                        duration = SnackbarDuration.Short // ~10s rồi tự tắt
+                        duration = SnackbarDuration.Short
                     )
 
                     if (result == SnackbarResult.ActionPerformed) {
@@ -77,7 +74,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-
+            AppLogger.d(message="isDarkMode ${appConfig}")
             TrueCallerAppTheme(darkTheme = appConfig?.isDarkMode ?: false) {
                 Box(modifier = Modifier.fillMaxSize()){
                     AdaptiveApp(

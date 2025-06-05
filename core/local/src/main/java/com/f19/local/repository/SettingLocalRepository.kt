@@ -18,5 +18,9 @@ interface SettingLocalRepository {
 
     fun getAppConfig(): Flow<AppConfig>
 
+    suspend fun toggleShowPermission()
+
+    fun isShowPermission(): Flow<Boolean>
+
     suspend fun clearCache()
 }
