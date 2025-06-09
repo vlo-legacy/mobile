@@ -109,7 +109,7 @@ class OtpCheckViewModel @Inject constructor(
                                 _state.update {
                                     it.copy(
                                         isLoading = false,
-                                        error = resp.message ?: "Xác thực OTP thất bại",
+                                        error = resp.message,
                                         successMessage = null,
                                         verifyOtpData = resp.data
                                     )
@@ -148,7 +148,7 @@ class OtpCheckViewModel @Inject constructor(
                                 _state.update {
                                     it.copy(
                                         isLoading = false,
-                                        error = resp.message ?: "Đăng ký thất bại",
+                                        error = resp.message,
                                         successMessage = null,
                                         verifyOtpData = resp.data
                                     )
@@ -191,8 +191,8 @@ class OtpCheckViewModel @Inject constructor(
                             it.copy(
                                 isLoading = false,
                                 error = null,
-                                successMessage = "Gửi lại mã OTP thành công!",
-                                verifyOtpData = resp.data
+                                successMessage = "Gửi lại mã OTP thành công!"
+                                // Loại bỏ: verifyOtpData = resp.data
                             )
                         }
                         onSuccess(true)
@@ -201,8 +201,7 @@ class OtpCheckViewModel @Inject constructor(
                             it.copy(
                                 isLoading = false,
                                 error = resp.message ?: "Gửi lại OTP thất bại",
-                                successMessage = null,
-                                verifyOtpData = resp.data
+                                successMessage = null
                             )
                         }
                         onSuccess(false)

@@ -3,7 +3,7 @@ package com.f19.auth.create_name_screen.navigation
 import androidx.compose.runtime.Composable
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.f19.auth.create_name_screen.ui.CreateNameScreen
+import com.f19.auth.create_name_screen.ui.view.CreateNameScreen
 import com.f19.auth.create_name_screen.ui.viewmodel.CreateNameViewModel
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.model.response.VerifyOtpData

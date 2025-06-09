@@ -1,4 +1,4 @@
-package com.f19.auth.create_name_screen.ui
+package com.f19.auth.create_name_screen.ui.view
 
 import android.util.Log
 import androidx.compose.foundation.Image
