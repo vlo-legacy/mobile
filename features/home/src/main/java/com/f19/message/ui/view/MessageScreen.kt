@@ -19,6 +19,6 @@ fun MessageScreen(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
-        Text(text = "Phone Screen")
+        Text(text = "Phone Screen1")
     }
 }

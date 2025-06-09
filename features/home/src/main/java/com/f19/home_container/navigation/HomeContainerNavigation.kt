@@ -1,4 +1,4 @@
-package com.f19.home_container
+package com.f19.home_container.navigation
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder

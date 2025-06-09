@@ -65,10 +65,13 @@ class SettingLocalRepositoryImpl @Inject constructor(private val context: Contex
         }
     }
 
-    override suspend fun toggleShowPermission() {
+    override suspend fun toggleShowPermission(status: Boolean) {
+//        context.datastore.edit { preferences ->
+//            preferences[PreferencesKeys.IS_SHOW_PERMISSION] =
+//                !(preferences[PreferencesKeys.IS_SHOW_PERMISSION] ?: true)
+//        }
         context.datastore.edit { preferences ->
-            preferences[PreferencesKeys.IS_SHOW_PERMISSION] =
-                !(preferences[PreferencesKeys.IS_SHOW_PERMISSION] ?: true)
+            preferences[PreferencesKeys.IS_SHOW_PERMISSION] = status
         }
     }
 

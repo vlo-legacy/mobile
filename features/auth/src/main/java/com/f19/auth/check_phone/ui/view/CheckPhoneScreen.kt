@@ -30,7 +30,6 @@ import androidx.navigation.NavController
 import com.f19.auth.check_phone.ui.viewmodel.CheckPhoneViewModel
 import com.f19.auth.components.DeviceUtils
 import com.f19.common.constants.Destination
-import com.f19.designsystem.components.button.GradientButton
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
@@ -51,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 
 @OptIn(ExperimentalMaterial3Api::class)

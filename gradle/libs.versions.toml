@@ -49,6 +49,7 @@ squareupOkhttp3Version = "4.9.3"
 playServicesBasementVersion = "18.7.0"
 firebaseMessagingVersion = "24.1.1"
 lifecycleViewmodelAndroidVersion = "2.9.0"
+accompanistPermissionsVersion = "0.37.3"
 
 [libraries]
 androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayoutCompose" }
@@ -113,7 +114,7 @@ squareup-okhttp3-logging-interceptor = { group = "com.squareup.okhttp3", name = 
 play-services-basement = { group = "com.google.android.gms", name = "play-services-basement", version.ref = "playServicesBasementVersion" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging", version.ref = "firebaseMessagingVersion" }
 androidx-lifecycle-viewmodel-android = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-android", version.ref = "lifecycleViewmodelAndroidVersion" }
-
+accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanistPermissionsVersion" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

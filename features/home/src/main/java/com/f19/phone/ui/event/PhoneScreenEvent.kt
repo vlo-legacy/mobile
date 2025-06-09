@@ -1,7 +1,7 @@
 package com.f19.phone.ui.event
 
 
-sealed class HomeScreenEvent {
+sealed class PhoneScreenEvent {
 //    data class PhoneNumberChanged(val number: String): CheckPhoneScreenEvent()
 //    object ContinueClicked: CheckPhoneScreenEvent()
 //    object ToggleCountrySheet: CheckPhoneScreenEvent()
