@@ -17,7 +17,6 @@ data class CreateNameResponse(
         data = data
     )
 }
-
 @Parcelize
 data class CreateNameData(
     val userId: String,
