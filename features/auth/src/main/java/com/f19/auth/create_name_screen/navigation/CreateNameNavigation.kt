@@ -1,6 +1,5 @@
-package com.f19.auth.login_screen.create_name_screen.navigation
+package com.f19.auth.create_name_screen.navigation
 
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType

@@ -1,4 +1,4 @@
-package com.f19.auth.login_screen.create_name_screen.ui
+package com.f19.auth.create_name_screen.ui
 
 import android.util.Log
 import androidx.compose.foundation.Image
@@ -21,7 +21,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,7 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 //import com.f19.auth.login_screen.check_otp_screen.ui.view.SimpleSnackbar
-import com.f19.auth.login_screen.create_name_screen.ui.viewmodel.CreateNameViewModel
+import com.f19.auth.create_name_screen.ui.viewmodel.CreateNameViewModel
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.model.response.VerifyOtpData

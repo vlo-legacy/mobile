@@ -1,6 +1,5 @@
-package com.f19.auth.login_screen.check_otp_screen.navigation
+package com.f19.auth.check_otp_screen.navigation
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavType

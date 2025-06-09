@@ -1,4 +1,4 @@
-package com.f19.auth.login_screen.send_message_screen.navigation
+package com.f19.auth.send_message_screen.navigation
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder

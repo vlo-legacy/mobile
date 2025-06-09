@@ -1,10 +1,9 @@
-package com.f19.auth.login_screen.create_name_screen.ui.viewmodel
+package com.f19.auth.create_name_screen.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.domain.usecase.user.CreateNameUseCase
 import com.f19.model.request.CreateNameRequest
-import com.f19.model.response.CreateNameResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -1,10 +1,9 @@
-package com.f19.auth.login_screen.check_otp_screen.navigation
+package com.f19.auth.check_otp_screen.navigation
 
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.f19.auth.login_screen.check_otp_screen.ui.view.OtpCheckScreen
+import com.f19.auth.check_otp_screen.ui.view.OtpCheckScreen
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.model.response.CheckPhoneData
 

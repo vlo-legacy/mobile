@@ -1,33 +1,11 @@
-package com.f19.auth.login_screen.check_otp_screen.ui.view
+package com.f19.auth.check_otp_screen.ui.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -41,14 +19,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.f19.auth.login_screen.check_otp_screen.ui.viewmodel.OtpCheckViewModel
+import com.f19.auth.check_otp_screen.ui.event.OtpCheckScreenEvent
+import com.f19.auth.check_otp_screen.ui.viewmodel.OtpCheckViewModel
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.designsystem.components.otpview.OtpAction
 import com.f19.designsystem.components.otpview.OtpInputField
-//import com.f19.designsystem.global_snackbar.GlobalSnackbarHost
 import com.f19.model.response.CheckPhoneData
 import com.f19.resource.R
 import fzPoppins
@@ -68,15 +45,17 @@ fun OtpCheckScreen(
     val focusManager = LocalFocusManager.current
     val keyboardManager = LocalSoftwareKeyboardController.current
     var resendTimer by remember { mutableStateOf(60) }
-    var isTimerActive by remember { mutableStateOf(false) }
+    var isTimerActive by remember { mutableStateOf(true) }
 
+    // Xử lý focus khi focusedIndex thay đổi
     LaunchedEffect(state.focusedIndex) {
         state.focusedIndex?.let { index ->
             focusRequesters.getOrNull(index)?.requestFocus()
         }
     }
 
-    LaunchedEffect(state.code, keyboardManager) {
+    // Tự động ẩn bàn phím khi nhập đủ OTP
+    LaunchedEffect(state.code) {
         val allNumbersEntered = state.code.none { it == null }
         if (allNumbersEntered) {
             focusRequesters.forEach { it.freeFocus() }
@@ -85,15 +64,14 @@ fun OtpCheckScreen(
         }
     }
 
+    // Điều hướng khi verify OTP thành công
     LaunchedEffect(state.verifyOtpData, state.successMessage) {
-        if (state.successMessage == "Đăng ký thành công!" && state.verifyOtpData != null) {
-            println("LaunchedEffect: Lưu VerifyOtpData vào SavedStateHandle: ${state.verifyOtpData}")
+        if (state.successMessage != null && state.verifyOtpData != null) {
             navController.currentBackStackEntry?.savedStateHandle?.set(
                 "verifyOtp",
                 state.verifyOtpData
             )
             if (checkPhoneData?.step != "LOGIN") {
-                println("LaunchedEffect: Điều hướng đến CreateName: phoneNumber=$phoneNumber, transactionId=${checkPhoneData?.transactionId ?: transactionId}, sessionToken=${state.verifyOtpData?.sessionToken}")
                 navController.navigate(
                     Destination.CreateName.withArgs(
                         phoneNumber,
@@ -101,54 +79,47 @@ fun OtpCheckScreen(
                         state.verifyOtpData?.sessionToken ?: ""
                     )
                 )
-            }
-        }
-    }
-
-    LaunchedEffect(isTimerActive, resendTimer) {
-        if (isTimerActive && resendTimer > 0) {
-            delay(1000L)
-            resendTimer -= 1
-        }
-    }
-
-    fun handleOtpAction(action: OtpAction) {
-        when (action) {
-            is OtpAction.OnEnterNumber -> {
-                if (action.number != null) {
-                    focusRequesters[action.index].freeFocus()
+            } else {
+                navController.navigate(NavRoute.HomeRoute.route) {
+                    popUpTo(NavRoute.AuthRoute.route) { inclusive = true }
+                    launchSingleTop = true
                 }
             }
-            else -> Unit
+            viewModel.clearVerifyOtpData()
         }
-        viewModel.onAction(action)
     }
 
+    // Xử lý lỗi
     LaunchedEffect(state.error) {
         state.error?.let { errMsg ->
-            // push vào global snackbar kèm callback retry
             snackbarViewModel.showError(
                 message = errMsg,
-//                retryAction = {
-//                    // Khi user bấm Retry, sẽ invoke callback này
-//                    viewModel.verifyOtp(
-//                        phoneNumber = phoneNumber,
-//                        transactionId = transactionId,
-//                        step = checkPhoneData?.step ?: "",
-//                        onSuccess = {
-//                        }
-//                    )
-//                }
+                retryAction = {
+                    viewModel.onEvent(OtpCheckScreenEvent.ConfirmClicked)
+                    viewModel.verifyOtp(
+                        phoneNumber = phoneNumber,
+                        step = checkPhoneData?.step ?: "",
+                        transactionId = checkPhoneData?.transactionId ?: transactionId,
+                        onSuccess = {}
+                    )
+                }
             )
             viewModel.clearMessage()
         }
     }
 
+    // Đếm ngược thời gian gửi lại OTP
+    LaunchedEffect(isTimerActive, resendTimer) {
+        if (isTimerActive && resendTimer > 0) {
+            delay(1000L)
+            resendTimer -= 1
+        } else if (resendTimer <= 0) {
+            isTimerActive = false
+        }
+    }
+
     LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
         Scaffold(
-//            snackbarHost = {
-//                SnackbarHost(hostState = snackbarHostState)
-//            },
             modifier = Modifier.fillMaxSize()
         ) { paddingValues ->
             Column(
@@ -207,14 +178,14 @@ fun OtpCheckScreen(
                             focusRequester = focusRequesters[index],
                             onFocusChanged = { isFocused ->
                                 if (isFocused) {
-                                    handleOtpAction(OtpAction.OnChangeFieldFocused(index))
+                                    viewModel.onEvent(OtpCheckScreenEvent.FocusChanged(index))
                                 }
                             },
                             onNumberChanged = { newNumber ->
-                                handleOtpAction(OtpAction.OnEnterNumber(newNumber, index))
+                                viewModel.onEvent(OtpCheckScreenEvent.OtpDigitChanged(newNumber, index))
                             },
                             onKeyboardBack = {
-                                handleOtpAction(OtpAction.OnKeyboardBack)
+                                viewModel.onEvent(OtpCheckScreenEvent.KeyboardBackPressed)
                             },
                             modifier = Modifier
                                 .weight(1f)
@@ -230,25 +201,17 @@ fun OtpCheckScreen(
                 ) {
                     Button(
                         onClick = {
+                            viewModel.onEvent(OtpCheckScreenEvent.ConfirmClicked)
                             viewModel.verifyOtp(
                                 phoneNumber = phoneNumber,
                                 step = checkPhoneData?.step ?: "",
                                 transactionId = checkPhoneData?.transactionId ?: transactionId,
-                                onSuccess = {
-                                    if (checkPhoneData?.step == "LOGIN") {
-                                        navController.navigate(NavRoute.HomeRoute.route) {
-                                            popUpTo(NavRoute.AuthRoute.route) {
-                                                inclusive = true
-                                            }
-                                            launchSingleTop = true
-                                        }
-                                    }
-                                }
+                                onSuccess = {}
                             )
                         },
-                        enabled = state.code.none { it == null },
+                        enabled = state.isContinueEnabled,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (state.code.none { it == null }) Color(0xFF24A85D) else Color(0xFFBDE5CE),
+                            containerColor = if (state.isContinueEnabled) Color(0xFF24A85D) else Color(0xFFBDE5CE),
                             disabledContainerColor = Color(0xFFBDE5CE)
                         ),
                         modifier = Modifier
@@ -299,6 +262,7 @@ fun OtpCheckScreen(
                             )
                         )
                         TextButton(onClick = {
+                            viewModel.onEvent(OtpCheckScreenEvent.ResendOtpClicked)
                             viewModel.resendOtp(
                                 phoneNumber = phoneNumber,
                                 transactionId = checkPhoneData?.transactionId ?: transactionId,

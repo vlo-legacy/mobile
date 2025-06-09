@@ -1,4 +1,4 @@
-package com.f19.auth.login_screen.send_message_screen.ui
+package com.f19.auth.send_message_screen.ui
 
 data class SendMessageScreenState(
     val phoneNumber: String = "00000", // Số điện thoại mặc định

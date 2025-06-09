@@ -1,7 +1,7 @@
-package com.f19.auth.login_screen.send_message_screen.ui.viewmodel
+package com.f19.auth.send_message_screen.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
-import com.f19.auth.login_screen.send_message_screen.ui.SendMessageScreenState
+import com.f19.auth.send_message_screen.ui.SendMessageScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow

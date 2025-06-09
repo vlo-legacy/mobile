@@ -1,4 +1,4 @@
-package com.f19.auth.login_screen.create_name_screen.ui
+package com.f19.auth.create_name_screen.ui
 
 data class CreateNameScreenState(
     val name: String = "",

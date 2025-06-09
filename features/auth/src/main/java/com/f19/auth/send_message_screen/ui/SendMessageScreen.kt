@@ -1,4 +1,4 @@
-package com.f19.auth.login_screen.send_message_screen.ui
+package com.f19.auth.send_message_screen.ui
 
 import android.content.Intent
 import androidx.compose.foundation.Image
@@ -18,13 +18,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +40,7 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 //import com.f19.auth.login_screen.check_otp_screen.ui.view.SimpleSnackbar
-import com.f19.auth.login_screen.send_message_screen.ui.viewmodel.SendMessageViewModel
+import com.f19.auth.send_message_screen.ui.viewmodel.SendMessageViewModel
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.resource.R
 import kotlinx.coroutines.launch
@@ -174,14 +172,13 @@ fun SendMessageScreen(
             ) {
                 Button(
                     onClick = {
-                        // Mở ứng dụng tin nhắn mặc định
+                        // Open the default messaging app
                         val intent = Intent(Intent.ACTION_VIEW).apply {
-                            data = "sms:0386113225".toUri()
+                            data = "sms:12345678".toUri() // Use the correct phone number
                             putExtra("sms_body", state.phoneNumber)
                         }
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         context.startActivity(intent)
-
                     },
                     enabled = true,
                     colors = ButtonDefaults.buttonColors(
