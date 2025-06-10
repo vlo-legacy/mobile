@@ -121,6 +121,7 @@ dependencies {
     implementation(project(":core:local"))
     implementation(project(":core:notification"))
     implementation(project(":features:home"))
+    implementation(project(":features:chat"))
     implementation(project(":features:auth"))
     implementation(project(":features:quotes"))
     implementation(project(":features:quotedetail"))

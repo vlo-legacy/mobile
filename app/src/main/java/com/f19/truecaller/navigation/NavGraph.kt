@@ -8,16 +8,18 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import com.f19.auth.check_phone.navigation.checkPhone
 import com.f19.auth.check_otp_screen.navigation.otpCheck
 import com.f19.auth.create_name_screen.navigation.createName
 import com.f19.auth.send_message_screen.navigation.sendMessage
+import com.f19.chat.conversation.navigation.conversation
+import com.f19.chat.message.navigation.message
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
-import com.f19.home_container.homeContainer
+import com.f19.home_container.HomeContainerRouter
 import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,7 +45,6 @@ class NavGraphViewModel @Inject constructor(
                 }
             }
         }
-        // Tạo StateFlow với giá trị ban đầu
         kotlinx.coroutines.flow.flowOf(initialDestination)
             .stateIn(
                 scope = viewModelScope,
@@ -62,10 +63,11 @@ fun NavGraph(
     viewModel: NavGraphViewModel = hiltViewModel()
 ) {
     val startDestination = viewModel.startDestination.value
-    NavHost(
+    Log.d("NavGraph", "Start destination: $startDestination")
+    androidx.navigation.compose.NavHost(
         navController = navHostController,
         startDestination = startDestination,
-        modifier = modifier,
+        modifier = modifier
     ) {
         navigation(
             startDestination = Destination.CheckPhone.path,
@@ -81,7 +83,12 @@ fun NavGraph(
             startDestination = Destination.HomeContainer.path,
             route = NavRoute.HomeRoute.route
         ) {
-            homeContainer(navController = navHostController)
+            composable(Destination.HomeContainer.path) {
+                HomeContainerRouter(navController = navHostController)
+            }
+            conversation(navController = navHostController)
         }
+
+        message(navController = navHostController)
     }
 }

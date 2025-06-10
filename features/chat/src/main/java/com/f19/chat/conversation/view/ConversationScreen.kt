@@ -1,4 +1,4 @@
-package com.f19.message.ui.view
+package com.f19.chat.conversation.view
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,57 +14,53 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.f19.message.ui.viewmodel.MessageScreenViewModel
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.*
-import android.Manifest
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.*
+import android.Manifest
+import androidx.hilt.navigation.compose.hiltViewModel
+import android.util.Log
+import com.f19.chat.conversation.viewmodel.Conversation
+import com.f19.chat.conversation.viewmodel.ConversationViewModel
+import com.f19.common.constants.Destination
+import com.f19.common.constants.NavRoute
 
 @Composable
-fun ConversationListScreen(
+fun ConversationScreen(
     navController: NavController,
-    viewModel: MessageScreenViewModel
+    viewModel: ConversationViewModel = hiltViewModel()
 ) {
-    val hasSmsPermission by viewModel.hasSmsPermission
-    var showPermissionDialog by remember { mutableStateOf(!hasSmsPermission) }
+    val hasSmsPermission by viewModel.hasSmsPermission.collectAsState()
+    var showPermissionDialog by remember { mutableStateOf<Boolean>(!hasSmsPermission) }
 
-    // Launcher để yêu cầu quyền
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         viewModel.updatePermissionStatus()
-        showPermissionDialog = false
+        showPermissionDialog = !isGranted
+        if (isGranted) viewModel.loadConversations()
     }
 
-    // Tự động tải danh sách hội thoại khi có quyền
     LaunchedEffect(hasSmsPermission) {
         if (hasSmsPermission) {
             viewModel.loadConversations()
         }
     }
 
-    // Hiển thị dialog yêu cầu quyền nếu chưa có
     if (showPermissionDialog && !hasSmsPermission) {
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
             title = { Text("Yêu cầu quyền truy cập SMS") },
             text = { Text("Ứng dụng cần quyền đọc SMS để hiển thị danh sách hội thoại. Vui lòng cấp quyền để tiếp tục.") },
             confirmButton = {
-                Button(
-                    onClick = {
-                        requestPermissionLauncher.launch(Manifest.permission.READ_SMS)
-                    }
-                ) {
+                Button(onClick = { requestPermissionLauncher.launch(Manifest.permission.READ_SMS) }) {
                     Text("Cấp quyền")
                 }
             },
             dismissButton = {
-                Button(
-                    onClick = { showPermissionDialog = false }
-                ) {
+                Button(onClick = { showPermissionDialog = false }) {
                     Text("Hủy")
                 }
             }
@@ -72,14 +68,13 @@ fun ConversationListScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Tiêu đề
         Text(
             text = "Nhắn tin",
             style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
             modifier = Modifier
                 .padding(16.dp)
                 .fillMaxWidth(),
-            color = Color(0xFF2196F3) // Màu xanh giống trong hình
+            color = Color(0xFF2196F3)
         )
 
         if (!hasSmsPermission) {
@@ -88,16 +83,43 @@ fun ConversationListScreen(
                 modifier = Modifier.padding(16.dp)
             )
         } else {
-            val conversations by remember { derivedStateOf { viewModel.conversations } }
-            LazyColumn(modifier = Modifier.weight(1f)) {
-                items(conversations) { conversation ->
-                    ConversationItem(
-                        conversation = conversation,
-                        onClick = {
-                            // Điều hướng đến màn hình chi tiết hội thoại
-                            navController.navigate("conversation/${conversation.phoneNumber}")
-                        }
-                    )
+            val conversations by viewModel.conversations.collectAsState()
+            val isLoading by viewModel.isLoading.collectAsState()
+            val error by viewModel.error.collectAsState()
+
+            if (isLoading) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (error != null) {
+                Text(
+                    text = error!!,
+                    modifier = Modifier.padding(16.dp),
+                    color = Color.Red
+                )
+            } else {
+                LazyColumn(modifier = Modifier.weight(1f)) {
+                    items(conversations) { conversation ->
+                        ConversationItem(
+                            conversation = conversation,
+                            onClick = {
+                                val threadIdString = conversation.threadId.toString()
+                                val route = "message/$threadIdString" // Sử dụng route trực tiếp thay vì home_route/message
+                                Log.d("ConversationScreen", "Điều hướng đến tin nhắn với threadId: $threadIdString, route: $route")
+                                try {
+                                    navController.navigate(route) {
+                                        // Pop lên HomeContainer nếu cần
+                                        popUpTo(NavRoute.HomeRoute.route) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                    }
+                                } catch (e: IllegalArgumentException) {
+                                    Log.e("ConversationScreen", "Lỗi điều hướng với route $route: ${e.message}")
+                                }
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -116,7 +138,6 @@ fun ConversationItem(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Avatar (hình tròn)
         Box(
             modifier = Modifier
                 .size(50.dp)
@@ -124,7 +145,7 @@ fun ConversationItem(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = conversation.phoneNumber.take(2), // Hiển thị 2 ký tự đầu của số điện thoại
+                text = conversation.phoneNumber.take(2),
                 color = Color.White,
                 fontSize = 20.sp
             )
@@ -132,7 +153,6 @@ fun ConversationItem(
 
         Spacer(modifier = Modifier.width(16.dp))
 
-        // Nội dung hội thoại
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = conversation.contactName ?: conversation.phoneNumber,
@@ -146,10 +166,9 @@ fun ConversationItem(
             )
         }
 
-        // Thời gian và số tin nhắn chưa đọc
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = formatTimestamp(conversation.timestamp), // Hàm định dạng thời gian
+                text = formatTimestamp(conversation.timestamp),
                 fontSize = 12.sp,
                 color = Color.Gray
             )
@@ -172,7 +191,6 @@ fun ConversationItem(
     }
 }
 
-// Hàm định dạng thời gian (ví dụ: "9:41")
 fun formatTimestamp(timestamp: Long): String {
     val date = java.util.Date(timestamp)
     val formatter = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())

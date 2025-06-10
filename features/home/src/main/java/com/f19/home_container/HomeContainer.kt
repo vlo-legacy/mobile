@@ -22,8 +22,8 @@ import androidx.navigation.compose.NavHost
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.f19.account.navigation.account
+import com.f19.chat.conversation.navigation.conversation
 import com.f19.contacts.navigation.contacts
-import com.f19.message.navigation.message
 import com.f19.phone.navigation.phone
 import com.f19.setting.navigation.setting
 
@@ -96,7 +96,7 @@ fun HomeContainerScreen(
             startDestination = HomeContainerDestinations.PHONE.route
         ) {
                 phone(navController = homeNavController)
-                message(navController = homeNavController)
+                conversation(navController = homeNavController)
                 contacts(navController = homeNavController)
                 account(navController = homeNavController)
                 setting(navController = homeNavController)

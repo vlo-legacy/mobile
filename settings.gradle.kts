@@ -39,3 +39,4 @@ include(":features:auth")
 
 include(":features:home")
 include(":core:notification")
+include(":features:chat")

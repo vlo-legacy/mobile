@@ -27,7 +27,11 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     //Home
     data object HomeContainer : Destination(path = "home_container"){}
     data object Phone : Destination(path = "phone"){}
-    data object Message : Destination(path = "message"){}
+    data object Conversation : Destination(path = "conversation"){}
+
+    data object Message : Destination(path = "message/{threadId}") {
+        const val threadId = "threadId"
+    }
     data object Contacts : Destination(path = "contacts"){}
     data object Account : Destination(path = "account"){}
     data object Setting : Destination(path = "setting"){}

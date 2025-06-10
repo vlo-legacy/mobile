@@ -21,12 +21,13 @@ import com.f19.common.logging.AppLogger
 import com.f19.common.snackbarhost.AppSnackbarMessage
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
-//import com.f19.common.snackbar_host.GlobalSnackbarHost
 import com.f19.designsystem.theme.TrueCallerAppTheme
+import com.f19.truecaller.navigation.NavGraph
 import com.f19.truecaller.ui.AdaptiveApp
 import com.f19.truecaller.viewmodel.MainViewModel
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
+import androidx.navigation.compose.rememberNavController
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
             val viewModel: MainViewModel = hiltViewModel()
             val appConfig by viewModel.appConfig.collectAsStateWithLifecycle()
 
+            val navController = rememberNavController() // Khởi tạo NavHostController
             val globalSnackbarHostState = remember { SnackbarHostState() }
             val snackbarViewModel: AppSnackbarViewModel = hiltViewModel()
 
@@ -74,18 +76,16 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-            AppLogger.d(message="isDarkMode ${appConfig}")
+            AppLogger.d(message = "isDarkMode ${appConfig}")
             TrueCallerAppTheme(darkTheme = appConfig?.isDarkMode ?: false) {
-                Box(modifier = Modifier.fillMaxSize()){
-                    AdaptiveApp(
-                        viewModel = viewModel,
-                        snackbarViewModel=snackbarViewModel
+                Box(modifier = Modifier.fillMaxSize()) {
+                    NavGraph(
+                        navHostController = navController,
+                        snackbarViewModel = snackbarViewModel
                     )
-                    GlobalSnackBarHost(globalSnackbarHostState)
+                    // Loại bỏ GlobalSnackBarHost nếu đã quản lý trong NavGraph hoặc AdaptiveApp
                 }
             }
         }
     }
-
 }
-
