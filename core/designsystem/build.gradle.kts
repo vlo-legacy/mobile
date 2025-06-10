@@ -53,5 +53,11 @@ dependencies {
 
     // Core
     implementation(project(":core:model"))
+    implementation(project(":core:local"))
+    implementation(project(":core:resource"))
     testImplementation(libs.junit.junit)
+
+    // coil
+    implementation(libs.coil.kt.coil.compose)
+    implementation(libs.coil)
 }

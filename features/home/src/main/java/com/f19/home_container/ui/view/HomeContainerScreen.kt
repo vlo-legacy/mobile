@@ -51,10 +51,17 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.LocalRippleConfiguration
 import androidx.compose.material.MaterialTheme
+import androidx.compose.material.RippleConfiguration
+import androidx.compose.material.ripple.RippleAlpha
+import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.material3.DrawerDefaults
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItemColors
@@ -62,6 +69,7 @@ import androidx.compose.material3.NavigationDrawerItemColors
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItemColors
 import androidx.compose.material3.contentColorFor
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
@@ -73,7 +81,9 @@ import com.f19.home_container.ui.view.compose.PermissionLockScreen
 import fzPoppins
 
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class,
+    ExperimentalMaterialApi::class
+)
 @Composable
 fun HomeContainerScreen(
     viewModel: HomeContainerViewModel,
@@ -279,4 +289,17 @@ fun HomeContainerScreen(
             )
         }
     }
+
+
 }
+
+//private object NoRippleTheme :RippleTheme{
+//    @Composable
+//    override fun defaultColor()=Color.Unspecified
+//
+//    @Composable
+//    override fun rippleAlpha(): RippleAlpha {
+//        return  RippleAlpha(0.0f,0.0f,0.0f,0.0f)
+//    }
+//
+//}
