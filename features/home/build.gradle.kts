@@ -53,11 +53,13 @@ dependencies {
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-//    implementation(libs.androidx.material3)
     implementation(libs.material3)
     implementation(libs.androidx.constraintlayout.compose)
     implementation(libs.androidx.material.icons.core)
     implementation(libs.androidx.material.icons.extended)
+    implementation (libs.accompanist.pager)
+    implementation (libs.accompanist.pager.indicators)
+    implementation(libs.accompanist.permissions)
 
     // Support Auto Store Locale for android 12 and lower
     implementation(libs.androidx.appcompat)
@@ -70,10 +72,17 @@ dependencies {
     // Hilt
     implementation(libs.hilt.android)
     kapt(libs.hilt.android.compiler)
+    implementation(libs.androidx.benchmark.common)
 
     // Navigation
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
+
+    // Coil
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.kt.coil.compose)
+    implementation(libs.coil)
 
     // Internal core
     implementation(project(":core:domain"))
@@ -84,6 +93,4 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:domain"))
     implementation(project(":features:chat"))
-    implementation(libs.coil.kt.coil.compose)
-    implementation(libs.coil)
 }

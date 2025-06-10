@@ -38,6 +38,7 @@ class MainViewModel @Inject constructor(
 
     }
 
+
     override fun onPause(owner: LifecycleOwner) {
         loadConfigJob?.cancel()
         super.onPause(owner)

@@ -1,6 +1,6 @@
 package com.f19.phone.ui.state
 
-data class HomeScreenState(
+data class PhoneScreenState(
     val phoneNumber: String = "",
 //    val countryCode: String = "+84",
 //    val countryFlagRes: Int = R.drawable.vn,

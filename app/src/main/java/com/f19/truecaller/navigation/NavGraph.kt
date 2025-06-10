@@ -19,6 +19,7 @@ import com.f19.chat.message.navigation.message
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.home_container.navigation.homeContainer
 import com.f19.home_container.HomeContainerRouter
 import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -67,16 +68,16 @@ fun NavGraph(
     androidx.navigation.compose.NavHost(
         navController = navHostController,
         startDestination = startDestination,
-        modifier = modifier
+        modifier = modifier,
     ) {
         navigation(
             startDestination = Destination.CheckPhone.path,
             route = NavRoute.AuthRoute.route
         ) {
-            checkPhone(navController = navHostController, snackbarViewModel = snackbarViewModel)
-            otpCheck(navController = navHostController, snackbarViewModel = snackbarViewModel)
-            sendMessage(navController = navHostController, snackbarViewModel = snackbarViewModel)
-            createName(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            checkPhone(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            otpCheck(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            sendMessage(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            createName(navController = navHostController,snackbarViewModel=snackbarViewModel)
         }
 
         navigation(
@@ -84,11 +85,8 @@ fun NavGraph(
             route = NavRoute.HomeRoute.route
         ) {
             composable(Destination.HomeContainer.path) {
-                HomeContainerRouter(navController = navHostController)
+                homeContainer(navController = navHostController)
             }
-            conversation(navController = navHostController)
         }
-
-        message(navController = navHostController)
     }
 }
