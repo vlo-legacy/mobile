@@ -83,9 +83,7 @@ fun NavGraph(
             startDestination = Destination.HomeContainer.path,
             route = NavRoute.HomeRoute.route
         ) {
-            composable(Destination.HomeContainer.path) {
-                homeContainer(navController = navHostController)
-            }
+            homeContainer(navController = navHostController)
         }
     }
 }
