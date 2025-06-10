@@ -1,0 +1,185 @@
+package com.f19.designsystem.components.callcard
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.f19.local.model.CallLogEntry
+import coil.compose.AsyncImage
+import com.f19.local.model.CallType
+import fzPoppins
+import com.f19.resource.R
+
+@Composable
+fun CallLogItem(entry: CallLogEntry) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable { /* open detail */ }
+            .padding(horizontal = 20.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (entry.photoUri != null) {
+            AsyncImage(
+                model = entry.photoUri,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .align(Alignment.Top)
+            )
+        } else {
+            if(entry.isFraud){
+                Image(
+                    painter = painterResource(id = R.drawable.ic_scam_alert),
+                    contentDescription = null,
+                    modifier = Modifier.size(48.dp),
+                )
+            }else{
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                    modifier = Modifier.size(48.dp).align(Alignment.Top),
+                ) {
+                    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                        Text(entry.name.firstOrNull()?.toString() ?: "?")
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.width(16.dp))
+        Column {
+            Row (verticalAlignment = Alignment.CenterVertically){
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            entry.name, style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = if (!entry.isFraud) Color(0xFF131313) else Color(0xFFE23744),
+
+                                )
+                        )
+                        if (entry.isFraud) {
+                            Spacer(Modifier.width(8.dp))
+                            Badge(
+                                containerColor = Color(0x1FE82B2E),
+                                contentColor = Color.White
+                            ) {
+                                Text(
+                                    "Lừa đảo",
+                                    modifier = Modifier.padding(horizontal = 7.dp),
+                                    style = TextStyle(
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xFFE23744),
+
+                                        )
+                                )
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val icon = when (entry.type) {
+                            CallType.INCOMING -> R.drawable.ic_incoming_call
+                            CallType.OUTGOING -> R.drawable.ic_outgoing_call
+                            CallType.MISSED -> R.drawable.ic_missed_call
+                            CallType.BLOCKED -> R.drawable.ic_number_has_been_blocked
+                        }
+                        Image(
+                            painter = painterResource(id = icon),
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Spacer(Modifier.width(7.dp))
+                        if(entry.isVloAcc){
+                            Text("Voice call", style = TextStyle(
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF595959),
+
+                                ))
+                        }else{
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_sim1),
+                                contentDescription = null,
+                                modifier = Modifier.size(width = 14.dp, height = 18.dp),
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            Text(entry.number, style = TextStyle(
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF595959),
+
+                                ))
+                        }
+//                        Text("${entry.count}", style = MaterialTheme.typography.bodySmall)
+                        Spacer(Modifier.width(7.dp))
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_dot),
+                            contentDescription = null,
+                            modifier = Modifier.size(width = 4.dp, height = 4.dp),
+                        )
+                        Spacer(Modifier.width(3.dp))
+                        Text(entry.time, style = TextStyle(
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF595959),
+
+                            ))
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+                Image(
+                    painter = painterResource(id = if (entry.isVloAcc) R.drawable.ic_vlo_call else R.drawable.ic_normal_call),
+                    contentDescription = null,
+                    modifier = Modifier.size(35.dp),
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            HorizontalDivider(
+                color = Color(0xfff5f5f5)
+            )
+        }
+    }
+}

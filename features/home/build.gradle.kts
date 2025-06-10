@@ -71,6 +71,7 @@ dependencies {
 
     // Hilt
     implementation(libs.hilt.android)
+    implementation(project(":core:local"))
     kapt(libs.hilt.android.compiler)
     implementation(libs.androidx.benchmark.common)
 
