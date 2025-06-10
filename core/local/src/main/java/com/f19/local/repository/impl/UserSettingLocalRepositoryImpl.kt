@@ -1,0 +1,27 @@
+package com.f19.local.repository.impl
+
+import com.f19.local.dao.UserSettingDAO
+import com.f19.local.mapper.toEntity
+import com.f19.local.mapper.toModel
+import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.model.UserSetting
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+
+class UserSettingLocalRepositoryImpl @Inject constructor(
+    private val userSettingDao: UserSettingDAO
+) : UserSettingLocalRepository {
+
+    override fun getUserSetting(): Flow<UserSetting?> {
+        return userSettingDao.getUserSetting().map { it?.toModel() }
+    }
+
+    override suspend fun saveUserSetting(setting: UserSetting) {
+        userSettingDao.upsertUserSetting(setting.toEntity())
+    }
+
+    override suspend fun clearUserSetting() {
+        userSettingDao.deleteUserSetting()
+    }
+}

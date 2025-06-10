@@ -16,8 +16,11 @@ import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
 import com.f19.domain.usecase.user.impl.RegisterUseCaseImpl
 import com.f19.domain.usecase.user.impl.ResendOtpUseCaseImpl
 import com.f19.domain.usecase.user.impl.VerifyOtpUseCaseImpl
+import com.f19.local.dao.UserSettingDAO
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
+import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.local.repository.impl.UserSettingLocalRepositoryImpl
 import com.f19.remote.quote.QuoteRepository
 import com.f19.remote.user.UserRepository
 import dagger.Module
@@ -49,9 +52,10 @@ object DomainModule {
     @Singleton
     @Provides
     fun provideVerifyOtpUseCase(
-        userRepository: UserRepository
+        userRepository: UserRepository,
+        userSettingRepository: UserSettingLocalRepository
     ): VerifyOtpUseCase =
-        VerifyOtpUseCaseImpl(userRepository)
+        VerifyOtpUseCaseImpl(userRepository, userSettingRepository)
 
     @Provides
     @Singleton
@@ -72,9 +76,10 @@ object DomainModule {
     @Singleton
     @Provides
     fun provideCreateNameUseCase(
-        userRepository: UserRepository
+        userRepository: UserRepository,
+        userSettingRepository: UserSettingLocalRepository
     ): CreateNameUseCase =
-        CreateNameUseCaseImpl(userRepository)
+        CreateNameUseCaseImpl(userRepository,userSettingRepository)
 
     @Singleton
     @Provides
@@ -85,7 +90,13 @@ object DomainModule {
     @Singleton
     @Provides
     fun provideCheckPhoneUseCase(
-        userRepository: UserRepository
+        userRepository: UserRepository,
     ): CheckPhoneUseCase =
         CheckPhoneUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideUserSettingRepository(
+        userSettingDao: UserSettingDAO
+    ): UserSettingLocalRepository =
+        UserSettingLocalRepositoryImpl(userSettingDao)
 }
