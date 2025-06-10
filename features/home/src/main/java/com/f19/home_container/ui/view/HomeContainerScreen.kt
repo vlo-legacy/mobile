@@ -25,7 +25,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.f19.account.navigation.account
 import com.f19.contacts.navigation.contacts
-import com.f19.message.navigation.message
 import com.f19.phone.navigation.phone
 import com.f19.setting.navigation.setting
 import androidx.compose.material.ModalBottomSheetLayout
@@ -69,6 +68,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.f19.chat.conversation.navigation.conversation
 import com.f19.home_container.ui.view.compose.PermissionLockScreen
 import fzPoppins
 
@@ -263,7 +263,7 @@ fun HomeContainerScreen(
                     startDestination = HomeContainerDestinations.PHONE.route
                 ) {
                     phone(navController = navController)
-                    message(navController = navController)
+                    conversation(navController = navController)
                     contacts(navController = navController)
                     account(navController = navController)
                     setting(navController = navController)
