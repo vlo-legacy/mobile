@@ -98,6 +98,9 @@ fun PhoneScreen(
     var searchQuery by remember { mutableStateOf("") }
     val logs by viewModel.filteredLogs.collectAsState()
     val context = LocalContext.current
+    //multiple select
+    var selectedItems by remember { mutableStateOf(setOf<String>()) }
+    var selectionMode by remember { mutableStateOf(false) }
 
     // Listen for events
     LaunchedEffect(Unit) {
@@ -111,6 +114,16 @@ fun PhoneScreen(
                     )
                 }
             }
+        }
+    }
+
+    fun toggleSelect(id: String) {
+        selectedItems = if (id in selectedItems) {
+            val newSet = selectedItems - id
+            if (newSet.isEmpty()) selectionMode = false
+            newSet
+        } else {
+            selectedItems + id
         }
     }
 
@@ -381,33 +394,61 @@ fun PhoneScreen(
                                 painter = painterResource(id = resId),
                                 contentDescription = null,
                                 modifier = Modifier.size(14.dp),
-                                colorFilter = ColorFilter.tint(if(isSelected) Color(0xffffffff) else Color(0xff24A85D)),
+                                colorFilter = ColorFilter.tint(
+                                    if (isSelected) Color(0xffffffff) else Color(
+                                        0xff24A85D
+                                    )
+                                ),
                             )
                         },
-                        label = { Text(label,
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(400),
-                                color = if(isSelected) Color(0xffffffff) else Color(0xff24A85D),
+                        label = {
+                            Text(
+                                label,
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = if (isSelected) Color(0xffffffff) else Color(0xff24A85D),
 
-                                letterSpacing = 0.25.sp,
-                            )) },
-                        shape = RoundedCornerShape(100.dp,),
+                                    letterSpacing = 0.25.sp,
+                                )
+                            )
+                        },
+                        shape = RoundedCornerShape(100.dp),
 //                        border = ,
-                        border= BorderStroke(1.dp, if(isSelected)Color.Transparent else Color(0xFF24A85D)),
+                        border = BorderStroke(
+                            1.dp,
+                            if (isSelected) Color.Transparent else Color(0xFF24A85D)
+                        ),
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = Color(0xFF24A85D),
-                            disabledContainerColor=Color.Transparent,
+                            disabledContainerColor = Color.Transparent,
                         )
                     )
                 }
             }
-            LazyColumn (
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ){
-                items(logs) { e ->
-                    CallLogItem(e)
+            LazyColumn(
+//                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                items(logs, key = { it.id }) { log ->
+                    val isSelected = log.id in selectedItems
+                    CallLogItem(
+                        log,
+                        actionLongClick = {
+                            if (!selectionMode) {
+                                selectionMode = true
+                                toggleSelect(log.id)
+                            }
+                        },
+                        onSelect = {
+                            if (selectionMode) toggleSelect(log.id)
+                            else {
+                                // hành động bình thường khi không ở chế độ chọn
+                            }
+                        },
+                        isSelected = isSelected,
+                        selectionMode = selectionMode
+                    )
                 }
             }
         }
