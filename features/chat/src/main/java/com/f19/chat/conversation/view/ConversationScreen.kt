@@ -22,10 +22,13 @@ import androidx.compose.runtime.*
 import android.Manifest
 import androidx.hilt.navigation.compose.hiltViewModel
 import android.util.Log
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import com.f19.chat.conversation.viewmodel.Conversation
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
+import com.f19.resource.R
 
 @Composable
 fun ConversationScreen(
@@ -67,58 +70,80 @@ fun ConversationScreen(
         )
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Text(
-            text = "Nhắn tin",
-            style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
+    Scaffold { paddingValues ->
+        Column(
             modifier = Modifier
-                .padding(16.dp)
-                .fillMaxWidth(),
-            color = Color(0xFF2196F3)
-        )
-
-        if (!hasSmsPermission) {
-            Text(
-                text = "Vui lòng cấp quyền đọc SMS để xem danh sách hội thoại.",
-                modifier = Modifier.padding(16.dp)
-            )
-        } else {
-            val conversations by viewModel.conversations.collectAsState()
-            val isLoading by viewModel.isLoading.collectAsState()
-            val error by viewModel.error.collectAsState()
-
-            if (isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-            } else if (error != null) {
+                .fillMaxSize()
+                .background(Color(0xFFFFFFFF))
+                .padding(paddingValues)
+                .padding(top = 8.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(modifier = Modifier.weight(1f))
+                Icon(
+                    painter = painterResource(id = R.drawable.setting),
+                    contentDescription = "Phone",
+                    modifier = Modifier
+                        .size(14.dp)
+                        .clickable { },
+                    tint = Color(0xFF333333)
+                )
+            }
+            if (!hasSmsPermission) {
                 Text(
-                    text = error!!,
-                    modifier = Modifier.padding(16.dp),
-                    color = Color.Red
+                    text = "Vui lòng cấp quyền đọc SMS để xem danh sách hội thoại.",
+                    modifier = Modifier.padding(16.dp)
                 )
             } else {
-                LazyColumn(modifier = Modifier.weight(1f)) {
-                    items(conversations) { conversation ->
-                        ConversationItem(
-                            conversation = conversation,
-                            onClick = {
-                                val threadIdString = conversation.threadId.toString()
-                                val route = "message/$threadIdString" // Sử dụng route trực tiếp thay vì home_route/message
-                                Log.d("ConversationScreen", "Điều hướng đến tin nhắn với threadId: $threadIdString, route: $route")
-                                try {
-                                    navController.navigate(route) {
-                                        // Pop lên HomeContainer nếu cần
-                                        popUpTo(NavRoute.HomeRoute.route) {
-                                            saveState = true
+                val conversations by viewModel.conversations.collectAsState()
+                val isLoading by viewModel.isLoading.collectAsState()
+                val error by viewModel.error.collectAsState()
+
+                if (isLoading) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                } else if (error != null) {
+                    Text(
+                        text = error!!,
+                        modifier = Modifier.padding(16.dp),
+                        color = Color.Red
+                    )
+                } else {
+                    LazyColumn(modifier = Modifier.weight(1f)) {
+                        items(conversations) { conversation ->
+                            ConversationItem(
+                                conversation = conversation,
+                                onClick = {
+                                    val threadIdString = conversation.threadId.toString()
+                                    val route = "message/$threadIdString"
+                                    Log.d(
+                                        "ConversationScreen",
+                                        "Điều hướng đến tin nhắn với threadId: $threadIdString, route: $route"
+                                    )
+                                    try {
+                                        navController.navigate(route) {
+                                            popUpTo(NavRoute.HomeRoute.route) {
+                                                saveState = true
+                                            }
+                                            launchSingleTop = true
                                         }
-                                        launchSingleTop = true
+                                    } catch (e: IllegalArgumentException) {
+                                        Log.e(
+                                            "ConversationScreen",
+                                            "Lỗi điều hướng với route $route: ${e.message}"
+                                        )
                                     }
-                                } catch (e: IllegalArgumentException) {
-                                    Log.e("ConversationScreen", "Lỗi điều hướng với route $route: ${e.message}")
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }
@@ -131,53 +156,40 @@ fun ConversationItem(
     conversation: Conversation,
     onClick: () -> Unit
 ) {
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+
         Box(
-            modifier = Modifier
-                .size(50.dp)
-                .background(Color.LightGray, shape = CircleShape),
-            contentAlignment = Alignment.Center
+            modifier = Modifier.size(50.dp)  // Kích thước avatar
         ) {
-            Text(
-                text = conversation.phoneNumber.take(2),
-                color = Color.White,
-                fontSize = 20.sp
-            )
-        }
+            // Avatar
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.LightGray, shape = CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = conversation.phoneNumber.take(2),
+                    color = Color.White,
+                    fontSize = 20.sp
+                )
+            }
 
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = conversation.contactName ?: conversation.phoneNumber,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp
-            )
-            Text(
-                text = conversation.lastMessage,
-                fontSize = 14.sp,
-                color = Color.Gray
-            )
-        }
-
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = formatTimestamp(conversation.timestamp),
-                fontSize = 12.sp,
-                color = Color.Gray
-            )
+            // Badge (chỉ hiển thị khi có tin nhắn chưa đọc)
             if (conversation.unreadCount > 0) {
                 Box(
                     modifier = Modifier
-                        .padding(top = 4.dp)
                         .size(20.dp)
-                        .background(Color.Green, shape = CircleShape),
+                        .align(Alignment.TopEnd)  // Căn góc trên bên phải
+                        .offset(x = 4.dp, y = (-4).dp)  // Điều chỉnh vị trí chồng lên ngoài góc
+                        .background(Color(0xFF4CAF50), shape = CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -188,11 +200,83 @@ fun ConversationItem(
                 }
             }
         }
+
+
+        Spacer(modifier = Modifier.width(16.dp))
+
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = conversation.contactName ?: conversation.phoneNumber,
+                fontWeight = FontWeight.Bold,
+                fontSize = 16.sp,
+                color = if (conversation.unreadCount > 0) Color.White else Color.Black
+            )
+            Text(
+                text = conversation.lastMessage,
+                fontSize = 14.sp,
+                color = if (conversation.unreadCount > 0) Color.Green else Color.Gray,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = formatTimestamp(conversation.timestamp),
+                fontSize = 12.sp,
+                color = if (conversation.unreadCount > 0) Color.White else Color.Gray
+            )
+        }
     }
 }
 
 fun formatTimestamp(timestamp: Long): String {
-    val date = java.util.Date(timestamp)
-    val formatter = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
-    return formatter.format(date)
+    val currentDate = java.util.Calendar.getInstance().time
+    val messageDate = java.util.Date(timestamp)
+    val calendar = java.util.Calendar.getInstance().apply { time = messageDate }
+    val today = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }
+    val yesterday = java.util.Calendar.getInstance().apply {
+        add(java.util.Calendar.DAY_OF_YEAR, -1)
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }
+    val oneWeekAgo = java.util.Calendar.getInstance().apply {
+        add(java.util.Calendar.DAY_OF_YEAR, -7)
+        set(java.util.Calendar.HOUR_OF_DAY, 0)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+        set(java.util.Calendar.MILLISECOND, 0)
+    }
+
+    return when {
+        calendar.timeInMillis >= today.timeInMillis -> {
+            val formatter = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+            formatter.format(messageDate)
+        }
+        calendar.timeInMillis >= yesterday.timeInMillis -> "Hôm qua"
+        calendar.timeInMillis >= oneWeekAgo.timeInMillis -> {
+            val dayOfWeek = when (calendar.get(java.util.Calendar.DAY_OF_WEEK)) {
+                java.util.Calendar.MONDAY -> "Th 2"
+                java.util.Calendar.TUESDAY -> "Th 3"
+                java.util.Calendar.WEDNESDAY -> "Th 4"
+                java.util.Calendar.THURSDAY -> "Th 5"
+                java.util.Calendar.FRIDAY -> "Th 6"
+                java.util.Calendar.SATURDAY -> "Th 7"
+                java.util.Calendar.SUNDAY -> "CN"
+                else -> ""
+            }
+            dayOfWeek
+        }
+        else -> {
+            val formatter = java.text.SimpleDateFormat("dd 'thg' M", java.util.Locale.getDefault())
+            formatter.format(messageDate)
+        }
+    }
 }
