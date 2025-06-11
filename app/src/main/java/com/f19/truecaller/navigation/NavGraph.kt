@@ -23,7 +23,7 @@ fun NavGraph(
 ) {
     NavHost(
         navController = navHostController,
-        startDestination = NavRoute.HomeRoute.route,
+        startDestination = NavRoute.AuthRoute.route,
         modifier = modifier,
     ) {
 
