@@ -13,6 +13,7 @@ import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.home_container.navigation.homeContainer
+import com.f19.view_profile.navigation.viewProfile
 
 
 @Composable
@@ -42,6 +43,7 @@ fun NavGraph(
             route = NavRoute.HomeRoute.route
         ) {
             homeContainer(navController = navHostController)
+            viewProfile(navController = navHostController)
         }
     }
 }
