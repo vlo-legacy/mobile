@@ -4,5 +4,5 @@ sealed class NavRoute(val route: String) {
     data object AuthRoute : NavRoute("auth_route")
     data object HomeRoute : NavRoute("home_route")
 //    data object SettingRoute : NavRoute("setting")
-//    data object DetailRoute : NavRoute("detail")
+    data object GeneralSetting : NavRoute("general_setting_route")
 }

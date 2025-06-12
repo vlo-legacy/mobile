@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.f19.auth.check_phone.ui.viewmodel.CheckPhoneViewModel
-import com.f19.auth.components.DeviceUtils
+import com.f19.designsystem.constants.DeviceUtils
 import com.f19.common.constants.Destination
 import com.f19.resource.R
 import fzPoppins

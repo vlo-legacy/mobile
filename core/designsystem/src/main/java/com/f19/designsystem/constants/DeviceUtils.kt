@@ -1,4 +1,4 @@
-package com.f19.auth.components
+package com.f19.designsystem.constants
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -15,13 +15,13 @@ object DeviceUtils {
 
     @Composable
     fun statusBarHeight(): Dp {
-        val insets = WindowInsets.statusBars.asPaddingValues()
+        val insets = WindowInsets.Companion.statusBars.asPaddingValues()
         return insets.calculateTopPadding()
     }
 
     @Composable
     fun navigationBarHeight(): Dp {
-        val insets = WindowInsets.navigationBars.asPaddingValues()
+        val insets = WindowInsets.Companion.navigationBars.asPaddingValues()
         return insets.calculateBottomPadding()
     }
 

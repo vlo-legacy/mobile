@@ -36,4 +36,6 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object Contacts : Destination(path = "contacts"){}
     data object Account : Destination(path = "account"){}
     data object Setting : Destination(path = "setting"){}
+
+    data object GeneralSetting : Destination(path = "general_setting"){}
 }

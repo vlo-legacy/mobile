@@ -14,6 +14,7 @@ import com.f19.auth.send_message_screen.navigation.sendMessage
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.general_setting.setting.navigation.generalSetting
 import com.f19.home_container.navigation.homeContainer
 import com.f19.truecaller.viewmodel.MainViewModel
 
@@ -26,10 +27,10 @@ fun NavGraph(
     mainViewModel: MainViewModel
 ) {
     val hasToken = mainViewModel.hasToken.collectAsState().value
-    val startDestination = if (hasToken == true) {
-        NavRoute.HomeRoute.route
+    val startDestination = if (hasToken) {
+        NavRoute.GeneralSetting.route
     } else {
-        NavRoute.AuthRoute.route
+        NavRoute.GeneralSetting.route
     }
     NavHost(
         navController = navHostController,
@@ -52,6 +53,12 @@ fun NavGraph(
             route = NavRoute.HomeRoute.route
         ) {
             homeContainer(navController = navHostController)
+        }
+        navigation(
+            startDestination = Destination.GeneralSetting.path,
+            route = NavRoute.GeneralSetting.route
+        ) {
+            generalSetting(navController = navHostController,snackbarViewModel=snackbarViewModel)
         }
     }
 }
