@@ -9,7 +9,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 28
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -50,12 +50,13 @@ dependencies {
     implementation (libs.androidx.constraintlayout.compose)
     implementation (libs.androidx.material.icons.core)
     implementation (libs.androidx.material.icons.extended)
+    implementation(libs.androidx.constraintlayout)
+    testImplementation(libs.junit.junit)
 
     // Core
     implementation(project(":core:model"))
     implementation(project(":core:local"))
     implementation(project(":core:resource"))
-    testImplementation(libs.junit.junit)
 
     // coil
     implementation(libs.coil.kt.coil.compose)

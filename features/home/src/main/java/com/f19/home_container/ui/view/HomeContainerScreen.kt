@@ -41,6 +41,8 @@ import com.f19.home_container.HomeContainerDestinations
 import com.f19.home_container.ui.viewmodel.HomeContainerViewModel
 import com.f19.home_container.ui.view.compose.PermissionBottomSheet
 import android.Manifest
+import android.app.Activity
+import android.app.role.RoleManager
 import android.content.Intent
 import com.f19.home_container.ui.event.UIEvent
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -48,7 +50,11 @@ import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.accompanist.permissions.shouldShowRationale
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -81,6 +87,7 @@ import com.f19.home_container.ui.view.compose.PermissionLockScreen
 import fzPoppins
 
 
+@RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class,
     ExperimentalMaterialApi::class
 )
@@ -122,9 +129,17 @@ fun HomeContainerScreen(
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.READ_SMS,
             Manifest.permission.POST_NOTIFICATIONS,
-            Manifest.permission.SYSTEM_ALERT_WINDOW
+            Manifest.permission.SYSTEM_ALERT_WINDOW,
         )
     )
+
+    val roleLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            // App đã được cấp quyền Call Screening
+        }
+    }
 
     val mandatory = listOf(
         Manifest.permission.CALL_PHONE,
@@ -141,8 +156,15 @@ fun HomeContainerScreen(
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { evt ->
             when (evt) {
-                UIEvent.RequestPermissions ->
+                UIEvent.RequestPermissions ->{
                     permissionsState.launchMultiplePermissionRequest()
+                    val roleManager = context.getSystemService(RoleManager::class.java)
+                    if (!roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
+                        val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
+                        roleLauncher.launch(intent)
+                    }
+                }
+
 
                 UIEvent.OpenSettings -> {
                     val i = Intent(

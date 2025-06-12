@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="164dp"
+    android:background="@drawable/window_background">
+
+    <!-- Avatar -->
+    <ImageView
+        android:id="@+id/avatar"
+        android:layout_width="67dp"
+        android:layout_height="72dp"
+        android:layout_marginTop="15dp"
+        android:layout_marginLeft="24dp"
+        android:src="@drawable/ic_avatar"
+        android:scaleType="centerCrop"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- App name -->
+    <!-- đẩy lên 8dp để overlap viền circle -->
+
+
+    <TextView
+        android:id="@+id/type_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingHorizontal="8dp"
+        android:text="SPAM"
+        android:textColor="@color/read_spam"
+        android:textSize="12sp"
+        android:textStyle="bold"
+        android:translationY="-13dp"
+        app:layout_constraintEnd_toEndOf="@+id/avatar"
+        app:layout_constraintHorizontal_bias="0.529"
+        app:layout_constraintStart_toStartOf="@+id/avatar"
+        app:layout_constraintTop_toBottomOf="@+id/avatar" />
+
+    <ImageView
+        android:id="@+id/icPhone"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:layout_marginLeft="16dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_phone"
+        app:layout_constraintBottom_toBottomOf="@+id/textVlo"
+        app:layout_constraintStart_toEndOf="@+id/avatar"
+        app:layout_constraintTop_toTopOf="@+id/textVlo" />
+
+    <TextView
+        android:id="@+id/textVlo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="VLO"
+        android:textColor="@color/color_green_text"
+        android:layout_marginLeft="4dp"
+        android:layout_marginTop="15dp"
+        android:textFontWeight="600"
+        android:textSize="13.35.sp"
+        app:layout_constraintStart_toEndOf="@+id/icPhone"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/number"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginLeft="16dp"
+        android:layout_marginTop="6dp"
+        android:text="024 2266 1188"
+        android:textColor="@android:color/black"
+        android:textSize="20sp"
+        android:textFontWeight="600"
+        app:layout_constraintStart_toEndOf="@+id/avatar"
+        app:layout_constraintTop_toBottomOf="@+id/textVlo" />
+
+    <!-- Status line -->
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:text="Đang gọi đến"
+        android:textFontWeight="400"
+        android:textSize="12sp"
+        app:layout_constraintStart_toStartOf="@id/number"
+        app:layout_constraintTop_toBottomOf="@id/number" />
+
+    <!-- Từ chối -->
+    <Button
+        android:id="@+id/btn_reject"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="8dp"
+        android:backgroundTint="@color/color_button_red"
+        android:text="Từ chối"
+        android:textColor="@android:color/white"
+        android:drawableStart="@drawable/ic_call_end"
+        android:drawablePadding="8dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btn_answer"
+        app:layout_constraintTop_toBottomOf="@id/status" />
+
+    <!-- Trả lời -->
+    <Button
+        android:id="@+id/btn_answer"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="16dp"
+        android:backgroundTint="@color/green_600"
+        android:text="Trả lời"
+        android:textColor="@android:color/white"
+        android:drawableStart="@drawable/ic_call"
+        android:drawablePadding="8dp"
+        app:layout_constraintStart_toEndOf="@id/btn_reject"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/status" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
