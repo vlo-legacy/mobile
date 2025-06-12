@@ -38,6 +38,7 @@ fun AdaptiveApp(
 
     NavGraph(
         navHostController = navController,
-        snackbarViewModel = snackbarViewModel
+        snackbarViewModel = snackbarViewModel,
+        mainViewModel= viewModel
     )
 }

@@ -23,7 +23,7 @@ fun NavGraph(
     navHostController: NavHostController,
     snackbarViewModel: AppSnackbarViewModel,
     modifier: Modifier = Modifier,
-    mainViewModel: MainViewModel = hiltViewModel()
+    mainViewModel: MainViewModel
 ) {
     val hasToken = mainViewModel.hasToken.collectAsState().value
     val startDestination = if (hasToken == true) {

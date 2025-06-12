@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 @HiltViewModel
@@ -26,9 +27,8 @@ class MainViewModel @Inject constructor(
     val appConfig: StateFlow<AppConfig?> = _appConfig
 
     private var loadConfigJob: Job? = null
-    private val _hasToken = MutableStateFlow<Boolean?>(null)
-
-    val hasToken: StateFlow<Boolean?> = _hasToken
+    private val _hasToken = MutableStateFlow(false) // Khởi tạo mặc định là false
+    val hasToken: StateFlow<Boolean> = _hasToken
 
     init {
         loadConfig()
@@ -42,15 +42,23 @@ class MainViewModel @Inject constructor(
                 _appConfig.value = it
             }
         }
-
     }
+
     private fun checkSessionToken() {
-        viewModelScope.launch {
-            val userSetting = userSettingRepository.getUserSetting().firstOrNull()
-            _hasToken.value = !userSetting?.sessionToken.isNullOrEmpty()
+        // Thử lấy userSetting đồng bộ bằng runBlocking
+        val userSetting = runBlocking {
+            runCatching {
+                userSettingRepository.getUserSetting().firstOrNull()
+            }.getOrNull()
         }
-    }
+        _hasToken.value = !userSetting?.sessionToken.isNullOrEmpty()
 
+        // Kiểm tra bất đồng bộ như dự phòng
+//        viewModelScope.launch {
+//            val asyncUserSetting = userSettingRepository.getUserSetting().firstOrNull()
+//            _hasToken.value = !asyncUserSetting?.sessionToken.isNullOrEmpty()
+//        }
+    }
 
     override fun onPause(owner: LifecycleOwner) {
         loadConfigJob?.cancel()
