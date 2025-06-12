@@ -78,6 +78,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.f19.common.constants.Destination
 import com.f19.designsystem.components.callcard.CallLogItem
 import com.f19.designsystem.extensions.square
 import com.f19.local.model.CallLogEntry
@@ -443,7 +444,7 @@ fun PhoneScreen(
                         onSelect = {
                             if (selectionMode) toggleSelect(log.id)
                             else {
-                                // hành động bình thường khi không ở chế độ chọn
+                                navController.navigate(Destination.ViewProfile.path)
                             }
                         },
                         isSelected = isSelected,

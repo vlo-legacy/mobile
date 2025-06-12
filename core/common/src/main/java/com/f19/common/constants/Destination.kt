@@ -38,4 +38,5 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object Setting : Destination(path = "setting"){}
 
     data object GeneralSetting : Destination(path = "general_setting"){}
+    data object ViewProfile : Destination(path = "view_profile"){}
 }

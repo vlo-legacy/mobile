@@ -1,0 +1,33 @@
+package com.f19.callscreening.handler
+
+import android.annotation.SuppressLint
+import android.content.Intent
+import android.os.Build
+import android.telecom.Call
+import android.telecom.CallScreeningService
+import androidx.annotation.RequiresApi
+
+
+@RequiresApi(Build.VERSION_CODES.N)
+class IncomingCallService : CallScreeningService() {
+
+    private val incomingCallAlert = IncomingCallAlert()
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        incomingCallAlert.closeWindow()
+        return super.onStartCommand(intent, flags, startId)
+    }
+
+//    @RequiresApi(Build.VERSION_CODES.R)
+    override fun onScreenCall(callDetails: Call.Details) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            if (callDetails.callDirection == Call.Details.DIRECTION_INCOMING) {
+                val phoneNumber = callDetails.handle.schemeSpecificPart
+                phoneNumber?.let {
+                    incomingCallAlert.showWindow(this, it)
+                }
+            }
+            respondToCall(callDetails, CallResponse.Builder().build())
+        }
+    }
+}

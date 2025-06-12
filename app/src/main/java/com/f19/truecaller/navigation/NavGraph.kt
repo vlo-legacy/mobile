@@ -16,6 +16,7 @@ import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.general_setting.setting.navigation.generalSetting
 import com.f19.home_container.navigation.homeContainer
+import com.f19.view_profile.navigation.viewProfile
 import com.f19.truecaller.viewmodel.MainViewModel
 
 
@@ -53,6 +54,7 @@ fun NavGraph(
             route = NavRoute.HomeRoute.route
         ) {
             homeContainer(navController = navHostController)
+            viewProfile(navController = navHostController)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,
