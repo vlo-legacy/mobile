@@ -51,6 +51,7 @@ dependencies {
     implementation (libs.androidx.material.icons.core)
     implementation (libs.androidx.material.icons.extended)
     implementation(libs.androidx.constraintlayout)
+    implementation(libs.material)
     testImplementation(libs.junit.junit)
 
     // Core

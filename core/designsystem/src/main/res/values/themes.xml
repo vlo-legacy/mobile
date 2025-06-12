@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.DesignSystemMaterial" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <!-- Tùy chỉnh màu, font, shape, v.v. -->
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryVariant">@color/colorPrimaryVariant</item>
+        <item name="colorOnPrimary">@color/colorOnPrimary</item>
+        <!-- ... các custom khác -->
+    </style>
+</resources>

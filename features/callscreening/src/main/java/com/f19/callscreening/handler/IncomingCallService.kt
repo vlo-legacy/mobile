@@ -18,6 +18,7 @@ class IncomingCallService : CallScreeningService() {
         return super.onStartCommand(intent, flags, startId)
     }
 
+//    @RequiresApi(Build.VERSION_CODES.R)
     override fun onScreenCall(callDetails: Call.Details) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             if (callDetails.callDirection == Call.Details.DIRECTION_INCOMING) {

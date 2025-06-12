@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.TrueCaller" parent="android:Theme.Material.NoActionBar" />
+    <style name="Theme.TrueCaller" parent="Theme.MaterialComponents.DayNight.NoActionBar" />
     <style name="SplashScreenTheme" parent="Theme.MaterialComponents.DayNight.DarkActionBar" >
         <item name="windowSplashScreenBackground">@color/black</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_app_logo</item>
