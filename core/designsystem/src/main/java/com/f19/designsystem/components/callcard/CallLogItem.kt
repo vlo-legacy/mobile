@@ -1,7 +1,10 @@
 package com.f19.designsystem.components.callcard
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,13 +38,26 @@ import com.f19.local.model.CallType
 import fzPoppins
 import com.f19.resource.R
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun CallLogItem(entry: CallLogEntry) {
+fun CallLogItem(entry: CallLogEntry, actionLongClick: () -> Unit,onSelect: () -> Unit, isSelected: Boolean, selectionMode: Boolean) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable { /* open detail */ }
-            .padding(horizontal = 20.dp),
+            .combinedClickable(
+                onClick = onSelect,
+                onLongClick = actionLongClick
+            )
+            .background(
+                if (isSelected) Color(0xFFecffec)
+                else Color.Transparent
+            )
+            .padding(
+            start = 20.dp,
+            top = 12.dp,
+            end = 20.dp,
+            bottom = 0.dp
+        ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (entry.photoUri != null) {
@@ -54,17 +71,19 @@ fun CallLogItem(entry: CallLogEntry) {
                     .align(Alignment.Top)
             )
         } else {
-            if(entry.isFraud){
+            if (entry.isFraud) {
                 Image(
                     painter = painterResource(id = R.drawable.ic_scam_alert),
                     contentDescription = null,
                     modifier = Modifier.size(48.dp),
                 )
-            }else{
+            } else {
                 Surface(
                     shape = CircleShape,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                    modifier = Modifier.size(48.dp).align(Alignment.Top),
+                    modifier = Modifier
+                        .size(48.dp)
+                        .align(Alignment.Top),
                 ) {
                     Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
                         Text(entry.name.firstOrNull()?.toString() ?: "?")
@@ -75,7 +94,7 @@ fun CallLogItem(entry: CallLogEntry) {
 
         Spacer(Modifier.width(16.dp))
         Column {
-            Row (verticalAlignment = Alignment.CenterVertically){
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -126,30 +145,34 @@ fun CallLogItem(entry: CallLogEntry) {
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(7.dp))
-                        if(entry.isVloAcc){
-                            Text("Voice call", style = TextStyle(
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(400),
-                                color = Color(0xFF595959),
+                        if (entry.isVloAcc) {
+                            Text(
+                                "Voice call", style = TextStyle(
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF595959),
 
-                                ))
-                        }else{
+                                    )
+                            )
+                        } else {
                             Image(
                                 painter = painterResource(id = R.drawable.ic_sim1),
                                 contentDescription = null,
                                 modifier = Modifier.size(width = 14.dp, height = 18.dp),
                             )
                             Spacer(Modifier.width(4.dp))
-                            Text(entry.number, style = TextStyle(
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(400),
-                                color = Color(0xFF595959),
+                            Text(
+                                entry.number, style = TextStyle(
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF595959),
 
-                                ))
+                                    )
+                            )
                         }
 //                        Text("${entry.count}", style = MaterialTheme.typography.bodySmall)
                         Spacer(Modifier.width(7.dp))
@@ -159,22 +182,32 @@ fun CallLogItem(entry: CallLogEntry) {
                             modifier = Modifier.size(width = 4.dp, height = 4.dp),
                         )
                         Spacer(Modifier.width(3.dp))
-                        Text(entry.time, style = TextStyle(
-                            fontSize = 12.sp,
-                            lineHeight = 16.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = Color(0xFF595959),
+                        Text(
+                            entry.time, style = TextStyle(
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF595959),
 
-                            ))
+                                )
+                        )
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }
-                Image(
-                    painter = painterResource(id = if (entry.isVloAcc) R.drawable.ic_vlo_call else R.drawable.ic_normal_call),
-                    contentDescription = null,
-                    modifier = Modifier.size(35.dp),
-                )
+                if(selectionMode){
+                    Image(
+                        painter = painterResource(id = if(isSelected) R.drawable.ic_select else R.drawable.ic_deselect),
+                        contentDescription = null,
+                        modifier = Modifier.size(17.dp).clickable { onSelect() },
+                    )
+                }else{
+                    Image(
+                        painter = painterResource(id = if (entry.isVloAcc) R.drawable.ic_vlo_call else R.drawable.ic_normal_call),
+                        contentDescription = null,
+                        modifier = Modifier.size(35.dp),
+                    )
+                }
             }
             Spacer(Modifier.height(16.dp))
             HorizontalDivider(

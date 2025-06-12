@@ -104,13 +104,6 @@ dependencies {
     // Splash
     implementation(libs.splash.screen)
 
-    // For dynamic features
-//    implementation(libs.core)
-//    implementation(libs.asset.delivery)
-//    implementation(libs.feature.delivery)
-//    implementation(libs.review)
-//    implementation(libs.app.update)
-
     // Modules
     implementation(project(":core:designsystem"))
     implementation(project(":core:common"))
@@ -127,6 +120,7 @@ dependencies {
     implementation(project(":features:quotedetail"))
     implementation(project(":features:favorite"))
     implementation(project(":features:profile"))
+    implementation(project(":features:callscreening"))
     implementation("com.google.firebase:firebase-messaging:24.1.1")
 //    implementation(project(":dynamicfeature:df1"))
 }
