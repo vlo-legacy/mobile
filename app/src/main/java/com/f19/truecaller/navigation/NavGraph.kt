@@ -29,9 +29,9 @@ fun NavGraph(
 ) {
     val hasToken = mainViewModel.hasToken.collectAsState().value
     val startDestination = if (hasToken) {
-        NavRoute.GeneralSetting.route
+        NavRoute.HomeRoute.route
     } else {
-        NavRoute.GeneralSetting.route
+        NavRoute.AuthRoute.route
     }
     NavHost(
         navController = navHostController,
