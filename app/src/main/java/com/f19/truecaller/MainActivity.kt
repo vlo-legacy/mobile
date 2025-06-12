@@ -50,7 +50,6 @@ class MainActivity : ComponentActivity() {
             val viewModel: MainViewModel = hiltViewModel()
             val appConfig by viewModel.appConfig.collectAsStateWithLifecycle()
 
-            val navController = rememberNavController() // Khởi tạo NavHostController
             val globalSnackbarHostState = remember { SnackbarHostState() }
             val snackbarViewModel: AppSnackbarViewModel = hiltViewModel()
 
@@ -79,11 +78,11 @@ class MainActivity : ComponentActivity() {
             AppLogger.d(message = "isDarkMode ${appConfig}")
             TrueCallerAppTheme(darkTheme = appConfig?.isDarkMode ?: false) {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    NavGraph(
-                        navHostController = navController,
-                        snackbarViewModel = snackbarViewModel
+                    AdaptiveApp(
+                        viewModel = viewModel,
+                        snackbarViewModel=snackbarViewModel
                     )
-                    // Loại bỏ GlobalSnackBarHost nếu đã quản lý trong NavGraph hoặc AdaptiveApp
+                    GlobalSnackBarHost(globalSnackbarHostState)
                 }
             }
         }
