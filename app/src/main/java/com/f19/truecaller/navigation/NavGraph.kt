@@ -11,6 +11,7 @@ import com.f19.auth.check_otp_screen.navigation.otpCheck
 import com.f19.auth.check_phone.navigation.checkPhone
 import com.f19.auth.create_name_screen.navigation.createName
 import com.f19.auth.send_message_screen.navigation.sendMessage
+import com.f19.chat.message.navigation.message
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
@@ -58,10 +59,10 @@ fun NavGraph(
             generalSetting(navController = navHostController)
         }
         navigation(
-            startDestination = Destination.GeneralSetting.path,
-            route = NavRoute.GeneralSetting.route
+            startDestination = Destination.Message.path,
+            route = NavRoute.Message.route
         ) {
-            generalSetting(navController = navHostController)
+            message(navController = navHostController)
         }
     }
 }

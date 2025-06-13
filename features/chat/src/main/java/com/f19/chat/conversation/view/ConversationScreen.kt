@@ -22,7 +22,11 @@ import androidx.compose.runtime.*
 import android.Manifest
 import androidx.hilt.navigation.compose.hiltViewModel
 import android.util.Log
-import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import com.f19.chat.conversation.viewmodel.Conversation
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
@@ -79,23 +83,54 @@ fun ConversationScreen(
                 .padding(top = 8.dp),
             horizontalAlignment = Alignment.Start
         ) {
+            // Row cho các tab (FilterChip) với scroll ngang
             Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .horizontalScroll(rememberScrollState()) // Cho phép scroll ngang
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
-                Spacer(modifier = Modifier.weight(1f))
-                Icon(
-                    painter = painterResource(id = R.drawable.setting),
-                    contentDescription = "Phone",
-                    modifier = Modifier
-                        .size(14.dp)
-                        .clickable { },
-                    tint = Color(0xFF333333)
-                )
+                listOf(
+                    Seg.INBOX to "Hộp thư đến",
+                    Seg.UNREAD to "Chưa đọc",
+                    Seg.OTP to "OTP",
+                    Seg.BLOCKED to "Chặn"
+                ).forEach { (seg, label) ->
+                    val isSelected = seg == viewModel.selectedSeg.value
+                    val conversationCount = when (seg) {
+                        Seg.INBOX -> viewModel.conversations.value.size
+                        Seg.UNREAD -> viewModel.conversations.value.count { it.unreadCount > 0 }
+                        Seg.OTP -> viewModel.conversations.value.count { it.lastMessage.contains("OTP", ignoreCase = true) }
+                        Seg.BLOCKED -> viewModel.conversations.value.count { it.isBlocked }
+                    }
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { viewModel.onSegmentChange(seg) },
+                        label = {
+                            Text(
+                                text = "$label ($conversationCount)",
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight(400),
+                                    color = if (isSelected) Color(0xffffffff) else Color(0xff24A85D),
+                                    letterSpacing = 0.25.sp,
+                                )
+                            )
+                        },
+                        shape = RoundedCornerShape(100.dp),
+                        border = BorderStroke(
+                            1.dp,
+                            if (isSelected) Color.Transparent else Color(0xFF24A85D)
+                        ),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color(0xFF24A85D), // Màu xanh khi chọn
+                            containerColor = Color(0xFFE0E0E0), // Màu xám khi chưa chọn
+                            disabledContainerColor = Color.Transparent,
+                        )
+                    )
+                }
             }
+
             if (!hasSmsPermission) {
                 Text(
                     text = "Vui lòng cấp quyền đọc SMS để xem danh sách hội thoại.",
@@ -117,14 +152,17 @@ fun ConversationScreen(
                         color = Color.Red
                     )
                 } else {
-                    LazyColumn(modifier = Modifier.weight(1f)) {
+                    LazyColumn(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(12.dp) // Thêm khoảng cách giữa các item
+                    ) {
                         items(conversations) { conversation ->
                             ConversationItem(
                                 conversation = conversation,
                                 onClick = {
                                     val threadIdString = conversation.threadId.toString()
                                     val route = "message/$threadIdString"
-                                    navController.navigate(Destination.ViewProfile.path)
+                                    navController.navigate(route)
                                 }
                             )
                         }
@@ -140,7 +178,6 @@ fun ConversationItem(
     conversation: Conversation,
     onClick: () -> Unit
 ) {
-
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -148,9 +185,8 @@ fun ConversationItem(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-
         Box(
-            modifier = Modifier.size(50.dp)  // Kích thước avatar
+            modifier = Modifier.size(50.dp) // Kích thước avatar
         ) {
             // Avatar
             Box(
@@ -171,8 +207,8 @@ fun ConversationItem(
                 Box(
                     modifier = Modifier
                         .size(20.dp)
-                        .align(Alignment.TopEnd)  // Căn góc trên bên phải
-                        .offset(x = 4.dp, y = (-4).dp)  // Điều chỉnh vị trí chồng lên ngoài góc
+                        .align(Alignment.TopEnd) // Căn góc trên bên phải
+                        .offset(x = 4.dp, y = (-4).dp) // Điều chỉnh vị trí chồng lên ngoài góc
                         .background(Color(0xFF4CAF50), shape = CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
@@ -184,7 +220,6 @@ fun ConversationItem(
                 }
             }
         }
-
 
         Spacer(modifier = Modifier.width(16.dp))
 
@@ -263,4 +298,9 @@ fun formatTimestamp(timestamp: Long): String {
             formatter.format(messageDate)
         }
     }
+}
+
+// Enum để định nghĩa các segment (tab)
+enum class Seg {
+    INBOX, UNREAD, OTP, BLOCKED
 }
