@@ -18,7 +18,7 @@ object MessageService {
     private fun showNotification(context: Context, message: MessageModel) {
         MessageNotificationHelper.showNotification(
             context,
-            "${message.type} từ ${message.sender}",
+            message.sender,
             message.content
         )
     }

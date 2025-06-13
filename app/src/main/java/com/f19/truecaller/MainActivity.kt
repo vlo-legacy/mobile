@@ -1,8 +1,10 @@
 package com.f19.truecaller
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.provider.Telephony
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -45,7 +47,7 @@ class MainActivity : ComponentActivity() {
 
         // Yêu cầu quyền runtime
         requestPermissions()
-
+        setDefaultSmsAppIfNeeded()
         FirebaseMessaging.getInstance().token
             .addOnCompleteListener { task ->
                 if (!task.isSuccessful) {
@@ -127,7 +129,14 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
+    private fun setDefaultSmsAppIfNeeded() {
+        val defaultSmsApp = Telephony.Sms.getDefaultSmsPackage(this)
+        if (defaultSmsApp != packageName) {
+            val intent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
+            intent.putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, packageName)
+            startActivity(intent)
+        }
+    }
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<String>,
