@@ -9,14 +9,14 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 
 fun NavGraphBuilder.generalSetting(
     navController: NavController,
-    snackbarViewModel: AppSnackbarViewModel,
+//    snackbarViewModel: AppSnackbarViewModel,
 ) {
     composable(
         route = Destination.GeneralSetting.path,
     ) {
         GeneralSettingRouter(
             navController = navController,
-            snackbarViewModel = snackbarViewModel
+//            snackbarViewModel = snackbarViewModel
         )
     }
 }

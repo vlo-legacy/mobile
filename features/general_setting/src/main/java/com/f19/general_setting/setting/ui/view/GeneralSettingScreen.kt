@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
 fun GeneralSettingScreen(
     navController: NavController,
     viewModel: GeneralSettingViewModel,
-    snackbarViewModel: AppSnackbarViewModel
+//    snackbarViewModel: AppSnackbarViewModel
 ) {
     val state by viewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
@@ -123,18 +123,6 @@ fun GeneralSettingScreen(
                                 .height(IntrinsicSize.Min),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(32.dp)
-                                    .clickable { navController.popBackStack() },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.arrow_back),
-                                    contentDescription = "Back",
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
                             Spacer(modifier = Modifier.width(16.dp))
                             Text(
                                 text = "Cài đặt chung",
@@ -352,13 +340,13 @@ fun GeneralSettingScreen(
                             item {
                                 LaunchedEffect(state.error) {
                                     state.error?.let { errMsg ->
-                                        snackbarViewModel.showError(message = errMsg)
+//                                        snackbarViewModel.showError(message = errMsg)
                                         viewModel.clearMessage()
                                     }
                                 }
                                 LaunchedEffect(state.successMessage) {
                                     state.successMessage?.let { msg ->
-                                        snackbarViewModel.showSuccess(message = msg)
+//                                        snackbarViewModel.showSuccess(message = msg)
                                         viewModel.clearMessage()
                                     }
                                 }

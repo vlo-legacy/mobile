@@ -124,23 +124,7 @@ fun ConversationScreen(
                                 onClick = {
                                     val threadIdString = conversation.threadId.toString()
                                     val route = "message/$threadIdString"
-                                    Log.d(
-                                        "ConversationScreen",
-                                        "Điều hướng đến tin nhắn với threadId: $threadIdString, route: $route"
-                                    )
-                                    try {
-                                        navController.navigate(route) {
-                                            popUpTo(NavRoute.HomeRoute.route) {
-                                                saveState = true
-                                            }
-                                            launchSingleTop = true
-                                        }
-                                    } catch (e: IllegalArgumentException) {
-                                        Log.e(
-                                            "ConversationScreen",
-                                            "Lỗi điều hướng với route $route: ${e.message}"
-                                        )
-                                    }
+                                    navController.navigate(Destination.ViewProfile.path)
                                 }
                             )
                         }

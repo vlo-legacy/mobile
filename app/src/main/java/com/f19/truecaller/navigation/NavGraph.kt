@@ -55,12 +55,13 @@ fun NavGraph(
         ) {
             homeContainer(navController = navHostController)
             viewProfile(navController = navHostController)
+            generalSetting(navController = navHostController)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,
             route = NavRoute.GeneralSetting.route
         ) {
-            generalSetting(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            generalSetting(navController = navHostController)
         }
     }
 }

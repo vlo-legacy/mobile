@@ -9,11 +9,11 @@ import com.f19.general_setting.setting.ui.view.GeneralSettingScreen
 @Composable
 fun GeneralSettingRouter(
     navController: NavController,
-    snackbarViewModel: AppSnackbarViewModel
+//    snackbarViewModel: AppSnackbarViewModel
 ) {
     GeneralSettingScreen(
         navController = navController,
-        viewModel = hiltViewModel(),
-        snackbarViewModel = snackbarViewModel
+        viewModel = hiltViewModel()
+//        snackbarViewModel = snackbarViewModel
     )
 }

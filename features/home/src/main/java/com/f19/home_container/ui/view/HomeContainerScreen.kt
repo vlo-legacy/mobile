@@ -83,6 +83,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.f19.chat.conversation.navigation.conversation
+import com.f19.general_setting.setting.navigation.generalSetting
 import com.f19.home_container.ui.view.compose.PermissionLockScreen
 import fzPoppins
 
@@ -299,7 +300,7 @@ fun HomeContainerScreen(
                     conversation(navController = navController)
                     contacts(navController = navController)
                     account(navController = navController)
-                    setting(navController = navController)
+                    generalSetting(navController = navController)
                 }
             }
         } else {
