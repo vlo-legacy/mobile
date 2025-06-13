@@ -122,6 +122,7 @@ dependencies {
     implementation(project(":features:favorite"))
     implementation(project(":features:profile"))
     implementation(project(":features:callscreening"))
+    implementation(project(":service:message"))
     implementation("com.google.firebase:firebase-messaging:24.1.1")
 //    implementation(project(":dynamicfeature:df1"))
 }
