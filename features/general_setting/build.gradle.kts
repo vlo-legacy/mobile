@@ -89,6 +89,7 @@ dependencies {
     implementation(project(":core:l10n"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:domain"))
+    implementation(project(":core:local"))
     implementation(libs.coil.kt.coil.compose)
     implementation(libs.coil)
 }

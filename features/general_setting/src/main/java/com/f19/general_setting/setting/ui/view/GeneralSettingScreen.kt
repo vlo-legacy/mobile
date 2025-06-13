@@ -26,10 +26,11 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.f19.common.constants.NavRoute
-import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
+import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
+import com.f19.general_setting.setting.ui.view.widget.SettingItem
 import com.f19.general_setting.setting.ui.viewmodel.GeneralSettingViewModel
 import com.f19.resource.R
 import fzPoppins
@@ -70,13 +71,7 @@ fun GeneralSettingScreen(
                     buttonColor = Color(0xFFE53935),
                     onConfirm = {
                         scope.launch {
-                            viewModel.onEvent(GeneralSettingEvent.LogoutClicked)
-                            if (state.isLogoutConfirmed) {
-                                navController.navigate(NavRoute.AuthRoute.route) {
-                                    popUpTo(NavRoute.HomeRoute.route) { inclusive = true }
-                                    launchSingleTop = true
-                                }
-                            }
+                            viewModel.onEvent(GeneralSettingEvent.LogoutClicked, navController)
                             logoutSheetState.hide()
                         }
                     },
@@ -98,7 +93,7 @@ fun GeneralSettingScreen(
                         buttonColor = Color(0xFFE53935),
                         onConfirm = {
                             scope.launch {
-                                viewModel.onEvent(GeneralSettingEvent.DeleteAccountClicked)
+                                viewModel.onEvent(GeneralSettingEvent.DeleteAccountClicked, navController)
                                 deleteAccountSheetState.hide()
                             }
                         },
@@ -233,62 +228,62 @@ fun GeneralSettingScreen(
                             item { Spacer(modifier = Modifier.height(24.dp)) }
                             item {
                                 SettingItem("Cuộc gọi", R.drawable.ic_call) {
-                                    viewModel.onEvent(GeneralSettingEvent.CallClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.CallClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Tin nhắn", R.drawable.ic_messages) {
-                                    viewModel.onEvent(GeneralSettingEvent.MessageClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.MessageClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Chặn", R.drawable.ic_block) {
-                                    viewModel.onEvent(GeneralSettingEvent.InsertClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.InsertClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Ngôn ngữ", R.drawable.ic_language) {
-                                    viewModel.onEvent(GeneralSettingEvent.IncomingClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.IncomingClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Âm lượng", R.drawable.ic_volume) {
-                                    viewModel.onEvent(GeneralSettingEvent.VolumeClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.VolumeClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Thông báo", R.drawable.ic_bell) {
-                                    viewModel.onEvent(GeneralSettingEvent.NotificationClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.NotificationClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Liên hệ hỗ trợ", R.drawable.ic_support) {
-                                    viewModel.onEvent(GeneralSettingEvent.SupportClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.SupportClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Chia sẻ với bạn bè", R.drawable.ic_share) {
-                                    viewModel.onEvent(GeneralSettingEvent.ShareClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.ShareClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Ai đang tìm kiếm tôi", R.drawable.ic_eye) {
-                                    viewModel.onEvent(GeneralSettingEvent.SearchRegistrationClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.SearchRegistrationClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Quản lý danh sách đen STK", R.drawable.ic_card) {
-                                    viewModel.onEvent(GeneralSettingEvent.ManageSTKClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.ManageSTKClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Chính sách bảo mật và điều khoản", R.drawable.ic_sercurity) {
-                                    viewModel.onEvent(GeneralSettingEvent.EditFilterClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.EditFilterClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Hướng dẫn sử dụng VLO", R.drawable.ic_user_manual) {
-                                    viewModel.onEvent(GeneralSettingEvent.ShowVLOClicked)
+                                    viewModel.onEvent(GeneralSettingEvent.ShowVLOClicked, navController)
                                 }
                             }
                             item {
@@ -301,16 +296,16 @@ fun GeneralSettingScreen(
                                 Box(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable {  scope.launch { logoutSheetState.show() }}
+                                        .clickable { scope.launch { logoutSheetState.show() } }
                                         .height(56.dp)
                                         .padding(horizontal = 24.dp)
                                         .background(
                                             color = Color(0xFFEFEFEF),
                                             shape = RoundedCornerShape(size = 100.dp)
                                         )
-                                        .padding(start = 0.dp, top = 16.dp, end = 0.dp, bottom = 16.dp)) {
+                                        .padding(start = 0.dp, top = 16.dp, end = 0.dp, bottom = 16.dp)
+                                ) {
                                     Row(
-
                                         modifier = Modifier.fillMaxSize(),
                                         horizontalArrangement = Arrangement.Center,
                                         verticalAlignment = Alignment.CenterVertically
@@ -331,8 +326,7 @@ fun GeneralSettingScreen(
                                                 .size(16.dp),
                                             painter = painterResource(id = R.drawable.ic_log_out),
                                             contentDescription = "",
-
-                                            )
+                                        )
                                     }
                                 }
                             }
@@ -359,142 +353,3 @@ fun GeneralSettingScreen(
     }
 }
 
-@Composable
-fun FBottomSheetContent(
-    title: String,
-    description1: String,
-    description2: String = "",
-    buttonText: String,
-    buttonIcon: Int,
-    buttonColor: Color,
-    onConfirm: () -> Unit,
-    onClose: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 24.dp)
-            .background(Color.White, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = title,
-                style = TextStyle(
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    fontFamily = fzPoppins,
-                    color = Color.Black
-                )
-            )
-            Icon(
-                painter = painterResource(id = R.drawable.ic_delete),
-                contentDescription = "Đóng",
-                tint = Color.Black,
-                modifier = Modifier
-                    .size(12.dp)
-                    .clickable { onClose() }
-            )
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        Text(
-            text = description1,
-            style = TextStyle(
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Normal,
-                fontFamily = fzPoppins,
-                color = Color(0xFF595959),
-                lineHeight = 20.sp
-            )
-        )
-        if (description2.isNotBlank()) {
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = description2,
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Normal,
-                    fontFamily = fzPoppins,
-                    color = Color(0xFF595959),
-                    lineHeight = 20.sp
-                )
-            )
-        }
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        Button(
-            onClick = onConfirm,
-            colors = ButtonDefaults.buttonColors(containerColor = buttonColor),
-            shape = RoundedCornerShape(100.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp)
-        ) {
-            Icon(
-                painter = painterResource(id = buttonIcon),
-                contentDescription = buttonText,
-                tint = Color.White
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = buttonText,
-                style = TextStyle(
-                    color = Color.White,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
-                    fontFamily = fzPoppins
-                )
-            )
-        }
-        Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 8.dp))
-    }
-}
-
-@Composable
-fun SettingItem(label: String, iconRes: Int, onClick: () -> Unit) {
-    Column {
-        Divider(
-            color = Color(0xFFF6F5F5),
-            thickness = 1.dp,
-            modifier = Modifier.padding(horizontal = 24.dp)
-        )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(vertical = 16.dp, horizontal = 24.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(24.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(id = iconRes),
-                    contentDescription = label,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            Spacer(modifier = Modifier.width(16.dp))
-            Text(
-                text = label,
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF333333)
-                )
-            )
-        }
-    }
-}
