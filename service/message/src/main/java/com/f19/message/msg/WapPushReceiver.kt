@@ -1,9 +1,10 @@
-package com.f19.service.message
+package com.f19.message.msg
 
 import android.content.Context
 import android.content.Intent
 import android.provider.Telephony.Sms.Intents.WAP_PUSH_RECEIVED_ACTION
 import android.util.Log
+import com.f19.service.message.MessageService
 import com.f19.service.message.model.NotificationInd
 import com.f19.service.message.util.MessageUtils
 import com.f19.service.message.util.PduParser

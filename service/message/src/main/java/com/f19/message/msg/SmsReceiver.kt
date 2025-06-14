@@ -1,4 +1,4 @@
-package com.f19.service.message
+package com.f19.message.msg
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.telephony.SmsMessage
 import android.util.Log
+import com.f19.service.message.MessageService
 
 open class SmsReceiver : BroadcastReceiver() {
     private val TAG = "SmsReceiver"
