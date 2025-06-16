@@ -6,6 +6,7 @@ import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateNameResponse
+import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.RegisterResponse
 import com.f19.model.response.VerifyOtpResponse
 
@@ -17,5 +18,7 @@ interface UserRepository {
     suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse
 
     suspend fun createName(request: CreateNameRequest): CreateNameResponse
+
+    suspend fun getCountry(): GetCountryResponse
 
 }

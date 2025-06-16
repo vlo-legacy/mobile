@@ -7,7 +7,9 @@ import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.state.CheckPhoneScreenState
 import com.f19.auth.check_phone.ui.view.CountryData
 import com.f19.domain.usecase.user.CheckPhoneUseCase
+import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.model.request.CheckPhoneRequest
+import com.f19.model.response.GetCountryResponse
 import com.f19.resource.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,43 +20,69 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CheckPhoneViewModel @Inject constructor(
-    private val checkPhoneUseCase: CheckPhoneUseCase
-) : ViewModel(){
+    private val checkPhoneUseCase: CheckPhoneUseCase,
+    private val getCountryUseCase: GetCountryUseCase
+) : ViewModel() {
     private val _uiState = MutableStateFlow(CheckPhoneScreenState(countries = emptyList()))
     val state = _uiState.asStateFlow()
 
-    private val allCountries = listOf(
-        CountryData(R.drawable.vn, "Việt Nam", "+84"),
-        CountryData(R.drawable.cn, "Trung Quốc", "+86"),
-        CountryData(R.drawable.jp, "Nhật Bản", "+81"),
-        CountryData(R.drawable.af, "Afghanistan", "+93"),
-        CountryData(R.drawable.al, "Albania", "+355"),
-        CountryData(R.drawable.dz, "Algeria", "+213"),
-        CountryData(R.drawable.ad, "Andorra", "+376"),
-        CountryData(R.drawable.ao, "Angola", "+244"),
-        CountryData(R.drawable.ar, "Argentina", "+54"),
-        CountryData(R.drawable.am, "Armenia", "+374")
-    )
+    // Loại bỏ danh sách tĩnh allCountries vì dữ liệu từ API
+    // private val allCountries = listOf(...) // Đã xóa
 
     init {
-        runCatching {
-            _uiState.update { it.copy(countries = getFilteredCountries()) }
-        }.onFailure { ex ->
-            Log.e("CheckPhoneVM", "Failed to init countries", ex)
+        fetchCountries()
+    }
+
+    private fun fetchCountries() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            getCountryUseCase.execute()
+                .onSuccess { response: GetCountryResponse ->
+                    val countries = response.data?.content?.map { country ->
+                        CountryData(
+                            imageUrl = country.imageUrl,// Thay bằng tài nguyên cờ thực tế nếu có
+                            name = country.name,
+                            code = country.phoneCode,
+
+                        )
+                    } ?: emptyList()
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            countries = countries,
+                            selectedCountryData = countries.firstOrNull() ?: CountryData(
+                                imageUrl = "https://flagcdn.com/vn.svg", // Mặc định
+                                name = "Việt Nam",
+                                code = "+84"
+                            )
+                        )
+                    }
+                }
+                .onFailure { ex ->
+                    Log.e("CheckPhoneVM", "Failed to fetch countries", ex)
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            countries = emptyList(),
+                            selectedCountryData = CountryData(
+                                imageUrl = "https://flagcdn.com/vn.svg", // Mặc định
+                                name = "Việt Nam",
+                                code = "+84"
+                            )
+                        )
+                    }
+                }
         }
     }
-//    fun checkPhone(phoneNumber: String, onSuccess: () -> Unit) {
-////        val state = _uiState.value
-//
-//
-//    }
 
     fun clearCheckPhoneData() {
         _uiState.update { it.copy(checkPhoneData = null) }
     }
+
     fun clearMessage() {
-        _uiState.update { it.copy(error = null, ) }
+        _uiState.update { it.copy(error = null) }
     }
+
     fun onEvent(event: CheckPhoneScreenEvent) {
         when (event) {
             is CheckPhoneScreenEvent.PhoneNumberChanged -> {
@@ -70,7 +98,7 @@ class CheckPhoneViewModel @Inject constructor(
                 if (phone.isBlank()) return
 
                 viewModelScope.launch {
-                    _uiState.update { it.copy(isLoading = true,) }
+                    _uiState.update { it.copy(isLoading = true) }
 
                     val request = CheckPhoneRequest(
                         phone = phone,
@@ -120,9 +148,9 @@ class CheckPhoneViewModel @Inject constructor(
             is CheckPhoneScreenEvent.CountrySearchChanged -> {
                 val q = event.query.trim()
                 val filtered = if (q.isEmpty()) {
-                    emptyList()  // hoặc allCountries nếu bạn muốn show full list
+                    state.value.countries // Sử dụng danh sách từ API
                 } else {
-                    allCountries.filter {
+                    state.value.countries.filter {
                         it.name.contains(q, ignoreCase = true) ||
                                 it.code.contains(q)
                     }
@@ -145,25 +173,19 @@ class CheckPhoneViewModel @Inject constructor(
                 }
             }
             is CheckPhoneScreenEvent.GetAllCountry -> {
-                _uiState.update {
-                    it.copy(
-                        countrySearchQuery = "",
-                        countries = allCountries,
-                    )
-                }
+                // Không cần xử lý ở đây vì đã gọi API trong init
             }
         }
     }
 
     fun getFilteredCountries(): List<CountryData> {
         val q = state.value.countrySearchQuery
-        return if (q.isBlank()) allCountries
-        else allCountries.filter {
+        return if (q.isBlank()) state.value.countries
+        else state.value.countries.filter {
             it.code.contains(q, true)
         }
     }
 
     fun getSuggestedCountries(): List<CountryData> =
         getFilteredCountries().take(3)
-
 }

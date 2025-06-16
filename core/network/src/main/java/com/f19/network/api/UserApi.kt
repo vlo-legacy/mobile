@@ -6,9 +6,11 @@ import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateNameResponse
+import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.RegisterResponse
 import com.f19.model.response.VerifyOtpResponse
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 
 interface UserApi {
@@ -36,4 +38,7 @@ interface UserApi {
     suspend fun createName(
         @Body body: CreateNameRequest
     ): CreateNameResponse
+    @GET("v1/countries?page=0&size=200")
+    suspend fun getCountry(
+    ): GetCountryResponse
 }

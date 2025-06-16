@@ -78,4 +78,6 @@ dependencies {
     implementation(project(":core:resource"))
     implementation(project(":core:l10n"))
     implementation(project(":core:designsystem"))
+    implementation("io.coil-kt:coil-compose:2.4.0")
+    implementation("io.coil-kt:coil-svg:2.4.0")
 }

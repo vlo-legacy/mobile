@@ -1,5 +1,6 @@
 package com.f19.auth.check_phone.ui.view
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,9 +46,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.button.GradientButton
@@ -278,7 +283,7 @@ fun CheckPhoneScreen(
                     PhoneNumberTextField(
                         phoneNumber    = state.phoneNumber,
                         countryCode    = state.selectedCountryData.code,
-                        countryFlagRes = state.selectedCountryData.flagRes,
+                        countryFlagRes = state.selectedCountryData.imageUrl,
                         onEvent        = viewModel::onEvent,
                         showError =showError,
                         onShowSheet = {
@@ -357,7 +362,7 @@ fun CheckPhoneScreen(
 fun PhoneNumberTextField(
     phoneNumber: String,
     countryCode: String,
-    countryFlagRes: Int,
+    countryFlagRes: String,
     showError: Boolean,
 //    showSheet: Boolean,
 //    searchQuery: String,
@@ -384,10 +389,18 @@ fun PhoneNumberTextField(
                 },
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(painterResource(countryFlagRes), contentDescription = null, modifier = Modifier
-                    .padding(1.dp)
-                    .width(22.dp)
-                    .height(16.dp))
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data("https://flagcdn.com/us.svg") // Hoặc .png
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = "Cờ quốc gia",
+                    modifier = Modifier
+                        .size(22.dp)
+                        .height(16.dp),
+                    contentScale = ContentScale.Crop
+                )
+
                 Spacer(Modifier.width(10.dp))
                 Text(
                     countryCode,
@@ -554,7 +567,7 @@ fun CountrySheetContent(
                 Column {
                     countrySearch.forEach { c ->
                         CountryOption(
-                            flagRes     = c.flagRes,
+                            imageUrl = c.imageUrl,
                             countryName = "${c.name} (${c.code})",
                             isSelected  = c.code == selectedCountry.code,
                             onClick     = {
@@ -589,7 +602,7 @@ fun CountrySheetContent(
                     Column {
                         suggested.forEach { c ->
                             CountryOption(
-                                flagRes     = c.flagRes,
+                                imageUrl = c.imageUrl,
                                 countryName = "${c.name} (${c.code})",
                                 isSelected  = c.code == selectedCountry.code,
                                 onClick     = {
@@ -624,7 +637,7 @@ fun CountrySheetContent(
                 Column {
                     filtered.forEach { c ->
                         CountryOption(
-                            flagRes     = c.flagRes,
+                            imageUrl = c.imageUrl,
                             countryName = "${c.name} (${c.code})",
                             isSelected  = c.code == selectedCountry.code,
                             onClick     = {
@@ -644,7 +657,7 @@ fun CountrySheetContent(
 
 @Composable
 fun CountryOption(
-    flagRes: Int,
+    imageUrl: String,
     countryName: String,
     onClick: () -> Unit,
     isSelected: Boolean
@@ -657,12 +670,15 @@ fun CountryOption(
                 .padding(vertical = 16.dp, horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
-                painter = painterResource(id = flagRes),
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(imageUrl)
+                    .crossfade(true)
+                    .build(),
                 contentDescription = "Cờ của $countryName",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(24.dp),
+                contentScale = ContentScale.Crop
             )
-
             Spacer(Modifier.width(12.dp))
 
             Text(
@@ -921,8 +937,9 @@ fun ConfirmPhoneDialog(
 }
 
 
+
 data class CountryData(
-    val flagRes: Int,
+    val imageUrl: String,
     val name: String,
     val code: String
 )

@@ -8,7 +8,11 @@ data class CheckPhoneScreenState(
     val phoneNumber: String = "",
 //    val countryCode: String = "+84",
 //    val countryFlagRes: Int = R.drawable.vn,
-    val selectedCountryData: CountryData = CountryData(R.drawable.vn, "Việt Nam", "+84"),
+    val selectedCountryData: CountryData = CountryData(
+        imageUrl = "https://flagcdn.com/vn.svg", // Thay R.drawable.vn bằng URL mặc định
+        name = "Việt Nam",
+        code = "+84"
+    ),
     val isContinueEnabled: Boolean = false,
     val showCountrySheet: Boolean = false,
     val countrySearchQuery: String = "",
