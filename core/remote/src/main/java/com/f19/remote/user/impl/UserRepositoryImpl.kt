@@ -3,11 +3,10 @@ package com.f19.remote.user.impl
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
-import com.f19.model.request.RegisterRequest
 import com.f19.model.response.CheckPhoneResponse
+import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
-import com.f19.model.response.RegisterResponse
 import com.f19.model.response.VerifyOtpResponse
 import com.f19.network.api.UserApi
 import com.f19.remote.user.UserRepository
@@ -30,11 +29,17 @@ class UserRepositoryImpl @Inject constructor(
 
 
     override suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse =
-        userApi.checkPhone(request)
+        userApi.checkPhone(request.identifier)
 
     override suspend fun createName(request: CreateNameRequest): CreateNameResponse =
         userApi.createName(request)
 
     override suspend fun getCountry(): GetCountryResponse =
         userApi.getCountry()
+
+    override suspend fun createLoginFlow(): CreateFlowResponse =
+        userApi.createLoginFlow()
+
+    override suspend fun createRegistrationFlow(): CreateFlowResponse =
+        userApi.createRegistration()
 }

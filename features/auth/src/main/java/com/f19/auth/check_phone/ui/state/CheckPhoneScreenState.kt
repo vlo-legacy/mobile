@@ -21,4 +21,6 @@ data class CheckPhoneScreenState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val checkPhoneData : CheckPhoneData?=null,
+    val isCreateFlowLogin: Boolean = false,
+    val isCreateFlowRegistration: Boolean = false
 )

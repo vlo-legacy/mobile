@@ -1,7 +1,5 @@
 package com.f19.domain.di
 
-import android.content.Context
-import com.android.volley.toolbox.ImageLoader
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
@@ -9,12 +7,16 @@ import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
 import com.f19.domain.usecase.settings.impl.SetConfigUseCaseImpl
 import com.f19.domain.usecase.user.CheckPhoneUseCase
+import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
+import com.f19.domain.usecase.user.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.CreateNameUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.domain.usecase.user.RegisterUseCase
 import com.f19.domain.usecase.user.ResendOtpUseCase
 import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.domain.usecase.user.impl.CheckPhoneUseCaseImpl
+import com.f19.domain.usecase.user.impl.CreateCreateRegistrationFlowUseCaseImpl
+import com.f19.domain.usecase.user.impl.CreateLoginFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetCountryUseCaseImpl
 import com.f19.domain.usecase.user.impl.RegisterUseCaseImpl
@@ -30,7 +32,6 @@ import com.f19.remote.user.UserRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -110,4 +111,16 @@ object DomainModule {
         userRepository: UserRepository,
     ): GetCountryUseCase =
         GetCountryUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideCreateLoginFlowUseCase(
+        userRepository: UserRepository,
+    ): CreateLoginFlowUseCase =
+        CreateLoginFlowUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideCreateRegistrationFlowUseCase(
+        userRepository: UserRepository,
+    ): CreateRegistrationFlowUseCase =
+        CreateCreateRegistrationFlowUseCaseImpl(userRepository)
 }

@@ -439,7 +439,7 @@ fun PhoneNumberTextField(
                     color = Color(0xFF333333),
                     ),
                 onValueChange = { newValue ->
-                    if (newValue.length <= 10) {
+                    if (newValue.length <= 9) {
                         onEvent(CheckPhoneScreenEvent.PhoneNumberChanged(newValue))
                     } },
 

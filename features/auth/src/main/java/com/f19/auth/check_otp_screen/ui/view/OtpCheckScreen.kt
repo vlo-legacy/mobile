@@ -71,11 +71,11 @@ fun OtpCheckScreen(
                 "verifyOtp",
                 state.verifyOtpData
             )
-            if (checkPhoneData?.step != "LOGIN") {
+            if (checkPhoneData?.exists == true) {
                 navController.navigate(
                     Destination.CreateName.withArgs(
                         phoneNumber,
-                        checkPhoneData?.transactionId ?: transactionId,
+                        "longav" ?: transactionId,
                         state.verifyOtpData?.sessionToken ?: ""
                     )
                 )
@@ -98,8 +98,8 @@ fun OtpCheckScreen(
                     viewModel.onEvent(OtpCheckScreenEvent.ConfirmClicked)
                     viewModel.verifyOtp(
                         phoneNumber = phoneNumber,
-                        step = checkPhoneData?.step ?: "",
-                        transactionId = checkPhoneData?.transactionId ?: transactionId,
+                        step =  "",
+                        transactionId = "transactionId",
                         onSuccess = {}
                     )
                 }
@@ -204,8 +204,8 @@ fun OtpCheckScreen(
                             viewModel.onEvent(OtpCheckScreenEvent.ConfirmClicked)
                             viewModel.verifyOtp(
                                 phoneNumber = phoneNumber,
-                                step = checkPhoneData?.step ?: "",
-                                transactionId = checkPhoneData?.transactionId ?: transactionId,
+                                step = "",
+                                transactionId =  "transactionId",
                                 onSuccess = {}
                             )
                         },
@@ -265,7 +265,7 @@ fun OtpCheckScreen(
                             viewModel.onEvent(OtpCheckScreenEvent.ResendOtpClicked)
                             viewModel.resendOtp(
                                 phoneNumber = phoneNumber,
-                                transactionId = checkPhoneData?.transactionId ?: transactionId,
+                                transactionId =  "transactionId",
                                 onSuccess = { success ->
                                     if (success) {
                                         resendTimer = 60

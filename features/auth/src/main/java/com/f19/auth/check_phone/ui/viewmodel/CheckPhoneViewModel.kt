@@ -7,6 +7,8 @@ import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.state.CheckPhoneScreenState
 import com.f19.auth.check_phone.ui.view.CountryData
 import com.f19.domain.usecase.user.CheckPhoneUseCase
+import com.f19.domain.usecase.user.CreateLoginFlowUseCase
+import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.response.GetCountryResponse
@@ -21,13 +23,13 @@ import javax.inject.Inject
 @HiltViewModel
 class CheckPhoneViewModel @Inject constructor(
     private val checkPhoneUseCase: CheckPhoneUseCase,
-    private val getCountryUseCase: GetCountryUseCase
+    private val getCountryUseCase: GetCountryUseCase,
+    private val createLoginFlowUseCase: CreateLoginFlowUseCase,
+    private val createRegistrationFlowUseCase: CreateRegistrationFlowUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CheckPhoneScreenState(countries = emptyList()))
     val state = _uiState.asStateFlow()
 
-    // Loại bỏ danh sách tĩnh allCountries vì dữ liệu từ API
-    // private val allCountries = listOf(...) // Đã xóa
 
     init {
         fetchCountries()
@@ -100,30 +102,23 @@ class CheckPhoneViewModel @Inject constructor(
                 viewModelScope.launch {
                     _uiState.update { it.copy(isLoading = true) }
 
-                    val request = CheckPhoneRequest(
-                        phone = phone,
-                        fullName = "String",
-                        transactionId = "String",
-                        fcmToken = "String",
-                        platform = "ANDROID",
-                        deviceModel = "haha123",
-                        manufacturer = "String",
-                        retryCount = 1221,
-                    )
-
-                    checkPhoneUseCase.execute(request)
+                    // Tạo identifier bằng cách ghép mã quốc gia với 9 số nhập vào
+                    val identifier = "${state.value.selectedCountryData.code}$phone"
+                    val checkPhoneRequest =CheckPhoneRequest(identifier)
+                    checkPhoneUseCase.execute(checkPhoneRequest)
                         .onSuccess { resp ->
-                            if (resp.success) {
-                                _uiState.update {
-                                    it.copy(
-                                        isLoading = false,
-                                        checkPhoneData = resp.data
-                                    )
-                                }
+                            val existsValue = resp.data?.exists
+                            Log.d("CheckPhoneVM", "exists value: $existsValue")
+                            _uiState.update { it.copy(isLoading = false) }
+                            if (existsValue == true) {
+                                onEvent(CheckPhoneScreenEvent.CreateFlowLogin)
+                            } else if (existsValue == false) { // Đảm bảo gọi khi exists là false
+                                onEvent(CheckPhoneScreenEvent.CreateFlowRegistration)
                             } else {
                                 _uiState.update {
                                     it.copy(
                                         isLoading = false,
+                                        error = "Dữ liệu exists không hợp lệ"
                                     )
                                 }
                             }
@@ -173,7 +168,58 @@ class CheckPhoneViewModel @Inject constructor(
                 }
             }
             is CheckPhoneScreenEvent.GetAllCountry -> {
-                // Không cần xử lý ở đây vì đã gọi API trong init
+            }
+            CheckPhoneScreenEvent.CreateFlowLogin -> {
+                viewModelScope.launch {
+                    _uiState.update { it.copy(isLoading = true) }
+                    createLoginFlowUseCase.execute()
+                        .onSuccess { response ->
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    isCreateFlowLogin = true,
+                                )
+                            }
+                        }
+                        .onFailure { err ->
+                            Log.e("CheckPhoneVM", "Create login flow failed", err)
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    error = err.localizedMessage ?: "Lỗi không xác định"
+                                )
+                            }
+                        }
+                }
+            }
+            CheckPhoneScreenEvent.CreateFlowRegistration -> {
+                viewModelScope.launch {
+                    _uiState.update { it.copy(isLoading = true) }
+                    createRegistrationFlowUseCase.execute()
+                        .onSuccess { response ->
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    isCreateFlowRegistration = true,
+                                )
+                            }
+                        }
+                        .onFailure { err ->
+                            Log.e("CheckPhoneVM", "Create login flow failed", err)
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    error = err.localizedMessage ?: "Lỗi không xác định"
+                                )
+                            }
+                        }
+                }
+            }
+            CheckPhoneScreenEvent.UpdateRegistration -> {
+                // Xử lý logic cho UpdateRegistration nếu cần
+            }
+            CheckPhoneScreenEvent.SubmitLogin -> {
+                // Xử lý logic cho SubmitLogin nếu cần
             }
         }
     }

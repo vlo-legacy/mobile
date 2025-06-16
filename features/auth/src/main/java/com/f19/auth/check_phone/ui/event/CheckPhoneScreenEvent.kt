@@ -10,4 +10,8 @@ sealed class CheckPhoneScreenEvent {
     data class CountrySearchChanged(val query: String): CheckPhoneScreenEvent()
     object DismissCountrySheet: CheckPhoneScreenEvent()
     object GetAllCountry: CheckPhoneScreenEvent()
+    object CreateFlowRegistration: CheckPhoneScreenEvent()
+    object UpdateRegistration: CheckPhoneScreenEvent()
+    object CreateFlowLogin: CheckPhoneScreenEvent()
+    object SubmitLogin : CheckPhoneScreenEvent()
 }
