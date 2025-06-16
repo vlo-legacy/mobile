@@ -129,9 +129,12 @@ fun HomeContainerScreen(
             Manifest.permission.READ_CALL_LOG,
             Manifest.permission.READ_CONTACTS,
             Manifest.permission.READ_SMS,
+            Manifest.permission.RECEIVE_SMS, // Added from original code
+            Manifest.permission.RECEIVE_MMS,
             Manifest.permission.POST_NOTIFICATIONS,
             Manifest.permission.SYSTEM_ALERT_WINDOW,
-            Manifest.permission.ANSWER_PHONE_CALLS
+            Manifest.permission.ANSWER_PHONE_CALLS,
+
         )
     )
 

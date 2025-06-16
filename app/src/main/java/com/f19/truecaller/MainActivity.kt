@@ -1,10 +1,6 @@
 package com.f19.truecaller
 
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Bundle
-import android.provider.Telephony
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,8 +14,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,27 +21,18 @@ import com.f19.common.logging.AppLogger
 import com.f19.common.snackbarhost.AppSnackbarMessage
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
+//import com.f19.common.snackbar_host.GlobalSnackbarHost
 import com.f19.designsystem.theme.TrueCallerAppTheme
-import com.f19.truecaller.navigation.NavGraph
 import com.f19.truecaller.ui.AdaptiveApp
 import com.f19.truecaller.viewmodel.MainViewModel
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
-import androidx.navigation.compose.rememberNavController
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    private val SMS_PERMISSION_CODE = 100
-    private val NOTIFICATION_PERMISSION_CODE = 101
-    private val MMS_PERMISSION_CODE = 102
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-
-        // Yêu cầu quyền runtime
-        requestPermissions()
-        setDefaultSmsAppIfNeeded()
         FirebaseMessaging.getInstance().token
             .addOnCompleteListener { task ->
                 if (!task.isSuccessful) {
@@ -58,7 +43,6 @@ class MainActivity : ComponentActivity() {
                 FIREBASE_TOKEN = token
                 Log.d("FCM", "FCM Token on app start: $token")
             }
-
         installSplashScreen()
         AppLogger.e(message = "ok")
         setContent {
@@ -90,13 +74,12 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-
-            AppLogger.d(message = "isDarkMode ${appConfig}")
+            AppLogger.d(message="isDarkMode ${appConfig}")
             TrueCallerAppTheme(darkTheme = appConfig?.isDarkMode ?: false) {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxSize()){
                     AdaptiveApp(
                         viewModel = viewModel,
-                        snackbarViewModel = snackbarViewModel
+                        snackbarViewModel=snackbarViewModel
                     )
                     GlobalSnackBarHost(globalSnackbarHostState)
                 }
@@ -104,67 +87,5 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun requestPermissions() {
-        // Yêu cầu quyền SMS
-        val smsPermissions = arrayOf(
-            Manifest.permission.RECEIVE_SMS,
-            Manifest.permission.READ_SMS
-        )
-        val smsPermissionsToRequest = smsPermissions.filter {
-            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
-        }
-        if (smsPermissionsToRequest.isNotEmpty()) {
-            ActivityCompat.requestPermissions(this, smsPermissionsToRequest.toTypedArray(), SMS_PERMISSION_CODE)
-        }
-
-        // Yêu cầu quyền MMS
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECEIVE_MMS) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECEIVE_MMS), MMS_PERMISSION_CODE)
-        }
-
-        // Yêu cầu quyền thông báo (Android 13+)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_PERMISSION_CODE)
-            }
-        }
-    }
-    private fun setDefaultSmsAppIfNeeded() {
-        val defaultSmsApp = Telephony.Sms.getDefaultSmsPackage(this)
-        if (defaultSmsApp != packageName) {
-            val intent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
-            intent.putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, packageName)
-            startActivity(intent)
-        }
-    }
-    override fun onRequestPermissionsResult(
-        requestCode: Int,
-        permissions: Array<String>,
-        grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        when (requestCode) {
-            SMS_PERMISSION_CODE -> {
-                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    Log.d("MainActivity", "SMS permissions granted")
-                } else {
-                    Log.e("MainActivity", "SMS permissions denied")
-                }
-            }
-            MMS_PERMISSION_CODE -> {
-                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    Log.d("MainActivity", "MMS permission granted")
-                } else {
-                    Log.e("MainActivity", "MMS permission denied")
-                }
-            }
-            NOTIFICATION_PERMISSION_CODE -> {
-                if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                    Log.d("MainActivity", "Notification permission granted")
-                } else {
-                    Log.e("MainActivity", "Notification permission denied")
-                }
-            }
-        }
-    }
 }
+
