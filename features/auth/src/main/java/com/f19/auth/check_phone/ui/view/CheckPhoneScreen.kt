@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
+import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -57,6 +58,7 @@ import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
+import coil3.svg.SvgDecoder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -131,6 +133,12 @@ fun CheckPhoneScreen(
 
     var showError by remember { mutableStateOf(false) }
 
+    val loader = ImageLoader.Builder(LocalContext.current)
+        .components {
+            add(SvgDecoder.Factory())
+        }
+        .build()
+
     LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
         ModalBottomSheetLayout(
             sheetState = sheetState,
@@ -152,7 +160,8 @@ fun CheckPhoneScreen(
                     },
                     onEvent = viewModel::onEvent,
                     onClose                = { scope.launch { sheetState.hide() } },
-                    sheetHeight            = twoThirdsHeight
+                    sheetHeight            = twoThirdsHeight,
+                    imageLoader = loader
                 )
             }
         ) {
@@ -396,8 +405,7 @@ fun PhoneNumberTextField(
                         .build(),
                     contentDescription = "Cờ quốc gia",
                     modifier = Modifier
-                        .size(22.dp)
-                        .height(16.dp),
+                        .size(width = 22.dp, height = 16.dp).clip(RoundedCornerShape(4.dp)),
                     contentScale = ContentScale.Crop
                 )
 
@@ -496,7 +504,8 @@ fun CountrySheetContent(
     onCountrySelected: (CountryData) -> Unit,
     onClose: () -> Unit,
     sheetHeight: Dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    imageLoader: ImageLoader
 ) {
     // Scroll state cho phần nội dung bên trong
     val scrollState = rememberScrollState()
@@ -573,6 +582,7 @@ fun CountrySheetContent(
                             onClick     = {
                                 onCountrySelected(c)
                             },
+                            imageLoader = imageLoader
                         )
                     }
                 }
@@ -608,6 +618,7 @@ fun CountrySheetContent(
                                 onClick     = {
                                     onCountrySelected(c)
                                 },
+                                imageLoader = imageLoader
                             )
                         }
                     }
@@ -643,6 +654,7 @@ fun CountrySheetContent(
                             onClick     = {
                                 onCountrySelected(c)
                             },
+                            imageLoader = imageLoader
                         )
                     }
                 }
@@ -660,8 +672,10 @@ fun CountryOption(
     imageUrl: String,
     countryName: String,
     onClick: () -> Unit,
-    isSelected: Boolean
+    isSelected: Boolean,
+    imageLoader: ImageLoader
 ) {
+
     Column {
         Row(
             modifier = Modifier
@@ -675,8 +689,9 @@ fun CountryOption(
                     .data(imageUrl)
                     .crossfade(true)
                     .build(),
+                imageLoader = imageLoader,
                 contentDescription = "Cờ của $countryName",
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(width = 28.dp, height = 20.dp).clip(RoundedCornerShape(4.dp)),
                 contentScale = ContentScale.Crop
             )
             Spacer(Modifier.width(12.dp))
