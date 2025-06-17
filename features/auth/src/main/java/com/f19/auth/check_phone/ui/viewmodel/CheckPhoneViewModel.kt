@@ -261,7 +261,8 @@ class CheckPhoneViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     sendOtpRegister = response,
-                                    error = messageToShow // Hiển thị message nếu id là 1040005
+                                    error = messageToShow,
+                                    updateRegistrationFlowRequest = updateRegistrationFlowRequest
                                 )
                             }
                         }

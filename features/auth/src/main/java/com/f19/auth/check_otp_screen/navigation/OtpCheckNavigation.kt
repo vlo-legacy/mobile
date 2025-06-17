@@ -11,29 +11,41 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 
 fun NavGraphBuilder.otpCheck(
     navController: NavController,
-    snackbarViewModel: AppSnackbarViewModel,) {
+    snackbarViewModel: AppSnackbarViewModel,
+) {
     composable(
         route = Destination.OtpCheck.withArgsFormat(
-            Destination.OtpCheck.phoneNum,
+            Destination.OtpCheck.phoneNumber,
+            Destination.OtpCheck.flow,
+            Destination.OtpCheck.step
         ),
         arguments = listOf(
-            navArgument( Destination.OtpCheck.phoneNum) {
+            navArgument(Destination.OtpCheck.phoneNumber) {
                 type = NavType.StringType
                 nullable = false
             },
+            navArgument(Destination.OtpCheck.flow) {
+                type = NavType.StringType
+                nullable = false
+            },
+            navArgument(Destination.OtpCheck.step) {
+                type = NavType.StringType
+                nullable = false
+            }
         ),
         deepLinks = listOf(navDeepLink {
-            uriPattern =
-                "truecaller://{${Destination.OtpCheck.path}}/{${Destination.OtpCheck.phoneNum}}"
+            uriPattern = "truecaller://${Destination.OtpCheck.path}/{${Destination.OtpCheck.phoneNumber}}/{${Destination.OtpCheck.flow}}/{${Destination.OtpCheck.step}}"
         })
     ) {
-        val phoneNum = it.arguments?.getString(Destination.OtpCheck.phoneNum)
-        val transactionId = it.arguments?.getString(Destination.OtpCheck.phoneNum)
+        val phoneNumber = it.arguments?.getString(Destination.OtpCheck.phoneNumber)
+        val flow = it.arguments?.getString(Destination.OtpCheck.flow)
+        val step = it.arguments?.getString(Destination.OtpCheck.step)
         OtpCheckRouter(
             navController = navController,
-            phoneNumber = phoneNum,
-            transactionId = "2313",
-            snackbarViewModel=snackbarViewModel
+            phoneNumber = phoneNumber ?: "",
+            flow = flow ?: "",
+            step = step ?: "",
+            snackbarViewModel = snackbarViewModel
         )
     }
 }

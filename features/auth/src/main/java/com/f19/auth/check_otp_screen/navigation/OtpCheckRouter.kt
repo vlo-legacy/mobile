@@ -10,17 +10,17 @@ import com.f19.model.response.CheckPhoneData
 @Composable
 fun OtpCheckRouter(
     navController: NavController,
-    phoneNumber: String?,
-    transactionId: String?,
+    phoneNumber: String,
+    flow: String,
+    step: String,
     snackbarViewModel: AppSnackbarViewModel
 ) {
-    val recipe = navController.previousBackStackEntry?.savedStateHandle?.get<CheckPhoneData>("checkPhoneData")
     OtpCheckScreen(
         navController = navController,
-        phoneNumber = phoneNumber ?: "",
-        transactionId = transactionId?: "",
+        phoneNumber = phoneNumber,
+        flow = flow,
+        step = step,
         viewModel = hiltViewModel(),
-        checkPhoneData = recipe,
-        snackbarViewModel = snackbarViewModel,
+        snackbarViewModel = snackbarViewModel
     )
 }

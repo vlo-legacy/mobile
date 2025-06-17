@@ -94,20 +94,20 @@ fun CheckPhoneScreen(
         focusManager.clearFocus()
     }
 
-    LaunchedEffect(state.checkPhoneData) {
-        state.checkPhoneData?.let { data ->
-            // Lưu tạm để các màn sau có thể get từ SavedStateHandle (nếu bạn vẫn cần)
-            navController.currentBackStackEntry
-                ?.savedStateHandle
-                ?.set("checkPhoneData", data)
-
-            // Navigate sang màn OTP
-            navController.navigate(
-                Destination.OtpCheck.withArgs(state.phoneNumber)
-            )
-
-            // Sau khi navigate, xóa luôn field để LaunchedEffect không chạy lại
-            viewModel.clearCheckPhoneData()
+    LaunchedEffect(state.sendOtpRegister) {
+        state.sendOtpRegister?.let { response ->
+            if (response.id == 1040005.0) {
+                state.updateRegistrationFlowRequest?.let { request ->
+                    navController.navigate(
+                        Destination.OtpCheck.withArgs(
+                            request.phoneNumber,
+                            request.flow,
+                            "REGISTER"
+                        )
+                    )
+                }
+                viewModel.clearCheckPhoneData() // Xóa dữ liệu để tránh lặp
+            }
         }
     }
 

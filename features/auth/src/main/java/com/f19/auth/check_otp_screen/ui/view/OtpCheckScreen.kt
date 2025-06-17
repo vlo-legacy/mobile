@@ -1,5 +1,6 @@
 package com.f19.auth.check_otp_screen.ui.view
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,6 +27,7 @@ import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.otpview.OtpInputField
+import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.response.CheckPhoneData
 import com.f19.resource.R
 import fzPoppins
@@ -34,10 +36,14 @@ import kotlinx.coroutines.delay
 @Composable
 fun OtpCheckScreen(
     navController: NavController,
+//    phoneNum: String,
+//    csrfToken: String,
+//    method: String,
     phoneNumber: String,
-    transactionId: String,
+    step: String,
+    flow: String,
     viewModel: OtpCheckViewModel,
-    checkPhoneData: CheckPhoneData?,
+//    checkPhoneData: CheckPhoneData?,
     snackbarViewModel: AppSnackbarViewModel,
 ) {
     val state by viewModel.state.collectAsState()
@@ -46,7 +52,11 @@ fun OtpCheckScreen(
     val keyboardManager = LocalSoftwareKeyboardController.current
     var resendTimer by remember { mutableStateOf(60) }
     var isTimerActive by remember { mutableStateOf(true) }
-
+    LaunchedEffect(Unit) {
+        Log.d("OtpCheckScreen", "phoneNumber: $phoneNumber")
+        Log.d("OtpCheckScreen", "flow: $flow")
+        Log.d("OtpCheckScreen", "step: $step")
+    }
     // Xử lý focus khi focusedIndex thay đổi
     LaunchedEffect(state.focusedIndex) {
         state.focusedIndex?.let { index ->
@@ -71,20 +81,20 @@ fun OtpCheckScreen(
                 "verifyOtp",
                 state.verifyOtpData
             )
-            if (checkPhoneData?.exists == true) {
-                navController.navigate(
-                    Destination.CreateName.withArgs(
-                        phoneNumber,
-                        "longav" ?: transactionId,
-                        state.verifyOtpData?.sessionToken ?: ""
-                    )
-                )
-            } else {
-                navController.navigate(NavRoute.HomeRoute.route) {
-                    popUpTo(NavRoute.AuthRoute.route) { inclusive = true }
-                    launchSingleTop = true
-                }
-            }
+//            if (checkPhoneData?.exists == true) {
+////                navController.navigate(
+////                    Destination.CreateName.withArgs(
+////                        phoneNumber,
+////                        "longav" ?: transactionId,
+////                        state.verifyOtpData?.sessionToken ?: ""
+////                    )
+////                )
+//            } else {
+//                navController.navigate(NavRoute.HomeRoute.route) {
+//                    popUpTo(NavRoute.AuthRoute.route) { inclusive = true }
+//                    launchSingleTop = true
+//                }
+//            }
             viewModel.clearVerifyOtpData()
         }
     }
@@ -98,8 +108,8 @@ fun OtpCheckScreen(
                     viewModel.onEvent(OtpCheckScreenEvent.ConfirmClicked)
                     viewModel.verifyOtp(
                         phoneNumber = phoneNumber,
-                        step =  "",
-                        transactionId = "transactionId",
+                        step =  step,
+                        flow = flow,
                         onSuccess = {}
                     )
                 }
@@ -204,8 +214,8 @@ fun OtpCheckScreen(
                             viewModel.onEvent(OtpCheckScreenEvent.ConfirmClicked)
                             viewModel.verifyOtp(
                                 phoneNumber = phoneNumber,
-                                step = "",
-                                transactionId =  "transactionId",
+                                step =  step,
+                                flow = flow,
                                 onSuccess = {}
                             )
                         },

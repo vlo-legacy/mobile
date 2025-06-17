@@ -1,6 +1,7 @@
 package com.f19.auth.check_phone.ui.state
 
 import com.f19.auth.check_phone.ui.view.CountryData
+import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.response.CheckPhoneData
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.SendOtpResponse
@@ -29,5 +30,6 @@ data class CheckPhoneScreenState(
     val isCreateFlowRegistration: Boolean = false,
     val createRegistrationFlowResponse: CreateFlowResponse? =null,
     val sendOtpRegister: SendOtpResponse? =null,
-    val submitLoginResponse: SubmitLoginResponse? = null
+    val submitLoginResponse: SubmitLoginResponse? = null,
+    val updateRegistrationFlowRequest: UpdateRegistrationFlowRequest? = null
 )

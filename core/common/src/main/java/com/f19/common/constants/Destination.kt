@@ -13,8 +13,9 @@ sealed class Destination(val path: String) : BaseDestination(path) {
 
     //Auth
     data object OtpCheck : Destination(path = "otp_check") {
-        const val phoneNum = "phoneNum"
-
+        const val phoneNumber = "phoneNumber"
+        const val flow = "flow"
+        const val step = "step"
     }
     data object SentOtp : Destination(path = "sent_otp"){}
     data object CreateName : Destination(path = "create_name"){
