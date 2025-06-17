@@ -13,6 +13,8 @@ import com.f19.domain.usecase.user.CreateNameUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.domain.usecase.user.RegisterUseCase
 import com.f19.domain.usecase.user.ResendOtpUseCase
+import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
+import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.domain.usecase.user.impl.CheckPhoneUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateCreateRegistrationFlowUseCaseImpl
@@ -21,6 +23,8 @@ import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetCountryUseCaseImpl
 import com.f19.domain.usecase.user.impl.RegisterUseCaseImpl
 import com.f19.domain.usecase.user.impl.ResendOtpUseCaseImpl
+import com.f19.domain.usecase.user.impl.SubmitLoginFlowUseCaseImpl
+import com.f19.domain.usecase.user.impl.UpdateRegistrationFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.VerifyOtpUseCaseImpl
 import com.f19.local.dao.UserSettingDAO
 import com.f19.local.repository.QuoteLocalRepository
@@ -123,4 +127,16 @@ object DomainModule {
         userRepository: UserRepository,
     ): CreateRegistrationFlowUseCase =
         CreateCreateRegistrationFlowUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideSubmitLoginFlowUseCase(
+        userRepository: UserRepository,
+    ): SubmitLoginFlowUseCase =
+        SubmitLoginFlowUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideUpdateRegistrationFlowUseCase(
+        userRepository: UserRepository,
+    ): UpdateRegistrationFlowUseCase =
+        UpdateRegistrationFlowUseCaseImpl(userRepository)
 }

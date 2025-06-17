@@ -3,18 +3,26 @@ package com.f19.network.api
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest
+import com.f19.model.request.SubmitLoginBody
+import com.f19.model.request.UpdateRegistrationBody
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.RegisterResponse
+import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.VerifyOtpResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Headers
 import retrofit2.http.POST
 import retrofit2.http.Query
 
 interface UserApi {
+    @Headers(
+        "Content-Type: application/json" // Chỉ giữ Content-Type từ curl
+    )
+
     @POST("v1/users/register")
     suspend fun registerUser(
         @Body body: RegisterRequest
@@ -48,4 +56,14 @@ interface UserApi {
     @GET("self-service/registration/api")
     suspend fun createRegistration(
     ): CreateFlowResponse
+    @POST("self-service/login")
+    suspend fun submitLogin(
+        @Body body: SubmitLoginBody,
+        @Query("flow") identifier: String
+    ): SubmitLoginResponse
+    @POST("self-service/registration")
+    suspend fun updateRegistrationFlow(
+        @Body body: UpdateRegistrationBody,
+        @Query("flow") identifier: String
+    ): SubmitLoginResponse
 }

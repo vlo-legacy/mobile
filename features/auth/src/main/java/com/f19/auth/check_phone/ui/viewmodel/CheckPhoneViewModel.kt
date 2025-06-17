@@ -10,7 +10,11 @@ import com.f19.domain.usecase.user.CheckPhoneUseCase
 import com.f19.domain.usecase.user.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
+import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
+import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
 import com.f19.model.request.CheckPhoneRequest
+import com.f19.model.request.SubmitLoginRequest
+import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.response.GetCountryResponse
 import com.f19.resource.R
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -25,7 +29,9 @@ class CheckPhoneViewModel @Inject constructor(
     private val checkPhoneUseCase: CheckPhoneUseCase,
     private val getCountryUseCase: GetCountryUseCase,
     private val createLoginFlowUseCase: CreateLoginFlowUseCase,
-    private val createRegistrationFlowUseCase: CreateRegistrationFlowUseCase
+    private val createRegistrationFlowUseCase: CreateRegistrationFlowUseCase,
+    private val submitLoginFlowUseCase: SubmitLoginFlowUseCase,
+    private val updateRegistrationFlowUseCase: UpdateRegistrationFlowUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CheckPhoneScreenState(countries = emptyList()))
     val state = _uiState.asStateFlow()
@@ -178,8 +184,11 @@ class CheckPhoneViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     isCreateFlowLogin = true,
+                                    createLoginFlowResponse = response
                                 )
                             }
+                            onEvent(CheckPhoneScreenEvent.SubmitLogin)
+
                         }
                         .onFailure { err ->
                             Log.e("CheckPhoneVM", "Create login flow failed", err)
@@ -201,8 +210,10 @@ class CheckPhoneViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     isCreateFlowRegistration = true,
+                                    createRegistrationFlowResponse = response
                                 )
                             }
+                            onEvent(CheckPhoneScreenEvent.UpdateRegistration)
                         }
                         .onFailure { err ->
                             Log.e("CheckPhoneVM", "Create login flow failed", err)
@@ -216,10 +227,101 @@ class CheckPhoneViewModel @Inject constructor(
                 }
             }
             CheckPhoneScreenEvent.UpdateRegistration -> {
-                // Xử lý logic cho UpdateRegistration nếu cần
+                val flowId = state.value.createRegistrationFlowResponse?.id
+                val phone = state.value.phoneNumber
+                val countryCode = state.value.selectedCountryData.code
+
+                if (flowId.isNullOrBlank() || phone.isBlank()) {
+                    _uiState.update {
+                        it.copy(
+                            error = "Thiếu flow ID hoặc số điện thoại"
+                        )
+                    }
+                    return@onEvent
+                }
+
+                viewModelScope.launch {
+                    _uiState.update { it.copy(isLoading = true) }
+
+                    val identifier = "$countryCode$phone"
+                    val updateRegistrationFlowRequest = UpdateRegistrationFlowRequest(
+                        csrf_token = "",
+                        method = "code",
+                        phoneNumber = identifier,
+                        code = "",
+                        transient_payload = emptyMap(),
+                        flow = flowId
+                    )
+
+                    updateRegistrationFlowUseCase.execute(updateRegistrationFlowRequest)
+                        .onSuccess { response ->
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    submitLoginResponse = response,
+                                    error = null
+                                )
+                            }
+                        }
+                        .onFailure { err ->
+                            Log.e("CheckPhoneVM", "Submit login failed", err)
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    error = err.localizedMessage ?: "Lỗi không xác định",
+                                    submitLoginResponse = null
+                                )
+                            }
+                        }
+                }
             }
             CheckPhoneScreenEvent.SubmitLogin -> {
-                // Xử lý logic cho SubmitLogin nếu cần
+                val flowId = state.value.createLoginFlowResponse?.id
+                val phone = state.value.phoneNumber
+                val countryCode = state.value.selectedCountryData.code
+
+                if (flowId.isNullOrBlank() || phone.isBlank()) {
+                    _uiState.update {
+                        it.copy(
+                            error = "Thiếu flow ID hoặc số điện thoại"
+                        )
+                    }
+                    return@onEvent
+                }
+
+                viewModelScope.launch {
+                    _uiState.update { it.copy(isLoading = true) }
+
+                    val identifier = "$countryCode$phone"
+                    val submitLoginRequest = SubmitLoginRequest(
+                        csrf_token = "", // Có thể lấy từ context hoặc config nếu cần
+                        method = "code",
+                        identifier = identifier,
+                        transient_payload = emptyMap(),
+                        flow = flowId
+                    )
+
+                    submitLoginFlowUseCase.execute(submitLoginRequest)
+                        .onSuccess { response ->
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    submitLoginResponse = response,
+                                    error = null
+                                )
+                            }
+                        }
+                        .onFailure { err ->
+                            Log.e("CheckPhoneVM", "Submit login failed", err)
+                            _uiState.update {
+                                it.copy(
+                                    isLoading = false,
+                                    error = err.localizedMessage ?: "Lỗi không xác định",
+                                    submitLoginResponse = null
+                                )
+                            }
+                        }
+                }
             }
         }
     }
