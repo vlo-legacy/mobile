@@ -72,6 +72,7 @@ app-update = { module = "com.google.android.play:app-update", version.ref = "app
 asset-delivery = { module = "com.google.android.play:asset-delivery", version.ref = "assetDelivery" }
 coil = { module = "io.coil-kt:coil", version.ref = "coilVersion" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
+coil-compose-svg = { module = "io.coil-kt.coil3:coil-svg", version.ref = "coilCompose" }
 coil-compose-base = { module = "io.coil-kt:coil-compose-base", version.ref = "coilComposeBaseVersion" }
 coil-kt-coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilComposeVersion" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coilCompose" }

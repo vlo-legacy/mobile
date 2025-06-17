@@ -70,6 +70,7 @@ dependencies {
     // Coil
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.compose.svg)
 
     // Internal core
     implementation(project(":core:domain"))
