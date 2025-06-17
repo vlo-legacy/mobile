@@ -9,6 +9,7 @@ import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
+import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.VerifyOtpResponse
 
@@ -26,6 +27,6 @@ interface UserRepository {
     suspend fun createRegistrationFlow(): CreateFlowResponse
     suspend fun submitLoginFlow(request: SubmitLoginRequest): SubmitLoginResponse
 
-    suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SubmitLoginResponse
+    suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SendOtpResponse
 
 }

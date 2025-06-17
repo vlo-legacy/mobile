@@ -255,11 +255,12 @@ class CheckPhoneViewModel @Inject constructor(
 
                     updateRegistrationFlowUseCase.execute(updateRegistrationFlowRequest)
                         .onSuccess { response ->
+                            val messageToShow = if (response.id == 1040005.0) response.message else null
                             _uiState.update {
                                 it.copy(
                                     isLoading = false,
-                                    submitLoginResponse = response,
-                                    error = null
+                                    sendOtpRegister = response,
+                                    error = messageToShow // Hiển thị message nếu id là 1040005
                                 )
                             }
                         }

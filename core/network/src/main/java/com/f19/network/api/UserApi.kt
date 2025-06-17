@@ -10,6 +10,7 @@ import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.RegisterResponse
+import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.VerifyOtpResponse
 import retrofit2.http.Body
@@ -57,13 +58,15 @@ interface UserApi {
     suspend fun createRegistration(
     ): CreateFlowResponse
     @POST("self-service/login")
+    @Headers("Content-Type: application/json")
     suspend fun submitLogin(
         @Body body: SubmitLoginBody,
         @Query("flow") identifier: String
     ): SubmitLoginResponse
     @POST("self-service/registration")
+    @Headers("Content-Type: application/json")
     suspend fun updateRegistrationFlow(
         @Body body: UpdateRegistrationBody,
         @Query("flow") identifier: String
-    ): SubmitLoginResponse
+    ): SendOtpResponse
 }

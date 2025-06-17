@@ -10,6 +10,7 @@ import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
+import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.VerifyOtpResponse
 import com.f19.network.api.UserApi
@@ -58,7 +59,7 @@ class UserRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SubmitLoginResponse {
+    override suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SendOtpResponse {
         val body = request.toBody()
 //        val json = gson.toJson(body)
 //        val requestBody = RequestBody.create("application/json".toMediaType(), json)
