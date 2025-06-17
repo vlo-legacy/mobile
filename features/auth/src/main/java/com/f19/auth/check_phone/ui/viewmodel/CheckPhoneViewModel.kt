@@ -254,6 +254,7 @@ class CheckPhoneViewModel @Inject constructor(
                     )
 
                     updateRegistrationFlowUseCase.execute(updateRegistrationFlowRequest)
+                        /// id 1040005.0 là pass
                         .onSuccess { response ->
                             val messageToShow = if (response.id == 1040005.0) response.message else null
                             _uiState.update {

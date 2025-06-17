@@ -400,7 +400,7 @@ fun PhoneNumberTextField(
             ) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data("https://flagcdn.com/us.svg") // Hoặc .png
+                        .data(countryFlagRes) // Hoặc .png
                         .crossfade(true)
                         .build(),
                     contentDescription = "Cờ quốc gia",
