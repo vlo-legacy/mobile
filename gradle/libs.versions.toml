@@ -54,6 +54,7 @@ accompanistPermissionsVersion = "0.37.3"
 coreKtxVersion = "1.16.0"
 constraintlayoutVersion = "2.2.1"
 runtimeAndroidVersion = "1.8.2"
+volleyVersion = "1.2.1"
 
 [libraries]
 androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayoutCompose" }
@@ -71,6 +72,7 @@ app-update = { module = "com.google.android.play:app-update", version.ref = "app
 asset-delivery = { module = "com.google.android.play:asset-delivery", version.ref = "assetDelivery" }
 coil = { module = "io.coil-kt:coil", version.ref = "coilVersion" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
+coil-compose-svg = { module = "io.coil-kt.coil3:coil-svg", version.ref = "coilCompose" }
 coil-compose-base = { module = "io.coil-kt:coil-compose-base", version.ref = "coilComposeBaseVersion" }
 coil-kt-coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilComposeVersion" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coilCompose" }
@@ -123,6 +125,7 @@ accompanist-permissions = { group = "com.google.accompanist", name = "accompanis
 core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtxVersion" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayoutVersion" }
 runtime-android = { group = "androidx.compose.runtime", name = "runtime-android", version.ref = "runtimeAndroidVersion" }
+volley = { group = "com.android.volley", name = "volley", version.ref = "volleyVersion" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version = "1.9.24" }
