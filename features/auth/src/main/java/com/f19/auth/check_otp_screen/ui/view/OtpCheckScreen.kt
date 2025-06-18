@@ -27,8 +27,6 @@ import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.otpview.OtpInputField
-import com.f19.model.request.UpdateRegistrationFlowRequest
-import com.f19.model.response.CheckPhoneData
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.delay
@@ -46,7 +44,7 @@ fun OtpCheckScreen(
     val focusRequesters = remember { List(5) { FocusRequester() } }
     val focusManager = LocalFocusManager.current
     val keyboardManager = LocalSoftwareKeyboardController.current
-    var resendTimer by remember { mutableStateOf(20) }
+    var resendTimer by remember { mutableStateOf(180) }
     var isTimerActive by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         Log.d("OtpCheckScreen", "phoneNumber: $phoneNumber")
@@ -76,7 +74,7 @@ fun OtpCheckScreen(
             navController.navigate(
                 Destination.CreateName.withArgs(
                     phoneNumber,
-                    state.checkOtpResponse?. idCreate?: ""
+                    state.checkOtpResponse?.idCreate ?: ""
                 )
             )
             viewModel.clearMessage() // Xóa thông báo sau khi điều hướng
@@ -101,7 +99,7 @@ fun OtpCheckScreen(
                     viewModel.onEvent(OtpCheckScreenEvent.ConfirmClicked)
                     viewModel.verifyOtp(
                         phoneNumber = phoneNumber,
-                        step =  step,
+                        step = step,
                         flow = flow,
                         onSuccess = {}
                     )
@@ -185,7 +183,12 @@ fun OtpCheckScreen(
                                 }
                             },
                             onNumberChanged = { newNumber ->
-                                viewModel.onEvent(OtpCheckScreenEvent.OtpDigitChanged(newNumber, index))
+                                viewModel.onEvent(
+                                    OtpCheckScreenEvent.OtpDigitChanged(
+                                        newNumber,
+                                        index
+                                    )
+                                )
                             },
                             onKeyboardBack = {
                                 viewModel.onEvent(OtpCheckScreenEvent.KeyboardBackPressed)
@@ -207,14 +210,16 @@ fun OtpCheckScreen(
                             viewModel.onEvent(OtpCheckScreenEvent.ConfirmClicked)
                             viewModel.verifyOtp(
                                 phoneNumber = phoneNumber,
-                                step =  step,
+                                step = step,
                                 flow = flow,
                                 onSuccess = {}
                             )
                         },
                         enabled = state.isContinueEnabled,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (state.isContinueEnabled) Color(0xFF24A85D) else Color(0xFFBDE5CE),
+                            containerColor = if (state.isContinueEnabled) Color(0xFF24A85D) else Color(
+                                0xFFBDE5CE
+                            ),
                             disabledContainerColor = Color(0xFFBDE5CE)
                         ),
                         modifier = Modifier
@@ -242,7 +247,9 @@ fun OtpCheckScreen(
                 ) {
                     if (isTimerActive) {
                         Text(
-                            text = "Bạn có thể yêu cầu gửi lại sau: 0:${resendTimer.toString().padStart(2, '0')}",
+                            text = "Bạn có thể yêu cầu gửi lại sau: 0:${
+                                resendTimer.toString().padStart(2, '0')
+                            }",
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,
@@ -268,8 +275,8 @@ fun OtpCheckScreen(
                             viewModel.onEvent(OtpCheckScreenEvent.ResendOtpClicked)
                             viewModel.resendOtp(
                                 phoneNumber = phoneNumber,
-                                step=step,
-                                flow=flow,
+                                step = step,
+                                flow = flow,
                                 onSuccess = { success ->
                                     if (success) {
                                         resendTimer = 60

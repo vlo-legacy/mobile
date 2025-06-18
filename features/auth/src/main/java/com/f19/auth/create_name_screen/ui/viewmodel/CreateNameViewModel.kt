@@ -25,6 +25,7 @@ class CreateNameViewModel @Inject constructor(
             is CreateNameScreenEvent.NameChanged -> {
                 _state.update { it.copy(name = event.name.trim(), error = null) }
             }
+
             is CreateNameScreenEvent.CompleteClicked -> {
                 if (state.value.name.isBlank()) {
                     _state.update { it.copy(error = "Vui lòng nhập tên") }
@@ -38,13 +39,10 @@ class CreateNameViewModel @Inject constructor(
     fun createName(phoneNumber: String, idCreate: String, fullName: String) {
         viewModelScope.launch {
             val request = CreateNameRequest(
-                phoneNumber = phoneNumber,
-                idCreate = idCreate,
-                fullName = fullName
+                phoneNumber = phoneNumber, idCreate = idCreate, fullName = fullName
             )
-            createNameUseCase.execute(request)
-                .onSuccess { response ->
-                    if (response.code==200) {
+            createNameUseCase.execute(request).onSuccess { response ->
+                    if (response.code == 200) {
                         _state.update {
                             it.copy(
                                 isLoading = false,
@@ -64,8 +62,7 @@ class CreateNameViewModel @Inject constructor(
                             )
                         }
                     }
-                }
-                .onFailure { err ->
+                }.onFailure { err ->
                     _state.update {
                         it.copy(
                             isLoading = false,

@@ -16,7 +16,6 @@ import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.response.GetCountryResponse
-import com.f19.resource.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,15 +43,14 @@ class CheckPhoneViewModel @Inject constructor(
     private fun fetchCountries() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            getCountryUseCase.execute()
-                .onSuccess { response: GetCountryResponse ->
+            getCountryUseCase.execute().onSuccess { response: GetCountryResponse ->
                     val countries = response.data?.content?.map { country ->
                         CountryData(
                             imageUrl = country.imageUrl,// Thay bằng tài nguyên cờ thực tế nếu có
                             name = country.name,
                             code = country.phoneCode,
 
-                        )
+                            )
                     } ?: emptyList()
                     _uiState.update {
                         it.copy(
@@ -60,13 +58,11 @@ class CheckPhoneViewModel @Inject constructor(
                             countries = countries,
                             selectedCountryData = countries.firstOrNull() ?: CountryData(
                                 imageUrl = "https://flagcdn.com/vn.svg", // Mặc định
-                                name = "Việt Nam",
-                                code = "+84"
+                                name = "Việt Nam", code = "+84"
                             )
                         )
                     }
-                }
-                .onFailure { ex ->
+                }.onFailure { ex ->
                     Log.e("CheckPhoneVM", "Failed to fetch countries", ex)
                     _uiState.update {
                         it.copy(
@@ -74,8 +70,7 @@ class CheckPhoneViewModel @Inject constructor(
                             countries = emptyList(),
                             selectedCountryData = CountryData(
                                 imageUrl = "https://flagcdn.com/vn.svg", // Mặc định
-                                name = "Việt Nam",
-                                code = "+84"
+                                name = "Việt Nam", code = "+84"
                             )
                         )
                     }
@@ -96,11 +91,11 @@ class CheckPhoneViewModel @Inject constructor(
             is CheckPhoneScreenEvent.PhoneNumberChanged -> {
                 _uiState.update {
                     it.copy(
-                        phoneNumber = event.number,
-                        isContinueEnabled = event.number.isNotBlank()
+                        phoneNumber = event.number, isContinueEnabled = event.number.isNotBlank()
                     )
                 }
             }
+
             CheckPhoneScreenEvent.ContinueClicked -> {
                 val phone = state.value.phoneNumber
                 if (phone.isBlank()) return
@@ -108,11 +103,9 @@ class CheckPhoneViewModel @Inject constructor(
                 viewModelScope.launch {
                     _uiState.update { it.copy(isLoading = true) }
 
-                    // Tạo identifier bằng cách ghép mã quốc gia với 9 số nhập vào
                     val identifier = "${state.value.selectedCountryData.code}$phone"
-                    val checkPhoneRequest =CheckPhoneRequest(identifier)
-                    checkPhoneUseCase.execute(checkPhoneRequest)
-                        .onSuccess { resp ->
+                    val checkPhoneRequest = CheckPhoneRequest(identifier)
+                    checkPhoneUseCase.execute(checkPhoneRequest).onSuccess { resp ->
                             val existsValue = resp.data?.exists
                             Log.d("CheckPhoneVM", "exists value: $existsValue")
                             _uiState.update { it.copy(isLoading = false) }
@@ -123,8 +116,7 @@ class CheckPhoneViewModel @Inject constructor(
                             } else {
                                 onEvent(CheckPhoneScreenEvent.CreateFlowLogin)
                             }
-                        }
-                        .onFailure { err ->
+                        }.onFailure { err ->
                             Log.e("CheckPhoneVM", "API error", err)
                             _uiState.update {
                                 it.copy(
@@ -135,29 +127,31 @@ class CheckPhoneViewModel @Inject constructor(
                         }
                 }
             }
+
             CheckPhoneScreenEvent.ToggleCountrySheet -> {
                 _uiState.update { it.copy(showCountrySheet = !it.showCountrySheet) }
             }
+
             CheckPhoneScreenEvent.DismissCountrySheet -> {
                 _uiState.update { it.copy(showCountrySheet = false, countrySearchQuery = "") }
             }
+
             is CheckPhoneScreenEvent.CountrySearchChanged -> {
                 val q = event.query.trim()
                 val filtered = if (q.isEmpty()) {
                     state.value.countries // Sử dụng danh sách từ API
                 } else {
                     state.value.countries.filter {
-                        it.name.contains(q, ignoreCase = true) ||
-                                it.code.contains(q)
+                        it.name.contains(q, ignoreCase = true) || it.code.contains(q)
                     }
                 }
                 _uiState.update {
                     it.copy(
-                        countrySearchQuery = event.query,
-                        countriesSearch = filtered
+                        countrySearchQuery = event.query, countriesSearch = filtered
                     )
                 }
             }
+
             is CheckPhoneScreenEvent.CountrySelected -> {
                 _uiState.update {
                     it.copy(
@@ -168,13 +162,14 @@ class CheckPhoneViewModel @Inject constructor(
                     )
                 }
             }
+
             is CheckPhoneScreenEvent.GetAllCountry -> {
             }
+
             CheckPhoneScreenEvent.CreateFlowLogin -> {
                 viewModelScope.launch {
                     _uiState.update { it.copy(isLoading = true) }
-                    createLoginFlowUseCase.execute()
-                        .onSuccess { response ->
+                    createLoginFlowUseCase.execute().onSuccess { response ->
                             _uiState.update {
                                 it.copy(
                                     isLoading = false,
@@ -184,8 +179,7 @@ class CheckPhoneViewModel @Inject constructor(
                             }
                             onEvent(CheckPhoneScreenEvent.SubmitLogin)
 
-                        }
-                        .onFailure { err ->
+                        }.onFailure { err ->
                             Log.e("CheckPhoneVM", "Create login flow failed", err)
                             _uiState.update {
                                 it.copy(
@@ -196,11 +190,11 @@ class CheckPhoneViewModel @Inject constructor(
                         }
                 }
             }
+
             CheckPhoneScreenEvent.CreateFlowRegistration -> {
                 viewModelScope.launch {
                     _uiState.update { it.copy(isLoading = true) }
-                    createRegistrationFlowUseCase.execute()
-                        .onSuccess { response ->
+                    createRegistrationFlowUseCase.execute().onSuccess { response ->
                             _uiState.update {
                                 it.copy(
                                     isLoading = false,
@@ -209,8 +203,7 @@ class CheckPhoneViewModel @Inject constructor(
                                 )
                             }
                             onEvent(CheckPhoneScreenEvent.UpdateRegistration)
-                        }
-                        .onFailure { err ->
+                        }.onFailure { err ->
                             Log.e("CheckPhoneVM", "Create login flow failed", err)
                             _uiState.update {
                                 it.copy(
@@ -221,6 +214,7 @@ class CheckPhoneViewModel @Inject constructor(
                         }
                 }
             }
+
             CheckPhoneScreenEvent.UpdateRegistration -> {
                 val flowId = state.value.createRegistrationFlowResponse?.id
                 val phone = state.value.phoneNumber
@@ -251,7 +245,8 @@ class CheckPhoneViewModel @Inject constructor(
                     updateRegistrationFlowUseCase.execute(updateRegistrationFlowRequest)
                         /// id 1040005.0 là pass
                         .onSuccess { response ->
-                            val messageToShow = if (response.id == 1040005.0) response.message else null
+                            val messageToShow =
+                                if (response.id == 1040005.0) response.message else null
                             _uiState.update {
                                 it.copy(
                                     isLoading = false,
@@ -260,8 +255,7 @@ class CheckPhoneViewModel @Inject constructor(
                                     updateRegistrationFlowRequest = updateRegistrationFlowRequest
                                 )
                             }
-                        }
-                        .onFailure { err ->
+                        }.onFailure { err ->
                             Log.e("CheckPhoneVM", "Submit login failed", err)
                             _uiState.update {
                                 it.copy(
@@ -272,6 +266,7 @@ class CheckPhoneViewModel @Inject constructor(
                         }
                 }
             }
+
             CheckPhoneScreenEvent.SubmitLogin -> {
                 val flowId = state.value.createLoginFlowResponse?.id
                 val phone = state.value.phoneNumber
@@ -299,9 +294,9 @@ class CheckPhoneViewModel @Inject constructor(
                         code = ""
                     )
 
-                    submitLoginFlowUseCase.execute(submitLoginRequest)
-                        .onSuccess { response ->
-                            val messageToShow = if (response.id == 1010014.0) response.message else null
+                    submitLoginFlowUseCase.execute(submitLoginRequest).onSuccess { response ->
+                            val messageToShow =
+                                if (response.id == 1010014.0) response.message else null
                             _uiState.update {
                                 it.copy(
                                     isLoading = false,
@@ -310,8 +305,7 @@ class CheckPhoneViewModel @Inject constructor(
                                     updateLoginFlowRequest = submitLoginRequest
                                 )
                             }
-                        }
-                        .onFailure { err ->
+                        }.onFailure { err ->
                             Log.e("CheckPhoneVM", "Submit login failed", err)
                             _uiState.update {
                                 it.copy(
@@ -334,6 +328,5 @@ class CheckPhoneViewModel @Inject constructor(
         }
     }
 
-    fun getSuggestedCountries(): List<CountryData> =
-        getFilteredCountries().take(3)
+    fun getSuggestedCountries(): List<CountryData> = getFilteredCountries().take(3)
 }

@@ -7,12 +7,9 @@ import com.f19.model.response.CheckPhoneData
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SubmitLoginResponse
-import com.f19.resource.R
 
 data class CheckPhoneScreenState(
     val phoneNumber: String = "",
-//    val countryCode: String = "+84",
-//    val countryFlagRes: Int = R.drawable.vn,
     val selectedCountryData: CountryData = CountryData(
         imageUrl = "https://flagcdn.com/vn.svg", // Thay R.drawable.vn bằng URL mặc định
         name = "Việt Nam",
@@ -25,12 +22,12 @@ data class CheckPhoneScreenState(
     val countriesSearch: List<CountryData> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
-    val checkPhoneData : CheckPhoneData?=null,
+    val checkPhoneData: CheckPhoneData? = null,
     val isCreateFlowLogin: Boolean = false,
-    val createLoginFlowResponse: CreateFlowResponse? =null,
+    val createLoginFlowResponse: CreateFlowResponse? = null,
     val isCreateFlowRegistration: Boolean = false,
-    val createRegistrationFlowResponse: CreateFlowResponse? =null,
-    val sendOtpRegister: SendOtpResponse? =null,
+    val createRegistrationFlowResponse: CreateFlowResponse? = null,
+    val sendOtpRegister: SendOtpResponse? = null,
     val sendOtpLogin: SubmitLoginResponse? = null,
     val updateRegistrationFlowRequest: UpdateRegistrationFlowRequest? = null,
     val updateLoginFlowRequest: SubmitLoginRequest? = null,

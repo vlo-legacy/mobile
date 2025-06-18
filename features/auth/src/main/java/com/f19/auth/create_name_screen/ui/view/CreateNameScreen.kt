@@ -103,10 +103,8 @@ fun CreateNameScreen(
                     .clickable(
                         onClick = { focusManager.clearFocus() },
                         indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ),
-                horizontalAlignment = Alignment.Start
-            ) {
+                        interactionSource = remember { MutableInteractionSource() }),
+                horizontalAlignment = Alignment.Start) {
                 Box(
                     modifier = Modifier
                         .height(56.dp)
@@ -121,9 +119,7 @@ fun CreateNameScreen(
                     )
                 }
                 Text(
-                    textAlign = TextAlign.Start,
-                    text = "Hoàn tất hồ sơ",
-                    style = TextStyle(
+                    textAlign = TextAlign.Start, text = "Hoàn tất hồ sơ", style = TextStyle(
                         fontSize = 28.sp,
                         lineHeight = 36.sp,
                         fontFamily = fzPoppins,
@@ -133,8 +129,7 @@ fun CreateNameScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Cho VLO biết tên của bạn nhé!",
-                    style = TextStyle(
+                    text = "Cho VLO biết tên của bạn nhé!", style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
                         fontFamily = fzPoppins,
@@ -145,8 +140,7 @@ fun CreateNameScreen(
                 Spacer(modifier = Modifier.height(40.dp))
 
                 Text(
-                    text = "Tên của bạn",
-                    style = TextStyle(
+                    text = "Tên của bạn", style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
                         fontFamily = fzPoppins,
@@ -159,13 +153,11 @@ fun CreateNameScreen(
                     onValueChange = { name ->
                         viewModel.onEvent(CreateNameScreenEvent.NameChanged(name))
                         Log.d("NameInput", name)
-                    }
-                )
+                    })
 
                 Spacer(modifier = Modifier.height(24.dp))
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.Center
+                    modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center
                 ) {
                     Button(
                         onClick = {
@@ -178,8 +170,9 @@ fun CreateNameScreen(
                         },
                         enabled = state.name.isNotBlank() && !state.isLoading,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (state.name.isNotBlank()) Color(0xFF24A85D) else Color(0xFFBDE5CE),
-                            disabledContainerColor = Color(0xFFBDE5CE)
+                            containerColor = if (state.name.isNotBlank()) Color(0xFF24A85D) else Color(
+                                0xFFBDE5CE
+                            ), disabledContainerColor = Color(0xFFBDE5CE)
                         ),
                         shape = RoundedCornerShape(100.dp),
                         modifier = Modifier
@@ -187,9 +180,7 @@ fun CreateNameScreen(
                             .height(56.dp)
                     ) {
                         Text(
-                            text = "Hoàn tất",
-                            textAlign = TextAlign.Center,
-                            style = TextStyle(
+                            text = "Hoàn tất", textAlign = TextAlign.Center, style = TextStyle(
                                 fontSize = 16.sp,
                                 lineHeight = 24.sp,
                                 fontFamily = fzPoppins,
@@ -224,11 +215,9 @@ fun NameTextField(
             .clickable(
                 onClick = { focusRequester.requestFocus() },
                 indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            )
+                interactionSource = remember { MutableInteractionSource() })
             .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
+        verticalAlignment = Alignment.CenterVertically) {
         BasicTextField(
             value = name,
             onValueChange = {
@@ -244,23 +233,17 @@ fun NameTextField(
                     isFocused = focusState.isFocused
                 },
             textStyle = TextStyle(
-                fontFamily = fzPoppins,
-                fontSize = 16.sp,
-                color = Color.Black
+                fontFamily = fzPoppins, fontSize = 16.sp, color = Color.Black
             ),
             decorationBox = { innerTextField ->
                 if (name.isEmpty()) {
                     Text(
-                        text = "Nhập tên",
-                        style = TextStyle(
-                            fontFamily = fzPoppins,
-                            fontSize = 16.sp,
-                            color = Color.Gray
+                        text = "Nhập tên", style = TextStyle(
+                            fontFamily = fzPoppins, fontSize = 16.sp, color = Color.Gray
                         )
                     )
                 }
                 innerTextField()
-            }
-        )
+            })
     }
 }

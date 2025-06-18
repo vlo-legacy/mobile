@@ -7,7 +7,6 @@ import com.f19.auth.check_otp_screen.ui.event.OtpCheckScreenEvent
 import com.f19.auth.check_otp_screen.ui.state.OtpCheckScreenState
 import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
 import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
-import com.f19.model.request.LoginRequest
 import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
