@@ -44,7 +44,7 @@ fun OtpCheckScreen(
     val focusRequesters = remember { List(5) { FocusRequester() } }
     val focusManager = LocalFocusManager.current
     val keyboardManager = LocalSoftwareKeyboardController.current
-    var resendTimer by remember { mutableStateOf(180) }
+    var resendTimer by remember { mutableStateOf(20) }
     var isTimerActive by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         Log.d("OtpCheckScreen", "phoneNumber: $phoneNumber")
@@ -247,9 +247,9 @@ fun OtpCheckScreen(
                 ) {
                     if (isTimerActive) {
                         Text(
-                            text = "Bạn có thể yêu cầu gửi lại sau: 0:${
+                            text = "Bạn có thể yêu cầu gửi lại sau: ${
                                 resendTimer.toString().padStart(2, '0')
-                            }",
+                            } s",
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,
@@ -279,7 +279,7 @@ fun OtpCheckScreen(
                                 flow = flow,
                                 onSuccess = { success ->
                                     if (success) {
-                                        resendTimer = 60
+                                        resendTimer = 180
                                         isTimerActive = true
                                     }
                                 }

@@ -131,16 +131,8 @@ fun CheckPhoneScreen(
             // push vào global snackbar kèm callback retry
             snackbarViewModel.showError(
                 message = errMsg,
-//                retryAction = {
-//                    // Khi user bấm Retry, sẽ invoke callback này
-//                    viewModel.verifyOtp(
-//                        phoneNumber = phoneNumber,
-//                        transactionId = transactionId,
-//                        step = checkPhoneData?.step ?: "",
-//                        onSuccess = {
-//                        }
-//                    )
-//                }
+                retryAction = {
+                }
             )
             viewModel.clearMessage()
         }

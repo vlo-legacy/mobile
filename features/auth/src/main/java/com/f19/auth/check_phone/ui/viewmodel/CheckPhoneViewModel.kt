@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.state.CheckPhoneScreenState
 import com.f19.auth.check_phone.ui.view.CountryData
+import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.CheckPhoneUseCase
 import com.f19.domain.usecase.user.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
@@ -114,17 +115,17 @@ class CheckPhoneViewModel @Inject constructor(
                             } else if (existsValue == false) { // Đảm bảo gọi khi exists là false
                                 onEvent(CheckPhoneScreenEvent.CreateFlowRegistration)
                             } else {
-                                onEvent(CheckPhoneScreenEvent.CreateFlowLogin)
+                                onEvent(CheckPhoneScreenEvent.CreateFlowRegistration)
                             }
                         }.onFailure { err ->
-                            Log.e("CheckPhoneVM", "API error", err)
-                            _uiState.update {
-                                it.copy(
-                                    isLoading = false,
-                                    error = err.localizedMessage ?: "Lỗi không xác định"
-                                )
-                            }
+                        Log.e("CheckPhoneVM", "API error", err)
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                error = "Lỗi không xác định"
+                            )
                         }
+                    }
                 }
             }
 
@@ -246,7 +247,7 @@ class CheckPhoneViewModel @Inject constructor(
                         /// id 1040005.0 là pass
                         .onSuccess { response ->
                             val messageToShow =
-                                if (response.id == 1040005.0) response.message else null
+                                if (response.id == 1040005.0) response.message else ErrorMessages.UNKNOWN_ERROR
                             _uiState.update {
                                 it.copy(
                                     isLoading = false,

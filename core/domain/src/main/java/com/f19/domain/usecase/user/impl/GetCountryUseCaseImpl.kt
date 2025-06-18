@@ -1,18 +1,9 @@
 package com.f19.domain.usecase.user.impl
 
-import android.os.Build
-import androidx.annotation.RequiresExtension
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.di.ErrorUtils
-import com.f19.domain.usecase.user.CheckPhoneUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
-import com.f19.model.request.CheckPhoneRequest
-import com.f19.model.request.LoginRequest
-import com.f19.model.request.RegisterRequest
-import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.GetCountryResponse
-import com.f19.model.response.RegisterResponse
-import com.f19.model.response.VerifyOtpResponse
 import com.f19.remote.user.UserRepository
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Status

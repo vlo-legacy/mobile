@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.auth.check_otp_screen.ui.event.OtpCheckScreenEvent
 import com.f19.auth.check_otp_screen.ui.state.OtpCheckScreenState
+import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
 import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
 import com.f19.model.request.SubmitLoginRequest
@@ -102,7 +103,12 @@ class OtpCheckViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     checkOtpLoginResponse = resp,
-                                    successMessage = if (resp.code == 200) "Xác thực OTP thành công!" else null,
+                                    error = when {
+                                        resp.code == 200 -> null
+                                        resp.id == 4010008.0 -> resp.message
+                                        else -> ErrorMessages.UNKNOWN_ERROR// Hoặc null nếu muốn
+                                    },
+                                    successMessage = "Thânh công"
                                 )
                             }
                             if (resp.code == 200) {
@@ -136,7 +142,12 @@ class OtpCheckViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     checkOtpResponse = response,
-                                    successMessage = if (response.code == 200) "Xác thực OTP thành công!" else null,
+                                    error = when {
+                                        response.code == 200 -> null
+                                        response.id == 4040003.0 -> response.message
+                                        else -> ErrorMessages.UNKNOWN_ERROR// Hoặc null nếu muốn
+                                    },
+                                    successMessage = "Thânh công"
                                 )
                             }
                             if (response.code == 200) {
@@ -268,48 +279,6 @@ class OtpCheckViewModel @Inject constructor(
                 }
             }
         }
-
-
-
-//        viewModelScope.launch {
-//            val request = LoginRequest(
-//                phone = phoneNumber,
-//                oldTransactionId = transactionId
-//            )
-//            resendOtpUseCase.execute(request)
-//                .onSuccess { resp ->
-//                    if (resp.success) {
-//                        _state.update {
-//                            it.copy(
-//                                isLoading = false,
-//                                error = null,
-//                                successMessage = "Gửi lại mã OTP thành công!"
-//                                // Loại bỏ: verifyOtpData = resp.data
-//                            )
-//                        }
-//                        onSuccess(true)
-//                    } else {
-//                        _state.update {
-//                            it.copy(
-//                                isLoading = false,
-//                                error = resp.message ?: "Gửi lại OTP thất bại",
-//                                successMessage = null
-//                            )
-//                        }
-//                        onSuccess(false)
-//                    }
-//                }
-//                .onFailure { err ->
-//                    _state.update {
-//                        it.copy(
-//                            isLoading = false,
-//                            error = err.message ?: "Lỗi gửi lại mã OTP",
-//                            successMessage = null
-//                        )
-//                    }
-//                    onSuccess(false)
-//                }
-//        }
     }
 
     private fun getFirstEmptyFieldIndexAfter(currentIndex: Int, code: List<Int?>): Int? {
