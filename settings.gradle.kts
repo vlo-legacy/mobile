@@ -39,4 +39,7 @@ include(":features:auth")
 
 include(":features:home")
 include(":core:notification")
+include(":features:chat")
 include(":features:callscreening")
+include(":features:general_setting")
+include(":service:message")

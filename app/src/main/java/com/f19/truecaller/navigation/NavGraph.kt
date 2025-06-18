@@ -1,19 +1,24 @@
 package com.f19.truecaller.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.navigation
+import com.f19.auth.check_otp_screen.navigation.otpCheck
 import com.f19.auth.check_phone.navigation.checkPhone
-import com.f19.auth.login_screen.check_otp_screen.navigation.otpCheck
-import com.f19.auth.login_screen.create_name_screen.navigation.createName
-import com.f19.auth.login_screen.send_message_screen.navigation.sendMessage
+import com.f19.auth.create_name_screen.navigation.createName
+import com.f19.auth.send_message_screen.navigation.sendMessage
+import com.f19.chat.message.navigation.message
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.general_setting.setting.navigation.generalSetting
 import com.f19.home_container.navigation.homeContainer
 import com.f19.view_profile.navigation.viewProfile
+import com.f19.truecaller.viewmodel.MainViewModel
 
 
 @Composable
@@ -21,10 +26,17 @@ fun NavGraph(
     navHostController: NavHostController,
     snackbarViewModel: AppSnackbarViewModel,
     modifier: Modifier = Modifier,
+    mainViewModel: MainViewModel
 ) {
+    val hasToken = mainViewModel.hasToken.collectAsState().value
+    val startDestination = if (hasToken) {
+        NavRoute.HomeRoute.route
+    } else {
+        NavRoute.AuthRoute.route
+    }
     NavHost(
         navController = navHostController,
-        startDestination = NavRoute.HomeRoute.route,
+        startDestination = startDestination,
         modifier = modifier,
     ) {
 
@@ -44,6 +56,13 @@ fun NavGraph(
         ) {
             homeContainer(navController = navHostController)
             viewProfile(navController = navHostController)
+            generalSetting(navController = navHostController)
+        }
+        navigation(
+            startDestination = Destination.Message.path,
+            route = NavRoute.Message.route
+        ) {
+            message(navController = navHostController)
         }
     }
 }

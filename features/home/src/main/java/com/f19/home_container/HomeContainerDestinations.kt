@@ -11,8 +11,8 @@ enum class HomeContainerDestinations(
     val route: String,
 ) {
     PHONE(R.string.phone, AppImages.drawable.call, Destination.Phone.path),
-    MESSAGE(R.string.message, AppImages.drawable.chat, Destination.Message.path),
+    CONVERSATION(R.string.message, AppImages.drawable.chat, Destination.Conversation.path),
     CONTACTS(R.string.contacts, AppImages.drawable.contacts, Destination.Contacts.path),
     ACCOUNT(R.string.account, AppImages.drawable.user, Destination.Account.path),
-    SETTING(R.string.setting, AppImages.drawable.setting, Destination.Setting.path),
+    SETTING(R.string.setting, AppImages.drawable.setting, Destination.GeneralSetting.path),
 }

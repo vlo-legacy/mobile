@@ -27,6 +27,8 @@ class CheckPhoneUseCaseImpl @Inject constructor(
     override suspend fun execute(request: CheckPhoneRequest): Result<CheckPhoneResponse> {
         return try {
             val response = repo.checkPhone(request)
+//            ZoomSession.userId = data.userId
+//            ZoomSession.sessionToken = data.sessionToken
             Result.success(response)
         } catch (e: HttpException) {
             val errorBody = e.response()?.errorBody()?.string()

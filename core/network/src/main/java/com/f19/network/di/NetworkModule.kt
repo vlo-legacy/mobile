@@ -1,5 +1,12 @@
 package com.f19.network.di
 
+import android.util.Log
+import com.f19.common.navigation.NavControllerHolder
+import com.f19.common.navigation.NavControllerProvider
+import com.f19.network.api.AuthInterceptor
+import com.f19.network.api.UnauthorizedInterceptor
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -14,41 +21,52 @@ import okhttp3.logging.HttpLoggingInterceptor
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-
-    @Singleton
     @Provides
+    @Singleton
+    fun provideNavControllerProvider(): NavControllerProvider {
+        return NavControllerHolder
+    }
+    @Provides
+    @Singleton
+    fun provideGson(): Gson {
+        return GsonBuilder()
+            .setLenient() // Cho phép parse JSON linh hoạt
+            .create()
+    }
+
+    @Provides
+    @Singleton
     fun provideBaseUrl(): String {
-        return "https://api-vlo.osdev.cloud/"
+        return "https://api6-vlo.osdev.cloud/"
     }
 
     @Singleton
     @Provides
-    fun provideHttpClient(): OkHttpClient {
-        val logging = HttpLoggingInterceptor().apply {
-            // Chỉ log BODY khi debug, production thì NONE
-//            level = if (BuildConfig.DEBUG) {
-//                HttpLoggingInterceptor.Level.BODY
-//            } else {
-//                HttpLoggingInterceptor.Level.NONE
-//            }
-            level = HttpLoggingInterceptor.Level.BODY
+    fun provideHttpClient(authInterceptor: AuthInterceptor,unauthorizedInterceptor: UnauthorizedInterceptor): OkHttpClient {
+        val loggingInterceptor = HttpLoggingInterceptor { message ->
+            Log.d("OkHttp", message)
+
+        }.apply {
+            level = HttpLoggingInterceptor.Level.BODY // Luôn log header và body
         }
+
         return OkHttpClient.Builder()
-            .addInterceptor(logging)
-            .addNetworkInterceptor(logging)
+            .addInterceptor(loggingInterceptor) // Log request/response
             .readTimeout(15, TimeUnit.SECONDS)
+            .addInterceptor(authInterceptor)
+            .addInterceptor(unauthorizedInterceptor)
             .connectTimeout(15, TimeUnit.SECONDS)
             .build()
     }
 
-    @Singleton
     @Provides
+    @Singleton
     fun provideConverterFactory(): GsonConverterFactory {
         return GsonConverterFactory.create()
     }
 
-    @Singleton
     @Provides
+    @Singleton
     fun provideRetrofit(
         baseUrl: String,
         okHttpClient: OkHttpClient,

@@ -1,17 +1,31 @@
 package com.f19.network.api
 
-import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest
+import com.f19.model.request.SubmitLoginBody
+import com.f19.model.request.UpdateRegistrationBody
 import com.f19.model.response.CheckPhoneResponse
+import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
+import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.RegisterResponse
+import com.f19.model.response.SendOtpResponse
+import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.VerifyOtpResponse
 import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.Headers
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface UserApi {
+    @Headers(
+        "Content-Type: application/json" // Chỉ giữ Content-Type từ curl
+    )
+
     @POST("v1/users/register")
     suspend fun registerUser(
         @Body body: RegisterRequest
@@ -28,12 +42,34 @@ interface UserApi {
     suspend fun resendOtp(
         @Body body: LoginRequest
     ): VerifyOtpResponse
-    @POST("v1/users/check")
+    @GET("api/identities:checkExistence")
     suspend fun checkPhone(
-        @Body body: CheckPhoneRequest
+        @Query("identifier") identifier: String
     ): CheckPhoneResponse
-    @POST("v1/users/completion-info")
+    @PUT("api/identities/{id}")
     suspend fun createName(
+        @Path("id") idCreate: String,
         @Body body: CreateNameRequest
     ): CreateNameResponse
+    @GET("cms/v1/countries?page=0&size=200")
+    suspend fun getCountry(
+    ): GetCountryResponse
+    @GET("self-service/login/api")
+    suspend fun createLoginFlow(
+    ): CreateFlowResponse
+    @GET("self-service/registration/api")
+    suspend fun createRegistration(
+    ): CreateFlowResponse
+    @POST("self-service/login")
+    @Headers("Content-Type: application/json")
+    suspend fun submitLogin(
+        @Body body: SubmitLoginBody,
+        @Query("flow") identifier: String
+    ): SubmitLoginResponse
+    @POST("self-service/registration")
+    @Headers("Content-Type: application/json")
+    suspend fun updateRegistrationFlow(
+        @Body body: UpdateRegistrationBody,
+        @Query("flow") identifier: String
+    ): SendOtpResponse
 }

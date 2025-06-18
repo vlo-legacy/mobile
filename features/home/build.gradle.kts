@@ -93,4 +93,6 @@ dependencies {
     implementation(project(":core:l10n"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:domain"))
+    implementation(project(":features:chat"))
+    implementation(project(":features:general_setting"))
 }

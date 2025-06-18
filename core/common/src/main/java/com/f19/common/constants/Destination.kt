@@ -13,14 +13,14 @@ sealed class Destination(val path: String) : BaseDestination(path) {
 
     //Auth
     data object OtpCheck : Destination(path = "otp_check") {
-        const val phoneNum = "phoneNum"
-
+        const val phoneNumber = "phoneNumber"
+        const val flow = "flow"
+        const val step = "step"
     }
     data object SentOtp : Destination(path = "sent_otp"){}
     data object CreateName : Destination(path = "create_name"){
         const val phoneNumber = "phoneNum"
-        const val transactionId = "transactionId"
-        const val sessionToken = "sessionToken"
+        const val idCreate = "idCreate"
     }
     data object CheckPhone : Destination(path = "check_phone"){}
 
@@ -28,9 +28,15 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object Policy : Destination(path = "policy"){}
     data object HomeContainer : Destination(path = "home_container"){}
     data object Phone : Destination(path = "phone"){}
-    data object Message : Destination(path = "message"){}
+    data object Conversation : Destination(path = "conversation"){}
+
+    data object Message : Destination(path = "message/{threadId}") {
+        const val threadId = "threadId"
+    }
     data object Contacts : Destination(path = "contacts"){}
     data object Account : Destination(path = "account"){}
     data object Setting : Destination(path = "setting"){}
+
+    data object GeneralSetting : Destination(path = "general_setting"){}
     data object ViewProfile : Destination(path = "view_profile"){}
 }

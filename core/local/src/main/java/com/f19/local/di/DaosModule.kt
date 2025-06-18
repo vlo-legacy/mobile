@@ -2,6 +2,8 @@ package com.f19.local.di
 
 import com.f19.local.dao.QuoteDAO
 import com.f19.local.dao.QuoteDatabase
+import com.f19.local.dao.UserSettingDAO
+import com.f19.local.dao.UserSettingDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -15,5 +17,10 @@ object DaosModule {
     @Singleton
     fun providesQuoteDao(quoteDatabase: QuoteDatabase): QuoteDAO {
         return quoteDatabase.quoteDao()
+    }
+    @Provides
+    @Singleton
+    fun provideUserSettingDao(database: UserSettingDatabase): UserSettingDAO {
+        return database.userSettingDao()
     }
 }

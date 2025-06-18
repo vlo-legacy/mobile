@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.f19.auth.check_phone.ui.viewmodel.CheckPhoneViewModel
-import com.f19.auth.components.DeviceUtils
+import com.f19.designsystem.constants.DeviceUtils
 import com.f19.common.constants.Destination
 import com.f19.resource.R
 import fzPoppins
@@ -45,13 +45,19 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
+import coil3.ImageLoader
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
+import coil3.svg.SvgDecoder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,7 +83,7 @@ fun CheckPhoneScreen(
 //    val scroll = rememberScrollState()
 
     val suggested = viewModel.getSuggestedCountries()
-    val filtered  = state.countries
+    val filtered = state.countries
     val imageHeight = DeviceUtils.statusBarHeight() + 264.dp
     val focusManager = LocalFocusManager.current
 
@@ -87,20 +93,36 @@ fun CheckPhoneScreen(
         focusManager.clearFocus()
     }
 
-    LaunchedEffect(state.checkPhoneData) {
-        state.checkPhoneData?.let { data ->
-            // Lưu tạm để các màn sau có thể get từ SavedStateHandle (nếu bạn vẫn cần)
-            navController.currentBackStackEntry
-                ?.savedStateHandle
-                ?.set("checkPhoneData", data)
-
-            // Navigate sang màn OTP
-            navController.navigate(
-                Destination.OtpCheck.withArgs(state.phoneNumber)
-            )
-
-            // Sau khi navigate, xóa luôn field để LaunchedEffect không chạy lại
-            viewModel.clearCheckPhoneData()
+    LaunchedEffect(state.sendOtpRegister) {
+        state.sendOtpRegister?.let { response ->
+            if (response.id == 1040005.0) {
+                state.updateRegistrationFlowRequest?.let { request ->
+                    navController.navigate(
+                        Destination.OtpCheck.withArgs(
+                            request.phoneNumber,
+                            request.flow,
+                            "REGISTER"
+                        )
+                    )
+                }
+                viewModel.clearCheckPhoneData() // Xóa dữ liệu để tránh lặp
+            }
+        }
+    }
+    LaunchedEffect(state.sendOtpLogin) {
+        state.sendOtpLogin?.let { response ->
+            if (response.id == 1010014.0) {
+                state.updateLoginFlowRequest?.let { request ->
+                    navController.navigate(
+                        Destination.OtpCheck.withArgs(
+                            request.identifier,
+                            request.flow,
+                            "LOGIN"
+                        )
+                    )
+                }
+                viewModel.clearCheckPhoneData() // Xóa dữ liệu để tránh lặp
+            }
         }
     }
 
@@ -109,16 +131,8 @@ fun CheckPhoneScreen(
             // push vào global snackbar kèm callback retry
             snackbarViewModel.showError(
                 message = errMsg,
-//                retryAction = {
-//                    // Khi user bấm Retry, sẽ invoke callback này
-//                    viewModel.verifyOtp(
-//                        phoneNumber = phoneNumber,
-//                        transactionId = transactionId,
-//                        step = checkPhoneData?.step ?: "",
-//                        onSuccess = {
-//                        }
-//                    )
-//                }
+                retryAction = {
+                }
             )
             viewModel.clearMessage()
         }
@@ -126,28 +140,35 @@ fun CheckPhoneScreen(
 
     var showError by remember { mutableStateOf(false) }
 
+    val loader = ImageLoader.Builder(LocalContext.current)
+        .components {
+            add(SvgDecoder.Factory())
+        }
+        .build()
+
     LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
         ModalBottomSheetLayout(
             sheetState = sheetState,
             sheetBackgroundColor = Color(0xffF2F3F5),
-            sheetShape        = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
             sheetContent = {
                 CountrySheetContent(
-                    countrySearchQuery     = state.countrySearchQuery,
-                    onSearchQueryChanged   = viewModel::onEvent,
-                    suggested              = suggested,
-                    filtered               = filtered,
+                    countrySearchQuery = state.countrySearchQuery,
+                    onSearchQueryChanged = viewModel::onEvent,
+                    suggested = suggested,
+                    filtered = filtered,
                     countrySearch = state.countriesSearch,
 //                selectedCode           = state.countryCode,
                     selectedCountry = state.selectedCountryData,
-                    onCountrySelected      = { data ->
+                    onCountrySelected = { data ->
                         viewModel.onEvent(CheckPhoneScreenEvent.CountrySelected(data))
                         scope.launch { sheetState.hide() }
                         viewModel.onEvent(CheckPhoneScreenEvent.GetAllCountry)
                     },
                     onEvent = viewModel::onEvent,
-                    onClose                = { scope.launch { sheetState.hide() } },
-                    sheetHeight            = twoThirdsHeight
+                    onClose = { scope.launch { sheetState.hide() } },
+                    sheetHeight = twoThirdsHeight,
+                    imageLoader = loader
                 )
             }
         ) {
@@ -188,11 +209,6 @@ fun CheckPhoneScreen(
                             modifier = Modifier
                                 .size(46.dp)
                                 .clip(RoundedCornerShape(4.dp))
-//                            .clickable(
-//                                onClick = { focusManager.clearFocus() },
-//                                indication = null,
-//                                interactionSource = remember { MutableInteractionSource() }
-//                            )
                         )
                         Spacer(modifier = Modifier.weight(1f))
                         Box(
@@ -276,11 +292,11 @@ fun CheckPhoneScreen(
 
                     // TextField phone với country picker
                     PhoneNumberTextField(
-                        phoneNumber    = state.phoneNumber,
-                        countryCode    = state.selectedCountryData.code,
-                        countryFlagRes = state.selectedCountryData.flagRes,
-                        onEvent        = viewModel::onEvent,
-                        showError =showError,
+                        phoneNumber = state.phoneNumber,
+                        countryCode = state.selectedCountryData.code,
+                        countryFlagRes = state.selectedCountryData.imageUrl,
+                        onEvent = viewModel::onEvent,
+                        showError = showError,
                         onShowSheet = {
 //                        skipHalfExpanded = !skipHalfExpanded
                             scope.launch { sheetState.show() }
@@ -323,7 +339,7 @@ fun CheckPhoneScreen(
                                 // numberOrNull == số cũ → chọn lại
                             },
                             onConfirm = {
-                                showDialog=false
+                                showDialog = false
                                 focusManager.clearFocus()
                                 viewModel.onEvent(CheckPhoneScreenEvent.ContinueClicked)
                             },
@@ -357,13 +373,13 @@ fun CheckPhoneScreen(
 fun PhoneNumberTextField(
     phoneNumber: String,
     countryCode: String,
-    countryFlagRes: Int,
+    countryFlagRes: String,
     showError: Boolean,
 //    showSheet: Boolean,
 //    searchQuery: String,
 //    filteredCountries: List<CountryData>,
     onEvent: (CheckPhoneScreenEvent) -> Unit,
-    onShowSheet:()-> Unit
+    onShowSheet: () -> Unit
 ) {
 
     Column {
@@ -371,7 +387,11 @@ fun PhoneNumberTextField(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Color(0x40ADA4A4), RoundedCornerShape(24.dp))
-                .border(1.dp, if (showError) Color(0xFFE82B2E) else Color.Transparent, RoundedCornerShape(24.dp))
+                .border(
+                    1.dp,
+                    if (showError) Color(0xFFE82B2E) else Color.Transparent,
+                    RoundedCornerShape(24.dp)
+                )
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -384,10 +404,18 @@ fun PhoneNumberTextField(
                 },
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(painterResource(countryFlagRes), contentDescription = null, modifier = Modifier
-                    .padding(1.dp)
-                    .width(22.dp)
-                    .height(16.dp))
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(countryFlagRes) // Hoặc .png
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = "Cờ quốc gia",
+                    modifier = Modifier
+                        .size(width = 22.dp, height = 16.dp)
+                        .clip(RoundedCornerShape(4.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
                 Spacer(Modifier.width(10.dp))
                 Text(
                     countryCode,
@@ -400,7 +428,11 @@ fun PhoneNumberTextField(
 
                         )
                 )
-                Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = Color(0xff333333))
+                Icon(
+                    Icons.Default.ArrowDropDown,
+                    contentDescription = null,
+                    tint = Color(0xff333333)
+                )
                 Spacer(modifier = Modifier.width(10.dp))
                 Divider(
                     modifier = Modifier
@@ -424,11 +456,12 @@ fun PhoneNumberTextField(
                     fontFamily = fzPoppins,
                     fontWeight = FontWeight(400),
                     color = Color(0xFF333333),
-                    ),
+                ),
                 onValueChange = { newValue ->
-                    if (newValue.length <= 10) {
+                    if (newValue.length <= 9) {
                         onEvent(CheckPhoneScreenEvent.PhoneNumberChanged(newValue))
-                    } },
+                    }
+                },
 
                 modifier = Modifier.weight(1f),
                 decorationBox = { innerTextField ->
@@ -451,7 +484,7 @@ fun PhoneNumberTextField(
             )
         }
 
-        if(showError){
+        if (showError) {
             Spacer(Modifier.height(12.dp))
             Text(
                 "Không để trống số điện thoại, vui lòng nhập",
@@ -462,7 +495,7 @@ fun PhoneNumberTextField(
                     fontWeight = FontWeight(400),
                     color = Color(0xFFE82B2E),
 
-                ),
+                    ),
                 textAlign = TextAlign.Center
             )
         }
@@ -483,7 +516,8 @@ fun CountrySheetContent(
     onCountrySelected: (CountryData) -> Unit,
     onClose: () -> Unit,
     sheetHeight: Dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    imageLoader: ImageLoader
 ) {
     // Scroll state cho phần nội dung bên trong
     val scrollState = rememberScrollState()
@@ -534,17 +568,17 @@ fun CountrySheetContent(
             singleLine = true,
             shape = RoundedCornerShape(100.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor   = Color.White,
+                focusedContainerColor = Color.White,
                 unfocusedContainerColor = Color.White,
-                cursorColor             = Color.Black,
-                focusedTextColor        = Color.Black,
-                focusedBorderColor      = Color.Transparent,
-                unfocusedBorderColor    = Color.Transparent
+                cursorColor = Color.Black,
+                focusedTextColor = Color.Black,
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent
             )
         )
 
         Spacer(Modifier.height(24.dp))
-        if(countrySearch.isNotEmpty()){
+        if (countrySearch.isNotEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -554,27 +588,28 @@ fun CountrySheetContent(
                 Column {
                     countrySearch.forEach { c ->
                         CountryOption(
-                            flagRes     = c.flagRes,
+                            imageUrl = c.imageUrl,
                             countryName = "${c.name} (${c.code})",
-                            isSelected  = c.code == selectedCountry.code,
-                            onClick     = {
+                            isSelected = c.code == selectedCountry.code,
+                            onClick = {
                                 onCountrySelected(c)
                             },
+                            imageLoader = imageLoader
                         )
                     }
                 }
             }
-        }else{
+        } else {
             // Phần "Đề xuất"
             if (suggested.isNotEmpty()) {
                 Text(
                     "Mã quốc gia đề xuất",
                     style = TextStyle(
-                        fontSize   = 14.sp,
+                        fontSize = 14.sp,
                         lineHeight = 20.sp,
                         fontFamily = fzPoppins,
                         fontWeight = FontWeight.Normal,
-                        color      = Color(0xFF595959)
+                        color = Color(0xFF595959)
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -589,12 +624,13 @@ fun CountrySheetContent(
                     Column {
                         suggested.forEach { c ->
                             CountryOption(
-                                flagRes     = c.flagRes,
+                                imageUrl = c.imageUrl,
                                 countryName = "${c.name} (${c.code})",
-                                isSelected  = c.code == selectedCountry.code,
-                                onClick     = {
+                                isSelected = c.code == selectedCountry.code,
+                                onClick = {
                                     onCountrySelected(c)
                                 },
+                                imageLoader = imageLoader
                             )
                         }
                     }
@@ -605,11 +641,11 @@ fun CountrySheetContent(
             Text(
                 "Tất cả quốc gia",
                 style = TextStyle(
-                    fontSize   = 14.sp,
+                    fontSize = 14.sp,
                     lineHeight = 20.sp,
                     fontFamily = fzPoppins,
                     fontWeight = FontWeight.Normal,
-                    color      = Color(0xFF595959)
+                    color = Color(0xFF595959)
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -624,12 +660,13 @@ fun CountrySheetContent(
                 Column {
                     filtered.forEach { c ->
                         CountryOption(
-                            flagRes     = c.flagRes,
+                            imageUrl = c.imageUrl,
                             countryName = "${c.name} (${c.code})",
-                            isSelected  = c.code == selectedCountry.code,
-                            onClick     = {
+                            isSelected = c.code == selectedCountry.code,
+                            onClick = {
                                 onCountrySelected(c)
                             },
+                            imageLoader = imageLoader
                         )
                     }
                 }
@@ -641,14 +678,15 @@ fun CountrySheetContent(
 }
 
 
-
 @Composable
 fun CountryOption(
-    flagRes: Int,
+    imageUrl: String,
     countryName: String,
     onClick: () -> Unit,
-    isSelected: Boolean
+    isSelected: Boolean,
+    imageLoader: ImageLoader
 ) {
+
     Column {
         Row(
             modifier = Modifier
@@ -657,12 +695,18 @@ fun CountryOption(
                 .padding(vertical = 16.dp, horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Image(
-                painter = painterResource(id = flagRes),
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(imageUrl)
+                    .crossfade(true)
+                    .build(),
+                imageLoader = imageLoader,
                 contentDescription = "Cờ của $countryName",
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier
+                    .size(width = 28.dp, height = 20.dp)
+                    .clip(RoundedCornerShape(4.dp)),
+                contentScale = ContentScale.Crop
             )
-
             Spacer(Modifier.width(12.dp))
 
             Text(
@@ -732,22 +776,61 @@ fun ConfirmPhoneDialog(
 
                 Spacer(Modifier.height(19.dp))
 
-                Column (modifier = Modifier.width(180.dp), horizontalAlignment = Alignment.Start){
+                Column(modifier = Modifier.width(180.dp), horizontalAlignment = Alignment.Start) {
                     currentNumber?.let { number ->
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    selected = number
+                                    onSelectNumber(number)
+                                }
+                        ) {
+                            RadioButton(
+                                selected = selected == number,
+                                onClick = {
+                                    selected = number
+                                    onSelectNumber(number)
+                                },
+                                colors = RadioButtonDefaults.colors(
+                                    selectedColor = Color(0xFF24A85D),
+                                    unselectedColor = Color.Gray
+                                )
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = number,
+                                style = TextStyle(
+                                    fontSize = 16.sp,
+                                    lineHeight = 22.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = if (selected == number) Color.Black else Color(
+                                        0xFFA1A1A1
+                                    ),
+
+                                    textAlign = TextAlign.Center,
+                                )
+                            )
+                        }
+                    }
+
+                    // Radio cho nhập số khác
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                selected = number
-                                onSelectNumber(number)
+                                selected = "other"
+                                onSelectNumber(null)
                             }
                     ) {
                         RadioButton(
-                            selected = selected == number,
+                            selected = selected == "other",
                             onClick = {
-                                selected = number
-                                onSelectNumber(number)
+                                selected = "other"
+                                onSelectNumber(null)
                             },
                             colors = RadioButtonDefaults.colors(
                                 selectedColor = Color(0xFF24A85D),
@@ -756,130 +839,19 @@ fun ConfirmPhoneDialog(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = number,
+                            text = "Nhập số khác",
                             style = TextStyle(
                                 fontSize = 16.sp,
                                 lineHeight = 22.sp,
                                 fontFamily = fzPoppins,
                                 fontWeight = FontWeight(400),
-                                color = if (selected == number) Color.Black else Color(0xFFA1A1A1),
+                                color = if (selected == "other") Color.Black else Color(0xFFA1A1A1),
 
                                 textAlign = TextAlign.Center,
                             )
                         )
                     }
                 }
-
-                // Radio cho nhập số khác
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            selected = "other"
-                            onSelectNumber(null)
-                        }
-                ) {
-                    RadioButton(
-                        selected = selected == "other",
-                        onClick = {
-                            selected = "other"
-                            onSelectNumber(null)
-                        },
-                        colors = RadioButtonDefaults.colors(
-                            selectedColor = Color(0xFF24A85D),
-                            unselectedColor = Color.Gray
-                        )
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = "Nhập số khác",
-                        style = TextStyle(
-                            fontSize = 16.sp,
-                            lineHeight = 22.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = if (selected == "other") Color.Black else Color(0xFFA1A1A1),
-
-                            textAlign = TextAlign.Center,
-                        )
-                    )
-                }
-                }
-//                // Radio cho số cũ nếu có
-//                currentNumber?.let { number ->
-//                    Row(
-//                        verticalAlignment = Alignment.CenterVertically,
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .clickable {
-//                                selected = number
-//                                onSelectNumber(number)
-//                            }
-//                    ) {
-//                        RadioButton(
-//                            selected = selected == number,
-//                            onClick = {
-//                                selected = number
-//                                onSelectNumber(number)
-//                            },
-//                            colors = RadioButtonDefaults.colors(
-//                                selectedColor = Color(0xFF24A85D),
-//                                unselectedColor = Color.Gray
-//                            )
-//                        )
-//                        Spacer(Modifier.width(8.dp))
-//                        Text(
-//                            text = number,
-//                            style = TextStyle(
-//                                fontSize = 16.sp,
-//                                lineHeight = 22.sp,
-//                                fontFamily = fzPoppins,
-//                                fontWeight = FontWeight(400),
-//                                color = if (selected == number) Color.Black else Color(0xFFA1A1A1),
-//
-//                                textAlign = TextAlign.Center,
-//                            )
-//                        )
-//                    }
-//                }
-//
-//                // Radio cho nhập số khác
-//                Row(
-//                    verticalAlignment = Alignment.CenterVertically,
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                        .clickable {
-//                            selected = "other"
-//                            onSelectNumber(null)
-//                        }
-//                ) {
-//                    RadioButton(
-//                        selected = selected == "other",
-//                        onClick = {
-//                            selected = "other"
-//                            onSelectNumber(null)
-//                        },
-//                        colors = RadioButtonDefaults.colors(
-//                            selectedColor = Color(0xFF24A85D),
-//                            unselectedColor = Color.Gray
-//                        )
-//                    )
-//                    Spacer(Modifier.width(8.dp))
-//                    Text(
-//                        text = "Nhập số khác",
-//                        style = TextStyle(
-//                            fontSize = 16.sp,
-//                            lineHeight = 22.sp,
-//                            fontFamily = fzPoppins,
-//                            fontWeight = FontWeight(400),
-//                            color = if (selected == "other") Color.Black else Color(0xFFA1A1A1),
-//
-//                            textAlign = TextAlign.Center,
-//                        )
-//                    )
-//                }
-
                 Spacer(Modifier.height(24.dp))
 
                 // Nút Tiếp tục
@@ -922,7 +894,7 @@ fun ConfirmPhoneDialog(
 
 
 data class CountryData(
-    val flagRes: Int,
+    val imageUrl: String,
     val name: String,
     val code: String
 )
