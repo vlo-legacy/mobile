@@ -36,21 +36,17 @@ import kotlinx.coroutines.delay
 @Composable
 fun OtpCheckScreen(
     navController: NavController,
-//    phoneNum: String,
-//    csrfToken: String,
-//    method: String,
     phoneNumber: String,
     step: String,
     flow: String,
     viewModel: OtpCheckViewModel,
-//    checkPhoneData: CheckPhoneData?,
     snackbarViewModel: AppSnackbarViewModel,
 ) {
     val state by viewModel.state.collectAsState()
     val focusRequesters = remember { List(5) { FocusRequester() } }
     val focusManager = LocalFocusManager.current
     val keyboardManager = LocalSoftwareKeyboardController.current
-    var resendTimer by remember { mutableStateOf(60) }
+    var resendTimer by remember { mutableStateOf(20) }
     var isTimerActive by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         Log.d("OtpCheckScreen", "phoneNumber: $phoneNumber")
@@ -272,7 +268,8 @@ fun OtpCheckScreen(
                             viewModel.onEvent(OtpCheckScreenEvent.ResendOtpClicked)
                             viewModel.resendOtp(
                                 phoneNumber = phoneNumber,
-                                transactionId =  "transactionId",
+                                step=step,
+                                flow=flow,
                                 onSuccess = { success ->
                                     if (success) {
                                         resendTimer = 60

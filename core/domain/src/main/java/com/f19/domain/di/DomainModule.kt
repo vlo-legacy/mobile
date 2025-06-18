@@ -11,21 +11,15 @@ import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.CreateNameUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
-import com.f19.domain.usecase.user.RegisterUseCase
-import com.f19.domain.usecase.user.ResendOtpUseCase
 import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
 import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
-import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.domain.usecase.user.impl.CheckPhoneUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateCreateRegistrationFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateLoginFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetCountryUseCaseImpl
-import com.f19.domain.usecase.user.impl.RegisterUseCaseImpl
-import com.f19.domain.usecase.user.impl.ResendOtpUseCaseImpl
 import com.f19.domain.usecase.user.impl.SubmitLoginFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.UpdateRegistrationFlowUseCaseImpl
-import com.f19.domain.usecase.user.impl.VerifyOtpUseCaseImpl
 import com.f19.local.dao.UserSettingDAO
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
@@ -59,13 +53,6 @@ object DomainModule {
         return GetConfigUseCaseImpl(settingLocalRepository)
     }
 
-    @Singleton
-    @Provides
-    fun provideVerifyOtpUseCase(
-        userRepository: UserRepository,
-        userSettingRepository: UserSettingLocalRepository
-    ): VerifyOtpUseCase =
-        VerifyOtpUseCaseImpl(userRepository, userSettingRepository)
 
     @Provides
     @Singleton
@@ -76,12 +63,6 @@ object DomainModule {
         return SetConfigUseCaseImpl(settingLocalRepository, quoteLocalRepository)
     }
 
-    @Singleton
-    @Provides
-    fun provideRegisterUseCase(
-        userRepository: UserRepository
-    ): RegisterUseCase =
-        RegisterUseCaseImpl(userRepository)
 
     @Singleton
     @Provides
@@ -90,12 +71,6 @@ object DomainModule {
     ): CreateNameUseCase =
         CreateNameUseCaseImpl(userRepository,)
 
-    @Singleton
-    @Provides
-    fun provideResendOtpUseCase(
-        userRepository: UserRepository
-    ): ResendOtpUseCase =
-        ResendOtpUseCaseImpl(userRepository)
     @Singleton
     @Provides
     fun provideCheckPhoneUseCase(

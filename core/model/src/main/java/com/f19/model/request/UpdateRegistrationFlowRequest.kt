@@ -7,6 +7,7 @@ data class UpdateRegistrationFlowRequest(
     val method: String,
     val phoneNumber: String, // Đại diện cho traits.phoneNumber
     val code: String,
+    val resend: String? = null,
     val transient_payload: Map<String, Any> = emptyMap(),
     val flow: String
 ) {
@@ -23,6 +24,8 @@ data class UpdateRegistrationBody(
     @SerializedName("traits.phoneNumber")
     val phoneNumber: String,
     val code: String,
+    @SerializedName("resend")
+    val resend: String? = null,
     val transient_payload: Map<String, Any> = emptyMap()
 )
 
@@ -31,5 +34,6 @@ fun UpdateRegistrationFlowRequest.toBody() = UpdateRegistrationBody(
     method = method,
     phoneNumber = phoneNumber,
     code = code,
+    resend = resend,
     transient_payload = transient_payload
 )

@@ -5,11 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.auth.check_otp_screen.ui.event.OtpCheckScreenEvent
 import com.f19.auth.check_otp_screen.ui.state.OtpCheckScreenState
-import com.f19.domain.usecase.user.RegisterUseCase
-import com.f19.domain.usecase.user.ResendOtpUseCase
 import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
 import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
-import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.model.request.LoginRequest
 import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
@@ -22,9 +19,6 @@ import javax.inject.Inject
 
 @HiltViewModel
 class OtpCheckViewModel @Inject constructor(
-    private val verifyOtpUseCase: VerifyOtpUseCase,
-    private val registerUseCase: RegisterUseCase,
-    private val resendOtpUseCase: ResendOtpUseCase,
     private val updateRegistrationFlowUseCase: UpdateRegistrationFlowUseCase,
     private val submitLoginFlowUseCase: SubmitLoginFlowUseCase,
 ) : ViewModel() {
@@ -95,7 +89,6 @@ class OtpCheckViewModel @Inject constructor(
         viewModelScope.launch {
             when (step) {
                 "LOGIN" -> {
-
                     val submitLoginRequest = SubmitLoginRequest(
                         csrf_token = "",
                         method = "code",
@@ -174,21 +167,27 @@ class OtpCheckViewModel @Inject constructor(
         }
     }
 
-    fun resendOtp(phoneNumber: String, transactionId: String?, onSuccess: (Boolean) -> Unit) {
-        viewModelScope.launch {
-            val request = LoginRequest(
-                phone = phoneNumber,
-                oldTransactionId = transactionId
-            )
-            resendOtpUseCase.execute(request)
+    fun resendOtp(phoneNumber: String, step: String, flow: String?, onSuccess: (Boolean) -> Unit) {
+        when (step) {
+            "LOGIN" -> {
+                        viewModelScope.launch {
+                            val submitLoginRequest = SubmitLoginRequest(
+                                csrf_token = "",
+                                method = "code",
+                                identifier = phoneNumber,
+                                code = "",
+                                transient_payload = emptyMap(),
+                                flow = flow?:"",
+                                resend = "code"
+                            )
+                            submitLoginFlowUseCase.execute(submitLoginRequest)
                 .onSuccess { resp ->
-                    if (resp.success) {
+                    if (resp.code==200) {
                         _state.update {
                             it.copy(
                                 isLoading = false,
                                 error = null,
                                 successMessage = "Gửi lại mã OTP thành công!"
-                                // Loại bỏ: verifyOtpData = resp.data
                             )
                         }
                         onSuccess(true)
@@ -214,6 +213,104 @@ class OtpCheckViewModel @Inject constructor(
                     onSuccess(false)
                 }
         }
+                val submitLoginRequest = SubmitLoginRequest(
+                    csrf_token = "",
+                    method = "code",
+                    identifier = phoneNumber,
+                    code = "",
+                    transient_payload = emptyMap(),
+                    flow = flow?:"",
+                    resend = "code"
+                )
+            }
+            "REGISTER" -> {
+                viewModelScope.launch {
+                    val updateRegistrationFlowRequest = UpdateRegistrationFlowRequest(
+                        csrf_token = "",
+                        method = "code",
+                        phoneNumber = phoneNumber,
+                        code = "",
+                        transient_payload = emptyMap(),
+                        resend = "code",
+                        flow = flow?:""
+                    )
+                    updateRegistrationFlowUseCase.execute(updateRegistrationFlowRequest)
+                        .onSuccess { resp ->
+                            if (resp.code==200) {
+                                _state.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        error = null,
+                                        successMessage = "Gửi lại mã OTP thành công!"
+                                    )
+                                }
+                                onSuccess(true)
+                            } else {
+                                _state.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        error = resp.message ?: "Gửi lại OTP thất bại",
+                                        successMessage = null
+                                    )
+                                }
+                                onSuccess(false)
+                            }
+                        }
+                        .onFailure { err ->
+                            _state.update {
+                                it.copy(
+                                    isLoading = false,
+                                    error = err.message ?: "Lỗi gửi lại mã OTP",
+                                    successMessage = null
+                                )
+                            }
+                            onSuccess(false)
+                        }
+                }
+            }
+        }
+
+
+
+//        viewModelScope.launch {
+//            val request = LoginRequest(
+//                phone = phoneNumber,
+//                oldTransactionId = transactionId
+//            )
+//            resendOtpUseCase.execute(request)
+//                .onSuccess { resp ->
+//                    if (resp.success) {
+//                        _state.update {
+//                            it.copy(
+//                                isLoading = false,
+//                                error = null,
+//                                successMessage = "Gửi lại mã OTP thành công!"
+//                                // Loại bỏ: verifyOtpData = resp.data
+//                            )
+//                        }
+//                        onSuccess(true)
+//                    } else {
+//                        _state.update {
+//                            it.copy(
+//                                isLoading = false,
+//                                error = resp.message ?: "Gửi lại OTP thất bại",
+//                                successMessage = null
+//                            )
+//                        }
+//                        onSuccess(false)
+//                    }
+//                }
+//                .onFailure { err ->
+//                    _state.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            error = err.message ?: "Lỗi gửi lại mã OTP",
+//                            successMessage = null
+//                        )
+//                    }
+//                    onSuccess(false)
+//                }
+//        }
     }
 
     private fun getFirstEmptyFieldIndexAfter(currentIndex: Int, code: List<Int?>): Int? {
