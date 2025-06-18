@@ -121,12 +121,7 @@ class CheckPhoneViewModel @Inject constructor(
                             } else if (existsValue == false) { // Đảm bảo gọi khi exists là false
                                 onEvent(CheckPhoneScreenEvent.CreateFlowRegistration)
                             } else {
-                                _uiState.update {
-                                    it.copy(
-                                        isLoading = false,
-                                        error = "Dữ liệu exists không hợp lệ"
-                                    )
-                                }
+                                onEvent(CheckPhoneScreenEvent.CreateFlowLogin)
                             }
                         }
                         .onFailure { err ->
@@ -272,7 +267,6 @@ class CheckPhoneViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     error = err.localizedMessage ?: "Lỗi không xác định",
-                                    submitLoginResponse = null
                                 )
                             }
                         }
@@ -301,16 +295,19 @@ class CheckPhoneViewModel @Inject constructor(
                         method = "code",
                         identifier = identifier,
                         transient_payload = emptyMap(),
-                        flow = flowId
+                        flow = flowId,
+                        code = ""
                     )
 
                     submitLoginFlowUseCase.execute(submitLoginRequest)
                         .onSuccess { response ->
+                            val messageToShow = if (response.id == 1010014.0) response.message else null
                             _uiState.update {
                                 it.copy(
                                     isLoading = false,
-                                    submitLoginResponse = response,
-                                    error = null
+                                    sendOtpLogin = response,
+                                    error = messageToShow,
+                                    updateLoginFlowRequest = submitLoginRequest
                                 )
                             }
                         }
@@ -320,7 +317,7 @@ class CheckPhoneViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     error = err.localizedMessage ?: "Lỗi không xác định",
-                                    submitLoginResponse = null
+                                    sendOtpLogin = null
                                 )
                             }
                         }

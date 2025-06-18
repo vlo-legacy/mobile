@@ -80,10 +80,18 @@ fun OtpCheckScreen(
             navController.navigate(
                 Destination.CreateName.withArgs(
                     phoneNumber,
-                    "transactionId", // Thay bằng transactionId thực tế nếu có
-                    state.checkOtpResponse?.sessionToken ?: ""
+                    state.checkOtpResponse?. idCreate?: ""
                 )
             )
+            viewModel.clearMessage() // Xóa thông báo sau khi điều hướng
+        }
+    }
+    LaunchedEffect(state.checkOtpLoginResponse, state.successMessage) {
+        if (state.successMessage != null && state.checkOtpLoginResponse?.code == 200) {
+            navController.navigate(Destination.HomeContainer.path) {
+                popUpTo(NavRoute.AuthRoute.route) { inclusive = true }
+                launchSingleTop = true
+            }
             viewModel.clearMessage() // Xóa thông báo sau khi điều hướng
         }
     }

@@ -130,8 +130,9 @@ object DomainModule {
     @Provides
     fun provideSubmitLoginFlowUseCase(
         userRepository: UserRepository,
+        userSettingRepository: UserSettingLocalRepository,
     ): SubmitLoginFlowUseCase =
-        SubmitLoginFlowUseCaseImpl(userRepository)
+        SubmitLoginFlowUseCaseImpl(userRepository,userSettingRepository)
     @Singleton
     @Provides
     fun provideUpdateRegistrationFlowUseCase(

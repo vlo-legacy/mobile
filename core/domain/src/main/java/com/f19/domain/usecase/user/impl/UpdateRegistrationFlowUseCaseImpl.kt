@@ -1,5 +1,6 @@
 package com.f19.domain.usecase.user.impl
 
+import android.util.Log
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.di.ErrorUtils
 import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
@@ -24,21 +25,25 @@ class UpdateRegistrationFlowUseCaseImpl @Inject constructor(
     override suspend fun execute(request: UpdateRegistrationFlowRequest): Result<SendOtpResponse> {
         return try {
             val response = repo.updateRegistrationFlow(request)
-                val userSetting = UserSetting(
-                    userId = "",
-                    sessionToken = response.sessionToken
-                )
+            // Lưu UserSetting
+            val userSetting = UserSetting(
+                userId = response.idCreate ?: "",
+                sessionToken = response.sessionToken
+            )
+            Log.d("UpdateRegistrationFlow", "Saving UserSetting: $userSetting")
             userSettingRepository.saveUserSetting(userSetting)
+
+            // Trả về SendOtpResponse
             Result.success(
                 SendOtpResponse(
                     code = 200,
-                    sessionToken = response.sessionToken // Giả sử response đã có sessionToken
+                    sessionToken = response.sessionToken,
+                    idCreate = response.identity?.id
                 )
             )
         } catch (e: HttpException) {
             when (e.code()) {
                 400 -> {
-                    // Xử lý HTTP 400
                     val errorBody = e.response()?.errorBody()?.string() ?: "{}"
                     try {
                         val gson = Gson()
@@ -48,26 +53,31 @@ class UpdateRegistrationFlowUseCaseImpl @Inject constructor(
                         // Truy cập mảng "messages" từ "ui"
                         val ui = jsonMap["ui"] as? Map<*, *>
                         val messages = ui?.get("messages") as? List<Map<String, Any>>
+                        // Truy cập "identity.id"
+                        val identity = jsonMap["identity"] as? Map<*, *>
+                        val idCreate = identity?.get("id") as? String
 
                         val sendOtpResponse = if (!messages.isNullOrEmpty()) {
                             val firstMessage = messages.first()
                             SendOtpResponse(
                                 code = 400,
                                 id = firstMessage["id"] as? Double,
-                                message = firstMessage["text"] as? String
+                                message = firstMessage["text"] as? String,
+                                idCreate = idCreate
                             )
                         } else {
-                            SendOtpResponse(code = 400) // Trả về default với code 400
+                            SendOtpResponse(
+                                code = 400,
+                                idCreate = idCreate
+                            )
                         }
                         Result.success(sendOtpResponse)
                     } catch (parseException: Exception) {
-                        // Nếu parse thất bại, trả về failure
                         val errorMessage = errorBody.let { ErrorUtils.parseErrorMessage(it) } ?: ErrorMessages.UNKNOWN_ERROR
                         Result.failure(ApiException(Status(e.code(), errorMessage)))
                     }
                 }
                 else -> {
-                    // Các mã trạng thái khác
                     val errorBody = e.response()?.errorBody()?.string()
                     val errorMessage = errorBody?.let { ErrorUtils.parseErrorMessage(it) } ?: ErrorMessages.UNKNOWN_ERROR
                     Result.failure(ApiException(Status(e.code(), errorMessage)))

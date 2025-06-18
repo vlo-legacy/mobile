@@ -110,6 +110,22 @@ fun CheckPhoneScreen(
             }
         }
     }
+    LaunchedEffect(state.sendOtpLogin) {
+        state.sendOtpLogin?.let { response ->
+            if (response.id == 1010014.0) {
+                state.updateLoginFlowRequest?.let { request ->
+                    navController.navigate(
+                        Destination.OtpCheck.withArgs(
+                            request.identifier,
+                            request.flow,
+                            "LOGIN"
+                        )
+                    )
+                }
+                viewModel.clearCheckPhoneData() // Xóa dữ liệu để tránh lặp
+            }
+        }
+    }
 
     LaunchedEffect(state.error) {
         state.error?.let { errMsg ->

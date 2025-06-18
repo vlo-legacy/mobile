@@ -50,7 +50,7 @@ class CreateNameViewModel @Inject constructor(
                                 isLoading = false,
                                 error = null,
                                 successMessage = "Đăng ký thành công",
-                                createNameData = response.data
+                                code = 200
                             )
                         }
                     } else {
@@ -60,7 +60,7 @@ class CreateNameViewModel @Inject constructor(
                                 isLoading = false,
                                 error = userFriendlyError,
                                 successMessage = null,
-                                createNameData = null
+                                code = null
                             )
                         }
                     }
@@ -71,7 +71,7 @@ class CreateNameViewModel @Inject constructor(
                             isLoading = false,
                             error = err.message ?: "Lỗi cập nhật tên",
                             successMessage = null,
-                            createNameData = null
+                            code = null
                         )
                     }
                 }
@@ -83,6 +83,6 @@ class CreateNameViewModel @Inject constructor(
     }
 
     fun clearCreateNameData() {
-        _state.update { it.copy(createNameData = null, successMessage = null) }
+        _state.update { it.copy(code = null, successMessage = null) }
     }
 }

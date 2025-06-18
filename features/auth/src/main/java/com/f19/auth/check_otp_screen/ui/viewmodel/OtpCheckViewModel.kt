@@ -7,9 +7,11 @@ import com.f19.auth.check_otp_screen.ui.event.OtpCheckScreenEvent
 import com.f19.auth.check_otp_screen.ui.state.OtpCheckScreenState
 import com.f19.domain.usecase.user.RegisterUseCase
 import com.f19.domain.usecase.user.ResendOtpUseCase
+import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
 import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.VerifyOtpUseCase
 import com.f19.model.request.LoginRequest
+import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,8 +25,8 @@ class OtpCheckViewModel @Inject constructor(
     private val verifyOtpUseCase: VerifyOtpUseCase,
     private val registerUseCase: RegisterUseCase,
     private val resendOtpUseCase: ResendOtpUseCase,
-
     private val updateRegistrationFlowUseCase: UpdateRegistrationFlowUseCase,
+    private val submitLoginFlowUseCase: SubmitLoginFlowUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(OtpCheckScreenState())
     val state = _state.asStateFlow()
@@ -92,45 +94,39 @@ class OtpCheckViewModel @Inject constructor(
         val otpCode = state.value.code.joinToString("") { it?.toString() ?: "" }
         viewModelScope.launch {
             when (step) {
-//                "LOGIN" -> {
-//                    val request = LoginRequest(
-//                        phone = phoneNumber,
-//                        otp = otpCode,
-//                        transactionId = transactionId
-//                    )
-//                    verifyOtpUseCase.execute(request)
-//                        .onSuccess { resp ->
-//                            if (resp.success) {
-//                                _state.update {
-//                                    it.copy(
-//                                        isLoading = false,
-//                                        error = null,
-//                                        successMessage = "Đăng nhập thành công!",
-//                                        verifyOtpData = resp.data
-//                                    )
-//                                }
-//                                onSuccess()
-//                            } else {
-//                                _state.update {
-//                                    it.copy(
-//                                        isLoading = false,
-//                                        error = resp.message,
-//                                        successMessage = null,
-//                                        verifyOtpData = resp.data
-//                                    )
-//                                }
-//                            }
-//                        }
-//                        .onFailure { err ->
-//                            _state.update {
-//                                it.copy(
-//                                    isLoading = false,
-//                                    error = err.message ?: "Lỗi xác thực OTP",
-//                                    successMessage = null
-//                                )
-//                            }
-//                        }
-//                }
+                "LOGIN" -> {
+
+                    val submitLoginRequest = SubmitLoginRequest(
+                        csrf_token = "",
+                        method = "code",
+                        identifier = phoneNumber,
+                        code = otpCode,
+                        transient_payload = emptyMap(),
+                        flow = flow?:""
+                    )
+                    submitLoginFlowUseCase.execute(submitLoginRequest)
+                        .onSuccess { resp ->
+                            _state.update {
+                                it.copy(
+                                    isLoading = false,
+                                    checkOtpLoginResponse = resp,
+                                    successMessage = if (resp.code == 200) "Xác thực OTP thành công!" else null,
+                                )
+                            }
+                            if (resp.code == 200) {
+                                onSuccess() // Gọi callback để điều hướng
+                            }
+                        }
+                        .onFailure { err ->
+                            _state.update {
+                                it.copy(
+                                    isLoading = false,
+                                    error = err.message ?: "Lỗi xác thực OTP",
+                                    successMessage = null
+                                )
+                            }
+                        }
+                }
                 "REGISTER" -> {
                     val updateRegistrationFlowRequest = UpdateRegistrationFlowRequest(
                         csrf_token = "",
@@ -149,7 +145,6 @@ class OtpCheckViewModel @Inject constructor(
                                     isLoading = false,
                                     checkOtpResponse = response,
                                     successMessage = if (response.code == 200) "Xác thực OTP thành công!" else null,
-                                    error = if (response.code == 400) "Sai mã otp hoặc" else null
                                 )
                             }
                             if (response.code == 200) {

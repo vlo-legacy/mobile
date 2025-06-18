@@ -37,6 +37,7 @@ object NetworkModule {
     fun provideHttpClient(authInterceptor: AuthInterceptor): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor { message ->
             Log.d("OkHttp", message)
+
         }.apply {
             level = HttpLoggingInterceptor.Level.BODY // Luôn log header và body
         }
