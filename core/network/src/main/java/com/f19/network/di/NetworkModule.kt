@@ -1,7 +1,10 @@
 package com.f19.network.di
 
 import android.util.Log
+import com.f19.common.navigation.NavControllerHolder
+import com.f19.common.navigation.NavControllerProvider
 import com.f19.network.api.AuthInterceptor
+import com.f19.network.api.UnauthorizedInterceptor
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.Module
@@ -20,6 +23,11 @@ import okhttp3.logging.HttpLoggingInterceptor
 object NetworkModule {
     @Provides
     @Singleton
+    fun provideNavControllerProvider(): NavControllerProvider {
+        return NavControllerHolder
+    }
+    @Provides
+    @Singleton
     fun provideGson(): Gson {
         return GsonBuilder()
             .setLenient() // Cho phép parse JSON linh hoạt
@@ -34,7 +42,7 @@ object NetworkModule {
 
     @Singleton
     @Provides
-    fun provideHttpClient(authInterceptor: AuthInterceptor): OkHttpClient {
+    fun provideHttpClient(authInterceptor: AuthInterceptor,unauthorizedInterceptor: UnauthorizedInterceptor): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor { message ->
             Log.d("OkHttp", message)
 
@@ -46,6 +54,7 @@ object NetworkModule {
             .addInterceptor(loggingInterceptor) // Log request/response
             .readTimeout(15, TimeUnit.SECONDS)
             .addInterceptor(authInterceptor)
+            .addInterceptor(unauthorizedInterceptor)
             .connectTimeout(15, TimeUnit.SECONDS)
             .build()
     }
