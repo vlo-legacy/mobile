@@ -17,6 +17,8 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.POST
+import retrofit2.http.PUT
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface UserApi {
@@ -44,8 +46,9 @@ interface UserApi {
     suspend fun checkPhone(
         @Query("identifier") identifier: String
     ): CheckPhoneResponse
-    @POST("v1/users/completion-info")
+    @PUT("api/identities/{id}")
     suspend fun createName(
+        @Path("id") idCreate: String,
         @Body body: CreateNameRequest
     ): CreateNameResponse
     @GET("cms/v1/countries?page=0&size=200")

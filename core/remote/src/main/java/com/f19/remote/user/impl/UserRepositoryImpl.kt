@@ -36,8 +36,12 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse =
         userApi.checkPhone(request.identifier)
 
-    override suspend fun createName(request: CreateNameRequest): CreateNameResponse =
-        userApi.createName(request)
+    override suspend fun createName(request: CreateNameRequest): CreateNameResponse {
+        return userApi.createName(
+            idCreate = request.idCreate,
+            body = request
+        )
+    }
 
     override suspend fun getCountry(): GetCountryResponse =
         userApi.getCountry()

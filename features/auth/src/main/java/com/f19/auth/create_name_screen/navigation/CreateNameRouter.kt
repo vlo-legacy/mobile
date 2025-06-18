@@ -12,24 +12,18 @@ import com.f19.model.response.VerifyOtpData
 fun CreateNameRouter(
     navController: NavController,
     phoneNumber: String?,
-    transactionId: String?,
-    sessionToken: String?,
+    idCreate: String?,
     snackbarViewModel: AppSnackbarViewModel,
     viewModel: CreateNameViewModel = hiltViewModel(),
 ) {
     // Lấy VerifyOtpResponse từ SavedStateHandle
     val verifyOtpData = navController.previousBackStackEntry?.savedStateHandle?.get<VerifyOtpData>("verifyOtp")
 
-    // Debug giá trị và các key trong SavedStateHandle
-    println("CreateNameRouter: phoneNumber=$phoneNumber, transactionId=$transactionId, sessionToken=$sessionToken")
-    println("VerifyOtpResponse: $verifyOtpData")
-    println("SavedStateHandle keys: ${navController.previousBackStackEntry?.savedStateHandle?.keys()}")
 
     CreateNameScreen(
         navController = navController,
         phoneNumber = phoneNumber,
-        transactionId = transactionId,
-        sessionToken = sessionToken,
+        idCreate = idCreate,
         viewModel = viewModel,
         verifyOtpData = verifyOtpData,
         snackbarViewModel=snackbarViewModel,

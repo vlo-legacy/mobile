@@ -13,41 +13,30 @@ fun NavGraphBuilder.createName(navController: NavController,snackbarViewModel: A
     composable(
         route = Destination.CreateName.withArgsFormat(
             Destination.CreateName.phoneNumber,
-            Destination.CreateName.transactionId,
-            Destination.CreateName.sessionToken
+            Destination.CreateName.idCreate,
         ),
         arguments = listOf(
             navArgument(Destination.CreateName.phoneNumber) {
                 type = NavType.StringType
                 nullable = false
             },
-            navArgument(Destination.CreateName.transactionId) {
+            navArgument(Destination.CreateName.idCreate) {
                 type = NavType.StringType
                 nullable = true
                 defaultValue = null
             },
-            navArgument(Destination.CreateName.sessionToken) {
-                type = NavType.StringType
-                nullable = true
-                defaultValue = null
-            }
         ),
         deepLinks = listOf(navDeepLink {
-            uriPattern = "create_name://${Destination.CreateName.path}/{${Destination.CreateName.phoneNumber}}/{${Destination.CreateName.transactionId}}/{${Destination.CreateName.sessionToken}}"
+            uriPattern = "create_name://${Destination.CreateName.path}/{${Destination.CreateName.phoneNumber}}/{${Destination.CreateName.idCreate}}"
         })
     ) { backStackEntry ->
         val phoneNumber = backStackEntry.arguments?.getString(Destination.CreateName.phoneNumber) ?: ""
-        val transactionId = backStackEntry.arguments?.getString(Destination.CreateName.transactionId) ?: ""
-        val sessionToken = backStackEntry.arguments?.getString(Destination.CreateName.sessionToken) ?: ""
-
-        // Log để debug
-        println("createName NavGraph: phoneNumber=$phoneNumber, transactionId=$transactionId, sessionToken=$sessionToken")
+        val idCreate = backStackEntry.arguments?.getString(Destination.CreateName.idCreate) ?: ""
 
         CreateNameRouter(
             navController = navController,
-            transactionId=transactionId,
+            idCreate=idCreate,
             phoneNumber=phoneNumber,
-            sessionToken=sessionToken,
             snackbarViewModel=snackbarViewModel,
         )
     }

@@ -75,27 +75,16 @@ fun OtpCheckScreen(
     }
 
     // Điều hướng khi verify OTP thành công
-    LaunchedEffect(state.verifyOtpData, state.successMessage) {
-        if (state.successMessage != null && state.verifyOtpData != null) {
-            navController.currentBackStackEntry?.savedStateHandle?.set(
-                "verifyOtp",
-                state.verifyOtpData
+    LaunchedEffect(state.checkOtpResponse, state.successMessage) {
+        if (state.successMessage != null && state.checkOtpResponse?.code == 200) {
+            navController.navigate(
+                Destination.CreateName.withArgs(
+                    phoneNumber,
+                    "transactionId", // Thay bằng transactionId thực tế nếu có
+                    state.checkOtpResponse?.sessionToken ?: ""
+                )
             )
-//            if (checkPhoneData?.exists == true) {
-////                navController.navigate(
-////                    Destination.CreateName.withArgs(
-////                        phoneNumber,
-////                        "longav" ?: transactionId,
-////                        state.verifyOtpData?.sessionToken ?: ""
-////                    )
-////                )
-//            } else {
-//                navController.navigate(NavRoute.HomeRoute.route) {
-//                    popUpTo(NavRoute.AuthRoute.route) { inclusive = true }
-//                    launchSingleTop = true
-//                }
-//            }
-            viewModel.clearVerifyOtpData()
+            viewModel.clearMessage() // Xóa thông báo sau khi điều hướng
         }
     }
 

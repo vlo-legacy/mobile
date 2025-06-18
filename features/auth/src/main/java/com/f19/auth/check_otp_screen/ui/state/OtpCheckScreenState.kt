@@ -1,5 +1,6 @@
 package com.f19.auth.check_otp_screen.ui.state
 
+import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.VerifyOtpData
 
 data class OtpCheckScreenState(
@@ -9,5 +10,6 @@ data class OtpCheckScreenState(
     val isLoading: Boolean = false,         // Trạng thái loading
     val error: String? = null,              // Thông báo lỗi
     val successMessage: String? = null,     // Thông báo thành công
-    val verifyOtpData: VerifyOtpData? = null // Dữ liệu phản hồi từ API verify OTP
+    val verifyOtpData: VerifyOtpData? = null,
+    val checkOtpResponse: SendOtpResponse? = null
 )

@@ -5,6 +5,8 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class SendOtpResponse(
-    val id: Double? = null, // ID của response, có thể null
-    val message: String? = null // Message liên quan đến việc gửi OTP, có thể null
+    val code:Int? = null,
+    val id: Double? = null,
+    val message: String? = null,
+    val sessionToken: String? = null
 ) : Parcelable

@@ -49,8 +49,7 @@ import fzPoppins
 fun CreateNameScreen(
     navController: NavController,
     phoneNumber: String?,
-    transactionId: String?,
-    sessionToken: String?,
+    idCreate: String?,
     viewModel: CreateNameViewModel = hiltViewModel(),
     verifyOtpData: VerifyOtpData?,
     snackbarViewModel: AppSnackbarViewModel,
@@ -60,12 +59,12 @@ fun CreateNameScreen(
 
     // Debug giá trị đầu vào
     LaunchedEffect(Unit) {
-        println("CreateNameScreen: phoneNumber=$phoneNumber, transactionId=$transactionId, sessionToken=$sessionToken, verifyOtpData=$verifyOtpData")
+        println("CreateNameScreen: phoneNumber=$phoneNumber, idCreate=$idCreate, verifyOtpData=$verifyOtpData")
     }
 
     // Điều hướng khi cập nhật tên thành công
-    LaunchedEffect(state.successMessage, state.createNameData) {
-        if (state.successMessage != null && state.createNameData != null) {
+    LaunchedEffect(state.successMessage, state.code) {
+        if (state.successMessage != null && state.code == 200) {
             navController.navigate(Destination.HomeContainer.path) {
                 popUpTo(NavRoute.AuthRoute.route) { inclusive = true }
                 launchSingleTop = true
@@ -173,8 +172,7 @@ fun CreateNameScreen(
                             viewModel.onEvent(CreateNameScreenEvent.CompleteClicked)
                             viewModel.createName(
                                 phoneNumber = phoneNumber ?: "",
-                                transactionId = verifyOtpData?.transactionId ?: transactionId ?: "",
-                                sessionToken = verifyOtpData?.sessionToken ?: sessionToken ?: "",
+                                idCreate = idCreate ?: "",
                                 fullName = state.name
                             )
                         },

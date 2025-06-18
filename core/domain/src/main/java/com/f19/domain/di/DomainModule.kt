@@ -87,9 +87,8 @@ object DomainModule {
     @Provides
     fun provideCreateNameUseCase(
         userRepository: UserRepository,
-        userSettingRepository: UserSettingLocalRepository
     ): CreateNameUseCase =
-        CreateNameUseCaseImpl(userRepository,userSettingRepository)
+        CreateNameUseCaseImpl(userRepository,)
 
     @Singleton
     @Provides
@@ -136,7 +135,8 @@ object DomainModule {
     @Singleton
     @Provides
     fun provideUpdateRegistrationFlowUseCase(
+        userSettingRepository: UserSettingLocalRepository,
         userRepository: UserRepository,
     ): UpdateRegistrationFlowUseCase =
-        UpdateRegistrationFlowUseCaseImpl(userRepository)
+        UpdateRegistrationFlowUseCaseImpl(userRepository,userSettingRepository)
 }

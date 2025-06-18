@@ -143,12 +143,17 @@ class OtpCheckViewModel @Inject constructor(
 
                     updateRegistrationFlowUseCase.execute(updateRegistrationFlowRequest)
                         .onSuccess { response ->
-                            val messageToShow = if (response.id == 1040005.0) response.message else null
                             Log.e("CheckPhoneVM", response.toString())
                             _state.update {
                                 it.copy(
                                     isLoading = false,
+                                    checkOtpResponse = response,
+                                    successMessage = if (response.code == 200) "Xác thực OTP thành công!" else null,
+                                    error = if (response.code == 400) "Sai mã otp hoặc" else null
                                 )
+                            }
+                            if (response.code == 200) {
+                                onSuccess() // Gọi callback để điều hướng
                             }
                         }
                         .onFailure { err ->
@@ -156,6 +161,7 @@ class OtpCheckViewModel @Inject constructor(
                             _state.update {
                                 it.copy(
                                     isLoading = false,
+                                    error = "Sai otp or lỗi"
                                 )
                             }
                         }

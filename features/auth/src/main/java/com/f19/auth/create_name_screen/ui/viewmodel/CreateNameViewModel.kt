@@ -35,30 +35,26 @@ class CreateNameViewModel @Inject constructor(
         }
     }
 
-    fun createName(phoneNumber: String, sessionToken: String, transactionId: String, fullName: String) {
+    fun createName(phoneNumber: String, idCreate: String, fullName: String) {
         viewModelScope.launch {
             val request = CreateNameRequest(
-                phone = phoneNumber,
-                transactionId = transactionId,
-                sessionToken = sessionToken,
+                phoneNumber = phoneNumber,
+                idCreate = idCreate,
                 fullName = fullName
             )
-            println("Sending CreateName request: $request")
             createNameUseCase.execute(request)
                 .onSuccess { response ->
-                    println("API Success: code=${response.code}, message=${response.message}, success=${response.success}")
-                    if (response.success) {
+                    if (response.code==200) {
                         _state.update {
                             it.copy(
                                 isLoading = false,
                                 error = null,
                                 successMessage = "Đăng ký thành công",
-                                createNameData = response.data // Lưu dữ liệu phản hồi
+                                createNameData = response.data
                             )
                         }
                     } else {
-                        println("API Error: code=${response.code}, message=${response.message}")
-                        val userFriendlyError = response.message.takeIf { it != "Success" } ?: "Xảy ra lỗi (mã ${response.code})"
+                        val userFriendlyError = "Lỗi cập nhật tên"
                         _state.update {
                             it.copy(
                                 isLoading = false,
@@ -70,7 +66,6 @@ class CreateNameViewModel @Inject constructor(
                     }
                 }
                 .onFailure { err ->
-                    println("API Failure: ${err.message}")
                     _state.update {
                         it.copy(
                             isLoading = false,

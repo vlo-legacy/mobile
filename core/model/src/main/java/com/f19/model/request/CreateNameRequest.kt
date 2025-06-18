@@ -1,8 +1,11 @@
 package com.f19.model.request
 
-class CreateNameRequest (
-    val phone: String,
+import com.google.gson.annotations.SerializedName
+
+data class CreateNameRequest(
+    @SerializedName("phoneNumber")
+    val phoneNumber: String,
+    @SerializedName("fullName")
     val fullName: String,
-    val transactionId: String,
-    val sessionToken: String,
+    val idCreate: String // Dùng cho URL, không gửi trong body
 )
