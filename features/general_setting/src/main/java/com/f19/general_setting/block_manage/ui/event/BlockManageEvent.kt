@@ -6,4 +6,7 @@ sealed class BlockManageEvent {
     object BlockByCountryClicked : BlockManageEvent()
     object BlockBySerialClicked : BlockManageEvent()
     object ManageBlockListClicked : BlockManageEvent()
+    data class BlockNonContactsClicked(val enabled: Boolean) : BlockManageEvent()
+    data class BlockForeignNumbersClicked(val enabled: Boolean) : BlockManageEvent()
+    data class BlockUnknownNumbersClicked(val enabled: Boolean) : BlockManageEvent()
 }

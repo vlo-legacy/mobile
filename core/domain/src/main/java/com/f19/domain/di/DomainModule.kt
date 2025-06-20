@@ -6,19 +6,23 @@ import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
 import com.f19.domain.usecase.settings.impl.SetConfigUseCaseImpl
+import com.f19.domain.usecase.user.BlockSettingUseCase
 import com.f19.domain.usecase.user.CheckPhoneUseCase
 import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.CreateNameUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
+import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
 import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
+import com.f19.domain.usecase.user.impl.BlockSettingUseCaseImpl
 import com.f19.domain.usecase.user.impl.CheckPhoneUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateCreateRegistrationFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateLoginFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetCountryUseCaseImpl
 import com.f19.domain.usecase.user.impl.SubmitLoginFlowUseCaseImpl
+import com.f19.domain.usecase.user.impl.UpdateBlockSettingUseCaseImpl
 import com.f19.domain.usecase.user.impl.UpdateRegistrationFlowUseCaseImpl
 import com.f19.local.dao.UserSettingDAO
 import com.f19.local.repository.QuoteLocalRepository
@@ -115,4 +119,16 @@ object DomainModule {
         userRepository: UserRepository,
     ): UpdateRegistrationFlowUseCase =
         UpdateRegistrationFlowUseCaseImpl(userRepository,userSettingRepository)
+    @Singleton
+    @Provides
+    fun provideBlockSettingUseCase(
+        userRepository: UserRepository,
+    ): BlockSettingUseCase =
+        BlockSettingUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideUpdateBlockSettingUseCase(
+        userRepository: UserRepository,
+    ): UpdateBlockSettingUseCase =
+        UpdateBlockSettingUseCaseImpl(userRepository)
 }

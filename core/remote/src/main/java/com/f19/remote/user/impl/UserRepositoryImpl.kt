@@ -4,6 +4,7 @@ import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
 import com.f19.model.request.SubmitLoginRequest
+import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.request.toBody
 import com.f19.model.response.CheckPhoneResponse
@@ -11,6 +12,7 @@ import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.SendOtpResponse
+import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.VerifyOtpResponse
 import com.f19.network.api.UserApi
@@ -54,9 +56,6 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun submitLoginFlow(request: SubmitLoginRequest): SubmitLoginResponse {
         val body = request.toBody()
-//        val json = gson.toJson(body)
-//        val requestBody = RequestBody.create("application/json".toMediaType(), json)
-//        Log.d("UserRepository", "Request body: $json")
         return userApi.submitLogin(
             body = body,
             identifier = request.flow
@@ -65,12 +64,15 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SendOtpResponse {
         val body = request.toBody()
-//        val json = gson.toJson(body)
-//        val requestBody = RequestBody.create("application/json".toMediaType(), json)
-//        Log.d("UserRepository", "Request body: $json")
         return userApi.updateRegistrationFlow(
             body = body,
             identifier = request.flow
         )
     }
+
+    override suspend fun getBlockSetting(): SettingBlockResponse  =
+        userApi.getBlockSetting()
+
+    override suspend fun updateBlockSetting(request: UpdateBlockSettingRequest): SettingBlockResponse =
+        userApi.updateBlockSetting(request)
 }

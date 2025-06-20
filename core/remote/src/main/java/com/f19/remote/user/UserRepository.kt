@@ -4,12 +4,14 @@ import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
 import com.f19.model.request.SubmitLoginRequest
+import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.SendOtpResponse
+import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.VerifyOtpResponse
 
@@ -28,5 +30,7 @@ interface UserRepository {
     suspend fun submitLoginFlow(request: SubmitLoginRequest): SubmitLoginResponse
 
     suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SendOtpResponse
+    suspend fun getBlockSetting(): SettingBlockResponse
+    suspend fun updateBlockSetting(request: UpdateBlockSettingRequest): SettingBlockResponse
 
 }
