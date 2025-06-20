@@ -7,9 +7,11 @@ import android.content.Intent
 import android.media.AudioManager
 import android.os.Bundle
 import android.os.PowerManager
+import android.util.Log
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
@@ -38,6 +40,8 @@ class CallActivity : ComponentActivity() {
 
     private var screenOnWakeLock: PowerManager.WakeLock? = null
 
+    private val callViewModel: CallViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -49,18 +53,23 @@ class CallActivity : ComponentActivity() {
         audioManager.mode = AudioManager.MODE_IN_CALL
 
         addLockScreenFlags()
-
+        CallManager.addListener(callViewModel.callCallback)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             TrueCallerAppTheme {
-                val vm: CallViewModel = hiltViewModel()
+//                val vm: CallViewModel = hiltViewModel()
                 Box(modifier = Modifier.fillMaxSize()){
                     CallScreen(
-                        viewModel = vm
+                        viewModel = callViewModel
                     )
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        callViewModel.updateState()
     }
 
     @SuppressLint("NewApi")
@@ -78,13 +87,13 @@ class CallActivity : ComponentActivity() {
         }
 
         if (isOreoPlus()) {
-            (getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).requestDismissKeyguard(this, null)
+            (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).requestDismissKeyguard(this, null)
         } else {
             window.addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD)
         }
 
         try {
-            val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+            val powerManager = getSystemService(POWER_SERVICE) as PowerManager
             screenOnWakeLock = powerManager.newWakeLock(PowerManager.FULL_WAKE_LOCK, "org.f19.truecaller:full_wake_lock")
             screenOnWakeLock!!.acquire(5 * 1000L)
         } catch (e: Exception) {

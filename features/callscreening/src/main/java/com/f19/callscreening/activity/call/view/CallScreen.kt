@@ -1,29 +1,15 @@
 package com.f19.callscreening.activity.call.view
 
-import androidx.compose.animation.AnimatedVisibility
+import android.util.Log
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.CallEnd
-import androidx.compose.material.icons.filled.Dialpad
-import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.MicOff
-import androidx.compose.material.icons.filled.VolumeUp
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconToggleButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,19 +25,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
 import com.f19.callscreening.activity.call.state.CallState
 import com.f19.callscreening.activity.call.view.components.CallActionsBar
-import com.f19.callscreening.activity.call.view.components.Dialpad
 import com.f19.callscreening.activity.call.viewmodel.CallViewModel
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.ripplingIcon.RipplingIcon
-import okhttp3.internal.concurrent.formatDuration
 import com.f19.resource.R
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import fzPoppins
@@ -60,28 +42,63 @@ import fzPoppins
 fun CallScreen(
     viewModel: CallViewModel,
 ) {
-    val ui by viewModel.state.collectAsState()
+    val vm by viewModel.state.collectAsState()
+    Log.d("khoadevtest", "CallScreen viewModel.state: ${vm.callState}")
     val scope = rememberCoroutineScope()
     val uiController = rememberSystemUiController()
+
     SideEffect {
         // 2️⃣ Đổi màu status bar thành transparent, giữ icon màu đen (hoặc trắng tuỳ)
         uiController.setStatusBarColor(Color.Transparent, darkIcons = false)
     }
 
-    LaunchedEffect(ui.callState) {
-        if (ui.callState == CallState.ACTIVE) viewModel.startDurationTimer()
+    LaunchedEffect(vm.callState) {
+        if (vm.callState == CallState.ACTIVE) viewModel.startDurationTimer()
+    }
+
+    val backgroundRes = if (vm.callState == CallState.RINGING) {
+        R.drawable.vlo_call_lock_back_ground
+    } else {
+        R.drawable.outgoing_call_background
     }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { padding ->
+//        if(vm.callState== CallState.RINGING){
+//            Box(
+//                modifier = Modifier
+//                    .fillMaxSize()
+//                    .padding(padding)
+//            ){
+//                Image(
+//                    painter = painterResource(id = R.drawable.vlo_call_lock_back_ground),
+//                    contentDescription = null,
+//                    contentScale = ContentScale.Crop,
+//                    modifier = Modifier.matchParentSize()
+//                )
+//            }
+//        }else{
+//
+//        }
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
+//            Image(
+//                painter = painterResource(
+//                    id = R.drawable.outgoing_call_background
+//                ),
+//                contentDescription = null,
+//                contentScale = ContentScale.Crop,
+//                modifier = Modifier.matchParentSize()
+//            )
             Image(
-                painter = painterResource(id = R.drawable.outgoing_call_background),
+                painter = painterResource(
+                    id = backgroundRes
+                ),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize()

@@ -6,6 +6,7 @@ import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
 import android.telecom.VideoProfile
+import android.util.Log
 import com.f19.callscreening.extensions.getStateCompat
 import com.f19.callscreening.extensions.hasCapability
 import com.f19.callscreening.extensions.isConference
@@ -60,6 +61,7 @@ class CallManager {
                 2 -> SingleCall(calls.first())
 
                 else -> {
+                    Log.d("khoadevtest", "onStateChanged từ CallManager, state hiện tại 2: $calls")
                     val conference = calls.find { it.isConference() } ?: return NoCall
                     val secondCall = if (conference.children.size + 1 != calls.size) {
                         calls.filter { !it.isConference() }

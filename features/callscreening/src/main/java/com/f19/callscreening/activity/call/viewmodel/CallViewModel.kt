@@ -1,6 +1,7 @@
 package com.f19.callscreening.activity.call.viewmodel
 
 import android.telecom.Call
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,6 +20,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -29,31 +31,32 @@ class CallViewModel @Inject constructor() : ViewModel(){
 
     private var timerJob = viewModelScope.launch {}
 
-    init {
-        updateState()
+    val callCallback = object : CallManagerListener {
+        override fun onStateChanged() {
+            updateState()
+        }
 
-        CallManager.addListener(object : CallManagerListener {
-            override fun onStateChanged() {
-                updateState()
-            }
-
-            override fun onAudioStateChanged(audioState: AudioRoute) {
+        override fun onAudioStateChanged(audioState: AudioRoute) {
 //                _state.update { it.copy(audioRoute = audioState) }
-            }
+//                updateCallAudioState(audioState)
+        }
 
-            override fun onPrimaryCallChanged(call: Call) {
-                updateState()
-            }
-        })
+        override fun onPrimaryCallChanged(call: Call) {
+            updateState()
+        }
     }
+
+//    init {
+//        CallManager.addListener(callCallback)
+//    }
 
     fun updateState() {
         when (val phoneState = CallManager.getPhoneState()) {
             is SingleCall -> {
-                val call = phoneState.call
-                updateCallState(call)
-                updateHoldState(null)
-                updateSingleCallActions(call)
+
+                updateCallState(phoneState.call)
+//                updateHoldState(null)
+//                updateSingleCallActions(call)
             }
             is TwoCalls -> {
                 updateCallState(phoneState.active)
@@ -61,55 +64,54 @@ class CallViewModel @Inject constructor() : ViewModel(){
             }
             else -> { /* NoCall — bạn có thể finish Activity hoặc reset UI */ }
         }
-        _state.update { it.copy(
-            showHelpButton = shouldShowHelp(),
-            audioRoute = CallManager.getCallAudioRoute()
-        )}
+//        _state.value.copy(
+//            showHelpButton = shouldShowHelp(),
+//            audioRoute = CallManager.getCallAudioRoute()
+//        )
     }
 
     private fun updateCallState(call: Call) {
         val state = call.getStateCompat()
         val callState = when (state) {
             Call.STATE_RINGING -> CallState.RINGING
-            Call.STATE_ACTIVE -> {
-//                maybeShowMergeToast(call)
-                CallState.ACTIVE.also { startDurationTimer() }
-            }
+            Call.STATE_ACTIVE -> CallState.ACTIVE
             Call.STATE_DISCONNECTED -> CallState.DISCONNECTED
             Call.STATE_CONNECTING, Call.STATE_DIALING -> CallState.CONNECTING
-//            Call.STATE_SELECT_PHONE_ACCOUNT -> CallState.SELECT_ACCOUNT
-            else -> CallState.CONNECTING
+            else ->{
+                CallState.CONNECTING
+            }
         }
-        _state.value.copy(callState = callState)
+
+        _state.value = _state.value.copy(callState = callState)
     }
 
     private fun updateHoldState(onHoldCall: Call?) {
-        if (onHoldCall != null) {
-            getCallContact(appContext, onHoldCall) { contact ->
-                _state.update {
-                    it.copy(
-                        onHoldContactName = getContactNameOrNumber(contact),
-                        hasOnHold = true
-                    )
-                }
-            }
-        } else {
-            _state.update { it.copy(hasOnHold = false) }
-        }
+//        if (onHoldCall != null) {
+//            getCallContact(appContext, onHoldCall) { contact ->
+//                _state.update {
+//                    it.copy(
+//                        onHoldContactName = getContactNameOrNumber(contact),
+//                        hasOnHold = true
+//                    )
+//                }
+//            }
+//        } else {
+//            _state.update { it.copy(hasOnHold = false) }
+//        }
     }
 
-    private fun updateSingleCallActions(call: Call) {
-        val state = call.getStateCompat()
-        val enabled = state in listOf(
-            Call.STATE_ACTIVE,
-            Call.STATE_DISCONNECTED,
-            Call.STATE_DISCONNECTING,
-            Call.STATE_HOLDING
-        ) && !_state.value.callState.isEnded()
-        _state.update {
-            it.copy(canHold = enabled, canAddCall = enabled)
-        }
-    }
+//    private fun updateSingleCallActions(call: Call) {
+//        val state = call.getStateCompat()
+//        val enabled = state in listOf(
+//            Call.STATE_ACTIVE,
+//            Call.STATE_DISCONNECTED,
+//            Call.STATE_DISCONNECTING,
+//            Call.STATE_HOLDING
+//        ) && !_state.value.callState.isEnded()
+//        _state.update {
+//            it.copy(canHold = enabled, canAddCall = enabled)
+//        }
+//    }
 
     private fun maybeShowMergeToast(call: Call) {
         // giống logic trong Activity cũ về isHelpCallInitiated, hasShownHelpMergeToast, lastCallIdForHelp

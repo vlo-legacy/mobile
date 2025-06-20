@@ -62,6 +62,7 @@
             android:exported="false"
             android:label="Ongoing Call"
             android:launchMode="singleTask"
+            android:turnScreenOn="true"
             android:screenOrientation="portrait"
             android:showOnLockScreen="true" />
         <activity
