@@ -1,0 +1,165 @@
+package com.f19.callscreening.activity.call.view
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.CallEnd
+import androidx.compose.material.icons.filled.Dialpad
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.MicOff
+import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.f19.callscreening.activity.call.state.CallState
+import com.f19.callscreening.activity.call.view.components.CallActionsBar
+import com.f19.callscreening.activity.call.view.components.Dialpad
+import com.f19.callscreening.activity.call.viewmodel.CallViewModel
+import com.f19.designsystem.components.button.GradientButton
+import com.f19.designsystem.components.ripplingIcon.RipplingIcon
+import okhttp3.internal.concurrent.formatDuration
+import com.f19.resource.R
+import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import fzPoppins
+
+@Composable
+fun CallScreen(
+    viewModel: CallViewModel,
+) {
+    val ui by viewModel.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    val uiController = rememberSystemUiController()
+    SideEffect {
+        // 2️⃣ Đổi màu status bar thành transparent, giữ icon màu đen (hoặc trắng tuỳ)
+        uiController.setStatusBarColor(Color.Transparent, darkIcons = false)
+    }
+
+    LaunchedEffect(ui.callState) {
+        if (ui.callState == CallState.ACTIVE) viewModel.startDurationTimer()
+    }
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
+    ) { padding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.outgoing_call_background),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.matchParentSize()
+            )
+            Column(
+                modifier = Modifier
+                    .fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Spacer(modifier = Modifier.height(52.dp))
+                RipplingIcon(
+                    icon = painterResource(R.drawable.ic_call_test),
+                    enableRipples = true
+                )
+                Text(
+                    text = "+84 0389356271",
+                    style = TextStyle(
+                        fontSize = 26.17.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500),
+                        color = Color(0xFFFFFFFF),
+
+                        )
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "Việt Nam",
+                    style = TextStyle(
+                        fontSize = 14.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xCCFFFFFF),
+
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "ĐANG QUAY SỐ",
+                    style = TextStyle(
+                        fontSize = 14.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500),
+                        color = Color(0xCCFFFFFF),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Spacer(modifier = Modifier.height(53.dp))
+                GradientButton(
+                    text = "Xem hồ sơ",
+                    gradient = Brush.horizontalGradient(
+                        listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
+                    ),
+                    onClick = {
+
+                    },
+                    modifier = Modifier
+                        .width(104.dp)
+                        .height(38.dp),
+                    textStyle = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500),
+                        color = Color(0xFF333333),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+                Spacer(modifier = Modifier.height(38.dp))
+                CallActionsBar(
+                    onSpeaker = {},
+                    onEndCall = {},
+                    onKeypad = {},
+                    onVoiceCall = {},
+                    onMore = {},
+                    onMute = {}
+                )
+                Spacer(modifier = Modifier.height(38.dp))
+            }
+        }
+    }
+}
