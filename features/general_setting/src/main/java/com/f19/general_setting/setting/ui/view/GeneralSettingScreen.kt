@@ -109,7 +109,7 @@ fun GeneralSettingScreen(
                             .fillMaxSize()
                             .background(Color(0xFFFFFFFF))
                     ) {
-                        Spacer(modifier = Modifier.height(DeviceUtils.statusBarHeight() + 8.dp))
+                        Spacer(modifier = Modifier.height(DeviceUtils.statusBarHeight() + 11.dp))
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -238,7 +238,7 @@ fun GeneralSettingScreen(
                             }
                             item {
                                 SettingItem("Chặn", R.drawable.ic_block) {
-                                    viewModel.onEvent(GeneralSettingEvent.InsertClicked, navController)
+                                    viewModel.onEvent(GeneralSettingEvent.CallClicked, navController)
                                 }
                             }
                             item {
@@ -249,6 +249,11 @@ fun GeneralSettingScreen(
                             item {
                                 SettingItem("Âm lượng", R.drawable.ic_volume) {
                                     viewModel.onEvent(GeneralSettingEvent.VolumeClicked, navController)
+                                }
+                            }
+                            item {
+                                SettingItem("Nhạc chuông", R.drawable.ic_ring_tone) {
+                                    viewModel.onEvent(GeneralSettingEvent.InsertClicked, navController)
                                 }
                             }
                             item {
@@ -277,7 +282,12 @@ fun GeneralSettingScreen(
                                 }
                             }
                             item {
-                                SettingItem("Chính sách bảo mật và điều khoản", R.drawable.ic_sercurity) {
+                                SettingItem("Chính sách bảo mật", R.drawable.ic_sercurity) {
+                                    viewModel.onEvent(GeneralSettingEvent.EditFilterClicked, navController)
+                                }
+                            }
+                            item {
+                                SettingItem("Điều khoản sử dụng", R.drawable.ic_book) {
                                     viewModel.onEvent(GeneralSettingEvent.EditFilterClicked, navController)
                                 }
                             }

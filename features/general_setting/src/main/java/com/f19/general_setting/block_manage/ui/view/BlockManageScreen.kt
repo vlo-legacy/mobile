@@ -1,0 +1,343 @@
+package com.f19.general_setting.block_manage.ui.view
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.TabRowDefaults.Divider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.f19.designsystem.constants.DeviceUtils
+import com.f19.general_setting.block_manage.ui.event.BlockManageEvent
+import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
+import com.f19.general_setting.block_manage.ui.viewmodel.BlockManageViewModel
+import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
+import com.f19.resource.R
+
+@Composable
+fun BlockManageScreen(
+    navController: NavController,
+    viewModel: BlockManageViewModel
+) {
+    val state by viewModel.state.collectAsState()
+    var blockUnknown by remember { mutableStateOf(false) }
+    var blockForeign by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFFFFFFF))
+    ) {
+        Spacer(modifier = Modifier.height(DeviceUtils.statusBarHeight() + 11.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFFFFFFFF))
+                .height(IntrinsicSize.Min),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color(0xFFFFFFFF))
+                    .padding(horizontal = 8.dp)
+                    .height(IntrinsicSize.Min),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clickable { navController.popBackStack() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.arrow_back),
+                        contentDescription = "Back",
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                Text(
+                    text = "Cài đặt cuộc gọi",
+                    style = TextStyle(
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight(500),
+                        color = Color(0xFF333333),
+                        letterSpacing = 0.25.sp,
+                    )
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(19.dp))
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+        ) {
+            item {
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .border(
+                            width = 1.dp,
+                            color = Color(0x1A000000),
+                            shape = RoundedCornerShape(size = 12.dp)
+                        )
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Column {
+                        Text(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp),
+                            text = "Chặn tự động",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF7A7A7A)
+                            )
+                        )
+                        Divider(
+                            color = Color(0xFFF5F5F5),
+                            thickness = 1.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Số không có trong danh bạ",
+                                style = TextStyle(
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF131313)
+                                )
+                            )
+                            CustomIOSSwitch(
+                                checked = blockUnknown,
+                                onCheckedChange = { blockUnknown = it }
+                            )
+                        }
+                        Divider(
+                            color = Color(0xFFF5F5F5),
+                            thickness = 1.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Chặn số nước ngoài",
+                                style = TextStyle(
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF131313)
+                                )
+                            )
+                            CustomIOSSwitch(
+                                checked = blockUnknown,
+                                onCheckedChange = { blockUnknown = it }
+                            )
+                        }
+                        Divider(
+                            color = Color(0xFFF5F5F5),
+                            thickness = 1.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Chặn số không có trong",
+                                style = TextStyle(
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF131313)
+                                )
+                            )
+                            CustomIOSSwitch(
+                                checked = blockUnknown,
+                                onCheckedChange = { blockUnknown = it }
+                            )
+                        }
+                    }
+                }
+            }
+            item { Spacer(modifier = Modifier.height(17.dp)) }
+            item {
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .border(
+                            width = 1.dp,
+                            color = Color(0x1A000000),
+                            shape = RoundedCornerShape(size = 12.dp)
+                        )
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 10.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Column {
+                        Text(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp),
+                            text = "Chặn nâng cao",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF7A7A7A)
+                            )
+                        )
+                        SettingsRow(
+                            leftIconResId = R.drawable.ic_question,
+                            rightIconResId = R.drawable.ic_arrow_right,
+                            text = "Chặn theo nhóm số",
+                            onClick = {
+                            }
+                        )
+                        Divider(
+                            color = Color(0xFFF5F5F5),
+                            thickness = 1.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        )
+                        SettingsRow(
+                            leftIconResId = R.drawable.ic_safari,
+                            rightIconResId = R.drawable.ic_arrow_right,
+                            text = "Chặn một số bất ky",
+                            onClick = {
+                            }
+                        )
+                        Divider(
+                            color = Color(0xFFF5F5F5),
+                            thickness = 1.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        )
+                        SettingsRow(
+                            leftIconResId = R.drawable.ic_country,
+                            rightIconResId = R.drawable.ic_arrow_right,
+                            text = "Chặn theo mã quốc gia",
+                            onClick = {
+                            }
+                        )
+                        Divider(
+                            color = Color(0xFFF5F5F5),
+                            thickness = 1.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        )
+                        SettingsRow(
+                            leftIconResId = R.drawable.ic_call,
+                            rightIconResId = R.drawable.ic_arrow_right,
+                            text = "Chặn theo số seri",
+                            onClick = {
+                            }
+                        )
+                        Divider(
+                            color = Color(0xFFF5F5F5),
+                            thickness = 1.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        )
+                        SettingsRow(
+                            leftIconResId = R.drawable.ic_security,
+                            rightIconResId = R.drawable.ic_arrow_right,
+                            text = "Mức độ bảo vệ",
+                            onClick = {
+                            }
+                        )
+                        Divider(
+                            color = Color(0xFFF5F5F5),
+                            thickness = 1.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                        )
+                        SettingsRow(
+                            leftIconResId = R.drawable.ic_default_block,
+                            rightIconResId = R.drawable.ic_arrow_right,
+                            text = "Danh sách chặn",
+                            onClick = {
+                                viewModel.onEvent(BlockManageEvent.ManageBlockListClicked, navController)
+                            }
+                        )
+                    }
+                }
+            }
+            item { Spacer(modifier = Modifier.height(40.dp)) }
+        }
+    }
+}
+@Composable
+fun SettingsRow(
+    leftIconResId: Int,
+    rightIconResId: Int,
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onClick() } // Đặt clickable trước padding để bao gồm toàn bộ vùng
+            .padding(vertical = 18.dp), // Padding được áp dụng sau clickable
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Image(
+                painter = painterResource(id = leftIconResId),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = text,
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xFF131313)
+                ),
+                modifier = Modifier.padding(start = 8.dp) // Space between icon and text
+            )
+        }
+        Image(
+            painter = painterResource(id = rightIconResId),
+            contentDescription = null,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}

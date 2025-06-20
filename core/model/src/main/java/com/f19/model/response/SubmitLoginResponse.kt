@@ -12,6 +12,16 @@ data class SubmitLoginResponse(
     val idCreate: String? = null,
     @SerializedName("session_token")
     val sessionToken: String? = null,
+    @SerializedName("session")
+    val session: Session? = null
+) : Parcelable
+@Parcelize
+data class Session(
     @SerializedName("identity")
-    val identity: Identity? = null,
+    val identity: Identity? = null // Chỉ giữ identity để lấy id
+) : Parcelable
+
+@Parcelize
+data class Identity(
+    val id: String? = null // Chỉ giữ id, bỏ các trường khác
 ) : Parcelable
