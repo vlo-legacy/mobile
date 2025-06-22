@@ -31,7 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f19.callscreening.activity.call.state.CallState
 import com.f19.callscreening.activity.call.view.components.CallActionsBar
+import com.f19.callscreening.activity.call.view.components.CallDragHandle
 import com.f19.callscreening.activity.call.viewmodel.CallViewModel
+import com.f19.callscreening.extensions.getDisplayText
+import com.f19.callscreening.extensions.getFormattedDuration
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.ripplingIcon.RipplingIcon
 import com.f19.resource.R
@@ -48,56 +51,35 @@ fun CallScreen(
     val uiController = rememberSystemUiController()
 
     SideEffect {
-        // 2️⃣ Đổi màu status bar thành transparent, giữ icon màu đen (hoặc trắng tuỳ)
         uiController.setStatusBarColor(Color.Transparent, darkIcons = false)
     }
 
     LaunchedEffect(vm.callState) {
-        if (vm.callState == CallState.ACTIVE) viewModel.startDurationTimer()
-    }
-
-    val backgroundRes = if (vm.callState == CallState.RINGING) {
-        R.drawable.vlo_call_lock_back_ground
-    } else {
-        R.drawable.outgoing_call_background
+        if (vm.callState == CallState.ACTIVE) {
+            viewModel.startDurationTimer()
+        } else {
+            viewModel.stopDurationTimer()
+        }
     }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { padding ->
-//        if(vm.callState== CallState.RINGING){
-//            Box(
-//                modifier = Modifier
-//                    .fillMaxSize()
-//                    .padding(padding)
-//            ){
-//                Image(
-//                    painter = painterResource(id = R.drawable.vlo_call_lock_back_ground),
-//                    contentDescription = null,
-//                    contentScale = ContentScale.Crop,
-//                    modifier = Modifier.matchParentSize()
-//                )
-//            }
-//        }else{
-//
-//        }
 
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
-//            Image(
-//                painter = painterResource(
-//                    id = R.drawable.outgoing_call_background
-//                ),
-//                contentDescription = null,
-//                contentScale = ContentScale.Crop,
-//                modifier = Modifier.matchParentSize()
-//            )
             Image(
                 painter = painterResource(
-                    id = backgroundRes
+                    id = if (vm.callState == CallState.RINGING) {
+                        R.drawable.vlo_call_lock_back_ground
+                    } else if(vm.callState == CallState.ACTIVE){
+                        R.drawable.outgoing_call_background
+                    }else{
+                        R.drawable.vlo_call_lock_back_ground
+                    }
                 ),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
@@ -111,10 +93,10 @@ fun CallScreen(
                 Spacer(modifier = Modifier.height(52.dp))
                 RipplingIcon(
                     icon = painterResource(R.drawable.ic_call_test),
-                    enableRipples = true
+                    enableRipples = vm.callState == CallState.RINGING
                 )
                 Text(
-                    text = "+84 0389356271",
+                    text = vm.contact?.name ?: "",
                     style = TextStyle(
                         fontSize = 26.17.sp,
                         fontFamily = fzPoppins,
@@ -137,7 +119,7 @@ fun CallScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "ĐANG QUAY SỐ",
+                    text = if(vm.callState==CallState.ACTIVE) vm.callDuration.getFormattedDuration() else vm.callState.getDisplayText(),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = fzPoppins,
@@ -146,36 +128,52 @@ fun CallScreen(
                         textAlign = TextAlign.Center,
                     )
                 )
-                Spacer(modifier = Modifier.height(53.dp))
-                GradientButton(
-                    text = "Xem hồ sơ",
-                    gradient = Brush.horizontalGradient(
-                        listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
-                    ),
-                    onClick = {
-
-                    },
-                    modifier = Modifier
-                        .width(104.dp)
-                        .height(38.dp),
-                    textStyle = TextStyle(
-                        fontSize = 12.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(500),
-                        color = Color(0xFF333333),
-                        textAlign = TextAlign.Center,
+                if (vm.callState == CallState.RINGING) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    CallDragHandle(
+                        onDecline = {
+                            viewModel.declineCall()
+                                    },
+                        onAccept = {
+                            viewModel.acceptCall()
+                        }
                     )
-                )
-                Spacer(modifier = Modifier.height(38.dp))
-                CallActionsBar(
-                    onSpeaker = {},
-                    onEndCall = {},
-                    onKeypad = {},
-                    onVoiceCall = {},
-                    onMore = {},
-                    onMute = {}
-                )
-                Spacer(modifier = Modifier.height(38.dp))
+                    Spacer(modifier = Modifier.height(38.dp))
+                }
+                if(vm.callState == CallState.ACTIVE){
+                    Spacer(modifier = Modifier.height(53.dp))
+                    GradientButton(
+                        text = "Xem hồ sơ",
+                        gradient = Brush.horizontalGradient(
+                            listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
+                        ),
+                        onClick = {
+
+                        },
+                        modifier = Modifier
+                            .width(104.dp)
+                            .height(38.dp),
+                        textStyle = TextStyle(
+                            fontSize = 12.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFF333333),
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(38.dp))
+                    CallActionsBar(
+                        onSpeaker = {},
+                        onEndCall = {
+                            viewModel.endCall()
+                        },
+                        onKeypad = {},
+                        onVoiceCall = {},
+                        onMore = {},
+                        onMute = {}
+                    )
+                    Spacer(modifier = Modifier.height(38.dp))
+                }
             }
         }
     }

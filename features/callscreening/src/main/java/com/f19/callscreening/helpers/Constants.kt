@@ -19,6 +19,7 @@ const val MERGE_DUPLICATE_CONTACTS = "merge_duplicate_contacts"
 const val START_NAME_WITH_SURNAME = "start_name_with_surname"
 const val LAST_USED_CONTACT_SOURCE = "last_used_contact_source"
 const val ALWAYS_SHOW_FULLSCREEN = "always_show_fullscreen"
+const val DISABLE_PROXIMITY_SENSOR = "disable_proximity_sensor"
 
 // apps with special handling
 const val TELEGRAM_PACKAGE = "org.telegram.messenger"

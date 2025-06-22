@@ -1,5 +1,6 @@
 package com.f19.callscreening.activity.call.viewmodel
 
+import android.content.Context
 import android.telecom.Call
 import android.util.Log
 import androidx.compose.runtime.getValue
@@ -9,7 +10,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.callscreening.activity.call.state.CallState
 import com.f19.callscreening.activity.call.state.CallUiState
+import com.f19.callscreening.extensions.getCallDuration
 import com.f19.callscreening.extensions.getStateCompat
+import com.f19.callscreening.extensions.isConference
 import com.f19.callscreening.helpers.CallManager
 import com.f19.callscreening.helpers.CallManagerListener
 import com.f19.callscreening.helpers.SingleCall
@@ -17,19 +20,30 @@ import com.f19.callscreening.helpers.TwoCalls
 import com.f19.callscreening.helpers.getCallContact
 import com.f19.callscreening.model.AudioRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class CallViewModel @Inject constructor() : ViewModel(){
+class CallViewModel @Inject constructor(
+    @ApplicationContext private val context: Context
+) : ViewModel(){
     private val _state = MutableStateFlow(CallUiState())
     val state = _state.asStateFlow()
 
-    private var timerJob = viewModelScope.launch {}
+//    private var timerJob = viewModelScope.launch {}
+    private var durationJob: Job? = null
+
+    private val _eventFinishCall = MutableSharedFlow<Unit>()  // 🔔
+    val eventFinishCall = _eventFinishCall.asSharedFlow()
 
     val callCallback = object : CallManagerListener {
         override fun onStateChanged() {
@@ -83,6 +97,30 @@ class CallViewModel @Inject constructor() : ViewModel(){
         }
 
         _state.value = _state.value.copy(callState = callState)
+
+        if (callState == CallState.DISCONNECTED) {
+            viewModelScope.launch {
+                delay(3000)
+                _eventFinishCall.emit(Unit)
+            }
+        }
+    }
+
+    fun updateCallContactInfo(call: Call?) {
+        getCallContact(context, call) { contact ->
+            if (call != CallManager.getPrimaryCall()) {
+                return@getCallContact
+            }
+            val callContact = contact
+//            val avatar = if (!call.isConference()) contact.photoUri else null
+
+            _state.update { it.copy(contact = callContact) }
+
+//            runOnUiThread {
+//                updateOtherPersonsInfo(avatar)
+//                checkCalledSIMCard()
+//            }
+        }
     }
 
     private fun updateHoldState(onHoldCall: Call?) {
@@ -118,13 +156,19 @@ class CallViewModel @Inject constructor() : ViewModel(){
     }
 
     fun startDurationTimer() {
-        timerJob.cancel()
-        timerJob = viewModelScope.launch {
-            while (_state.value.callState == CallState.ACTIVE) {
+        // Hủy job cũ nếu có
+        durationJob?.cancel()
+        durationJob = viewModelScope.launch {
+            while (isActive && _state.value.callState == CallState.ACTIVE) {
                 delay(1000)
-                _state.value = _state.value.copy(callDuration = _state.value.callDuration + 1)
+                val duration = CallManager.getPrimaryCall().getCallDuration() // cập nhật từ call
+                _state.update { it.copy(callDuration = duration) }
             }
         }
+    }
+
+    fun stopDurationTimer() {
+        durationJob?.cancel()
     }
 
     fun acceptCall() = CallManager.accept()

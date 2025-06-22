@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.lifecycleScope
 import com.f19.callscreening.activity.call.view.CallScreen
 import com.f19.callscreening.activity.call.viewmodel.CallViewModel
 import com.f19.callscreening.activity.dialer.DialerActivity
 import com.f19.callscreening.extensions.audioManager
+import com.f19.callscreening.extensions.config
 import com.f19.callscreening.helpers.CallManager
 import com.f19.callscreening.helpers.NoCall
 import com.f19.callscreening.helpers.isOreoMr1Plus
@@ -38,6 +40,7 @@ class CallActivity : ComponentActivity() {
         }
     }
 
+    private var proximityWakeLock: PowerManager.WakeLock? = null
     private var screenOnWakeLock: PowerManager.WakeLock? = null
 
     private val callViewModel: CallViewModel by viewModels()
@@ -54,6 +57,7 @@ class CallActivity : ComponentActivity() {
 
         addLockScreenFlags()
         CallManager.addListener(callViewModel.callCallback)
+        callViewModel.updateCallContactInfo(CallManager.getPrimaryCall())
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
             TrueCallerAppTheme {
@@ -65,11 +69,41 @@ class CallActivity : ComponentActivity() {
                 }
             }
         }
+
+        lifecycleScope.launchWhenStarted {
+            callViewModel.eventFinishCall.collect {
+                finish()
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
         callViewModel.updateState()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        CallManager.removeListener(callViewModel.callCallback)
+        disableProximitySensor()
+
+        if (screenOnWakeLock?.isHeld == true) {
+            screenOnWakeLock!!.release()
+        }
+    }
+
+    private fun enableProximitySensor() {
+        if (!config.disableProximitySensor && (proximityWakeLock == null || proximityWakeLock?.isHeld == false)) {
+            val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
+            proximityWakeLock = powerManager.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "org.fossify.phone:wake_lock")
+            proximityWakeLock!!.acquire(60 * 60 * 1000L)
+        }
+    }
+
+    private fun disableProximitySensor() {
+        if (proximityWakeLock?.isHeld == true) {
+            proximityWakeLock!!.release()
+        }
     }
 
     @SuppressLint("NewApi")
