@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.TabRowDefaults.Divider
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.block_manage.ui.event.BlockManageEvent
 import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
@@ -32,6 +34,7 @@ fun BlockManageScreen(
     viewModel: BlockManageViewModel
 ) {
     val state by viewModel.state.collectAsState()
+
     LaunchedEffect(Unit) {
         viewModel.getBlockSetting()
     }
@@ -42,11 +45,8 @@ fun BlockManageScreen(
         Log.d("BlockManageScreen", "blockUnknownNumbers: ${state.settingBlockResponse?.data?.blockUnknownNumbers}")
     }
 
-    if (state.isLoading || state.settingBlockResponse == null) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text(text = "Đang tải...")
-        }
-    } else {
+    // Sử dụng LoadingOverlay để bao bọc nội dung
+    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -142,7 +142,8 @@ fun BlockManageScreen(
                                     )
                                 )
                                 CustomIOSSwitch(
-                                    checked = state.settingBlockResponse?.data?.blockNonContacts ?: false,
+                                    checked = state.settingBlockResponse?.data?.blockNonContacts
+                                        ?: false,
                                     onCheckedChange = { enabled ->
                                         viewModel.onEvent(BlockManageEvent.BlockNonContactsClicked(enabled))
                                     }
@@ -169,7 +170,8 @@ fun BlockManageScreen(
                                     )
                                 )
                                 CustomIOSSwitch(
-                                    checked = state.settingBlockResponse?.data?.blockForeignNumbers ?: false,
+                                    checked = state.settingBlockResponse?.data?.blockForeignNumbers
+                                        ?: false,
                                     onCheckedChange = { enabled ->
                                         viewModel.onEvent(BlockManageEvent.BlockForeignNumbersClicked(enabled))
                                     }
@@ -196,7 +198,8 @@ fun BlockManageScreen(
                                     )
                                 )
                                 CustomIOSSwitch(
-                                    checked = state.settingBlockResponse?.data?.blockUnknownNumbers ?: false,
+                                    checked = state.settingBlockResponse?.data?.blockUnknownNumbers
+                                        ?: false,
                                     onCheckedChange = { enabled ->
                                         viewModel.onEvent(BlockManageEvent.BlockUnknownNumbersClicked(enabled))
                                     }
