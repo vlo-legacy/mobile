@@ -16,19 +16,27 @@ class AuthInterceptor @Inject constructor(
 
     override fun intercept(chain: Interceptor.Chain): Response {
         val request = chain.request()
-        val sessionToken = runBlocking {
-            userSettingRepository.getUserSetting().firstOrNull()?.sessionToken
+        val userSetting = runBlocking {
+            userSettingRepository.getUserSetting().firstOrNull()
         }
+        val sessionToken = userSetting?.sessionToken
+        val identityId = userSetting?.userId // 🔁 Giả sử bạn lưu userId là identityId
+
         Log.d("AuthInterceptor", "SessionToken: $sessionToken")
-        val newRequest = if (sessionToken != null) {
-            Log.d("AuthInterceptor", "Adding Authorization: Bearer $sessionToken")
-            request.newBuilder()
-                .addHeader("Authorization", "Bearer $sessionToken")
-                .build()
-        } else {
-            Log.d("AuthInterceptor", "No sessionToken, skipping Authorization header")
-            request
+        Log.d("AuthInterceptor", "X-Identity-Id: $identityId")
+
+        val newRequestBuilder = request.newBuilder()
+
+        // Thêm Authorization nếu có
+        if (!sessionToken.isNullOrBlank()) {
+            newRequestBuilder.addHeader("Authorization", "Bearer $sessionToken")
         }
-        return chain.proceed(newRequest)
+
+        // Thêm X-Identity-Id nếu có
+        if (!identityId.isNullOrBlank()) {
+            newRequestBuilder.addHeader("X-Identity-Id", identityId)
+        }
+
+        return chain.proceed(newRequestBuilder.build())
     }
 }

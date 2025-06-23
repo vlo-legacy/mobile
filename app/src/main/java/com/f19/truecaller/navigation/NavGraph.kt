@@ -15,6 +15,8 @@ import com.f19.chat.message.navigation.message
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.general_setting.block_manage.navigation.blockManage
+import com.f19.general_setting.list_block.navigation.listBlock
 import com.f19.general_setting.setting.navigation.generalSetting
 import com.f19.home_container.navigation.homeContainer
 import com.f19.view_profile.navigation.viewProfile
@@ -56,7 +58,14 @@ fun NavGraph(
         ) {
             homeContainer(navController = navHostController)
             viewProfile(navController = navHostController)
+        }
+        navigation(
+            startDestination = Destination.GeneralSetting.path,
+            route = NavRoute.GeneralSetting.route
+        ) {
             generalSetting(navController = navHostController)
+            blockManage(navController = navHostController)
+            listBlock(navController = navHostController)
         }
         navigation(
             startDestination = Destination.Message.path,

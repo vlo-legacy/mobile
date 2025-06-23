@@ -12,10 +12,6 @@ data class SendOtpResponse(
     val idCreate: String? = null,
     @SerializedName("session_token")
     val sessionToken: String? = null,
-    @SerializedName("identity")
-    val identity: Identity? = null,
-) : Parcelable
-@Parcelize
-data class Identity(
-    val id: String? = null
+    @SerializedName("session")
+    val session: Session? = null
 ) : Parcelable

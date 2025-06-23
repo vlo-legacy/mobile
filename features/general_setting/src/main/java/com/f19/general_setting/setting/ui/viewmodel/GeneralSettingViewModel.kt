@@ -2,6 +2,7 @@ package com.f19.general_setting.setting.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.common.constants.Destination
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.state.GeneralSettingState
 import com.f19.local.repository.UserSettingLocalRepository
@@ -26,7 +27,7 @@ class GeneralSettingViewModel @Inject constructor(
     fun onEvent(event: GeneralSettingEvent, navController: androidx.navigation.NavController? = null) {
         when (event) {
             is GeneralSettingEvent.CallClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến cài đặt Cuộc gọi") }
+                navController?.navigate(Destination.BlockManage.path)
             }
             is GeneralSettingEvent.MessageClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến cài đặt Tin nhắn") }

@@ -27,7 +27,7 @@ class UpdateRegistrationFlowUseCaseImpl @Inject constructor(
             val response = repo.updateRegistrationFlow(request)
             // Lưu UserSetting
             val userSetting = UserSetting(
-                userId = response.idCreate ?: "",
+                userId = response.session?.identity?.id ?: "",
                 sessionToken = response.sessionToken
             )
             Log.d("UpdateRegistrationFlow", "Saving UserSetting: $userSetting")
@@ -38,7 +38,7 @@ class UpdateRegistrationFlowUseCaseImpl @Inject constructor(
                 SendOtpResponse(
                     code = 200,
                     sessionToken = response.sessionToken,
-                    idCreate = response.identity?.id
+                    idCreate = response.session?.identity?.id
                 )
             )
         } catch (e: HttpException) {
