@@ -50,7 +50,7 @@ fun GradientButton(
             ) {
                 Text(
                     text = text,
-                    color = Color.White,
+//                    color = Color.White,
                     style = textStyle, // dùng style truyền vào
                     modifier = Modifier.padding(end = if (icon != null) 8.dp else 0.dp)
                 )

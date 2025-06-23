@@ -1,262 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/root"
+    android:id="@+id/notification_holder"
     android:layout_width="match_parent"
-    android:layout_height="164dp"
-    android:background="@drawable/window_background">
-
-    <!-- Avatar -->
-    <ImageView
-        android:id="@+id/avatar"
-        android:layout_width="67dp"
-        android:layout_height="72dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="15dp"
-        android:scaleType="centerCrop"
-        android:src="@drawable/ic_avatar"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- Type Label (e.g. SPAM) -->
-<!--    <TextView-->
-<!--        android:id="@+id/type_label"-->
-<!--        android:layout_width="wrap_content"-->
-<!--        android:layout_height="wrap_content"-->
-<!--        android:gravity="center"-->
-<!--        android:paddingHorizontal="8dp"-->
-<!--        android:text="SPAM"-->
-<!--        android:textColor="@color/read_spam"-->
-<!--        android:textSize="12sp"-->
-<!--        android:textStyle="bold"-->
-<!--        android:translationY="-13dp"-->
-<!--        app:layout_constraintEnd_toEndOf="@+id/avatar"-->
-<!--        app:layout_constraintStart_toStartOf="@+id/avatar"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/avatar" />-->
+    android:layout_height="match_parent">
 
     <TextView
-        android:id="@+id/type_label"
+        android:id="@+id/notification_caller_name"
+        style="@style/TextAppearance.Compat.Notification.Title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="2dp"
-        android:text="SPAM"
-        android:textColor="#FFE53935"
-        android:textSize="8sp"
+        android:textSize="16dp"
         android:textStyle="bold"
-        android:translationY="-18dp"
-        android:background="@drawable/bg_label_spam"
-        app:layout_constraintStart_toStartOf="@id/avatar"
-        app:layout_constraintEnd_toEndOf="@id/avatar"
-        app:layout_constraintTop_toBottomOf="@id/avatar"/>
+        tools:text="Caller name" />
 
-    <!-- Phone Icon -->
-    <ImageView
-        android:id="@+id/icPhone"
-        android:layout_width="14dp"
-        android:layout_height="14dp"
-        android:layout_marginStart="16dp"
-        android:scaleType="centerCrop"
-        android:src="@drawable/ic_phone"
-        app:layout_constraintBottom_toBottomOf="@+id/textVlo"
-        app:layout_constraintStart_toEndOf="@+id/avatar"
-        app:layout_constraintTop_toTopOf="@+id/textVlo" />
-
-    <!-- App Name -->
     <TextView
-        android:id="@+id/textVlo"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:layout_marginTop="15dp"
-        android:text="VLO"
-        android:textColor="@color/color_green_text"
-        android:textSize="13.35sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/icPhone"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- Phone Number -->
-    <TextView
-        android:id="@+id/number"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="6dp"
-        android:text="024 2266 1188"
-        android:textColor="@android:color/black"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/avatar"
-        app:layout_constraintTop_toBottomOf="@+id/textVlo" />
-
-    <ImageView
-        android:id="@+id/icInComingPhone"
-        android:layout_width="16dp"
-        android:layout_height="16dp"
-        android:scaleType="centerCrop"
-        android:src="@drawable/ic_in_coming_call"
-
-        app:layout_constraintBottom_toBottomOf="@+id/status"
-        app:layout_constraintStart_toStartOf="@+id/number"
-        app:layout_constraintTop_toTopOf="@+id/status" />
-    <!-- Status Line -->
-    <TextView
-        android:id="@+id/status"
+        android:id="@+id/notification_call_status"
+        style="@style/TextAppearance.Compat.Notification.Title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:layout_marginLeft="6dp"
-        android:text="Đang gọi đến"
-        android:textSize="12sp"
-        android:textStyle="normal"
-        app:layout_constraintStart_toEndOf="@+id/icInComingPhone"
-        app:layout_constraintTop_toBottomOf="@+id/number" />
+        android:layout_below="@+id/notification_caller_name"
+        android:alpha="0.8"
+        tools:text="123 456 789" />
 
     <ImageView
-        android:id="@+id/icSim"
-        android:layout_width="9dp"
-        android:layout_height="9dp"
-        android:layout_marginLeft="6dp"
-        android:scaleType="centerCrop"
-        android:src="@drawable/ic_sim"
+        android:id="@+id/notification_thumbnail"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true" />
 
-        app:layout_constraintBottom_toBottomOf="@+id/status"
-        app:layout_constraintStart_toEndOf="@+id/status"
-        app:layout_constraintTop_toTopOf="@+id/status" />
-
-    <!-- Reject Button -->
-<!--    <com.google.android.material.button.MaterialButton-->
-<!--        android:id="@+id/btn_reject"-->
-<!--        style="@style/Widget.MaterialComponents.Button"-->
-<!--        android:layout_width="0dp"-->
-<!--        android:layout_height="38dp"-->
-<!--        android:layout_marginStart="24dp"-->
-<!--        android:layout_marginTop="24dp"-->
-<!--        android:layout_marginEnd="15dp"-->
-<!--        android:layout_marginBottom="15dp"-->
-<!--        android:background="@drawable/bg_button_red"-->
-<!--        android:gravity="center"-->
-<!--        android:text="Từ chối"-->
-<!--        android:textAlignment="center"-->
-<!--        android:textColor="@android:color/white"-->
-<!--        android:textSize="16sp"-->
-<!--        android:textStyle="normal"-->
-<!--        app:backgroundTint="@color/color_button_red"-->
-<!--        app:cornerRadius="100dp"-->
-<!--        app:icon="@drawable/ic_refuse"-->
-<!--        app:iconGravity="textStart"-->
-<!--        app:contentPaddingStart="24dp"-->
-<!--        app:contentPaddingEnd="24dp"-->
-<!--        app:iconPadding="12dp"-->
-<!--        app:layout_constraintBottom_toBottomOf="parent"-->
-<!--        app:layout_constraintEnd_toStartOf="@+id/btn_answer"-->
-<!--        app:layout_constraintStart_toStartOf="parent"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/status"-->
-<!--        app:textAllCaps="false" />-->
-
-
-<!--    <com.google.android.material.button.MaterialButton-->
-<!--        android:id="@+id/btn_answer"-->
-<!--        style="@style/Widget.MaterialComponents.Button"-->
-<!--        android:layout_width="0dp"-->
-<!--        android:layout_height="38dp"-->
-<!--        android:layout_marginTop="24dp"-->
-<!--        android:layout_marginEnd="24dp"-->
-<!--        android:layout_marginBottom="15dp"-->
-<!--        android:background="@drawable/bg_button_green"-->
-<!--        android:gravity="center"-->
-<!--        android:text="Trả lời"-->
-<!--        android:textAlignment="center"-->
-<!--        android:textColor="@android:color/white"-->
-<!--        android:textSize="16sp"-->
-<!--        android:textStyle="normal"-->
-<!--        app:backgroundTint="@android:color/transparent"-->
-<!--        app:cornerRadius="100dp"-->
-<!--        app:icon="@drawable/ic_reply"-->
-<!--        app:iconGravity="textStart"-->
-<!--        app:contentPaddingStart="24dp"-->
-<!--        app:contentPaddingEnd="24dp"-->
-<!--        app:iconPadding="12dp"-->
-<!--        app:layout_constraintBottom_toBottomOf="parent"-->
-<!--        app:layout_constraintEnd_toEndOf="parent"-->
-<!--        app:layout_constraintStart_toEndOf="@id/btn_reject"-->
-<!--        app:layout_constraintTop_toBottomOf="@+id/status"-->
-<!--        app:textAllCaps="false" />-->
-
-    <!-- Reject Button (custom layout) -->
     <LinearLayout
-        android:id="@+id/btn_reject"
-        android:layout_width="0dp"
-        android:layout_height="38dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginTop="24dp"
-        android:layout_marginEnd="8dp"
-        android:layout_marginBottom="15dp"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?attr/selectableItemBackgroundBorderless"
-        android:background="@drawable/bg_button_red"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/btn_answer"
-        app:layout_constraintTop_toBottomOf="@+id/status"
-        app:layout_constraintBottom_toBottomOf="parent">
+        android:id="@+id/notification_actions_holder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/notification_call_status"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
 
         <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:src="@drawable/ic_refuse"
-            android:layout_marginEnd="12dp" />
-
-        <TextView
+            android:id="@+id/notification_decline_call"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Từ chối"
-            android:textColor="@android:color/white"
-            android:textSize="16sp"
-            android:textStyle="normal" />
-    </LinearLayout>
-
-    <!-- Answer Button (custom layout) -->
-    <LinearLayout
-        android:id="@+id/btn_answer"
-        android:layout_width="0dp"
-        android:layout_height="38dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="24dp"
-        android:layout_marginEnd="24dp"
-        android:layout_marginBottom="15dp"
-        android:orientation="horizontal"
-        android:gravity="center"
-        android:clickable="true"
-        android:focusable="true"
-        android:foreground="?attr/selectableItemBackgroundBorderless"
-        android:background="@drawable/bg_button_green"
-        app:layout_constraintStart_toEndOf="@id/btn_reject"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/status"
-        app:layout_constraintBottom_toBottomOf="parent">
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_red"
+            android:padding="4dp"
+            android:src="@drawable/ic_refuse" />
 
         <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:src="@drawable/ic_reply"
-            android:layout_marginEnd="12dp" />
-
-        <TextView
+            android:id="@+id/notification_accept_call"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Trả lời"
-            android:textColor="@android:color/white"
-            android:textSize="16sp"
-            android:textStyle="normal" />
+            android:layout_height="40dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_button_green"
+            android:padding="4dp"
+            android:src="@drawable/ic_reply" />
+
     </LinearLayout>
-
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</RelativeLayout>

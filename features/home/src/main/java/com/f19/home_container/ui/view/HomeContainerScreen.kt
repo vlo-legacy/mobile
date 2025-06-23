@@ -42,6 +42,8 @@ import com.f19.home_container.ui.view.compose.PermissionBottomSheet
 import android.Manifest
 import android.app.Activity
 import android.app.role.RoleManager
+import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import com.f19.home_container.ui.event.UIEvent
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -51,6 +53,8 @@ import com.google.accompanist.permissions.shouldShowRationale
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.telecom.TelecomManager
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
@@ -84,6 +88,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.f19.chat.conversation.navigation.conversation
 import com.f19.general_setting.setting.navigation.generalSetting
+import androidx.core.content.ContextCompat.getSystemService
 import com.f19.home_container.ui.view.compose.PermissionLockScreen
 import fzPoppins
 
@@ -109,6 +114,9 @@ fun HomeContainerScreen(
     }
 
     val context = LocalContext.current
+
+    var isDefaultDialer by remember { mutableStateOf(false) }
+
 
     //page
     var currentDestination by rememberSaveable { mutableStateOf(HomeContainerDestinations.PHONE) }
@@ -139,10 +147,14 @@ fun HomeContainerScreen(
     )
 
     val roleLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
+        contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
-            // App đã được cấp quyền Call Screening
+            isDefaultDialer = true
+            Log.d("HomeContainerScreen", "Default Dialer role granted")
+        } else {
+//            showToast(context, "Failed to set as default dialer")
+            Log.w("HomeContainerScreen", "Default Dialer role not granted")
         }
     }
 
@@ -158,16 +170,44 @@ fun HomeContainerScreen(
         !it.status.isGranted && !it.status.shouldShowRationale
     }
 
+    fun isDefaultDialer(context: Context): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val rm = context.getSystemService(RoleManager::class.java)!!
+            rm.isRoleHeld(RoleManager.ROLE_DIALER)
+        } else {
+            val tm = context.getSystemService(TelecomManager::class.java)!!
+            tm.defaultDialerPackage == context.packageName
+        }
+    }
+
+    val roleLauncher2 = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        // sau khi user chọn xong, kiểm tra lại
+        val granted = isDefaultDialer(context)
+        Log.d("DefaultDialerStatus", "Is default now? $granted")
+        // update state/ViewModel nếu cần
+//        viewModel.onEvent(UIEvent.DefaultDialerResult(granted))
+    }
+
+    LaunchedEffect(allMandatoryGranted) {
+        if (allMandatoryGranted) {
+            // xin Default Dialer
+            val roleManager = context.getSystemService(RoleManager::class.java)!!
+            if (roleManager.isRoleAvailable(RoleManager.ROLE_DIALER)
+                && !roleManager.isRoleHeld(RoleManager.ROLE_DIALER)
+            ) {
+                val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
+                roleLauncher2.launch(intent)
+            }
+        }
+    }
+
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { evt ->
             when (evt) {
                 UIEvent.RequestPermissions ->{
                     permissionsState.launchMultiplePermissionRequest()
-                    val roleManager = context.getSystemService(RoleManager::class.java)
-                    if (!roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
-                        val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
-                        roleLauncher.launch(intent)
-                    }
                 }
 
 

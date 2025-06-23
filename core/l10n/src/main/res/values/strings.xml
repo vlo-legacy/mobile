@@ -34,6 +34,11 @@
     <string name="contacts">Contacts</string>
     <string name="account">Account</string>
     <string name="setting">Setting</string>
+    <string name="audio_route_speaker">Speaker</string>
+    <string name="audio_route_earpiece">Earpiece</string>
+    <string name="audio_route_bluetooth">Bluetooth</string>
+    <string name="audio_route_wired_headset">Wired Headset</string>
+    <string name="audio_route_wired_or_earpiece">Wired or Earpiece</string>
     <!-- End - Profile Menu -->
 
 </resources>
