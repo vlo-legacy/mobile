@@ -1,0 +1,43 @@
+package com.f19.call.extensions
+
+import android.content.Context
+import com.f19.call.database.ContactsDatabase
+import com.f19.call.helpers.ContactsHelper
+import com.f19.call.helpers.DEFAULT_MIMETYPE
+import com.f19.call.helpers.PERMISSION_READ_CONTACTS
+import com.f19.call.helpers.PERMISSION_WRITE_CONTACTS
+import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.call.interfaces.ContactsDao
+import com.f19.call.interfaces.GroupsDao
+import com.f19.call.model.contacts.Contact
+import com.f19.call.model.contacts.ContactSource
+import com.f19.call.model.contacts.Organization
+
+val Context.contactsDB: ContactsDao get() = ContactsDatabase.getInstance(applicationContext).ContactsDao()
+val Context.groupsDB: GroupsDao get() = ContactsDatabase.getInstance(applicationContext).GroupsDao()
+
+fun Context.getAllContactSources(): ArrayList<ContactSource> {
+    val sources = ContactsHelper(this).getDeviceContactSources()
+    sources.add(getPrivateContactSource())
+    return sources.toMutableList() as ArrayList<ContactSource>
+}
+
+fun Context.getEmptyContact(): Contact {
+    val originalContactSource = if (hasContactPermissions()) baseConfig.lastUsedContactSource else SMT_PRIVATE
+    val organization = Organization("", "")
+    return Contact(
+        0, "", "", "", "", "", "", "", ArrayList(), ArrayList(), ArrayList(), ArrayList(), originalContactSource, 0, 0, "",
+        null, "", ArrayList(), organization, ArrayList(), ArrayList(), DEFAULT_MIMETYPE, null
+    )
+}
+
+fun Context.hasContactPermissions() = hasPermission(PERMISSION_READ_CONTACTS) && hasPermission(PERMISSION_WRITE_CONTACTS)
+
+fun Context.getPrivateContactSource() = ContactSource(SMT_PRIVATE, SMT_PRIVATE, "Phone storage (not visible by other apps)")
+
+fun Context.getVisibleContactSources(): ArrayList<String> {
+    val sources = getAllContactSources()
+    val ignoredContactSources = baseConfig.ignoredContactSources
+    return ArrayList(sources).filter { !ignoredContactSources.contains(it.getFullIdentifier()) }
+        .map { it.name }.toMutableList() as ArrayList<String>
+}

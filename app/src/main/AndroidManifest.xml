@@ -18,7 +18,7 @@
     <!-- overlay (special permission) -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.WRITE_CONTACTS" />
-    <uses-permission android:name="android.permission.CALL_PRIVILEGED" />
+<!--    <uses-permission android:name="android.permission.CALL_PRIVILEGED" />-->
     <uses-permission android:name="android.permission.WRITE_CALL_LOG" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -57,7 +57,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name="com.f19.callscreening.activity.call.CallActivity"
+            android:name="com.f19.call.activity.call.CallActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:label="Ongoing Call"
@@ -66,7 +66,7 @@
             android:screenOrientation="portrait"
             android:showOnLockScreen="true" />
         <activity
-            android:name="com.f19.callscreening.activity.dialer.DialerActivity"
+            android:name="com.f19.call.activity.dialer.DialerActivity"
             android:exported="true"
             android:label="sssss"
             android:parentActivityName="com.f19.truecaller.MainActivity"
@@ -116,7 +116,7 @@
                 android:value="true" />
         </service>
         <service
-            android:name="com.f19.callscreening.handler.CallService"
+            android:name="com.f19.call.handler.CallService"
             android:enabled="true"
             android:exported="true"
             android:permission="android.permission.BIND_INCALL_SERVICE">
@@ -129,7 +129,7 @@
             </intent-filter>
         </service>
         <service
-            android:name="com.f19.callscreening.handler.SimpleCallScreeningService"
+            android:name="com.f19.call.handler.SimpleCallScreeningService"
             android:enabled="true"
             android:exported="false"
             android:permission="android.permission.BIND_SCREENING_SERVICE">
@@ -138,7 +138,7 @@
             </intent-filter>
         </service>
         <receiver
-            android:name="com.f19.callscreening.receiver.CallActionReceiver"
+            android:name="com.f19.call.receiver.CallActionReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
