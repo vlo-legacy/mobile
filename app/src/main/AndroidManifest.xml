@@ -12,6 +12,7 @@
 
     <!-- 2 permission tùy chọn -->
     <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
 

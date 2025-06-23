@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /Users/longkhongfive/Documents/Project/Mobile/mobile/features/callscreening/src/main/AndroidManifest.xml:2:1-4:12
+INJECTED from /Users/longkhongfive/Documents/Project/Mobile/mobile/features/callscreening/src/main/AndroidManifest.xml:2:1-4:12
+	package
+		INJECTED from /Users/longkhongfive/Documents/Project/Mobile/mobile/features/callscreening/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /Users/longkhongfive/Documents/Project/Mobile/mobile/features/callscreening/src/main/AndroidManifest.xml:2:11-69
+uses-sdk
+INJECTED from /Users/longkhongfive/Documents/Project/Mobile/mobile/features/callscreening/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /Users/longkhongfive/Documents/Project/Mobile/mobile/features/callscreening/src/main/AndroidManifest.xml
+INJECTED from /Users/longkhongfive/Documents/Project/Mobile/mobile/features/callscreening/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /Users/longkhongfive/Documents/Project/Mobile/mobile/features/callscreening/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /Users/longkhongfive/Documents/Project/Mobile/mobile/features/callscreening/src/main/AndroidManifest.xml

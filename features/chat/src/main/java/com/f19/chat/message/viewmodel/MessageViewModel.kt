@@ -1,8 +1,13 @@
 package com.f19.chat.message.viewmodel
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.Telephony
+import android.telephony.SubscriptionInfo
+import android.telephony.SubscriptionManager
+import android.telephony.SmsManager
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -13,6 +18,17 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+data class Message(
+    val text: String,
+    val timestamp: Long,
+    val isSent: Boolean
+)
+
+data class SimInfo(
+    val subscriptionId: Int,
+    val displayName: String
+)
+
 @HiltViewModel
 class MessageViewModel @Inject constructor(
     private val context: Context,
@@ -21,6 +37,12 @@ class MessageViewModel @Inject constructor(
 
     private val _hasSmsPermission = MutableStateFlow(hasPermission())
     val hasSmsPermission: StateFlow<Boolean> = _hasSmsPermission
+
+    private val _hasSendSmsPermission = MutableStateFlow(hasSendPermission())
+    val hasSendSmsPermission: StateFlow<Boolean> = _hasSendSmsPermission
+
+    private val _hasPhoneStatePermission = MutableStateFlow(hasPhoneStatePermission())
+    val hasPhoneStatePermission: StateFlow<Boolean> = _hasPhoneStatePermission
 
     private val _messages = MutableStateFlow<List<Message>>(emptyList())
     val messages: StateFlow<List<Message>> = _messages
@@ -31,14 +53,39 @@ class MessageViewModel @Inject constructor(
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
 
+    private val _simInfoList = MutableStateFlow<List<SimInfo>>(emptyList())
+    val simInfoList: StateFlow<List<SimInfo>> = _simInfoList
+
+    private val _selectedSim = MutableStateFlow<SimInfo?>(null)
+    val selectedSim: StateFlow<SimInfo?> = _selectedSim
+
     fun updatePermissionStatus() {
         _hasSmsPermission.value = hasPermission()
     }
 
+    fun updateSendPermissionStatus() {
+        _hasSendSmsPermission.value = hasSendPermission()
+    }
+
+    fun updatePhoneStatePermissionStatus() {
+        _hasPhoneStatePermission.value = hasPhoneStatePermission()
+    }
+
     private fun hasPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
-            context,
-            android.Manifest.permission.READ_SMS
+            context, Manifest.permission.READ_SMS
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun hasSendPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            context, Manifest.permission.SEND_SMS
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun hasPhoneStatePermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            context, Manifest.permission.READ_PHONE_STATE
         ) == PackageManager.PERMISSION_GRANTED
     }
 
@@ -77,16 +124,77 @@ class MessageViewModel @Inject constructor(
                     }
                     _messages.value = messages
                 } catch (e: Exception) {
-                    _error.value = "Failed to load messages: ${e.message}"
+                    _error.value = "Lỗi khi tải tin nhắn: ${e.message}"
                 }
             }
             _isLoading.value = false
         }
     }
-}
 
-data class Message(
-    val text: String,
-    val timestamp: Long,
-    val isSent: Boolean
-)
+    fun loadSimInfo() {
+        viewModelScope.launch {
+            if (hasPhoneStatePermission()) {
+                try {
+                    val subscriptionManager = SubscriptionManager.from(context)
+                    val sims = subscriptionManager.activeSubscriptionInfoList?.map {
+                        SimInfo(
+                            subscriptionId = it.subscriptionId,
+                            displayName = it.displayName?.toString() ?: "SIM ${it.simSlotIndex + 1}"
+                        )
+                    } ?: emptyList()
+                    _simInfoList.value = sims
+                    if (sims.isNotEmpty() && _selectedSim.value == null) {
+                        _selectedSim.value = sims.first()
+                    }
+                } catch (e: Exception) {
+                    _error.value = "Lỗi khi tải thông tin SIM: ${e.message}"
+                }
+            }
+        }
+    }
+
+    fun selectSim(sim: SimInfo) {
+        _selectedSim.value = sim
+    }
+
+    fun sendMessage(threadId: Long, text: String) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _error.value = null
+            try {
+                val phoneNumber = getPhoneNumberFromThreadId(threadId)
+                val smsManager = _selectedSim.value?.let {
+                    SmsManager.getSmsManagerForSubscriptionId(it.subscriptionId)
+                } ?: SmsManager.getDefault()
+                smsManager.sendTextMessage(phoneNumber, null, text, null, null)
+                _messages.value = _messages.value + Message(text, System.currentTimeMillis(), true)
+            } catch (e: Exception) {
+                _error.value = "Lỗi khi gửi tin nhắn: ${e.message}"
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
+
+    @SuppressLint("Range")
+    private fun getPhoneNumberFromThreadId(threadId: Long): String {
+        var phoneNumber: String? = null
+        try {
+            val cursor = context.contentResolver.query(
+                Telephony.Sms.CONTENT_URI,
+                arrayOf(Telephony.Sms.ADDRESS),
+                "${Telephony.Sms.THREAD_ID} = ?",
+                arrayOf(threadId.toString()),
+                null
+            )
+            cursor?.use {
+                if (it.moveToFirst()) {
+                    phoneNumber = it.getString(it.getColumnIndex(Telephony.Sms.ADDRESS))
+                }
+            }
+        } catch (e: Exception) {
+            _error.value = "Lỗi khi lấy số điện thoại: ${e.message}"
+        }
+        return phoneNumber ?: throw IllegalStateException("Không tìm thấy số điện thoại cho threadId: $threadId")
+    }
+}
