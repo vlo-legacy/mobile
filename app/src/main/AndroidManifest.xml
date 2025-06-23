@@ -58,6 +58,23 @@
             </intent-filter>
         </activity>
         <activity
+            android:name="com.f19.chat.message.activity.MessageActivity"
+            android:exported="true"
+            android:label="VLO"
+        android:windowSoftInputMode="adjustResize"
+            tools:ignore="MissingClass">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <action android:name="android.intent.action.SEND" />
+            <action android:name="android.intent.action.SENDTO" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <data android:scheme="smsto" />
+            <data android:scheme="sms" />
+            <data android:mimeType="vnd.android-dir/mms-sms" />
+        </intent-filter>
+        </activity>
+        <activity
             android:name="com.f19.call.activity.call.CallActivity"
             android:excludeFromRecents="true"
             android:exported="false"
@@ -138,6 +155,30 @@
                 <action android:name="android.telecom.CallScreeningService" />
             </intent-filter>
         </service>
+        <receiver
+            android:name="com.f19.message.msg.WapPushReceiver"
+            android:exported="true"
+            android:permission="android.permission.RECEIVE_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.WAP_PUSH_RECEIVED"/>
+                <data android:mimeType="application/vnd.wap.mms-message"/>
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.f19.message.msg.MarkAsReadReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.f19.service.message.ACTION_MARK_AS_READ" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="com.f19.message.msg.SmsReceiver"
+            android:exported="true"
+            android:priority="2147483647"> <!-- Ưu tiên cao nhất -->
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
         <receiver
             android:name="com.f19.call.receiver.CallActionReceiver"
             android:enabled="true"
