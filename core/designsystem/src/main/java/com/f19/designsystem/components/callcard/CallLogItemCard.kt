@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Badge
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -40,7 +39,7 @@ import com.f19.resource.R
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun CallLogItem(entry: CallLogEntry, actionLongClick: () -> Unit,onSelect: () -> Unit, isSelected: Boolean, selectionMode: Boolean) {
+fun CallLogItemCard(entry: CallLogEntry, actionLongClick: () -> Unit, onSelect: () -> Unit, isSelected: Boolean, selectionMode: Boolean) {
     Row(
         Modifier
             .fillMaxWidth()

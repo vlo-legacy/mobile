@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -32,29 +31,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import com.f19.call.activity.call.state.CallUiState
-import com.f19.common.constants.Destination
-import com.f19.contacts.ui.state.ContactsScreenState
 import com.f19.contacts.ui.state.Seg
 import com.f19.contacts.ui.view.components.AlphabetSidebar
 import com.f19.contacts.ui.view.components.ContactCard
 import com.f19.contacts.ui.viewmodel.ContactsScreenViewModel
 import com.f19.designsystem.components.badge.NumberBadge
-import com.f19.designsystem.components.callcard.CallLogItem
 //import coil.ImageLoader
-import com.f19.phone.ui.viewmodel.PhoneScreenViewModel
 import com.f19.resource.R
 import fzPoppins
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 @Composable

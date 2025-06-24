@@ -60,6 +60,8 @@ firebaseCrashlyticsBuildtoolsVersion = "3.0.4"
 gson = "2.10.1"
 eventbus = "3.3.1"
 accompanistSystemuicontrollerVersion = "0.36.0"
+glide = "4.16.0"
+glideCompose = "1.0.0-beta01"
 
 [libraries]
 androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayoutCompose" }
@@ -136,6 +138,11 @@ foundation-layout-android = { group = "androidx.compose.foundation", name = "fou
 firebase-crashlytics-buildtools = { group = "com.google.firebase", name = "firebase-crashlytics-buildtools", version.ref = "firebaseCrashlyticsBuildtoolsVersion" }
 accompanist-systemuicontroller = { group = "com.google.accompanist", name = "accompanist-systemuicontroller", version.ref = "accompanistSystemuicontrollerVersion" }
 eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
+#Glide
+glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
+glide-compose = { module = "com.github.bumptech.glide:compose", version.ref = "glideCompose" }
+glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide" }
+
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version = "1.9.24" }

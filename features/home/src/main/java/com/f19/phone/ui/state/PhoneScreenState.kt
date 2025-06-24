@@ -1,7 +1,12 @@
 package com.f19.phone.ui.state
 
+import com.f19.call.model.CallLogItem
+import com.f19.call.model.contacts.Contact
+
+enum class Seg { ALL, BLOCKED, FAVORITE }
+
 data class PhoneScreenState(
-    val phoneNumber: String = "",
+//    val phoneNumber: String = "",
 //    val countryCode: String = "+84",
 //    val countryFlagRes: Int = R.drawable.vn,
 //    val selectedCountryData: CountryData = CountryData(R.drawable.vn, "Việt Nam", "+84"),
@@ -13,4 +18,7 @@ data class PhoneScreenState(
 //    val isLoading: Boolean = false,
 //    val error: String? = null,
 //    val checkPhoneData : CheckPhoneData?=null,
+    val allLogs: List<CallLogItem> =  arrayListOf(),
+    val searchQuery: String = "",
+    val selectedSegment: Seg = Seg.ALL
 )

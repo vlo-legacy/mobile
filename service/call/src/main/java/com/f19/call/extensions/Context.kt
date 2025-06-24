@@ -1,17 +1,24 @@
 package com.f19.call.extensions
 
 import android.Manifest
+import android.annotation.TargetApi
 import android.app.NotificationManager
+import android.app.role.RoleManager
+import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.provider.BlockedNumberContract.BlockedNumbers
 import android.provider.ContactsContract.CommonDataKinds.BaseTypes
 import android.provider.ContactsContract.CommonDataKinds.Phone
+import android.telecom.TelecomManager
+import android.telephony.PhoneNumberUtils
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.loader.content.CursorLoader
@@ -43,7 +50,9 @@ import com.f19.call.helpers.PERMISSION_WRITE_CALL_LOG
 import com.f19.call.helpers.PERMISSION_WRITE_CONTACTS
 import com.f19.call.helpers.PERMISSION_WRITE_STORAGE
 import com.f19.call.helpers.PREFS_KEY
+import com.f19.call.helpers.isNougatPlus
 import com.f19.call.helpers.isQPlus
+import com.f19.call.model.BlockedNumber
 
 //import com.f19.callscreening.helpers.Config
 
@@ -56,6 +65,8 @@ val Context.audioManager: AudioManager get() = getSystemService(Context.AUDIO_SE
 val Context.powerManager: PowerManager get() = getSystemService(Context.POWER_SERVICE) as PowerManager
 
 val Context.notificationManager: NotificationManager get() = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+val Context.telecomManager: TelecomManager get() = getSystemService(Context.TELECOM_SERVICE) as TelecomManager
 
 fun Context.getMyContactsCursor(favoritesOnly: Boolean, withPhoneNumbersOnly: Boolean) = try {
     val getFavoritesOnly = if (favoritesOnly) "1" else "0"
@@ -172,3 +183,97 @@ fun Context.queryCursor(
     }
 }
 
+fun Context.isNumberBlocked(number: String, blockedNumbers: ArrayList<BlockedNumber> = getBlockedNumbers()): Boolean {
+    if (!isNougatPlus()) {
+        return false
+    }
+
+    val numberToCompare = number.trimToComparableNumber()
+
+    return blockedNumbers.any {
+        numberToCompare == it.numberToCompare ||
+                numberToCompare == it.number ||
+                PhoneNumberUtils.stripSeparators(number) == it.number
+    } || isNumberBlockedByPattern(number, blockedNumbers)
+}
+
+fun Context.isNumberBlockedByPattern(number: String, blockedNumbers: ArrayList<BlockedNumber> = getBlockedNumbers()): Boolean {
+    for (blockedNumber in blockedNumbers) {
+        val num = blockedNumber.number
+        if (num.isBlockedNumberPattern()) {
+            val pattern = num.replace("+", "\\+").replace("*", ".*")
+            if (number.matches(pattern.toRegex())) {
+                return true
+            }
+        }
+    }
+    return false
+}
+
+fun Context.isDefaultDialer(): Boolean {
+    return if (!packageName.startsWith("com.f19.call") && !packageName.startsWith("com.f19.truecaller")) {
+        true
+    } else if ((packageName.startsWith("com.f19.call") || packageName.startsWith("com.f19.truecaller")) && isQPlus()) {
+        val roleManager = getSystemService(RoleManager::class.java)
+        roleManager!!.isRoleAvailable(RoleManager.ROLE_DIALER) && roleManager.isRoleHeld(RoleManager.ROLE_DIALER)
+    } else {
+        telecomManager.defaultDialerPackage == packageName
+    }
+}
+
+@TargetApi(Build.VERSION_CODES.N)
+fun Context.getBlockedNumbers(): ArrayList<BlockedNumber> {
+    val blockedNumbers = ArrayList<BlockedNumber>()
+    if (!isNougatPlus() || !isDefaultDialer()) {
+        return blockedNumbers
+    }
+
+    val uri = BlockedNumbers.CONTENT_URI
+    val projection = arrayOf(
+        BlockedNumbers.COLUMN_ID,
+        BlockedNumbers.COLUMN_ORIGINAL_NUMBER,
+        BlockedNumbers.COLUMN_E164_NUMBER
+    )
+
+    queryCursor(uri, projection) { cursor ->
+        val id = cursor.getLongValue(BlockedNumbers.COLUMN_ID)
+        val number = cursor.getStringValue(BlockedNumbers.COLUMN_ORIGINAL_NUMBER) ?: ""
+        val normalizedNumber = cursor.getStringValue(BlockedNumbers.COLUMN_E164_NUMBER) ?: number
+        val comparableNumber = normalizedNumber.trimToComparableNumber()
+        val blockedNumber = BlockedNumber(id, number, normalizedNumber, comparableNumber)
+        blockedNumbers.add(blockedNumber)
+    }
+
+    return blockedNumbers
+}
+
+@TargetApi(Build.VERSION_CODES.N)
+fun Context.addBlockedNumber(number: String): Boolean {
+    ContentValues().apply {
+        put(BlockedNumbers.COLUMN_ORIGINAL_NUMBER, number)
+        if (number.isPhoneNumber()) {
+            put(BlockedNumbers.COLUMN_E164_NUMBER, PhoneNumberUtils.normalizeNumber(number))
+        }
+        try {
+            contentResolver.insert(BlockedNumbers.CONTENT_URI, this)
+        } catch (e: Exception) {
+            showErrorToast(e)
+            return false
+        }
+    }
+    return true
+}
+
+@TargetApi(Build.VERSION_CODES.N)
+fun Context.deleteBlockedNumber(number: String): Boolean {
+    val selection = "${BlockedNumbers.COLUMN_ORIGINAL_NUMBER} = ?"
+    val selectionArgs = arrayOf(number)
+
+    return if (isNumberBlocked(number)) {
+        val deletedRowCount = contentResolver.delete(BlockedNumbers.CONTENT_URI, selection, selectionArgs)
+
+        deletedRowCount > 0
+    } else {
+        true
+    }
+}
