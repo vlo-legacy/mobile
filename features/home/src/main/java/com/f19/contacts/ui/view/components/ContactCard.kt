@@ -1,0 +1,54 @@
+package com.f19.contacts.ui.view.components
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.f19.call.model.contacts.Contact
+import com.f19.resource.R
+import fzPoppins
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ContactCard(contact: Contact) {
+    Column (){
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Spacer(Modifier.width(20.dp))
+            Icon(
+                painter = painterResource(id = R.drawable.ic_call_test),
+                contentDescription = null,
+                modifier = Modifier.size(48.dp),
+                tint = Color.Gray,
+            )
+            Spacer(Modifier.width(16.dp))
+            Text(
+                contact.name, style = TextStyle(
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(500),
+                    color = Color(0xFF131313),
+
+                    )
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}

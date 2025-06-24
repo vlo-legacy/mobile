@@ -1,12 +1,80 @@
 package com.f19.contacts.ui.viewmodel
 
+import android.content.Context
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
+import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.getMyContactsCursor
+import com.f19.call.helpers.ContactsHelper
+import com.f19.call.helpers.MyContactsContentProvider
+import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.contacts.ui.state.ContactsScreenState
+import com.f19.contacts.ui.state.Seg
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
+import kotlin.collections.emptyList
 
 
 @HiltViewModel
 class ContactsScreenViewModel @Inject constructor(
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
+    private val _uiState = MutableStateFlow(ContactsScreenState())
+    val state = _uiState.asStateFlow()
+
+    private val _segFilter    = MutableStateFlow(Seg.MY_CONTACT)
+    val segFilter = _segFilter.asStateFlow();
+
+    val sectionMap = mutableMapOf<Char, Int>()
+
+    init {
+        getContacts()
+    }
+
+    fun getContacts(){
+        val privateCursor = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+        ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
+            val allContacts = contacts
+
+            if (SMT_PRIVATE !in context.baseConfig.ignoredContactSources) {
+                val privateContacts = MyContactsContentProvider.getContacts(context, privateCursor)
+                if (privateContacts.isNotEmpty()) {
+                    allContacts.addAll(privateContacts)
+                    allContacts.sort()
+                }
+            }
+
+            _uiState.update { it.copy(allContacts = allContacts) }
+
+//            (activity as MainActivity).cacheContacts()
+//
+//            activity?.runOnUiThread {
+//                gotContacts(contacts)
+//                callback?.invoke()
+//            }
+
+            buildSectionMap()
+        }
+    }
+
+    private fun buildSectionMap() {
+        sectionMap.clear()
+        _uiState.value.allContacts.forEachIndexed { index, contact ->
+            val firstChar = contact.name.firstOrNull()?.uppercaseChar() ?: return@forEachIndexed
+            // Chỉ lấy ký tự đầu tiên chưa có trong map
+            if (firstChar !in sectionMap) {
+                sectionMap[firstChar] = index
+            }
+        }
+    }
+
+    fun onSegmentChange(seg: Seg) {
+        _segFilter.value = seg
+    }
 }
