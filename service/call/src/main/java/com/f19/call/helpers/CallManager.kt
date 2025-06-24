@@ -86,18 +86,18 @@ class CallManager {
 
         private fun getCallAudioState() = inCallService?.callAudioState
 
-//        fun getSupportedAudioRoutes(): Array<AudioRoute> {
-//            return AudioRoute.values().filter {
-//                val supportedRouteMask = getCallAudioState()?.supportedRouteMask
-//                if (supportedRouteMask != null) {
-//                    supportedRouteMask and it.route == it.route
-//                } else {
-//                    false
-//                }
-//            }.toTypedArray()
-//        }
+        fun getSupportedAudioRoutes(): Array<AudioRoute> {
+            return AudioRoute.values().filter {
+                val supportedRouteMask = getCallAudioState()?.supportedRouteMask
+                if (supportedRouteMask != null) {
+                    supportedRouteMask and it.route == it.route
+                } else {
+                    false
+                }
+            }.toTypedArray()
+        }
 
-//        fun getCallAudioRoute() = AudioRoute.fromRoute(getCallAudioState()?.route)
+        fun getCallAudioRoute() = AudioRoute.fromRoute(getCallAudioState()?.route)
 
         fun setAudioRoute(newRoute: Int) {
             inCallService?.setAudioRoute(newRoute)

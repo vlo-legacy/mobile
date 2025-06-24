@@ -8,7 +8,8 @@ data class CallUiState(
     val callState: CallState = CallState.CONNECTING,
     val callDuration: Int = 0,
     val isMicMuted: Boolean = false,
-    val isSpeakerOn: Boolean = false,
+    var isMicrophoneOff: Boolean = false,
+    var isSpeakerOn: Boolean = false,
     val showDialpad: Boolean = false,
     val contact: CallContact? = null,
 )

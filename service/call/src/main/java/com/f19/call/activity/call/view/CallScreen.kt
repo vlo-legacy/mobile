@@ -163,14 +163,18 @@ fun CallScreen(
                     )
                     Spacer(modifier = Modifier.height(38.dp))
                     CallActionsBar(
-                        onSpeaker = {},
+                        onSpeaker = {
+                            viewModel.toggleSpeaker()
+                        },
                         onEndCall = {
                             viewModel.endCall()
                         },
                         onKeypad = {},
                         onVoiceCall = {},
                         onMore = {},
-                        onMute = {}
+                        onMute = {
+                            viewModel.toggleMicrophone()
+                        }
                     )
                     Spacer(modifier = Modifier.height(38.dp))
                 }

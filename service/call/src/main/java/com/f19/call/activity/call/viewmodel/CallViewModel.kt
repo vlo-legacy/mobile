@@ -2,6 +2,7 @@ package com.f19.call.activity.call.viewmodel
 
 import android.content.Context
 import android.telecom.Call
+import android.telecom.CallAudioState
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -10,6 +11,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.activity.call.state.CallState
 import com.f19.call.activity.call.state.CallUiState
+import com.f19.call.extensions.audioManager
 import com.f19.call.extensions.getCallDuration
 import com.f19.call.extensions.getStateCompat
 import com.f19.call.extensions.isConference
@@ -39,11 +41,13 @@ class CallViewModel @Inject constructor(
     private val _state = MutableStateFlow(CallUiState())
     val state = _state.asStateFlow()
 
-//    private var timerJob = viewModelScope.launch {}
     private var durationJob: Job? = null
 
     private val _eventFinishCall = MutableSharedFlow<Unit>()  // 🔔
     val eventFinishCall = _eventFinishCall.asSharedFlow()
+
+    var onEnableProximity: (() -> Unit)? = null
+    var onDisableProximity: (() -> Unit)? = null
 
     val callCallback = object : CallManagerListener {
         override fun onStateChanged() {
@@ -51,18 +55,14 @@ class CallViewModel @Inject constructor(
         }
 
         override fun onAudioStateChanged(audioState: AudioRoute) {
-//                _state.update { it.copy(audioRoute = audioState) }
-//                updateCallAudioState(audioState)
+            updateCallAudioState(audioState)
         }
 
         override fun onPrimaryCallChanged(call: Call) {
             updateState()
+            updateCallContactInfo(call)
         }
     }
-
-//    init {
-//        CallManager.addListener(callCallback)
-//    }
 
     fun updateState() {
         when (val phoneState = CallManager.getPhoneState()) {
@@ -102,6 +102,20 @@ class CallViewModel @Inject constructor(
             viewModelScope.launch {
                 delay(3000)
                 _eventFinishCall.emit(Unit)
+            }
+        }
+
+//        updateCallAudioState(CallManager.getCallAudioRoute())
+    }
+
+    fun updateCallAudioState(route: AudioRoute?) {
+        if (route != null) {
+            _state.update { it.copy(isMicrophoneOff = context.audioManager.isMicrophoneMute,isSpeakerOn=route == AudioRoute.SPEAKER) }
+
+            if (route == AudioRoute.SPEAKER) {
+                onDisableProximity
+            } else {
+                onEnableProximity
             }
         }
     }
@@ -173,16 +187,24 @@ class CallViewModel @Inject constructor(
 
     fun acceptCall() = CallManager.accept()
     fun declineCall() = CallManager.reject()
-    fun endCall() = CallManager.reject()
+    fun endCall() {
+        CallManager.reject()
+        onDisableProximity
+    }
     fun toggleMicrophone() {
-//        val muted = !CallManager.isMicMuted()
-//        CallManager.setMicMuted(muted)
-//        _state.value = _state.value.copy(isMicMuted = muted)
+        _state.update { it.copy(isMicrophoneOff = !_state.value.isMicrophoneOff) }
+        context.audioManager.isMicrophoneMute = _state.value.isMicrophoneOff
+        CallManager.inCallService?.setMuted(_state.value.isMicrophoneOff)
     }
     fun toggleSpeaker() {
-//        val speaker = !CallManager.isSpeakerOn()
-//        CallManager.setSpeaker(speaker)
-//        _state.value = _state.value.copy(isSpeakerOn = speaker)
+        val supportAudioRoutes = CallManager.getSupportedAudioRoutes()
+        if (supportAudioRoutes.contains(AudioRoute.BLUETOOTH)) {
+//            createOrUpdateAudioRouteChooser(supportAudioRoutes)
+        } else {
+            val isSpeakerOn = !_state.value.isSpeakerOn
+            val newRoute = if (isSpeakerOn) CallAudioState.ROUTE_SPEAKER else CallAudioState.ROUTE_WIRED_OR_EARPIECE
+            CallManager.setAudioRoute(newRoute)
+        }
     }
     fun toggleHold() = Unit // tương tự
     fun mergeCall() = Unit

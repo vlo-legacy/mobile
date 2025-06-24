@@ -21,6 +21,7 @@ const val START_NAME_WITH_SURNAME = "start_name_with_surname"
 const val LAST_USED_CONTACT_SOURCE = "last_used_contact_source"
 const val ALWAYS_SHOW_FULLSCREEN = "always_show_fullscreen"
 const val DISABLE_PROXIMITY_SENSOR = "disable_proximity_sensor"
+const val GROUP_SUBSEQUENT_CALLS = "group_subsequent_calls"
 const val BLOCK_UNKNOWN_NUMBERS = "block_unknown_numbers"
 const val BLOCK_HIDDEN_NUMBERS = "block_hidden_numbers"
 

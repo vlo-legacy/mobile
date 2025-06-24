@@ -39,7 +39,7 @@ import com.f19.resource.R
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun CallLogItemCard(entry: CallLogEntry, actionLongClick: () -> Unit, onSelect: () -> Unit, isSelected: Boolean, selectionMode: Boolean) {
+fun CallLogItemCardTest(entry: CallLogEntry, actionLongClick: () -> Unit, onSelect: () -> Unit, isSelected: Boolean, selectionMode: Boolean) {
     Row(
         Modifier
             .fillMaxWidth()

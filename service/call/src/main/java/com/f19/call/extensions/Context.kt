@@ -1,6 +1,7 @@
 package com.f19.call.extensions
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.app.NotificationManager
 import android.app.role.RoleManager
@@ -53,6 +54,8 @@ import com.f19.call.helpers.PREFS_KEY
 import com.f19.call.helpers.isNougatPlus
 import com.f19.call.helpers.isQPlus
 import com.f19.call.model.BlockedNumber
+import com.f19.call.model.SIMAccount
+import kotlin.toString
 
 //import com.f19.callscreening.helpers.Config
 
@@ -276,4 +279,33 @@ fun Context.deleteBlockedNumber(number: String): Boolean {
     } else {
         true
     }
+}
+
+@SuppressLint("MissingPermission")
+fun Context.getAvailableSIMCardLabels(): List<SIMAccount> {
+    val simAccounts = mutableListOf<SIMAccount>()
+    try {
+        telecomManager.callCapablePhoneAccounts.forEachIndexed { index, account ->
+            val phoneAccount = telecomManager.getPhoneAccount(account)
+            var label = phoneAccount.label.toString()
+            var address = phoneAccount.address.toString()
+            if (address.startsWith("tel:") && address.substringAfter("tel:").isNotEmpty()) {
+                address = Uri.decode(address.substringAfter("tel:"))
+                label += " ($address)"
+            }
+
+            simAccounts.add(
+                SIMAccount(
+                    id = index + 1,
+                    handle = phoneAccount.accountHandle,
+                    label = label,
+                    phoneNumber = address.substringAfter("tel:"),
+                    color = phoneAccount.highlightColor
+                )
+            )
+        }
+    } catch (ignored: Exception) {
+    }
+
+    return simAccounts
 }

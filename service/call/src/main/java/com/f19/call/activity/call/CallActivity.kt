@@ -53,6 +53,9 @@ class CallActivity : ComponentActivity() {
             return
         }
 
+        callViewModel.onEnableProximity = { enableProximitySensor() }
+        callViewModel.onDisableProximity = { disableProximitySensor() }
+
         audioManager.mode = AudioManager.MODE_IN_CALL
 
         addLockScreenFlags()
