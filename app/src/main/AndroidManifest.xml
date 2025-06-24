@@ -12,7 +12,11 @@
 
     <!-- 2 permission tùy chọn -->
     <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission android:name="android.permission.WRITE_SMS" />
     <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.provider.Telephony.SMS_RECEIVED" />
+    <uses-permission android:name="android.permission.RECEIVE_MMS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
 
@@ -59,20 +63,32 @@
         </activity>
         <activity
             android:name="com.f19.chat.message.activity.MessageActivity"
-            android:exported="true"
-            android:label="VLO"
-        android:windowSoftInputMode="adjustResize"
-            tools:ignore="MissingClass">
-        <intent-filter>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.DEFAULT" />
-            <action android:name="android.intent.action.SEND" />
-            <action android:name="android.intent.action.SENDTO" />
-            <category android:name="android.intent.category.DEFAULT" />
-            <data android:scheme="smsto" />
-            <data android:scheme="sms" />
-            <data android:mimeType="vnd.android-dir/mms-sms" />
-        </intent-filter>
+            android:parentActivityName="com.f19.truecaller.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.SENDTO" />
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="sms" />
+                <data android:scheme="smsto" />
+                <data android:scheme="mms" />
+                <data android:scheme="mmsto" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="*/*" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="*/*" />
+            </intent-filter>
         </activity>
         <activity
             android:name="com.f19.call.activity.call.CallActivity"
@@ -158,12 +174,35 @@
         <receiver
             android:name="com.f19.message.msg.WapPushReceiver"
             android:exported="true"
-            android:permission="android.permission.RECEIVE_SMS">
+            android:permission="android.permission.BROADCAST_WAP_PUSH">
             <intent-filter>
-                <action android:name="android.provider.Telephony.WAP_PUSH_RECEIVED"/>
-                <data android:mimeType="application/vnd.wap.mms-message"/>
+                <action android:name="android.provider.Telephony.WAP_PUSH_DELIVER" />
+
+                <data android:mimeType="application/vnd.wap.mms-message" />
+                <data android:mimeType="application/vnd.wap.sic" />
             </intent-filter>
         </receiver>
+
+<!--        <receiver android:name="com.f19.message.msg.SmsStatusSentReceiver" />-->
+<!--        <receiver android:name="com.f19.message.msg.SmsStatusDeliveredReceiver" />-->
+<!--        <receiver-->
+<!--            android:name="com.f19.message.msg.DirectReplyReceiver"-->
+<!--            android:enabled="true"-->
+<!--            android:exported="true">-->
+<!--            <intent-filter>-->
+<!--                <action android:name="com.f19.message.msg.action.reply" />-->
+<!--            </intent-filter>-->
+<!--        </receiver>-->
+
+<!--        <receiver-->
+<!--            android:name="com.f19.message.msg.DeleteSmsReceiver"-->
+<!--            android:enabled="true"-->
+<!--            android:exported="true">-->
+<!--            <intent-filter>-->
+<!--                <action android:name="com.f19.message.msg.action.delete" />-->
+<!--            </intent-filter>-->
+<!--        </receiver>-->
+
         <receiver
             android:name="com.f19.message.msg.MarkAsReadReceiver"
             android:exported="false">
@@ -174,9 +213,9 @@
         <receiver
             android:name="com.f19.message.msg.SmsReceiver"
             android:exported="true"
-            android:priority="2147483647"> <!-- Ưu tiên cao nhất -->
+            android:permission="android.permission.BROADCAST_SMS">
             <intent-filter>
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+                <action android:name="android.provider.Telephony.SMS_DELIVER" />
             </intent-filter>
         </receiver>
         <receiver
@@ -188,6 +227,19 @@
                 <action android:name="com.f19.truecaller.action.DECLINE_CALL" />
             </intent-filter>
         </receiver>
+        <service
+            android:name="com.f19.message.msg.HeadlessSmsSendService"
+            android:exported="true"
+            android:permission="android.permission.SEND_RESPOND_VIA_MESSAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.RESPOND_VIA_MESSAGE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="sms" />
+                <data android:scheme="smsto" />
+                <data android:scheme="mms" />
+                <data android:scheme="mmsto" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>
