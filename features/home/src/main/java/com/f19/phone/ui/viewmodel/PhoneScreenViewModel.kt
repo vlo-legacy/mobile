@@ -2,6 +2,9 @@ package com.f19.phone.ui.viewmodel
 
 import android.app.Application
 import android.content.Context
+import android.util.Log
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
@@ -15,8 +18,12 @@ import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.call.model.contacts.Contact
 import com.f19.contacts.ui.state.ContactsScreenState
+import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.local.model.CallLogEntry
 import com.f19.local.repository.CallLogRepository
+import com.f19.model.response.GetCountryResponse
+import com.f19.model.response.GetFavoriteContactsResponse
 //import com.f19.phone.data.CallLogRepository
 //import com.f19.phone.ui.view.CallLogEntry
 //import com.f19.phone.ui.view.CallType
@@ -32,22 +39,30 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.collections.firstOrNull
+import kotlin.collections.map
 
 @HiltViewModel
 class PhoneScreenViewModel @Inject constructor(
     application: Application,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val getFavoriteContactsUseCase: GetFavoriteContactsUseCase,
 ) : AndroidViewModel(application) {
 
-    private val repo = CallLogRepository(application)
+//    private val repo = CallLogRepository(application)
 
     private val _uiState = MutableStateFlow(PhoneScreenState())
     val state = _uiState.asStateFlow()
+
+    private val _favoriteContacts = mutableStateListOf<Contact>()
+    val favoriteContacts: SnapshotStateList<Contact> get() = _favoriteContacts
 
     private val recentsHelper = RecentsHelper(context)
 
     init {
         refreshCallLog()
+        getFavoriteContacts()
+        fetchFavoriteContacts()
     }
 
     fun refreshCallLog(loadAll: Boolean = true) {
@@ -130,45 +145,62 @@ class PhoneScreenViewModel @Inject constructor(
         return callLog
     }
 
-    val filteredLogs: StateFlow<List<RecentCall>> =
-        _uiState.map { state ->
-            state.recentCalls
-                .filter { entry ->
-                    when (state.selectedSegment) {
-                        Seg.ALL      -> true
-//                        Seg.BLOCKED  -> (entry as? RecentCall)?.isBlocked == true
-//                        Seg.FAVORITE -> (entry as? RecentCall)?.isFavorite == true
-                        Seg.BLOCKED  -> true
-                        Seg.FAVORITE -> true
-                    }
-                }
-                .filter { entry ->
-                    val term = state.searchQuery.trim().lowercase()
-                    term.isEmpty() ||
-                            (entry as? RecentCall)?.name?.lowercase()?.contains(term) == true
-                }
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
-        )
-
-
-    /** pull-to-refresh hoặc khi permission thay đổi */
     fun refresh() = refreshCallLog()
 
-    fun onSearchChange(q: String) {
-        _uiState.value.searchQuery = q
-    }
 
     fun onSegmentChange(seg: Seg) {
-//        _uiState.value.selectedSegment = seg
         _uiState.update { it.copy(selectedSegment = seg) }
     }
 
     fun onDialPadClick() {
         viewModelScope.launch {
-//            _events.send(PhoneScreenEvent.LaunchDialPad)
         }
+    }
+
+    private fun fetchFavoriteContacts() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            getFavoriteContactsUseCase.execute().onSuccess { response: GetFavoriteContactsResponse ->
+                Log.e("fetchFavoriteContacts", "Ok")
+            }.onFailure { ex ->
+                Log.e("fetchFavoriteContacts", "Failed to fetch countries", ex)
+
+            }
+        }
+    }
+
+    private fun getFavoriteContacts() {
+        ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
+            var allContacts = contacts
+
+            if (SMT_PRIVATE !in context.baseConfig.ignoredContactSources) {
+                val privateCursor = context?.getMyContactsCursor(favoritesOnly = true, withPhoneNumbersOnly = true)
+                val privateContacts = MyContactsContentProvider.getContacts(context, privateCursor).map {
+                    it.copy(starred = 1)
+                }
+                if (privateContacts.isNotEmpty()) {
+                    allContacts.addAll(privateContacts)
+                    allContacts.sort()
+                }
+            }
+            val favorites = contacts.filter { it.starred == 1 } as ArrayList<Contact>
+
+            _uiState.update { it.copy(favoriteCalls = favorites) }
+            _favoriteContacts.addAll(favorites)
+        }
+    }
+
+    private fun updateFavoriteContacts() {
+        _uiState.update { it.copy(favoriteCalls = _favoriteContacts.toList()) }
+    }
+
+    fun moveItem(fromIndex: Int, toIndex: Int) {
+        _favoriteContacts.add(toIndex, _favoriteContacts.removeAt(fromIndex))
+        updateFavoriteContacts()
+    }
+
+    fun removeItem(id: Int) {
+        _favoriteContacts.removeAll { it.id == id }
+        updateFavoriteContacts()
     }
 }

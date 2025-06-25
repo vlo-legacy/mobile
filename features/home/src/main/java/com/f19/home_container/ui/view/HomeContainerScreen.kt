@@ -342,7 +342,7 @@ fun HomeContainerScreen(
                     phone(navController = navController)
                     conversation(navController = navController)
                     contacts(navController = navController)
-                    account(navController = navController)
+//                    account(navController = navController)
                     generalSetting(navController = navController)
                 }
             }

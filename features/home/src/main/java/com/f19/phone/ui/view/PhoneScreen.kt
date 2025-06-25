@@ -1,6 +1,5 @@
 package com.f19.phone.ui.view
 
-import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,7 +8,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
@@ -18,6 +16,7 @@ import com.f19.phone.ui.viewmodel.PhoneScreenViewModel
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -28,24 +27,23 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.f19.phone.ui.event.PhoneScreenEvent
 import androidx.compose.material3.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import com.f19.common.constants.Destination
 import com.f19.designsystem.extensions.square
 import com.f19.phone.ui.state.Seg
-import com.f19.phone.ui.view.component.CallLogItemCard
+import com.f19.phone.ui.view.component.call_log.CallLogItemCard
 import com.f19.resource.R
 import fzPoppins
 
@@ -60,7 +58,7 @@ fun PhoneScreen(
     var filterMenu by remember { mutableStateOf(false) }
 //    val selectedSeg by viewModel.segFilter.collectAsState(initial = Seg.ALL)
 //    var searchQuery by remember { mutableStateOf("") }
-    val logs by viewModel.filteredLogs.collectAsState()
+//    val logs by viewModel.filteredLogs.collectAsState()
 //    val context = LocalContext.current
 //    //multiple select
     var selectedItems by remember { mutableStateOf(setOf<String>()) }
@@ -109,7 +107,7 @@ fun PhoneScreen(
             }
         }
     ) { padding ->
-        Column(Modifier.padding(padding)) {
+        Column(Modifier.padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(modifier = Modifier.height(5.dp))
             Box(modifier = Modifier.height(14.dp)) {
                 Row(
@@ -391,28 +389,161 @@ fun PhoneScreen(
                     )
                 }
             }
-            LazyColumn(
-//                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(logs, key = { it.getItemId() }) { log ->
-                    val isSelected = log.getItemId().toString() in selectedItems
-                    CallLogItemCard(
-                        log,
-                        actionLongClick = {
-                            if (!selectionMode) {
-                                selectionMode = true
-//                                toggleSelect()
-                            }
-                        },
-                        onSelect = {
-                            if (selectionMode) toggleSelect(log.getItemId().toString())
-                            else {
-                                navController.navigate(Destination.ViewProfile.path)
-                            }
-                        },
-                        isSelected = isSelected,
-                        selectionMode = selectionMode
+            if(state.selectedSegment==Seg.ALL){
+                if(state.recentCalls.isEmpty()){
+                    Spacer(modifier = Modifier.height(60.dp))
+                    Image(
+                        painter = painterResource(id = R.drawable.empty_log_call_list),
+                        contentDescription = null,
                     )
+                    Spacer(modifier = Modifier.height(40.dp))
+                    Text(
+                        text = "Bạn chưa thực hiện cuộc gọi nào",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp),
+                        style = TextStyle(
+                            fontSize = 18.75.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(600),
+                            color = Color(0xFF4A4A4A),
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                    Text(
+                        text = "Để gọi cho ai đó hãy nhấn vào danh bạ",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF9E9E9E),
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                }else{
+                    LazyColumn(
+                    ) {
+                        items(state.recentCalls, key = { it.getItemId() }) { log ->
+                            val isSelected = log.getItemId().toString() in selectedItems
+                            CallLogItemCard(
+                                log,
+                                actionLongClick = {
+                                    if (!selectionMode) {
+                                        selectionMode = true
+//                                toggleSelect()
+                                    }
+                                },
+                                onSelect = {
+                                    if (selectionMode) toggleSelect(log.getItemId().toString())
+                                    else {
+                                        navController.navigate(Destination.ViewProfile.path)
+                                    }
+                                },
+                                isSelected = isSelected,
+                                selectionMode = selectionMode
+                            )
+                        }
+                    }
+                }
+            }else if(state.selectedSegment==Seg.BLOCKED){
+                if(state.favoriteCalls.isEmpty()){
+                    Spacer(modifier = Modifier.height(60.dp))
+                    Image(
+                        painter = painterResource(id = R.drawable.empty_bloc_call_list),
+                        contentDescription = null,
+                    )
+                    Spacer(modifier = Modifier.height(40.dp))
+                    Text(
+                        text = "Bạn chưa chặn số điện thoại nào",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp),
+                        style = TextStyle(
+                            fontSize = 18.75.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(600),
+                            color = Color(0xFF4A4A4A),
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                    Text(
+                        text = "Bắt đầu trải nghiệm chặn ai đó trên VLO",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF9E9E9E),
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_add),
+                        contentDescription = null,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Thêm vào mục chặn",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF374151),
+
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(54.dp))
+                }else{
+
+                }
+            }else if(state.selectedSegment==Seg.FAVORITE){
+                if(state.blocContacts.isEmpty()){
+                    Spacer(modifier = Modifier.height(60.dp))
+                    Image(
+                        painter = painterResource(id = R.drawable.empty_call_list_favorite),
+                        contentDescription = null,
+                    )
+                    Spacer(modifier = Modifier.height(40.dp))
+                    Text(
+                        text = "Thêm vào các liên hệ yêu thích của bạn",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 24.dp),
+                        style = TextStyle(
+                            fontSize = 18.75.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(600),
+                            color = Color(0xFF4A4A4A),
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Image(
+                        painter = painterResource(id = R.drawable.ic_add),
+                        contentDescription = null,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Thêm vào yêu thích",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF374151),
+
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(54.dp))
+                }else{
+
                 }
             }
         }

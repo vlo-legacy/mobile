@@ -13,6 +13,6 @@ enum class HomeContainerDestinations(
     PHONE(R.string.phone, AppImages.drawable.call, Destination.Phone.path),
     CONVERSATION(R.string.message, AppImages.drawable.chat, Destination.Conversation.path),
     CONTACTS(R.string.contacts, AppImages.drawable.contacts, Destination.Contacts.path),
-    ACCOUNT(R.string.account, AppImages.drawable.user, Destination.Account.path),
+//    ACCOUNT(R.string.account, AppImages.drawable.user, Destination.Account.path),
     SETTING(R.string.setting, AppImages.drawable.setting, Destination.GeneralSetting.path),
 }

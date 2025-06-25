@@ -1,6 +1,4 @@
-package com.f19.phone.ui.view.component
-
-import kotlin.toString
+package com.f19.phone.ui.view.component.call_log
 
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -34,11 +32,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.f19.local.model.CallLogEntry
 import coil.compose.AsyncImage
-import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
-import com.f19.local.model.CallType
 import fzPoppins
 import com.f19.resource.R
 
