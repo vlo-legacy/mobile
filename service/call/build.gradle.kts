@@ -80,6 +80,11 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.accompanist.systemuicontroller)
 
+    //glide
+    implementation(libs.glide.compose)
+    api(libs.glide)
+    ksp(libs.glide.compiler)
+
     // Internal core
     implementation(project(":core:domain"))
     implementation(project(":core:model"))

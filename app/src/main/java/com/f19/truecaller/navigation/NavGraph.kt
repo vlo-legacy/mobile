@@ -34,7 +34,7 @@ fun NavGraph(
     val startDestination = if (hasToken) {
         NavRoute.HomeRoute.route
     } else {
-        NavRoute.HomeRoute.route
+        NavRoute.AuthRoute.route
     }
     NavHost(
         navController = navHostController,

@@ -58,6 +58,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:local"))
     implementation(project(":core:resource"))
+//    implementation(project(":service:call"))
 
     // coil
     implementation(libs.coil.kt.coil.compose)

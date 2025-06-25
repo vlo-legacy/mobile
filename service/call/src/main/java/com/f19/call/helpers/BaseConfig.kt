@@ -2,6 +2,7 @@ package com.f19.call.helpers
 
 import android.content.Context
 import com.f19.call.extensions.getSharedPrefs
+import kotlin.apply
 
 
 open class BaseConfig(val context: Context) {
@@ -46,4 +47,12 @@ open class BaseConfig(val context: Context) {
     var lastUsedContactSource: String
         get() = prefs.getString(LAST_USED_CONTACT_SOURCE, "")!!
         set(lastUsedContactSource) = prefs.edit().putString(LAST_USED_CONTACT_SOURCE, lastUsedContactSource).apply()
+
+    var blockUnknownNumbers: Boolean
+        get() = prefs.getBoolean(BLOCK_UNKNOWN_NUMBERS, false)
+        set(blockUnknownNumbers) = prefs.edit().putBoolean(BLOCK_UNKNOWN_NUMBERS, blockUnknownNumbers).apply()
+
+    var blockHiddenNumbers: Boolean
+        get() = prefs.getBoolean(BLOCK_HIDDEN_NUMBERS, false)
+        set(blockHiddenNumbers) = prefs.edit().putBoolean(BLOCK_HIDDEN_NUMBERS, blockHiddenNumbers).apply()
 }

@@ -5,6 +5,7 @@ import android.os.Looper
 import android.provider.ContactsContract
 import androidx.annotation.ChecksSdkIntAtLeast
 import com.f19.call.model.contacts.LocalContact
+import com.f19.call.extensions.times
 
 //
 const val DEFAULT_MIMETYPE = ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE
@@ -20,6 +21,9 @@ const val START_NAME_WITH_SURNAME = "start_name_with_surname"
 const val LAST_USED_CONTACT_SOURCE = "last_used_contact_source"
 const val ALWAYS_SHOW_FULLSCREEN = "always_show_fullscreen"
 const val DISABLE_PROXIMITY_SENSOR = "disable_proximity_sensor"
+const val GROUP_SUBSEQUENT_CALLS = "group_subsequent_calls"
+const val BLOCK_UNKNOWN_NUMBERS = "block_unknown_numbers"
+const val BLOCK_HIDDEN_NUMBERS = "block_hidden_numbers"
 
 // apps with special handling
 const val TELEGRAM_PACKAGE = "org.telegram.messenger"
@@ -40,6 +44,18 @@ fun ensureBackgroundThread(callback: () -> Unit) {
     }
 }
 
+const val HOUR_MINUTES = 60
+const val DAY_MINUTES = 24 * HOUR_MINUTES
+const val WEEK_MINUTES = DAY_MINUTES * 7
+const val MONTH_MINUTES = DAY_MINUTES * 30
+const val YEAR_MINUTES = DAY_MINUTES * 365
+
+const val MINUTE_SECONDS = 60
+const val HOUR_SECONDS = HOUR_MINUTES * 60
+const val DAY_SECONDS = DAY_MINUTES * 60
+const val WEEK_SECONDS = WEEK_MINUTES * 60
+const val MONTH_SECONDS = MONTH_MINUTES * 60
+const val YEAR_SECONDS = YEAR_MINUTES * 60
 
 // permissions
 const val PERMISSION_READ_STORAGE = 1
@@ -134,6 +150,21 @@ fun getEmptyLocalContact() = LocalContact(
 // sorting
 const val SORT_ORDER = "sort_order"
 
-private const val PATH = "com.f19.truecaller.action."//path den man call
+private const val PATH = "com.f19.truecaller.action."//dinh danh path den man call
 const val ACCEPT_CALL = PATH + "accept_call"
 const val DECLINE_CALL = PATH + "decline_call"
+
+val letterBackgroundColors = arrayListOf(
+    0xCCD32F2F,
+    0xCCC2185B,
+    0xCC1976D2,
+    0xCC0288D1,
+    0xCC0097A7,
+    0xCC00796B,
+    0xCC388E3C,
+    0xCC689F38,
+    0xCCF57C00,
+    0xCCE64A19
+)
+
+fun getQuestionMarks(size: Int) = ("?," * size).trimEnd(',')

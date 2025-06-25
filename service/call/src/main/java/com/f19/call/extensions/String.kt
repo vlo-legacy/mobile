@@ -4,6 +4,8 @@ import android.telephony.PhoneNumberUtils
 import com.f19.call.activity.call.state.CallState
 import java.text.Normalizer
 import java.util.Locale
+import kotlin.toString
+
 
 val normalizeRegex = "\\p{InCombiningDiacriticalMarks}+".toRegex()
 
@@ -43,3 +45,21 @@ fun Int.getFormattedDuration(): String {
     val seconds = this % 60
     return String.format("%02d:%02d", minutes, seconds)
 }
+
+fun String.isPhoneNumber(): Boolean {
+    return this.matches("^[0-9+\\-\\)\\( *#]+\$".toRegex())
+}
+
+fun String.trimToComparableNumber(): String {
+    // don't trim if it's not a phone number
+    if (!this.isPhoneNumber()) {
+        return this
+    }
+    val normalizedNumber = this.normalizeString()
+    val startIndex = Math.max(0, normalizedNumber.length - 9)
+    return normalizedNumber.substring(startIndex)
+}
+
+fun String.isBlockedNumberPattern() = contains("*")
+
+fun String.getNameLetter() = normalizeString().toCharArray().getOrNull(0)?.toString()?.uppercase(Locale.getDefault()) ?: "A"

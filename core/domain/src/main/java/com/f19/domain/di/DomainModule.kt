@@ -1,5 +1,7 @@
 package com.f19.domain.di
 
+import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.call.impl.GetFavoriteContactsImpl
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
@@ -29,6 +31,7 @@ import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.local.repository.impl.UserSettingLocalRepositoryImpl
+import com.f19.remote.call.CallRepository
 import com.f19.remote.quote.QuoteRepository
 import com.f19.remote.user.UserRepository
 import dagger.Module
@@ -131,4 +134,11 @@ object DomainModule {
         userRepository: UserRepository,
     ): UpdateBlockSettingUseCase =
         UpdateBlockSettingUseCaseImpl(userRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetFavoriteContactsUseCase(
+        callRepository: CallRepository,
+    ): GetFavoriteContactsUseCase =
+        GetFavoriteContactsImpl(callRepository)
 }

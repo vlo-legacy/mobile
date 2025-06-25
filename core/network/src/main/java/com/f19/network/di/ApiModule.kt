@@ -1,5 +1,6 @@
 package com.f19.network.di
 
+import com.f19.network.api.CallApi
 import com.f19.network.api.QuoteApi
 import com.f19.network.api.UserApi
 import dagger.Module
@@ -23,5 +24,11 @@ object ApiModule {
     @Provides
     fun provideUserApi(retrofit: Retrofit): UserApi {
         return retrofit.create(UserApi::class.java);
+    }
+
+    @Singleton
+    @Provides
+    fun provideCallApi(retrofit: Retrofit): CallApi {
+        return retrofit.create(CallApi::class.java);
     }
 }

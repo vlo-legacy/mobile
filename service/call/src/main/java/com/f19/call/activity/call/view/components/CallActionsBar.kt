@@ -15,8 +15,14 @@ import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Call
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -36,15 +42,15 @@ fun CallActionsBar(
     onEndCall: () -> Unit,
     onMore: () -> Unit,
 ) {
-    Row (
+    Row(
         modifier = Modifier
             .fillMaxWidth(),
 //            .padding(horizontal = 36.dp),
         horizontalArrangement = Arrangement.SpaceEvenly
-    ){
-        Column (
+    ) {
+        Column(
             horizontalAlignment = Alignment.CenterHorizontally
-        ){
+        ) {
             ActionItem(
                 icon = R.drawable.ic_mic_off,
                 label = "Mute",
@@ -64,9 +70,9 @@ fun CallActionsBar(
                     .height(20.dp)
             )
         }
-        Column (
+        Column(
             horizontalAlignment = Alignment.CenterHorizontally
-        ){
+        ) {
             ActionItem(
                 icon = R.drawable.ic_keypad,
                 label = "Keypad",
@@ -94,9 +100,9 @@ fun CallActionsBar(
                 )
             }
         }
-        Column (
+        Column(
             horizontalAlignment = Alignment.CenterHorizontally
-        ){
+        ) {
             ActionItem(
                 icon = R.drawable.ic_volume,
                 label = "Speaker",
@@ -122,15 +128,32 @@ private fun ActionItem(
     size: Modifier,
     onClick: () -> Unit
 ) {
+    var isSelected by remember { mutableStateOf(false) }
+    val backgroundColor = if (isSelected) Color(0xff50cc6c) else Color(0x66000000)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier
-//            .width(56.dp)
-//            .height(74.dp)
-            .clickable(onClick = onClick)
+        modifier = Modifier,
     ) {
         Spacer(modifier = Modifier.height(16.dp))
-        IconButton(onClick = onClick) {
+        Box(
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .background(backgroundColor)
+                .clickable {
+                    isSelected = !isSelected
+                    onClick()
+                },
+            contentAlignment = Alignment.Center
+        ) {
+//            IconButton(onClick = onClick) {
+//                Icon(
+//                    painter = painterResource(id = icon),
+//                    contentDescription = label,
+//                    tint = Color.White,
+//                    modifier = size
+//                )
+//            }
             Icon(
                 painter = painterResource(id = icon),
                 contentDescription = label,

@@ -54,9 +54,9 @@ class Config(context: Context) : BaseConfig(context) {
 //        get() = prefs.getInt(SHOW_TABS, ALL_TABS_MASK)
 //        set(showTabs) = prefs.edit().putInt(SHOW_TABS, showTabs).apply()
 //
-//    var groupSubsequentCalls: Boolean
-//        get() = prefs.getBoolean(GROUP_SUBSEQUENT_CALLS, true)
-//        set(groupSubsequentCalls) = prefs.edit().putBoolean(GROUP_SUBSEQUENT_CALLS, groupSubsequentCalls).apply()
+    var groupSubsequentCalls: Boolean
+        get() = prefs.getBoolean(GROUP_SUBSEQUENT_CALLS, true)
+        set(groupSubsequentCalls) = prefs.edit().putBoolean(GROUP_SUBSEQUENT_CALLS, groupSubsequentCalls).apply()
 //
 //    var openDialPadAtLaunch: Boolean
 //        get() = prefs.getBoolean(OPEN_DIAL_PAD_AT_LAUNCH, false)
