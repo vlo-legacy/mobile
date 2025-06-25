@@ -40,19 +40,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import com.f19.call.model.contacts.Contact
 import com.f19.common.constants.Destination
 import com.f19.designsystem.extensions.square
 import com.f19.phone.ui.state.Seg
 import com.f19.phone.ui.view.component.call_log.CallLogItemCard
+//import com.f19.phone.ui.view.component.favorite_contacts.SimpleReorderableLazyVerticalGridScreen
 import com.f19.resource.R
 import fzPoppins
+import com.f19.phone.ui.view.component.favorite_contacts.VerticalGrid
 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PhoneScreen(
     navController: NavController,
-    viewModel: PhoneScreenViewModel
+    viewModel: PhoneScreenViewModel,
 ) {
     val state by viewModel.state.collectAsState()
     var filterMenu by remember { mutableStateOf(false) }
@@ -449,7 +452,7 @@ fun PhoneScreen(
                     }
                 }
             }else if(state.selectedSegment==Seg.BLOCKED){
-                if(state.favoriteCalls.isEmpty()){
+                if(state.blocContacts.isEmpty()){
                     Spacer(modifier = Modifier.height(60.dp))
                     Image(
                         painter = painterResource(id = R.drawable.empty_bloc_call_list),
@@ -504,7 +507,7 @@ fun PhoneScreen(
 
                 }
             }else if(state.selectedSegment==Seg.FAVORITE){
-                if(state.blocContacts.isEmpty()){
+                if(state.favoriteCalls.isEmpty()){
                     Spacer(modifier = Modifier.height(60.dp))
                     Image(
                         painter = painterResource(id = R.drawable.empty_call_list_favorite),
@@ -543,7 +546,9 @@ fun PhoneScreen(
                     )
                     Spacer(modifier = Modifier.height(54.dp))
                 }else{
-
+                    VerticalGrid(
+                        vm = viewModel,modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
         }

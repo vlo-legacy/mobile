@@ -7,17 +7,6 @@ import com.f19.call.model.contacts.Contact
 enum class Seg { ALL, BLOCKED, FAVORITE }
 
 data class PhoneScreenState(
-//    val phoneNumber: String = "",
-//    val countryCode: String = "+84",
-//    val countryFlagRes: Int = R.drawable.vn,
-//    val selectedCountryData: CountryData = CountryData(R.drawable.vn, "Việt Nam", "+84"),
-//    val isContinueEnabled: Boolean = false,
-//    val showCountrySheet: Boolean = false,
-//    val countrySearchQuery: String = "",
-//    val countries: List<CountryData> = emptyList(),
-//    val countriesSearch: List<CountryData> = emptyList(),
-//    val error: String? = null,
-//    val checkPhoneData : CheckPhoneData?=null,
     val isLoading: Boolean = false,
     var allLogs: List<CallLogItem> =  arrayListOf(),
     var searchQuery: String = "",

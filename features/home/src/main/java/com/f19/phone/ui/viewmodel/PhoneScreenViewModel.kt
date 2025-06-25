@@ -3,7 +3,10 @@ package com.f19.phone.ui.viewmodel
 import android.app.Application
 import android.content.Context
 import android.util.Log
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -31,6 +34,7 @@ import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.phone.ui.event.PhoneScreenEvent
 import com.f19.phone.ui.state.PhoneScreenState
 import com.f19.phone.ui.state.Seg
+import com.f19.phone.ui.view.component.favorite_contacts.ItemData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +42,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import org.burnoutcrew.reorderable.ItemPosition
 import javax.inject.Inject
 import kotlin.collections.firstOrNull
 import kotlin.collections.map
@@ -186,21 +191,29 @@ class PhoneScreenViewModel @Inject constructor(
             val favorites = contacts.filter { it.starred == 1 } as ArrayList<Contact>
 
             _uiState.update { it.copy(favoriteCalls = favorites) }
+            dogs=listContactToItemData()
             _favoriteContacts.addAll(favorites)
         }
     }
 
-    private fun updateFavoriteContacts() {
-        _uiState.update { it.copy(favoriteCalls = _favoriteContacts.toList()) }
-    }
 
-    fun moveItem(fromIndex: Int, toIndex: Int) {
-        _favoriteContacts.add(toIndex, _favoriteContacts.removeAt(fromIndex))
-        updateFavoriteContacts()
+    fun moveFavorite(from: ItemPosition, to: ItemPosition) {
+        dogs = dogs.toMutableList().apply {
+            add(to.index, removeAt(from.index))
+        }
     }
-
-    fun removeItem(id: Int) {
-        _favoriteContacts.removeAll { it.id == id }
-        updateFavoriteContacts()
+    var dogs by mutableStateOf(emptyList<ItemData>())
+    fun listContactToItemData(): List<ItemData>{
+        return _uiState.value.favoriteCalls.mapIndexed { index, contact ->
+            val title = if (index % 10 == 0) "Locked" else contact.name
+            val isLocked = index % 10 == 0
+            ItemData(
+                title = title,
+                key = "id${contact.id}",
+                isLocked = isLocked
+            )
+        }
     }
+    fun isFavoriteDragEnabled(draggedOver: ItemPosition, dragging: ItemPosition) = dogs.getOrNull(draggedOver.index)?.isLocked != true
+//    fun isDogDragEnabled(draggedOver: ItemPosition, dragging: ItemPosition) = listContactToItemData().getOrNull(draggedOver.index)?.isLocked != true
 }
