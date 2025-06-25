@@ -2,6 +2,7 @@ package com.f19.chat.message.viewmodel
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.Telephony
@@ -157,6 +158,7 @@ class MessageViewModel @Inject constructor(
         _selectedSim.value = sim
     }
 
+
     fun sendMessage(threadId: Long, text: String) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -167,6 +169,17 @@ class MessageViewModel @Inject constructor(
                     SmsManager.getSmsManagerForSubscriptionId(it.subscriptionId)
                 } ?: SmsManager.getDefault()
                 smsManager.sendTextMessage(phoneNumber, null, text, null, null)
+
+                // Ghi tin nhắn đã gửi vào Content Provider
+                val values = ContentValues().apply {
+                    put(Telephony.Sms.ADDRESS, phoneNumber)
+                    put(Telephony.Sms.BODY, text)
+                    put(Telephony.Sms.DATE, System.currentTimeMillis())
+                    put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT)
+                    put(Telephony.Sms.THREAD_ID, threadId)
+                }
+                context.contentResolver.insert(Telephony.Sms.CONTENT_URI, values)
+
                 _messages.value = _messages.value + Message(text, System.currentTimeMillis(), true)
             } catch (e: Exception) {
                 _error.value = "Lỗi khi gửi tin nhắn: ${e.message}"
@@ -175,7 +188,6 @@ class MessageViewModel @Inject constructor(
             }
         }
     }
-
     @SuppressLint("Range")
     private fun getPhoneNumberFromThreadId(threadId: Long): String {
         var phoneNumber: String? = null

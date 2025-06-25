@@ -1,38 +1,39 @@
 package com.f19.chat.conversation.view
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.provider.Telephony
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.*
-import android.Manifest
 import androidx.hilt.navigation.compose.hiltViewModel
-import android.util.Log
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.navigation.NavController
 import com.f19.chat.conversation.viewmodel.Conversation
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
-import com.f19.common.constants.Destination
-import com.f19.common.constants.NavRoute
-import com.f19.resource.R
+import java.text.SimpleDateFormat
+import java.util.*
 
 @Composable
 fun ConversationScreen(
@@ -40,18 +41,43 @@ fun ConversationScreen(
     viewModel: ConversationViewModel = hiltViewModel()
 ) {
     val hasSmsPermission by viewModel.hasSmsPermission.collectAsState()
-    var showPermissionDialog by remember { mutableStateOf<Boolean>(!hasSmsPermission) }
+    var showPermissionDialog by remember { mutableStateOf(!hasSmsPermission) }
+    val context = LocalContext.current
 
-    val requestPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
+    val requestPermissionsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        android.util.Log.d("ConversationScreen", "Permissions result: $permissions")
         viewModel.updatePermissionStatus()
-        showPermissionDialog = !isGranted
-        if (isGranted) viewModel.loadConversations()
+        showPermissionDialog = !permissions.all { it.value }
+        if (permissions.all { it.value }) viewModel.loadConversations()
     }
 
     LaunchedEffect(hasSmsPermission) {
-        if (hasSmsPermission) {
+        if (!hasSmsPermission) {
+            android.util.Log.d("ConversationScreen", "Requesting permissions")
+            requestPermissionsLauncher.launch(
+                arrayOf(
+                    Manifest.permission.READ_SMS,
+                    Manifest.permission.RECEIVE_SMS,
+                    Manifest.permission.SEND_SMS,
+                    Manifest.permission.RECEIVE_MMS,
+                    Manifest.permission.POST_NOTIFICATIONS
+                )
+            )
+        } else if (!isDefaultSmsApp(context)) {
+            android.util.Log.d("ConversationScreen", "Not default SMS app, requesting change")
+            val intent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
+            intent.putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, context.packageName)
+            context.startActivity(intent)
+        } else {
+            android.util.Log.d("ConversationScreen", "Permissions granted, loading conversations")
+            requestNotificationSettings(context)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val intent = Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                intent.data = android.net.Uri.parse("package:${context.packageName}")
+                context.startActivity(intent)
+            }
             viewModel.loadConversations()
         }
     }
@@ -59,10 +85,20 @@ fun ConversationScreen(
     if (showPermissionDialog && !hasSmsPermission) {
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
-            title = { Text("Yêu cầu quyền truy cập SMS") },
-            text = { Text("Ứng dụng cần quyền đọc SMS để hiển thị danh sách hội thoại. Vui lòng cấp quyền để tiếp tục.") },
+            title = { Text("Yêu cầu quyền truy cập") },
+            text = { Text("Ứng dụng cần quyền đọc và nhận SMS/MMS để hiển thị tin nhắn. Vui lòng cấp quyền để tiếp tục.") },
             confirmButton = {
-                Button(onClick = { requestPermissionLauncher.launch(Manifest.permission.READ_SMS) }) {
+                Button(onClick = {
+                    requestPermissionsLauncher.launch(
+                        arrayOf(
+                            Manifest.permission.READ_SMS,
+                            Manifest.permission.RECEIVE_SMS,
+                            Manifest.permission.SEND_SMS,
+                            Manifest.permission.RECEIVE_MMS,
+                            Manifest.permission.POST_NOTIFICATIONS
+                        )
+                    )
+                }) {
                     Text("Cấp quyền")
                 }
             },
@@ -87,7 +123,7 @@ fun ConversationScreen(
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier
-                    .horizontalScroll(rememberScrollState()) // Cho phép scroll ngang
+                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 4.dp)
             ) {
                 listOf(
@@ -123,8 +159,8 @@ fun ConversationScreen(
                             if (isSelected) Color.Transparent else Color(0xFF24A85D)
                         ),
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF24A85D), // Màu xanh khi chọn
-                            containerColor = Color(0xFFE0E0E0), // Màu xám khi chưa chọn
+                            selectedContainerColor = Color(0xFF24A85D),
+                            containerColor = Color(0xFFE0E0E0),
                             disabledContainerColor = Color.Transparent,
                         )
                     )
@@ -154,7 +190,7 @@ fun ConversationScreen(
                 } else {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(12.dp) // Thêm khoảng cách giữa các item
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(conversations) { conversation ->
                             ConversationItem(
@@ -186,7 +222,7 @@ fun ConversationItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
-            modifier = Modifier.size(50.dp) // Kích thước avatar
+            modifier = Modifier.size(50.dp)
         ) {
             // Avatar
             Box(
@@ -207,8 +243,8 @@ fun ConversationItem(
                 Box(
                     modifier = Modifier
                         .size(20.dp)
-                        .align(Alignment.TopEnd) // Căn góc trên bên phải
-                        .offset(x = 4.dp, y = (-4).dp) // Điều chỉnh vị trí chồng lên ngoài góc
+                        .align(Alignment.TopEnd)
+                        .offset(x = 4.dp, y = (-4).dp)
                         .background(Color(0xFF4CAF50), shape = CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
@@ -228,12 +264,12 @@ fun ConversationItem(
                 text = conversation.contactName ?: conversation.phoneNumber,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
-                color = if (conversation.unreadCount > 0) Color.White else Color.Black
+                color = if (conversation.unreadCount > 0) Color.Black else Color.Black
             )
             Text(
                 text = conversation.lastMessage,
                 fontSize = 14.sp,
-                color = if (conversation.unreadCount > 0) Color.Green else Color.Gray,
+                color = if (conversation.unreadCount > 0) Color.Black else Color.Gray,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -243,64 +279,80 @@ fun ConversationItem(
             Text(
                 text = formatTimestamp(conversation.timestamp),
                 fontSize = 12.sp,
-                color = if (conversation.unreadCount > 0) Color.White else Color.Gray
+                color = if (conversation.unreadCount > 0) Color.Black else Color.Gray
             )
         }
     }
 }
 
 fun formatTimestamp(timestamp: Long): String {
-    val currentDate = java.util.Calendar.getInstance().time
-    val messageDate = java.util.Date(timestamp)
-    val calendar = java.util.Calendar.getInstance().apply { time = messageDate }
-    val today = java.util.Calendar.getInstance().apply {
-        set(java.util.Calendar.HOUR_OF_DAY, 0)
-        set(java.util.Calendar.MINUTE, 0)
-        set(java.util.Calendar.SECOND, 0)
-        set(java.util.Calendar.MILLISECOND, 0)
+    val currentDate = Calendar.getInstance().time
+    val messageDate = Date(timestamp)
+    val calendar = Calendar.getInstance().apply { time = messageDate }
+    val today = Calendar.getInstance().apply {
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
     }
-    val yesterday = java.util.Calendar.getInstance().apply {
-        add(java.util.Calendar.DAY_OF_YEAR, -1)
-        set(java.util.Calendar.HOUR_OF_DAY, 0)
-        set(java.util.Calendar.MINUTE, 0)
-        set(java.util.Calendar.SECOND, 0)
-        set(java.util.Calendar.MILLISECOND, 0)
+    val yesterday = Calendar.getInstance().apply {
+        add(Calendar.DAY_OF_YEAR, -1)
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
     }
-    val oneWeekAgo = java.util.Calendar.getInstance().apply {
-        add(java.util.Calendar.DAY_OF_YEAR, -7)
-        set(java.util.Calendar.HOUR_OF_DAY, 0)
-        set(java.util.Calendar.MINUTE, 0)
-        set(java.util.Calendar.SECOND, 0)
-        set(java.util.Calendar.MILLISECOND, 0)
+    val oneWeekAgo = Calendar.getInstance().apply {
+        add(Calendar.DAY_OF_YEAR, -7)
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
     }
 
     return when {
         calendar.timeInMillis >= today.timeInMillis -> {
-            val formatter = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+            val formatter = SimpleDateFormat("HH:mm", Locale.getDefault())
             formatter.format(messageDate)
         }
         calendar.timeInMillis >= yesterday.timeInMillis -> "Hôm qua"
         calendar.timeInMillis >= oneWeekAgo.timeInMillis -> {
-            val dayOfWeek = when (calendar.get(java.util.Calendar.DAY_OF_WEEK)) {
-                java.util.Calendar.MONDAY -> "Th 2"
-                java.util.Calendar.TUESDAY -> "Th 3"
-                java.util.Calendar.WEDNESDAY -> "Th 4"
-                java.util.Calendar.THURSDAY -> "Th 5"
-                java.util.Calendar.FRIDAY -> "Th 6"
-                java.util.Calendar.SATURDAY -> "Th 7"
-                java.util.Calendar.SUNDAY -> "CN"
+            val dayOfWeek = when (calendar.get(Calendar.DAY_OF_WEEK)) {
+                Calendar.MONDAY -> "Th 2"
+                Calendar.TUESDAY -> "Th 3"
+                Calendar.WEDNESDAY -> "Th 4"
+                Calendar.THURSDAY -> "Th 5"
+                Calendar.FRIDAY -> "Th 6"
+                Calendar.SATURDAY -> "Th 7"
+                Calendar.SUNDAY -> "CN"
                 else -> ""
             }
             dayOfWeek
         }
         else -> {
-            val formatter = java.text.SimpleDateFormat("dd 'thg' M", java.util.Locale.getDefault())
+            val formatter = SimpleDateFormat("dd 'thg' M", Locale.getDefault())
             formatter.format(messageDate)
         }
     }
 }
 
-// Enum để định nghĩa các segment (tab)
+fun isDefaultSmsApp(context: Context): Boolean {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        context.packageName == Telephony.Sms.getDefaultSmsPackage(context)
+    } else {
+        true
+    }
+}
+
+fun requestNotificationSettings(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        intent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
+        intent.putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, "message_channel")
+        context.startActivity(intent)
+    }
+}
+
 enum class Seg {
     INBOX, UNREAD, OTP, BLOCKED
 }

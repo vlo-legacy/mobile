@@ -1,21 +1,131 @@
 package com.f19.message.msg
 
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.util.Log
+import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.os.Build
+import android.provider.Telephony
+import android.telephony.SmsManager
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
+import androidx.core.content.ContextCompat
+import com.f19.common.Events
+import org.greenrobot.eventbus.EventBus
 
 class DirectReplyReceiver : BroadcastReceiver() {
+
+    companion object {
+        private const val CHANNEL_ID = "message_channel"
+        private const val CHANNEL_NAME = "Tin nhắn"
+        private const val REPLY_ACTION = "com.f19.message.msg.action.reply"
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == "com.f19.message.msg.action.reply") {
-            val replyText = RemoteInput.getResultsFromIntent(intent)?.getCharSequence("key_text_reply")
-            val number = intent.getStringExtra("number")
-            if (replyText != null && number != null) {
-                Log.d("DirectReplyReceiver", "Reply to $number: $replyText")
-                val smsManager = android.telephony.SmsManager.getDefault()
-                smsManager.sendTextMessage(number, null, replyText.toString(), null, null)
+        android.util.Log.d("DirectReplyReceiver", "Received intent: ${intent.action}")
+        if (intent.action == REPLY_ACTION) {
+            // Kiểm tra quyền SEND_SMS
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
+                android.util.Log.d("DirectReplyReceiver", "Missing SEND_SMS permission")
+                return
             }
+
+            try {
+                // Tạo notification channel
+                createNotificationChannel(context)
+
+                val threadId = intent.getLongExtra("THREAD_ID", 0L)
+                val address = intent.getStringExtra("ADDRESS") ?: return
+                val replyText = RemoteInput.getResultsFromIntent(intent)?.getCharSequence("REPLY_TEXT")?.toString() ?: return
+                android.util.Log.d("DirectReplyReceiver", "Processing reply: address=$address, replyText=$replyText")
+
+                // Gửi tin nhắn
+                val smsManager = SmsManager.getDefault()
+                smsManager.sendTextMessage(address, null, replyText, null, null)
+
+                // Lưu tin nhắn vào cơ sở dữ liệu hệ thống
+                val values = android.content.ContentValues().apply {
+                    put(Telephony.Sms.ADDRESS, address)
+                    put(Telephony.Sms.BODY, replyText)
+                    put(Telephony.Sms.DATE, System.currentTimeMillis())
+                    put(Telephony.Sms.READ, 1)
+                    put(Telephony.Sms.THREAD_ID, threadId)
+                    put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT)
+                }
+                context.contentResolver.insert(Telephony.Sms.Sent.CONTENT_URI, values)
+                android.util.Log.d("DirectReplyReceiver", "Inserted sent SMS")
+
+                // Gửi sự kiện EventBus để cập nhật hội thoại
+                EventBus.getDefault().post(Events.RefreshConversations())
+                android.util.Log.d("DirectReplyReceiver", "Posted RefreshConversations event")
+
+                // Hiển thị thông báo xác nhận
+                showNotification(context, threadId, address, replyText)
+            } catch (e: SecurityException) {
+                android.util.Log.e("DirectReplyReceiver", "SecurityException: ${e.message}")
+                e.printStackTrace()
+            }
+        }
+    }
+
+    private fun createNotificationChannel(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val audioAttributes = AudioAttributes.Builder()
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                .build()
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                CHANNEL_NAME,
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Kênh thông báo cho tin nhắn SMS/MMS"
+                setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI, audioAttributes)
+                enableVibration(true)
+                vibrationPattern = longArrayOf(0, 200, 100, 200)
+            }
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.createNotificationChannel(channel)
+            android.util.Log.d("DirectReplyReceiver", "Notification channel created/updated: $CHANNEL_ID")
+        }
+    }
+
+    private fun showNotification(context: Context, threadId: Long, address: String, replyText: String) {
+        val notificationId = threadId.hashCode()
+        android.util.Log.d("DirectReplyReceiver", "App log: Creating confirmation notification for address: $address")
+
+        val inboxStyle = NotificationCompat.InboxStyle()
+            .setBigContentTitle("Đã gửi tới $address")
+            .setSummaryText("1 tin nhắn đã gửi")
+            .addLine(replyText)
+
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.sym_action_chat)
+            .setContentTitle("Đã gửi tới $address")
+            .setContentText(replyText)
+            .setStyle(inboxStyle)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI)
+            .setVibrate(longArrayOf(0, 200, 100, 200))
+            .setAutoCancel(true)
+            .setGroup(address)
+            .setGroupSummary(true)
+            .build()
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+            @Suppress("MissingPermission")
+            with(NotificationManagerCompat.from(context)) {
+                notify(notificationId, notification)
+                android.util.Log.d("DirectReplyReceiver", "Notification posted: threadId=$threadId, notificationId=$notificationId")
+            }
+        } else {
+            android.util.Log.d("DirectReplyReceiver", "Missing POST_NOTIFICATIONS permission")
         }
     }
 }

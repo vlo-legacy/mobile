@@ -185,23 +185,23 @@
 
 <!--        <receiver android:name="com.f19.message.msg.SmsStatusSentReceiver" />-->
 <!--        <receiver android:name="com.f19.message.msg.SmsStatusDeliveredReceiver" />-->
-<!--        <receiver-->
-<!--            android:name="com.f19.message.msg.DirectReplyReceiver"-->
-<!--            android:enabled="true"-->
-<!--            android:exported="true">-->
-<!--            <intent-filter>-->
-<!--                <action android:name="com.f19.message.msg.action.reply" />-->
-<!--            </intent-filter>-->
-<!--        </receiver>-->
+        <receiver
+            android:name="com.f19.message.msg.DirectReplyReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.f19.message.msg.action.reply" />
+            </intent-filter>
+        </receiver>
 
-<!--        <receiver-->
-<!--            android:name="com.f19.message.msg.DeleteSmsReceiver"-->
-<!--            android:enabled="true"-->
-<!--            android:exported="true">-->
-<!--            <intent-filter>-->
-<!--                <action android:name="com.f19.message.msg.action.delete" />-->
-<!--            </intent-filter>-->
-<!--        </receiver>-->
+        <receiver
+            android:name="com.f19.message.msg.DeleteSmsReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.f19.message.msg.action.delete" />
+            </intent-filter>
+        </receiver>
 
         <receiver
             android:name="com.f19.message.msg.MarkAsReadReceiver"
