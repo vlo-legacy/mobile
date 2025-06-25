@@ -1,4 +1,4 @@
-package com.f19.home_container.ui.view.compose
+package com.f19.common.utils
 
 import android.content.Context
 import android.content.Intent
@@ -6,7 +6,6 @@ import android.os.Build
 import android.provider.Telephony
 import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
-import androidx.core.content.ContextCompat.getSystemService
 import android.app.role.RoleManager
 
 // Hàm tái sử dụng để yêu cầu quyền SMS mặc định

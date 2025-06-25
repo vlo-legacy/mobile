@@ -19,6 +19,7 @@ import androidx.window.core.layout.WindowWidthSizeClass
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.navigation.compose.NavHost
 import androidx.compose.ui.Modifier
@@ -63,15 +64,16 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.core.content.ContextCompat.getSystemService
-import com.f19.home_container.ui.view.compose.requestDefaultSmsRole
+import com.f19.common.utils.requestDefaultSmsRole
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
@@ -97,6 +99,7 @@ fun HomeContainerScreen(
     val context = LocalContext.current
     var isDefaultDialer by remember { mutableStateOf(false) }
     var isDefaultSms by remember { mutableStateOf(false) } // Trạng thái cho SMS mặc định
+    var shouldRequestSms by remember { mutableStateOf(false) } // Kiểm soát yêu cầu SMS
 
     // Trang hiện tại
     var currentDestination by rememberSaveable { mutableStateOf(HomeContainerDestinations.PHONE) }
@@ -148,6 +151,7 @@ fun HomeContainerScreen(
             Log.d("HomeContainerScreen", "Quyền SMS mặc định được cấp")
         } else {
             Log.w("HomeContainerScreen", "Quyền SMS mặc định không được cấp")
+            // Cho phép tiếp tục ngay cả khi không cấp quyền
         }
     }
 
@@ -155,9 +159,7 @@ fun HomeContainerScreen(
     val mandatory = listOf(
         Manifest.permission.CALL_PHONE,
         Manifest.permission.READ_CALL_LOG,
-        Manifest.permission.READ_CONTACTS,
-        Manifest.permission.READ_SMS,
-        Manifest.permission.SEND_SMS
+        Manifest.permission.READ_CONTACTS
     ).map { perm ->
         permissionsState.permissions.first { it.permission == perm }
     }
@@ -190,11 +192,12 @@ fun HomeContainerScreen(
         }
     }
 
-    // Yêu cầu quyền SMS bằng hàm tái sử dụng
-    LaunchedEffect(allMandatoryGranted) {
-        if (allMandatoryGranted) {
+    // Yêu cầu quyền SMS khi cần (thủ công qua nút)
+    LaunchedEffect(shouldRequestSms) {
+        if (shouldRequestSms && allMandatoryGranted) {
             requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
                 isDefaultSms = granted
+                shouldRequestSms = false // Đặt lại sau khi hoàn thành
             }
         }
     }
@@ -245,7 +248,7 @@ fun HomeContainerScreen(
             )
         }
     ) {
-        if (allMandatoryGranted && isDefaultSms) {
+        if (allMandatoryGranted) { // Chỉ kiểm tra allMandatoryGranted, bỏ điều kiện isDefaultSms
             NavigationSuiteScaffold(
                 navigationSuiteColors = NavigationSuiteDefaults.colors(
                     navigationBarContainerColor = Color.White,
@@ -330,11 +333,21 @@ fun HomeContainerScreen(
                 }
             }
         } else {
-            PermissionLockScreen(
-                onContinue = { viewModel.onManageClicked() },
-                privacyPolicyUrl = "",
-                eulaUrl = ""
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                PermissionLockScreen(
+                    onContinue = { viewModel.onManageClicked() },
+                    privacyPolicyUrl = "",
+                    eulaUrl = ""
+                )
+                Button(
+                    onClick = { shouldRequestSms = true },
+                    modifier = Modifier.padding(top = 16.dp)
+                ) {
+                    Text("Đặt làm ứng dụng SMS mặc định")
+                }
+            }
         }
     }
 }

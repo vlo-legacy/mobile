@@ -1,9 +1,13 @@
 package com.f19.chat.conversation.view
 
 import android.Manifest
+import android.app.Activity
+import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.provider.Telephony
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -32,6 +36,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.chat.conversation.viewmodel.Conversation
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
+import com.f19.common.utils.requestDefaultSmsRole
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -44,6 +49,7 @@ fun ConversationScreen(
     var showPermissionDialog by remember { mutableStateOf(!hasSmsPermission) }
     val context = LocalContext.current
 
+    // Launcher cho yêu cầu quyền
     val requestPermissionsLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -52,6 +58,24 @@ fun ConversationScreen(
         showPermissionDialog = !permissions.all { it.value }
         if (permissions.all { it.value }) viewModel.loadConversations()
     }
+
+    // Launcher cho yêu cầu SMS mặc định
+    val smsRoleLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val isDefault = result.resultCode == Activity.RESULT_OK
+        android.util.Log.d("ConversationScreen", "SMS default status: $isDefault")
+    }
+
+    // Launcher cho yêu cầu thông báo
+    val notificationSettingsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { }
+
+    // Launcher cho yêu cầu tối ưu hóa pin
+    val batteryOptimizationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { }
 
     LaunchedEffect(hasSmsPermission) {
         if (!hasSmsPermission) {
@@ -65,19 +89,8 @@ fun ConversationScreen(
                     Manifest.permission.POST_NOTIFICATIONS
                 )
             )
-        } else if (!isDefaultSmsApp(context)) {
-            android.util.Log.d("ConversationScreen", "Not default SMS app, requesting change")
-            val intent = Intent(Telephony.Sms.Intents.ACTION_CHANGE_DEFAULT)
-            intent.putExtra(Telephony.Sms.Intents.EXTRA_PACKAGE_NAME, context.packageName)
-            context.startActivity(intent)
         } else {
             android.util.Log.d("ConversationScreen", "Permissions granted, loading conversations")
-            requestNotificationSettings(context)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val intent = Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-                intent.data = android.net.Uri.parse("package:${context.packageName}")
-                context.startActivity(intent)
-            }
             viewModel.loadConversations()
         }
     }
@@ -172,6 +185,50 @@ fun ConversationScreen(
                     text = "Vui lòng cấp quyền đọc SMS để xem danh sách hội thoại.",
                     modifier = Modifier.padding(16.dp)
                 )
+            } else if (hasSmsPermission && !isDefaultSmsApp(context)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Không có quyền SMS mặc định. Một số tính năng có thể bị hạn chế.",
+                        color = Color.Red,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+                    Button(
+                        onClick = {
+                            requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
+                                android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
+                            }
+                        }
+                    ) {
+                        Text("Đặt làm ứng dụng SMS mặc định")
+                    }
+                    Button(
+                        onClick = {
+                            val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            notificationSettingsLauncher.launch(intent)
+                        },
+                        modifier = Modifier.padding(top = 8.dp)
+                    ) {
+                        Text("Cài đặt thông báo")
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                        Button(
+                            onClick = {
+                                val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                                intent.data = Uri.parse("package:${context.packageName}")
+                                batteryOptimizationLauncher.launch(intent)
+                            },
+                            modifier = Modifier.padding(top = 8.dp)
+                        ) {
+                            Text("Tắt tối ưu hóa pin")
+                        }
+                    }
+                }
             } else {
                 val conversations by viewModel.conversations.collectAsState()
                 val isLoading by viewModel.isLoading.collectAsState()
@@ -338,9 +395,11 @@ fun formatTimestamp(timestamp: Long): String {
 
 fun isDefaultSmsApp(context: Context): Boolean {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        context.packageName == Telephony.Sms.getDefaultSmsPackage(context)
+        val roleManager = context.getSystemService(RoleManager::class.java)!!
+        roleManager.isRoleHeld(RoleManager.ROLE_SMS)
     } else {
-        true
+        val defaultSmsPackage = Telephony.Sms.getDefaultSmsPackage(context)
+        defaultSmsPackage == context.packageName
     }
 }
 
