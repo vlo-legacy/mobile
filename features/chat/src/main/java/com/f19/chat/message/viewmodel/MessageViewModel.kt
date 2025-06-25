@@ -14,15 +14,18 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class Message(
     val text: String,
     val timestamp: Long,
-    val isSent: Boolean
+    val isSent: Boolean,
+    var isRead: Boolean = false // Thêm trường isRead để theo dõi trạng thái đã đọc
 )
 
 data class SimInfo(
@@ -102,7 +105,8 @@ class MessageViewModel @Inject constructor(
                             Telephony.Sms.ADDRESS,
                             Telephony.Sms.BODY,
                             Telephony.Sms.DATE,
-                            Telephony.Sms.TYPE
+                            Telephony.Sms.TYPE,
+                            Telephony.Sms.READ
                         ),
                         "${Telephony.Sms.THREAD_ID} = ?",
                         arrayOf(threadId.toString()),
@@ -113,14 +117,16 @@ class MessageViewModel @Inject constructor(
                         val bodyIndex = it.getColumnIndex(Telephony.Sms.BODY)
                         val dateIndex = it.getColumnIndex(Telephony.Sms.DATE)
                         val typeIndex = it.getColumnIndex(Telephony.Sms.TYPE)
+                        val readIndex = it.getColumnIndex(Telephony.Sms.READ)
 
                         while (it.moveToNext()) {
                             val body = it.getString(bodyIndex) ?: ""
                             val date = it.getLong(dateIndex)
                             val type = it.getInt(typeIndex)
+                            val isRead = it.getInt(readIndex) == 1
                             val isSent = type == Telephony.Sms.MESSAGE_TYPE_SENT
 
-                            messages.add(Message(body, date, isSent))
+                            messages.add(Message(body, date, isSent, isRead))
                         }
                     }
                     _messages.value = messages
@@ -158,7 +164,6 @@ class MessageViewModel @Inject constructor(
         _selectedSim.value = sim
     }
 
-
     fun sendMessage(threadId: Long, text: String) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -176,11 +181,11 @@ class MessageViewModel @Inject constructor(
                     put(Telephony.Sms.BODY, text)
                     put(Telephony.Sms.DATE, System.currentTimeMillis())
                     put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT)
-                    put(Telephony.Sms.THREAD_ID, threadId)
+                    put(Telephony.Sms.READ, 1) // Đánh dấu đã đọc ngay khi gửi
                 }
                 context.contentResolver.insert(Telephony.Sms.CONTENT_URI, values)
 
-                _messages.value = _messages.value + Message(text, System.currentTimeMillis(), true)
+                _messages.value = _messages.value + Message(text, System.currentTimeMillis(), true, true)
             } catch (e: Exception) {
                 _error.value = "Lỗi khi gửi tin nhắn: ${e.message}"
             } finally {
@@ -188,6 +193,7 @@ class MessageViewModel @Inject constructor(
             }
         }
     }
+
     @SuppressLint("Range")
     private fun getPhoneNumberFromThreadId(threadId: Long): String {
         var phoneNumber: String? = null
@@ -208,5 +214,30 @@ class MessageViewModel @Inject constructor(
             _error.value = "Lỗi khi lấy số điện thoại: ${e.message}"
         }
         return phoneNumber ?: throw IllegalStateException("Không tìm thấy số điện thoại cho threadId: $threadId")
+    }
+
+    // Phương thức để đánh dấu tin nhắn là đã đọc
+    fun markMessagesAsRead(threadId: Long) {
+        viewModelScope.launch {
+            if (hasPermission()) {
+                try {
+                    withContext(Dispatchers.IO) { // Chạy trên thread nền
+                        val values = ContentValues().apply {
+                            put(Telephony.Sms.READ, 1) // Đánh dấu là đã đọc
+                        }
+                        val rowsUpdated = context.contentResolver.update(
+                            Telephony.Sms.CONTENT_URI,
+                            values,
+                            "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.READ} = 0",
+                            arrayOf(threadId.toString())
+                        )
+                        android.util.Log.d("MessageViewModel", "Đánh dấu ${rowsUpdated} tin nhắn là đã đọc")
+                    }
+                    // Không gọi loadMessages trực tiếp, để UI tự làm mới khi cần
+                } catch (e: Exception) {
+                    _error.value = "Lỗi khi đánh dấu tin nhắn là đã đọc: ${e.message}"
+                }
+            }
+        }
     }
 }

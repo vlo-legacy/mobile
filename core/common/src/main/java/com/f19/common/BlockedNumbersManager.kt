@@ -46,7 +46,6 @@ object BlockedNumbersManager {
     // Khởi tạo danh sách số chặn mặc định
     fun initializeDefaultBlockedNumbers(context: Context) {
         val defaultBlockedNumbers = setOf(
-            "+84965439690", // Số chặn mẫu 1
             "9876543210",  // Số chặn mẫu 2
             "+5555555555"  // Số chặn mẫu 3
         )

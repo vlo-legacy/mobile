@@ -47,6 +47,8 @@ fun MessageScreen(
         if (threadIdLong != 0L) {
             viewModel.loadMessages(threadIdLong)
             viewModel.loadSimInfo()
+            // Đánh dấu tin nhắn là đã đọc khi màn hình được tải
+            viewModel.markMessagesAsRead(threadIdLong)
         } else {
             navController.popBackStack()
         }
@@ -345,7 +347,7 @@ fun MessageScreen(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight()+20.dp))
+            Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))
         }
     }
 }
@@ -369,7 +371,8 @@ fun MessageItem(message: Message) {
             Column {
                 Text(
                     text = message.text,
-                    fontSize = 16.sp
+                    fontSize = 16.sp,
+                    color = if (message.isRead) Color.Black else Color.Gray // Thay đổi màu dựa trên trạng thái isRead
                 )
                 Text(
                     text = formatTimestamp(message.timestamp),
