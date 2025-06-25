@@ -15,11 +15,13 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
+import com.f19.common.BlockedNumbersManager
+import com.f19.common.Events
+import org.greenrobot.eventbus.EventBus
 
 class SmsReceiver : BroadcastReceiver() {
 
     companion object {
-        const val ACTION_UPDATE_CONVERSATIONS = "com.f19.message.ACTION_UPDATE_CONVERSATIONS"
         private const val CHANNEL_ID = "message_channel"
         private const val CHANNEL_NAME = "Tin nhắn"
         private const val READ_ACTION = "com.f19.service.message.ACTION_MARK_AS_READ"
@@ -30,7 +32,7 @@ class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         android.util.Log.d("SmsReceiver", "Received intent: ${intent.action}")
         if (intent.action == Telephony.Sms.Intents.SMS_DELIVER_ACTION) {
-            // Check for READ_SMS and RECEIVE_SMS permissions
+            // Kiểm tra quyền READ_SMS và RECEIVE_SMS
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) != PackageManager.PERMISSION_GRANTED) {
                 android.util.Log.d("SmsReceiver", "Missing READ_SMS or RECEIVE_SMS permission")
@@ -38,9 +40,6 @@ class SmsReceiver : BroadcastReceiver() {
             }
 
             try {
-                // Create notification channel
-                createNotificationChannel(context)
-
                 val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent)
                 var address = ""
                 var body = ""
@@ -51,13 +50,27 @@ class SmsReceiver : BroadcastReceiver() {
 
                 messages.forEach { sms ->
                     address = sms.originatingAddress ?: return@forEach
+                    // Kiểm tra số có bị chặn không ngay sau khi lấy address
+                    if (BlockedNumbersManager.isNumberBlocked(context, address)) {
+                        android.util.Log.d("SmsReceiver", "Blocked SMS from: $address")
+                        return@forEach // Bỏ qua tin nhắn này
+                    }
                     body += sms.messageBody
                     date = sms.timestampMillis
                     threadId = Telephony.Threads.getOrCreateThreadId(context, address)
                     android.util.Log.d("SmsReceiver", "Processing SMS: address=$address, body=$body")
                 }
 
-                // Save message to system database
+                // Kiểm tra xem có tin nhắn hợp lệ nào không (sau khi lọc số chặn)
+                if (address.isEmpty() || body.isEmpty()) {
+                    android.util.Log.d("SmsReceiver", "No valid messages to process after filtering blocked numbers")
+                    return
+                }
+
+                // Tạo notification channel
+                createNotificationChannel(context)
+
+                // Lưu tin nhắn vào cơ sở dữ liệu hệ thống
                 val values = android.content.ContentValues().apply {
                     put(Telephony.Sms.ADDRESS, address)
                     put(Telephony.Sms.BODY, body)
@@ -70,12 +83,11 @@ class SmsReceiver : BroadcastReceiver() {
                 val messageId = uri?.lastPathSegment?.toLong() ?: 0L
                 android.util.Log.d("SmsReceiver", "Inserted SMS with messageId=$messageId")
 
-                // Broadcast intent to update conversations
-                val updateIntent = Intent(ACTION_UPDATE_CONVERSATIONS)
-                context.sendBroadcast(updateIntent)
-                android.util.Log.d("SmsReceiver", "Broadcasted update intent")
+                // Gửi sự kiện EventBus để cập nhật hội thoại
+                EventBus.getDefault().post(Events.RefreshConversations())
+                android.util.Log.d("SmsReceiver", "Posted RefreshConversations event")
 
-                // Show notification
+                // Hiển thị thông báo
                 showNotification(context, threadId, address, body, messageId, read == 1)
             } catch (e: SecurityException) {
                 android.util.Log.e("SmsReceiver", "SecurityException: ${e.message}")
@@ -186,7 +198,6 @@ class SmsReceiver : BroadcastReceiver() {
             .addAction(deleteAction)
             .build()
 
-        // Check POST_NOTIFICATIONS permission for Android 13+
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
             @Suppress("MissingPermission")

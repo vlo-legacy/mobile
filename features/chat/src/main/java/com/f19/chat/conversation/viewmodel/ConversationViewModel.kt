@@ -9,10 +9,14 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.chat.conversation.view.Seg
+import com.f19.common.Events
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 import javax.inject.Inject
 
 @HiltViewModel
@@ -40,6 +44,17 @@ class ConversationViewModel @Inject constructor(
     private val _selectedSeg = MutableStateFlow(Seg.INBOX)
     val selectedSeg: StateFlow<Seg> = _selectedSeg
 
+    init {
+        // Đăng ký EventBus khi ViewModel được tạo
+        EventBus.getDefault().register(this)
+    }
+
+    override fun onCleared() {
+        // Hủy đăng ký EventBus khi ViewModel bị xóa
+        EventBus.getDefault().unregister(this)
+        super.onCleared()
+    }
+
     // Cập nhật trạng thái quyền
     fun updatePermissionStatus() {
         _hasSmsPermission.value = hasPermission()
@@ -60,6 +75,7 @@ class ConversationViewModel @Inject constructor(
     // Tải danh sách hội thoại từ SMS và MMS
     fun loadConversations() {
         viewModelScope.launch {
+            android.util.Log.d("ConversationViewModel", "Loading conversations")
             _isLoading.value = true
             _error.value = null
             if (hasPermission()) {
@@ -200,7 +216,7 @@ class ConversationViewModel @Inject constructor(
         val cursor = context.contentResolver.query(
             Uri.parse("content://mms/$messageId/addr"),
             arrayOf(Telephony.Mms.Addr.ADDRESS),
-            "${Telephony.Mms.Addr.TYPE} = 137", // 137 là địa chỉ người gửi
+            "${Telephony.Mms.Addr.TYPE} = 137",
             null,
             null
         )
@@ -218,7 +234,7 @@ class ConversationViewModel @Inject constructor(
         val cursor = context.contentResolver.query(
             Uri.parse("content://mms/$messageId/part"),
             arrayOf(Telephony.Mms.Part.TEXT),
-            "ct = 'text/plain'", // Sử dụng tên cột trực tiếp thay vì Telephony.Mms.Part.CT
+            "ct = 'text/plain'",
             null,
             null
         )
@@ -228,6 +244,13 @@ class ConversationViewModel @Inject constructor(
             }
         }
         return null
+    }
+
+    // Xử lý sự kiện EventBus
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onRefreshConversations(event: Events.RefreshConversations) {
+        android.util.Log.d("ConversationViewModel", "Received RefreshConversations event")
+        loadConversations()
     }
 }
 

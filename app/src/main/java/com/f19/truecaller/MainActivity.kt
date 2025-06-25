@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.f19.common.BlockedNumbersManager
 import com.f19.common.logging.AppLogger
 import com.f19.common.snackbarhost.AppSnackbarMessage
 import com.f19.common.snackbarhost.AppSnackbarViewModel
@@ -32,6 +33,9 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        BlockedNumbersManager.initializeDefaultBlockedNumbers(this)///test bloacked
+//        BlockedNumbersManager.removeBlockedNumber(this,"+84965439690")///test bloacked
+//        BlockedNumbersManager.addBlockedNumber(this,"+84965439690")
         enableEdgeToEdge()
         FirebaseMessaging.getInstance().token
             .addOnCompleteListener { task ->

@@ -9,30 +9,33 @@ import android.os.Build
 import android.provider.Telephony
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.f19.chat.conversation.viewmodel.ConversationViewModel
-import dagger.hilt.android.AndroidEntryPoint
+import com.f19.common.Events
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import javax.inject.Inject
+import org.greenrobot.eventbus.EventBus
 
-@AndroidEntryPoint
-class MarkAsReadReceiver @Inject constructor(
-    private val viewModel: ConversationViewModel
-) : BroadcastReceiver() {
+class MarkAsReadReceiver : BroadcastReceiver() {
+
+    companion object {
+        private const val CHANNEL_ID = "message_channel"
+        private const val READ_ACTION = "com.f19.service.message.ACTION_MARK_AS_READ"
+    }
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == "com.f19.service.message.ACTION_MARK_AS_READ") {
-            // Check for READ_SMS and RECEIVE_MMS permissions
+        android.util.Log.d("MarkAsReadReceiver", "Received intent: ${intent.action}")
+        if (intent.action == READ_ACTION) {
+            // Kiểm tra quyền READ_SMS và RECEIVE_MMS
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_MMS) != PackageManager.PERMISSION_GRANTED) {
+                android.util.Log.d("MarkAsReadReceiver", "Missing READ_SMS or RECEIVE_MMS permission")
                 return
             }
 
             try {
                 val threadId = intent.getLongExtra("THREAD_ID", 0L)
                 CoroutineScope(Dispatchers.IO).launch {
-                    // Update SMS read status
+                    // Cập nhật trạng thái đọc SMS
                     val smsValues = android.content.ContentValues().apply {
                         put(Telephony.Sms.READ, 1)
                     }
@@ -43,7 +46,7 @@ class MarkAsReadReceiver @Inject constructor(
                         arrayOf(threadId.toString(), "0")
                     )
 
-                    // Update MMS read status
+                    // Cập nhật trạng thái đọc MMS
                     val mmsValues = android.content.ContentValues().apply {
                         put(Telephony.Mms.READ, 1)
                     }
@@ -54,17 +57,22 @@ class MarkAsReadReceiver @Inject constructor(
                         arrayOf(threadId.toString(), "0")
                     )
 
-                    // Update ViewModel
-                    viewModel.loadConversations()
+                    // Gửi sự kiện EventBus để cập nhật hội thoại
+                    EventBus.getDefault().post(Events.RefreshConversations())
+                    android.util.Log.d("MarkAsReadReceiver", "Posted RefreshConversations event")
                 }
 
-                // Cancel notification
+                // Hủy thông báo
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                     ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
                     @Suppress("MissingPermission")
                     NotificationManagerCompat.from(context).cancel(threadId.hashCode())
+                    android.util.Log.d("MarkAsReadReceiver", "Notification canceled: threadId=$threadId")
+                } else {
+                    android.util.Log.d("MarkAsReadReceiver", "Missing POST_NOTIFICATIONS permission")
                 }
             } catch (e: SecurityException) {
+                android.util.Log.e("MarkAsReadReceiver", "SecurityException: ${e.message}")
                 e.printStackTrace()
             }
         }
