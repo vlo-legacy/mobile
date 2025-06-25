@@ -12,6 +12,7 @@ import android.provider.Telephony
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,6 +39,7 @@ import androidx.navigation.NavController
 import com.f19.chat.conversation.viewmodel.Conversation
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.common.utils.requestDefaultSmsRole
+import com.f19.resource.R
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -123,7 +126,24 @@ fun ConversationScreen(
         )
     }
 
-    Scaffold { paddingValues ->
+    Scaffold (
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { /* ... */ },
+                shape = CircleShape,
+                containerColor = Color(0xff24A85D),
+                modifier = Modifier.size(51.dp),
+                elevation = FloatingActionButtonDefaults.elevation()
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_pencil),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(width = 26.dp, height = 22.dp)
+                )
+            }
+        }
+    ){ paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
