@@ -2,6 +2,7 @@ package com.f19.chat.message.viewmodel
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
@@ -9,6 +10,7 @@ import android.provider.Telephony
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
 import android.telephony.SmsManager
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -216,7 +218,7 @@ class MessageViewModel @Inject constructor(
         return phoneNumber ?: throw IllegalStateException("Không tìm thấy số điện thoại cho threadId: $threadId")
     }
 
-    // Phương thức để đánh dấu tin nhắn là đã đọc
+    // Phương thức để đánh dấu tin nhắn là đã đọc và hủy thông báo
     fun markMessagesAsRead(threadId: Long) {
         viewModelScope.launch {
             if (hasPermission()) {
@@ -232,8 +234,13 @@ class MessageViewModel @Inject constructor(
                             arrayOf(threadId.toString())
                         )
                         android.util.Log.d("MessageViewModel", "Đánh dấu ${rowsUpdated} tin nhắn là đã đọc")
+
+                        // Hủy thông báo liên quan đến threadId
+                        val notificationId = threadId.hashCode()
+                        val notificationManager = NotificationManagerCompat.from(context)
+                        notificationManager.cancel(notificationId)
+                        android.util.Log.d("MessageViewModel", "Hủy thông báo với notificationId: $notificationId")
                     }
-                    // Không gọi loadMessages trực tiếp, để UI tự làm mới khi cần
                 } catch (e: Exception) {
                     _error.value = "Lỗi khi đánh dấu tin nhắn là đã đọc: ${e.message}"
                 }
