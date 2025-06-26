@@ -187,7 +187,9 @@ fun ConversationScreen(
                                             Box(
                                                 modifier = Modifier
                                                     .background(
-                                                        color = if (isSelected) Color(0xFF6BC090) else Color(0xFFBEBEBE),
+                                                        color = if (isSelected) Color(0xFF6BC090) else Color(
+                                                            0xFFBEBEBE
+                                                        ),
                                                         shape = CircleShape
                                                     )
                                                     .padding(horizontal = 8.dp, vertical = 2.dp)
@@ -206,7 +208,9 @@ fun ConversationScreen(
                                         selectedContainerColor = Color(0xFF24A85D),
                                         containerColor = Color(0xFFEFEFEF)
                                     ),
-                                    modifier = Modifier.padding(vertical = 4.dp).then(if (isSelected) Modifier.animateContentSize() else Modifier)
+                                    modifier = Modifier
+                                        .padding(vertical = 4.dp)
+                                        .then(if (isSelected) Modifier.animateContentSize() else Modifier)
                                 )
                             }
                         }
@@ -312,24 +316,36 @@ fun ConversationScreen(
                         verticalArrangement = Arrangement.spacedBy(1.dp)
                     ) {
                         items(conversations) { conversation ->
-                            ConversationItem(
-                                conversation = conversation,
-                                onClick = {
-                                    if (!selectionMode) {
-                                        val threadIdString = conversation.threadId.toString()
-                                        val route = "message/$threadIdString"
-                                        navController.navigate(route)
-                                    } else {
+                            Column {
+                                ConversationItem(
+                                    conversation = conversation,
+                                    onClick = {
+                                        if (!selectionMode) {
+                                            val threadIdString = conversation.threadId.toString()
+                                            val route = "message/$threadIdString"
+                                            navController.navigate(route)
+                                        } else {
+                                            viewModel.onEvent(
+                                                ConversationEvent.SelectItem(
+                                                    conversation.threadId
+                                                )
+                                            )
+                                        }
+                                    },
+                                    onLongClick = {
+                                        viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
                                         viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
-                                    }
-                                },
-                                onLongClick = {
-                                    viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
-                                    viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
-                                },
-                                selectionMode = selectionMode,
-                                isSelected = conversation.threadId in state.selectedItems
-                            )
+                                    },
+                                    selectionMode = selectionMode,
+                                    isSelected = conversation.threadId in state.selectedItems
+                                )
+                                Divider(
+                                    color = Color(0x0A000000),
+                                    thickness = 1.dp,
+                                    modifier = Modifier.fillMaxWidth()
+                                        .padding(horizontal = 20.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -483,14 +499,17 @@ fun ConversationItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = conversation.contactName ?: conversation.phoneNumber,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = if (conversation.unreadCount > 0) Color.Black else Color.Black
+                fontSize = 14.sp,
+                lineHeight = 24.sp,
+                fontWeight = FontWeight(600),
+                color = if (conversation.unreadCount > 0) Color(0xFF131313) else Color(0xFF131313),
             )
             Text(
                 text = conversation.lastMessage,
                 fontSize = 14.sp,
-                color = if (conversation.unreadCount > 0) Color.Black else Color.Gray,
+                lineHeight = 16.sp,
+                fontWeight = FontWeight(400),
+                color = if (conversation.unreadCount > 0) Color(0xFF131313) else Color(0xFF595959),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -508,7 +527,9 @@ fun ConversationItem(
             Image(
                 painter = painterResource(id = if(isSelected) R.drawable.ic_select else R.drawable.ic_deselect),
                 contentDescription = null,
-                modifier = Modifier.size(17.dp).clickable { onClick() },
+                modifier = Modifier
+                    .size(17.dp)
+                    .clickable { onClick() },
             )
         }
     }
