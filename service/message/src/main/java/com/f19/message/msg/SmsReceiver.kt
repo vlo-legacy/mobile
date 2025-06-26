@@ -122,6 +122,18 @@ class SmsReceiver : BroadcastReceiver() {
         val notificationId = threadId.hashCode()
         android.util.Log.d("SmsReceiver", "App log: Creating notification for address: $address, body: $body")
 
+        // Tạo Intent để mở MessageActivity
+        val messageIntent = Intent(context, com.f19.chat.message.activity.MessageActivity::class.java).apply {
+            putExtra("THREAD_ID", threadId.toString())
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        val contentPendingIntent = PendingIntent.getActivity(
+            context,
+            threadId.hashCode(),
+            messageIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         val inboxStyle = NotificationCompat.InboxStyle()
             .setBigContentTitle("Tin nhắn từ $address")
             .setSummaryText("1 tin nhắn mới")
@@ -186,6 +198,7 @@ class SmsReceiver : BroadcastReceiver() {
             .setSmallIcon(android.R.drawable.sym_action_chat)
             .setContentTitle("Tin nhắn từ $address")
             .setContentText(body)
+            .setContentIntent(contentPendingIntent) // Thêm contentIntent
             .setStyle(inboxStyle)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI)

@@ -64,8 +64,6 @@ class DirectReplyReceiver : BroadcastReceiver() {
                 EventBus.getDefault().post(Events.RefreshConversations())
                 android.util.Log.d("DirectReplyReceiver", "Posted RefreshConversations event")
 
-                // Hiển thị thông báo xác nhận
-                showNotification(context, threadId, address, replyText)
             } catch (e: SecurityException) {
                 android.util.Log.e("DirectReplyReceiver", "SecurityException: ${e.message}")
                 e.printStackTrace()
@@ -95,37 +93,4 @@ class DirectReplyReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun showNotification(context: Context, threadId: Long, address: String, replyText: String) {
-        val notificationId = threadId.hashCode()
-        android.util.Log.d("DirectReplyReceiver", "App log: Creating confirmation notification for address: $address")
-
-        val inboxStyle = NotificationCompat.InboxStyle()
-            .setBigContentTitle("Đã gửi tới $address")
-            .setSummaryText("1 tin nhắn đã gửi")
-            .addLine(replyText)
-
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.sym_action_chat)
-            .setContentTitle("Đã gửi tới $address")
-            .setContentText(replyText)
-            .setStyle(inboxStyle)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI)
-            .setVibrate(longArrayOf(0, 200, 100, 200))
-            .setAutoCancel(true)
-            .setGroup(address)
-            .setGroupSummary(true)
-            .build()
-
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
-            @Suppress("MissingPermission")
-            with(NotificationManagerCompat.from(context)) {
-                notify(notificationId, notification)
-                android.util.Log.d("DirectReplyReceiver", "Notification posted: threadId=$threadId, notificationId=$notificationId")
-            }
-        } else {
-            android.util.Log.d("DirectReplyReceiver", "Missing POST_NOTIFICATIONS permission")
-        }
-    }
 }

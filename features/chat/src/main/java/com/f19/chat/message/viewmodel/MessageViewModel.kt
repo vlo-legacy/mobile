@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.provider.Telephony
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
@@ -15,12 +16,14 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.common.Events
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 data class Message(
@@ -223,9 +226,9 @@ class MessageViewModel @Inject constructor(
         viewModelScope.launch {
             if (hasPermission()) {
                 try {
-                    withContext(Dispatchers.IO) { // Chạy trên thread nền
+                    withContext(Dispatchers.IO) {
                         val values = ContentValues().apply {
-                            put(Telephony.Sms.READ, 1) // Đánh dấu là đã đọc
+                            put(Telephony.Sms.READ, 1)
                         }
                         val rowsUpdated = context.contentResolver.update(
                             Telephony.Sms.CONTENT_URI,
@@ -233,16 +236,34 @@ class MessageViewModel @Inject constructor(
                             "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.READ} = 0",
                             arrayOf(threadId.toString())
                         )
-                        android.util.Log.d("MessageViewModel", "Đánh dấu ${rowsUpdated} tin nhắn là đã đọc")
+                        android.util.Log.d("MessageViewModel", "Đánh dấu ${rowsUpdated} tin nhắn SMS là đã đọc")
 
-                        // Hủy thông báo liên quan đến threadId
+                        // Cập nhật trạng thái đọc MMS
+                        val mmsValues = ContentValues().apply {
+                            put(Telephony.Mms.READ, 1)
+                        }
+                        val mmsRowsUpdated = context.contentResolver.update(
+                            Telephony.Mms.CONTENT_URI,
+                            mmsValues,
+                            "${Telephony.Mms.THREAD_ID} = ? AND ${Telephony.Mms.READ} = 0",
+                            arrayOf(threadId.toString())
+                        )
+                        android.util.Log.d("MessageViewModel", "Đánh dấu ${mmsRowsUpdated} tin nhắn MMS là đã đọc")
+
+                        // Hủy thông báo
                         val notificationId = threadId.hashCode()
-                        val notificationManager = NotificationManagerCompat.from(context)
-                        notificationManager.cancel(notificationId)
-                        android.util.Log.d("MessageViewModel", "Hủy thông báo với notificationId: $notificationId")
+                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) {
+                            val notificationManager = NotificationManagerCompat.from(context)
+                            notificationManager.cancel(notificationId)
+                            android.util.Log.d("MessageViewModel", "Hủy thông báo với notificationId: $notificationId")
+                        } else {
+                            android.util.Log.d("MessageViewModel", "Missing POST_NOTIFICATIONS permission")
+                        }
                     }
                 } catch (e: Exception) {
                     _error.value = "Lỗi khi đánh dấu tin nhắn là đã đọc: ${e.message}"
+                    android.util.Log.e("MessageViewModel", "Error marking messages as read: ${e.message}")
                 }
             }
         }
