@@ -1,5 +1,7 @@
 package com.f19.chat.message.view
 
+import android.app.Activity
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -236,7 +238,22 @@ fun MessageScreen(
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = { navController.popBackStack() }) {
+                IconButton(onClick = {
+                    // Kiểm tra back stack của NavController
+                    if (navController.previousBackStackEntry != null) {
+                        // Nếu có destination trước đó, quay lại
+                        navController.popBackStack()
+                    }
+//                    else {
+//                        // Nếu không, khởi chạy MainActivity với tab Message
+//                        val intent = Intent(context, MainActivity::class.java).apply {
+//                            putExtra("NAVIGATE_TO", "message_tab")
+//                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+//                        }
+//                        context.startActivity(intent)
+//                        (context as? Activity)?.finish()
+//                    }
+                }) {
                     Icon(
                         imageVector = Icons.Default.ArrowBack,
                         contentDescription = "Back"

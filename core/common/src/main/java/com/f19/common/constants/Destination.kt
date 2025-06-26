@@ -1,5 +1,8 @@
 package com.f19.common.constants
 
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+
 sealed class Destination(val path: String) : BaseDestination(path) {
 
     data object Quotes : Destination(path = "quotes")
@@ -32,6 +35,12 @@ sealed class Destination(val path: String) : BaseDestination(path) {
 
     data object Message : Destination(path = "message/{threadId}") {
         const val threadId = "threadId"
+        val arguments = listOf(
+            navArgument(threadId) {
+                type = NavType.StringType
+                nullable = false
+            }
+        )
     }
     data object Contacts : Destination(path = "contacts"){}
     data object Account : Destination(path = "account"){}
