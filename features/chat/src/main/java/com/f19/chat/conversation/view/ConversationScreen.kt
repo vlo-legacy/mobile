@@ -11,10 +11,13 @@ import android.provider.Settings
 import android.provider.Telephony
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -36,20 +39,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.f19.chat.conversation.viewmodel.Conversation
+import com.f19.chat.conversation.data_class.ConversationData
+import com.f19.chat.conversation.data_class.Seg
+import com.f19.chat.conversation.event.ConversationEvent
+import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.resource.R
 import java.text.SimpleDateFormat
 import java.util.*
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConversationScreen(
     navController: NavController,
     viewModel: ConversationViewModel = hiltViewModel()
 ) {
-    val hasSmsPermission by viewModel.hasSmsPermission.collectAsState()
-    var showPermissionDialog by remember { mutableStateOf(!hasSmsPermission) }
+    val state by viewModel.state.collectAsState()
+    var showPermissionDialog by remember { mutableStateOf(!state.hasSmsPermission) }
     val context = LocalContext.current
 
     // Launcher cho yêu cầu quyền
@@ -57,9 +64,9 @@ fun ConversationScreen(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
         android.util.Log.d("ConversationScreen", "Permissions result: $permissions")
-        viewModel.updatePermissionStatus()
+        viewModel.onEvent(ConversationEvent.UpdatePermissionStatus)
         showPermissionDialog = !permissions.all { it.value }
-        if (permissions.all { it.value }) viewModel.loadConversations()
+        if (permissions.all { it.value }) viewModel.onEvent(ConversationEvent.LoadConversations)
     }
 
     // Launcher cho yêu cầu SMS mặc định
@@ -80,8 +87,8 @@ fun ConversationScreen(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { }
 
-    LaunchedEffect(hasSmsPermission) {
-        if (!hasSmsPermission) {
+    LaunchedEffect(state.hasSmsPermission) {
+        if (!state.hasSmsPermission) {
             android.util.Log.d("ConversationScreen", "Requesting permissions")
             requestPermissionsLauncher.launch(
                 arrayOf(
@@ -94,11 +101,11 @@ fun ConversationScreen(
             )
         } else {
             android.util.Log.d("ConversationScreen", "Permissions granted, loading conversations")
-            viewModel.loadConversations()
+            viewModel.onEvent(ConversationEvent.LoadConversations)
         }
     }
 
-    if (showPermissionDialog && !hasSmsPermission) {
+    if (showPermissionDialog && !state.hasSmsPermission) {
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
             title = { Text("Yêu cầu quyền truy cập") },
@@ -126,7 +133,91 @@ fun ConversationScreen(
         )
     }
 
-    Scaffold (
+    Scaffold(
+        topBar = {
+            if (state.selectionMode) {
+                MultiSelectTopBar(state, viewModel)
+            } else {
+                TopAppBar(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 0.dp, vertical = 8.dp)
+                        .background(color = Color(0xFFFFFCFC)),
+                    title = {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(3.dp),
+                            modifier = Modifier
+                                .horizontalScroll(rememberScrollState())
+                                .padding(horizontal = 0.dp, vertical = 8.dp)
+                                .background(Color(0xFFFFFFFF), RoundedCornerShape(8.dp))
+                        ) {
+                            listOf(
+                                Seg.INBOX to "Hộp thư đến",
+                                Seg.UNREAD to "Chưa đọc",
+                                Seg.OTP to "OTP",
+                                Seg.BLOCKED to "Chặn"
+                            ).forEach { (seg, label) ->
+                                val isSelected = seg == state.selectedSeg
+                                val conversationCount = when (seg) {
+                                    Seg.INBOX -> state.allConversations.count { !it.isBlocked } // Tổng số, loại bỏ isBlocked
+                                    Seg.UNREAD -> state.allConversations.count { it.unreadCount > 0 && !it.isBlocked }
+                                    Seg.OTP -> state.allConversations.count { it.lastMessage.contains("OTP", ignoreCase = true) && !it.isBlocked }
+                                    Seg.BLOCKED -> state.allConversations.count { it.isBlocked }
+                                }
+
+                                FilterChip(
+                                    border = null,
+                                    selected = isSelected,
+                                    onClick = {
+                                        android.util.Log.d("ConversationScreen", "Switching to tab: $seg, isSelected: $isSelected, current selected: ${state.selectedSeg}")
+                                        viewModel.onEvent(ConversationEvent.SegmentChanged(seg))
+                                    },
+                                    label = {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                text = label,
+                                                style = TextStyle(
+                                                    fontSize = 14.sp,
+                                                    fontWeight = FontWeight(400),
+                                                    color = if (isSelected) Color.White else Color.Black,
+                                                )
+                                            )
+                                            // Hiển thị số lượng cho tất cả các tab
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Box(
+                                                modifier = Modifier
+                                                    .background(
+                                                        color = if (isSelected) Color(0xFF6BC090) else Color(0xFFBEBEBE),
+                                                        shape = CircleShape
+                                                    )
+                                                    .padding(horizontal = 8.dp, vertical = 2.dp)
+                                            ) {
+                                                Text(
+                                                    text = conversationCount.toString(),
+                                                    color = Color.White,
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                )
+                                            }
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(50.dp),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = Color(0xFF24A85D),
+                                        containerColor = Color(0xFFEFEFEF)
+                                    ),
+                                    modifier = Modifier.padding(vertical = 4.dp).then(if (isSelected) Modifier.animateContentSize() else Modifier)
+                                )
+                            }
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = Color.Black
+                    ),
+                )
+            }
+        },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { /* ... */ },
@@ -143,69 +234,19 @@ fun ConversationScreen(
                 )
             }
         }
-    ){ paddingValues ->
+    ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFFFFFFFF))
                 .padding(paddingValues)
-                .padding(top = 8.dp),
-            horizontalAlignment = Alignment.Start
+                .background(Color.White)
         ) {
-            // Row cho các tab (FilterChip) với scroll ngang
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-            ) {
-                listOf(
-                    Seg.INBOX to "Hộp thư đến",
-                    Seg.UNREAD to "Chưa đọc",
-                    Seg.OTP to "OTP",
-                    Seg.BLOCKED to "Chặn"
-                ).forEach { (seg, label) ->
-                    val isSelected = seg == viewModel.selectedSeg.value
-                    val conversationCount = when (seg) {
-                        Seg.INBOX -> viewModel.conversations.value.size
-                        Seg.UNREAD -> viewModel.conversations.value.count { it.unreadCount > 0 }
-                        Seg.OTP -> viewModel.conversations.value.count { it.lastMessage.contains("OTP", ignoreCase = true) }
-                        Seg.BLOCKED -> viewModel.conversations.value.count { it.isBlocked }
-                    }
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { viewModel.onSegmentChange(seg) },
-                        label = {
-                            Text(
-                                text = "$label ($conversationCount)",
-                                style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight(400),
-                                    color = if (isSelected) Color(0xffffffff) else Color(0xff24A85D),
-                                    letterSpacing = 0.25.sp,
-                                )
-                            )
-                        },
-                        shape = RoundedCornerShape(100.dp),
-                        border = BorderStroke(
-                            1.dp,
-                            if (isSelected) Color.Transparent else Color(0xFF24A85D)
-                        ),
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = Color(0xFF24A85D),
-                            containerColor = Color(0xFFE0E0E0),
-                            disabledContainerColor = Color.Transparent,
-                        )
-                    )
-                }
-            }
-
-            if (!hasSmsPermission) {
+            if (!state.hasSmsPermission) {
                 Text(
                     text = "Vui lòng cấp quyền đọc SMS để xem danh sách hội thoại.",
                     modifier = Modifier.padding(16.dp)
                 )
-            } else if (hasSmsPermission && !isDefaultSmsApp(context)) {
+            } else if (state.hasSmsPermission && !isDefaultSmsApp(context)) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -250,9 +291,10 @@ fun ConversationScreen(
                     }
                 }
             } else {
-                val conversations by viewModel.conversations.collectAsState()
-                val isLoading by viewModel.isLoading.collectAsState()
-                val error by viewModel.error.collectAsState()
+                val conversations = state.conversations
+                val isLoading = state.isLoading
+                val error = state.error
+                val selectionMode = state.selectionMode
 
                 if (isLoading) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -260,23 +302,33 @@ fun ConversationScreen(
                     }
                 } else if (error != null) {
                     Text(
-                        text = error!!,
+                        text = error,
                         modifier = Modifier.padding(16.dp),
                         color = Color.Red
                     )
                 } else {
                     LazyColumn(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
                     ) {
                         items(conversations) { conversation ->
                             ConversationItem(
                                 conversation = conversation,
                                 onClick = {
-                                    val threadIdString = conversation.threadId.toString()
-                                    val route = "message/$threadIdString"
-                                    navController.navigate(route)
-                                }
+                                    if (!selectionMode) {
+                                        val threadIdString = conversation.threadId.toString()
+                                        val route = "message/$threadIdString"
+                                        navController.navigate(route)
+                                    } else {
+                                        viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
+                                    }
+                                },
+                                onLongClick = {
+                                    viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
+                                    viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
+                                },
+                                selectionMode = selectionMode,
+                                isSelected = conversation.threadId in state.selectedItems
                             )
                         }
                     }
@@ -286,18 +338,110 @@ fun ConversationScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MultiSelectTopBar(
+    state: ConversationState,
+    viewModel: ConversationViewModel
+) {
+    val allSelected = state.selectedItems.size == state.conversations.size
+    TopAppBar(
+        title = {
+            Text(
+                text = "${state.selectedItems.size}",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color.Black
+            )
+        },
+        navigationIcon = {
+            IconButton(onClick = {
+                viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
+            }) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_delete),
+                    contentDescription = "Đóng",
+                    tint = Color.Black
+                )
+            }
+        },
+        actions = {
+            IconButton(onClick = {
+                // TODO: Xử lý ẩn cuộc trò chuyện
+                android.util.Log.d("MultiSelectTopBar", "Ẩn clicked")
+            }) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_eye),
+                    contentDescription = "Ẩn",
+                    tint = Color.Black
+                )
+            }
+            IconButton(onClick = {
+                // TODO: Xử lý xóa
+                android.util.Log.d("MultiSelectTopBar", "Xóa clicked, selected items: ${state.selectedItems}")
+            }) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_spam),
+                    contentDescription = "Xóa",
+                    tint = Color.Black
+                )
+            }
+            IconButton(onClick = {
+                // TODO: Xử lý chuyển
+                android.util.Log.d("MultiSelectTopBar", "Chuyển clicked")
+            }) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_remove),
+                    contentDescription = "Chuyển",
+                    tint = Color.Black,
+                )
+            }
+            IconButton(onClick = {
+                if (allSelected) {
+                    viewModel.onEvent(ConversationEvent.DeselectAllItems)
+                } else {
+                    viewModel.onEvent(ConversationEvent.SelectAllItems)
+                }
+            }) {
+                Icon(
+                    painter = painterResource(id = if (allSelected) R.drawable.ic_deselect else R.drawable.ic_select),
+                    contentDescription = if (allSelected) "Bỏ chọn tất cả" else "Chọn tất cả",
+                    tint = if (allSelected) Color.Black else Color(0xFF24A85D)
+                )
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.White,
+            titleContentColor = Color.Black,
+            navigationIconContentColor = Color.Black,
+            actionIconContentColor = Color.Black
+        )
+    )
+}
+
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ConversationItem(
-    conversation: Conversation,
-    onClick: () -> Unit
+    conversation: ConversationData,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    selectionMode: Boolean,
+    isSelected: Boolean
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onLongClick
+            )
+            .background(
+                color = if (selectionMode && isSelected) Color(0xFFE7E6E6) else Color.Transparent,
+            )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+
         Box(
             modifier = Modifier.size(50.dp)
         ) {
@@ -347,7 +491,7 @@ fun ConversationItem(
                 text = conversation.lastMessage,
                 fontSize = 14.sp,
                 color = if (conversation.unreadCount > 0) Color.Black else Color.Gray,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -357,6 +501,14 @@ fun ConversationItem(
                 text = formatTimestamp(conversation.timestamp),
                 fontSize = 12.sp,
                 color = if (conversation.unreadCount > 0) Color.Black else Color.Gray
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        if (selectionMode) {
+            Image(
+                painter = painterResource(id = if(isSelected) R.drawable.ic_select else R.drawable.ic_deselect),
+                contentDescription = null,
+                modifier = Modifier.size(17.dp).clickable { onClick() },
             )
         }
     }
@@ -430,8 +582,4 @@ fun requestNotificationSettings(context: Context) {
         intent.putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, "message_channel")
         context.startActivity(intent)
     }
-}
-
-enum class Seg {
-    INBOX, UNREAD, OTP, BLOCKED
 }

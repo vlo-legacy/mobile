@@ -1,0 +1,15 @@
+package com.f19.chat.conversation.state
+
+import com.f19.chat.conversation.data_class.ConversationData
+import com.f19.chat.conversation.data_class.Seg
+
+data class ConversationState(
+    val hasSmsPermission: Boolean = false,
+    val allConversations: List<ConversationData> = emptyList(),
+    val conversations: List<ConversationData> = emptyList(),
+    val isLoading: Boolean = false,
+    val error: String? = null,
+    val selectedSeg: Seg = Seg.INBOX,
+    val selectionMode: Boolean = false,
+    val selectedItems: Set<Long> = emptySet()
+)
