@@ -20,26 +20,18 @@ import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.call.model.contacts.Contact
-import com.f19.contacts.ui.state.ContactsScreenState
 import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
-import com.f19.domain.usecase.user.GetCountryUseCase
-import com.f19.local.model.CallLogEntry
-import com.f19.local.repository.CallLogRepository
-import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetFavoriteContactsResponse
 //import com.f19.phone.data.CallLogRepository
 //import com.f19.phone.ui.view.CallLogEntry
 //import com.f19.phone.ui.view.CallType
 //import com.f19.phone.ui.view.Seg
-import com.f19.phone.ui.event.PhoneScreenEvent
 import com.f19.phone.ui.state.PhoneScreenState
 import com.f19.phone.ui.state.Seg
 import com.f19.phone.ui.view.component.favorite_contacts.ItemData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import org.burnoutcrew.reorderable.ItemPosition
@@ -63,6 +55,8 @@ class PhoneScreenViewModel @Inject constructor(
     val favoriteContacts: SnapshotStateList<Contact> get() = _favoriteContacts
 
     private val recentsHelper = RecentsHelper(context)
+
+    var dragFavoriteList by mutableStateOf(emptyList<ItemData>())
 
     init {
         refreshCallLog()
@@ -191,29 +185,33 @@ class PhoneScreenViewModel @Inject constructor(
             val favorites = contacts.filter { it.starred == 1 } as ArrayList<Contact>
 
             _uiState.update { it.copy(favoriteCalls = favorites) }
-            dogs=listContactToItemData()
+            dragFavoriteList=listContactToItemData()
+            dragFavoriteList=dragFavoriteList+ ItemData(title = "Thêm", key = "Keyadd", photoUri = "",isLocked = true)
             _favoriteContacts.addAll(favorites)
         }
     }
 
 
     fun moveFavorite(from: ItemPosition, to: ItemPosition) {
-        dogs = dogs.toMutableList().apply {
+        dragFavoriteList = dragFavoriteList.toMutableList().apply {
             add(to.index, removeAt(from.index))
         }
     }
-    var dogs by mutableStateOf(emptyList<ItemData>())
+
+    fun removeFavoriteItem(item: ItemData) {
+        dragFavoriteList = dragFavoriteList.filterNot { it.key == item.key }
+    }
+
+    fun isFavoriteDragEnabled(draggedOver: ItemPosition, dragging: ItemPosition) = dragFavoriteList.getOrNull(draggedOver.index)?.isLocked != true
+
     fun listContactToItemData(): List<ItemData>{
         return _uiState.value.favoriteCalls.mapIndexed { index, contact ->
-            val title = if (index % 10 == 0) "Locked" else contact.name
-            val isLocked = index % 10 == 0
             ItemData(
-                title = title,
+                title = contact.name,
                 key = "id${contact.id}",
-                isLocked = isLocked
+                photoUri = contact.photoUri,
+                isLocked = false
             )
         }
     }
-    fun isFavoriteDragEnabled(draggedOver: ItemPosition, dragging: ItemPosition) = dogs.getOrNull(draggedOver.index)?.isLocked != true
-//    fun isDogDragEnabled(draggedOver: ItemPosition, dragging: ItemPosition) = listContactToItemData().getOrNull(draggedOver.index)?.isLocked != true
 }

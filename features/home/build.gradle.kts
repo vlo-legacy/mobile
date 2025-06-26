@@ -60,7 +60,7 @@ dependencies {
     implementation (libs.accompanist.pager)
     implementation (libs.accompanist.pager.indicators)
     implementation(libs.accompanist.permissions)
-    implementation(libs.reorderable)
+//    implementation(libs.reorderable)
     implementation("org.burnoutcrew.composereorderable:reorderable:0.9.6")
 
     // Support Auto Store Locale for android 12 and lower

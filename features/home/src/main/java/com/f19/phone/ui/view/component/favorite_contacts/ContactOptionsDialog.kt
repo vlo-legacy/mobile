@@ -15,13 +15,13 @@ import com.f19.call.model.contacts.Contact
 
 @Composable
 fun ContactOptionsDialog(
-    contact: Contact,
+    contact: ItemData,
     onDismiss: () -> Unit,
     onRemove: () -> Unit
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(contact.name) },
+        title = { Text(contact.title) },
         text = {
             Column {
                 Text("Tin Nhắn")
