@@ -12,6 +12,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.config
+import com.f19.call.extensions.getBlockedNumbers
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
@@ -52,7 +53,7 @@ class PhoneScreenViewModel @Inject constructor(
     val state = _uiState.asStateFlow()
 
     private val _favoriteContacts = mutableStateListOf<Contact>()
-    val favoriteContacts: SnapshotStateList<Contact> get() = _favoriteContacts
+//    val favoriteContacts: SnapshotStateList<Contact> get() = _favoriteContacts
 
     private val recentsHelper = RecentsHelper(context)
 
@@ -61,6 +62,7 @@ class PhoneScreenViewModel @Inject constructor(
     init {
         refreshCallLog()
         getFavoriteContacts()
+        getBlockContacts()
         fetchFavoriteContacts()
     }
 
@@ -93,8 +95,7 @@ class PhoneScreenViewModel @Inject constructor(
                     contacts,
                     privateContacts
                 )
-//                _uiState.value.allLogs = groupCallsByDate(updatedCalls)
-//                _uiState.value.recentCalls=calls
+                Log.d("KHOaCheck " ,"${calls.first()}")
                 _uiState.update { it.copy(recentCalls = calls, allLogs = groupCallsByDate(updatedCalls)) }
             }
         }
@@ -189,6 +190,12 @@ class PhoneScreenViewModel @Inject constructor(
             dragFavoriteList=dragFavoriteList+ ItemData(title = "Thêm", key = "Keyadd", photoUri = "",isLocked = true)
             _favoriteContacts.addAll(favorites)
         }
+    }
+
+    private fun getBlockContacts() {
+        val blockedNumbers = context.getBlockedNumbers()
+        _uiState.update { it.copy(blocContacts = blockedNumbers) }
+        Log.d("KHOATEST",_uiState.value.blocContacts.size.toString())
     }
 
 

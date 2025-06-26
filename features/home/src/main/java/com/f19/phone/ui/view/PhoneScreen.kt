@@ -43,6 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.f19.common.constants.Destination
 import com.f19.designsystem.extensions.square
 import com.f19.phone.ui.state.Seg
+import com.f19.phone.ui.view.component.blocked_contacts.BlockContactCard
 import com.f19.phone.ui.view.component.call_log.CallLogItemCard
 import com.f19.phone.ui.view.component.favorite_contacts.FavoriteContacts
 import com.f19.resource.R
@@ -502,7 +503,14 @@ fun PhoneScreen(
                     )
                     Spacer(modifier = Modifier.height(54.dp))
                 }else{
-
+                    LazyColumn(
+                    ) {
+                        items(state.blocContacts, key = { it.id }) { log ->
+                            BlockContactCard(
+                                blockedNumber = log
+                            )
+                        }
+                    }
                 }
             }else if(state.selectedSegment==Seg.FAVORITE){
                 if(state.favoriteCalls.isEmpty()){
