@@ -72,7 +72,7 @@ class WapPushReceiver : BroadcastReceiver() {
                         android.util.Log.d("WapPushReceiver", "Processing MMS: address=$address, subject=$subject")
 
                         // Gửi sự kiện EventBus để cập nhật hội thoại
-                        EventBus.getDefault().post(Events.RefreshConversations())
+//                        EventBus.getDefault().post(Events.RefreshConversations())
                         android.util.Log.d("WapPushReceiver", "Posted RefreshConversations event")
 
                         // Hiển thị thông báo

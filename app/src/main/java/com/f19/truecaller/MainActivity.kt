@@ -35,7 +35,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         BlockedNumbersManager.initializeDefaultBlockedNumbers(this)///test bloacked
 //        BlockedNumbersManager.removeBlockedNumber(this,"+84965439690")///test bloacked
-//        BlockedNumbersManager.addBlockedNumber(this,"+84965439690")
+        BlockedNumbersManager.addBlockedNumber(this,"+84965439690")
+        BlockedNumbersManager.addBlockedNumber(this,"+84971546951")
         enableEdgeToEdge()
         FirebaseMessaging.getInstance().token
             .addOnCompleteListener { task ->
