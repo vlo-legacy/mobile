@@ -8,9 +8,12 @@ import androidx.lifecycle.viewModelScope
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.AppConfig
+import com.f19.network.api.SessionManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
@@ -22,6 +25,8 @@ class MainViewModel @Inject constructor(
     private val getConfigUseCase: GetConfigUseCase,
     private val userSettingRepository: UserSettingLocalRepository
 ) : ViewModel(), DefaultLifecycleObserver {
+
+    val tokenExpiredFlow = SessionManager.tokenExpiredFlow
 
     private val _appConfig = MutableStateFlow<AppConfig?>(null)
     val appConfig: StateFlow<AppConfig?> = _appConfig

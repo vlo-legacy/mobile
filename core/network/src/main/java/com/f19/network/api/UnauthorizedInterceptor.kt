@@ -19,7 +19,7 @@ import javax.inject.Singleton
 class UnauthorizedInterceptor @Inject constructor(
     @ApplicationContext private val context: Context,
     private val userSettingRepository: UserSettingLocalRepository,
-    private val navControllerProvider: NavControllerProvider
+//    private val navControllerProvider: NavControllerProvider
 ) : Interceptor {
 
     private var hasRedirectedToLogin = false
@@ -38,8 +38,7 @@ class UnauthorizedInterceptor @Inject constructor(
             }
 
             // Hiển thị dialog
-            showLoginFailureDialog()
-
+            SessionManager.notifyTokenExpired()
             return response
         }
 
@@ -47,26 +46,17 @@ class UnauthorizedInterceptor @Inject constructor(
         return response
     }
 
-    private fun showLoginFailureDialog() {
-        (context as? androidx.activity.ComponentActivity)?.runOnUiThread {
-            AlertDialog.Builder(context)
-                .setTitle("Xác nhận")
-                .setMessage("Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.")
-                .setPositiveButton("OK") { dialog, _ ->
-                    navControllerProvider.getNavController()?.let { navController ->
-                        try {
-                            navController.navigate(Destination.CheckPhone.path) {
-                                popUpTo(navController.graph.startDestinationId) { inclusive = true }
-                                launchSingleTop = true
-                            }
-                        } catch (e: Exception) {
-                            Log.e("UnauthorizedInterceptor", "Navigation error: $e")
-                        }
-                    } ?: Log.e("UnauthorizedInterceptor", "NavController not available")
-                    dialog.dismiss()
-                }
-                .setCancelable(false)
-                .show()
-        }
-    }
+//    private fun showLoginFailureDialog() {
+//        (context as? androidx.activity.ComponentActivity)?.runOnUiThread {
+//            AlertDialog.Builder(context)
+//                .setTitle("Xác nhận")
+//                .setMessage("Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại.")
+//                .setPositiveButton("OK") { dialog, _ ->
+//                    SessionManager.notifyTokenExpired()
+//                    dialog.dismiss()
+//                }
+//                .setCancelable(false)
+//                .show()
+//        }
+//    }
 }

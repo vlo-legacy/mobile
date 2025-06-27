@@ -113,6 +113,7 @@ dependencies {
     implementation(project(":core:remote"))
     implementation(project(":core:local"))
     implementation(project(":core:notification"))
+    implementation(project(":core:network"))
     implementation(project(":features:home"))
     implementation(project(":features:chat"))
     implementation(project(":features:auth"))

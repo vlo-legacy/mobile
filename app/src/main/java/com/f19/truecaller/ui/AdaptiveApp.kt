@@ -14,10 +14,12 @@ fun AdaptiveApp(
     snackbarViewModel: AppSnackbarViewModel,
 ) {
     val navController = rememberNavController()
-    LaunchedEffect(Unit) {
-        Log.d("AdaptiveApp", "NavController set")
-        NavControllerHolder.setNavController(navController)
-    }
+
+    SessionExpiredHandler(
+        navHostController = navController,
+        mainViewModel = viewModel
+    )
+
     NavGraph(
         navHostController = navController,
         snackbarViewModel = snackbarViewModel,
