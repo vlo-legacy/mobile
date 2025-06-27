@@ -11,5 +11,8 @@ data class ConversationState(
     val error: String? = null,
     val selectedSeg: Seg = Seg.INBOX,
     val selectionMode: Boolean = false,
-    val selectedItems: Set<Long> = emptySet()
+    val selectedItems: Set<Long> = emptySet(),
+    val isMessageLockEnabled: Boolean = false, // Thêm trạng thái khóa
+    val passcode: String? = null, // Thêm mã khóa
+    val isAuthenticated: Boolean = false // Th
 )

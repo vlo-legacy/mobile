@@ -11,7 +11,8 @@ interface UserSettingDAO {
 
     @Query("SELECT * FROM user_setting WHERE id = :id")
     fun getUserSetting(id: String = "user_setting"): Flow<UserSettingEntity?>
-
+    @Query("SELECT * FROM user_setting WHERE id = :id")
+    suspend fun getUserSettingSynchronous(id: String = "user_setting"): UserSettingEntity?
     @Upsert
     suspend fun upsertUserSetting(setting: UserSettingEntity)
 

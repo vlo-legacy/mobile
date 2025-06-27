@@ -11,4 +11,7 @@ sealed class ConversationEvent {
     data class SelectItem(val threadId: Long) : ConversationEvent()
     object SelectAllItems : ConversationEvent()
     object DeselectAllItems : ConversationEvent()
+    data class EnableMessageLock(val passcode: String) : ConversationEvent()
+    object DisableMessageLock : ConversationEvent()
+    data class VerifyPasscode(val passcode: String) : ConversationEvent()
 }

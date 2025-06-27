@@ -83,6 +83,7 @@ dependencies {
     implementation(project(":core:l10n"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:domain"))
+    implementation(project(":core:local"))
     implementation("org.greenrobot:eventbus:3.3.1")
     implementation(libs.coil.kt.coil.compose)
     implementation(libs.coil)

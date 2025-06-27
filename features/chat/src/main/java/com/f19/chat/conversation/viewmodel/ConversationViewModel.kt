@@ -13,6 +13,7 @@ import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.chat.conversation.state.ConversationState
 import com.f19.common.BlockedNumbersManager
+import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +23,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ConversationViewModel @Inject constructor(
-    private val context: Context
+    private val context: Context,
+    private val userSettingRepository: UserSettingLocalRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ConversationState())
@@ -38,9 +40,30 @@ class ConversationViewModel @Inject constructor(
             is ConversationEvent.SelectItem -> toggleItemSelection(event.threadId)
             is ConversationEvent.SelectAllItems -> selectAllItems()
             is ConversationEvent.DeselectAllItems -> deselectAllItems()
+            is ConversationEvent.EnableMessageLock -> enableMessageLock(event.passcode)
+            is ConversationEvent.DisableMessageLock -> disableMessageLock()
+            is ConversationEvent.VerifyPasscode -> verifyPasscode(event.passcode)
+        }
+    }
+    private fun enableMessageLock(passcode: String) {
+        viewModelScope.launch {
+            userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = true, passcode = passcode)
+            _state.value = _state.value.copy(isMessageLockEnabled = true, passcode = passcode, isAuthenticated = true)
         }
     }
 
+    private fun disableMessageLock() {
+        viewModelScope.launch {
+            userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = false, passcode = null)
+            _state.value = _state.value.copy(isMessageLockEnabled = false, passcode = null, isAuthenticated = false)
+        }
+    }
+
+    private fun verifyPasscode(passcode: String) {
+        _state.value = _state.value.copy(
+            isAuthenticated = passcode == _state.value.passcode
+        )
+    }
     private fun updatePermissionStatus() {
         _state.value = _state.value.copy(hasSmsPermission = hasPermission())
     }
