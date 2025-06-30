@@ -1,7 +1,4 @@
-package com.f19.chat.conversation.viewmodel
-
 import android.annotation.SuppressLint
-import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -9,116 +6,100 @@ import android.provider.Telephony
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.chat.conversation.data_class.Seg
-import com.f19.chat.conversation.event.ConversationEvent
-import com.f19.chat.conversation.state.ConversationState
 import com.f19.common.BlockedNumbersManager
-import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.common.Events
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 import javax.inject.Inject
-
+import com.f19.local.repository.UserSettingLocalRepository
 @HiltViewModel
 class ConversationViewModel @Inject constructor(
     private val context: Context,
     private val userSettingRepository: UserSettingLocalRepository
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(ConversationState())
-    val state: StateFlow<ConversationState> = _state.asStateFlow()
+    // Trạng thái quyền SMS và MMS
+    private val _hasSmsPermission = MutableStateFlow(hasPermission())
+    val hasSmsPermission: StateFlow<Boolean> = _hasSmsPermission
+
+    // Danh sách hội thoại (SMS và MMS)
+    private val _allConversations = MutableStateFlow<List<Conversation>>(emptyList())
+    private val _conversations = MutableStateFlow<List<Conversation>>(emptyList())
+    val conversations: StateFlow<List<Conversation>> = _conversations
+
+    // Trạng thái tải và lỗi
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error
+
+    // Tab hiện tại
+    private val _selectedSeg = MutableStateFlow(Seg.INBOX)
+    val selectedSeg: StateFlow<Seg> = _selectedSeg
+
+    // Trạng thái khóa tin nhắn
+    private val _isMessageLockEnabled = MutableStateFlow(false)
+    val isMessageLockEnabled: StateFlow<Boolean> = _isMessageLockEnabled
+    private val _passcode = MutableStateFlow<String?>(null)
+    val passcode: StateFlow<String?> = _passcode
+    private val _isAuthenticated = MutableStateFlow(false)
+    val isAuthenticated: StateFlow<Boolean> = _isAuthenticated
 
     init {
-        // Khôi phục trạng thái khóa từ kho lưu trữ
+        // Khôi phục trạng thái khóa
         viewModelScope.launch {
             val settings = userSettingRepository.getUserSetting().firstOrNull()
-            _state.value = _state.value.copy(
-                isMessageLockEnabled = settings?.isMessageLockEnabled ?: false,
-                passcode = settings?.passcode,
-                isAuthenticated = false // Yêu cầu xác thực khi khởi động
-            )
+            _isMessageLockEnabled.value = settings?.isMessageLockEnabled ?: false
+            _passcode.value = settings?.passcode
+            _isAuthenticated.value = false
             android.util.Log.d(
                 "ConversationViewModel",
-                "Initial state: isMessageLockEnabled=${settings?.isMessageLockEnabled}, passcode=${settings?.passcode}"
+                "Initial state: isMessageLockEnabled=${_isMessageLockEnabled.value}, passcode=${_passcode.value}"
             )
         }
+        // Đăng ký EventBus
+        EventBus.getDefault().register(this)
+        android.util.Log.d("ConversationViewModel", "EventBus registered")
     }
 
+    override fun onCleared() {
+        EventBus.getDefault().unregister(this)
+        android.util.Log.d("ConversationViewModel", "EventBus unregistered")
+        super.onCleared()
+    }
+
+    // Cập nhật trạng thái quyền
+    fun updatePermissionStatus() {
+        _hasSmsPermission.value = hasPermission()
+    }
+
+    // Xử lý sự kiện (bao gồm khóa tin nhắn)
     fun onEvent(event: ConversationEvent) {
         when (event) {
             is ConversationEvent.LoadConversations -> loadConversations()
             is ConversationEvent.SegmentChanged -> onSegmentChange(event.seg)
             is ConversationEvent.RefreshConversations -> loadConversations()
             is ConversationEvent.UpdatePermissionStatus -> updatePermissionStatus()
-            is ConversationEvent.ToggleSelectionMode -> toggleSelectionMode()
-            is ConversationEvent.SelectItem -> toggleItemSelection(event.threadId)
-            is ConversationEvent.SelectAllItems -> selectAllItems()
-            is ConversationEvent.DeselectAllItems -> deselectAllItems()
             is ConversationEvent.EnableMessageLock -> enableMessageLock(event.passcode)
             is ConversationEvent.DisableMessageLock -> disableMessageLock()
             is ConversationEvent.VerifyPasscode -> verifyPasscode(event.passcode)
-            is ConversationEvent.DeleteSelectedConversations -> deleteSelectedConversations()
-            is ConversationEvent.MarkSelectedConversationsAsRead -> markSelectedConversationsAsRead()
+            else -> {} // Các sự kiện khác như SelectItem, DeleteSelectedConversations
         }
     }
-    private fun markSelectedConversationsAsRead() {
-        viewModelScope.launch {
-            val selectedThreadIds = _state.value.selectedItems
-            android.util.Log.d("ConversationViewModel", "Marking conversations as read with threadIds: $selectedThreadIds")
-            try {
-                // Đánh dấu tin nhắn SMS là đã đọc
-                selectedThreadIds.forEach { threadId ->
-                    val values = ContentValues().apply {
-                        put(Telephony.Sms.READ, 1)
-                    }
-                    context.contentResolver.update(
-                        Telephony.Sms.CONTENT_URI,
-                        values,
-                        "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.READ} = 0",
-                        arrayOf(threadId.toString())
-                    )
-                }
 
-                // Đánh dấu tin nhắn MMS là đã đọc
-                selectedThreadIds.forEach { threadId ->
-                    val values = ContentValues().apply {
-                        put(Telephony.Mms.READ, 1)
-                    }
-                    context.contentResolver.update(
-                        Telephony.Mms.CONTENT_URI,
-                        values,
-                        "${Telephony.Mms.THREAD_ID} = ? AND ${Telephony.Mms.READ} = 0",
-                        arrayOf(threadId.toString())
-                    )
-                }
-
-                // Tải lại danh sách hội thoại từ ContentResolver
-                loadConversations()
-
-                // Đặt lại chế độ chọn
-                _state.value = _state.value.copy(
-                    selectedItems = emptySet(),
-                    selectionMode = false
-                )
-                android.util.Log.d("ConversationViewModel", "Conversations marked as read successfully")
-            } catch (e: Exception) {
-                _state.value = _state.value.copy(error = "Không thể đánh dấu đã đọc: ${e.message}")
-                e.printStackTrace()
-            }
-        }
-    }
     private fun enableMessageLock(passcode: String) {
         viewModelScope.launch {
             userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = true, passcode = passcode)
-            _state.value = _state.value.copy(
-                isMessageLockEnabled = true,
-                passcode = passcode,
-                isAuthenticated = false // Không tự động xác thực
-            )
+            _isMessageLockEnabled.value = true
+            _passcode.value = passcode
+            _isAuthenticated.value = false
             android.util.Log.d("ConversationViewModel", "Message lock enabled with passcode: $passcode")
         }
     }
@@ -126,25 +107,19 @@ class ConversationViewModel @Inject constructor(
     private fun disableMessageLock() {
         viewModelScope.launch {
             userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = false, passcode = null)
-            _state.value = _state.value.copy(
-                isMessageLockEnabled = false,
-                passcode = null,
-                isAuthenticated = false
-            )
+            _isMessageLockEnabled.value = false
+            _passcode.value = null
+            _isAuthenticated.value = false
             android.util.Log.d("ConversationViewModel", "Message lock disabled")
         }
     }
 
     private fun verifyPasscode(passcode: String) {
-        val isAuthenticated = passcode == _state.value.passcode
-        _state.value = _state.value.copy(isAuthenticated = isAuthenticated)
-        android.util.Log.d("ConversationViewModel", "Passcode verification: $isAuthenticated")
+        _isAuthenticated.value = passcode == _passcode.value
+        android.util.Log.d("ConversationViewModel", "Passcode verification: ${_isAuthenticated.value}")
     }
 
-    private fun updatePermissionStatus() {
-        _state.value = _state.value.copy(hasSmsPermission = hasPermission())
-    }
-
+    // Kiểm tra quyền
     private fun hasPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
             context,
@@ -156,14 +131,17 @@ class ConversationViewModel @Inject constructor(
                 ) == PackageManager.PERMISSION_GRANTED
     }
 
-    private fun loadConversations() {
+    // Tải danh sách hội thoại
+    fun loadConversations() {
         viewModelScope.launch {
             android.util.Log.d("ConversationViewModel", "Loading conversations")
-            _state.value = _state.value.copy(isLoading = true, error = null)
+            _isLoading.value = true
+            _error.value = null
             if (hasPermission()) {
                 try {
-                    val conversationMap = mutableMapOf<Long, ConversationData>()
+                    val conversationMap = mutableMapOf<Long, Conversation>()
 
+                    // Truy vấn SMS
                     val smsCursor = context.contentResolver.query(
                         Telephony.Sms.CONTENT_URI,
                         arrayOf(
@@ -195,31 +173,32 @@ class ConversationViewModel @Inject constructor(
                             val isRead = it.getInt(readIndex) == 1
                             val isBlocked = BlockedNumbersManager.isNumberBlocked(context, address)
 
-                            var conversation = conversationMap[threadId]
-                            if (conversation == null) {
-                                conversation = ConversationData(
-                                    threadId = threadId,
-                                    phoneNumber = address,
-                                    contactName = null,
-                                    lastMessage = body,
-                                    timestamp = date,
-                                    unreadCount = if (!isRead) 1 else 0,
-                                    isBlocked = isBlocked,
-                                    messageId = messageId,
-                                    isMms = false
-                                )
-                                conversationMap[threadId] = conversation
-                            } else {
-                                if (date > conversation.timestamp) {
-                                    conversation.lastMessage = body
-                                    conversation.timestamp = date
-                                    conversation.unreadCount = if (!isRead) 1 else 0
-                                }
-                                if (!isRead) conversation.unreadCount++
+                            android.util.Log.d(
+                                "ConversationViewModel",
+                                "SMS: messageId=$messageId, threadId=$threadId, address=$address, body=$body, date=$date, isRead=$isRead, isBlocked=$isBlocked"
+                            )
+
+                            val conversation = conversationMap[threadId] ?: Conversation(
+                                threadId = threadId,
+                                phoneNumber = address,
+                                contactName = null,
+                                lastMessage = body,
+                                timestamp = date,
+                                unreadCount = if (!isRead) 1 else 0,
+                                isBlocked = isBlocked,
+                                messageId = messageId,
+                                isMms = false
+                            )
+                            if (date > conversation.timestamp) {
+                                conversation.lastMessage = body
+                                conversation.timestamp = date
                             }
+                            if (!isRead) conversation.unreadCount++
+                            conversationMap[threadId] = conversation
                         }
                     }
 
+                    // Truy vấn MMS
                     val mmsCursor = context.contentResolver.query(
                         Telephony.Mms.CONTENT_URI,
                         arrayOf(
@@ -246,137 +225,73 @@ class ConversationViewModel @Inject constructor(
                             val address = getMmsAddress(context, messageId) ?: "Unknown"
                             val isBlocked = BlockedNumbersManager.isNumberBlocked(context, address)
 
-                            var conversation = conversationMap[threadId]
-                            if (conversation == null) {
-                                val body = getMmsBody(context, messageId) ?: "MMS Content"
-                                conversation = ConversationData(
-                                    threadId = threadId,
-                                    phoneNumber = address,
-                                    contactName = null,
-                                    lastMessage = body,
-                                    timestamp = date,
-                                    unreadCount = if (!isRead) 1 else 0,
-                                    isBlocked = isBlocked,
-                                    messageId = messageId,
-                                    isMms = true
-                                )
-                                conversationMap[threadId] = conversation
-                            } else {
-                                if (date > conversation.timestamp) {
-                                    val body = getMmsBody(context, messageId) ?: "MMS Content"
-                                    conversation.lastMessage = body
-                                    conversation.timestamp = date
-                                    conversation.unreadCount = if (!isRead) 1 else 0
-                                }
-                                if (!isRead) conversation.unreadCount++
+                            android.util.Log.d(
+                                "ConversationViewModel",
+                                "MMS: messageId=$messageId, threadId=$threadId, address=$address, date=$date, isRead=$isRead, isBlocked=$isBlocked"
+                            )
+
+                            val body = getMmsBody(context, messageId) ?: "MMS Content"
+                            val conversation = conversationMap[threadId] ?: Conversation(
+                                threadId = threadId,
+                                phoneNumber = address,
+                                contactName = null,
+                                lastMessage = body,
+                                timestamp = date,
+                                unreadCount = if (!isRead) 1 else 0,
+                                isBlocked = isBlocked,
+                                messageId = messageId,
+                                isMms = true
+                            )
+                            if (date > conversation.timestamp) {
+                                conversation.lastMessage = body
+                                conversation.timestamp = date
                             }
+                            if (!isRead) conversation.unreadCount++
+                            conversationMap[threadId] = conversation
                         }
                     }
 
                     val conversations = conversationMap.values.toList().sortedByDescending { it.timestamp }
                     android.util.Log.d(
                         "ConversationViewModel",
-                        "Loaded ${conversations.size} conversations with unread counts: ${conversations.map { it.threadId to it.unreadCount }} and blocked: ${conversations.map { it.threadId to it.isBlocked }}"
+                        "Loaded ${conversations.size} conversations: ${conversations.map { it.threadId to it.lastMessage }}"
                     )
-                    _state.value = _state.value.copy(
-                        allConversations = conversations,
-                        conversations = filterConversations(_state.value.selectedSeg)
-                    )
+                    _allConversations.value = conversations
+                    filterConversations(_selectedSeg.value)
                 } catch (e: Exception) {
-                    _state.value = _state.value.copy(error = "Không thể tải hội thoại: ${e.message}")
+                    _error.value = "Không thể tải hội thoại: ${e.message}"
                     e.printStackTrace()
+                    android.util.Log.e("ConversationViewModel", "Error loading conversations: ${e.message}")
                 }
-            }
-            _state.value = _state.value.copy(isLoading = false)
-        }
-    }
-
-    private fun deleteSelectedConversations() {
-        viewModelScope.launch {
-            val selectedThreadIds = _state.value.selectedItems
-            android.util.Log.d("ConversationViewModel", "Deleting conversations with threadIds: $selectedThreadIds")
-            try {
-                // Xóa tin nhắn SMS
-                selectedThreadIds.forEach { threadId ->
-                    context.contentResolver.delete(
-                        Uri.parse("${Telephony.Sms.CONTENT_URI}?thread_id=$threadId"),
-                        "${Telephony.Sms.THREAD_ID} = ?",
-                        arrayOf(threadId.toString())
-                    )
-                }
-
-                // Xóa tin nhắn MMS
-                selectedThreadIds.forEach { threadId ->
-                    context.contentResolver.delete(
-                        Uri.parse("${Telephony.Mms.CONTENT_URI}?thread_id=$threadId"),
-                        "${Telephony.Mms.THREAD_ID} = ?",
-                        arrayOf(threadId.toString())
-                    )
-                }
-
-                // Cập nhật danh sách hội thoại sau khi xóa
-                _state.value = _state.value.copy(
-                    allConversations = _state.value.allConversations.filter { it.threadId !in selectedThreadIds },
-                    conversations = filterConversations(_state.value.selectedSeg),
-                    selectedItems = emptySet(),
-                    selectionMode = false
-                )
-                android.util.Log.d("ConversationViewModel", "Conversations deleted successfully")
-            } catch (e: Exception) {
-                _state.value = _state.value.copy(error = "Không thể xóa hội thoại: ${e.message}")
-                e.printStackTrace()
-            }
-        }
-    }
-
-    private fun onSegmentChange(seg: Seg) {
-        android.util.Log.d("ConversationViewModel", "Changing segment to $seg")
-        _state.value = _state.value.copy(selectedSeg = seg)
-        _state.value = _state.value.copy(conversations = filterConversations(seg))
-    }
-
-    private fun toggleSelectionMode() {
-        android.util.Log.d("ConversationViewModel", "Toggling selection mode to ${_state.value.selectionMode.not()}")
-        _state.value = _state.value.copy(selectionMode = !_state.value.selectionMode)
-        if (!_state.value.selectionMode) {
-            _state.value = _state.value.copy(selectedItems = emptySet())
-        }
-    }
-
-    private fun toggleItemSelection(threadId: Long) {
-        android.util.Log.d("ConversationViewModel", "Toggling selection for threadId: $threadId, current selected: ${_state.value.selectedItems}")
-        val currentSelected = _state.value.selectedItems
-        _state.value = _state.value.copy(
-            selectedItems = if (threadId in currentSelected) {
-                currentSelected - threadId
             } else {
-                currentSelected + threadId
+                android.util.Log.d("ConversationViewModel", "No SMS permissions, skipping load")
             }
-        )
-        if (_state.value.selectedItems.isEmpty()) {
-            _state.value = _state.value.copy(selectionMode = false)
+            _isLoading.value = false
         }
     }
 
-    private fun selectAllItems() {
-        val allThreadIds = _state.value.conversations.map { it.threadId }.toSet()
-        _state.value = _state.value.copy(selectedItems = allThreadIds)
+    // Thay đổi tab lọc
+    fun onSegmentChange(seg: Seg) {
+        _selectedSeg.value = seg
+        filterConversations(seg)
     }
 
-    private fun filterConversations(seg: Seg): List<ConversationData> {
-        val allConversations = _state.value.allConversations
-        return when (seg) {
-            Seg.INBOX -> allConversations.filter { !it.isBlocked }
+    // Lọc hội thoại theo tab
+    private fun filterConversations(seg: Seg) {
+        val allConversations = _allConversations.value
+        _conversations.value = when (seg) {
+            Seg.INBOX -> allConversations.filter { !it.isBlocked || it.lastMessage.contains("OTP", ignoreCase = true) } // Hiển thị OTP trong INBOX
             Seg.UNREAD -> allConversations.filter { it.unreadCount > 0 && !it.isBlocked }
             Seg.OTP -> allConversations.filter { it.lastMessage.contains("OTP", ignoreCase = true) && !it.isBlocked }
             Seg.BLOCKED -> allConversations.filter { it.isBlocked }
         }
+        android.util.Log.d(
+            "ConversationViewModel",
+            "Filtered ${_conversations.value.size} conversations for seg=$seg: ${_conversations.value.map { it.threadId to it.lastMessage }}"
+        )
     }
 
-    private fun deselectAllItems() {
-        _state.value = _state.value.copy(selectedItems = emptySet())
-    }
-
+    // Lấy địa chỉ người gửi MMS
     @SuppressLint("Range")
     private fun getMmsAddress(context: Context, messageId: Long): String? {
         val cursor = context.contentResolver.query(
@@ -394,6 +309,7 @@ class ConversationViewModel @Inject constructor(
         return null
     }
 
+    // Lấy nội dung văn bản MMS
     @SuppressLint("Range")
     private fun getMmsBody(context: Context, messageId: Long): String? {
         val cursor = context.contentResolver.query(
@@ -410,4 +326,35 @@ class ConversationViewModel @Inject constructor(
         }
         return null
     }
+
+    // Xử lý sự kiện EventBus
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onRefreshConversations(event: Events.RefreshConversations) {
+        android.util.Log.d("ConversationViewModel", "Received RefreshConversations event")
+        loadConversations()
+    }
+}
+
+data class Conversation(
+    val threadId: Long,
+    val phoneNumber: String,
+    val contactName: String? = null,
+    var lastMessage: String = "",
+    var timestamp: Long,
+    var unreadCount: Int = 0,
+    var isBlocked: Boolean = false,
+    val messageId: Long = 0L,
+    val isMms: Boolean = false
+)
+
+// Định nghĩa lại ConversationEvent để hỗ trợ khóa tin nhắn
+sealed class ConversationEvent {
+    object LoadConversations : ConversationEvent()
+    data class SegmentChanged(val seg: Seg) : ConversationEvent()
+    object RefreshConversations : ConversationEvent()
+    object UpdatePermissionStatus : ConversationEvent()
+    data class EnableMessageLock(val passcode: String) : ConversationEvent()
+    object DisableMessageLock : ConversationEvent()
+    data class VerifyPasscode(val passcode: String) : ConversationEvent()
+    // Thêm các sự kiện khác nếu cần (SelectItem, DeleteSelectedConversations, v.v.)
 }

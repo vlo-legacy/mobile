@@ -1,5 +1,6 @@
 package com.f19.chat.conversation.view.widget
 
+import Conversation
 import android.app.role.RoleManager
 import android.content.Context
 import android.os.Build
@@ -41,7 +42,7 @@ import java.util.Locale
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ConversationItem(
-    conversation: ConversationData,
+    conversation: Conversation,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     selectionMode: Boolean,
