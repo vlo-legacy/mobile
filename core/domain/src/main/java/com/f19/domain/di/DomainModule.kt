@@ -1,7 +1,9 @@
 package com.f19.domain.di
 
 import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
 import com.f19.domain.usecase.call.impl.GetFavoriteContactsImpl
+import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
@@ -141,4 +143,11 @@ object DomainModule {
         callRepository: CallRepository,
     ): GetFavoriteContactsUseCase =
         GetFavoriteContactsImpl(callRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetServerPublicKeyUseCase(
+        callRepository: CallRepository,
+    ): GetServerPublicKeyUseCase =
+        GetServerPublicKeyImpl(callRepository)
 }

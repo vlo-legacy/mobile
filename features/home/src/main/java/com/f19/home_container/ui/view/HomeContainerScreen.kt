@@ -189,6 +189,12 @@ fun HomeContainerScreen(
                 val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
                 roleLauncher.launch(intent)
             }
+            if (roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) &&
+                !roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+            ) {
+                val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
+                roleLauncher.launch(intent)
+            }
         }
     }
 

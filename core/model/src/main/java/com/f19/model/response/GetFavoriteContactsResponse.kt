@@ -1,7 +1,5 @@
 package com.f19.model.response
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
 
 data class GetFavoriteContactsResponse(
     val data: Data,

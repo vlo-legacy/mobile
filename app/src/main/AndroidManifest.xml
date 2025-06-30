@@ -240,6 +240,14 @@
                 <data android:scheme="mmsto" />
             </intent-filter>
         </service>
+        <receiver
+            android:name="com.f19.call.handler.IncomingCallBroadcastReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

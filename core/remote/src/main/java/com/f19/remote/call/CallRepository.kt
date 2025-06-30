@@ -1,7 +1,11 @@
 package com.f19.remote.call
 
+import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.GetFavoriteContactsResponse
+import com.f19.model.response.GetServerPublicKeyResponse
 
 interface CallRepository {
     suspend fun getFavoriteContacts(): GetFavoriteContactsResponse
+
+    suspend fun getServerPublicKey(request: GetServerPublicKeyRequest): GetServerPublicKeyResponse
 }
