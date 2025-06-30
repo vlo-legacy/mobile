@@ -11,7 +11,7 @@ sealed class MyProfileEvent {
 
     data class UpdateName(val name: String) : MyProfileEvent()
     data class UpdatePhone(val phone: String) : MyProfileEvent()
-    data class UpdateBirthDate(val date: String) : MyProfileEvent()
+    data class UpdateBirthDate(val birthDate: String) : MyProfileEvent()
     data class UpdateHometown(val hometown: String) : MyProfileEvent()
     data class UpdateDescription(val description: String) : MyProfileEvent()
     data class UpdateAnonymous(val isAnonymous: Boolean) : MyProfileEvent()

@@ -45,7 +45,7 @@ class MyProfileViewModel @Inject constructor() : ViewModel() {
         when (event) {
             is MyProfileEvent.UpdateName -> _state.update { it.copy(name = event.name) }
             is MyProfileEvent.UpdatePhone -> _state.update { it.copy(phone = event.phone) }
-            is MyProfileEvent.UpdateBirthDate -> _state.update { it.copy(birthDate = event.date) }
+            is MyProfileEvent.UpdateBirthDate -> _state.update { it.copy(birthDate = event.birthDate) }
             is MyProfileEvent.UpdateHometown -> _state.update { it.copy(hometown = event.hometown) }
             is MyProfileEvent.UpdateDescription -> _state.update { it.copy(description = event.description) }
             is MyProfileEvent.UpdateAnonymous -> _state.update { it.copy(isAnonymous = event.isAnonymous) }
