@@ -1,8 +1,14 @@
 package com.f19.call.extensions
 
+import android.os.Build
 import android.telephony.PhoneNumberUtils
+import androidx.annotation.RequiresApi
 import com.f19.call.activity.call.state.CallState
 import java.text.Normalizer
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.toString
 
@@ -63,3 +69,20 @@ fun String.trimToComparableNumber(): String {
 fun String.isBlockedNumberPattern() = contains("*")
 
 fun String.getNameLetter() = normalizeString().toCharArray().getOrNull(0)?.toString()?.uppercase(Locale.getDefault()) ?: "A"
+
+@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+fun formatDayCode(timestamp: Long): String {
+    val inputDate = LocalDate.ofInstant(
+        Instant.ofEpochMilli(timestamp),
+        ZoneId.systemDefault()
+    )
+
+    val today = LocalDate.now()
+    val yesterday = today.minusDays(1)
+
+    return when (inputDate) {
+        today -> "Hôm nay"
+        yesterday -> "Hôm qua"
+        else -> inputDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+    }
+}

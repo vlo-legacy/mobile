@@ -1,0 +1,81 @@
+package com.f19.phone.ui.view.component.blocked_contacts
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.Text
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.f19.call.model.BlockedNumber
+import com.f19.resource.R
+import fzPoppins
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun BlockContactCard(blockedNumber:BlockedNumber) {
+    Column (modifier = Modifier.padding(start = 20.dp, end = 20.dp)){
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .background(
+                    Color.Transparent
+                )
+                .padding(
+                    top = 12.dp,
+                    bottom = 0.dp
+                ),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column {
+                Text(
+                    blockedNumber.number,
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500),
+                        color = Color(0xFFE23744),
+
+                        )
+                )
+                Spacer(modifier = Modifier.size(4.dp))
+                Text(
+                    "${blockedNumber.number} (3) - 01/05/2025",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0x66000000),
+
+                        )
+                )
+            }
+            Image(
+                painter = painterResource(id = R.drawable.un_block),
+                contentDescription = null,
+            )
+        }
+        Spacer(modifier = Modifier.size(13.5.dp))
+        HorizontalDivider(
+            color = Color(0xfff5f5f5)
+        )
+    }
+}

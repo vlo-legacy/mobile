@@ -23,10 +23,10 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = file("/Users/longkhongfive/Documents/Flutter/release.keystore") // Đường dẫn keystore
-            storePassword = "f19truecaller" // Mật khẩu keystore của bạn
-            keyAlias = "f19truecaller" // Alias của key
-            keyPassword = "f19truecaller" // Mật khẩu key của bạn
+            storeFile = file("/Users/vuluan/Documents/source_project/mobile/app/upload-keystore.jks") // Đường dẫn keystore
+            storePassword = "contrast24h" // Mật khẩu keystore của bạn
+            keyAlias = "upload" // Alias của key
+            keyPassword = "contrast24h"
         }
     }
     buildTypes {
@@ -113,6 +113,7 @@ dependencies {
     implementation(project(":core:remote"))
     implementation(project(":core:local"))
     implementation(project(":core:notification"))
+    implementation(project(":core:network"))
     implementation(project(":features:home"))
     implementation(project(":features:chat"))
     implementation(project(":features:auth"))

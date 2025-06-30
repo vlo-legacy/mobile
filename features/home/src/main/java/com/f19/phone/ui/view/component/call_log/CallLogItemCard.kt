@@ -59,7 +59,7 @@ fun CallLogItemCard(entry: RecentCall, actionLongClick: () -> Unit, onSelect: ()
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        if (entry.photoUri != null) {
+        if (entry.photoUri.isNotEmpty()) {
             AsyncImage(
                 model = entry.photoUri,
                 contentDescription = null,
@@ -70,6 +70,17 @@ fun CallLogItemCard(entry: RecentCall, actionLongClick: () -> Unit, onSelect: ()
                     .align(Alignment.Top)
             )
         } else {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                modifier = Modifier
+                    .size(48.dp)
+                    .align(Alignment.Top),
+            ) {
+                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                    Text(entry.name.firstOrNull()?.toString() ?: "?")
+                }
+            }
 //            if (entry.isFraud) {
 //                Image(
 //                    painter = painterResource(id = R.drawable.ic_scam_alert),
@@ -89,17 +100,7 @@ fun CallLogItemCard(entry: RecentCall, actionLongClick: () -> Unit, onSelect: ()
 //                    }
 //                }
 //            }
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                modifier = Modifier
-                    .size(48.dp)
-                    .align(Alignment.Top),
-            ) {
-                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                    Text(entry.name.firstOrNull()?.toString() ?: "?")
-                }
-            }
+//
         }
 
         Spacer(Modifier.width(16.dp))
@@ -118,7 +119,7 @@ fun CallLogItemCard(entry: RecentCall, actionLongClick: () -> Unit, onSelect: ()
 //                                )
 //                        )
                         Text(
-                            entry.name, style = TextStyle(
+                            "${entry.name} ${if(entry.groupedCalls!=null)"(${entry.groupedCalls?.size})" else ""}", style = TextStyle(
                                 fontSize = 16.sp,
                                 lineHeight = 24.sp,
                                 fontFamily = fzPoppins,

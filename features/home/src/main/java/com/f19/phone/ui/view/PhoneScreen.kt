@@ -1,5 +1,7 @@
 package com.f19.phone.ui.view
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,44 +42,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import com.f19.call.extensions.formatDayCode
+import com.f19.call.model.CallLogItem
+import com.f19.call.model.RecentCall
 import com.f19.common.constants.Destination
 import com.f19.designsystem.extensions.square
 import com.f19.phone.ui.state.Seg
+import com.f19.phone.ui.view.component.blocked_contacts.BlockContactCard
 import com.f19.phone.ui.view.component.call_log.CallLogItemCard
+import com.f19.phone.ui.view.component.favorite_contacts.FavoriteContacts
 import com.f19.resource.R
 import fzPoppins
 
 
+@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PhoneScreen(
     navController: NavController,
-    viewModel: PhoneScreenViewModel
+    viewModel: PhoneScreenViewModel,
 ) {
     val state by viewModel.state.collectAsState()
     var filterMenu by remember { mutableStateOf(false) }
-//    val selectedSeg by viewModel.segFilter.collectAsState(initial = Seg.ALL)
-//    var searchQuery by remember { mutableStateOf("") }
-//    val logs by viewModel.filteredLogs.collectAsState()
-//    val context = LocalContext.current
-//    //multiple select
     var selectedItems by remember { mutableStateOf(setOf<String>()) }
     var selectionMode by remember { mutableStateOf(false) }
-
-    // Listen for events
-//    LaunchedEffect(Unit) {
-//        viewModel.events.collect { event ->
-//            when (event) {
-//                is PhoneScreenEvent.LaunchDialPad -> {
-//                    context.startActivity(
-//                        Intent(Intent.ACTION_DIAL).apply {
-//                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-//                        }
-//                    )
-//                }
-//            }
-//        }
-//    }
 
     fun toggleSelect(id: String) {
         selectedItems = if (id in selectedItems) {
@@ -389,8 +377,8 @@ fun PhoneScreen(
                     )
                 }
             }
-            if(state.selectedSegment==Seg.ALL){
-                if(state.recentCalls.isEmpty()){
+            if (state.selectedSegment == Seg.ALL) {
+                if (state.recentCalls.isEmpty()) {
                     Spacer(modifier = Modifier.height(60.dp))
                     Image(
                         painter = painterResource(id = R.drawable.empty_log_call_list),
@@ -423,33 +411,52 @@ fun PhoneScreen(
                             textAlign = TextAlign.Center,
                         )
                     )
-                }else{
+                } else {
                     LazyColumn(
                     ) {
-                        items(state.recentCalls, key = { it.getItemId() }) { log ->
-                            val isSelected = log.getItemId().toString() in selectedItems
-                            CallLogItemCard(
-                                log,
-                                actionLongClick = {
-                                    if (!selectionMode) {
-                                        selectionMode = true
+                        items(state.allLogs) { item ->
+                            when (item) {
+                                is CallLogItem.Date -> {
+                                    Text(
+                                        text = formatDayCode(item.timestamp),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 8.dp, horizontal = 16.dp),
+                                        style = TextStyle(
+                                            fontSize = 16.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.DarkGray
+                                        )
+                                    )
+                                }
+
+                                is RecentCall -> {
+                                    CallLogItemCard(
+                                        item,
+                                        actionLongClick = {
+                                            if (!selectionMode) {
+                                                selectionMode = true
 //                                toggleSelect()
-                                    }
-                                },
-                                onSelect = {
-                                    if (selectionMode) toggleSelect(log.getItemId().toString())
-                                    else {
-                                        navController.navigate(Destination.ViewProfile.path)
-                                    }
-                                },
-                                isSelected = isSelected,
-                                selectionMode = selectionMode
-                            )
+                                            }
+                                        },
+                                        onSelect = {
+                                            if (selectionMode) toggleSelect(
+                                                item.getItemId().toString()
+                                            )
+                                            else {
+                                                navController.navigate(Destination.ViewProfile.path)
+                                            }
+                                        },
+                                        isSelected = false,
+                                        selectionMode = selectionMode
+                                    )
+                                }
+                            }
                         }
                     }
                 }
-            }else if(state.selectedSegment==Seg.BLOCKED){
-                if(state.favoriteCalls.isEmpty()){
+            } else if (state.selectedSegment == Seg.BLOCKED) {
+                if (state.blockContacts.isEmpty()) {
                     Spacer(modifier = Modifier.height(60.dp))
                     Image(
                         painter = painterResource(id = R.drawable.empty_bloc_call_list),
@@ -500,11 +507,18 @@ fun PhoneScreen(
                         )
                     )
                     Spacer(modifier = Modifier.height(54.dp))
-                }else{
-
+                } else {
+                    LazyColumn(
+                    ) {
+                        items(state.blockContacts, key = { it.id }) { log ->
+                            BlockContactCard(
+                                blockedNumber = log
+                            )
+                        }
+                    }
                 }
-            }else if(state.selectedSegment==Seg.FAVORITE){
-                if(state.blocContacts.isEmpty()){
+            } else if (state.selectedSegment == Seg.FAVORITE) {
+                if (state.favoriteCalls.isEmpty()) {
                     Spacer(modifier = Modifier.height(60.dp))
                     Image(
                         painter = painterResource(id = R.drawable.empty_call_list_favorite),
@@ -542,8 +556,10 @@ fun PhoneScreen(
                         )
                     )
                     Spacer(modifier = Modifier.height(54.dp))
-                }else{
-
+                } else {
+                    FavoriteContacts(
+                        vm = viewModel,
+                    )
                 }
             }
         }

@@ -3,12 +3,17 @@ package com.f19.phone.ui.viewmodel
 import android.app.Application
 import android.content.Context
 import android.util.Log
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.config
+import com.f19.call.extensions.getBlockedNumbers
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
@@ -17,51 +22,46 @@ import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.call.model.contacts.Contact
-import com.f19.contacts.ui.state.ContactsScreenState
 import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
-import com.f19.domain.usecase.user.GetCountryUseCase
-import com.f19.local.model.CallLogEntry
-import com.f19.local.repository.CallLogRepository
-import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetFavoriteContactsResponse
 //import com.f19.phone.data.CallLogRepository
 //import com.f19.phone.ui.view.CallLogEntry
 //import com.f19.phone.ui.view.CallType
 //import com.f19.phone.ui.view.Seg
-import com.f19.phone.ui.event.PhoneScreenEvent
 import com.f19.phone.ui.state.PhoneScreenState
 import com.f19.phone.ui.state.Seg
+import com.f19.phone.ui.view.component.favorite_contacts.ItemData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import org.burnoutcrew.reorderable.ItemPosition
 import javax.inject.Inject
 import kotlin.collections.firstOrNull
 import kotlin.collections.map
 
 @HiltViewModel
 class PhoneScreenViewModel @Inject constructor(
-    application: Application,
     @ApplicationContext private val context: Context,
     private val getFavoriteContactsUseCase: GetFavoriteContactsUseCase,
-) : AndroidViewModel(application) {
+) : ViewModel() {
 
-//    private val repo = CallLogRepository(application)
 
     private val _uiState = MutableStateFlow(PhoneScreenState())
     val state = _uiState.asStateFlow()
 
     private val _favoriteContacts = mutableStateListOf<Contact>()
-    val favoriteContacts: SnapshotStateList<Contact> get() = _favoriteContacts
+//    val favoriteContacts: SnapshotStateList<Contact> get() = _favoriteContacts
 
     private val recentsHelper = RecentsHelper(context)
+
+    var dragFavoriteList by mutableStateOf(emptyList<ItemData>())
 
     init {
         refreshCallLog()
         getFavoriteContacts()
+        getBlockContacts()
         fetchFavoriteContacts()
     }
 
@@ -94,8 +94,7 @@ class PhoneScreenViewModel @Inject constructor(
                     contacts,
                     privateContacts
                 )
-//                _uiState.value.allLogs = groupCallsByDate(updatedCalls)
-//                _uiState.value.recentCalls=calls
+                Log.d("KHOaCheck " ,"${calls.first()}")
                 _uiState.update { it.copy(recentCalls = calls, allLogs = groupCallsByDate(updatedCalls)) }
             }
         }
@@ -186,21 +185,39 @@ class PhoneScreenViewModel @Inject constructor(
             val favorites = contacts.filter { it.starred == 1 } as ArrayList<Contact>
 
             _uiState.update { it.copy(favoriteCalls = favorites) }
+            dragFavoriteList=listContactToItemData()
+            dragFavoriteList=dragFavoriteList+ ItemData(title = "Thêm", key = "Keyadd", photoUri = "",isLocked = true)
             _favoriteContacts.addAll(favorites)
         }
     }
 
-    private fun updateFavoriteContacts() {
-        _uiState.update { it.copy(favoriteCalls = _favoriteContacts.toList()) }
+    private fun getBlockContacts() {
+        val blockedNumbers = context.getBlockedNumbers()
+        _uiState.update { it.copy(blockContacts = blockedNumbers) }
+        Log.d("KHOATEST",_uiState.value.blockContacts.size.toString())
     }
 
-    fun moveItem(fromIndex: Int, toIndex: Int) {
-        _favoriteContacts.add(toIndex, _favoriteContacts.removeAt(fromIndex))
-        updateFavoriteContacts()
+
+    fun moveFavorite(from: ItemPosition, to: ItemPosition) {
+        dragFavoriteList = dragFavoriteList.toMutableList().apply {
+            add(to.index, removeAt(from.index))
+        }
     }
 
-    fun removeItem(id: Int) {
-        _favoriteContacts.removeAll { it.id == id }
-        updateFavoriteContacts()
+    fun removeFavoriteItem(item: ItemData) {
+        dragFavoriteList = dragFavoriteList.filterNot { it.key == item.key }
+    }
+
+    fun isFavoriteDragEnabled(draggedOver: ItemPosition, dragging: ItemPosition) = dragFavoriteList.getOrNull(draggedOver.index)?.isLocked != true
+
+    fun listContactToItemData(): List<ItemData>{
+        return _uiState.value.favoriteCalls.mapIndexed { index, contact ->
+            ItemData(
+                title = contact.name,
+                key = "id${contact.id}",
+                photoUri = contact.photoUri,
+                isLocked = false
+            )
+        }
     }
 }
