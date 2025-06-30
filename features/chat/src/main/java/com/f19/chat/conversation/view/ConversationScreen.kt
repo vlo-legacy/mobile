@@ -811,7 +811,6 @@ fun MultiSelectTopBar(
                         .size(24.dp),
                     onClick = {
                         android.util.Log.d("MultiSelectTopBar", "Xóa clicked")
-                        onDeleteClick()
                     }
                 ) {
                     Icon(
@@ -826,6 +825,7 @@ fun MultiSelectTopBar(
                         .size(24.dp),
                     onClick = {
                         android.util.Log.d("MultiSelectTopBar", "Chuyển clicked")
+                        onDeleteClick()
                     }
                 ) {
                     Icon(
