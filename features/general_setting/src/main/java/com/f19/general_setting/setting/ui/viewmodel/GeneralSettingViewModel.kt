@@ -29,6 +29,9 @@ class GeneralSettingViewModel @Inject constructor(
             is GeneralSettingEvent.CallClicked -> {
                 navController?.navigate(Destination.BlockManage.path)
             }
+            is GeneralSettingEvent.MyProfileClicked -> {
+                navController?.navigate(Destination.MyProfile.path)
+            }
             is GeneralSettingEvent.MessageClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến cài đặt Tin nhắn") }
             }

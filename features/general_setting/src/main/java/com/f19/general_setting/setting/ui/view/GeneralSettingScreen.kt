@@ -139,7 +139,9 @@ fun GeneralSettingScreen(
                             item {
                                 Box(
                                     modifier = Modifier
-                                        .clickable(onClick = { /* Xử lý khi bấm */ })
+                                        .clickable(onClick = {
+                                            viewModel.onEvent(GeneralSettingEvent.MyProfileClicked, navController)
+                                        })
                                         .padding(horizontal = 24.dp)
                                 ) {
                                     Row(

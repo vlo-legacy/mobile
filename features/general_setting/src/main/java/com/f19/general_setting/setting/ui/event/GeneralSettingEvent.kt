@@ -3,6 +3,7 @@ package com.f19.general_setting.setting.ui.event
 sealed class GeneralSettingEvent {
     object CallClicked : GeneralSettingEvent()
     object MessageClicked : GeneralSettingEvent()
+    object MyProfileClicked : GeneralSettingEvent()
     object InsertClicked : GeneralSettingEvent()
     object IncomingClicked : GeneralSettingEvent()
     object VolumeClicked : GeneralSettingEvent()
