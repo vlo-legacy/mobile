@@ -12,11 +12,9 @@ import android.provider.Telephony
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -316,7 +314,8 @@ fun ConversationScreen(
                     MultiSelectTopBar(
                         state = state,
                         viewModel = viewModel,
-                        onDeleteClick = { showDeleteConfirmationDialog = true }
+                        onDeleteClick = { showDeleteConfirmationDialog = true },
+                        onMarkAsReadClick = { viewModel.onEvent(ConversationEvent.MarkSelectedConversationsAsRead) }
                     )
                 } else {
                     Box(
@@ -745,7 +744,8 @@ fun ConversationScreen(
 fun MultiSelectTopBar(
     state: ConversationState,
     viewModel: ConversationViewModel,
-    onDeleteClick: () -> Unit
+    onDeleteClick: () -> Unit,
+    onMarkAsReadClick: () -> Unit
 ) {
     val allSelected = state.selectedItems.size == state.conversations.size
     TopAppBar(
@@ -795,12 +795,13 @@ fun MultiSelectTopBar(
                         .padding(horizontal = 3.dp)
                         .size(24.dp),
                     onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Ẩn clicked")
+                        android.util.Log.d("MultiSelectTopBar", "Đánh dấu đã đọc clicked")
+                        onMarkAsReadClick()
                     }
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_message_notif),
-                        contentDescription = "Ẩn",
+                        contentDescription = "Đánh dấu đã đọc",
                         tint = Color.Black
                     )
                 }
@@ -824,8 +825,7 @@ fun MultiSelectTopBar(
                         .padding(horizontal = 3.dp)
                         .size(24.dp),
                     onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Xóa clicked")
-                        onDeleteClick()
+                        android.util.Log.d("MultiSelectTopBar", "Chuyển clicked")
                     }
                 ) {
                     Icon(
@@ -862,4 +862,3 @@ fun MultiSelectTopBar(
         )
     )
 }
-

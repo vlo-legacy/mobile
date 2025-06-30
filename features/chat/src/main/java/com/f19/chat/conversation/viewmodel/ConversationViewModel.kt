@@ -1,6 +1,7 @@
 package com.f19.chat.conversation.viewmodel
 
 import android.annotation.SuppressLint
+import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -61,9 +62,55 @@ class ConversationViewModel @Inject constructor(
             is ConversationEvent.DisableMessageLock -> disableMessageLock()
             is ConversationEvent.VerifyPasscode -> verifyPasscode(event.passcode)
             is ConversationEvent.DeleteSelectedConversations -> deleteSelectedConversations()
+            is ConversationEvent.MarkSelectedConversationsAsRead -> markSelectedConversationsAsRead()
         }
     }
+    private fun markSelectedConversationsAsRead() {
+        viewModelScope.launch {
+            val selectedThreadIds = _state.value.selectedItems
+            android.util.Log.d("ConversationViewModel", "Marking conversations as read with threadIds: $selectedThreadIds")
+            try {
+                // Đánh dấu tin nhắn SMS là đã đọc
+                selectedThreadIds.forEach { threadId ->
+                    val values = ContentValues().apply {
+                        put(Telephony.Sms.READ, 1)
+                    }
+                    context.contentResolver.update(
+                        Telephony.Sms.CONTENT_URI,
+                        values,
+                        "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.READ} = 0",
+                        arrayOf(threadId.toString())
+                    )
+                }
 
+                // Đánh dấu tin nhắn MMS là đã đọc
+                selectedThreadIds.forEach { threadId ->
+                    val values = ContentValues().apply {
+                        put(Telephony.Mms.READ, 1)
+                    }
+                    context.contentResolver.update(
+                        Telephony.Mms.CONTENT_URI,
+                        values,
+                        "${Telephony.Mms.THREAD_ID} = ? AND ${Telephony.Mms.READ} = 0",
+                        arrayOf(threadId.toString())
+                    )
+                }
+
+                // Tải lại danh sách hội thoại từ ContentResolver
+                loadConversations()
+
+                // Đặt lại chế độ chọn
+                _state.value = _state.value.copy(
+                    selectedItems = emptySet(),
+                    selectionMode = false
+                )
+                android.util.Log.d("ConversationViewModel", "Conversations marked as read successfully")
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = "Không thể đánh dấu đã đọc: ${e.message}")
+                e.printStackTrace()
+            }
+        }
+    }
     private fun enableMessageLock(passcode: String) {
         viewModelScope.launch {
             userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = true, passcode = passcode)
