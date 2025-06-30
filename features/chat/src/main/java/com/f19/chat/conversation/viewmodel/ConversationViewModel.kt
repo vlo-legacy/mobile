@@ -18,6 +18,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -29,6 +30,22 @@ class ConversationViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(ConversationState())
     val state: StateFlow<ConversationState> = _state.asStateFlow()
+
+    init {
+        // Khôi phục trạng thái khóa từ kho lưu trữ
+        viewModelScope.launch {
+            val settings = userSettingRepository.getUserSetting().firstOrNull()
+            _state.value = _state.value.copy(
+                isMessageLockEnabled = settings?.isMessageLockEnabled ?: false,
+                passcode = settings?.passcode,
+                isAuthenticated = false // Yêu cầu xác thực khi khởi động
+            )
+            android.util.Log.d(
+                "ConversationViewModel",
+                "Initial state: isMessageLockEnabled=${settings?.isMessageLockEnabled}, passcode=${settings?.passcode}"
+            )
+        }
+    }
 
     fun onEvent(event: ConversationEvent) {
         when (event) {
@@ -43,27 +60,40 @@ class ConversationViewModel @Inject constructor(
             is ConversationEvent.EnableMessageLock -> enableMessageLock(event.passcode)
             is ConversationEvent.DisableMessageLock -> disableMessageLock()
             is ConversationEvent.VerifyPasscode -> verifyPasscode(event.passcode)
+            is ConversationEvent.DeleteSelectedConversations -> deleteSelectedConversations()
         }
     }
+
     private fun enableMessageLock(passcode: String) {
         viewModelScope.launch {
             userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = true, passcode = passcode)
-            _state.value = _state.value.copy(isMessageLockEnabled = true, passcode = passcode, isAuthenticated = true)
+            _state.value = _state.value.copy(
+                isMessageLockEnabled = true,
+                passcode = passcode,
+                isAuthenticated = false // Không tự động xác thực
+            )
+            android.util.Log.d("ConversationViewModel", "Message lock enabled with passcode: $passcode")
         }
     }
 
     private fun disableMessageLock() {
         viewModelScope.launch {
             userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = false, passcode = null)
-            _state.value = _state.value.copy(isMessageLockEnabled = false, passcode = null, isAuthenticated = false)
+            _state.value = _state.value.copy(
+                isMessageLockEnabled = false,
+                passcode = null,
+                isAuthenticated = false
+            )
+            android.util.Log.d("ConversationViewModel", "Message lock disabled")
         }
     }
 
     private fun verifyPasscode(passcode: String) {
-        _state.value = _state.value.copy(
-            isAuthenticated = passcode == _state.value.passcode
-        )
+        val isAuthenticated = passcode == _state.value.passcode
+        _state.value = _state.value.copy(isAuthenticated = isAuthenticated)
+        android.util.Log.d("ConversationViewModel", "Passcode verification: $isAuthenticated")
     }
+
     private fun updatePermissionStatus() {
         _state.value = _state.value.copy(hasSmsPermission = hasPermission())
     }
@@ -197,7 +227,10 @@ class ConversationViewModel @Inject constructor(
                     }
 
                     val conversations = conversationMap.values.toList().sortedByDescending { it.timestamp }
-                    android.util.Log.d("ConversationViewModel", "Loaded ${conversations.size} conversations with unread counts: ${conversations.map { it.threadId to it.unreadCount }} and blocked: ${conversations.map { it.threadId to it.isBlocked }}")
+                    android.util.Log.d(
+                        "ConversationViewModel",
+                        "Loaded ${conversations.size} conversations with unread counts: ${conversations.map { it.threadId to it.unreadCount }} and blocked: ${conversations.map { it.threadId to it.isBlocked }}"
+                    )
                     _state.value = _state.value.copy(
                         allConversations = conversations,
                         conversations = filterConversations(_state.value.selectedSeg)
@@ -208,6 +241,44 @@ class ConversationViewModel @Inject constructor(
                 }
             }
             _state.value = _state.value.copy(isLoading = false)
+        }
+    }
+
+    private fun deleteSelectedConversations() {
+        viewModelScope.launch {
+            val selectedThreadIds = _state.value.selectedItems
+            android.util.Log.d("ConversationViewModel", "Deleting conversations with threadIds: $selectedThreadIds")
+            try {
+                // Xóa tin nhắn SMS
+                selectedThreadIds.forEach { threadId ->
+                    context.contentResolver.delete(
+                        Uri.parse("${Telephony.Sms.CONTENT_URI}?thread_id=$threadId"),
+                        "${Telephony.Sms.THREAD_ID} = ?",
+                        arrayOf(threadId.toString())
+                    )
+                }
+
+                // Xóa tin nhắn MMS
+                selectedThreadIds.forEach { threadId ->
+                    context.contentResolver.delete(
+                        Uri.parse("${Telephony.Mms.CONTENT_URI}?thread_id=$threadId"),
+                        "${Telephony.Mms.THREAD_ID} = ?",
+                        arrayOf(threadId.toString())
+                    )
+                }
+
+                // Cập nhật danh sách hội thoại sau khi xóa
+                _state.value = _state.value.copy(
+                    allConversations = _state.value.allConversations.filter { it.threadId !in selectedThreadIds },
+                    conversations = filterConversations(_state.value.selectedSeg),
+                    selectedItems = emptySet(),
+                    selectionMode = false
+                )
+                android.util.Log.d("ConversationViewModel", "Conversations deleted successfully")
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = "Không thể xóa hội thoại: ${e.message}")
+                e.printStackTrace()
+            }
         }
     }
 
@@ -249,11 +320,12 @@ class ConversationViewModel @Inject constructor(
         val allConversations = _state.value.allConversations
         return when (seg) {
             Seg.INBOX -> allConversations.filter { !it.isBlocked }
-            Seg.UNREAD -> allConversations.filter { it.unreadCount > 0 &&!it.isBlocked }
-            Seg.OTP -> allConversations.filter { it.lastMessage.contains("OTP", ignoreCase = true) &&!it.isBlocked}
+            Seg.UNREAD -> allConversations.filter { it.unreadCount > 0 && !it.isBlocked }
+            Seg.OTP -> allConversations.filter { it.lastMessage.contains("OTP", ignoreCase = true) && !it.isBlocked }
             Seg.BLOCKED -> allConversations.filter { it.isBlocked }
         }
     }
+
     private fun deselectAllItems() {
         _state.value = _state.value.copy(selectedItems = emptySet())
     }
@@ -292,5 +364,3 @@ class ConversationViewModel @Inject constructor(
         return null
     }
 }
-
-

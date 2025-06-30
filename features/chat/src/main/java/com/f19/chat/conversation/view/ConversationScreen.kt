@@ -46,12 +46,12 @@ import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.chat.conversation.state.ConversationState
+import com.f19.chat.conversation.view.widget.ConversationItem
+import com.f19.chat.conversation.view.widget.isDefaultSmsApp
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.resource.R
 import fzPoppins
-import java.text.SimpleDateFormat
-import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,6 +71,7 @@ fun ConversationScreen(
     var newPasscode by remember { mutableStateOf("") }
     var confirmPasscode by remember { mutableStateOf("") }
     var lockSettingError by remember { mutableStateOf<String?>(null) }
+    var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
 
     // Launcher cho yêu cầu quyền
     val requestPermissionsLauncher = rememberLauncherForActivityResult(
@@ -99,6 +100,15 @@ fun ConversationScreen(
     val batteryOptimizationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { }
+
+    // Kiểm tra trạng thái khóa mỗi khi màn hình hiển thị
+    LaunchedEffect(state.isMessageLockEnabled, state.isAuthenticated) {
+        showPasscodeDialog = state.isMessageLockEnabled && !state.isAuthenticated
+        android.util.Log.d(
+            "ConversationScreen",
+            "Lock enabled: ${state.isMessageLockEnabled}, Authenticated: ${state.isAuthenticated}, Show dialog: $showPasscodeDialog"
+        )
+    }
 
     LaunchedEffect(state.hasSmsPermission) {
         if (!state.hasSmsPermission) {
@@ -146,8 +156,10 @@ fun ConversationScreen(
                             showPasscodeDialog = false
                             passcodeError = null
                             passcodeInput = ""
+                            android.util.Log.d("ConversationScreen", "Passcode verified successfully")
                         } else {
                             passcodeError = "Mã không đúng"
+                            android.util.Log.d("ConversationScreen", "Passcode verification failed")
                         }
                     }
                 ) {
@@ -244,6 +256,36 @@ fun ConversationScreen(
         )
     }
 
+    // Dialog xác nhận xóa
+    if (showDeleteConfirmationDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirmationDialog = false },
+            title = { Text("Xác nhận xóa") },
+            text = { Text("Bạn có chắc chắn muốn xóa ${state.selectedItems.size} cuộc trò chuyện đã chọn? Hành động này không thể hoàn tác.") },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.onEvent(ConversationEvent.DeleteSelectedConversations)
+                        showDeleteConfirmationDialog = false
+                        android.util.Log.d("ConversationScreen", "Confirmed deletion of ${state.selectedItems.size} conversations")
+                    }
+                ) {
+                    Text("Xác nhận")
+                }
+            },
+            dismissButton = {
+                Button(
+                    onClick = {
+                        showDeleteConfirmationDialog = false
+                        android.util.Log.d("ConversationScreen", "Deletion canceled")
+                    }
+                ) {
+                    Text("Hủy")
+                }
+            }
+        )
+    }
+
     // Chỉ hiển thị nội dung nếu đã xác thực hoặc khóa không bật
     if (!state.isMessageLockEnabled || state.isAuthenticated) {
         Scaffold(
@@ -271,7 +313,11 @@ fun ConversationScreen(
                     .background(Color.White)
             ) {
                 if (state.selectionMode) {
-                    MultiSelectTopBar(state, viewModel)
+                    MultiSelectTopBar(
+                        state = state,
+                        viewModel = viewModel,
+                        onDeleteClick = { showDeleteConfirmationDialog = true }
+                    )
                 } else {
                     Box(
                         modifier = Modifier
@@ -698,7 +744,8 @@ fun ConversationScreen(
 @Composable
 fun MultiSelectTopBar(
     state: ConversationState,
-    viewModel: ConversationViewModel
+    viewModel: ConversationViewModel,
+    onDeleteClick: () -> Unit
 ) {
     val allSelected = state.selectedItems.size == state.conversations.size
     TopAppBar(
@@ -763,6 +810,7 @@ fun MultiSelectTopBar(
                         .size(24.dp),
                     onClick = {
                         android.util.Log.d("MultiSelectTopBar", "Xóa clicked")
+                        onDeleteClick()
                     }
                 ) {
                     Icon(
@@ -776,7 +824,8 @@ fun MultiSelectTopBar(
                         .padding(horizontal = 3.dp)
                         .size(24.dp),
                     onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Chuyển clicked")
+                        android.util.Log.d("MultiSelectTopBar", "Xóa clicked")
+                        onDeleteClick()
                     }
                 ) {
                     Icon(
@@ -814,177 +863,3 @@ fun MultiSelectTopBar(
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun ConversationItem(
-    conversation: ConversationData,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-    selectionMode: Boolean,
-    isSelected: Boolean
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick
-            )
-            .background(
-                color = if (selectionMode && isSelected) Color(0xFFE7E6E6) else Color.Transparent
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier.size(50.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.LightGray, shape = CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = conversation.phoneNumber.take(2),
-                    color = Color.White,
-                    fontSize = 20.sp
-                )
-            }
-
-            if (conversation.unreadCount > 0) {
-                Box(
-                    modifier = Modifier
-                        .size(20.dp)
-                        .align(Alignment.TopEnd)
-                        .offset(x = 4.dp, y = (-4).dp)
-                        .background(Color(0xFF4CAF50), shape = CircleShape),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = conversation.unreadCount.toString(),
-                        color = Color.White,
-                        fontSize = 12.sp
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.width(16.dp))
-
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = conversation.contactName ?: conversation.phoneNumber,
-                    fontSize = 14.sp,
-                    lineHeight = 24.sp,
-                    fontWeight = FontWeight(600),
-                    color = if (conversation.unreadCount > 0) Color(0xFF131313) else Color(0xFF131313)
-                )
-                Text(
-                    text = formatTimestamp(conversation.timestamp),
-                    fontSize = 12.sp,
-                    color = if (conversation.unreadCount > 0) Color.Black else Color.Gray
-                )
-            }
-            Text(
-                text = conversation.lastMessage,
-                fontSize = 14.sp,
-                lineHeight = 16.sp,
-                fontWeight = FontWeight(400),
-                color = if (conversation.unreadCount > 0) Color(0xFF131313) else Color(0xFF595959),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        if (selectionMode) {
-            Image(
-                painter = painterResource(id = if (isSelected) R.drawable.ic_select else R.drawable.ic_deselect),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(17.dp)
-                    .clickable { onClick() }
-            )
-        }
-    }
-}
-
-fun formatTimestamp(timestamp: Long): String {
-    val currentDate = Calendar.getInstance().time
-    val messageDate = Date(timestamp)
-    val calendar = Calendar.getInstance().apply { time = messageDate }
-    val today = Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    val yesterday = Calendar.getInstance().apply {
-        add(Calendar.DAY_OF_YEAR, -1)
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    val oneWeekAgo = Calendar.getInstance().apply {
-        add(Calendar.DAY_OF_YEAR, -7)
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-
-    return when {
-        calendar.timeInMillis >= today.timeInMillis -> {
-            val formatter = SimpleDateFormat("HH:mm", Locale.getDefault())
-            formatter.format(messageDate)
-        }
-        calendar.timeInMillis >= yesterday.timeInMillis -> "Hôm qua"
-        calendar.timeInMillis >= oneWeekAgo.timeInMillis -> {
-            val dayOfWeek = when (calendar.get(Calendar.DAY_OF_WEEK)) {
-                Calendar.MONDAY -> "Th 2"
-                Calendar.TUESDAY -> "Th 3"
-                Calendar.WEDNESDAY -> "Th 4"
-                Calendar.THURSDAY -> "Th 5"
-                Calendar.FRIDAY -> "Th 6"
-                Calendar.SATURDAY -> "Th 7"
-                Calendar.SUNDAY -> "CN"
-                else -> ""
-            }
-            dayOfWeek
-        }
-        else -> {
-            val formatter = SimpleDateFormat("dd 'thg' M", Locale.getDefault())
-            formatter.format(messageDate)
-        }
-    }
-}
-
-fun isDefaultSmsApp(context: Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        val roleManager = context.getSystemService(RoleManager::class.java)!!
-        roleManager.isRoleHeld(RoleManager.ROLE_SMS)
-    } else {
-        val defaultSmsPackage = Telephony.Sms.getDefaultSmsPackage(context)
-        defaultSmsPackage == context.packageName
-    }
-}
-
-fun requestNotificationSettings(context: Context) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        val intent = Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-        intent.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName)
-        intent.putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, "message_channel")
-        context.startActivity(intent)
-    }
-}

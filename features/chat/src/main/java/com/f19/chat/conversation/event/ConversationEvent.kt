@@ -14,4 +14,6 @@ sealed class ConversationEvent {
     data class EnableMessageLock(val passcode: String) : ConversationEvent()
     object DisableMessageLock : ConversationEvent()
     data class VerifyPasscode(val passcode: String) : ConversationEvent()
+    object DeleteSelectedConversations : ConversationEvent()
+
 }
