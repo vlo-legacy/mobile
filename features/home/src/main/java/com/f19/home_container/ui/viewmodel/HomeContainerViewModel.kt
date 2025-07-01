@@ -1,31 +1,43 @@
 package com.f19.home_container.ui.viewmodel
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
+import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.home_container.ui.event.UIEvent
 import com.f19.local.security.DHKeyExchangeUtils
+import com.f19.local.security.KeyStoreCrypto
 import com.f19.model.AppConfig
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.GetServerPublicKeyResponse
+import com.f19.model.response.GetSpamListResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
+import android.util.Base64
+import com.f19.model.BlockContact
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class HomeContainerViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val getConfigUseCase: GetConfigUseCase,
     private val setConfigUseCase: SetConfigUseCase,
     private val getGetServerPublicKeyUseCase: GetServerPublicKeyUseCase,
+    private val getSpamListUseCase: GetSpamListUseCase
 ) : ViewModel(), DefaultLifecycleObserver {
 
     private val _appConfig = MutableStateFlow<AppConfig?>(null)
@@ -41,7 +53,25 @@ class HomeContainerViewModel @Inject constructor(
                 _appConfig.value = it
             }
         }
-        getSpamList()
+//        try {
+//            val aesKeyByte= KeyStoreCrypto.unwrapDH_AESKey(context)
+//            val aesKeyBase64 = Base64.encodeToString(aesKeyByte, Base64.NO_WRAP)
+//            getSpamList(aesKeyBase64)
+//        }catch (e: Exception){
+//            getKey()
+//        }
+        initSpamList()
+    }
+
+    fun initSpamList() {
+        try {
+            val aesKeyByte = KeyStoreCrypto.unwrapDH_AESKey(context)
+            val aesKeyBase64 = Base64.encodeToString(aesKeyByte, Base64.NO_WRAP)
+            getSpamList(aesKeyBase64)
+        } catch (e: Exception) {
+            Log.e("KeyCheck", "Key unwrap failed, getting new key", e)
+            getKey()
+        }
     }
 
 
@@ -64,8 +94,8 @@ class HomeContainerViewModel @Inject constructor(
         _uiEvent.send(UIEvent.OpenSettings)
     }
 
-    fun getSpamList(){
-        val keyLocalGen=DHKeyExchangeUtils().generateKeyPair()
+    fun getKey(){
+        val keyLocalGen=DHKeyExchangeUtils.generateKeyPair()
         val request =GetServerPublicKeyRequest(
             appVersion = "1.0.0",
             platform = "ANDROID",
@@ -74,14 +104,96 @@ class HomeContainerViewModel @Inject constructor(
         viewModelScope.launch {
             getGetServerPublicKeyUseCase.execute(request).onSuccess { response: GetServerPublicKeyResponse ->
                 Log.e("fetchFavoriteContacts", response.toString())
-                val serverPublicKey = DHKeyExchangeUtils().base64ToBigInteger(response.data.serverPublicKey)
-                val sharedSecretBytes: ByteArray = DHKeyExchangeUtils().computeSharedSecret(keyLocalGen.privateKey, serverPublicKey)
-                val aesKey: String? = DHKeyExchangeUtils().generateAESKeyFromSharedSecret(sharedSecretBytes)
-                Log.e("fetchFavoriteContacts", "ok $aesKey", )
+                val serverPublicKey = DHKeyExchangeUtils.base64ToBigInteger(response.data.serverPublicKey)
+                val sharedSecretBytes: ByteArray = DHKeyExchangeUtils.computeSharedSecret(keyLocalGen.privateKey, serverPublicKey)
+                val aesKey: String? = DHKeyExchangeUtils.generateAESKeyFromSharedSecret(sharedSecretBytes)
+                val aesKeyBytes = Base64.decode(aesKey, Base64.DEFAULT)
+                KeyStoreCrypto.wrapAndStoreDH_AESKey(context,aesKeyBytes)
+
+//                val aesKeyByte= KeyStoreCrypto.unwrapDH_AESKey(context)
+//                val aesKeyBase64 = Base64.encodeToString(aesKeyByte, Base64.NO_WRAP)
+                initSpamList()
             }.onFailure { ex ->
                 Log.e("fetchFavoriteContacts", "Failed to fetch countries", ex)
 
             }
         }
     }
+
+//    fun getSpamList(aesKey:String){
+//        var blockContactList: List<BlockContact> = emptyList()
+//        viewModelScope.launch {
+//            val result = getSpamListUseCase.execute()
+//            result.onSuccess { response ->
+//                try {
+//                    val decrypted = DHKeyExchangeUtils.decryptWithUserKey(
+//                        response.data.data[0].encryptedData,
+//                        aesKey
+//                    )
+//                    Log.d("SpamList", decrypted)
+//
+//                    // Parse JSON string thành List<BlockContact>
+//                    val type = object : TypeToken<List<BlockContact>>() {}.type
+//                    blockContactList  = Gson().fromJson(decrypted, type)
+//
+//                    // Lưu vào DB qua use case
+//                    Log.e("Decrypt", "Decrypt failed, getting new key")
+//                    // Lấy lại từ DB
+//                } catch (e: Exception) {
+//                    Log.e("Decrypt", "Decrypt failed, getting new key", e)
+//                    getKey()
+//                }
+//            }.onFailure { ex ->
+//                Log.e("SpamAPI", "API call failed", ex)
+//            }
+//
+//
+//        }
+//
+//        viewModelScope.launch(Dispatchers.IO) { // <-- chạy trên IO thread
+//            getSpamListUseCase.saveSpamList(blockContactList)
+//
+//
+//            val result3 = getSpamListUseCase.getSpamList()
+//            result3.onSuccess {response -> Log.e("SpamAPI", response.toString()) }
+//        }
+//
+//    }
+
+    fun getSpamList(aesKey: String) {
+        viewModelScope.launch {
+            val result = getSpamListUseCase.execute()
+
+            result.onSuccess { response ->
+                try {
+                    val decrypted = DHKeyExchangeUtils.decryptWithUserKey(
+                        response.data.data[0].encryptedData,
+                        aesKey
+                    )
+                    Log.d("SpamList", decrypted)
+
+                    // Parse JSON thành List<BlockContact>
+                    val type = object : TypeToken<List<BlockContact>>() {}.type
+                    val blockContactList: List<BlockContact> = Gson().fromJson(decrypted, type)
+
+                    // 👉 Chỉ lưu DB trong Dispatchers.IO
+                    viewModelScope.launch(Dispatchers.IO) {
+                        getSpamListUseCase.saveSpamList(blockContactList)
+
+                        val result3 = getSpamListUseCase.getSpamList()
+                        result3.onSuccess { response ->
+                            Log.e("SpamAPI", response.toString())
+                        }
+                    }
+
+                } catch (e: Exception) {
+                    Log.e("Decrypt", "Decrypt failed, getting new key", e)
+                    getKey()
+                }
+            }.onFailure { ex ->
+                Log.e("SpamAPI", "API call failed", ex)
+            }
+        }
+    }
+
 }

@@ -64,7 +64,6 @@ fun NavGraph(
             route = NavRoute.HomeRoute.route
         ) {
             homeContainer(navController = navHostController)
-            viewProfile(navController = navHostController)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,
@@ -73,6 +72,7 @@ fun NavGraph(
             generalSetting(navController = navHostController)
             blockManage(navController = navHostController)
             listBlock(navController = navHostController)
+            viewProfile(navController = navHostController)
         }
         navigation(
             startDestination = Destination.Message.path,

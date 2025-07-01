@@ -24,6 +24,7 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 //import com.f19.common.snackbar_host.GlobalSnackbarHost
 import com.f19.designsystem.theme.TrueCallerAppTheme
+import com.f19.local.security.KeyStoreCrypto
 import com.f19.truecaller.ui.AdaptiveApp
 import com.f19.truecaller.viewmodel.MainViewModel
 import com.google.firebase.messaging.FirebaseMessaging
@@ -34,8 +35,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         BlockedNumbersManager.initializeDefaultBlockedNumbers(this)///test bloacked
-//        BlockedNumbersManager.removeBlockedNumber(this,"+84965439690")///test bloacked
-//        BlockedNumbersManager.addBlockedNumber(this,"+84965439690")
         enableEdgeToEdge()
         FirebaseMessaging.getInstance().token
             .addOnCompleteListener { task ->

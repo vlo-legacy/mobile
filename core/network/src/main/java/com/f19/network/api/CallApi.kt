@@ -3,6 +3,7 @@ package com.f19.network.api
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.model.response.GetServerPublicKeyResponse
+import com.f19.model.response.GetSpamListResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -16,4 +17,8 @@ interface CallApi {
     suspend fun getServerPublicKey(
         @Body body: GetServerPublicKeyRequest
     ): GetServerPublicKeyResponse
+
+    @GET("contacts/v1/spam-list?version=1&appVersion=123")
+    suspend fun getSpamList(
+    ): GetSpamListResponse
 }

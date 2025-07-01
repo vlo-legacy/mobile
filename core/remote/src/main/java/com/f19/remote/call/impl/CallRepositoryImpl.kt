@@ -3,6 +3,7 @@ package com.f19.remote.call.impl
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.model.response.GetServerPublicKeyResponse
+import com.f19.model.response.GetSpamListResponse
 import com.f19.network.api.CallApi
 import com.f19.remote.call.CallRepository
 import javax.inject.Inject
@@ -16,6 +17,10 @@ class CallRepositoryImpl @Inject constructor(
 
     override suspend fun getServerPublicKey(request: GetServerPublicKeyRequest): GetServerPublicKeyResponse {
         return  callApi.getServerPublicKey(request)
+    }
+
+    override suspend fun getSpamList(): GetSpamListResponse {
+        return  callApi.getSpamList()
     }
 
 }

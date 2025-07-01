@@ -23,7 +23,7 @@ data class DHKeyPair(
     var privateKeyBase64: String? = null,
 )
 
-class DHKeyExchangeUtils {
+object DHKeyExchangeUtils {
     private val DH_P: String =
         "FFFFFFFFFFFFFFFFC90FDAA22168C234C4C6628B80DC1CD1" +
                 "29024E088A67CC74020BBEA63B139B22514A08798E3404DD" +
@@ -41,11 +41,13 @@ class DHKeyExchangeUtils {
 
     private val P: BigInteger = BigInteger(DH_P, 16)
     private val G: BigInteger = BigInteger(DH_G)
+    private val ALGORITHM: String = "AES"
+    private val TRANSFORMATION: String = "AES/ECB/PKCS5Padding"
 
-    fun  generateKeyPair() : DHKeyPair{
+    fun generateKeyPair(): DHKeyPair {
         try {
             // Create DH parameter spec
-            val dhParams =  DHParameterSpec(P, G)
+            val dhParams = DHParameterSpec(P, G)
 
             // Generate key pair
             val keyPairGenerator = KeyPairGenerator.getInstance("DH");
@@ -71,7 +73,7 @@ class DHKeyExchangeUtils {
             return dhKeyPair;
 
         } catch (e: Exception) {
-            throw  RuntimeException("DH key generation failed", e);
+            throw RuntimeException("DH key generation failed", e);
         }
     }
 
@@ -212,16 +214,16 @@ class DHKeyExchangeUtils {
         }
     }
 
-//    @Throws(java.lang.Exception::class)
-//    private fun decryptWithUserKey(encryptedText: String?, userKey: String?): String {
-//        val keyBytes = Base64.getDecoder().decode(userKey)
-//        val secretKey = SecretKeySpec(keyBytes, ALGORITHM)
-//        val cipher = Cipher.getInstance(TRANSFORMATION)
-//        cipher.init(Cipher.DECRYPT_MODE, secretKey)
-//
-//        val encryptedBytes = Base64.getDecoder().decode(encryptedText)
-//        val decryptedBytes = cipher.doFinal(encryptedBytes)
-//        return String(decryptedBytes, StandardCharsets.UTF_8)
-//    }
+
+    fun decryptWithUserKey(encryptedText: String?, userKey: String?): String {
+        val keyBytes = Base64.getDecoder().decode(userKey)
+        val secretKey = SecretKeySpec(keyBytes, ALGORITHM)
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.DECRYPT_MODE, secretKey)
+
+        val encryptedBytes = Base64.getDecoder().decode(encryptedText)
+        val decryptedBytes = cipher.doFinal(encryptedBytes)
+        return String(decryptedBytes, StandardCharsets.UTF_8)
+    }
 
 }
