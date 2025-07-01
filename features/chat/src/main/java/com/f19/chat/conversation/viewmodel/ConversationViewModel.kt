@@ -14,13 +14,18 @@ import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.chat.conversation.state.ConversationState
 import com.f19.common.BlockedNumbersManager
+import com.f19.common.Events
 import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
 import javax.inject.Inject
 
 @HiltViewModel
@@ -30,9 +35,10 @@ class ConversationViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ConversationState())
-    val state: StateFlow<ConversationState> = _state.asStateFlow()
+    val state = _state.asStateFlow()
 
     init {
+        EventBus.getDefault().register(this)
         // Khôi phục trạng thái khóa từ kho lưu trữ
         viewModelScope.launch {
             val settings = userSettingRepository.getUserSetting().firstOrNull()
@@ -47,7 +53,27 @@ class ConversationViewModel @Inject constructor(
             )
         }
     }
+    override fun onCleared() {
+        super.onCleared()
+        EventBus.getDefault().unregister(this)
+    }
 
+    @Subscribe(threadMode = ThreadMode.MAIN)
+    fun onEventBus(event: Any) {
+        when (event) {
+            is Events.RefreshConversations -> {
+                android.util.Log.d("ConversationViewModel", "Received RefreshConversations event")
+                loadConversations()
+            }
+//            is Events.MarkMessageAsRead -> {
+//                android.util.Log.d(
+//                    "ConversationViewModel",
+//                    "Received MarkMessageAsRead event for threadId: ${event.threadId}, sender: ${event.sender}"
+//                )
+//                markMessageAsRead(event.threadId, event.sender)
+//            }
+        }
+    }
     fun onEvent(event: ConversationEvent) {
         when (event) {
             is ConversationEvent.LoadConversations -> loadConversations()
@@ -273,15 +299,18 @@ class ConversationViewModel @Inject constructor(
                         }
                     }
 
-                    val conversations = conversationMap.values.toList().sortedByDescending { it.timestamp }
+                    val conversations = conversationMap.values.map { it.copy() }
+                        .sortedByDescending { it.timestamp }
                     android.util.Log.d(
                         "ConversationViewModel",
                         "Loaded ${conversations.size} conversations with unread counts: ${conversations.map { it.threadId to it.unreadCount }} and blocked: ${conversations.map { it.threadId to it.isBlocked }}"
                     )
-                    _state.value = _state.value.copy(
-                        allConversations = conversations,
-                        conversations = filterConversations(_state.value.selectedSeg)
-                    )
+//                    _state.value = _state.value.copy(
+//                        allConversations = conversations,
+//                        conversations = filterConversations(_state.value.selectedSeg)
+//                    )
+                    _state.update { it.copy(allConversations = conversations, )}
+                    _state.update { it.copy(conversations = filterConversations(it.selectedSeg))}
                 } catch (e: Exception) {
                     _state.value = _state.value.copy(error = "Không thể tải hội thoại: ${e.message}")
                     e.printStackTrace()

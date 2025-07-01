@@ -5,10 +5,12 @@ import android.os.Build
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,6 +20,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
@@ -28,9 +31,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -41,17 +46,22 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.rememberAsyncImagePainter
+import com.f19.designsystem.components.button.GradientButton
+import com.f19.designsystem.components.textfield.LTextField
 import com.f19.designsystem.constants.DeviceUtils
+import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
+import com.f19.general_setting.profile.ui.state.SocialMediaInfo
 import com.f19.general_setting.profile.ui.viewmodel.MyProfileViewModel
 import com.f19.resource.R
 import fzPoppins
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
-
 
 @Composable
 fun MyProfileScreen(
@@ -61,6 +71,9 @@ fun MyProfileScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     var showDatePickerDialog by remember { mutableStateOf(false) }
+    var showSocialMediaDialog by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
 
     // Launcher để chọn ảnh từ thiết bị
     val imagePickerLauncher = rememberLauncherForActivityResult(
@@ -116,6 +129,17 @@ fun MyProfileScreen(
         }
     }
 
+    // Dialog để thêm mạng xã hội
+    if (showSocialMediaDialog) {
+        SocialMediaDialog(
+            onDismiss = { showSocialMediaDialog = false },
+            onConfirm = { platform, link ->
+                viewModel.onEvent(MyProfileEvent.AddSocialMedia(SocialMediaInfo(platform, link)))
+                showSocialMediaDialog = false
+            }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -156,7 +180,7 @@ fun MyProfileScreen(
                         fontSize = 18.sp,
                         fontWeight = FontWeight(500),
                         color = Color(0xFF333333),
-                        letterSpacing = 0.25.sp,
+                        letterSpacing = 0.25.sp
                     )
                 )
             }
@@ -186,21 +210,21 @@ fun MyProfileScreen(
                         .clip(CircleShape)
                 )
 
-                // Nút thay đổi hình đại diện
-                IconButton(
-                    onClick = {
-                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                            permissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
-                        } else {
-                            imagePickerLauncher.launch("image/*")
-                        }
-                    },
+                Box(
                     modifier = Modifier
                         .size(24.dp)
                         .align(Alignment.BottomEnd)
                         .offset(x = 4.dp, y = 4.dp)
                         .background(Color.White, shape = CircleShape)
                         .border(1.dp, Color.White, shape = CircleShape)
+                        .clickable {
+                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                                permissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+                            } else {
+                                imagePickerLauncher.launch("image/*")
+                            }
+                        },
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_card),
@@ -239,20 +263,27 @@ fun MyProfileScreen(
                 enabled = true,
                 suffixIcon = {
                     if (state.name.isNotEmpty()) {
-                        IconButton(onClick = {
-                            viewModel.onEvent(MyProfileEvent.UpdateName(""))
-                        }) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                .clickable {
+                                    viewModel.onEvent(MyProfileEvent.UpdateName(""))
+                                    Log.d("MyProfileScreen", "Clear name")
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Xóa tên",
                                 tint = Color.White,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .padding(2.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
+                },
+                onTap = {
+                    Log.d("MyProfileScreen", "Name field tapped")
                 }
             )
 
@@ -278,26 +309,35 @@ fun MyProfileScreen(
             // Số điện thoại
             LTextField(
                 value = state.phone,
-                onValueChange = { viewModel.onEvent(MyProfileEvent.UpdatePhone(it)) },
-                placeholder = "Nhập số điện thoại",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                onValueChange = {  },
+                placeholder = "Vd: +84012345678",
+                keyboardOptions = KeyboardOptions.Default.copy(
+                    keyboardType = KeyboardType.Phone
+                ),
                 enabled = true,
                 suffixIcon = {
                     if (state.phone.isNotEmpty()) {
-                        IconButton(onClick = {
-                            viewModel.onEvent(MyProfileEvent.UpdatePhone(""))
-                        }) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                .clickable {
+                                    viewModel.onEvent(MyProfileEvent.UpdatePhone(""))
+                                    Log.d("MyProfileScreen", "Clear phone number")
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Xóa số điện thoại",
                                 tint = Color.White,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .padding(2.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
+                },
+                onTap = {
+                    Log.d("MyProfileScreen", "Phone field tapped")
                 }
             )
 
@@ -306,9 +346,6 @@ fun MyProfileScreen(
             Text(
                 text = buildAnnotatedString {
                     append("Ngày sinh")
-                    withStyle(style = SpanStyle(color = Color.Red)) {
-                        append(" *")
-                    }
                 },
                 style = TextStyle(
                     fontSize = 14.sp,
@@ -326,34 +363,24 @@ fun MyProfileScreen(
                 onValueChange = { /* Không cho phép nhập trực tiếp */ },
                 placeholder = "Nhập ngày sinh",
                 keyboardOptions = KeyboardOptions.Default,
-                enabled = false, // Vô hiệu hóa nhập liệu trực tiếp
-                prefixIcon = {
-                    Icon(
-                        imageVector = Icons.Default.CalendarToday,
-                        contentDescription = "Chọn ngày sinh",
-                        tint = Color(0xFF595959),
-                        modifier = Modifier.size(24.dp)
-                    )
-                },
-
+                enabled = false,
                 suffixIcon = {
-                    if (state.birthDate.isNotEmpty()) {
-                        IconButton(onClick = {
-                            viewModel.onEvent(MyProfileEvent.UpdateBirthDate(""))
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = "Xóa ngày sinh",
-                                tint = Color.White,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .padding(2.dp)
-                            )
-                        }
+                    Box(
+                        modifier = Modifier
+                            .clickable { showDatePickerDialog = true }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CalendarToday,
+                            contentDescription = "Chọn ngày sinh",
+                            tint = Color(0xFF595959),
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 },
-                onClick = { showDatePickerDialog = true }
+                onTap = {
+                    Log.d("MyProfileScreen", "Birth date field tapped")
+                    showDatePickerDialog = true
+                }
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -381,20 +408,27 @@ fun MyProfileScreen(
                 enabled = true,
                 suffixIcon = {
                     if (state.hometown.isNotEmpty()) {
-                        IconButton(onClick = {
-                            viewModel.onEvent(MyProfileEvent.UpdateHometown(""))
-                        }) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                .clickable {
+                                    viewModel.onEvent(MyProfileEvent.UpdateHometown(""))
+                                    Log.d("MyProfileScreen", "Clear hometown")
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Xóa quê quán",
                                 tint = Color.White,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .padding(2.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
+                },
+                onTap = {
+                    Log.d("MyProfileScreen", "Hometown field tapped")
                 }
             )
 
@@ -423,47 +457,48 @@ fun MyProfileScreen(
                 enabled = true,
                 suffixIcon = {
                     if (state.description.isNotEmpty()) {
-                        IconButton(onClick = {
-                            viewModel.onEvent(MyProfileEvent.UpdateDescription(""))
-                        }) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                .clickable {
+                                    viewModel.onEvent(MyProfileEvent.UpdateDescription(""))
+                                    Log.d("MyProfileScreen", "Clear description")
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Xóa giới thiệu",
                                 tint = Color.White,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .padding(2.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
+                },
+                onTap = {
+                    Log.d("MyProfileScreen", "Description field tapped")
                 }
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Người thân
-            Text(
-                text = "Người thân",
-                fontWeight = FontWeight.Bold,
-                style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
-            )
-            state.relatives.forEach { relative ->
-                Text(
-                    text = "- ${relative.relation}: ${relative.phone}",
-                    fontSize = 14.sp,
-                    style = TextStyle(fontFamily = fzPoppins)
-                )
-            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
             // Công việc
             Text(
-                text = "Công việc",
-                fontWeight = FontWeight.Bold,
-                style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
+                text = buildAnnotatedString {
+                    append("Công việc")
+                },
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xFF595959)
+                )
             )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Tên công ty
             LTextField(
                 value = state.workInfo.company,
                 onValueChange = {
@@ -476,27 +511,35 @@ fun MyProfileScreen(
                 enabled = true,
                 suffixIcon = {
                     if (state.workInfo.company.isNotEmpty()) {
-                        IconButton(onClick = {
-                            viewModel.onEvent(
-                                MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(company = ""))
-                            )
-                        }) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                .clickable {
+                                    viewModel.onEvent(
+                                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(company = ""))
+                                    )
+                                    Log.d("MyProfileScreen", "Clear company")
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Xóa tên công ty",
                                 tint = Color.White,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .padding(2.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
+                },
+                onTap = {
+                    Log.d("MyProfileScreen", "Company field tapped")
                 }
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // Chức vụ
             LTextField(
                 value = state.workInfo.position,
                 onValueChange = {
@@ -509,27 +552,35 @@ fun MyProfileScreen(
                 enabled = true,
                 suffixIcon = {
                     if (state.workInfo.position.isNotEmpty()) {
-                        IconButton(onClick = {
-                            viewModel.onEvent(
-                                MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(position = ""))
-                            )
-                        }) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                .clickable {
+                                    viewModel.onEvent(
+                                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(position = ""))
+                                    )
+                                    Log.d("MyProfileScreen", "Clear position")
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Xóa chức vụ",
                                 tint = Color.White,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .padding(2.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
+                },
+                onTap = {
+                    Log.d("MyProfileScreen", "Position field tapped")
                 }
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // Địa chỉ
             LTextField(
                 value = state.workInfo.address,
                 onValueChange = {
@@ -542,27 +593,35 @@ fun MyProfileScreen(
                 enabled = true,
                 suffixIcon = {
                     if (state.workInfo.address.isNotEmpty()) {
-                        IconButton(onClick = {
-                            viewModel.onEvent(
-                                MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(address = ""))
-                            )
-                        }) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                .clickable {
+                                    viewModel.onEvent(
+                                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(address = ""))
+                                    )
+                                    Log.d("MyProfileScreen", "Clear address")
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Xóa địa chỉ",
                                 tint = Color.White,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .padding(2.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
+                },
+                onTap = {
+                    Log.d("MyProfileScreen", "Address field tapped")
                 }
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            // Website
             LTextField(
                 value = state.workInfo.url,
                 onValueChange = {
@@ -575,38 +634,65 @@ fun MyProfileScreen(
                 enabled = true,
                 suffixIcon = {
                     if (state.workInfo.url.isNotEmpty()) {
-                        IconButton(onClick = {
-                            viewModel.onEvent(
-                                MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(url = ""))
-                            )
-                        }) {
+                        Box(
+                            modifier = Modifier
+                                .size(20.dp)
+                                .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                .clickable {
+                                    viewModel.onEvent(
+                                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(url = ""))
+                                    )
+                                    Log.d("MyProfileScreen", "Clear url")
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Xóa website",
                                 tint = Color.White,
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .padding(2.dp)
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                     }
+                },
+                onTap = {
+                    Log.d("MyProfileScreen", "URL field tapped")
                 }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             // Mạng xã hội
-            Text(
-                text = "Mạng xã hội",
-                fontWeight = FontWeight.Bold,
-                style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Mạng xã hội",
+                    fontWeight = FontWeight.Bold,
+                    style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                IconButton(
+                    onClick = {
+                        showSocialMediaDialog = true
+                        Log.d("MyProfileScreen", "Add social media clicked")
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Thêm mạng xã hội",
+                        tint = Color(0xFF24A85D),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
             state.socialMedia.forEach { sm ->
                 Text(
                     text = "- ${sm.platform}: ${sm.link}",
                     fontSize = 14.sp,
-                    style = TextStyle(fontFamily = fzPoppins)
+                    style = TextStyle(fontFamily = fzPoppins),
+                    modifier = Modifier.padding(vertical = 4.dp)
                 )
             }
 
@@ -622,102 +708,171 @@ fun MyProfileScreen(
                     modifier = Modifier.weight(1f),
                     style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
                 )
-                Switch(
+                CustomIOSSwitch(
                     checked = state.isAnonymous,
-                    onCheckedChange = {
-                        viewModel.onEvent(MyProfileEvent.UpdateAnonymous(it))
+                    onCheckedChange = { enabled ->
+                        viewModel.onEvent(MyProfileEvent.UpdateAnonymous(enabled))
                     }
                 )
             }
 
             Spacer(modifier = Modifier.height(20.dp))
-
+            Text(
+                text = "Bạn có thể tìm kiếm và xem hồ sơ người khác mà không để lộ danh tính",
+                modifier = Modifier.weight(1f),
+                style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
+            )
+            Spacer(modifier = Modifier.height(20.dp))
+            GradientButton(
+                text = "Lưu",
+                gradient = Brush.horizontalGradient(
+                    listOf(Color(0xFF24A85D), Color(0xFF24A85D))
+                ),
+                onClick = {
+                    // Implement save logic here
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+                textStyle = TextStyle(
+                    color = Color.White,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = 24.sp
+                )
+            )
             state.successMessage?.let {
                 LaunchedEffect(it) {
                     Log.d("MyProfileScreen", "Success: $it")
                     android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
+            Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))
         }
     }
 }
 
 @Composable
-fun LTextField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    keyboardOptions: KeyboardOptions,
-    height: Dp = 48.dp, // Chiều cao mặc định 48dp
-    hintStyle: TextStyle = TextStyle(
-        fontFamily = fzPoppins,
-        fontSize = 16.sp,
-        color = Color.Gray
-    ), // Kiểu chữ placeholder mặc định
-    textStyle: TextStyle = TextStyle(
-        fontFamily = fzPoppins,
-        fontSize = 16.sp,
-        color = Color.Black
-    ), // Kiểu chữ văn bản nhập mặc định
-    enabled: Boolean = true, // Bật/tắt nhập liệu
-    prefixIcon: (@Composable () -> Unit)? = null, // Biểu tượng bên trái
-    suffixIcon: (@Composable () -> Unit)? = null, // Biểu tượng bên phải
-    onClick: (() -> Unit)? = null,
-    maxLines: Int = 1 // Số dòng tối đa mặc định là 1
+fun SocialMediaDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (String, String) -> Unit
 ) {
-    var isFocused by remember { mutableStateOf(false) }
-    val focusRequester = remember { FocusRequester() }
+    var selectedPlatform by remember { mutableStateOf("Facebook") }
+    var link by remember { mutableStateOf("") }
+    val platforms = mapOf(
+        "Facebook" to R.drawable.copy,
+        "Zalo" to R.drawable.copy,
+        "TikTok" to R.drawable.copy
+    )
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(height) // Sử dụng chiều cao truyền vào
-            .background(Color(0xFFF2F3F5), RoundedCornerShape(24.dp))
-            .border(
-                width = 1.dp,
-                color = if (isFocused) Color(0xFF24A85D) else Color.Transparent,
-                shape = RoundedCornerShape(24.dp)
-            )
-            .clickable(
-                enabled = onClick != null && enabled,
-                onClick = { onClick?.invoke() },
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            )
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        prefixIcon?.invoke()
-        if (prefixIcon != null) Spacer(modifier = Modifier.width(8.dp))
-        Box(
-            modifier = Modifier.weight(1f),
-            contentAlignment = Alignment.CenterStart
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = Color.White,
+            tonalElevation = 8.dp,
+            modifier = Modifier
+                .padding()
+                .height(300.dp)
+                .fillMaxWidth()
         ) {
-            BasicTextField(
-                value = value,
-                onValueChange = onValueChange,
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(focusRequester)
-                    .onFocusChanged { focusState ->
-                        isFocused = focusState.isFocused
-                    },
-                textStyle = textStyle, // Sử dụng kiểu chữ truyền vào
-                keyboardOptions = keyboardOptions,
-                readOnly = !enabled, // readOnly dựa trên enabled
-                singleLine = maxLines == 1,
-                maxLines = maxLines,
-                decorationBox = { innerTextField ->
-                    if (value.isEmpty()) {
-                        Text(
-                            text = placeholder,
-                            style = hintStyle // Sử dụng kiểu chữ placeholder truyền vào
-                        )
+                    .padding(horizontal = 20.dp, vertical = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Thêm mạng xã hội",
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(600),
+                        color = Color(0xFF333333)
+                    )
+                )
+                Spacer(Modifier.height(16.dp))
+
+                // Biểu tượng các nền tảng
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    platforms.forEach { (platform, iconRes) ->
+                        IconButton(
+                            onClick = {
+                                selectedPlatform = platform
+                                Log.d("SocialMediaDialog", "Selected platform: $platform")
+                            },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .background(
+                                    color = if (selectedPlatform == platform) Color(0xFFE0E0E0) else Color.Transparent,
+                                    shape = CircleShape
+                                )
+                        ) {
+                            Image(
+                                painter = painterResource(id = iconRes),
+                                contentDescription = platform,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        }
                     }
-                    innerTextField()
                 }
-            )
+
+                Spacer(Modifier.height(16.dp))
+
+                // Trường nhập link
+                TextField(
+                    value = link,
+                    onValueChange = { link = it },
+                    placeholder = { Text("Nhập link ${selectedPlatform}") },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color(0xFFF2F3F5),
+                        unfocusedContainerColor = Color(0xFFF2F3F5)
+                    )
+                )
+
+                Spacer(Modifier.height(24.dp))
+
+                // Nút xác nhận
+                Button(
+                    onClick = {
+                        if (link.isNotBlank()) {
+                            onConfirm(selectedPlatform, link)
+                            Log.d("SocialMediaDialog", "Confirmed: $selectedPlatform, $link")
+                        }
+                    },
+                    shape = RoundedCornerShape(100),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF24A85D),
+                        contentColor = Color.White
+                    ),
+                    modifier = Modifier
+                        .width(145.dp)
+                        .height(56.dp)
+                ) {
+                    Text(text = "Xác nhận", style = MaterialTheme.typography.titleMedium)
+                }
+
+                Spacer(Modifier.height(16.dp))
+
+                // Nút hủy
+                Text(
+                    text = "Hủy",
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(600),
+                        color = Color.Black
+                    ),
+                    modifier = Modifier
+                        .clickable {
+                            onDismiss()
+                            Log.d("SocialMediaDialog", "Dialog dismissed")
+                        }
+                        .padding(8.dp)
+                )
+            }
         }
-        suffixIcon?.invoke()
     }
 }

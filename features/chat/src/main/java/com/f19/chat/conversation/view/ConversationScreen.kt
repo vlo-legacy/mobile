@@ -55,7 +55,7 @@ import fzPoppins
 @Composable
 fun ConversationScreen(
     navController: NavController,
-    viewModel: ConversationViewModel = hiltViewModel()
+    viewModel: ConversationViewModel
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
@@ -699,7 +699,7 @@ fun ConversationScreen(
                             modifier = Modifier.weight(1f),
                             verticalArrangement = Arrangement.spacedBy(1.dp)
                         ) {
-                            items(conversations) { conversation ->
+                            items(conversations, key = { it.threadId }) { conversation ->
                                 Column {
                                     ConversationItem(
                                         conversation = conversation,
