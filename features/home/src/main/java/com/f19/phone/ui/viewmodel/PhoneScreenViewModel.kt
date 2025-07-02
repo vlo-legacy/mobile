@@ -9,7 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.config
@@ -43,10 +42,12 @@ import kotlin.collections.map
 
 @HiltViewModel
 class PhoneScreenViewModel @Inject constructor(
+    application: Application,
     @ApplicationContext private val context: Context,
     private val getFavoriteContactsUseCase: GetFavoriteContactsUseCase,
-) : ViewModel() {
+) : AndroidViewModel(application) {
 
+//    private val repo = CallLogRepository(application)
 
     private val _uiState = MutableStateFlow(PhoneScreenState())
     val state = _uiState.asStateFlow()
@@ -193,8 +194,8 @@ class PhoneScreenViewModel @Inject constructor(
 
     private fun getBlockContacts() {
         val blockedNumbers = context.getBlockedNumbers()
-        _uiState.update { it.copy(blockContacts = blockedNumbers) }
-        Log.d("KHOATEST",_uiState.value.blockContacts.size.toString())
+        _uiState.update { it.copy(blocContacts = blockedNumbers) }
+        Log.d("KHOATEST",_uiState.value.blocContacts.size.toString())
     }
 
 

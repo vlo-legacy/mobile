@@ -14,5 +14,5 @@ data class PhoneScreenState(
     var selectedSegment: Seg = Seg.ALL,
     var recentCalls : List<RecentCall> =  arrayListOf(),
     var favoriteCalls : List<Contact> =  arrayListOf(),
-    var blockContacts : List<BlockedNumber> =  arrayListOf(),
+    var blocContacts : List<BlockedNumber> =  arrayListOf(),
 )
