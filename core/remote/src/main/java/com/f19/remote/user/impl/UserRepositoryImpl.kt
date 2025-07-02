@@ -5,6 +5,7 @@ import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
 import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateBlockSettingRequest
+import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.request.toBody
 import com.f19.model.response.CheckPhoneResponse
@@ -14,6 +15,7 @@ import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SubmitLoginResponse
+import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
 import com.f19.network.api.UserApi
 import com.f19.remote.user.UserRepository
@@ -75,4 +77,10 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun updateBlockSetting(request: UpdateBlockSettingRequest): SettingBlockResponse =
         userApi.updateBlockSetting(request)
+
+    override suspend fun getProfile(): UserProfileResponse =
+        userApi.getProfile()
+
+    override suspend fun updateProfile(request: UpdateProfileRequest): UserProfileResponse =
+        userApi.updateProfile(request)
 }

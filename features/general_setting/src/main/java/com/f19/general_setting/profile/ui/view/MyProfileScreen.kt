@@ -5,18 +5,14 @@ import android.os.Build
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -28,14 +24,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -43,7 +35,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -55,8 +46,8 @@ import com.f19.designsystem.components.textfield.LTextField
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
-import com.f19.general_setting.profile.ui.state.SocialMediaInfo
 import com.f19.general_setting.profile.ui.viewmodel.MyProfileViewModel
+import com.f19.model.response.SocialNetwork
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
@@ -72,7 +63,6 @@ fun MyProfileScreen(
     val context = LocalContext.current
     var showDatePickerDialog by remember { mutableStateOf(false) }
     var showSocialMediaDialog by remember { mutableStateOf(false) }
-    val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
 
     // Launcher để chọn ảnh từ thiết bị
@@ -102,7 +92,7 @@ fun MyProfileScreen(
     // Xử lý DatePickerDialog
     if (showDatePickerDialog) {
         val calendar = Calendar.getInstance()
-        state.birthDate.takeIf { it.isNotEmpty() }?.let {
+        state.userProfile?.birthDate?.takeIf { it.isNotEmpty() }?.let {
             try {
                 calendar.time = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).parse(it) ?: Date()
             } catch (e: Exception) {
@@ -134,7 +124,16 @@ fun MyProfileScreen(
         SocialMediaDialog(
             onDismiss = { showSocialMediaDialog = false },
             onConfirm = { platform, link ->
-                viewModel.onEvent(MyProfileEvent.AddSocialMedia(SocialMediaInfo(platform, link)))
+                viewModel.onEvent(
+                    MyProfileEvent.AddSocialMedia(
+                        SocialNetwork(
+                            id = UUID.randomUUID().toString(),
+                            link = link,
+                            socialMediaLinkCode = platform,
+                            socialMediaLinkName = platform
+                        )
+                    )
+                )
                 showSocialMediaDialog = false
             }
         )
@@ -200,7 +199,7 @@ fun MyProfileScreen(
                     .align(Alignment.CenterHorizontally)
             ) {
                 Image(
-                    painter = state.avatarUrl?.let { rememberAsyncImagePainter(it) }
+                    painter = state.userProfile?.avatarUrl?.let { rememberAsyncImagePainter(it) }
                         ?: painterResource(R.drawable.ic_security),
                     contentDescription = "Avatar",
                     contentScale = ContentScale.Crop,
@@ -256,13 +255,13 @@ fun MyProfileScreen(
 
             // Tên
             LTextField(
-                value = state.name,
+                value = state.userProfile?.name ?: "",
                 onValueChange = { viewModel.onEvent(MyProfileEvent.UpdateName(it)) },
                 placeholder = "Nhập tên",
                 keyboardOptions = KeyboardOptions.Default,
                 enabled = true,
                 suffixIcon = {
-                    if (state.name.isNotEmpty()) {
+                    if (state.userProfile?.name?.isNotEmpty() == true) {
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
@@ -308,15 +307,15 @@ fun MyProfileScreen(
 
             // Số điện thoại
             LTextField(
-                value = state.phone,
-                onValueChange = {  },
+                value = state.userProfile?.phoneNumber ?: "",
+                onValueChange = { viewModel.onEvent(MyProfileEvent.UpdatePhone(it)) },
                 placeholder = "Vd: +84012345678",
                 keyboardOptions = KeyboardOptions.Default.copy(
                     keyboardType = KeyboardType.Phone
                 ),
-                enabled = true,
+                enabled = false,
                 suffixIcon = {
-                    if (state.phone.isNotEmpty()) {
+                    if (state.userProfile?.phoneNumber?.isNotEmpty() == true) {
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
@@ -359,7 +358,7 @@ fun MyProfileScreen(
 
             // Ngày sinh
             LTextField(
-                value = state.birthDate,
+                value = state.userProfile?.birthDate ?: "",
                 onValueChange = { /* Không cho phép nhập trực tiếp */ },
                 placeholder = "Nhập ngày sinh",
                 keyboardOptions = KeyboardOptions.Default,
@@ -401,13 +400,13 @@ fun MyProfileScreen(
 
             // Quê quán
             LTextField(
-                value = state.hometown,
+                value = state.userProfile?.address ?: "",
                 onValueChange = { viewModel.onEvent(MyProfileEvent.UpdateHometown(it)) },
                 placeholder = "Nhập quê quán",
                 keyboardOptions = KeyboardOptions.Default,
                 enabled = true,
                 suffixIcon = {
-                    if (state.hometown.isNotEmpty()) {
+                    if (state.userProfile?.address?.isNotEmpty() == true) {
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
@@ -450,13 +449,13 @@ fun MyProfileScreen(
 
             // Giới thiệu
             LTextField(
-                value = state.description,
+                value = state.userProfile?.description ?: "",
                 onValueChange = { viewModel.onEvent(MyProfileEvent.UpdateDescription(it)) },
                 placeholder = "Nhập giới thiệu",
                 keyboardOptions = KeyboardOptions.Default,
                 enabled = true,
                 suffixIcon = {
-                    if (state.description.isNotEmpty()) {
+                    if (state.userProfile?.description?.isNotEmpty() == true) {
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
@@ -500,24 +499,34 @@ fun MyProfileScreen(
 
             // Tên công ty
             LTextField(
-                value = state.workInfo.company,
+                value = state.userProfile?.companyName ?: "",
                 onValueChange = {
                     viewModel.onEvent(
-                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(company = it))
+                        MyProfileEvent.UpdateWork(
+                            companyName = it,
+                            position = state.userProfile?.position ?: "",
+                            companyAddress = state.userProfile?.companyAddress ?: "",
+                            companyWebsite = state.userProfile?.companyWebsite ?: ""
+                        )
                     )
                 },
                 placeholder = "Nhập tên công ty",
                 keyboardOptions = KeyboardOptions.Default,
                 enabled = true,
                 suffixIcon = {
-                    if (state.workInfo.company.isNotEmpty()) {
+                    if (state.userProfile?.companyName?.isNotEmpty() == true) {
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
                                 .background(Color(0xFFE0E0E0), shape = CircleShape)
                                 .clickable {
                                     viewModel.onEvent(
-                                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(company = ""))
+                                        MyProfileEvent.UpdateWork(
+                                            companyName = "",
+                                            position = state.userProfile?.position ?: "",
+                                            companyAddress = state.userProfile?.companyAddress ?: "",
+                                            companyWebsite = state.userProfile?.companyWebsite ?: ""
+                                        )
                                     )
                                     Log.d("MyProfileScreen", "Clear company")
                                 },
@@ -541,24 +550,34 @@ fun MyProfileScreen(
 
             // Chức vụ
             LTextField(
-                value = state.workInfo.position,
+                value = state.userProfile?.position ?: "",
                 onValueChange = {
                     viewModel.onEvent(
-                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(position = it))
+                        MyProfileEvent.UpdateWork(
+                            companyName = state.userProfile?.companyName ?: "",
+                            position = it,
+                            companyAddress = state.userProfile?.companyAddress ?: "",
+                            companyWebsite = state.userProfile?.companyWebsite ?: ""
+                        )
                     )
                 },
                 placeholder = "Nhập chức vụ",
                 keyboardOptions = KeyboardOptions.Default,
                 enabled = true,
                 suffixIcon = {
-                    if (state.workInfo.position.isNotEmpty()) {
+                    if (state.userProfile?.position?.isNotEmpty() == true) {
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
                                 .background(Color(0xFFE0E0E0), shape = CircleShape)
                                 .clickable {
                                     viewModel.onEvent(
-                                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(position = ""))
+                                        MyProfileEvent.UpdateWork(
+                                            companyName = state.userProfile?.companyName ?: "",
+                                            position = "",
+                                            companyAddress = state.userProfile?.companyAddress ?: "",
+                                            companyWebsite = state.userProfile?.companyWebsite ?: ""
+                                        )
                                     )
                                     Log.d("MyProfileScreen", "Clear position")
                                 },
@@ -580,26 +599,36 @@ fun MyProfileScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Địa chỉ
+            // Địa chỉ công ty
             LTextField(
-                value = state.workInfo.address,
+                value = state.userProfile?.companyAddress ?: "",
                 onValueChange = {
                     viewModel.onEvent(
-                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(address = it))
+                        MyProfileEvent.UpdateWork(
+                            companyName = state.userProfile?.companyName ?: "",
+                            position = state.userProfile?.position ?: "",
+                            companyAddress = it,
+                            companyWebsite = state.userProfile?.companyWebsite ?: ""
+                        )
                     )
                 },
                 placeholder = "Nhập địa chỉ",
                 keyboardOptions = KeyboardOptions.Default,
                 enabled = true,
                 suffixIcon = {
-                    if (state.workInfo.address.isNotEmpty()) {
+                    if (state.userProfile?.companyAddress?.isNotEmpty() == true) {
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
                                 .background(Color(0xFFE0E0E0), shape = CircleShape)
                                 .clickable {
                                     viewModel.onEvent(
-                                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(address = ""))
+                                        MyProfileEvent.UpdateWork(
+                                            companyName = state.userProfile?.companyName ?: "",
+                                            position = state.userProfile?.position ?: "",
+                                            companyAddress = "",
+                                            companyWebsite = state.userProfile?.companyWebsite ?: ""
+                                        )
                                     )
                                     Log.d("MyProfileScreen", "Clear address")
                                 },
@@ -621,26 +650,36 @@ fun MyProfileScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Website
+            // Website công ty
             LTextField(
-                value = state.workInfo.url,
+                value = state.userProfile?.companyWebsite ?: "",
                 onValueChange = {
                     viewModel.onEvent(
-                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(url = it))
+                        MyProfileEvent.UpdateWork(
+                            companyName = state.userProfile?.companyName ?: "",
+                            position = state.userProfile?.position ?: "",
+                            companyAddress = state.userProfile?.companyAddress ?: "",
+                            companyWebsite = it
+                        )
                     )
                 },
                 placeholder = "Nhập website",
                 keyboardOptions = KeyboardOptions.Default,
                 enabled = true,
                 suffixIcon = {
-                    if (state.workInfo.url.isNotEmpty()) {
+                    if (state.userProfile?.companyWebsite?.isNotEmpty() == true) {
                         Box(
                             modifier = Modifier
                                 .size(20.dp)
                                 .background(Color(0xFFE0E0E0), shape = CircleShape)
                                 .clickable {
                                     viewModel.onEvent(
-                                        MyProfileEvent.UpdateWorkInfo(state.workInfo.copy(url = ""))
+                                        MyProfileEvent.UpdateWork(
+                                            companyName = state.userProfile?.companyName ?: "",
+                                            position = state.userProfile?.position ?: "",
+                                            companyAddress = state.userProfile?.companyAddress ?: "",
+                                            companyWebsite = ""
+                                        )
                                     )
                                     Log.d("MyProfileScreen", "Clear url")
                                 },
@@ -687,9 +726,9 @@ fun MyProfileScreen(
                     )
                 }
             }
-            state.socialMedia.forEach { sm ->
+            state.userProfile?.socialNetworks?.forEach { sm ->
                 Text(
-                    text = "- ${sm.platform}: ${sm.link}",
+                    text = "- ${sm.socialMediaLinkName}: ${sm.link}",
                     fontSize = 14.sp,
                     style = TextStyle(fontFamily = fzPoppins),
                     modifier = Modifier.padding(vertical = 4.dp)
@@ -709,7 +748,7 @@ fun MyProfileScreen(
                     style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
                 )
                 CustomIOSSwitch(
-                    checked = state.isAnonymous,
+                    checked = state.userProfile?.private ?: false,
                     onCheckedChange = { enabled ->
                         viewModel.onEvent(MyProfileEvent.UpdateAnonymous(enabled))
                     }
@@ -728,9 +767,7 @@ fun MyProfileScreen(
                 gradient = Brush.horizontalGradient(
                     listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                 ),
-                onClick = {
-                    // Implement save logic here
-                },
+                onClick = { viewModel.onEvent(MyProfileEvent.SaveProfile) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
@@ -744,6 +781,12 @@ fun MyProfileScreen(
             state.successMessage?.let {
                 LaunchedEffect(it) {
                     Log.d("MyProfileScreen", "Success: $it")
+                    android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+            state.error?.let {
+                LaunchedEffect(it) {
+                    Log.d("MyProfileScreen", "Error: $it")
                     android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show()
                 }
             }

@@ -177,7 +177,7 @@ fun GeneralSettingScreen(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             AsyncImage(
-                                                model = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
+                                                model = state.userProfileResponse?.data?.avatarUrl ?:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
                                                 contentDescription = "Avatar",
                                                 contentScale = ContentScale.Fit,
                                                 modifier = Modifier
@@ -187,7 +187,7 @@ fun GeneralSettingScreen(
                                         }
                                         Column {
                                             Text(
-                                                text = "Nguyễn Văn A",
+                                                text = state.userProfileResponse?.data?.name ?: "Chưa xác định",
                                                 style = TextStyle(
                                                     fontSize = 20.sp,
                                                     lineHeight = 26.sp,
@@ -199,7 +199,7 @@ fun GeneralSettingScreen(
                                             Spacer(modifier = Modifier.height(4.dp))
                                             Row {
                                                 Text(
-                                                    text = "03938119229",
+                                                    text = state.userProfileResponse?.data?.phoneNumber ?: "Chưa xác định",
                                                     style = TextStyle(
                                                         fontSize = 14.sp,
                                                         lineHeight = 20.sp,

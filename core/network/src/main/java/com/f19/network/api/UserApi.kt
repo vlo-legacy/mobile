@@ -5,6 +5,7 @@ import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest
 import com.f19.model.request.SubmitLoginBody
 import com.f19.model.request.UpdateBlockSettingRequest
+import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationBody
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
@@ -14,6 +15,7 @@ import com.f19.model.response.RegisterResponse
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SubmitLoginResponse
+import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -81,4 +83,11 @@ interface UserApi {
     suspend fun updateBlockSetting(
         @Body body: UpdateBlockSettingRequest
     ): SettingBlockResponse
+    @GET("v1/profiles/me")
+    suspend fun getProfile(
+    ): UserProfileResponse
+    @PUT("v1/profiles/me/personal-info")
+    suspend fun updateProfile(
+        @Body body: UpdateProfileRequest,
+    ): UserProfileResponse
 }

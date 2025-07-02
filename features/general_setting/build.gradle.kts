@@ -91,6 +91,7 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:local"))
     implementation(libs.coil.kt.coil.compose)
+    implementation(project(":core:network"))
     implementation(libs.coil)
     implementation("io.coil-kt:coil-svg:2.4.0")
     implementation("io.coil-kt:coil-compose:2.4.0")
