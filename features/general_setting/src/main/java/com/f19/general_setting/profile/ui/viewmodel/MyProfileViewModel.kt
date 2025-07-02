@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.GetSocialMediaUseCase
+import com.f19.domain.usecase.user.UpdateAvatarUseCase
 import com.f19.domain.usecase.user.UpdateProfileUseCase
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
 import com.f19.general_setting.profile.ui.state.MyProfileState
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.UUID
@@ -27,37 +29,58 @@ import javax.inject.Inject
 @HiltViewModel
 class MyProfileViewModel @Inject constructor(
     private val updateProfileUseCase: UpdateProfileUseCase,
-    private val getSocialMediaUseCase: GetSocialMediaUseCase
+    private val getSocialMediaUseCase: GetSocialMediaUseCase,
+    private val updateAvatarUseCase: UpdateAvatarUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(MyProfileState())
     val state = _state.asStateFlow()
 
     init {
-        // Thu thập dữ liệu từ ProfileManager
         viewModelScope.launch {
             ProfileManager.userProfile.collectLatest { userProfile ->
                 _state.update { it.copy(userProfile = userProfile) }
             }
         }
-        // Lấy danh sách mạng xã hội từ API
         fetchSocialMedia()
     }
 
     private fun fetchSocialMedia() {
         viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
             getSocialMediaUseCase.execute().onSuccess { response ->
                 if (response.success) {
                     response.data?.content?.let { socialMediaItems ->
-                        _state.update { it.copy(socialMediaItems = socialMediaItems) }
+                        _state.update { it.copy(socialMediaItems = socialMediaItems, isLoading = false) }
                         Log.d("MyProfileViewModel", "Social media fetched: $socialMediaItems")
                     }
                 } else {
-                    _state.update { it.copy(error = ErrorMessages.UNKNOWN_ERROR) }
+                    _state.update { it.copy(error = ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
                     Log.e("MyProfileViewModel", "Failed to fetch social media: ${response.message}")
                 }
             }.onFailure { err ->
-                _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR) }
+                _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
                 Log.e("MyProfileViewModel", "Error fetching social media: $err")
+            }
+        }
+    }
+
+    private fun updateAvatar(file: File) {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+            updateAvatarUseCase.execute(file).onSuccess { response ->
+                if (response.success) {
+                    response.data?.let { avatarUrl ->
+                        updateProfile { it.copy(avatarUrl = avatarUrl) }
+                        _state.update { it.copy(successMessage = "Tải ảnh đại diện thành công", isLoading = false) }
+                        Log.d("MyProfileViewModel", "Avatar updated successfully: $avatarUrl")
+                    }
+                } else {
+                    _state.update { it.copy(error = response.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
+                    Log.e("MyProfileViewModel", "Failed to update avatar: ${response.message}")
+                }
+            }.onFailure { err ->
+                _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
+                Log.e("MyProfileViewModel", "Error updating avatar: $err")
             }
         }
     }
@@ -109,7 +132,10 @@ class MyProfileViewModel @Inject constructor(
                 _state.update { it.copy(successMessage = "Số đã được bỏ chặn") }
             }
             is MyProfileEvent.UpdateAvatar -> {
-                updateProfile { it.copy(avatarUrl = event.avatarUri) }
+                event.avatarUri?.let { uri ->
+                    val file = File(uri) // Giả định URI là đường dẫn file
+                    updateAvatar(file)
+                }
             }
             is MyProfileEvent.SaveProfile -> {
                 saveProfile()
