@@ -4,6 +4,8 @@ import android.os.Build
 import android.telephony.PhoneNumberUtils
 import androidx.annotation.RequiresApi
 import com.f19.call.activity.call.state.CallState
+import com.google.i18n.phonenumbers.NumberParseException
+import com.google.i18n.phonenumbers.PhoneNumberUtil
 import java.text.Normalizer
 import java.time.Instant
 import java.time.LocalDate
@@ -26,6 +28,20 @@ fun String.formatPhoneNumber(minimumLength: Int = 4): String {
         PhoneNumberUtils.formatNumber(this, country)?.toString() ?: this
     } else {
         this
+    }
+}
+
+fun String.phoneNumberStandardization(phone: String, countryIso: String = "VN"): String? {
+    val phoneUtil = PhoneNumberUtil.getInstance()
+    return try {
+        val numberProto = phoneUtil.parse(phone, countryIso)
+        if (phoneUtil.isValidNumber(numberProto)) {
+            phoneUtil.format(numberProto, PhoneNumberUtil.PhoneNumberFormat.E164)
+        } else {
+            null
+        }
+    } catch (e: NumberParseException) {
+        null
     }
 }
 

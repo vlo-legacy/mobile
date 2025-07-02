@@ -9,5 +9,6 @@ data class BlockContactEntity(
     @PrimaryKey
     val phone: String,
     val name: String?,
-    val spamType: String
+    val spamType: String,
+    val countryCode: String
 )

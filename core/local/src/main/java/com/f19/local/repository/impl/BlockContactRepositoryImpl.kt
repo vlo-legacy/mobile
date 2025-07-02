@@ -7,10 +7,7 @@ import com.f19.model.BlockContact
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
-import kotlin.collections.forEach
-import com.f19.local.mapper.toEntity
 import com.f19.local.mapper.toEntityList
-import com.f19.local.mapper.toModel
 import kotlin.collections.map
 
 class BlockContactRepositoryImpl @Inject constructor(

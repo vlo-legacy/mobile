@@ -79,7 +79,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)
     implementation(libs.accompanist.systemuicontroller)
-
+    implementation(libs.googlecode.libphonenumber)
     //glide
     implementation(libs.glide.compose)
     api(libs.glide)
@@ -92,5 +92,6 @@ dependencies {
     implementation(project(":core:resource"))
     implementation(project(":core:l10n"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:local"))
     implementation(libs.eventbus)
 }

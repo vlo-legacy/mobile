@@ -29,6 +29,6 @@ object DaosModule {
     @Provides
     @Singleton
     fun provideBlockContactDAO(database: BlockContactDatabase): BlockContactDAO {
-        return database.blockContactDAO()
+        return database.BlockContactDAO()
     }
 }

@@ -25,6 +25,9 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import android.util.Base64
+import com.f19.call.extensions.blockContactDB
+import com.f19.call.extensions.phoneNumberStandardization
+import com.f19.call.helpers.SpamHelper
 import com.f19.model.BlockContact
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -80,40 +83,47 @@ class HomeContainerViewModel @Inject constructor(
     }
 
 
-    fun onPermissionsResult(allGranted: Boolean, permanentlyDenied: Boolean) = viewModelScope.launch {
-        if (allGranted) {
-            setConfigUseCase.toggleShowPermission(false)
+    fun onPermissionsResult(allGranted: Boolean, permanentlyDenied: Boolean) =
+        viewModelScope.launch {
+            if (allGranted) {
+                setConfigUseCase.toggleShowPermission(false)
+            }
+            if (permanentlyDenied) {
+                setConfigUseCase.toggleShowPermission(true)
+            }
         }
-        if (permanentlyDenied) {
-            setConfigUseCase.toggleShowPermission(true)
-        }
-    }
 
 
     fun onManageClicked() = viewModelScope.launch {
         _uiEvent.send(UIEvent.OpenSettings)
     }
 
-    fun getKey(){
-        val keyLocalGen=DHKeyExchangeUtils.generateKeyPair()
-        val request =GetServerPublicKeyRequest(
+    fun getKey() {
+        val keyLocalGen = DHKeyExchangeUtils.generateKeyPair()
+        val request = GetServerPublicKeyRequest(
             appVersion = "1.0.0",
             platform = "ANDROID",
             clientPublicKey = keyLocalGen.publicKeyBase64.toString()
         )
         viewModelScope.launch {
-            getGetServerPublicKeyUseCase.execute(request).onSuccess { response: GetServerPublicKeyResponse ->
-                Log.e("fetchFavoriteContacts", response.toString())
-                val serverPublicKey = DHKeyExchangeUtils.base64ToBigInteger(response.data.serverPublicKey)
-                val sharedSecretBytes: ByteArray = DHKeyExchangeUtils.computeSharedSecret(keyLocalGen.privateKey, serverPublicKey)
-                val aesKey: String? = DHKeyExchangeUtils.generateAESKeyFromSharedSecret(sharedSecretBytes)
-                val aesKeyBytes = Base64.decode(aesKey, Base64.DEFAULT)
-                KeyStoreCrypto.wrapAndStoreDH_AESKey(context,aesKeyBytes)
+            getGetServerPublicKeyUseCase.execute(request)
+                .onSuccess { response: GetServerPublicKeyResponse ->
+                    Log.e("fetchFavoriteContacts", response.toString())
+                    val serverPublicKey =
+                        DHKeyExchangeUtils.base64ToBigInteger(response.data.serverPublicKey)
+                    val sharedSecretBytes: ByteArray = DHKeyExchangeUtils.computeSharedSecret(
+                        keyLocalGen.privateKey,
+                        serverPublicKey
+                    )
+                    val aesKey: String? =
+                        DHKeyExchangeUtils.generateAESKeyFromSharedSecret(sharedSecretBytes)
+                    val aesKeyBytes = Base64.decode(aesKey, Base64.DEFAULT)
+                    KeyStoreCrypto.wrapAndStoreDH_AESKey(context, aesKeyBytes)
 
 //                val aesKeyByte= KeyStoreCrypto.unwrapDH_AESKey(context)
 //                val aesKeyBase64 = Base64.encodeToString(aesKeyByte, Base64.NO_WRAP)
-                initSpamList()
-            }.onFailure { ex ->
+                    initSpamList()
+                }.onFailure { ex ->
                 Log.e("fetchFavoriteContacts", "Failed to fetch countries", ex)
 
             }
@@ -172,12 +182,21 @@ class HomeContainerViewModel @Inject constructor(
                     )
                     Log.d("SpamList", decrypted)
 
-                    // Parse JSON thành List<BlockContact>
-                    val type = object : TypeToken<List<BlockContact>>() {}.type
-                    val blockContactList: List<BlockContact> = Gson().fromJson(decrypted, type)
 
-                    // 👉 Chỉ lưu DB trong Dispatchers.IO
+                    val type = object : TypeToken<List<BlockContact>>() {}.type
+                    val rawBlockContactList: List<BlockContact> = Gson().fromJson(decrypted, type)
+
+                    // Chuyển list mới với phone đã chuẩn hoá
+                    val blockContactList: List<BlockContact> = rawBlockContactList.map { contact ->
+                        contact.copy(
+                            phone = contact.phone.phoneNumberStandardization(contact.phone, contact.countryCode)
+                                .toString()
+                        )
+                    }
+
+
                     viewModelScope.launch(Dispatchers.IO) {
+//                        context.blockContactDB.insertAll(blockContactList)
                         getSpamListUseCase.saveSpamList(blockContactList)
 
                         val result3 = getSpamListUseCase.getSpamList()
@@ -185,7 +204,6 @@ class HomeContainerViewModel @Inject constructor(
                             Log.e("SpamAPI", response.toString())
                         }
                     }
-
                 } catch (e: Exception) {
                     Log.e("Decrypt", "Decrypt failed, getting new key", e)
                     getKey()

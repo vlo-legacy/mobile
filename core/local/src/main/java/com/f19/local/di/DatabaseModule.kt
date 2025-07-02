@@ -45,7 +45,7 @@ object DatabaseModule {
         return Room.databaseBuilder(
             context,
             BlockContactDatabase::class.java,
-            "block_contact_database"
+            "block_contact_database.db"
         ).build()
     }
 

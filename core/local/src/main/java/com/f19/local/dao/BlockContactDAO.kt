@@ -18,4 +18,7 @@ interface BlockContactDAO {
 
     @Query("DELETE FROM blockContacts")
     fun clearAll()
+
+    @Query("SELECT EXISTS(SELECT * FROM blockContacts WHERE phone = :phone)")
+    fun isPhoneBlocked(phone: String): Boolean
 }
