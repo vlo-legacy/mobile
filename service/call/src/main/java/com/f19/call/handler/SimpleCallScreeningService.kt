@@ -1,7 +1,5 @@
 package com.f19.call.handler
 
-
-import android.R
 import android.app.KeyguardManager
 import android.content.Intent
 import android.os.Build
@@ -14,7 +12,6 @@ import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.isNumberBlocked
 import com.f19.call.extensions.normalizePhoneNumber
 import com.f19.call.extensions.phoneNumberStandardization
-import com.f19.call.helpers.LocalContactsHelper
 import com.f19.call.helpers.SimpleContactsHelper
 import com.f19.call.helpers.SpamHelper
 import com.google.i18n.phonenumbers.PhoneNumberUtil
@@ -47,14 +44,15 @@ class SimpleCallScreeningService : CallScreeningService() {
         val regionCode = parsedNumber?.let { phoneUtil.getRegionCodeForNumber(it) }
 
         val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
-        Log.d(
-            "Khoa123321", number.toString()
-        )
-        SpamHelper(this).checkSpam(number.toString().phoneNumberStandardization(number.toString(),regionCode.toString()).toString()) { isSpam ->
+        var isSpamCall = false
+        SpamHelper(this).checkSpam(
+            number.toString().phoneNumberStandardization(number.toString(), regionCode.toString())
+                .toString()
+        ) { isSpam ->
             if (isSpam) {
-
+                isSpamCall = true
             } else {
-
+                isSpamCall = false
             }
         }
 
@@ -73,24 +71,24 @@ class SimpleCallScreeningService : CallScreeningService() {
             }
 
             number == null && baseConfig.blockHiddenNumbers -> {
-                showDialog(callDetails, isScreenLocked)
+                showDialog(callDetails, isScreenLocked, isSpamCall)
                 respondToCall(callDetails, isBlocked = true)
             }
 
             else -> {
-                showDialog(callDetails, isScreenLocked)
+                showDialog(callDetails, isScreenLocked, isSpamCall)
                 respondToCall(callDetails, isBlocked = false)
             }
         }
     }
 
 
-    private fun showDialog(callDetails: Call.Details, isLockScreen: Boolean) {
+    private fun showDialog(callDetails: Call.Details, isLockScreen: Boolean, isSpamCall: Boolean) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             if (callDetails.callDirection == Call.Details.DIRECTION_INCOMING && !isLockScreen) {
                 val phoneNumber = callDetails.handle.schemeSpecificPart
                 phoneNumber?.let {
-                    incomingCallAlert.showWindow(this, it)
+                    incomingCallAlert.showWindow(this, it, isSpamCall)
                 }
             }
         }

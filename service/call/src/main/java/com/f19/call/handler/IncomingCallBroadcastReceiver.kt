@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.telephony.TelephonyManager
+import com.f19.call.extensions.phoneNumberStandardization
+import com.f19.call.helpers.SpamHelper
+import com.google.i18n.phonenumbers.PhoneNumberUtil
 
 class IncomingCallBroadcastReceiver : BroadcastReceiver() {
 
@@ -27,12 +30,38 @@ class IncomingCallBroadcastReceiver : BroadcastReceiver() {
             } else {
                 null
             }
+
+            val phoneUtil = PhoneNumberUtil.getInstance()
+
+            val parsedNumber = try {
+                if (phoneNumber?.startsWith("+") == true) {
+                    phoneUtil.parse(phoneNumber, null)
+                } else {
+                    phoneUtil.parse(phoneNumber, "VN")
+                }
+            } catch (e: Exception) {
+                null
+            }
+
+            val regionCode = parsedNumber?.let { phoneUtil.getRegionCodeForNumber(it) }
+
+            var isSpamCall = false
+            SpamHelper(context).checkSpam(
+                phoneNumber.toString().phoneNumberStandardization(phoneNumber.toString(), regionCode.toString())
+                    .toString()
+            ) { isSpam ->
+                if (isSpam) {
+                    isSpamCall = true
+                } else {
+                    isSpamCall = false
+                }
+            }
             when {
                 intent.needToCloseWindowForApiN -> context
                     .applicationContext
                     .startService(Intent(context, SimpleCallScreeningService::class.java))
                 phoneNumber == null -> Unit
-                intent.needToShowWindow -> incomingCallAlert.showWindow(context, phoneNumber)
+                intent.needToShowWindow -> incomingCallAlert.showWindow(context, phoneNumber,isSpamCall)
                 intent.needToCloseWindow -> incomingCallAlert.closeWindow()
             }
         }

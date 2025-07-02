@@ -68,11 +68,11 @@ class IncomingCallAlert {
             }
         }
 
-    fun showWindow(context: Context, phone: String) {
+    fun showWindow(context: Context, phone: String,isSpamCall: Boolean) {
         if (windowLayout == null) {
             windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             windowManager?.let { wm ->
-                windowLayout = View.inflate(context, R.layout.dialog_incoming_call, null) as ViewGroup?
+                windowLayout = View.inflate(context, R.layout.incoming_call_card, null) as ViewGroup?
                 windowLayout?.setPadding(
                     dpToPx(SIDE_PADDING_DP),
                     0,
@@ -96,8 +96,8 @@ class IncomingCallAlert {
                 }
                 params = layoutParams
 
-                val numberTextView = windowLayout!!.findViewById<TextView>(R.id.number)
-                numberTextView.text = phone
+//                val numberTextView = windowLayout!!.findViewById<TextView>(R.id.number)
+//                numberTextView.text = phone
 
                 wm.addView(windowLayout, layoutParams)
                 setOnTouchListener()
