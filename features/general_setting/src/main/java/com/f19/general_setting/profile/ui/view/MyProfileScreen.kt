@@ -40,13 +40,18 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import coil.ImageLoader
+import coil.compose.AsyncImage
 import coil.compose.rememberAsyncImagePainter
+import coil.decode.SvgDecoder
+import coil.request.ImageRequest
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.LTextField
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
 import com.f19.general_setting.profile.ui.viewmodel.MyProfileViewModel
+import com.f19.model.response.SocialMediaItem
 import com.f19.model.response.SocialNetwork
 import com.f19.resource.R
 import fzPoppins
@@ -113,7 +118,7 @@ fun MyProfileScreen(
             calendar.get(Calendar.MONTH),
             calendar.get(Calendar.DAY_OF_MONTH)
         ).apply {
-            datePicker.maxDate = Date().time // Giới hạn ngày tối đa là ngày hiện tại
+            datePicker.maxDate = Date().time
             show()
             setOnDismissListener { showDatePickerDialog = false }
         }
@@ -122,15 +127,16 @@ fun MyProfileScreen(
     // Dialog để thêm mạng xã hội
     if (showSocialMediaDialog) {
         SocialMediaDialog(
+            socialMediaItems = state.socialMediaItems,
             onDismiss = { showSocialMediaDialog = false },
-            onConfirm = { platform, link ->
+            onConfirm = { selectedItem, link ->
                 viewModel.onEvent(
                     MyProfileEvent.AddSocialMedia(
                         SocialNetwork(
                             id = UUID.randomUUID().toString(),
                             link = link,
-                            socialMediaLinkCode = platform,
-                            socialMediaLinkName = platform
+                            socialMediaLinkCode = selectedItem.code,
+                            socialMediaLinkName = selectedItem.name
                         )
                     )
                 )
@@ -797,16 +803,19 @@ fun MyProfileScreen(
 
 @Composable
 fun SocialMediaDialog(
+    socialMediaItems: List<SocialMediaItem>,
     onDismiss: () -> Unit,
-    onConfirm: (String, String) -> Unit
+    onConfirm: (SocialMediaItem, String) -> Unit
 ) {
-    var selectedPlatform by remember { mutableStateOf("Facebook") }
+    var selectedPlatform by remember { mutableStateOf(socialMediaItems.firstOrNull()) }
     var link by remember { mutableStateOf("") }
-    val platforms = mapOf(
-        "Facebook" to R.drawable.copy,
-        "Zalo" to R.drawable.copy,
-        "TikTok" to R.drawable.copy
-    )
+    val context = LocalContext.current
+    val imageLoader = ImageLoader.Builder(context)
+        .components {
+            add(SvgDecoder.Factory()) // Hỗ trợ SVG
+        }
+        .crossfade(true)
+        .build()
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -835,28 +844,45 @@ fun SocialMediaDialog(
                 Spacer(Modifier.height(16.dp))
 
                 // Biểu tượng các nền tảng
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
-                ) {
-                    platforms.forEach { (platform, iconRes) ->
-                        IconButton(
-                            onClick = {
-                                selectedPlatform = platform
-                                Log.d("SocialMediaDialog", "Selected platform: $platform")
-                            },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .background(
-                                    color = if (selectedPlatform == platform) Color(0xFFE0E0E0) else Color.Transparent,
-                                    shape = CircleShape
+                if (socialMediaItems.isEmpty()) {
+                    Text(
+                        text = "Không có mạng xã hội nào để hiển thị",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            color = Color.Red
+                        )
+                    )
+                } else {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly
+                    ) {
+                        socialMediaItems.forEach { item ->
+                            IconButton(
+                                onClick = {
+                                    selectedPlatform = item
+                                    Log.d("SocialMediaDialog", "Selected platform: ${item.name}, code: ${item.code}")
+                                },
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .background(
+                                        color = if (selectedPlatform?.id == item.id) Color(0xFFE0E0E0) else Color.Transparent,
+                                        shape = CircleShape
+                                    )
+                            ) {
+                                AsyncImage(
+                                    model = ImageRequest.Builder(context)
+                                        .data(item.iconUrl)
+                                        .crossfade(true)
+                                        .build(),
+                                    imageLoader = imageLoader,
+                                    contentDescription = item.name,
+                                    modifier = Modifier.size(32.dp),
+                                    contentScale = ContentScale.Fit,
+                                    placeholder = painterResource(R.drawable.ic_security) // Placeholder nếu tải lỗi
                                 )
-                        ) {
-                            Image(
-                                painter = painterResource(id = iconRes),
-                                contentDescription = platform,
-                                modifier = Modifier.size(32.dp)
-                            )
+                            }
                         }
                     }
                 }
@@ -867,7 +893,7 @@ fun SocialMediaDialog(
                 TextField(
                     value = link,
                     onValueChange = { link = it },
-                    placeholder = { Text("Nhập link ${selectedPlatform}") },
+                    placeholder = { Text("Nhập link ${selectedPlatform?.name ?: "mạng xã hội"}") },
                     modifier = Modifier.fillMaxWidth(),
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color(0xFFF2F3F5),
@@ -880,9 +906,9 @@ fun SocialMediaDialog(
                 // Nút xác nhận
                 Button(
                     onClick = {
-                        if (link.isNotBlank()) {
-                            onConfirm(selectedPlatform, link)
-                            Log.d("SocialMediaDialog", "Confirmed: $selectedPlatform, $link")
+                        if (link.isNotBlank() && selectedPlatform != null) {
+                            onConfirm(selectedPlatform!!, link)
+                            Log.d("SocialMediaDialog", "Confirmed: ${selectedPlatform!!.name}, code: ${selectedPlatform!!.code}, link: $link")
                         }
                     },
                     shape = RoundedCornerShape(100),

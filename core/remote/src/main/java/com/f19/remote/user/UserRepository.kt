@@ -13,9 +13,12 @@ import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
+import com.f19.model.response.SocialMediaResponse
 import com.f19.model.response.SubmitLoginResponse
+import com.f19.model.response.UpdateAvatarResponse
 import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
+import java.io.File
 
 interface UserRepository {
 //    suspend fun register(request: RegisterRequest): RegisterResponse
@@ -37,4 +40,6 @@ interface UserRepository {
     suspend fun getProfile(): UserProfileResponse
     suspend fun updateProfile(request: UpdateProfileRequest): UserProfileResponse
 
+    suspend fun getSocialMedia(): SocialMediaResponse
+    suspend fun updateAvatar(imageFile: File): UpdateAvatarResponse
 }

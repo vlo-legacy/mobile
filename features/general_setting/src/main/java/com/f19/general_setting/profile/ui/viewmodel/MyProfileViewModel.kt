@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.domain.di.ErrorMessages
+import com.f19.domain.usecase.user.GetSocialMediaUseCase
 import com.f19.domain.usecase.user.UpdateProfileUseCase
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
 import com.f19.general_setting.profile.ui.state.MyProfileState
@@ -25,7 +26,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MyProfileViewModel @Inject constructor(
-    private val updateProfileUseCase: UpdateProfileUseCase
+    private val updateProfileUseCase: UpdateProfileUseCase,
+    private val getSocialMediaUseCase: GetSocialMediaUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(MyProfileState())
     val state = _state.asStateFlow()
@@ -35,6 +37,27 @@ class MyProfileViewModel @Inject constructor(
         viewModelScope.launch {
             ProfileManager.userProfile.collectLatest { userProfile ->
                 _state.update { it.copy(userProfile = userProfile) }
+            }
+        }
+        // Lấy danh sách mạng xã hội từ API
+        fetchSocialMedia()
+    }
+
+    private fun fetchSocialMedia() {
+        viewModelScope.launch {
+            getSocialMediaUseCase.execute().onSuccess { response ->
+                if (response.success) {
+                    response.data?.content?.let { socialMediaItems ->
+                        _state.update { it.copy(socialMediaItems = socialMediaItems) }
+                        Log.d("MyProfileViewModel", "Social media fetched: $socialMediaItems")
+                    }
+                } else {
+                    _state.update { it.copy(error = ErrorMessages.UNKNOWN_ERROR) }
+                    Log.e("MyProfileViewModel", "Failed to fetch social media: ${response.message}")
+                }
+            }.onFailure { err ->
+                _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR) }
+                Log.e("MyProfileViewModel", "Error fetching social media: $err")
             }
         }
     }
@@ -108,7 +131,6 @@ class MyProfileViewModel @Inject constructor(
 
     private fun saveProfile() {
         val profile = state.value.userProfile ?: return
-        // Chuyển đổi birthDate từ "dd/MM/yyyy" sang "yyyy-MM-dd"
         val formattedBirthDate = profile.birthDate?.let { birthDate ->
             try {
                 val inputFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
@@ -117,7 +139,7 @@ class MyProfileViewModel @Inject constructor(
                 date?.let { outputFormat.format(it) } ?: birthDate
             } catch (e: Exception) {
                 Log.e("MyProfileViewModel", "Error parsing birthDate: ${e.message}")
-                birthDate // Giữ nguyên nếu không parse được
+                birthDate
             }
         }
 
@@ -150,7 +172,6 @@ class MyProfileViewModel @Inject constructor(
             _state.update { it.copy(error = null, successMessage = null) }
             updateProfileUseCase.execute(request).onSuccess { response ->
                 if (response.success) {
-                    // Cập nhật ProfileManager với dữ liệu từ server nếu cần
                     _state.update { it.copy(successMessage = "Lưu hồ sơ thành công") }
                     Log.d("MyProfileViewModel", "Profile saved successfully: $response")
                 } else {
