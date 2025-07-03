@@ -177,7 +177,7 @@ fun GeneralSettingScreen(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             AsyncImage(
-                                                model = state.userProfileResponse?.data?.avatarUrl ?:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
+                                                model = "https://api6-vlo.osdev.cloud${state.userProfileResponse?.data?.avatarUrl}" ?:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
                                                 contentDescription = "Avatar",
                                                 contentScale = ContentScale.Fit,
                                                 modifier = Modifier

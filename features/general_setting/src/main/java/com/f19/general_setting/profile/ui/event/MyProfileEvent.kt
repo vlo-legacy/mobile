@@ -12,6 +12,7 @@ sealed class MyProfileEvent {
     data class UpdateAnonymous(val isAnonymous: Boolean) : MyProfileEvent()
     data class AddRelative(val relative: Relationship) : MyProfileEvent()
     data class AddSocialMedia(val social: SocialNetwork) : MyProfileEvent()
+    data class RemoveSocialMedia(val socialNetwork: SocialNetwork) : MyProfileEvent()
     data class UpdateWork(
         val companyName: String,
         val position: String,

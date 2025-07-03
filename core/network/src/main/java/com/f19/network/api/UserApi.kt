@@ -7,6 +7,7 @@ import com.f19.model.request.SubmitLoginBody
 import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationBody
+import com.f19.model.response.BaseResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
@@ -24,6 +25,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.Multipart
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
@@ -104,4 +106,7 @@ interface UserApi {
     suspend fun changeAvatar(
         @Part image: MultipartBody.Part
     ): UpdateAvatarResponse
+    @PATCH("v1/profiles/me/private-mode")
+    suspend fun updatePrivateMode(
+    ): BaseResponse
 }

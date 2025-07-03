@@ -7,6 +7,7 @@ import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
+import com.f19.model.response.BaseResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
@@ -42,4 +43,5 @@ interface UserRepository {
 
     suspend fun getSocialMedia(): SocialMediaResponse
     suspend fun updateAvatar(imageFile: File): UpdateAvatarResponse
+    suspend fun updateUpdatePrivateMode(): BaseResponse
 }

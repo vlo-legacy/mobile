@@ -1,11 +1,13 @@
-package com.f19.general_setting.profile.ui.screen
+package com.f19.general_setting.profile.ui.view
 
 import android.Manifest
+import android.app.DatePickerDialog
 import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.provider.OpenableColumns
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -57,7 +59,6 @@ import com.f19.model.response.SocialMediaItem
 import com.f19.model.response.SocialNetwork
 import com.f19.resource.R
 import fzPoppins
-import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
@@ -83,10 +84,10 @@ fun MyProfileScreen(
                 viewModel.onEvent(MyProfileEvent.UpdateAvatar(file.absolutePath))
             } else {
                 Log.e("MyProfileScreen", "Failed to convert URI to File")
-                android.widget.Toast.makeText(
+                Toast.makeText(
                     context,
                     "Không thể tải file ảnh",
-                    android.widget.Toast.LENGTH_SHORT
+                    Toast.LENGTH_SHORT
                 ).show()
             }
         }
@@ -101,10 +102,10 @@ fun MyProfileScreen(
             imagePickerLauncher.launch("image/*")
         } else {
             Log.d("MyProfileScreen", "Permission denied for READ_EXTERNAL_STORAGE")
-            android.widget.Toast.makeText(
+            Toast.makeText(
                 context,
                 "Cần quyền truy cập bộ nhớ để chọn ảnh",
-                android.widget.Toast.LENGTH_SHORT
+                Toast.LENGTH_SHORT
             ).show()
         }
     }
@@ -120,7 +121,7 @@ fun MyProfileScreen(
             }
         }
 
-        android.app.DatePickerDialog(
+        DatePickerDialog(
             context,
             { _, year, month, day ->
                 val selectedDate = Calendar.getInstance().apply {
@@ -221,30 +222,29 @@ fun MyProfileScreen(
                         .align(Alignment.CenterHorizontally)
                 ) {
                     AsyncImage(
-                        model = ImageRequest.Builder(context)
-                            .data(state.userProfile?.avatarUrl)
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data("https://api6-vlo.osdev.cloud/${state.userProfile?.avatarUrl ?: ""}")
                             .crossfade(true)
                             .build(),
-                        imageLoader = ImageLoader.Builder(context)
-                            .components { add(SvgDecoder.Factory()) }
+                        imageLoader = ImageLoader.Builder(LocalContext.current)
                             .crossfade(true)
-                            .build(),
+                            .build(), // Loại bỏ SvgDecoder nếu không cần SVG
                         contentDescription = "Avatar",
                         contentScale = ContentScale.Crop,
-                        placeholder = painterResource(R.drawable.ic_security),
+                        placeholder = painterResource(id = R.drawable.ic_security),
+                        error = painterResource(id = R.drawable.ic_security), // Thêm error để xử lý khi tải thất bại
                         modifier = Modifier
-                            .fillMaxSize()
+                            .size(80.dp) // Đặt kích thước cố định thay vì fillMaxSize
                             .background(Color.Gray, CircleShape)
                             .clip(CircleShape)
                     )
-
                     Box(
                         modifier = Modifier
                             .size(24.dp)
                             .align(Alignment.BottomEnd)
                             .offset(x = 4.dp, y = 4.dp)
-                            .background(Color.White, shape = CircleShape)
-                            .border(1.dp, Color.White, shape = CircleShape)
+                            .background( Color(0xFFEAEAEA), shape = CircleShape)
+                            .border(2.dp, Color.White, shape = CircleShape)
                             .clickable {
                                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
                                     permissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
@@ -255,7 +255,7 @@ fun MyProfileScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            painter = painterResource(id = R.drawable.ic_card),
+                            painter = painterResource(id = R.drawable.camera),
                             contentDescription = "Thay đổi hình đại diện",
                             tint = Color(0xFF24A85D),
                             modifier = Modifier.size(14.dp)
@@ -398,7 +398,7 @@ fun MyProfileScreen(
                                 .clickable { showDatePickerDialog = true }
                         ) {
                             Icon(
-                                imageVector = Icons.Default.CalendarToday,
+                                painter = painterResource(id = R.drawable.calendar),
                                 contentDescription = "Chọn ngày sinh",
                                 tint = Color(0xFF595959),
                                 modifier = Modifier.size(20.dp)
@@ -756,12 +756,67 @@ fun MyProfileScreen(
                     }
                 }
                 state.userProfile?.socialNetworks?.forEach { sm ->
-                    Text(
-                        text = "- ${sm.socialMediaLinkName}: ${sm.link}",
-                        fontSize = 14.sp,
-                        style = TextStyle(fontFamily = fzPoppins),
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Hình ảnh mạng xã hội và biểu tượng xóa
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                        ) {
+                            AsyncImage(
+                                model = ImageRequest.Builder(context)
+                                    .data(sm.link) // Giả sử có trường iconUrl trong SocialNetwork
+                                    .crossfade(true)
+                                    .build(),
+                                imageLoader = ImageLoader.Builder(context)
+                                    .components { add(SvgDecoder.Factory()) }
+                                    .crossfade(true)
+                                    .build(),
+                                contentDescription = sm.socialMediaLinkName,
+                                contentScale = ContentScale.Fit,
+                                placeholder = painterResource(R.drawable.ic_security),
+                                error = painterResource(R.drawable.ic_security),
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(CircleShape)
+                                    .border(width = 1.dp, color = Color(0xFF24A85D), shape = CircleShape)
+                                    .background(Color(0xFFF2F3F5))
+                            )
+                            // Biểu tượng xóa
+                            Box(
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .align(Alignment.TopEnd)
+                                    .offset(x = 2.dp, y = (-2).dp)
+                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                    .clickable {
+                                        viewModel.onEvent(MyProfileEvent.RemoveSocialMedia(sm))
+                                        Log.d("MyProfileScreen", "Remove social media: ${sm.socialMediaLinkName}")
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = "Xóa mạng xã hội",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(12.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        // Liên kết mạng xã hội
+                        Text(
+                            text = "${sm.socialMediaLinkName}: ${sm.link}",
+                            fontSize = 14.sp,
+                            style = TextStyle(fontFamily = fzPoppins),
+                            color = Color(0xFF333333),
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -810,13 +865,13 @@ fun MyProfileScreen(
                 state.successMessage?.let {
                     LaunchedEffect(it) {
                         Log.d("MyProfileScreen", "Success: $it")
-                        android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
                     }
                 }
                 state.error?.let {
                     LaunchedEffect(it) {
                         Log.d("MyProfileScreen", "Error: $it")
-                        android.widget.Toast.makeText(context, it, android.widget.Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
                     }
                 }
                 Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))

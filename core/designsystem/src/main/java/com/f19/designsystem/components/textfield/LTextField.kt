@@ -69,7 +69,7 @@ fun LTextField(
             .background(Color(0xFFF2F3F5), RoundedCornerShape(24.dp))
             .border(
                 width = 1.dp,
-                color = if (isFocused) Color(0xFF24A85D) else Color.Transparent,
+                color = if (isFocused) Color(0xFF24A85D) else Color(0x0D000000),
                 shape = RoundedCornerShape(24.dp)
             )
             .combinedClickable(

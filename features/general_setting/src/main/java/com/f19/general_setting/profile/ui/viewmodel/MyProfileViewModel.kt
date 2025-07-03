@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.GetSocialMediaUseCase
 import com.f19.domain.usecase.user.UpdateAvatarUseCase
+import com.f19.domain.usecase.user.UpdatePrivateModeUseCase
 import com.f19.domain.usecase.user.UpdateProfileUseCase
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
 import com.f19.general_setting.profile.ui.state.MyProfileState
@@ -30,7 +31,8 @@ import javax.inject.Inject
 class MyProfileViewModel @Inject constructor(
     private val updateProfileUseCase: UpdateProfileUseCase,
     private val getSocialMediaUseCase: GetSocialMediaUseCase,
-    private val updateAvatarUseCase: UpdateAvatarUseCase
+    private val updateAvatarUseCase: UpdateAvatarUseCase,
+    private val updatePrivateModeUseCase: UpdatePrivateModeUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(MyProfileState())
     val state = _state.asStateFlow()
@@ -103,12 +105,20 @@ class MyProfileViewModel @Inject constructor(
                 updateProfile { it.copy(description = event.description) }
             }
             is MyProfileEvent.UpdateAnonymous -> {
-                updateProfile { it.copy(private = event.isAnonymous) }
+                val currentPrivateMode = state.value.userProfile?.private ?: false
+                val newPrivateMode = !currentPrivateMode
+                updatePrivateMode(newPrivateMode)
             }
             is MyProfileEvent.AddRelative -> {
                 updateProfile {
                     it.copy(relationships = it.relationships + event.relative)
                 }
+            }
+            is MyProfileEvent.RemoveSocialMedia -> {
+                updateProfile {
+                    it.copy(socialNetworks = it.socialNetworks.filter { net -> net.id != event.socialNetwork.id })
+                }
+                Log.d("MyProfileViewModel", "Removed social media: ${event.socialNetwork.socialMediaLinkName}")
             }
             is MyProfileEvent.AddSocialMedia -> {
                 updateProfile {
@@ -133,7 +143,7 @@ class MyProfileViewModel @Inject constructor(
             }
             is MyProfileEvent.UpdateAvatar -> {
                 event.avatarUri?.let { uri ->
-                    val file = File(uri) // Giả định URI là đường dẫn file
+                    val file = File(uri)
                     updateAvatar(file)
                 }
             }
@@ -142,7 +152,29 @@ class MyProfileViewModel @Inject constructor(
             }
         }
     }
-
+    private fun updatePrivateMode(isPrivate: Boolean) {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+            updatePrivateModeUseCase.execute().onSuccess { response ->
+                if (response.code==200) {
+                    updateProfile { it.copy(private = isPrivate) }
+                    _state.update {
+                        it.copy(
+                            successMessage = if (isPrivate) "Đã bật chế độ ẩn danh" else "Đã tắt chế độ ẩn danh",
+                            isLoading = false
+                        )
+                    }
+                    Log.d("MyProfileViewModel", "Private mode updated successfully: $isPrivate")
+                } else {
+                    _state.update { it.copy(error = response.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
+                    Log.e("MyProfileViewModel", "Failed to update private mode: ${response.message}")
+                }
+            }.onFailure { err ->
+                _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
+                Log.e("MyProfileViewModel", "Error updating private mode: $err")
+            }
+        }
+    }
     private fun updateProfile(transform: (UserProfile) -> UserProfile) {
         val currentProfile = state.value.userProfile
         if (currentProfile != null) {

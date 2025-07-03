@@ -8,6 +8,7 @@ import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.request.toBody
+import com.f19.model.response.BaseResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
@@ -102,4 +103,7 @@ class UserRepositoryImpl @Inject constructor(
 
         return userApi.changeAvatar(imagePart)
     }
+
+    override suspend fun updateUpdatePrivateMode(): BaseResponse =
+        userApi.updatePrivateMode()
 }
