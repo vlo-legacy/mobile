@@ -20,6 +20,7 @@ import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.UpdateAvatarResponse
 import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
+import com.f19.model.response.ViewerResponse
 import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -106,7 +107,13 @@ interface UserApi {
     suspend fun changeAvatar(
         @Part image: MultipartBody.Part
     ): UpdateAvatarResponse
-    @PATCH("v1/profiles/me/private-mode")
+    @POST("v1/profiles/me/private-mode")
     suspend fun updatePrivateMode(
-    ): BaseResponse
+    ): UpdateAvatarResponse
+    @GET("v1/view-histories/view-me?page=0&size=20")
+    suspend fun getViewedUser(
+    ): ViewerResponse
+    @GET("v1/user-searches/searchers?page=0&pageSize=20")
+    suspend fun getSearchedUser(
+    ): ViewerResponse
 }

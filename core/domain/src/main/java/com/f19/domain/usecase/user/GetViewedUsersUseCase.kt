@@ -10,8 +10,9 @@ import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SocialMediaResponse
 import com.f19.model.response.UpdateAvatarResponse
 import com.f19.model.response.UserProfileResponse
+import com.f19.model.response.ViewerResponse
 import java.io.File
 
 interface GetViewedUsersUseCase {
-    suspend fun execute(): Result<BaseResponse>
+    suspend fun execute(): Result<ViewerResponse>
 }

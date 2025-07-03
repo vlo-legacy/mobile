@@ -108,7 +108,7 @@ class GeneralSettingViewModel @Inject constructor(
                 _state.update { it.copy(successMessage = "Chia sẻ với bạn bè") }
             }
             is GeneralSettingEvent.SearchRegistrationClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến Đăng ký tìm kiếm") }
+                navController?.navigate(Destination.ViewedMe.path)
             }
             is GeneralSettingEvent.ManageSTKClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến Quản lý STK") }

@@ -223,7 +223,7 @@ fun MyProfileScreen(
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("https://api6-vlo.osdev.cloud/${state.userProfile?.avatarUrl ?: ""}")
+                            .data("https://api6-vlo.osdev.cloud${state.userProfile?.avatarUrl ?: ""}")
                             .crossfade(true)
                             .build(),
                         imageLoader = ImageLoader.Builder(LocalContext.current)

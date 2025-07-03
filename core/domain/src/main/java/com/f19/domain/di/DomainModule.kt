@@ -15,6 +15,8 @@ import com.f19.domain.usecase.user.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.CreateNameUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.domain.usecase.user.GetProfileUseCase
+import com.f19.domain.usecase.user.GetSearchedUsersUseCase
+import com.f19.domain.usecase.user.GetSearchedUsersUseCaseImpl
 import com.f19.domain.usecase.user.GetSocialMediaUseCase
 import com.f19.domain.usecase.user.GetViewedUsersUseCase
 import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
@@ -190,4 +192,10 @@ object DomainModule {
         userRepository: UserRepository,
     ): GetViewedUsersUseCase =
         GetViewedUsersUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideGetSearchedUsersUseCase(
+        userRepository: UserRepository,
+    ): GetSearchedUsersUseCase =
+        GetSearchedUsersUseCaseImpl(userRepository)
 }

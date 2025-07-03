@@ -20,6 +20,7 @@ import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.UpdateAvatarResponse
 import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
+import com.f19.model.response.ViewerResponse
 import com.f19.network.api.UserApi
 import com.f19.remote.user.UserRepository
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -104,6 +105,12 @@ class UserRepositoryImpl @Inject constructor(
         return userApi.changeAvatar(imagePart)
     }
 
-    override suspend fun updateUpdatePrivateMode(): BaseResponse =
+    override suspend fun updateUpdatePrivateMode(): UpdateAvatarResponse =
         userApi.updatePrivateMode()
+
+    override suspend fun getViewedUser(): ViewerResponse =
+        userApi.getViewedUser()
+
+    override suspend fun getSearchedUser(): ViewerResponse =
+        userApi.getSearchedUser()
 }

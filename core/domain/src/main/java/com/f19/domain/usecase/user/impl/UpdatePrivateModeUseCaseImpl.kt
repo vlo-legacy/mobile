@@ -5,6 +5,7 @@ import com.f19.domain.di.ErrorUtils
 import com.f19.domain.usecase.user.UpdatePrivateModeUseCase
 import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.response.BaseResponse
+import com.f19.model.response.UpdateAvatarResponse
 import com.f19.remote.user.UserRepository
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Status
@@ -16,7 +17,7 @@ class UpdatePrivateModeUseCaseImpl @Inject constructor(
     private val repo: UserRepository
 ) : UpdatePrivateModeUseCase {
 
-    override suspend fun execute(): Result<BaseResponse> {
+    override suspend fun execute(): Result<UpdateAvatarResponse> {
         return try {
             val response = repo.updateUpdatePrivateMode()
             Result.success(response)

@@ -6,6 +6,7 @@ import com.f19.domain.usecase.user.GetViewedUsersUseCase
 import com.f19.domain.usecase.user.UpdatePrivateModeUseCase
 import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.response.BaseResponse
+import com.f19.model.response.ViewerResponse
 import com.f19.remote.user.UserRepository
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Status
@@ -17,9 +18,9 @@ class GetViewedUsersUseCaseImpl @Inject constructor(
     private val repo: UserRepository
 ) : GetViewedUsersUseCase {
 
-    override suspend fun execute(): Result<BaseResponse> {
+    override suspend fun execute(): Result<ViewerResponse> {
         return try {
-            val response = repo.updateUpdatePrivateMode()
+            val response = repo.getViewedUser()
             Result.success(response)
         } catch (e: HttpException) {
             val errorBody = e.response()?.errorBody()?.string()

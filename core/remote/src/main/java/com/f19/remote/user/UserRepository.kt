@@ -19,6 +19,7 @@ import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.UpdateAvatarResponse
 import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
+import com.f19.model.response.ViewerResponse
 import java.io.File
 
 interface UserRepository {
@@ -43,5 +44,7 @@ interface UserRepository {
 
     suspend fun getSocialMedia(): SocialMediaResponse
     suspend fun updateAvatar(imageFile: File): UpdateAvatarResponse
-    suspend fun updateUpdatePrivateMode(): BaseResponse
+    suspend fun updateUpdatePrivateMode(): UpdateAvatarResponse
+    suspend fun getViewedUser(): ViewerResponse
+    suspend fun getSearchedUser(): ViewerResponse
 }

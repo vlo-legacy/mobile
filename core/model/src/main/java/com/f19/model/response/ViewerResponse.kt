@@ -32,5 +32,6 @@ data class Viewer(
     val userId: String,
     val phone: String,
     val name: String? = null,
-    val viewedAt: String
+    val viewedAt: String,
+    val timestamp: String
 ) : Parcelable
