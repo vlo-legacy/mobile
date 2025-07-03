@@ -1,157 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    app:cardCornerRadius="8.74074dp"
-    app:cardElevation="6dp">
+    android:layout_height="164dp"
+    android:background="@drawable/window_background">
 
-    <LinearLayout
-        android:layout_width="match_parent"
+    <!-- Avatar -->
+    <ImageView
+        android:id="@+id/avatar"
+        android:layout_width="67dp"
+        android:layout_height="72dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="15dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_avatar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+    <TextView
+        android:id="@+id/type_label"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:gravity="center"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="2dp"
+        android:text="SPAM"
+        android:textColor="#FFE53935"
+        android:textSize="8sp"
+        android:textStyle="bold"
+        android:translationY="-18dp"
+        android:background="@drawable/bg_label_spam"
+        app:layout_constraintStart_toStartOf="@id/avatar"
+        app:layout_constraintEnd_toEndOf="@id/avatar"
+        app:layout_constraintTop_toBottomOf="@id/avatar"/>
 
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="#FFE23744"
-            android:paddingVertical="6dp">
+    <!-- Phone Icon -->
+    <ImageView
+        android:id="@+id/icPhone"
+        android:layout_width="14dp"
+        android:layout_height="14dp"
+        android:layout_marginStart="16dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_phone"
+        app:layout_constraintBottom_toBottomOf="@+id/textVlo"
+        app:layout_constraintStart_toEndOf="@+id/avatar"
+        app:layout_constraintTop_toTopOf="@+id/textVlo" />
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingLeft="26dp"
-                android:gravity="center_vertical">
+    <!-- App Name -->
+    <TextView
+        android:id="@+id/textVlo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="15dp"
+        android:text="VLO"
+        android:textColor="@color/color_green_text"
+        android:textSize="13.35sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/icPhone"
+        app:layout_constraintTop_toTopOf="parent" />
 
-                <ImageView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:src="@drawable/ic_logo_header_spam"
-                    android:layout_marginEnd="4dp" />
+    <!-- Phone Number -->
+    <TextView
+        android:id="@+id/number"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="6dp"
+        android:text="024 2266 1188"
+        android:textColor="@android:color/black"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/avatar"
+        app:layout_constraintTop_toBottomOf="@+id/textVlo" />
 
-                <TextView
-                    android:id="@+id/tvTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="12sp"
-                    android:text="Thông báo cuộc gọi lạ"
-                    android:textColor="@android:color/white"
-                    android:textStyle="bold" />
-            </LinearLayout>
+    <ImageView
+        android:id="@+id/icInComingPhone"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_in_coming_call"
 
-            <ImageView
-                android:id="@+id/btnClose"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:src="@drawable/icon_close"
-                android:contentDescription="Đóng"
-                android:layout_alignParentEnd="true"
-                android:layout_marginEnd="20dp"
-                android:layout_centerVertical="true"/>
-        </RelativeLayout>
+        app:layout_constraintBottom_toBottomOf="@+id/status"
+        app:layout_constraintStart_toStartOf="@+id/number"
+        app:layout_constraintTop_toTopOf="@+id/status" />
+    <!-- Status Line -->
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:layout_marginLeft="6dp"
+        android:text="Đang gọi đến"
+        android:textSize="12sp"
+        android:textStyle="normal"
+        app:layout_constraintStart_toEndOf="@+id/icInComingPhone"
+        app:layout_constraintTop_toBottomOf="@+id/number" />
 
-        <!-- Khối chính: Avatar + nội dung bên phải -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:paddingTop="26dp"
-            android:layout_marginBottom="32dp"
-            android:paddingLeft="31dp">
+    <ImageView
+        android:id="@+id/icSim"
+        android:layout_width="9dp"
+        android:layout_height="9dp"
+        android:layout_marginLeft="6dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_sim"
 
-            <!-- Avatar bên trái -->
-            <ImageView
-                android:layout_width="88dp"
-                android:layout_height="88dp"
-                android:src="@drawable/ic_avatar" />
-
-            <!-- Nội dung bên phải -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="106dp"
-                android:layout_weight="1"
-                android:paddingLeft="30dp"
-                android:orientation="vertical">
-
-                <!-- Số điện thoại -->
-                <TextView
-                    android:id="@+id/tvPhoneNumber"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="+849762236563"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <!-- Quốc gia và trạng thái -->
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginTop="12dp">
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/ic_phone_outgoing"
-                        android:layout_marginEnd="4dp" />
-                    <TextView
-                        android:id="@+id/tvCountry"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Campuchia"
-                        android:textSize="13sp"
-                        android:textColor="#E23744" />
-                    <ImageView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:src="@drawable/ic_dot" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="vừa xong"
-                        android:textSize="12sp"
-                        android:textColor="#8C000000" />
-                </LinearLayout>
-
-                <!-- Nút -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="12dp"
-                    android:paddingRight="12dp"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btnViewProfile"
-                        android:layout_width="0dp"
-                        android:layout_height="32dp"
-                        android:layout_weight="1"
-                        android:text="Xem hồ sơ"
-                        android:textSize="12sp"
-                        android:textAllCaps="false"
-                        android:fontFamily="@font/fz_poppins_medium"
-                        android:textStyle="normal"
-                        android:background="@drawable/bg_label"
-                        android:textColor="#FF24A85D" />
-
-                    <Button
-                        android:id="@+id/btnBlock"
-                        android:layout_width="0dp"
-                        android:layout_height="32dp"
-                        android:layout_weight="1"
-                        android:layout_marginStart="8dp"
-                        android:text="Chặn"
-                        android:textAllCaps="false"
-                        android:fontFamily="@font/fz_poppins_medium"
-                        android:textStyle="normal"
-                        android:background="@drawable/bg_button_red"
-                        android:textColor="#EF5350" />
-                </LinearLayout>
-
-            </LinearLayout>
-        </LinearLayout>
-
-    </LinearLayout>
-</androidx.cardview.widget.CardView>
+        app:layout_constraintBottom_toBottomOf="@+id/status"
+        app:layout_constraintStart_toEndOf="@+id/status"
+        app:layout_constraintTop_toTopOf="@+id/status" />
+</androidx.constraintlayout.widget.ConstraintLayout>

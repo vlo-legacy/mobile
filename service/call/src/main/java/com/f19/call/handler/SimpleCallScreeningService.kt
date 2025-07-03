@@ -5,15 +5,12 @@ import android.content.Intent
 import android.os.Build
 import android.telecom.Call
 import android.telecom.CallScreeningService
-import android.util.Log
 import androidx.annotation.RequiresApi
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.isNumberBlocked
 import com.f19.call.extensions.normalizePhoneNumber
-import com.f19.call.extensions.phoneNumberStandardization
 import com.f19.call.helpers.SimpleContactsHelper
-import com.f19.call.helpers.SpamHelper
 import com.google.i18n.phonenumbers.PhoneNumberUtil
 
 @RequiresApi(Build.VERSION_CODES.N)
@@ -44,17 +41,17 @@ class SimpleCallScreeningService : CallScreeningService() {
         val regionCode = parsedNumber?.let { phoneUtil.getRegionCodeForNumber(it) }
 
         val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
-        var isSpamCall = false
-        SpamHelper(this).checkSpam(
-            number.toString().phoneNumberStandardization(number.toString(), regionCode.toString())
-                .toString()
-        ) { isSpam ->
-            if (isSpam) {
-                isSpamCall = true
-            } else {
-                isSpamCall = false
-            }
-        }
+        var isSpamCall = true
+//        SpamHelper(this).checkSpam(
+//            number.toString().phoneNumberStandardization(number.toString(), regionCode.toString())
+//                .toString()
+//        ) { isSpam ->
+//            if (isSpam) {
+//                isSpamCall = true
+//            } else {
+//                isSpamCall = false
+//            }
+//        }
 
         when {
             number != null && isNumberBlocked(number.normalizePhoneNumber()) -> {

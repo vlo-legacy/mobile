@@ -141,6 +141,14 @@
             android:name="com.f19.notification.DialogActivity"
             android:theme="@style/Theme.AppCompat.Dialog.Alert"
             android:exported="true"/>
+        <activity
+            android:name="com.f19.call.activity.post_call_dialog.PostCallDialogActivity"
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.Dialog.Alert" />
+        <activity
+            android:name="com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity"
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.Dialog.Alert" />
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"

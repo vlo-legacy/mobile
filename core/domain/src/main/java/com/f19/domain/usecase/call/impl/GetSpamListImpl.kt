@@ -25,7 +25,11 @@ class GetSpamListImpl @Inject constructor(
     override suspend fun execute(): Result<GetSpamListResponse> {
         return try {
             val response = repo.getSpamList()
-            Result.success(response)
+            if(response.success){
+                Result.success(response)
+            }else{
+                Result.failure(Exception(response.message))
+            }
         } catch (e: HttpException) {
             val errorBody = e.response()?.errorBody()?.string()
             val errorMessage = errorBody?.let { ErrorUtils.parseErrorMessage(it) } ?: ErrorMessages.UNKNOWN_ERROR

@@ -72,6 +72,11 @@ class IncomingCallAlert {
         if (windowLayout == null) {
             windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             windowManager?.let { wm ->
+//                if(isSpamCall){
+//                    windowLayout = View.inflate(context, R.layout.incoming_call_spam_complete_card, null) as ViewGroup?
+//                }else{
+//                    windowLayout = View.inflate(context, R.layout.incoming_call_complete_card, null) as ViewGroup?
+//                }
                 windowLayout = View.inflate(context, R.layout.incoming_call_card, null) as ViewGroup?
                 windowLayout?.setPadding(
                     dpToPx(SIDE_PADDING_DP),
@@ -96,7 +101,7 @@ class IncomingCallAlert {
                 }
                 params = layoutParams
 
-                val numberTextView = windowLayout!!.findViewById<TextView>(R.id.tvPhoneNumber)
+                val numberTextView = windowLayout!!.findViewById<TextView>(R.id.number)
                 numberTextView.text = phone
 
                 wm.addView(windowLayout, layoutParams)

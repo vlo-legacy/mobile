@@ -45,8 +45,8 @@ import fzPoppins
 fun CallScreen(
     viewModel: CallViewModel,
 ) {
-    val vm by viewModel.state.collectAsState()
-    Log.d("khoadevtest", "CallScreen viewModel.state: ${vm.callState}")
+    val state by viewModel.state.collectAsState()
+    Log.d("khoadevtest", "CallScreen viewModel.state: ${state.callState}")
     val scope = rememberCoroutineScope()
     val uiController = rememberSystemUiController()
 
@@ -54,8 +54,8 @@ fun CallScreen(
         uiController.setStatusBarColor(Color.Transparent, darkIcons = false)
     }
 
-    LaunchedEffect(vm.callState) {
-        if (vm.callState == CallState.ACTIVE) {
+    LaunchedEffect(state.callState) {
+        if (state.callState == CallState.ACTIVE) {
             viewModel.startDurationTimer()
         } else {
             viewModel.stopDurationTimer()
@@ -73,13 +73,7 @@ fun CallScreen(
         ) {
             Image(
                 painter = painterResource(
-                    id = if (vm.callState == CallState.RINGING) {
-                        R.drawable.vlo_call_lock_back_ground
-                    } else if(vm.callState == CallState.ACTIVE){
-                        R.drawable.outgoing_call_background
-                    }else{
-                        R.drawable.vlo_call_lock_back_ground
-                    }
+                    id = viewModel.getCallBackgroundRes()
                 ),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
@@ -92,11 +86,11 @@ fun CallScreen(
             ) {
                 Spacer(modifier = Modifier.height(52.dp))
                 RipplingIcon(
-                    icon = painterResource(R.drawable.ic_call_test),
-                    enableRipples = vm.callState == CallState.RINGING
+                    icon = painterResource(if(state.isSpamPhone)R.drawable.ava_spam_call else R.drawable.ic_call_test),
+                    enableRipples = state.callState == CallState.RINGING
                 )
                 Text(
-                    text = vm.contact?.name ?: "",
+                    text = state.contact?.name ?: "",
                     style = TextStyle(
                         fontSize = 26.17.sp,
                         fontFamily = fzPoppins,
@@ -119,7 +113,7 @@ fun CallScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = if(vm.callState==CallState.ACTIVE) vm.callDuration.getFormattedDuration() else vm.callState.getDisplayText(),
+                    text = if(state.callState==CallState.ACTIVE) state.callDuration.getFormattedDuration() else state.callState.getDisplayText(),
                     style = TextStyle(
                         fontSize = 14.sp,
                         fontFamily = fzPoppins,
@@ -128,7 +122,7 @@ fun CallScreen(
                         textAlign = TextAlign.Center,
                     )
                 )
-                if (vm.callState == CallState.RINGING) {
+                if (state.callState == CallState.RINGING) {
                     Spacer(modifier = Modifier.weight(1f))
                     CallDragHandle(
                         onDecline = {
@@ -140,7 +134,7 @@ fun CallScreen(
                     )
                     Spacer(modifier = Modifier.height(38.dp))
                 }
-                if(vm.callState == CallState.ACTIVE){
+                if(state.callState == CallState.ACTIVE){
                     Spacer(modifier = Modifier.height(53.dp))
                     GradientButton(
                         text = "Xem hồ sơ",

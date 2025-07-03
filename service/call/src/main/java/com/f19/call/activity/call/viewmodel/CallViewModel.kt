@@ -33,7 +33,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
+import com.f19.resource.R
 @HiltViewModel
 class CallViewModel @Inject constructor(
     @ApplicationContext private val context: Context
@@ -43,7 +43,7 @@ class CallViewModel @Inject constructor(
 
     private var durationJob: Job? = null
 
-    private val _eventFinishCall = MutableSharedFlow<Unit>()  // 🔔
+    private val _eventFinishCall = MutableSharedFlow<Unit>()
     val eventFinishCall = _eventFinishCall.asSharedFlow()
 
     var onEnableProximity: (() -> Unit)? = null
@@ -84,6 +84,22 @@ class CallViewModel @Inject constructor(
 //        )
     }
 
+    fun getCallBackgroundRes(): Int {
+        return if (state.value.isSpamPhone) {
+            when (state.value.callState) {
+                CallState.RINGING -> R.drawable.vlo_call_lock_spam_back_ground
+                CallState.ACTIVE  -> R.drawable.outgoing_call_spam_background
+                else              -> R.drawable.vlo_call_lock_spam_back_ground
+            }
+        } else {
+            when (state.value.callState) {
+                CallState.RINGING -> R.drawable.vlo_call_lock_back_ground
+                CallState.ACTIVE  -> R.drawable.outgoing_call_background
+                else              -> R.drawable.vlo_call_lock_back_ground
+            }
+        }
+    }
+
     private fun updateCallState(call: Call) {
         val state = call.getStateCompat()
         val callState = when (state) {
@@ -96,7 +112,7 @@ class CallViewModel @Inject constructor(
             }
         }
 
-        _state.value = _state.value.copy(callState = callState)
+        _state.value = _state.value.copy(callState = callState, isSpamPhone = false)
 
         if (callState == CallState.DISCONNECTED) {
             viewModelScope.launch {
