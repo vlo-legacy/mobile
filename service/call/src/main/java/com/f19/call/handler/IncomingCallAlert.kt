@@ -96,8 +96,8 @@ class IncomingCallAlert {
                 }
                 params = layoutParams
 
-//                val numberTextView = windowLayout!!.findViewById<TextView>(R.id.number)
-//                numberTextView.text = phone
+                val numberTextView = windowLayout!!.findViewById<TextView>(R.id.tvPhoneNumber)
+                numberTextView.text = phone
 
                 wm.addView(windowLayout, layoutParams)
                 setOnTouchListener()
