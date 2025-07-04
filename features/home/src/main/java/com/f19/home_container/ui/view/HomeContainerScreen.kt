@@ -73,6 +73,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaul
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.common.utils.requestDefaultSmsRole
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -85,6 +86,7 @@ import com.google.accompanist.permissions.shouldShowRationale
 fun HomeContainerScreen(
     viewModel: HomeContainerViewModel,
     navController: NavController,
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
     val homeNavController = rememberNavController()
     val adaptiveInfo = currentWindowAdaptiveInfo()
@@ -331,7 +333,7 @@ fun HomeContainerScreen(
                     navController = homeNavController,
                     startDestination = HomeContainerDestinations.PHONE.route
                 ) {
-                    phone(navController = navController)
+                    phone(navController = navController,snackbarViewModel=snackbarViewModel)
                     conversation(navController = navController)
                     contacts(navController = navController)
 //                    account(navController = navController)

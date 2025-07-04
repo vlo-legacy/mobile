@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.*
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.TextStyle
@@ -46,8 +47,12 @@ import com.f19.call.extensions.formatDayCode
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.common.constants.Destination
+import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.designsystem.components.action_bar.ContextualActionBar
 import com.f19.designsystem.extensions.square
 import com.f19.phone.ui.state.Seg
+import com.f19.phone.ui.view.component.ConfirmBlockDialog
+import com.f19.phone.ui.view.component.UnBlockDialog
 import com.f19.phone.ui.view.component.blocked_contacts.BlockContactCard
 import com.f19.phone.ui.view.component.call_log.CallLogItemCard
 import com.f19.phone.ui.view.component.favorite_contacts.FavoriteContacts
@@ -61,19 +66,59 @@ import fzPoppins
 fun PhoneScreen(
     navController: NavController,
     viewModel: PhoneScreenViewModel,
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
     val state by viewModel.state.collectAsState()
     var filterMenu by remember { mutableStateOf(false) }
-    var selectedItems by remember { mutableStateOf(setOf<String>()) }
-    var selectionMode by remember { mutableStateOf(false) }
 
-    fun toggleSelect(id: String) {
-        selectedItems = if (id in selectedItems) {
-            val newSet = selectedItems - id
-            if (newSet.isEmpty()) selectionMode = false
-            newSet
-        } else {
-            selectedItems + id
+    val selectedItems by viewModel.selectedItems.collectAsState()
+    val selectionMode by viewModel.selectionMode.collectAsState()
+
+    val isAllSelected = remember(selectedItems, state.allLogs) {
+        selectedItems.size == state.allLogs.filterIsInstance<RecentCall>().size
+                && selectedItems.isNotEmpty()
+    }
+    var showConfirmDialog by remember { mutableStateOf(false) }
+    var showUnBlocDialog by remember { mutableStateOf(false) }
+
+    if (showConfirmDialog) {
+        ConfirmBlockDialog(
+            onDismiss = { showConfirmDialog = false },
+            onConfirm = {
+                viewModel.blockSelected()
+                showConfirmDialog = false
+            }
+        )
+    }
+
+    if (showUnBlocDialog) {
+        UnBlockDialog(
+            title= state.selectBlockedNumber?.number.toString(),
+            onDismiss = { showUnBlocDialog = false },
+            onConfirm = {
+                viewModel.unblockPhone()
+                showUnBlocDialog = false
+            }
+        )
+    }
+
+    LaunchedEffect(state.blockSuccess) {
+        if(state.blockSuccess){
+            state.blockSuccess.let { errMsg ->
+                snackbarViewModel.showSuccess(
+                    message = "Thêm số chặn thành công",
+                )
+            }
+        }
+    }
+
+    LaunchedEffect(state.unblockSuccess) {
+        if(state.unblockSuccess){
+            state.unblockSuccess.let { errMsg ->
+                snackbarViewModel.showSuccess(
+                    message = "Xóa số chặn thành công",
+                )
+            }
         }
     }
 
@@ -291,40 +336,57 @@ fun PhoneScreen(
                 }
             }
             Spacer(modifier = Modifier.height(5.dp))
-            OutlinedTextField(
-                value = state.searchQuery,
-                onValueChange = {},
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .square(100.dp)
-                    .padding(horizontal = 15.dp),
-                placeholder = {
-                    Text(
-                        "Tìm kiếm số điện thoại", style = TextStyle(
-                            fontSize = 16.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = Color(0xFFA1A1A1),
-
-                            )
-                    )
-                },
-                leadingIcon = {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_search),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(17.dp)
-                    )
-                },
-                shape = RoundedCornerShape(100.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF24A85D),
-                    unfocusedBorderColor = Color(0x0A000000),
+            if (selectionMode) {
+                ContextualActionBar(
+                    selectedCount = selectedItems.size,
+                    isSelectedAll = isAllSelected,
+                    onClose = {
+                        viewModel.clearSelection()
+                    },
+                    onPin = {},
+                    onReport = {},
+                    onBlock = {
+                        showConfirmDialog = true
+                    },
+                    onDelete = {},
+                    onSelectAll = { viewModel.selectAllOrClear() },
                 )
-            )
+            } else {
+                OutlinedTextField(
+                    value = state.searchQuery,
+                    onValueChange = {},
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .square(100.dp)
+                        .padding(horizontal = 15.dp),
+                    placeholder = {
+                        Text(
+                            "Tìm kiếm số điện thoại", style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFFA1A1A1),
+
+                                )
+                        )
+                    },
+                    leadingIcon = {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_search),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(17.dp)
+                        )
+                    },
+                    shape = RoundedCornerShape(100.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF24A85D),
+                        unfocusedBorderColor = Color(0x0A000000),
+                    )
+                )
+            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -365,7 +427,6 @@ fun PhoneScreen(
                             )
                         },
                         shape = RoundedCornerShape(100.dp),
-//                        border = ,
                         border = BorderStroke(
                             1.dp,
                             if (isSelected) Color.Transparent else Color(0xFF24A85D)
@@ -431,23 +492,24 @@ fun PhoneScreen(
                                 }
 
                                 is RecentCall -> {
+                                    val selected = selectedItems.any { it.id == item.id }
                                     CallLogItemCard(
                                         item,
                                         actionLongClick = {
                                             if (!selectionMode) {
-                                                selectionMode = true
-//                                toggleSelect()
+//                                                selectionMode = true
+                                                viewModel.toggleSelect(item)
                                             }
                                         },
                                         onSelect = {
-                                            if (selectionMode) toggleSelect(
-                                                item.getItemId().toString()
+                                            if (selectionMode) viewModel.toggleSelect(
+                                                item
                                             )
                                             else {
                                                 navController.navigate(Destination.ViewProfile.path)
                                             }
                                         },
-                                        isSelected = false,
+                                        isSelected = selected,
                                         selectionMode = selectionMode
                                     )
                                 }
@@ -512,7 +574,11 @@ fun PhoneScreen(
                     ) {
                         items(state.blockContacts, key = { it.id }) { log ->
                             BlockContactCard(
-                                blockedNumber = log
+                                blockedNumber = log,
+                                actionClick ={
+                                    showUnBlocDialog=true
+                                    viewModel.selectBlock(log)
+                                }
                             )
                         }
                     }

@@ -3,6 +3,7 @@ package com.f19.phone.ui.view.component.blocked_contacts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -28,11 +29,12 @@ import fzPoppins
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun BlockContactCard(blockedNumber:BlockedNumber) {
+fun BlockContactCard(blockedNumber:BlockedNumber,actionClick:() -> Unit) {
     Column (modifier = Modifier.padding(start = 20.dp, end = 20.dp)){
         Row(
             Modifier
                 .fillMaxWidth()
+                .clickable(onClick =actionClick)
                 .background(
                     Color.Transparent
                 )
