@@ -231,8 +231,6 @@ fun MyProfileScreen(
                             .build(), // Loại bỏ SvgDecoder nếu không cần SVG
                         contentDescription = "Avatar",
                         contentScale = ContentScale.Crop,
-                        placeholder = painterResource(id = R.drawable.ic_security),
-                        error = painterResource(id = R.drawable.ic_security), // Thêm error để xử lý khi tải thất bại
                         modifier = Modifier
                             .size(80.dp) // Đặt kích thước cố định thay vì fillMaxSize
                             .background(Color.Gray, CircleShape)
@@ -343,27 +341,6 @@ fun MyProfileScreen(
                         keyboardType = KeyboardType.Phone
                     ),
                     enabled = false,
-                    suffixIcon = {
-                        if (state.userProfile?.phoneNumber?.isNotEmpty() == true) {
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .clickable {
-                                        viewModel.onEvent(MyProfileEvent.UpdatePhone(""))
-                                        Log.d("MyProfileScreen", "Clear phone number")
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Xóa số điện thoại",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    },
                     onTap = {
                         Log.d("MyProfileScreen", "Phone field tapped")
                     }

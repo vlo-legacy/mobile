@@ -108,9 +108,10 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun updateUpdatePrivateMode(): UpdateAvatarResponse =
         userApi.updatePrivateMode()
 
-    override suspend fun getViewedUser(): ViewerResponse =
-        userApi.getViewedUser()
+    override suspend fun getViewedUser(page: Int, size: Int): ViewerResponse =
+        userApi.getViewedUser(page, size)
 
-    override suspend fun getSearchedUser(): ViewerResponse =
-        userApi.getSearchedUser()
+
+    override suspend fun getSearchedUser(page: Int, pageSize: Int): ViewerResponse =
+        userApi.getSearchedUser(page, pageSize)
 }

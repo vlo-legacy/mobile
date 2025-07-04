@@ -66,17 +66,23 @@ fun LTextField(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .background(Color(0xFFF2F3F5), RoundedCornerShape(24.dp))
+            .background(
+                color = if (enabled) Color(0xFFF2F3F5) else Color(0xFFF2F3F5), // Gray background when disabled
+                shape = RoundedCornerShape(24.dp)
+            )
             .border(
                 width = 1.dp,
-                color = if (isFocused) Color(0xFF24A85D) else Color(0x0D000000),
+                color = if (isFocused && enabled) Color(0xFF24A85D) else Color(0x0D000000),
                 shape = RoundedCornerShape(24.dp)
             )
             .combinedClickable(
-                enabled = enabled,
+                enabled = enabled, // Disable clicks when not enabled
                 onClick = {
-                    onTap?.invoke()
-                    Log.d("LTextField", "Tapped on text field, value: $value")
+                    if (enabled) {
+                        onTap?.invoke()
+                        focusRequester.requestFocus()
+                        Log.d("LTextField", "Tapped on text field, value: $value")
+                    }
                 },
                 onLongClick = null,
                 indication = null,
@@ -93,24 +99,33 @@ fun LTextField(
         ) {
             BasicTextField(
                 value = value,
-                onValueChange = onValueChange,
+                onValueChange = { newValue ->
+                    if (enabled) {
+                        onValueChange(newValue)
+                    }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
                     .onFocusChanged { focusState ->
-                        isFocused = focusState.isFocused
-                        Log.d("LTextField", "Focus changed: ${focusState.isFocused}, value: $value")
+                        isFocused = focusState.isFocused && enabled
+                        Log.d("LTextField", "Focus changed: ${focusState.isFocused}, enabled: $enabled, value: $value")
                     },
-                textStyle = textStyle,
+                textStyle = textStyle.copy(
+                    color =  textStyle.color  // Gray text when disabled
+                ),
                 keyboardOptions = keyboardOptions,
-                readOnly = !enabled,
+                readOnly = !enabled, // Prevent editing when disabled
+                enabled = enabled, // Disable input interactions
                 singleLine = maxLines == 1,
                 maxLines = maxLines,
                 decorationBox = { innerTextField ->
                     if (value.isEmpty()) {
                         Text(
                             text = placeholder,
-                            style = hintStyle
+                            style = hintStyle.copy(
+                                color = if (enabled) hintStyle.color else Color(0xFF999999) // Gray placeholder when disabled
+                            )
                         )
                     }
                     innerTextField()

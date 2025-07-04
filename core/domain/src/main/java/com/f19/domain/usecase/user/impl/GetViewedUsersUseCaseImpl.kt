@@ -18,9 +18,9 @@ class GetViewedUsersUseCaseImpl @Inject constructor(
     private val repo: UserRepository
 ) : GetViewedUsersUseCase {
 
-    override suspend fun execute(): Result<ViewerResponse> {
+    override suspend fun execute(page: Int, size: Int): Result<ViewerResponse> {
         return try {
-            val response = repo.getViewedUser()
+            val response = repo.getViewedUser(page, size)
             Result.success(response)
         } catch (e: HttpException) {
             val errorBody = e.response()?.errorBody()?.string()

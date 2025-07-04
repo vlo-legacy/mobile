@@ -1,26 +1,22 @@
-package com.f19.domain.usecase.user
+package com.f19.domain.usecase.user.impl
 
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.di.ErrorUtils
-import com.f19.domain.usecase.user.GetViewedUsersUseCase
-import com.f19.domain.usecase.user.UpdatePrivateModeUseCase
-import com.f19.model.request.UpdateBlockSettingRequest
-import com.f19.model.response.BaseResponse
+import com.f19.domain.usecase.user.GetSearchedUsersUseCase
 import com.f19.model.response.ViewerResponse
 import com.f19.remote.user.UserRepository
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Status
 import retrofit2.HttpException
 import javax.inject.Inject
-import kotlin.Result
 
 class GetSearchedUsersUseCaseImpl @Inject constructor(
     private val repo: UserRepository
 ) : GetSearchedUsersUseCase {
 
-    override suspend fun execute(): Result<ViewerResponse> {
+    override suspend fun execute(page: Int, pageSize: Int): Result<ViewerResponse> {
         return try {
-            val response = repo.getSearchedUser()
+            val response = repo.getSearchedUser(page,pageSize)
             Result.success(response)
         } catch (e: HttpException) {
             val errorBody = e.response()?.errorBody()?.string()

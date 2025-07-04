@@ -110,10 +110,14 @@ interface UserApi {
     @POST("v1/profiles/me/private-mode")
     suspend fun updatePrivateMode(
     ): UpdateAvatarResponse
-    @GET("v1/view-histories/view-me?page=0&size=20")
+    @GET("v1/view-histories/view-me")
     suspend fun getViewedUser(
+        @Query("page") page: Int,
+        @Query("size") size: Int
     ): ViewerResponse
-    @GET("v1/user-searches/searchers?page=0&pageSize=20")
+    @GET("v1/user-searches/searchers")
     suspend fun getSearchedUser(
+        @Query("page") page: Int,
+        @Query("pageSize") pageSize: Int
     ): ViewerResponse
 }

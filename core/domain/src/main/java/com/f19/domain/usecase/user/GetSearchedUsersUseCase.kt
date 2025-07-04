@@ -14,5 +14,5 @@ import com.f19.model.response.ViewerResponse
 import java.io.File
 
 interface GetSearchedUsersUseCase {
-    suspend fun execute(): Result<ViewerResponse>
+    suspend fun execute(page: Int, pageSize: Int): Result<ViewerResponse>
 }
