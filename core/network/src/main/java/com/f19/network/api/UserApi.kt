@@ -5,7 +5,9 @@ import com.f19.model.request.LoginRequest
 import com.f19.model.request.RegisterRequest
 import com.f19.model.request.SubmitLoginBody
 import com.f19.model.request.UpdateBlockSettingRequest
+import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationBody
+import com.f19.model.response.BaseResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
@@ -13,13 +15,21 @@ import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.RegisterResponse
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
+import com.f19.model.response.SocialMediaResponse
 import com.f19.model.response.SubmitLoginResponse
+import com.f19.model.response.UpdateAvatarResponse
+import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
+import com.f19.model.response.ViewerResponse
+import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Headers
+import retrofit2.http.Multipart
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -81,4 +91,33 @@ interface UserApi {
     suspend fun updateBlockSetting(
         @Body body: UpdateBlockSettingRequest
     ): SettingBlockResponse
+    @GET("v1/profiles/me")
+    suspend fun getProfile(
+    ): UserProfileResponse
+    @PUT("v1/profiles/me/personal-info")
+    suspend fun updateProfile(
+        @Body body: UpdateProfileRequest,
+    ): UserProfileResponse
+    @GET("v1/social-media-links?page=0&size=20")
+    suspend fun getSocialMedia(
+    ): SocialMediaResponse
+
+    @Multipart
+    @POST("v1/file/avatar")
+    suspend fun changeAvatar(
+        @Part image: MultipartBody.Part
+    ): UpdateAvatarResponse
+    @POST("v1/profiles/me/private-mode")
+    suspend fun updatePrivateMode(
+    ): UpdateAvatarResponse
+    @GET("v1/view-histories/view-me")
+    suspend fun getViewedUser(
+        @Query("page") page: Int,
+        @Query("size") size: Int
+    ): ViewerResponse
+    @GET("v1/user-searches/searchers")
+    suspend fun getSearchedUser(
+        @Query("page") page: Int,
+        @Query("pageSize") pageSize: Int
+    ): ViewerResponse
 }

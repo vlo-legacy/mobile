@@ -9,6 +9,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.Telephony
 import android.telephony.SmsManager
 import androidx.core.app.NotificationCompat
@@ -24,6 +26,7 @@ class DirectReplyReceiver : BroadcastReceiver() {
         private const val CHANNEL_ID = "message_channel"
         private const val CHANNEL_NAME = "Tin nhắn"
         private const val REPLY_ACTION = "com.f19.message.msg.action.reply"
+        private const val AUTO_CANCEL_DELAY_MS = 2000L // Thời gian tự hủy (2 giây)
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -64,8 +67,9 @@ class DirectReplyReceiver : BroadcastReceiver() {
                 EventBus.getDefault().post(Events.RefreshConversations())
                 android.util.Log.d("DirectReplyReceiver", "Posted RefreshConversations event")
 
-                // Hiển thị thông báo xác nhận
-                showNotification(context, threadId, address, replyText)
+                // Hiển thị thông báo xác nhận và tự hủy sau 2 giây
+                val notificationId = threadId.hashCode()
+                showNotificationAndAutoCancel(context, notificationId, address, replyText)
             } catch (e: SecurityException) {
                 android.util.Log.e("DirectReplyReceiver", "SecurityException: ${e.message}")
                 e.printStackTrace()
@@ -95,8 +99,7 @@ class DirectReplyReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun showNotification(context: Context, threadId: Long, address: String, replyText: String) {
-        val notificationId = threadId.hashCode()
+    private fun showNotificationAndAutoCancel(context: Context, notificationId: Int, address: String, replyText: String) {
         android.util.Log.d("DirectReplyReceiver", "App log: Creating confirmation notification for address: $address")
 
         val inboxStyle = NotificationCompat.InboxStyle()
@@ -112,7 +115,7 @@ class DirectReplyReceiver : BroadcastReceiver() {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI)
             .setVibrate(longArrayOf(0, 200, 100, 200))
-            .setAutoCancel(true)
+            .setAutoCancel(true) // Tự hủy khi người dùng tương tác
             .setGroup(address)
             .setGroupSummary(true)
             .build()
@@ -122,7 +125,13 @@ class DirectReplyReceiver : BroadcastReceiver() {
             @Suppress("MissingPermission")
             with(NotificationManagerCompat.from(context)) {
                 notify(notificationId, notification)
-                android.util.Log.d("DirectReplyReceiver", "Notification posted: threadId=$threadId, notificationId=$notificationId")
+                android.util.Log.d("DirectReplyReceiver", "Notification posted: threadId=$notificationId")
+
+                // Tự hủy thông báo sau 2 giây
+                Handler(Looper.getMainLooper()).postDelayed({
+                    cancel(notificationId)
+                    android.util.Log.d("DirectReplyReceiver", "Notification auto-canceled: notificationId=$notificationId")
+                }, AUTO_CANCEL_DELAY_MS)
             }
         } else {
             android.util.Log.d("DirectReplyReceiver", "Missing POST_NOTIFICATIONS permission")

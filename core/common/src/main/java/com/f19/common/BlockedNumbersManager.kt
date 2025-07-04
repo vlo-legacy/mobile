@@ -47,7 +47,9 @@ object BlockedNumbersManager {
     fun initializeDefaultBlockedNumbers(context: Context) {
         val defaultBlockedNumbers = setOf(
             "9876543210",  // Số chặn mẫu 2
-            "+5555555555"  // Số chặn mẫu 3
+            "+5555555555", // Số chặn mẫu 3
+            "+84386113225",
+
         )
         val currentBlockedNumbers = getBlockedNumbers(context)
         if (currentBlockedNumbers.isEmpty()) {

@@ -22,7 +22,7 @@ class AuthInterceptor @Inject constructor(
         val sessionToken = userSetting?.sessionToken
         val identityId = userSetting?.userId
 
-        Log.d("AuthInterceptor", "SessionToken: $sessionToken")
+        Log.d("Authorization", "SessionToken: $sessionToken")
         Log.d("AuthInterceptor", "X-Identity-Id: $identityId")
 
         val newRequestBuilder = request.newBuilder()

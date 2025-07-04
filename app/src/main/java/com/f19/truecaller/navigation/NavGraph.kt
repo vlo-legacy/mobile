@@ -22,7 +22,9 @@ import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.general_setting.block_manage.navigation.blockManage
 import com.f19.general_setting.list_block.navigation.listBlock
+import com.f19.general_setting.profile.navigation.myProfile
 import com.f19.general_setting.setting.navigation.generalSetting
+import com.f19.general_setting.viewed_me.navigation.viewedMe
 import com.f19.home_container.navigation.homeContainer
 import com.f19.view_profile.navigation.viewProfile
 import com.f19.truecaller.viewmodel.MainViewModel
@@ -64,6 +66,7 @@ fun NavGraph(
             route = NavRoute.HomeRoute.route
         ) {
             homeContainer(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            viewProfile(navController = navHostController)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,
@@ -72,7 +75,8 @@ fun NavGraph(
             generalSetting(navController = navHostController)
             blockManage(navController = navHostController)
             listBlock(navController = navHostController)
-            viewProfile(navController = navHostController)
+            myProfile(navController = navHostController)
+            viewedMe(navController = navHostController)
         }
         navigation(
             startDestination = Destination.Message.path,

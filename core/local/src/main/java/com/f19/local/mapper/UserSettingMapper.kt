@@ -9,7 +9,9 @@ fun UserSettingEntity.toModel(): UserSetting {
         id = id,
         userId = userId,
         sessionToken = sessionToken,
-        stoken = stoken
+        stoken = stoken,
+        isMessageLockEnabled = isMessageLockEnabled,
+        passcode = passcode
     )
 }
 
@@ -18,6 +20,8 @@ fun UserSetting.toEntity(): UserSettingEntity {
         id = id,
         userId = userId,
         sessionToken = sessionToken,
-        stoken = stoken
+        stoken = stoken,
+        isMessageLockEnabled = isMessageLockEnabled,
+        passcode = passcode
     )
 }

@@ -32,7 +32,6 @@ class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         android.util.Log.d("SmsReceiver", "Received intent: ${intent.action}")
         if (intent.action == Telephony.Sms.Intents.SMS_DELIVER_ACTION) {
-            // Kiểm tra quyền READ_SMS và RECEIVE_SMS
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) != PackageManager.PERMISSION_GRANTED) {
                 android.util.Log.d("SmsReceiver", "Missing READ_SMS or RECEIVE_SMS permission")
@@ -50,18 +49,12 @@ class SmsReceiver : BroadcastReceiver() {
 
                 messages.forEach { sms ->
                     address = sms.originatingAddress ?: return@forEach
-                    // Kiểm tra số có bị chặn không ngay sau khi lấy address
-                    if (BlockedNumbersManager.isNumberBlocked(context, address)) {
-                        android.util.Log.d("SmsReceiver", "Blocked SMS from: $address")
-                        return@forEach // Bỏ qua tin nhắn này
-                    }
                     body += sms.messageBody
                     date = sms.timestampMillis
                     threadId = Telephony.Threads.getOrCreateThreadId(context, address)
                     android.util.Log.d("SmsReceiver", "Processing SMS: address=$address, body=$body")
                 }
 
-                // Kiểm tra xem có tin nhắn hợp lệ nào không (sau khi lọc số chặn)
                 if (address.isEmpty() || body.isEmpty()) {
                     android.util.Log.d("SmsReceiver", "No valid messages to process after filtering blocked numbers")
                     return
@@ -70,7 +63,7 @@ class SmsReceiver : BroadcastReceiver() {
                 // Tạo notification channel
                 createNotificationChannel(context)
 
-                // Lưu tin nhắn vào cơ sở dữ liệu hệ thống
+                // Lưu tin nhắn vào cơ sở dữ liệu hệ thống (kể cả số bị chặn)
                 val values = android.content.ContentValues().apply {
                     put(Telephony.Sms.ADDRESS, address)
                     put(Telephony.Sms.BODY, body)
@@ -87,8 +80,12 @@ class SmsReceiver : BroadcastReceiver() {
                 EventBus.getDefault().post(Events.RefreshConversations())
                 android.util.Log.d("SmsReceiver", "Posted RefreshConversations event")
 
-                // Hiển thị thông báo
-                showNotification(context, threadId, address, body, messageId, read == 1)
+                // Chỉ hiển thị thông báo nếu số không bị chặn
+                if (!BlockedNumbersManager.isNumberBlocked(context, address)) {
+                    showNotification(context, threadId, address, body, messageId, read == 1)
+                } else {
+                    android.util.Log.d("SmsReceiver", "Blocked number $address, no notification shown")
+                }
             } catch (e: SecurityException) {
                 android.util.Log.e("SmsReceiver", "SecurityException: ${e.message}")
                 e.printStackTrace()
@@ -121,6 +118,18 @@ class SmsReceiver : BroadcastReceiver() {
     private fun showNotification(context: Context, threadId: Long, address: String, body: String, messageId: Long, isRead: Boolean) {
         val notificationId = threadId.hashCode()
         android.util.Log.d("SmsReceiver", "App log: Creating notification for address: $address, body: $body")
+
+        // Tạo Intent để mở MessageActivity
+        val messageIntent = Intent(context, com.f19.chat.message.activity.MessageActivity::class.java).apply {
+            putExtra("THREAD_ID", threadId.toString())
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
+        val contentPendingIntent = PendingIntent.getActivity(
+            context,
+            threadId.hashCode(),
+            messageIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         val inboxStyle = NotificationCompat.InboxStyle()
             .setBigContentTitle("Tin nhắn từ $address")
@@ -186,6 +195,7 @@ class SmsReceiver : BroadcastReceiver() {
             .setSmallIcon(android.R.drawable.sym_action_chat)
             .setContentTitle("Tin nhắn từ $address")
             .setContentText(body)
+            .setContentIntent(contentPendingIntent) // Thêm contentIntent
             .setStyle(inboxStyle)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setSound(android.provider.Settings.System.DEFAULT_NOTIFICATION_URI)

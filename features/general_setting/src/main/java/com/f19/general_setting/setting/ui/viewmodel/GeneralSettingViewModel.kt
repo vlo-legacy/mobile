@@ -1,33 +1,90 @@
 package com.f19.general_setting.setting.ui.viewmodel
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.common.constants.Destination
+import com.f19.domain.di.ErrorMessages
+import com.f19.domain.usecase.user.GetProfileUseCase
+import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.state.GeneralSettingState
 import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.model.response.Relationship
+import com.f19.model.response.SocialNetwork
+import com.f19.model.response.UserProfileData
+import com.f19.model.response.UserProfileResponse
+import com.f19.network.api.ProfileManager
+import com.f19.network.api.UserProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class GeneralSettingViewModel @Inject constructor(
-    private val userSettingRepository: UserSettingLocalRepository
+    private val userSettingRepository: UserSettingLocalRepository,
+    private val getProfileUseCase: GetProfileUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(GeneralSettingState())
     val state = _state.asStateFlow()
-
+    init {
+        getProfile()
+        viewModelScope.launch {
+            ProfileManager.userProfile.collectLatest { userProfile ->
+                val userProfileData = mapUserProfileToUserProfileData(userProfile)
+                _state.update {
+                    it.copy(
+                        userProfileResponse = it.userProfileResponse?.copy(data = userProfileData)
+                            ?: UserProfileResponse(
+                                code = 200, // Giá trị code phù hợp, ví dụ 200 cho thành công
+                                message = "Success",
+                                success = true,
+                                data = userProfileData
+                            )
+                    )
+                }
+            }
+        }
+    }
     fun clearMessage() {
         _state.update { it.copy(error = null, successMessage = null) }
     }
-
+    private fun mapUserProfileToUserProfileData(userProfile: UserProfile?): UserProfileData? {
+        if (userProfile == null) return null
+        return UserProfileData(
+            id = userProfile.id,
+            phoneNumber = userProfile.phoneNumber,
+            name = userProfile.name,
+            userId = userProfile.userId,
+            verified = userProfile.verified,
+            description = userProfile.description,
+            address = userProfile.address,
+            birthDate = userProfile.birthDate,
+            website = userProfile.website,
+            email = userProfile.email,
+            companyName = userProfile.companyName,
+            avatarUrl = userProfile.avatarUrl,
+            position = userProfile.position,
+            companyAddress = userProfile.companyAddress,
+            companyWebsite = userProfile.companyWebsite,
+            voteCount = userProfile.voteCount,
+            lastVotedAt = userProfile.lastVotedAt,
+            relationships = userProfile.relationships,
+            socialNetworks = userProfile.socialNetworks,
+            private = userProfile.private
+        )
+    }
     fun onEvent(event: GeneralSettingEvent, navController: androidx.navigation.NavController? = null) {
         when (event) {
             is GeneralSettingEvent.CallClicked -> {
                 navController?.navigate(Destination.BlockManage.path)
+            }
+            is GeneralSettingEvent.MyProfileClicked -> {
+                navController?.navigate(Destination.MyProfile.path)
             }
             is GeneralSettingEvent.MessageClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến cài đặt Tin nhắn") }
@@ -51,7 +108,7 @@ class GeneralSettingViewModel @Inject constructor(
                 _state.update { it.copy(successMessage = "Chia sẻ với bạn bè") }
             }
             is GeneralSettingEvent.SearchRegistrationClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến Đăng ký tìm kiếm") }
+                navController?.navigate(Destination.ViewedMe.path)
             }
             is GeneralSettingEvent.ManageSTKClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến Quản lý STK") }
@@ -102,6 +159,80 @@ class GeneralSettingViewModel @Inject constructor(
                             it.copy(isLoading = false, error = "Lỗi đăng xuất: ${e.message}")
                         }
                     }
+                }
+            }
+        }
+    }
+    private fun getProfile() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+            getProfileUseCase.execute().onSuccess { response ->
+                Log.d("GeneralSettingViewModel", "API Response: $response")
+                if (response.success) {
+                    response.data?.let { data ->
+                        // Ánh xạ UserProfileData sang UserProfile
+                        val userProfile = UserProfile(
+                            id = data.id ?: "",
+                            phoneNumber = data.phoneNumber ?: "",
+                            name = data.name ?: "",
+                            userId = data.userId ?: "",
+                            verified = data.verified ?: false,
+                            description = data.description,
+                            address = data.address,
+                            birthDate = data.birthDate,
+                            website = data.website,
+                            email = data.email,
+                            companyName = data.companyName,
+                            avatarUrl = data.avatarUrl,
+                            position = data.position,
+                            companyAddress = data.companyAddress,
+                            companyWebsite = data.companyWebsite,
+                            voteCount = data.voteCount ?: 0,
+                            lastVotedAt = data.lastVotedAt,
+                            relationships = data.relationships?.map { rel ->
+                                Relationship(
+                                    id = rel.id ?: "",
+                                    name = rel.name ?: "",
+                                    phone = rel.phone ?: "",
+                                    familyRelationshipCode = rel.familyRelationshipCode ?: "",
+                                    familyRelationshipName = rel.familyRelationshipName ?: ""
+                                )
+                            } ?: emptyList(),
+                            socialNetworks = data.socialNetworks?.map { net ->
+                                SocialNetwork(
+                                    id = net.id ?: "",
+                                    link = net.link ?: "",
+                                    socialMediaLinkCode = net.socialMediaLinkCode ?: "",
+                                    socialMediaLinkName = net.socialMediaLinkName ?: ""
+                                )
+                            } ?: emptyList(),
+                            private = data.private ?: false
+                        )
+                        ProfileManager.updateProfile(userProfile) // Lưu vào ProfileManager
+                    }
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            userProfileResponse = response,
+                            successMessage = "Tải hồ sơ thành công"
+                        )
+                    }
+                    Log.d("GeneralSettingViewModel", "Updated state: ${state.value.userProfileResponse?.data}")
+                } else {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = ErrorMessages.UNKNOWN_ERROR
+                        )
+                    }
+                }
+            }.onFailure { err ->
+                Log.e("GeneralSettingViewModel", "API Error: $err")
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        error = err.message ?: ErrorMessages.UNKNOWN_ERROR
+                    )
                 }
             }
         }

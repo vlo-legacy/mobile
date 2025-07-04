@@ -5,20 +5,29 @@ import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
 import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateBlockSettingRequest
+import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.request.toBody
+import com.f19.model.response.BaseResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
+import com.f19.model.response.SocialMediaResponse
 import com.f19.model.response.SubmitLoginResponse
+import com.f19.model.response.UpdateAvatarResponse
+import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
+import com.f19.model.response.ViewerResponse
 import com.f19.network.api.UserApi
 import com.f19.remote.user.UserRepository
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import java.io.File
 import javax.inject.Inject
-
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
 class UserRepositoryImpl @Inject constructor(
     private val userApi: UserApi
 ) : UserRepository {
@@ -32,7 +41,7 @@ class UserRepositoryImpl @Inject constructor(
         userApi.register(request)
 
     override suspend fun resendOtp(request: LoginRequest): VerifyOtpResponse  =
-    userApi.resendOtp(request)
+        userApi.resendOtp(request)
 
 
     override suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse =
@@ -75,4 +84,34 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun updateBlockSetting(request: UpdateBlockSettingRequest): SettingBlockResponse =
         userApi.updateBlockSetting(request)
+
+    override suspend fun getProfile(): UserProfileResponse =
+        userApi.getProfile()
+
+    override suspend fun updateProfile(request: UpdateProfileRequest): UserProfileResponse =
+        userApi.updateProfile(request)
+
+    override suspend fun getSocialMedia(): SocialMediaResponse =
+        userApi.getSocialMedia()
+
+    override suspend fun updateAvatar(imageFile: File): UpdateAvatarResponse {
+        if (!imageFile.exists()) {
+            throw Exception("File does not exist")
+        }
+
+        val requestFile = imageFile.asRequestBody("image/*".toMediaTypeOrNull())
+        val imagePart = MultipartBody.Part.createFormData("image", imageFile.name, requestFile)
+
+        return userApi.changeAvatar(imagePart)
+    }
+
+    override suspend fun updateUpdatePrivateMode(): UpdateAvatarResponse =
+        userApi.updatePrivateMode()
+
+    override suspend fun getViewedUser(page: Int, size: Int): ViewerResponse =
+        userApi.getViewedUser(page, size)
+
+
+    override suspend fun getSearchedUser(page: Int, pageSize: Int): ViewerResponse =
+        userApi.getSearchedUser(page, pageSize)
 }

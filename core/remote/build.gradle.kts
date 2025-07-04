@@ -29,6 +29,7 @@ dependencies {
     implementation("com.google.code.gson:gson:2.13.1")
     implementation(project(":core:model"))
     implementation(project(":core:network"))
+    implementation (libs.squareup.okhttp3)
 }
 
 kapt {
