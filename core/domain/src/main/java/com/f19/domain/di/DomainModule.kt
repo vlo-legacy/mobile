@@ -3,9 +3,11 @@ package com.f19.domain.di
 import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
 import com.f19.domain.usecase.call.GetSpamListUseCase
+import com.f19.domain.usecase.call.ViewProfileUseCase
 import com.f19.domain.usecase.call.impl.GetFavoriteContactsImpl
 import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
 import com.f19.domain.usecase.call.impl.GetSpamListImpl
+import com.f19.domain.usecase.call.impl.ViewProfileImpl
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
@@ -218,4 +220,10 @@ object DomainModule {
         userRepository: UserRepository,
     ): GetSearchedUsersUseCase =
         GetSearchedUsersUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideViewProfileUseCase(
+        callRepository: CallRepository,
+    ): ViewProfileUseCase =
+        ViewProfileImpl(callRepository)
 }

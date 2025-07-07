@@ -1,10 +1,13 @@
 package com.f19.truecaller
 
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarDuration
@@ -17,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import com.f19.common.BlockedNumbersManager
 import com.f19.common.logging.AppLogger
 import com.f19.common.snackbarhost.AppSnackbarMessage
@@ -31,7 +36,11 @@ import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+
+    @RequiresApi(Build.VERSION_CODES.Q)
     override fun onCreate(savedInstanceState: Bundle?) {
+
         super.onCreate(savedInstanceState)
         BlockedNumbersManager.initializeDefaultBlockedNumbers(this)///test bloacked
         enableEdgeToEdge()
@@ -46,7 +55,6 @@ class MainActivity : ComponentActivity() {
                 Log.d("FCM", "FCM Token on app start: $token")
             }
         installSplashScreen()
-        AppLogger.e(message = "ok")
         setContent {
             val viewModel: MainViewModel = hiltViewModel()
             val appConfig by viewModel.appConfig.collectAsStateWithLifecycle()
@@ -81,13 +89,12 @@ class MainActivity : ComponentActivity() {
                 Box(modifier = Modifier.fillMaxSize()){
                     AdaptiveApp(
                         viewModel = viewModel,
-                        snackbarViewModel=snackbarViewModel
+                        snackbarViewModel=snackbarViewModel,
                     )
                     GlobalSnackBarHost(globalSnackbarHostState)
                 }
             }
         }
     }
-
 }
 
