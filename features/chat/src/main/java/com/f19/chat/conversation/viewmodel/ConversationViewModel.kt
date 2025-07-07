@@ -13,8 +13,10 @@ import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.chat.conversation.state.ConversationState
+import com.f19.chat.message_setting.event.MessageSettingEvent
 import com.f19.common.BlockedNumbersManager
 import com.f19.common.Events
+import com.f19.common.constants.Destination
 import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -89,7 +91,24 @@ class ConversationViewModel @Inject constructor(
             is ConversationEvent.VerifyPasscode -> verifyPasscode(event.passcode)
             is ConversationEvent.DeleteSelectedConversations -> deleteSelectedConversations()
             is ConversationEvent.MarkSelectedConversationsAsRead -> markSelectedConversationsAsRead()
+            is ConversationEvent.SettingMore -> settingMore()
+            is ConversationEvent.ResetNavigation -> resetNavigation()
+            is ConversationEvent.MessageArchive -> {
+                event.navController.navigate(Destination.MessageArchive.path)
+            }
+            is ConversationEvent.MessageStar -> {
+                event.navController.navigate(Destination.MessageStar.path)
+            }
+            is ConversationEvent.MessageDelete -> {
+                event.navController.navigate(Destination.MessageDelete.path)
+            }
         }
+    }
+    private fun settingMore(){
+        _state.update { it.copy(navigateToSettingMore = true) }
+    }
+    private fun resetNavigation(){
+        _state.update { it.copy(navigateToSettingMore = false) }
     }
     private fun markSelectedConversationsAsRead() {
         viewModelScope.launch {

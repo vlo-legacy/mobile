@@ -18,6 +18,10 @@ import com.f19.auth.check_phone.navigation.checkPhone
 import com.f19.auth.create_name_screen.navigation.createName
 import com.f19.auth.send_message_screen.navigation.sendMessage
 import com.f19.chat.message.navigation.message
+import com.f19.chat.message_archive.navigation.messageArchive
+import com.f19.chat.message_delete.navigation.messageDelete
+import com.f19.chat.message_setting.navigation.messageSetting
+import com.f19.chat.message_star.navigation.messageStar
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
@@ -83,6 +87,10 @@ fun NavGraph(
             route = NavRoute.Message.route
         ) {
             message(navController = navHostController)
+            messageSetting(navController = navHostController)
+            messageArchive(navController = navHostController)
+            messageStar(navController = navHostController)
+            messageDelete(navController = navHostController)
         }
     }
 }
