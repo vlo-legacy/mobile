@@ -1,0 +1,125 @@
+package com.f19.chat.create_password_mesage.view
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.f19.chat.create_password_mesage.viewmodel.CreatePasswordMessageViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun CreatePasswordMessageScreen(
+    navController: NavController,
+    viewModel: CreatePasswordMessageViewModel
+) {
+    val state by viewModel.state.collectAsState()
+    var textFieldValue by remember { mutableStateOf("") }
+
+    // Request focus to show keyboard automatically
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        // Delay focus request to ensure layout is composed
+        kotlinx.coroutines.delay(100) // Small delay to allow layout to settle
+        focusRequester.requestFocus()
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        "Tạo mật khẩu mới",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF333333)
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+            )
+        },
+        containerColor = Color.White
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .padding(top = 32.dp)
+                .fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("Nhập mật khẩu mới", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Password status dots
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                repeat(4) { index ->
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .background(
+                                color = if (index < state.password.length) Color(0xFF4CAF50) else Color(0xFFE0E0E0),
+                                shape = CircleShape
+                            )
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            // Invisible TextField to trigger numeric keyboard
+            TextField(
+                value = textFieldValue,
+                onValueChange = { newValue ->
+                    if (newValue.all { it.isDigit() } && newValue.length <= 4) {
+                        textFieldValue = newValue
+                        viewModel.onKeyPressed(newValue)
+                    }
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(0.dp) // Minimize visual impact but allow layout
+                    .focusRequester(focusRequester)
+                    .onKeyEvent { event ->
+                        if (event.key == Key.Backspace && textFieldValue.isNotEmpty()) {
+                            viewModel.onBackspace()
+                            textFieldValue = textFieldValue.dropLast(1)
+                            true
+                        } else {
+                            false
+                        }
+                    },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                textStyle = TextStyle(color = Color.Transparent), // Hide text
+                colors = TextFieldDefaults.colors(
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent
+                )
+            )
+        }
+    }
+}

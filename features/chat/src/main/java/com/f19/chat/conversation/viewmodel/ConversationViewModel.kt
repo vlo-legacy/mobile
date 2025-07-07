@@ -102,6 +102,9 @@ class ConversationViewModel @Inject constructor(
             is ConversationEvent.MessageDelete -> {
                 event.navController.navigate(Destination.MessageDelete.path)
             }
+            is ConversationEvent.MessageLock -> {
+                event.navController.navigate(Destination.MessageLock.path)
+            }
         }
     }
     private fun settingMore(){

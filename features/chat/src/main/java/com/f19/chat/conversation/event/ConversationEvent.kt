@@ -16,6 +16,7 @@ sealed class ConversationEvent {
     data class MessageArchive(val navController: NavController)  : ConversationEvent()
     data class MessageStar(val navController: NavController)  : ConversationEvent()
     data class MessageDelete(val navController: NavController)  : ConversationEvent()
+    data class MessageLock(val navController: NavController)  : ConversationEvent()
     object DisableMessageLock : ConversationEvent()
     data class VerifyPasscode(val passcode: String) : ConversationEvent()
     object DeleteSelectedConversations : ConversationEvent()

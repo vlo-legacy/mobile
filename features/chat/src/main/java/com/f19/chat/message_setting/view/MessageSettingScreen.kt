@@ -139,7 +139,7 @@ fun MessageSettingScreen(
                                 viewModel.onEvent(MessageSettingEvent.OpenStarredMessages(navController))
                             }
                             "Khóa trang nhắn tin" -> {
-                                viewModel.onEvent(MessageSettingEvent.OpenMessageLock)
+                                viewModel.onEvent(MessageSettingEvent.OpenMessageLock(navController))
                             }
                             "Xóa tin nhắn" -> {
                                 viewModel.onEvent(MessageSettingEvent.OpenDeleteMessages(navController))

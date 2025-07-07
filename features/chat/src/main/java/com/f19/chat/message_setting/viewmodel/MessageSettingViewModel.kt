@@ -50,7 +50,7 @@ class MessageSettingViewModel @Inject constructor(
             }
 
             is MessageSettingEvent.OpenMessageLock -> {
-                // TODO: Mở màn hình nhập passcode hoặc toggle khoá
+                event.navController.navigate(Destination.MessageLock.path)
             }
 
             is MessageSettingEvent.OpenDeleteMessages -> {
