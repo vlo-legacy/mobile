@@ -66,7 +66,7 @@ fun CreateNameScreen(
     LaunchedEffect(state.successMessage, state.code) {
         if (state.successMessage != null && state.code == 200) {
             navController.navigate(Destination.HomeContainer.path) {
-                popUpTo(NavRoute.AuthRoute.route) { inclusive = true }
+                popUpTo(0) { inclusive = true }
                 launchSingleTop = true
             }
             viewModel.clearCreateNameData()

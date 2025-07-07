@@ -249,13 +249,13 @@ fun GeneralSettingScreen(
                                 }
                             }
                             item {
-                                SettingItem("Âm lượng", R.drawable.ic_volume) {
+                                SettingItem("Âm lượng", R.drawable.ic_volume,) {
                                     viewModel.onEvent(GeneralSettingEvent.VolumeClicked, navController)
                                 }
                             }
                             item {
                                 SettingItem("Nhạc chuông", R.drawable.ic_ring_tone) {
-                                    viewModel.onEvent(GeneralSettingEvent.InsertClicked, navController)
+                                    viewModel.onEvent(GeneralSettingEvent.RingtoneClicked, navController)
                                 }
                             }
                             item {

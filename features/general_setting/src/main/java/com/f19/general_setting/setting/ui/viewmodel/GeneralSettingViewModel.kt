@@ -31,6 +31,7 @@ class GeneralSettingViewModel @Inject constructor(
 ) : ViewModel() {
     private val _state = MutableStateFlow(GeneralSettingState())
     val state = _state.asStateFlow()
+
     init {
         getProfile()
         viewModelScope.launch {
@@ -40,7 +41,7 @@ class GeneralSettingViewModel @Inject constructor(
                     it.copy(
                         userProfileResponse = it.userProfileResponse?.copy(data = userProfileData)
                             ?: UserProfileResponse(
-                                code = 200, // Giá trị code phù hợp, ví dụ 200 cho thành công
+                                code = 200,
                                 message = "Success",
                                 success = true,
                                 data = userProfileData
@@ -50,9 +51,11 @@ class GeneralSettingViewModel @Inject constructor(
             }
         }
     }
+
     fun clearMessage() {
         _state.update { it.copy(error = null, successMessage = null) }
     }
+
     private fun mapUserProfileToUserProfileData(userProfile: UserProfile?): UserProfileData? {
         if (userProfile == null) return null
         return UserProfileData(
@@ -78,6 +81,7 @@ class GeneralSettingViewModel @Inject constructor(
             private = userProfile.private
         )
     }
+
     fun onEvent(event: GeneralSettingEvent, navController: androidx.navigation.NavController? = null) {
         when (event) {
             is GeneralSettingEvent.CallClicked -> {
@@ -95,8 +99,33 @@ class GeneralSettingViewModel @Inject constructor(
             is GeneralSettingEvent.IncomingClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến cài đặt Ngõ vào") }
             }
+            is GeneralSettingEvent.RingtoneClicked -> {
+                navController?.let { controller ->
+                    val ringtoneIntent = android.content.Intent(android.provider.Settings.ACTION_SOUND_SETTINGS).apply {
+                        putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_RINGTONE)
+                    }
+                    try {
+                        controller.context.startActivity(ringtoneIntent)
+                    } catch (e: Exception) {
+                        Log.e("RingtoneError", "Error opening ringtone settings: ${e.message}")
+                        _state.update { it.copy(error = "Không thể mở cài đặt nhạc chuông: ${e.message}") }
+                    }
+                } ?: run {
+                    _state.update { it.copy(error = "Không thể mở cài đặt nhạc chuông: navController null") }
+                }
+            }
             is GeneralSettingEvent.VolumeClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến cài đặt Âm lượng") }
+                navController?.let { controller ->
+                    val volumeIntent = android.content.Intent(android.provider.Settings.ACTION_SOUND_SETTINGS)
+                    try {
+                        controller.context.startActivity(volumeIntent)
+                    } catch (e: Exception) {
+                        Log.e("VolumeError", "Error opening sound settings: ${e.message}")
+                        _state.update { it.copy(error = "Không thể mở cài đặt âm lượng: ${e.message}") }
+                    }
+                } ?: run {
+                    _state.update { it.copy(error = "Không thể mở cài đặt âm lượng: navController null") }
+                }
             }
             is GeneralSettingEvent.NotificationClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến cài đặt Thông báo") }
@@ -105,7 +134,17 @@ class GeneralSettingViewModel @Inject constructor(
                 _state.update { it.copy(successMessage = "Chuyển đến Liên hệ hỗ trợ") }
             }
             is GeneralSettingEvent.ShareClicked -> {
-                _state.update { it.copy(successMessage = "Chia sẻ với bạn bè") }
+                navController?.let { controller ->
+                    val shareIntent = android.content.Intent().apply {
+                        action = android.content.Intent.ACTION_SEND
+                        putExtra(android.content.Intent.EXTRA_TEXT, "Hãy thử ứng dụng tuyệt vời này: https://play.google.com/store/apps/details?id=com.longavtl.vocabulary")
+                        type = "text/plain"
+                    }
+                    val chooser = android.content.Intent.createChooser(shareIntent, "Chia sẻ ứng dụng qua")
+                    controller.context.startActivity(chooser)
+                } ?: run {
+                    _state.update { it.copy(error = "Không thể chia sẻ: navController null") }
+                }
             }
             is GeneralSettingEvent.SearchRegistrationClicked -> {
                 navController?.navigate(Destination.ViewedMe.path)
@@ -149,9 +188,8 @@ class GeneralSettingViewModel @Inject constructor(
                                 isLogoutConfirmed = true
                             )
                         }
-                        // Điều hướng khi có NavController
-                        navController?.navigate("auth_route") { // Thay "auth_route" bằng NavRoute.AuthRoute.route
-                            popUpTo("home_route") { inclusive = true } // Thay "home_route" bằng NavRoute.HomeRoute.route
+                        navController?.navigate("auth_route") {
+                            popUpTo("home_route") { inclusive = true }
                             launchSingleTop = true
                         }
                     } catch (e: Exception) {
@@ -163,6 +201,7 @@ class GeneralSettingViewModel @Inject constructor(
             }
         }
     }
+
     private fun getProfile() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
@@ -170,7 +209,6 @@ class GeneralSettingViewModel @Inject constructor(
                 Log.d("GeneralSettingViewModel", "API Response: $response")
                 if (response.success) {
                     response.data?.let { data ->
-                        // Ánh xạ UserProfileData sang UserProfile
                         val userProfile = UserProfile(
                             id = data.id ?: "",
                             phoneNumber = data.phoneNumber ?: "",
@@ -208,7 +246,7 @@ class GeneralSettingViewModel @Inject constructor(
                             } ?: emptyList(),
                             private = data.private ?: false
                         )
-                        ProfileManager.updateProfile(userProfile) // Lưu vào ProfileManager
+                        ProfileManager.updateProfile(userProfile)
                     }
                     _state.update {
                         it.copy(

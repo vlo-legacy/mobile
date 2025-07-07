@@ -105,6 +105,7 @@ fun CheckPhoneScreen(
                         )
                     )
                 }
+                viewModel.clearOtpData()
                 viewModel.clearCheckPhoneData() // Xóa dữ liệu để tránh lặp
             }
         }
@@ -121,6 +122,7 @@ fun CheckPhoneScreen(
                         )
                     )
                 }
+                viewModel.clearOtpData()
                 viewModel.clearCheckPhoneData() // Xóa dữ liệu để tránh lặp
             }
         }

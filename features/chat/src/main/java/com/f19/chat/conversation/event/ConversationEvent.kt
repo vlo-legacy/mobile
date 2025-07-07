@@ -1,5 +1,6 @@
 package com.f19.chat.conversation.event
 
+import androidx.navigation.NavController
 import com.f19.chat.conversation.data_class.Seg
 
 sealed class ConversationEvent {
@@ -12,9 +13,14 @@ sealed class ConversationEvent {
     object SelectAllItems : ConversationEvent()
     object DeselectAllItems : ConversationEvent()
     data class EnableMessageLock(val passcode: String) : ConversationEvent()
+    data class MessageArchive(val navController: NavController)  : ConversationEvent()
+    data class MessageStar(val navController: NavController)  : ConversationEvent()
+    data class MessageDelete(val navController: NavController)  : ConversationEvent()
+    data class MessageLock(val navController: NavController)  : ConversationEvent()
     object DisableMessageLock : ConversationEvent()
     data class VerifyPasscode(val passcode: String) : ConversationEvent()
     object DeleteSelectedConversations : ConversationEvent()
     object MarkSelectedConversationsAsRead : ConversationEvent()
-
+    object SettingMore : ConversationEvent()
+    object ResetNavigation : ConversationEvent() // Thêm sự kiện để reset
 }
