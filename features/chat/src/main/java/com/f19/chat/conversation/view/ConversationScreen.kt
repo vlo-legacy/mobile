@@ -299,7 +299,9 @@ fun ConversationScreen(
         Scaffold(
             floatingActionButton = {
                 FloatingActionButton(
-                    onClick = { /* ... */ },
+                    onClick = {
+                        viewModel.onEvent(ConversationEvent.CreateMessage(navController))
+                    },
                     shape = CircleShape,
                     containerColor = Color(0xff24A85D),
                     modifier = Modifier.size(51.dp),
