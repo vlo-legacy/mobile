@@ -350,7 +350,7 @@ class ConversationViewModel @Inject constructor(
                 // Xóa tin nhắn SMS
                 selectedThreadIds.forEach { threadId ->
                     context.contentResolver.delete(
-                        Uri.parse("${Telephony.Sms.CONTENT_URI}?thread_id=$threadId"),
+                        Telephony.Sms.CONTENT_URI,
                         "${Telephony.Sms.THREAD_ID} = ?",
                         arrayOf(threadId.toString())
                     )
@@ -359,22 +359,25 @@ class ConversationViewModel @Inject constructor(
                 // Xóa tin nhắn MMS
                 selectedThreadIds.forEach { threadId ->
                     context.contentResolver.delete(
-                        Uri.parse("${Telephony.Mms.CONTENT_URI}?thread_id=$threadId"),
+                        Telephony.Mms.CONTENT_URI,
                         "${Telephony.Mms.THREAD_ID} = ?",
                         arrayOf(threadId.toString())
                     )
                 }
 
-                // Cập nhật danh sách hội thoại sau khi xóa
-                _state.value = _state.value.copy(
-                    allConversations = _state.value.allConversations.filter { it.threadId !in selectedThreadIds },
-                    conversations = filterConversations(_state.value.selectedSeg),
-                    selectedItems = emptySet(),
-                    selectionMode = false
-                )
+                // Tải lại danh sách hội thoại từ ContentResolver
+                loadConversations()
+
+                // Cập nhật trạng thái để thoát chế độ chọn
+                _state.update { currentState ->
+                    currentState.copy(
+                        selectedItems = emptySet(),
+                        selectionMode = false
+                    )
+                }
                 android.util.Log.d("ConversationViewModel", "Conversations deleted successfully")
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = "Không thể xóa hội thoại: ${e.message}")
+                _state.update { it.copy(error = "Không thể xóa hội thoại: ${e.message}") }
                 e.printStackTrace()
             }
         }
