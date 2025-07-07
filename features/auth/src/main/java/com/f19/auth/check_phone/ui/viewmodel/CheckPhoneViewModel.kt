@@ -320,7 +320,18 @@ class CheckPhoneViewModel @Inject constructor(
             }
         }
     }
-
+    fun clearOtpData() {
+        _uiState.update {
+            it.copy(
+                sendOtpRegister = null,
+                sendOtpLogin = null,
+                updateRegistrationFlowRequest = null,
+                updateLoginFlowRequest = null,
+                isCreateFlowLogin = false,
+                isCreateFlowRegistration = false
+            )
+        }
+    }
     fun getFilteredCountries(): List<CountryData> {
         val q = state.value.countrySearchQuery
         return if (q.isBlank()) state.value.countries
