@@ -47,6 +47,8 @@ import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.view.widget.ConversationItem
 import com.f19.chat.conversation.view.widget.isDefaultSmsApp
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
+import com.f19.chat.message_setting.event.MessageSettingEvent
+import com.f19.common.constants.Destination
 import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.resource.R
 import fzPoppins
@@ -98,7 +100,15 @@ fun ConversationScreen(
     val batteryOptimizationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { }
-
+    LaunchedEffect(state.navigateToSettingMore) {
+        if (state.navigateToSettingMore) {
+            navController.navigate(Destination.MessageSetting.path) {
+                launchSingleTop = true
+            }
+            // Reset trạng thái sau khi điều hướng
+            viewModel.onEvent(ConversationEvent.ResetNavigation)
+        }
+    }
     // Kiểm tra trạng thái khóa mỗi khi màn hình hiển thị
     LaunchedEffect(state.isMessageLockEnabled, state.isAuthenticated) {
         showPasscodeDialog = state.isMessageLockEnabled && !state.isAuthenticated
@@ -489,7 +499,7 @@ fun ConversationScreen(
                                         },
                                         onClick = {
                                             filterMenu = false
-                                            // TODO: Xử lý xóa inbox
+                                            viewModel.onEvent(ConversationEvent.MessageDelete(navController))
                                         }
                                     )
                                     DropdownMenuItem(
@@ -515,7 +525,7 @@ fun ConversationScreen(
                                         },
                                         onClick = {
                                             filterMenu = false
-                                            // TODO: Xử lý hiển thị tin nhắn đánh dấu sao
+                                            viewModel.onEvent(ConversationEvent.MessageStar(navController))
                                         }
                                     )
                                     DropdownMenuItem(
@@ -569,7 +579,7 @@ fun ConversationScreen(
                                         },
                                         onClick = {
                                             filterMenu = false
-                                            // TODO: Xử lý hiển thị cuộc trò chuyện lưu trữ
+                                            viewModel.onEvent(ConversationEvent.MessageArchive(navController))
                                         }
                                     )
                                     DropdownMenuItem(
@@ -621,7 +631,7 @@ fun ConversationScreen(
                                         },
                                         onClick = {
                                             filterMenu = false
-                                            // TODO: Xử lý cài đặt thêm
+                                            viewModel.onEvent(ConversationEvent.SettingMore)
                                         }
                                     )
                                 }
