@@ -23,15 +23,18 @@ class CreatePasswordMessageViewModel @Inject constructor(
         loadLockStatus()
     }
 
-    fun onKeyPressed(digit: String) {
+    fun onKeyPressed(newValue: String) {
+        println("onKeyPressed: newValue = $newValue")
         _state.update {
-            if (it.password.length < 4)
-                it.copy(password = it.password + digit)
-            else it
+            if (newValue.length <= 4) {
+                it.copy(password = newValue)
+            } else {
+                it
+            }
         }
-
+        println("state.password: ${_state.value.password}")
         if (_state.value.password.length == 4) {
-            // TODO: Gửi sang màn xác nhận mật khẩu hoặc lưu luôn nếu không cần xác nhận
+            savePassword(_state.value.password)
         }
     }
 
