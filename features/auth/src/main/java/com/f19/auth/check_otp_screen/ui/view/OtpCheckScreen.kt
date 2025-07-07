@@ -83,7 +83,7 @@ fun OtpCheckScreen(
     LaunchedEffect(state.checkOtpLoginResponse, state.successMessage) {
         if (state.successMessage != null && state.checkOtpLoginResponse?.code == 200) {
             navController.navigate(Destination.HomeContainer.path) {
-                popUpTo(NavRoute.AuthRoute.route) { inclusive = true }
+                popUpTo(0) { inclusive = true }
                 launchSingleTop = true
             }
             viewModel.clearMessage() // Xóa thông báo sau khi điều hướng
