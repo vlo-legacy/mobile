@@ -33,7 +33,10 @@ import com.f19.chat.create_password_mesage.viewmodel.CreatePasswordMessageViewMo
 import kotlinx.coroutines.delay
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import com.f19.chat.create_password_mesage.event.CreatePasswordMessageEvent
 import com.f19.chat.message_lock.event.MessageLockEvent
+import com.f19.chat.utils.canUseFingerprint
+import com.f19.chat.utils.showBiometricPrompt
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
@@ -58,9 +61,9 @@ fun CreatePasswordMessageScreen(
         focusRequester.requestFocus()
     }
 
-    // Show bottom sheet when 4 digits are entered
-    LaunchedEffect(state.password) {
-        if (state.password.length == 4) {
+    // Show bottom sheet when password is set
+    LaunchedEffect(state.isPasswordSet) {
+        if (state.isPasswordSet) {
             showBottomSheet = true
         }
     }
@@ -125,10 +128,8 @@ fun CreatePasswordMessageScreen(
             TextField(
                 value = textFieldValue,
                 onValueChange = { newValue ->
-                    if (newValue.all { it.isDigit() } && newValue.length <= 4) {
-                        textFieldValue = newValue
-                        viewModel.onKeyPressed(newValue)
-                    }
+                    textFieldValue = newValue
+                    viewModel.onEvent(CreatePasswordMessageEvent.OnKeyPressed(newValue))
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -136,7 +137,7 @@ fun CreatePasswordMessageScreen(
                     .focusRequester(focusRequester)
                     .onKeyEvent { event ->
                         if (event.key == Key.Backspace && textFieldValue.isNotEmpty()) {
-                            viewModel.onBackspace()
+                            viewModel.onEvent(CreatePasswordMessageEvent.OnBackspace)
                             textFieldValue = textFieldValue.dropLast(1)
                             true
                         } else {
@@ -152,15 +153,26 @@ fun CreatePasswordMessageScreen(
                     unfocusedIndicatorColor = Color.Transparent
                 )
             )
+
+            // Hiển thị lỗi nếu có
+            state.error?.let {
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = it,
+                    color = Color.Red,
+                    fontSize = 14.sp,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
 
-        // Bottom Sheet when 4 digits are entered
+        // Bottom Sheet when password is set
         if (showBottomSheet) {
             ModalBottomSheet(
                 onDismissRequest = {
                     showBottomSheet = false
                     textFieldValue = ""
-                    viewModel.resetPassword()
+                    viewModel.onEvent(CreatePasswordMessageEvent.ResetPassword)
                     navController.popBackStack()
                 },
                 sheetState = sheetState,
@@ -175,7 +187,7 @@ fun CreatePasswordMessageScreen(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_tick_password),
-                        contentDescription = "Delete Inbox",
+                        contentDescription = "Password Created",
                         modifier = Modifier
                             .size(width = 72.dp, height = 72.dp)
                             .clip(CircleShape)
@@ -187,30 +199,45 @@ fun CreatePasswordMessageScreen(
                             fontSize = 16.sp,
                             fontWeight = FontWeight(400),
                             color = Color(0xFF333333),
-
-                            textAlign = TextAlign.Center,
+                            textAlign = TextAlign.Center
                         )
                     )
                     Spacer(modifier = Modifier.height(20.dp))
                     Divider(color = Color(0xFFF0F0F0), thickness = 1.dp)
                     Spacer(modifier = Modifier.height(20.dp))
                     Text(
-                        text = "Bạn có muốn sử dụng vân tay để mở khóa \nnhanh hơn không?",
+                        text = "Bạn có muốn sử dụng vân tay để mở khóa nhanh hơn không?",
                         style = TextStyle(
                             fontSize = 12.sp,
                             fontWeight = FontWeight(400),
                             color = Color(0xFF333333),
-
-                            textAlign = TextAlign.Center,
+                            textAlign = TextAlign.Center
                         )
                     )
                     Spacer(modifier = Modifier.height(20.dp))
                     GradientButton(
-                        text = "Dùng van tay",
+                        text = "Dùng vân tay",
                         gradient = Brush.horizontalGradient(
                             listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                         ),
                         onClick = {
+                            if (canUseFingerprint(context)) {
+                                showBiometricPrompt(
+                                    activity = context as FragmentActivity,
+                                    onSuccess = {
+                                        viewModel.onEvent(CreatePasswordMessageEvent.EnableFingerprint(true))
+                                        showBottomSheet = false
+                                        textFieldValue = ""
+                                        viewModel.onEvent(CreatePasswordMessageEvent.ResetPassword)
+                                        navController.popBackStack()
+                                    },
+                                    onFailure = { error ->
+                                        viewModel.onEvent(CreatePasswordMessageEvent.SetError(error))
+                                    }
+                                )
+                            } else {
+//                                _state.update { it.copy(error = "Thiết bị không hỗ trợ vân tay hoặc chưa đăng ký vân tay") }
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -224,23 +251,27 @@ fun CreatePasswordMessageScreen(
                     )
                     Spacer(modifier = Modifier.height(20.dp))
                     GradientButton(
-                        text = "ó lẽ để sau",
+                        text = "Có lẽ để sau",
                         gradient = Brush.horizontalGradient(
-                            listOf(Color(0xFF24A85D), Color(0xFF24A85D))
+                            listOf(Color(0xFFEFEFEF), Color(0xFFEFEFEF))
                         ),
                         onClick = {
+                            showBottomSheet = false
+                            textFieldValue = ""
+                            viewModel.onEvent(CreatePasswordMessageEvent.ResetPassword)
+                            navController.popBackStack()
                         },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(50.dp),
                         textStyle = TextStyle(
-                            color = Color.White,
                             fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            lineHeight = 24.sp
+                            lineHeight = 24.sp,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF595959)
                         )
                     )
-                    Spacer(modifier = Modifier.height(20.dp+ DeviceUtils.navigationBarHeight()))
+                    Spacer(modifier = Modifier.height(20.dp + DeviceUtils.navigationBarHeight()))
                 }
             }
         }

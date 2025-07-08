@@ -29,6 +29,13 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
         )
         userSettingDao.upsertUserSetting(updatedSetting)
     }
+    override suspend fun updateFingerprintLockSettings(isFingerprintLockEnabled: Boolean) {
+        val currentSetting = userSettingDao.getUserSettingSynchronous() ?: UserSettingEntity()
+        val updatedSetting = currentSetting.copy(
+            isFingerprintLockEnabled = isFingerprintLockEnabled
+        )
+        userSettingDao.upsertUserSetting(updatedSetting)
+    }
     override suspend fun clearUserSetting() {
         userSettingDao.deleteUserSetting()
     }

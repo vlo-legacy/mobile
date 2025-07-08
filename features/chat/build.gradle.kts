@@ -85,6 +85,7 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:local"))
     implementation("org.greenrobot:eventbus:3.3.1")
+    implementation("androidx.biometric:biometric:1.2.0-alpha05")
     implementation(libs.coil.kt.coil.compose)
     implementation(libs.coil)
 }
