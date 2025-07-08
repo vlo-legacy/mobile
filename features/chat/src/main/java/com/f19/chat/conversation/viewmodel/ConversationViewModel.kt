@@ -117,9 +117,11 @@ class ConversationViewModel @Inject constructor(
                 event.navController.navigate(Destination.CreateMessage.path)
             }
             is ConversationEvent.EnterPassword -> {
+                _state.update { it.copy(hasNavigatedToLockScreen = true) } // Đánh dấu đã điều hướng
                 event.navController.navigate(Destination.EnterPasswordMessage.path)
             }
             is ConversationEvent.CreatePasswordMessage -> {
+                _state.update { it.copy(hasNavigatedToLockScreen = true) } // Đánh dấu đã điều hướng
                 event.navController.navigate(Destination.CreatePasswordMessage.path)
             }
         }
@@ -194,7 +196,8 @@ class ConversationViewModel @Inject constructor(
             _state.value = _state.value.copy(
                 isMessageLockEnabled = false,
                 passcode = null,
-                isAuthenticated = false
+                isAuthenticated = false,
+                hasNavigatedToLockScreen = false
             )
             android.util.Log.d("ConversationViewModel", "Message lock disabled")
         }

@@ -16,5 +16,6 @@ data class ConversationState(
     val passcode: String? = null, // Thêm mã khóa
     val isAuthenticated: Boolean = false, //
     val navigateToSettingMore: Boolean = false,
-    val isFingerprintEnabled: Boolean = false
+    val isFingerprintEnabled: Boolean = false,
+    val hasNavigatedToLockScreen: Boolean = false
 )

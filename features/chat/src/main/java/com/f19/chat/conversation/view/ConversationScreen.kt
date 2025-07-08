@@ -92,25 +92,25 @@ fun ConversationScreen(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { }
 
-    LaunchedEffect(state.isMessageLockEnabled, state.isAuthenticated, state.passcode) {
-        if (state.isMessageLockEnabled && !state.isAuthenticated && !SessionManager2.isAuthenticatedInSession) {
+    LaunchedEffect(state.isMessageLockEnabled, state.isAuthenticated, state.passcode, state.hasNavigatedToLockScreen) {
+        if (state.isMessageLockEnabled && !state.isAuthenticated && !SessionManager2.isAuthenticatedInSession && !state.hasNavigatedToLockScreen) {
             if (!state.passcode.isNullOrEmpty()) {
                 android.util.Log.d(
                     "ConversationScreen",
-                    "Navigating to EnterPassword screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${SessionManager2.isAuthenticatedInSession}"
+                    "Navigating to EnterPassword screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${SessionManager2.isAuthenticatedInSession}, HasNavigated=${state.hasNavigatedToLockScreen}"
                 )
                 viewModel.onEvent(ConversationEvent.EnterPassword(navController))
             } else {
                 android.util.Log.d(
                     "ConversationScreen",
-                    "No passcode set, navigating to CreatePasswordMessage screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}"
+                    "No passcode set, navigating to CreatePasswordMessage screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, HasNavigated=${state.hasNavigatedToLockScreen}"
                 )
                 viewModel.onEvent(ConversationEvent.CreatePasswordMessage(navController))
             }
         } else {
             android.util.Log.d(
                 "ConversationScreen",
-                "No navigation needed: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${SessionManager2.isAuthenticatedInSession}"
+                "No navigation needed: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${SessionManager2.isAuthenticatedInSession}, HasNavigated=${state.hasNavigatedToLockScreen}"
             )
         }
     }
