@@ -58,37 +58,15 @@ fun EnterPasswordMessageScreen(
         delay(100)
         focusRequester.requestFocus()
     }
-    // Log state khi composable được tạo
-    LaunchedEffect(state) {
-        android.util.Log.d(
-            "EnterPasswordMessageScreen",
-            "Current state: isFingerprintEnabled=${state.isFingerprintEnabled}, " +
-                    "isAuthenticated=${state.isAuthenticated}, " +
-                    "isMessageLockEnabled=${state.isMessageLockEnabled}, " +
-                    "passcode=${state.passcode}, " +
-                    "hasSmsPermission=${state.hasSmsPermission}, " +
-                    "conversationsCount=${state.conversations.size}, " +
-                    "isLoading=${state.isLoading}, " +
-                    "error=${state.error}, " +
-                    "navigateToSettingMore=${state.navigateToSettingMore}, " +
-                    "selectedSeg=${state.selectedSeg}"
-        )
-    }
-    // Check fingerprint authentication if enabled
-    // Check fingerprint authentication if enabled
     LaunchedEffect(state.isFingerprintEnabled, state.passcode) {
         if (canUseFingerprint(context) && state.isFingerprintEnabled && state.passcode != null) {
-            android.util.Log.d("EnterPasswordMessageScreen", "Triggering biometric prompt")
             showBiometricPrompt(
                 activity = context as FragmentActivity,
                 onSuccess = {
                     SessionManager2.setAuthenticated(true) // Cập nhật trạng thái phiên
                     navController.popBackStack()
-                    android.util.Log.d("EnterPasswordMessageScreen", "Fingerprint authentication successful")
                 },
                 onFailure = { error ->
-                    passcodeError = error
-                    android.util.Log.d("EnterPasswordMessageScreen", "Fingerprint authentication failed: $error")
                 }
             )
         }
@@ -98,10 +76,7 @@ fun EnterPasswordMessageScreen(
     LaunchedEffect(state.isAuthenticated) {
         if (state.isAuthenticated) {
             SessionManager2.setAuthenticated(true)
-            android.util.Log.d("EnterPasswordMessageScreen", "Navigating back to ConversationScreen due to successful authentication")
-            android.util.Log.d("EnterPasswordMessageScreen", "Current back stack before pop: ${navController.currentBackStackEntry?.destination?.route}")
             navController.popBackStack()
-            android.util.Log.d("EnterPasswordMessageScreen", "Back stack after pop: ${navController.currentBackStackEntry?.destination?.route}")
         }
     }
 
