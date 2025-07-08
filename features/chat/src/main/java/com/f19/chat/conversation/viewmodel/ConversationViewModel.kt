@@ -41,20 +41,28 @@ class ConversationViewModel @Inject constructor(
 
     init {
         EventBus.getDefault().register(this)
-        // Khôi phục trạng thái khóa từ kho lưu trữ
         viewModelScope.launch {
             val settings = userSettingRepository.getUserSetting().firstOrNull()
+            // Giữ trạng thái isAuthenticated từ SessionManager2
+            val currentAuthenticated = SessionManager2.isAuthenticatedInSession
             _state.value = _state.value.copy(
                 isMessageLockEnabled = settings?.isMessageLockEnabled ?: false,
                 passcode = settings?.passcode,
-                isAuthenticated = false // Yêu cầu xác thực khi khởi động
+                isAuthenticated = currentAuthenticated,
+                isFingerprintEnabled = settings?.isFingerprintLockEnabled ?: false
             )
             android.util.Log.d(
                 "ConversationViewModel",
-                "Initial state: isMessageLockEnabled=${settings?.isMessageLockEnabled}, passcode=${settings?.passcode}"
+                "Initial state: isMessageLockEnabled=${settings?.isMessageLockEnabled}, passcode=${settings?.passcode}, isAuthenticated=$currentAuthenticated, sessionAuthenticated=${SessionManager2.isAuthenticatedInSession},${settings?.isFingerprintLockEnabled}"
             )
+            // Tải hội thoại nếu đã xác thực
+            if (currentAuthenticated) {
+                loadConversations()
+            }
         }
     }
+
+
     override fun onCleared() {
         super.onCleared()
         EventBus.getDefault().unregister(this)
@@ -107,6 +115,12 @@ class ConversationViewModel @Inject constructor(
             }
             is ConversationEvent.CreateMessage -> {
                 event.navController.navigate(Destination.CreateMessage.path)
+            }
+            is ConversationEvent.EnterPassword -> {
+                event.navController.navigate(Destination.EnterPasswordMessage.path)
+            }
+            is ConversationEvent.CreatePasswordMessage -> {
+                event.navController.navigate(Destination.CreatePasswordMessage.path)
             }
         }
     }
@@ -190,6 +204,11 @@ class ConversationViewModel @Inject constructor(
         val isAuthenticated = passcode == _state.value.passcode
         _state.value = _state.value.copy(isAuthenticated = isAuthenticated)
         android.util.Log.d("ConversationViewModel", "Passcode verification: $isAuthenticated")
+        if (isAuthenticated) {
+            android.util.Log.d("ConversationViewModel", "Authentication successful, maintaining isAuthenticated state")
+        } else {
+            android.util.Log.d("ConversationViewModel", "Authentication failed, keeping isAuthenticated as false")
+        }
     }
 
     private fun updatePermissionStatus() {
@@ -466,5 +485,18 @@ class ConversationViewModel @Inject constructor(
             }
         }
         return null
+    }
+
+}
+object SessionManager2 {
+    var isAuthenticatedInSession: Boolean = false
+        private set
+
+    fun setAuthenticated(authenticated: Boolean) {
+        isAuthenticatedInSession = authenticated
+    }
+
+    fun reset() {
+        isAuthenticatedInSession = false
     }
 }

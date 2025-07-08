@@ -17,6 +17,8 @@ sealed class ConversationEvent {
     data class MessageStar(val navController: NavController)  : ConversationEvent()
     data class MessageDelete(val navController: NavController)  : ConversationEvent()
     data class MessageLock(val navController: NavController)  : ConversationEvent()
+    data class EnterPassword(val navController: NavController)  : ConversationEvent()
+    data class CreatePasswordMessage(val navController: NavController) : ConversationEvent()
     data class CreateMessage(val navController: NavController) : ConversationEvent()
     object DisableMessageLock : ConversationEvent()
     data class VerifyPasscode(val passcode: String) : ConversationEvent()
@@ -24,4 +26,5 @@ sealed class ConversationEvent {
     object MarkSelectedConversationsAsRead : ConversationEvent()
     object SettingMore : ConversationEvent()
     object ResetNavigation : ConversationEvent() // Thêm sự kiện để reset
+
 }

@@ -9,6 +9,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -43,6 +44,11 @@ class CreatePasswordMessageViewModel @Inject constructor(
                         userSettingRepository.updateMessageLockSettings(
                             isMessageLockEnabled = true,
                             passcode = event.password
+                        )
+                        val settings = userSettingRepository.getUserSetting().firstOrNull()
+                        android.util.Log.d(
+                            "ConversationViewModel",
+                            "Initial state: isMessageLockEnabled=${settings?.isMessageLockEnabled}, passcode=${settings?.passcode}"
                         )
                         _state.update { it.copy(isPasswordSet = true, error = null) }
                     } catch (e: Exception) {

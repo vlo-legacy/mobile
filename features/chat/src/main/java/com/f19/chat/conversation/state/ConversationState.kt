@@ -15,5 +15,6 @@ data class ConversationState(
     val isMessageLockEnabled: Boolean = false, // Thêm trạng thái khóa
     val passcode: String? = null, // Thêm mã khóa
     val isAuthenticated: Boolean = false, //
-    val navigateToSettingMore: Boolean = false //
+    val navigateToSettingMore: Boolean = false,
+    val isFingerprintEnabled: Boolean = false
 )

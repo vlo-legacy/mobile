@@ -22,7 +22,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,8 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,7 +45,7 @@ import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.view.widget.ConversationItem
 import com.f19.chat.conversation.view.widget.isDefaultSmsApp
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
-import com.f19.chat.message_setting.event.MessageSettingEvent
+import com.f19.chat.conversation.viewmodel.SessionManager2
 import com.f19.common.constants.Destination
 import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.resource.R
@@ -64,13 +62,6 @@ fun ConversationScreen(
     var showPermissionDialog by remember { mutableStateOf(!state.hasSmsPermission) }
     var filterMenu by remember { mutableStateOf(false) }
     var filterCallMenu by remember { mutableStateOf(false) }
-    var showPasscodeDialog by remember { mutableStateOf(state.isMessageLockEnabled && !state.isAuthenticated) }
-    var passcodeInput by remember { mutableStateOf("") }
-    var passcodeError by remember { mutableStateOf<String?>(null) }
-    var showLockSettingDialog by remember { mutableStateOf(false) }
-    var newPasscode by remember { mutableStateOf("") }
-    var confirmPasscode by remember { mutableStateOf("") }
-    var lockSettingError by remember { mutableStateOf<String?>(null) }
     var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
 
     // Launcher cho yêu cầu quyền
@@ -100,22 +91,36 @@ fun ConversationScreen(
     val batteryOptimizationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { }
+
+    LaunchedEffect(state.isMessageLockEnabled, state.isAuthenticated, state.passcode) {
+        if (state.isMessageLockEnabled && !state.isAuthenticated && !SessionManager2.isAuthenticatedInSession) {
+            if (!state.passcode.isNullOrEmpty()) {
+                android.util.Log.d(
+                    "ConversationScreen",
+                    "Navigating to EnterPassword screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${SessionManager2.isAuthenticatedInSession}"
+                )
+                viewModel.onEvent(ConversationEvent.EnterPassword(navController))
+            } else {
+                android.util.Log.d(
+                    "ConversationScreen",
+                    "No passcode set, navigating to CreatePasswordMessage screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}"
+                )
+                viewModel.onEvent(ConversationEvent.CreatePasswordMessage(navController))
+            }
+        } else {
+            android.util.Log.d(
+                "ConversationScreen",
+                "No navigation needed: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${SessionManager2.isAuthenticatedInSession}"
+            )
+        }
+    }
     LaunchedEffect(state.navigateToSettingMore) {
         if (state.navigateToSettingMore) {
             navController.navigate(Destination.MessageSetting.path) {
                 launchSingleTop = true
             }
-            // Reset trạng thái sau khi điều hướng
             viewModel.onEvent(ConversationEvent.ResetNavigation)
         }
-    }
-    // Kiểm tra trạng thái khóa mỗi khi màn hình hiển thị
-    LaunchedEffect(state.isMessageLockEnabled, state.isAuthenticated) {
-        showPasscodeDialog = state.isMessageLockEnabled && !state.isAuthenticated
-        android.util.Log.d(
-            "ConversationScreen",
-            "Lock enabled: ${state.isMessageLockEnabled}, Authenticated: ${state.isAuthenticated}, Show dialog: $showPasscodeDialog"
-        )
     }
 
     LaunchedEffect(state.hasSmsPermission) {
@@ -134,134 +139,6 @@ fun ConversationScreen(
             android.util.Log.d("ConversationScreen", "Permissions granted, loading conversations")
             viewModel.onEvent(ConversationEvent.LoadConversations)
         }
-    }
-
-    // Dialog nhập mã khóa
-    if (showPasscodeDialog && state.isMessageLockEnabled) {
-        AlertDialog(
-            onDismissRequest = { /* Không cho phép đóng dialog trừ khi xác thực */ },
-            title = { Text("Nhập mã khóa") },
-            text = {
-                Column {
-                    Text("Vui lòng nhập mã để xem tin nhắn.")
-                    Spacer(modifier = Modifier.height(8.dp))
-                    TextField(
-                        value = passcodeInput,
-                        onValueChange = { passcodeInput = it },
-                        label = { Text("Mã") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        isError = passcodeError != null,
-                        supportingText = passcodeError?.let { { Text(it, color = Color.Red) } }
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.onEvent(ConversationEvent.VerifyPasscode(passcodeInput))
-                        if (state.isAuthenticated) {
-                            showPasscodeDialog = false
-                            passcodeError = null
-                            passcodeInput = ""
-                            android.util.Log.d("ConversationScreen", "Passcode verified successfully")
-                        } else {
-                            passcodeError = "Mã không đúng"
-                            android.util.Log.d("ConversationScreen", "Passcode verification failed")
-                        }
-                    }
-                ) {
-                    Text("Xác nhận")
-                }
-            },
-            dismissButton = {
-                Button(
-                    onClick = {
-                        // Thoát ứng dụng
-                        (context as? Activity)?.finish()
-                    }
-                ) {
-                    Text("Hủy")
-                }
-            }
-        )
-    }
-
-    // Dialog cài đặt khóa
-    if (showLockSettingDialog) {
-        AlertDialog(
-            onDismissRequest = { showLockSettingDialog = false },
-            title = { Text("Cài đặt khóa màn hình tin nhắn") },
-            text = {
-                Column {
-                    Text("Nhập mã mới (4-6 chữ số) hoặc tắt khóa.")
-                    Spacer(modifier = Modifier.height(8.dp))
-                    TextField(
-                        value = newPasscode,
-                        onValueChange = { newPasscode = it },
-                        label = { Text("Mã mới") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        isError = lockSettingError != null
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    TextField(
-                        value = confirmPasscode,
-                        onValueChange = { confirmPasscode = it },
-                        label = { Text("Xác nhận mã") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        isError = lockSettingError != null,
-                        supportingText = lockSettingError?.let { { Text(it, color = Color.Red) } }
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Button(
-                        onClick = {
-                            viewModel.onEvent(ConversationEvent.DisableMessageLock)
-                            showLockSettingDialog = false
-                            newPasscode = ""
-                            confirmPasscode = ""
-                            lockSettingError = null
-                        }
-                    ) {
-                        Text("Tắt khóa")
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        if (newPasscode.length in 4..6 && newPasscode == confirmPasscode) {
-                            viewModel.onEvent(ConversationEvent.EnableMessageLock(newPasscode))
-                            showLockSettingDialog = false
-                            newPasscode = ""
-                            confirmPasscode = ""
-                            lockSettingError = null
-                        } else {
-                            lockSettingError = if (newPasscode.length !in 4..6) {
-                                "Mã phải có 4-6 chữ số"
-                            } else {
-                                "Mã xác nhận không khớp"
-                            }
-                        }
-                    }
-                ) {
-                    Text("Lưu")
-                }
-            },
-            dismissButton = {
-                Button(
-                    onClick = {
-                        showLockSettingDialog = false
-                        newPasscode = ""
-                        confirmPasscode = ""
-                        lockSettingError = null
-                    }
-                ) {
-                    Text("Hủy")
-                }
-            }
-        )
     }
 
     // Dialog xác nhận xóa
@@ -295,7 +172,7 @@ fun ConversationScreen(
     }
 
     // Chỉ hiển thị nội dung nếu đã xác thực hoặc khóa không bật
-    if (!state.isMessageLockEnabled || state.isAuthenticated) {
+    if (!state.isMessageLockEnabled || state.isAuthenticated || SessionManager2.isAuthenticatedInSession) {
         Scaffold(
             floatingActionButton = {
                 FloatingActionButton(
@@ -607,7 +484,7 @@ fun ConversationScreen(
                                         },
                                         onClick = {
                                             filterMenu = false
-                                            showLockSettingDialog = true
+                                            viewModel.onEvent(ConversationEvent.CreatePasswordMessage(navController))
                                         }
                                     )
                                     DropdownMenuItem(
@@ -745,6 +622,44 @@ fun ConversationScreen(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+    else {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = "Màn hình đã bị khóa",
+                    color = Color.Black,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Button(
+                    onClick = {
+                        android.util.Log.d("ConversationScreen", "Unlock button clicked, navigating to EnterPassword screen")
+                        viewModel.onEvent(ConversationEvent.EnterPassword(navController))
+                    },
+                    modifier = Modifier
+                        .padding(16.dp)
+                        .fillMaxWidth(0.6f)
+                ) {
+                    Text(
+                        text = "Mở khóa",
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }

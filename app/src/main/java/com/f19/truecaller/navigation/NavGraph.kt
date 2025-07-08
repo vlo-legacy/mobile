@@ -17,6 +17,7 @@ import com.f19.auth.check_otp_screen.navigation.otpCheck
 import com.f19.auth.check_phone.navigation.checkPhone
 import com.f19.auth.create_name_screen.navigation.createName
 import com.f19.auth.send_message_screen.navigation.sendMessage
+import com.f19.chat.conversation.enter_password_mesage.navigation.enterPasswordMessage
 import com.f19.chat.create_message.navigation.createMessage
 import com.f19.chat.create_password_mesage.navigation.createPasswordMessage
 import com.f19.chat.message.navigation.message
@@ -97,6 +98,7 @@ fun NavGraph(
             messageLock(navController = navHostController)
             createPasswordMessage(navController = navHostController)
             createMessage(navController = navHostController)
+            enterPasswordMessage(navController = navHostController)
         }
     }
 }

@@ -258,7 +258,7 @@ fun CreatePasswordMessageScreen(
                         onClick = {
                             showBottomSheet = false
                             textFieldValue = ""
-                            viewModel.onEvent(CreatePasswordMessageEvent.ResetPassword)
+//                            viewModel.onEvent(CreatePasswordMessageEvent.ResetPassword)
                             navController.popBackStack()
                         },
                         modifier = Modifier
