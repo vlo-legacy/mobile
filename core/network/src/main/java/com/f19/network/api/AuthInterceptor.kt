@@ -20,8 +20,7 @@ class AuthInterceptor @Inject constructor(
             userSettingRepository.getUserSetting().firstOrNull()
         }
         val sessionToken = userSetting?.sessionToken
-//        val sessionToken = "ory_st_sgNEbieOCIZnUdbHlWb6dIXliqYyaVRs"
-        val identityId = userSetting?.userId // 🔁 Giả sử bạn lưu userId là identityId
+        val identityId = userSetting?.userId
 
         Log.d("Authorization", "SessionToken: $sessionToken")
         Log.d("AuthInterceptor", "X-Identity-Id: $identityId")

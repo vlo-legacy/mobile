@@ -61,6 +61,17 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="view_profile"
+                    android:scheme="vlo_app" />
+            </intent-filter>
         </activity>
         <activity
             android:name="com.f19.chat.message.activity.MessageActivity"
@@ -107,9 +118,26 @@
             android:parentActivityName="com.f19.truecaller.MainActivity"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden">
+
             <intent-filter>
-                <action android:name="android.intent.action.CALL" />
+                <action android:name="android.intent.action.DIAL" />
                 <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="tel" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.DIAL" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <action android:name="android.intent.action.DIAL" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:scheme="tel" />
             </intent-filter>
@@ -125,6 +153,14 @@
             android:name="com.f19.notification.DialogActivity"
             android:theme="@style/Theme.AppCompat.Dialog.Alert"
             android:exported="true"/>
+        <activity
+            android:name="com.f19.call.activity.post_call_dialog.PostCallDialogActivity"
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.Dialog.Alert" />
+        <activity
+            android:name="com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity"
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.Dialog.Alert" />
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"
@@ -224,6 +260,14 @@
                 <data android:scheme="mmsto" />
             </intent-filter>
         </service>
+        <receiver
+            android:name="com.f19.call.handler.IncomingCallBroadcastReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

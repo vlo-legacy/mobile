@@ -20,7 +20,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
 import com.f19.call.activity.call.view.CallScreen
 import com.f19.call.activity.call.viewmodel.CallViewModel
-import com.f19.call.activity.dialer.DialerActivity
 import com.f19.call.extensions.audioManager
 import com.f19.call.extensions.config
 import com.f19.call.helpers.CallManager
@@ -29,6 +28,7 @@ import com.f19.call.helpers.isOreoMr1Plus
 import com.f19.call.helpers.isOreoPlus
 import com.f19.designsystem.theme.TrueCallerAppTheme
 import dagger.hilt.android.AndroidEntryPoint
+
 
 @AndroidEntryPoint
 class CallActivity : ComponentActivity() {

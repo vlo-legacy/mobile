@@ -7,6 +7,7 @@ import android.telecom.CallAudioState
 import android.telecom.InCallService
 import android.util.Log
 import com.f19.call.activity.call.CallActivity
+import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
 import com.f19.call.extensions.config
 import com.f19.call.extensions.isOutgoing
 import com.f19.call.extensions.powerManager
@@ -58,6 +59,11 @@ class CallService : InCallService() {
         if (CallManager.getPhoneState() == NoCall) {
             CallManager.inCallService = null
             callNotificationManager.cancelNotification()
+            val number = call.details
+                .handle
+                .schemeSpecificPart
+                .orEmpty()
+            startActivity(PostCallDialogActivity.getStartIntent(this,number))
         } else {
             callNotificationManager.setupNotification()
             if (wasPrimaryCall) {

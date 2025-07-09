@@ -1,5 +1,7 @@
 package com.f19.truecaller.navigation
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
@@ -33,6 +35,7 @@ import com.f19.view_profile.navigation.viewProfile
 import com.f19.truecaller.viewmodel.MainViewModel
 
 
+@RequiresApi(Build.VERSION_CODES.Q)
 @Composable
 fun NavGraph(
     navHostController: NavHostController,
@@ -67,7 +70,7 @@ fun NavGraph(
             startDestination = Destination.HomeContainer.path,
             route = NavRoute.HomeRoute.route
         ) {
-            homeContainer(navController = navHostController)
+            homeContainer(navController = navHostController,snackbarViewModel=snackbarViewModel)
             viewProfile(navController = navHostController)
         }
         navigation(

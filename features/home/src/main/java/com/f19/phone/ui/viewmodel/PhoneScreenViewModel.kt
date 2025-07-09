@@ -9,15 +9,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.extensions.addBlockedNumber
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.config
+import com.f19.call.extensions.deleteBlockedNumber
 import com.f19.call.extensions.getBlockedNumbers
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.RecentsHelper
 import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.call.model.BlockedNumber
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.call.model.contacts.Contact
@@ -42,28 +46,109 @@ import kotlin.collections.map
 
 @HiltViewModel
 class PhoneScreenViewModel @Inject constructor(
-    application: Application,
     @ApplicationContext private val context: Context,
     private val getFavoriteContactsUseCase: GetFavoriteContactsUseCase,
-) : AndroidViewModel(application) {
+) : ViewModel() {
 
-//    private val repo = CallLogRepository(application)
 
     private val _uiState = MutableStateFlow(PhoneScreenState())
     val state = _uiState.asStateFlow()
 
     private val _favoriteContacts = mutableStateListOf<Contact>()
-//    val favoriteContacts: SnapshotStateList<Contact> get() = _favoriteContacts
 
     private val recentsHelper = RecentsHelper(context)
 
     var dragFavoriteList by mutableStateOf(emptyList<ItemData>())
+
+    private val _selectedItems = MutableStateFlow<Set<RecentCall>>(emptySet())
+    val selectedItems = _selectedItems.asStateFlow()
+
+    private val _selectionMode = MutableStateFlow(false)
+    val selectionMode = _selectionMode.asStateFlow()
 
     init {
         refreshCallLog()
         getFavoriteContacts()
         getBlockContacts()
         fetchFavoriteContacts()
+    }
+
+//    private val allIds: StateFlow<Set<String>> = _uiState
+//        .map { ui ->
+//            ui.allLogs
+//                .filterIsInstance<RecentCall>()
+//                .map { it.id.toString() }
+//                .toSet()
+//        }
+//        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun unblockPhone(){
+        context.deleteBlockedNumber(_uiState.value.selectBlockedNumber?.number.toString())
+        getBlockContacts()
+        _uiState.update { it.copy(unblockSuccess =!_uiState.value.unblockSuccess) }
+
+    }
+
+    fun blockSelected(){
+        _uiState.value.recentCallsToBlock.map { it.phoneNumber }.forEach { number ->
+            context.addBlockedNumber(number)
+        }
+        getBlockContacts()
+        _uiState.update { it.copy(blockSuccess=!_uiState.value.blockSuccess) }
+        clearSelection()
+    }
+
+    fun selectBlock(blockedNumber:BlockedNumber){
+        _uiState.update { it.copy(selectBlockedNumber=blockedNumber) }
+    }
+
+    fun toggleSelect(call: RecentCall) {
+        // 1) Cập nhật set các RecentCall được chọn
+        val current = _selectedItems.value
+        // Nếu đã chọn rồi thì bỏ, ngược lại thêm mới
+        val next = if (current.any { it.id == call.id }) {
+            current.filterNot { it.id == call.id }.toSet()
+        } else {
+            current + call
+        }
+        _selectedItems.value = next
+
+        // 2) Bật/tắt chế độ selection mode
+        _selectionMode.value = next.isNotEmpty()
+
+        // 3) Đồng bộ lên UI state nếu bạn vẫn cần recentCallsToBlock
+        _uiState.update { state ->
+            state.copy(recentCallsToBlock = next.toList())
+        }
+    }
+
+    fun selectAllOrClear() {
+        // 1) Lấy toàn bộ RecentCall từ allLogs
+        val allCalls = _uiState.value.allLogs
+            .filterIsInstance<RecentCall>()
+            .toSet()
+
+        // 2) Nếu đã chọn hết rồi, clear; ngược lại chọn tất cả
+        if (_selectedItems.value.size == allCalls.size) {
+            _selectedItems.value = emptySet()
+        } else {
+            _selectedItems.value = allCalls
+            _selectionMode.value = allCalls.isNotEmpty()
+        }
+
+        // 3) Đồng bộ lên recentCallsToBlock nếu cần
+        _uiState.update { it.copy(
+            recentCallsToBlock = _selectedItems.value
+                .distinctBy { it.phoneNumber }       // loại trùng RecentCall cùng id
+                .toList()
+        ) }
+
+        Log.d("KHOATEST",_uiState.value.recentCallsToBlock.toString())
+    }
+
+    fun clearSelection() {
+        _selectedItems.value = emptySet()
+        _selectionMode.value = false
     }
 
     fun refreshCallLog(loadAll: Boolean = true) {
@@ -194,8 +279,8 @@ class PhoneScreenViewModel @Inject constructor(
 
     private fun getBlockContacts() {
         val blockedNumbers = context.getBlockedNumbers()
-        _uiState.update { it.copy(blocContacts = blockedNumbers) }
-        Log.d("KHOATEST",_uiState.value.blocContacts.size.toString())
+        _uiState.update { it.copy(blockContacts = blockedNumbers) }
+        Log.d("KHOATEST",_uiState.value.blockContacts.size.toString())
     }
 
 

@@ -1,7 +1,13 @@
 package com.f19.domain.di
 
 import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
+import com.f19.domain.usecase.call.GetSpamListUseCase
+import com.f19.domain.usecase.call.ViewProfileUseCase
 import com.f19.domain.usecase.call.impl.GetFavoriteContactsImpl
+import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
+import com.f19.domain.usecase.call.impl.GetSpamListImpl
+import com.f19.domain.usecase.call.impl.ViewProfileImpl
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
@@ -41,6 +47,7 @@ import com.f19.domain.usecase.user.impl.UpdatePrivateModeUseCaseImpl
 import com.f19.domain.usecase.user.impl.UpdateProfileUseCaseImpl
 import com.f19.domain.usecase.user.impl.UpdateRegistrationFlowUseCaseImpl
 import com.f19.local.dao.UserSettingDAO
+import com.f19.local.repository.BlockContactRepository
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
 import com.f19.local.repository.UserSettingLocalRepository
@@ -158,6 +165,21 @@ object DomainModule {
 
     @Singleton
     @Provides
+    fun provideGetServerPublicKeyUseCase(
+        callRepository: CallRepository,
+    ): GetServerPublicKeyUseCase =
+        GetServerPublicKeyImpl(callRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetSpamListUseCase(
+        callRepository: CallRepository,
+        blockContactRepository: BlockContactRepository
+    ): GetSpamListUseCase =
+        GetSpamListImpl(callRepository,blockContactRepository)
+
+    @Singleton
+    @Provides
     fun provideGetProfileUseCase(
         userRepository: UserRepository,
     ): GetProfileUseCase =
@@ -198,4 +220,10 @@ object DomainModule {
         userRepository: UserRepository,
     ): GetSearchedUsersUseCase =
         GetSearchedUsersUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideViewProfileUseCase(
+        callRepository: CallRepository,
+    ): ViewProfileUseCase =
+        ViewProfileImpl(callRepository)
 }

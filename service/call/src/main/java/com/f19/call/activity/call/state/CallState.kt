@@ -6,6 +6,7 @@ enum class CallState { RINGING, CONNECTING, ACTIVE, DISCONNECTED }
 
 data class CallUiState(
     val callState: CallState = CallState.CONNECTING,
+    var isSpamPhone: Boolean = false,
     val callDuration: Int = 0,
     val isMicMuted: Boolean = false,
     var isMicrophoneOff: Boolean = false,

@@ -87,7 +87,11 @@ dependencies {
     implementation(libs.coil.kt.coil.compose)
     implementation(libs.coil)
 
+    //network
+    implementation (libs.converter.gson)
+
     // Internal core
+    implementation(project(":core:local"))
     implementation(project(":core:domain"))
     implementation(project(":core:model"))
     implementation(project(":core:common"))
