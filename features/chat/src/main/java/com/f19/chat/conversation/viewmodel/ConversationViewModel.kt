@@ -44,16 +44,12 @@ class ConversationViewModel @Inject constructor(
         viewModelScope.launch {
             val settings = userSettingRepository.getUserSetting().firstOrNull()
             // Giữ trạng thái isAuthenticated từ SessionManager2
-            val currentAuthenticated = SessionManager2.isAuthenticatedInSession
+            val currentAuthenticated = ConversationSession.isAuthenticatedInSession
             _state.value = _state.value.copy(
                 isMessageLockEnabled = settings?.isMessageLockEnabled ?: false,
                 passcode = settings?.passcode,
                 isAuthenticated = currentAuthenticated,
                 isFingerprintEnabled = settings?.isFingerprintLockEnabled ?: false
-            )
-            android.util.Log.d(
-                "ConversationViewModel",
-                "Initial state: isMessageLockEnabled=${settings?.isMessageLockEnabled}, passcode=${settings?.passcode}, isAuthenticated=$currentAuthenticated, sessionAuthenticated=${SessionManager2.isAuthenticatedInSession},${settings?.isFingerprintLockEnabled}"
             )
             // Tải hội thoại nếu đã xác thực
             if (currentAuthenticated) {
@@ -121,8 +117,12 @@ class ConversationViewModel @Inject constructor(
                 event.navController.navigate(Destination.EnterPasswordMessage.path)
             }
             is ConversationEvent.CreatePasswordMessage -> {
-                _state.update { it.copy(hasNavigatedToLockScreen = true) } // Đánh dấu đã điều hướng
-                event.navController.navigate(Destination.CreatePasswordMessage.path)
+                if (_state.value.passcode.isNullOrEmpty()) {
+                    _state.update { it.copy(hasNavigatedToLockScreen = true) }
+                    event.navController.navigate(Destination.CreatePasswordMessage.path)
+                } else {
+                    event.navController.navigate(Destination.SettingPasswordMessage.path)
+                }
             }
         }
     }
@@ -491,7 +491,7 @@ class ConversationViewModel @Inject constructor(
     }
 
 }
-object SessionManager2 {
+object ConversationSession {
     var isAuthenticatedInSession: Boolean = false
         private set
 

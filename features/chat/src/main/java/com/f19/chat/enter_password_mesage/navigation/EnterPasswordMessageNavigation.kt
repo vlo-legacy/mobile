@@ -1,4 +1,4 @@
-package com.f19.chat.conversation.enter_password_mesage.navigation
+package com.f19.chat.enter_password_mesage.navigation
 
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder

@@ -44,8 +44,8 @@ import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.view.widget.ConversationItem
 import com.f19.chat.conversation.view.widget.isDefaultSmsApp
+import com.f19.chat.conversation.viewmodel.ConversationSession
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
-import com.f19.chat.conversation.viewmodel.SessionManager2
 import com.f19.common.constants.Destination
 import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.resource.R
@@ -93,11 +93,11 @@ fun ConversationScreen(
     ) { }
 
     LaunchedEffect(state.isMessageLockEnabled, state.isAuthenticated, state.passcode, state.hasNavigatedToLockScreen) {
-        if (state.isMessageLockEnabled && !state.isAuthenticated && !SessionManager2.isAuthenticatedInSession && !state.hasNavigatedToLockScreen) {
+        if (state.isMessageLockEnabled && !state.isAuthenticated && !ConversationSession.isAuthenticatedInSession && !state.hasNavigatedToLockScreen) {
             if (!state.passcode.isNullOrEmpty()) {
                 android.util.Log.d(
                     "ConversationScreen",
-                    "Navigating to EnterPassword screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${SessionManager2.isAuthenticatedInSession}, HasNavigated=${state.hasNavigatedToLockScreen}"
+                    "Navigating to EnterPassword screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${ConversationSession.isAuthenticatedInSession}, HasNavigated=${state.hasNavigatedToLockScreen}"
                 )
                 viewModel.onEvent(ConversationEvent.EnterPassword(navController))
             } else {
@@ -110,7 +110,7 @@ fun ConversationScreen(
         } else {
             android.util.Log.d(
                 "ConversationScreen",
-                "No navigation needed: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${SessionManager2.isAuthenticatedInSession}, HasNavigated=${state.hasNavigatedToLockScreen}"
+                "No navigation needed: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${ConversationSession.isAuthenticatedInSession}, HasNavigated=${state.hasNavigatedToLockScreen}"
             )
         }
     }
@@ -172,7 +172,7 @@ fun ConversationScreen(
     }
 
     // Chỉ hiển thị nội dung nếu đã xác thực hoặc khóa không bật
-    if (!state.isMessageLockEnabled || state.isAuthenticated || SessionManager2.isAuthenticatedInSession) {
+    if (!state.isMessageLockEnabled || state.isAuthenticated || ConversationSession.isAuthenticatedInSession) {
         Scaffold(
             floatingActionButton = {
                 FloatingActionButton(
