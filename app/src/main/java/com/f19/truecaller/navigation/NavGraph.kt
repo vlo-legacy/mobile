@@ -29,6 +29,7 @@ import com.f19.general_setting.block_manage.navigation.blockManage
 import com.f19.general_setting.list_block.navigation.listBlock
 import com.f19.general_setting.profile.navigation.myProfile
 import com.f19.general_setting.setting.navigation.generalSetting
+import com.f19.general_setting.setting_notification.navigation.settingNotification
 import com.f19.general_setting.viewed_me.navigation.viewedMe
 import com.f19.home_container.navigation.homeContainer
 import com.f19.view_profile.navigation.viewProfile
@@ -82,6 +83,7 @@ fun NavGraph(
             listBlock(navController = navHostController)
             myProfile(navController = navHostController)
             viewedMe(navController = navHostController)
+            settingNotification(navController = navHostController)
         }
         navigation(
             startDestination = Destination.Message.path,

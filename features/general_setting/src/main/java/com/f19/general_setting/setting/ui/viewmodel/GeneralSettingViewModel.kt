@@ -128,7 +128,7 @@ class GeneralSettingViewModel @Inject constructor(
                 }
             }
             is GeneralSettingEvent.NotificationClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến cài đặt Thông báo") }
+                navController?.navigate(Destination.SettingNotification.path)
             }
             is GeneralSettingEvent.SupportClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến Liên hệ hỗ trợ") }
