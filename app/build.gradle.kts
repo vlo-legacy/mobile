@@ -23,7 +23,8 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = file("/Users/vuluan/Documents/source_project/mobile/app/upload-keystore.jks") // Đường dẫn keystore
+            storeFile = file("/Users/vuluan/Documents/source_project/mobile/app/upload-keystore.jks")
+            storeFile = file("/Users/longkhongfive/Documents/Flutter/upload-keystore-contrast.jks") // Đường dẫn keystore
             storePassword = "contrast24h" // Mật khẩu keystore của bạn
             keyAlias = "upload" // Alias của key
             keyPassword = "contrast24h"

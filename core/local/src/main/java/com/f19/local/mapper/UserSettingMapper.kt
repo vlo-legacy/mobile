@@ -11,7 +11,8 @@ fun UserSettingEntity.toModel(): UserSetting {
         sessionToken = sessionToken,
         stoken = stoken,
         isMessageLockEnabled = isMessageLockEnabled,
-        passcode = passcode
+        passcode = passcode,
+        isFingerprintLockEnabled = isFingerprintLockEnabled
     )
 }
 
@@ -22,6 +23,7 @@ fun UserSetting.toEntity(): UserSettingEntity {
         sessionToken = sessionToken,
         stoken = stoken,
         isMessageLockEnabled = isMessageLockEnabled,
-        passcode = passcode
+        passcode = passcode,
+        isFingerprintLockEnabled = isFingerprintLockEnabled
     )
 }

@@ -3,12 +3,8 @@ package com.f19.truecaller.navigation
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.navigation
@@ -16,6 +12,8 @@ import com.f19.auth.check_otp_screen.navigation.otpCheck
 import com.f19.auth.check_phone.navigation.checkPhone
 import com.f19.auth.create_name_screen.navigation.createName
 import com.f19.auth.send_message_screen.navigation.sendMessage
+import com.f19.chat.enter_password_mesage.navigation.enterPasswordMessage
+import com.f19.chat.create_message.navigation.createMessage
 import com.f19.chat.create_password_mesage.navigation.createPasswordMessage
 import com.f19.chat.message.navigation.message
 import com.f19.chat.message_archive.navigation.messageArchive
@@ -23,6 +21,7 @@ import com.f19.chat.message_delete.navigation.messageDelete
 import com.f19.chat.message_lock.navigation.messageLock
 import com.f19.chat.message_setting.navigation.messageSetting
 import com.f19.chat.message_star.navigation.messageStar
+import com.f19.chat.setting_password_mesage.navigation.settingPasswordMessage
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
@@ -95,6 +94,9 @@ fun NavGraph(
             messageDelete(navController = navHostController)
             messageLock(navController = navHostController)
             createPasswordMessage(navController = navHostController)
+            createMessage(navController = navHostController)
+            enterPasswordMessage(navController = navHostController)
+            settingPasswordMessage(navController = navHostController)
         }
     }
 }

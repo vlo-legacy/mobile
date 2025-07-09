@@ -29,7 +29,7 @@ fun CustomIOSSwitch(
 
     Box(
         modifier = Modifier
-            .size(33.dp, 20.dp) // Giữ nguyên kích thước 33x20 dp như yêu cầu
+            .size(33.dp, 19.dp) // Giữ nguyên kích thước 33x20 dp như yêu cầu
             .background(
                 color = if (isChecked) Color(0xFF24A85D) else Color(0xFFD1D1D6), // Màu xanh iOS khi bật, xám khi tắt
                 shape = RoundedCornerShape(10.dp) // Bo góc 50% của chiều cao 20 dp

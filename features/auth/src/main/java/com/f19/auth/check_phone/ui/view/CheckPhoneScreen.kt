@@ -46,7 +46,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import coil3.ImageLoader
@@ -86,9 +89,17 @@ fun CheckPhoneScreen(
     val filtered = state.countries
     val imageHeight = DeviceUtils.statusBarHeight() + 264.dp
     val focusManager = LocalFocusManager.current
-
+    val context = LocalContext.current
     var showDialog by remember { mutableStateOf(false) }
-
+    // Get app version
+    val appVersion = remember {
+        try {
+            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            packageInfo.versionName ?: "Unknown"
+        } catch (e: Exception) {
+            "Unknown"
+        }
+    }
     LaunchedEffect(sheetState.isVisible) {
         focusManager.clearFocus()
     }
@@ -332,7 +343,48 @@ fun CheckPhoneScreen(
                             lineHeight = 24.sp
                         )
                     )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text(
+                            text = "Phiên bản ${appVersion}",
+                            style = TextStyle(
+                                fontSize = 12.sp,
+                                lineHeight = 19.2.sp,
+                                fontWeight = FontWeight.W500,
+                                color = Color(0xFF595959),
+                                textAlign = TextAlign.Center,
+                            )
+                        )
 
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Text(
+                            text = buildAnnotatedString {
+                                append("Sử dụng VLO đồng nghĩa bạn đã đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của chúng tôi. \nXin hãy liên lạc ")
+                                withStyle(
+                                    style = SpanStyle(
+                                        color = Color(0xFF24A85D), // Màu xanh
+                                        fontWeight = FontWeight.W500
+                                    )
+                                ) {
+                                    append("support@vlo.com")
+                                }
+                            },
+                            style = TextStyle(
+                                fontSize = 10.sp,
+                                lineHeight = 16.sp,
+                                fontWeight = FontWeight.W400,
+                                color = Color(0xFF969696),
+                                textAlign = TextAlign.Center,
+                            ),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight()))
                     if (showDialog) {
                         ConfirmPhoneDialog(
                             currentNumber = state.phoneNumber,

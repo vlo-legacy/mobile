@@ -50,7 +50,14 @@ class MessageSettingViewModel @Inject constructor(
             }
 
             is MessageSettingEvent.OpenMessageLock -> {
-                event.navController.navigate(Destination.MessageLock.path)
+                viewModelScope.launch {
+                    val settings = userSettingRepository.getUserSetting().firstOrNull()
+                    if (settings?.passcode.isNullOrEmpty()) {
+                        event.navController.navigate(Destination.MessageLock.path)
+                    } else {
+                        event.navController.navigate(Destination.SettingPasswordMessage.path)
+                    }
+                }
             }
 
             is MessageSettingEvent.OpenDeleteMessages -> {
