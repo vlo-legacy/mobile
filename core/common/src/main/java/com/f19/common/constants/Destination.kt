@@ -38,6 +38,9 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object MessageDelete : Destination(path = "messages_delete"){}
     data object MessageLock : Destination(path = "messages_lock"){}
     data object CreatePasswordMessage : Destination(path = "create_password_message"){}
+    data object SettingPasswordMessage : Destination(path = "setting_password_message"){}
+    data object EnterPasswordMessage : Destination(path = "enter_password_message"){}
+    data object CreateMessage : Destination(path = "create_message"){}
     data object Message : Destination(path = "message/{threadId}") {
         const val threadId = "threadId"
         val arguments = listOf(
@@ -52,6 +55,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object Setting : Destination(path = "setting"){}
     data object MyProfile : Destination(path = "my_profile"){}
     data object GeneralSetting : Destination(path = "general_setting"){}
+    data object SettingNotification : Destination(path = "setting_notification"){}
     data object ViewedMe : Destination(path = "viewed_me"){}
     data object BlockManage : Destination(path = "block_manage"){}
     data object ListBlock : Destination(path = "list_block"){}

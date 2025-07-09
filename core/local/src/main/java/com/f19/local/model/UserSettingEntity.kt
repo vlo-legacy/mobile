@@ -10,5 +10,6 @@ data class UserSettingEntity(
     val sessionToken: String? = null,
     val stoken: String? = null,
     val isMessageLockEnabled: Boolean = false,
-    val passcode: String? = null
+    val passcode: String? = null,
+    val isFingerprintLockEnabled: Boolean = false // Thêm trường này
 )

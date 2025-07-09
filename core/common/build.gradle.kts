@@ -49,6 +49,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
+    implementation("androidx.biometric:biometric:1.2.0-alpha05")
     //UI
     implementation(libs.material3)
     implementation(libs.androidx.lifecycle.viewmodel.android)

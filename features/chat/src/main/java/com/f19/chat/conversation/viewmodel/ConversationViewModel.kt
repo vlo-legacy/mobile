@@ -41,20 +41,24 @@ class ConversationViewModel @Inject constructor(
 
     init {
         EventBus.getDefault().register(this)
-        // Khôi phục trạng thái khóa từ kho lưu trữ
         viewModelScope.launch {
             val settings = userSettingRepository.getUserSetting().firstOrNull()
+            // Giữ trạng thái isAuthenticated từ SessionManager2
+            val currentAuthenticated = ConversationSession.isAuthenticatedInSession
             _state.value = _state.value.copy(
                 isMessageLockEnabled = settings?.isMessageLockEnabled ?: false,
                 passcode = settings?.passcode,
-                isAuthenticated = false // Yêu cầu xác thực khi khởi động
+                isAuthenticated = currentAuthenticated,
+                isFingerprintEnabled = settings?.isFingerprintLockEnabled ?: false
             )
-            android.util.Log.d(
-                "ConversationViewModel",
-                "Initial state: isMessageLockEnabled=${settings?.isMessageLockEnabled}, passcode=${settings?.passcode}"
-            )
+            // Tải hội thoại nếu đã xác thực
+            if (currentAuthenticated) {
+                loadConversations()
+            }
         }
     }
+
+
     override fun onCleared() {
         super.onCleared()
         EventBus.getDefault().unregister(this)
@@ -104,6 +108,21 @@ class ConversationViewModel @Inject constructor(
             }
             is ConversationEvent.MessageLock -> {
                 event.navController.navigate(Destination.MessageLock.path)
+            }
+            is ConversationEvent.CreateMessage -> {
+                event.navController.navigate(Destination.CreateMessage.path)
+            }
+            is ConversationEvent.EnterPassword -> {
+                _state.update { it.copy(hasNavigatedToLockScreen = true) } // Đánh dấu đã điều hướng
+                event.navController.navigate(Destination.EnterPasswordMessage.path)
+            }
+            is ConversationEvent.CreatePasswordMessage -> {
+                if (_state.value.passcode.isNullOrEmpty()) {
+                    _state.update { it.copy(hasNavigatedToLockScreen = true) }
+                    event.navController.navigate(Destination.CreatePasswordMessage.path)
+                } else {
+                    event.navController.navigate(Destination.SettingPasswordMessage.path)
+                }
             }
         }
     }
@@ -177,7 +196,8 @@ class ConversationViewModel @Inject constructor(
             _state.value = _state.value.copy(
                 isMessageLockEnabled = false,
                 passcode = null,
-                isAuthenticated = false
+                isAuthenticated = false,
+                hasNavigatedToLockScreen = false
             )
             android.util.Log.d("ConversationViewModel", "Message lock disabled")
         }
@@ -187,6 +207,11 @@ class ConversationViewModel @Inject constructor(
         val isAuthenticated = passcode == _state.value.passcode
         _state.value = _state.value.copy(isAuthenticated = isAuthenticated)
         android.util.Log.d("ConversationViewModel", "Passcode verification: $isAuthenticated")
+        if (isAuthenticated) {
+            android.util.Log.d("ConversationViewModel", "Authentication successful, maintaining isAuthenticated state")
+        } else {
+            android.util.Log.d("ConversationViewModel", "Authentication failed, keeping isAuthenticated as false")
+        }
     }
 
     private fun updatePermissionStatus() {
@@ -350,7 +375,7 @@ class ConversationViewModel @Inject constructor(
                 // Xóa tin nhắn SMS
                 selectedThreadIds.forEach { threadId ->
                     context.contentResolver.delete(
-                        Uri.parse("${Telephony.Sms.CONTENT_URI}?thread_id=$threadId"),
+                        Telephony.Sms.CONTENT_URI,
                         "${Telephony.Sms.THREAD_ID} = ?",
                         arrayOf(threadId.toString())
                     )
@@ -359,22 +384,25 @@ class ConversationViewModel @Inject constructor(
                 // Xóa tin nhắn MMS
                 selectedThreadIds.forEach { threadId ->
                     context.contentResolver.delete(
-                        Uri.parse("${Telephony.Mms.CONTENT_URI}?thread_id=$threadId"),
+                        Telephony.Mms.CONTENT_URI,
                         "${Telephony.Mms.THREAD_ID} = ?",
                         arrayOf(threadId.toString())
                     )
                 }
 
-                // Cập nhật danh sách hội thoại sau khi xóa
-                _state.value = _state.value.copy(
-                    allConversations = _state.value.allConversations.filter { it.threadId !in selectedThreadIds },
-                    conversations = filterConversations(_state.value.selectedSeg),
-                    selectedItems = emptySet(),
-                    selectionMode = false
-                )
+                // Tải lại danh sách hội thoại từ ContentResolver
+                loadConversations()
+
+                // Cập nhật trạng thái để thoát chế độ chọn
+                _state.update { currentState ->
+                    currentState.copy(
+                        selectedItems = emptySet(),
+                        selectionMode = false
+                    )
+                }
                 android.util.Log.d("ConversationViewModel", "Conversations deleted successfully")
             } catch (e: Exception) {
-                _state.value = _state.value.copy(error = "Không thể xóa hội thoại: ${e.message}")
+                _state.update { it.copy(error = "Không thể xóa hội thoại: ${e.message}") }
                 e.printStackTrace()
             }
         }
@@ -460,5 +488,18 @@ class ConversationViewModel @Inject constructor(
             }
         }
         return null
+    }
+
+}
+object ConversationSession {
+    var isAuthenticatedInSession: Boolean = false
+        private set
+
+    fun setAuthenticated(authenticated: Boolean) {
+        isAuthenticatedInSession = authenticated
+    }
+
+    fun reset() {
+        isAuthenticatedInSession = false
     }
 }

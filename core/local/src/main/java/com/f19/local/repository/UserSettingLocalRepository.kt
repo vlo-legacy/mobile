@@ -10,4 +10,5 @@ interface UserSettingLocalRepository {
 
     suspend fun clearUserSetting()
     suspend fun updateMessageLockSettings(isMessageLockEnabled: Boolean, passcode: String?)
+    suspend fun updateFingerprintLockSettings(isFingerprintLockEnabled: Boolean)
 }
