@@ -234,7 +234,7 @@ fun GeneralSettingScreen(
                                 }
                             }
                             item {
-                                SettingItem("Tin nhắn", R.drawable.ic_messages) {
+                                SettingItem("Tin nhắn", R.drawable.messages) {
                                     viewModel.onEvent(GeneralSettingEvent.MessageClicked, navController)
                                 }
                             }
