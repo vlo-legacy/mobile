@@ -8,6 +8,7 @@ import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.response.BaseResponse
+import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
@@ -47,5 +48,6 @@ interface UserRepository {
     suspend fun updateUpdatePrivateMode(): UpdateAvatarResponse
     suspend fun getViewedUser(page: Int, size: Int): ViewerResponse
     suspend fun getSearchedUser(page: Int, pageSize: Int): ViewerResponse
+    suspend fun getBlackList(page: Int, size: Int): BlackListResponse
 
 }

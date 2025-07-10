@@ -8,6 +8,7 @@ import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationBody
 import com.f19.model.response.BaseResponse
+import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
@@ -120,4 +121,9 @@ interface UserApi {
         @Query("page") page: Int,
         @Query("pageSize") pageSize: Int
     ): ViewerResponse
+    @GET("contacts/v1/bank-account-blacklist")
+    suspend fun getBlackList(
+        @Query("page") page: Int,
+        @Query("size") size: Int
+    ): BlackListResponse
 }

@@ -1,0 +1,462 @@
+package com.f19.general_setting.black_list_account_number.ui.view
+
+import android.annotation.SuppressLint
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.DismissDirection
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.SwipeToDismiss
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.rememberDismissState
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
+import androidx.navigation.NavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
+import com.f19.general_setting.black_list_account_number.ui.viewmodel.BlackListViewModel
+import com.f19.model.response.AccountBlocked
+import com.f19.resource.R
+import com.google.accompanist.swiperefresh.SwipeRefresh
+import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
+import kotlin.math.roundToInt
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BlackListScreen(
+    navController: NavController,
+    viewModel: BlackListViewModel
+) {
+    val state by viewModel.state.collectAsState()
+    var showDialog by remember { mutableStateOf<AccountBlocked?>(null) }
+    val swipeRefreshState = rememberSwipeRefreshState(isRefreshing = state.isLoading)
+    val lazyListState = rememberLazyListState()
+
+    // Trigger refresh when swiping down
+    LaunchedEffect(swipeRefreshState.isRefreshing) {
+        if (swipeRefreshState.isRefreshing) {
+            viewModel.onEvent(BlackListEvent.Refresh)
+            swipeRefreshState.isRefreshing = false // Reset state after refresh
+        }
+    }
+
+    // Detect when user scrolls to the bottom to load more
+    LaunchedEffect(lazyListState) {
+        snapshotFlow { lazyListState.layoutInfo.visibleItemsInfo.lastOrNull()?.index }
+            .collect { lastVisibleItemIndex ->
+                val totalItems = lazyListState.layoutInfo.totalItemsCount
+                if (lastVisibleItemIndex == totalItems - 1 && state.hasMore && !state.isLoadingMore) {
+                    viewModel.onEvent(BlackListEvent.LoadMore)
+                }
+            }
+    }
+
+    SwipeRefresh(
+        state = swipeRefreshState,
+        onRefresh = { swipeRefreshState.isRefreshing = true }, // Trigger refresh manually
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Scaffold(
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = {
+                        viewModel.onEvent(BlackListEvent.AddBlackList(navController))
+                    },
+                    shape = CircleShape,
+                    containerColor = Color(0xff24A85D),
+                    modifier = Modifier.size(51.dp),
+                    elevation = FloatingActionButtonDefaults.elevation()
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Thêm mới",
+                        tint = Color.White,
+                        modifier = Modifier.size(25.dp)
+                    )
+                }
+            },
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = "Danh sách đen số tài khoản",
+                            style = TextStyle(
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF333333)
+                            )
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.popBackStack() }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back",
+                                tint = Color(0xFF333333)
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+                )
+            },
+            containerColor = Color.White
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                LazyColumn(
+                    state = lazyListState, // Sử dụng LazyListState để theo dõi cuộn
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
+                    items(state.blockedAccounts, key = { it.id }) { account ->
+                        CustomSwipeToDismissItem(
+                            account = account,
+                            onEdit = { viewModel.editAccount(account) },
+                            onDelete = { showDialog = account }
+                        )
+                    }
+
+                    // Hiển thị loading khi đang tải thêm
+                    if (state.isLoadingMore) {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = Color(0xFF24A85D))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (showDialog != null) {
+            ConfirmDeleteDialog(
+                account = showDialog!!,
+                onDismiss = { showDialog = null },
+                onConfirm = {
+                    viewModel.deleteAccount(showDialog!!)
+                    showDialog = null
+                }
+            )
+        }
+    }
+}
+
+@SuppressLint("AutoboxingStateCreation")
+@OptIn(ExperimentalMaterialApi::class)
+@Composable
+fun CustomSwipeToDismissItem(
+    account: AccountBlocked,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val density = LocalDensity.current
+    var offsetX by remember { mutableFloatStateOf(0f) }
+    val maxSwipeOffset = with(density) { 128.dp.toPx() }
+    val swipeThreshold = maxSwipeOffset * 0.25f
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 10.dp)
+            .height(64.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .background(Color.White)
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Spacer(modifier = Modifier.weight(1f))
+                Button(
+                    onClick = {
+                        onEdit()
+                        offsetX = 0f
+                    },
+                    modifier = Modifier
+                        .width(64.dp)
+                        .height(64.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE8D82B)),
+                    contentPadding = PaddingValues(0.dp),
+                    shape = RoundedCornerShape(0.dp),
+                    enabled = offsetX < 0f && offsetX <= -swipeThreshold
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_pencil),
+                            contentDescription = "Sửa tên",
+                            contentScale = ContentScale.Fit,
+                            colorFilter = ColorFilter.tint(Color.White),
+                            modifier = Modifier
+                                .size(24.dp)
+                                .align(Alignment.CenterHorizontally)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Sửa tên",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1
+                        )
+                    }
+                }
+                Button(
+                    onClick = {
+                        onDelete()
+                        offsetX = 0f
+                    },
+                    modifier = Modifier
+                        .width(64.dp)
+                        .height(64.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE82B2E)),
+                    contentPadding = PaddingValues(0.dp),
+                    shape = RoundedCornerShape(0.dp),
+                    enabled = offsetX < 0f && offsetX <= -swipeThreshold
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_delete),
+                            contentDescription = "Xoá",
+                            contentScale = ContentScale.Fit,
+                            colorFilter = ColorFilter.tint(Color.White),
+                            modifier = Modifier
+                                .size(24.dp)
+                                .align(Alignment.CenterHorizontally)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Xoá",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.White,
+                            textAlign = TextAlign.Center,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .offset { IntOffset(offsetX.roundToInt(), 0) }
+                .height(64.dp)
+                .background(Color.White)
+                .clickable(onClick = {
+                    // TODO: xử lý sự kiện khi ấn
+                })
+                .draggable(
+                    state = rememberDraggableState { delta ->
+                        val newOffset = offsetX + delta
+                        offsetX = newOffset.coerceIn(-maxSwipeOffset, 0f)
+                    },
+                    orientation = Orientation.Horizontal,
+                    onDragStopped = {
+                        if (offsetX < -swipeThreshold) {
+                            // Maintain swiped state for action selection
+                        } else {
+                            offsetX = 0f
+                        }
+                    }
+                )
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+                    .fillMaxHeight()
+                    .padding(bottom = 16.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .graphicsLayer {
+                            alpha = 1f
+                            BlendMode.Multiply
+                        }
+                        .background(Color(0xFF8FD58F)) // Nút sẽ blend với phần nền phía sau
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+                Box(
+                    modifier = Modifier
+                        .border(width = 1.dp, color = Color(0x0A000000), shape = RoundedCornerShape(size = 48.dp))
+                        .size(48.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data(account.bankImageUrl)
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = "Cờ quốc gia",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = account.accountName,
+                        style = TextStyle(
+                            fontSize = 16.sp,
+                            lineHeight = 24.sp,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFF131313)
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "${account.bankCode} • ${account.accountNumber}",
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF595959)
+                        )
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ConfirmDeleteDialog(
+    account: AccountBlocked,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = "Xóa tài khoản",
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight(500),
+                    color = Color(0xFF333333)
+                )
+            )
+        },
+        text = {
+            Text(
+                text = "Bạn có chắc chắn muốn xóa số tài khoản này? Dữ liệu sẽ không thể khôi phục lại",
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xB2000000)
+                )
+            )
+        },
+        confirmButton = {
+            Box(
+                modifier = Modifier
+                    .width(72.dp)
+                    .height(32.dp)
+                    .background(color = Color(0x33E23744), shape = RoundedCornerShape(20.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                TextButton(
+                    onClick = onConfirm,
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                ) {
+                    Text(
+                        text = "Xóa",
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFFE23744),
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+            }
+        },
+        dismissButton = {
+            Box(
+                modifier = Modifier
+                    .border(width = 1.dp, color = Color(0x1A000000), shape = RoundedCornerShape(size = 100.dp))
+                    .height(32.dp)
+                    .width(72.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                TextButton(
+                    onClick = onDismiss,
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                ) {
+                    Text(
+                        text = "Không",
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xB2333333),
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+            }
+        },
+        containerColor = Color.White
+    )
+}
