@@ -14,12 +14,14 @@ import com.f19.phone.ui.viewmodel.PhoneScreenViewModel
 fun PhoneRouter(
     navController: NavController,
     viewModel: PhoneScreenViewModel = hiltViewModel(),
-    snackbarViewModel: AppSnackbarViewModel
+    snackbarViewModel: AppSnackbarViewModel,
+    showKeyBoard:() -> Unit,
 ) {
 
     PhoneScreen(
         viewModel = viewModel,
         navController = navController,
-        snackbarViewModel= snackbarViewModel
+        snackbarViewModel= snackbarViewModel,
+        showKeyBoard=showKeyBoard
     )
 }

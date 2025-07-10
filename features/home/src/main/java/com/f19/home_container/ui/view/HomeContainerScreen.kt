@@ -75,6 +75,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.common.utils.requestDefaultSmsRole
+import com.f19.diler_screen.ui.view.DialerScreen
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
@@ -102,6 +103,7 @@ fun HomeContainerScreen(
     var isDefaultDialer by remember { mutableStateOf(false) }
     var isDefaultSms by remember { mutableStateOf(false) } // Trạng thái cho SMS mặc định
     var shouldRequestSms by remember { mutableStateOf(false) } // Kiểm soát yêu cầu SMS
+    var showKeyBoard by remember { mutableStateOf(false) }
 
     // Trang hiện tại
     var currentDestination by rememberSaveable { mutableStateOf(HomeContainerDestinations.PHONE) }
@@ -333,10 +335,9 @@ fun HomeContainerScreen(
                     navController = homeNavController,
                     startDestination = HomeContainerDestinations.PHONE.route
                 ) {
-                    phone(navController = navController,snackbarViewModel=snackbarViewModel)
+                    phone(navController = navController,snackbarViewModel=snackbarViewModel,showKeyBoard={showKeyBoard=!showKeyBoard})
                     conversation(navController = navController)
                     contacts(navController = navController)
-//                    account(navController = navController)
                     generalSetting(navController = navController)
                 }
             }
@@ -356,6 +357,9 @@ fun HomeContainerScreen(
                     Text("Đặt làm ứng dụng SMS mặc định")
                 }
             }
+        }
+        if(showKeyBoard){
+            DialerScreen(showKeyBoard={showKeyBoard=!showKeyBoard})
         }
     }
 }

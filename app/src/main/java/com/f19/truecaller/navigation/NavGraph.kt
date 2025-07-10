@@ -5,8 +5,11 @@ import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import androidx.navigation.compose.navigation
 import com.f19.auth.check_otp_screen.navigation.otpCheck
 import com.f19.auth.check_phone.navigation.checkPhone
@@ -25,6 +28,7 @@ import com.f19.chat.setting_password_mesage.navigation.settingPasswordMessage
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.diler_screen.ui.view.DialerScreen
 import com.f19.general_setting.block_manage.navigation.blockManage
 import com.f19.general_setting.list_block.navigation.listBlock
 import com.f19.general_setting.profile.navigation.myProfile
@@ -73,6 +77,10 @@ fun NavGraph(
         ) {
             homeContainer(navController = navHostController,snackbarViewModel=snackbarViewModel)
             viewProfile(navController = navHostController)
+//            dialog("diler",dialogProperties = DialogProperties(
+//                usePlatformDefaultWidth = false,
+//            )) { DialerScreen(onDismiss = { navHostController.popBackStack() })}
+//            composable("dialer") { DialerScreen() }
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,

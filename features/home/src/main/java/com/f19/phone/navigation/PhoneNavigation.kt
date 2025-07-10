@@ -12,11 +12,13 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 fun NavGraphBuilder.phone(
     navController: NavController,
     snackbarViewModel: AppSnackbarViewModel,
+    showKeyBoard: () -> Unit,
 ) {
     composable(route = Destination.Phone.path) {
         PhoneRouter(
             navController = navController,
-            snackbarViewModel = snackbarViewModel
+            snackbarViewModel = snackbarViewModel,
+            showKeyBoard = showKeyBoard
         )
     }
 }

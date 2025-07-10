@@ -16,13 +16,19 @@ import androidx.navigation.NavController
 //import coil.ImageLoader
 import com.f19.phone.ui.viewmodel.PhoneScreenViewModel
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -67,6 +73,7 @@ fun PhoneScreen(
     navController: NavController,
     viewModel: PhoneScreenViewModel,
     snackbarViewModel: AppSnackbarViewModel,
+    showKeyBoard:() -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     var filterMenu by remember { mutableStateOf(false) }
@@ -122,10 +129,14 @@ fun PhoneScreen(
         }
     }
 
+    val openFullDialogCustom = remember { mutableStateOf(false) }
+
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { /* ... */ },
+                onClick = {
+                    showKeyBoard()
+                          },
                 shape = CircleShape,
                 containerColor = Color(0xff24A85D),
                 modifier = Modifier.size(51.dp),
@@ -629,5 +640,75 @@ fun PhoneScreen(
                 }
             }
         }
+//        if(openFullDialogCustom.value){
+//            DialPad()
+//        }
+//        Box(){
+////            if (showSearch) {
+////                // Phần background làm mờ
+////                Box(
+////                    modifier = Modifier
+////                        .fillMaxSize()
+////                        .background(Color.Black.copy(alpha = 0.4f))
+////                        // bấm vào nền mờ sẽ đóng overlay
+////                        .clickable { showSearch = false }
+////                )
+////
+////                // Phần màn hình 2 đặt trên cùng
+////                Surface(
+////                    modifier = Modifier
+////                        .align(Alignment.BottomCenter)
+////                        .wrapContentSize(),
+////                ) {
+////                    Column(
+////                        modifier = Modifier
+////                            .fillMaxWidth()
+////                            .padding(vertical = 16.dp),
+////                        horizontalAlignment = Alignment.CenterHorizontally,
+////                    ) {
+////                        // Hiển thị số đang nhập
+////                        Text(
+////                            text = "097 353 2317",
+////                            style = MaterialTheme.typography.headlineMedium
+////                        )
+////                        Spacer(Modifier.height(16.dp))
+////
+////                        // “Bàn phím” 3×4
+////                        val keys = listOf(
+////                            "1","2","3",
+////                            "4","5","6",
+////                            "7","8","9",
+////                            "*","0","#"
+////                        )
+////                        LazyVerticalGrid(
+////                            columns = GridCells.Fixed(3),
+////                            userScrollEnabled = false,         // không cho scroll bên trong
+////                            modifier = Modifier.height(300.dp) // hoặc tuỳ chỉnh
+////                        ) {
+////                            items(keys) { key ->
+////                                Box(
+////                                    modifier = Modifier
+////                                        .aspectRatio(1f)
+////                                        .padding(8.dp)
+////                                        .clip(CircleShape)
+////                                        .background(Color(0xFF2E7D32))
+////                                        .clickable { /* append số */ },
+////                                    contentAlignment = Alignment.Center
+////                                ) {
+////                                    Text(key, color = Color.White, fontSize = 24.sp)
+////                                }
+////                            }
+////                        }
+////
+////                        Spacer(Modifier.height(16.dp))
+////                        Button(onClick = { /* Gọi đi */ }) {
+////                            Icon(Icons.Default.Call, contentDescription = null)
+////                            Spacer(Modifier.width(8.dp))
+////                            Text("Gọi")
+////                        }
+////                    }
+////                }
+////            }
+//        }
     }
 }
