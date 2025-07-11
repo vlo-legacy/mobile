@@ -9,6 +9,7 @@ import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.request.toBody
 import com.f19.model.response.BaseResponse
+import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
@@ -114,4 +115,10 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun getSearchedUser(page: Int, pageSize: Int): ViewerResponse =
         userApi.getSearchedUser(page, pageSize)
+
+    override suspend fun getBlackList(
+        page: Int,
+        size: Int
+    ): BlackListResponse =
+        userApi.getBlackList(page, size)
 }

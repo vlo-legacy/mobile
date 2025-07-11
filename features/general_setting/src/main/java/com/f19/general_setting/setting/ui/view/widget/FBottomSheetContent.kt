@@ -62,7 +62,7 @@ fun FBottomSheetContent(
                 )
             )
             Icon(
-                painter = painterResource(id = R.drawable.ic_delete),
+                painter = painterResource(id = R.drawable.ic_close),
                 contentDescription = "Đóng",
                 tint = Color.Black,
                 modifier = Modifier

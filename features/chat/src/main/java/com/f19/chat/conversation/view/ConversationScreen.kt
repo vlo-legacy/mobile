@@ -92,7 +92,12 @@ fun ConversationScreen(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { }
 
-    LaunchedEffect(state.isMessageLockEnabled, state.isAuthenticated, state.passcode, state.hasNavigatedToLockScreen) {
+    LaunchedEffect(
+        state.isMessageLockEnabled,
+        state.isAuthenticated,
+        state.passcode,
+        state.hasNavigatedToLockScreen
+    ) {
         if (state.isMessageLockEnabled && !state.isAuthenticated && !ConversationSession.isAuthenticatedInSession && !state.hasNavigatedToLockScreen) {
             if (!state.passcode.isNullOrEmpty()) {
                 android.util.Log.d(
@@ -152,7 +157,10 @@ fun ConversationScreen(
                     onClick = {
                         viewModel.onEvent(ConversationEvent.DeleteSelectedConversations)
                         showDeleteConfirmationDialog = false
-                        android.util.Log.d("ConversationScreen", "Confirmed deletion of ${state.selectedItems.size} conversations")
+                        android.util.Log.d(
+                            "ConversationScreen",
+                            "Confirmed deletion of ${state.selectedItems.size} conversations"
+                        )
                     }
                 ) {
                     Text("Xác nhận")
@@ -231,7 +239,13 @@ fun ConversationScreen(
                                         val conversationCount = when (seg) {
                                             Seg.INBOX -> state.allConversations.count { !it.isBlocked }
                                             Seg.UNREAD -> state.allConversations.count { it.unreadCount > 0 && !it.isBlocked }
-                                            Seg.OTP -> state.allConversations.count { it.lastMessage.contains("OTP", ignoreCase = true) && !it.isBlocked }
+                                            Seg.OTP -> state.allConversations.count {
+                                                it.lastMessage.contains(
+                                                    "OTP",
+                                                    ignoreCase = true
+                                                ) && !it.isBlocked
+                                            }
+
                                             Seg.BLOCKED -> state.allConversations.count { it.isBlocked }
                                             else -> 0
                                         }
@@ -240,7 +254,11 @@ fun ConversationScreen(
                                             border = null,
                                             selected = isSelected,
                                             onClick = {
-                                                viewModel.onEvent(ConversationEvent.SegmentChanged(seg))
+                                                viewModel.onEvent(
+                                                    ConversationEvent.SegmentChanged(
+                                                        seg
+                                                    )
+                                                )
                                             },
                                             label = {
                                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -256,10 +274,15 @@ fun ConversationScreen(
                                                     Box(
                                                         modifier = Modifier
                                                             .background(
-                                                                color = if (isSelected) Color(0xFF6BC090) else Color(0xFFBEBEBE),
+                                                                color = if (isSelected) Color(
+                                                                    0xFF6BC090
+                                                                ) else Color(0xFFBEBEBE),
                                                                 shape = CircleShape
                                                             )
-                                                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                                                            .padding(
+                                                                horizontal = 8.dp,
+                                                                vertical = 2.dp
+                                                            )
                                                     ) {
                                                         Text(
                                                             text = conversationCount.toString(),
@@ -378,7 +401,11 @@ fun ConversationScreen(
                                         },
                                         onClick = {
                                             filterMenu = false
-                                            viewModel.onEvent(ConversationEvent.MessageDelete(navController))
+                                            viewModel.onEvent(
+                                                ConversationEvent.MessageDelete(
+                                                    navController
+                                                )
+                                            )
                                         }
                                     )
                                     DropdownMenuItem(
@@ -404,7 +431,11 @@ fun ConversationScreen(
                                         },
                                         onClick = {
                                             filterMenu = false
-                                            viewModel.onEvent(ConversationEvent.MessageStar(navController))
+                                            viewModel.onEvent(
+                                                ConversationEvent.MessageStar(
+                                                    navController
+                                                )
+                                            )
                                         }
                                     )
                                     DropdownMenuItem(
@@ -430,8 +461,14 @@ fun ConversationScreen(
                                         },
                                         onClick = {
                                             filterMenu = false
-                                            requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                                                android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
+                                            requestDefaultSmsRole(
+                                                context,
+                                                smsRoleLauncher
+                                            ) { granted ->
+                                                android.util.Log.d(
+                                                    "ConversationScreen",
+                                                    "SMS default request result: $granted"
+                                                )
                                             }
                                         }
                                     )
@@ -458,7 +495,11 @@ fun ConversationScreen(
                                         },
                                         onClick = {
                                             filterMenu = false
-                                            viewModel.onEvent(ConversationEvent.MessageArchive(navController))
+                                            viewModel.onEvent(
+                                                ConversationEvent.MessageArchive(
+                                                    navController
+                                                )
+                                            )
                                         }
                                     )
                                     DropdownMenuItem(
@@ -484,7 +525,11 @@ fun ConversationScreen(
                                         },
                                         onClick = {
                                             filterMenu = false
-                                            viewModel.onEvent(ConversationEvent.CreatePasswordMessage(navController))
+                                            viewModel.onEvent(
+                                                ConversationEvent.CreatePasswordMessage(
+                                                    navController
+                                                )
+                                            )
                                         }
                                     )
                                     DropdownMenuItem(
@@ -538,7 +583,10 @@ fun ConversationScreen(
                         Button(
                             onClick = {
                                 requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                                    android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
+                                    android.util.Log.d(
+                                        "ConversationScreen",
+                                        "SMS default request result: $granted"
+                                    )
                                 }
                             }
                         ) {
@@ -557,7 +605,8 @@ fun ConversationScreen(
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             Button(
                                 onClick = {
-                                    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                                    val intent =
+                                        Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
                                     intent.data = Uri.parse("package:${context.packageName}")
                                     batteryOptimizationLauncher.launch(intent)
                                 },
@@ -574,7 +623,10 @@ fun ConversationScreen(
                     val selectionMode = state.selectionMode
 
                     if (isLoading) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
                             CircularProgressIndicator()
                         }
                     } else if (error != null) {
@@ -594,7 +646,8 @@ fun ConversationScreen(
                                         conversation = conversation,
                                         onClick = {
                                             if (!selectionMode) {
-                                                val threadIdString = conversation.threadId.toString()
+                                                val threadIdString =
+                                                    conversation.threadId.toString()
                                                 val route = "message/$threadIdString"
                                                 navController.navigate(route)
                                             } else {
@@ -607,7 +660,11 @@ fun ConversationScreen(
                                         },
                                         onLongClick = {
                                             viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
-                                            viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
+                                            viewModel.onEvent(
+                                                ConversationEvent.SelectItem(
+                                                    conversation.threadId
+                                                )
+                                            )
                                         },
                                         selectionMode = selectionMode,
                                         isSelected = conversation.threadId in state.selectedItems
@@ -615,7 +672,8 @@ fun ConversationScreen(
                                     Divider(
                                         color = Color(0x0A000000),
                                         thickness = 1.dp,
-                                        modifier = Modifier.fillMaxWidth()
+                                        modifier = Modifier
+                                            .fillMaxWidth()
                                             .padding(horizontal = 20.dp)
                                     )
                                 }
@@ -625,8 +683,7 @@ fun ConversationScreen(
                 }
             }
         }
-    }
-    else {
+    } else {
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -647,7 +704,10 @@ fun ConversationScreen(
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(
                     onClick = {
-                        android.util.Log.d("ConversationScreen", "Unlock button clicked, navigating to EnterPassword screen")
+                        android.util.Log.d(
+                            "ConversationScreen",
+                            "Unlock button clicked, navigating to EnterPassword screen"
+                        )
                         viewModel.onEvent(ConversationEvent.EnterPassword(navController))
                     },
                     modifier = Modifier
@@ -688,11 +748,14 @@ fun MultiSelectTopBar(
             )
         },
         navigationIcon = {
-            IconButton(onClick = {
-                viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
-            }) {
+            IconButton(
+                modifier = Modifier
+                    .padding(horizontal = 3.dp)
+                    .size(20.dp), onClick = {
+                    viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
+                }) {
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_delete),
+                    painter = painterResource(id = R.drawable.ic_close),
                     contentDescription = "Đóng",
                     tint = Color.Black
                 )

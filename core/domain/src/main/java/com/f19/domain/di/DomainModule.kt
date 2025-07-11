@@ -19,6 +19,7 @@ import com.f19.domain.usecase.user.CheckPhoneUseCase
 import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.CreateNameUseCase
+import com.f19.domain.usecase.user.GetBlackListUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.domain.usecase.user.GetProfileUseCase
 import com.f19.domain.usecase.user.GetSearchedUsersUseCase
@@ -36,6 +37,7 @@ import com.f19.domain.usecase.user.impl.CheckPhoneUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateCreateRegistrationFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateLoginFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
+import com.f19.domain.usecase.user.impl.GetBlackListUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetCountryUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetProfileUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetSocialMediaUseCaseImpl
@@ -226,4 +228,10 @@ object DomainModule {
         callRepository: CallRepository,
     ): ViewProfileUseCase =
         ViewProfileImpl(callRepository)
+    @Singleton
+    @Provides
+    fun provideBlackListUseCase(
+        userRepository: UserRepository,
+    ): GetBlackListUseCase =
+        GetBlackListUseCaseImpl(userRepository)
 }

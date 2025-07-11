@@ -150,7 +150,7 @@ class GeneralSettingViewModel @Inject constructor(
                 navController?.navigate(Destination.ViewedMe.path)
             }
             is GeneralSettingEvent.ManageSTKClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến Quản lý STK") }
+                navController?.navigate(Destination.BlackList.path)
             }
             is GeneralSettingEvent.EditFilterClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến Chỉnh sửa bộ lọc") }
