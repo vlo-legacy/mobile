@@ -8,6 +8,10 @@ import com.f19.call.model.contacts.LocalContact
 import com.f19.call.extensions.times
 
 //
+const val REQUEST_CODE_SET_DEFAULT_DIALER = 1007
+const val REMEMBER_SIM_PREFIX = "remember_sim_"
+
+//
 const val DEFAULT_MIMETYPE = ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE
 
 // shared preferences

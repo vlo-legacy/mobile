@@ -57,6 +57,7 @@ import android.os.Build
 import android.provider.Settings
 import android.telecom.TelecomManager
 import android.util.Log
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
@@ -104,6 +105,7 @@ fun HomeContainerScreen(
     var isDefaultSms by remember { mutableStateOf(false) } // Trạng thái cho SMS mặc định
     var shouldRequestSms by remember { mutableStateOf(false) } // Kiểm soát yêu cầu SMS
     var showKeyBoard by remember { mutableStateOf(false) }
+    var showFastCall by remember { mutableStateOf(false) }
 
     // Trang hiện tại
     var currentDestination by rememberSaveable { mutableStateOf(HomeContainerDestinations.PHONE) }
@@ -116,6 +118,16 @@ fun HomeContainerScreen(
         initialValue = ModalBottomSheetValue.Hidden,
         skipHalfExpanded = true
     )
+
+    BackHandler(enabled = showKeyBoard) {
+        showKeyBoard = false
+    }
+
+    BackHandler(enabled = showFastCall) {
+        showKeyBoard = false
+        showFastCall = false
+    }
+
 
     // Quyền cần thiết
     val permissionsState = rememberMultiplePermissionsState(
@@ -359,7 +371,7 @@ fun HomeContainerScreen(
             }
         }
         if(showKeyBoard){
-            DialerScreen(showKeyBoard={showKeyBoard=!showKeyBoard})
+            DialerScreen(showKeyBoard={showKeyBoard=!showKeyBoard}, showFastCall = {showFastCall=!showFastCall},navController=navController)
         }
     }
 }

@@ -55,6 +55,7 @@ import com.f19.call.helpers.isNougatPlus
 import com.f19.call.helpers.isQPlus
 import com.f19.call.model.BlockedNumber
 import com.f19.call.model.SIMAccount
+import kotlin.compareTo
 import kotlin.toString
 
 //import com.f19.callscreening.helpers.Config
@@ -82,6 +83,15 @@ fun Context.getMyContactsCursor(favoritesOnly: Boolean, withPhoneNumbersOnly: Bo
 
 //
 fun Context.hasPermission(permId: Int) = ContextCompat.checkSelfPermission(this, getPermissionString(permId)) == PackageManager.PERMISSION_GRANTED
+
+@SuppressLint("MissingPermission")
+fun Context.areMultipleSIMsAvailable(): Boolean {
+    return try {
+        telecomManager.callCapablePhoneAccounts.size > 1
+    } catch (ignored: Exception) {
+        false
+    }
+}
 
 val Context.baseConfig: BaseConfig get() = BaseConfig.newInstance(this)
 //val Context.sdCardPath: String get() = baseConfig.sdCardPath

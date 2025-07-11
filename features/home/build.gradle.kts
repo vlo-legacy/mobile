@@ -60,6 +60,7 @@ dependencies {
     implementation (libs.accompanist.pager)
     implementation (libs.accompanist.pager.indicators)
     implementation(libs.accompanist.permissions)
+    implementation(libs.androidx.foundation.layout.android)
 //    implementation(libs.reorderable)
     implementation("org.burnoutcrew.composereorderable:reorderable:0.9.6")
 

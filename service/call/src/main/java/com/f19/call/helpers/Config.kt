@@ -1,7 +1,10 @@
 package com.f19.call.helpers
 
+import android.content.ComponentName
 import android.content.Context
 import android.telecom.PhoneAccountHandle
+import com.f19.call.extensions.getPhoneAccountHandleModel
+import com.f19.call.extensions.putPhoneAccountHandle
 import com.f19.call.model.SpeedDial
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -29,22 +32,22 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(ALWAYS_SHOW_FULLSCREEN, false)
         set(alwaysShowFullscreen) = prefs.edit().putBoolean(ALWAYS_SHOW_FULLSCREEN, alwaysShowFullscreen).apply()
 
-//    fun saveCustomSIM(number: String, handle: PhoneAccountHandle) {
-//        prefs.edit().putPhoneAccountHandle(REMEMBER_SIM_PREFIX + number, handle).apply()
-//    }
-//
-//    fun getCustomSIM(number: String): PhoneAccountHandle? {
-//        val myPhoneAccountHandle = prefs.getPhoneAccountHandleModel(REMEMBER_SIM_PREFIX + number, null)
-//        return if (myPhoneAccountHandle != null) {
-//            val packageName = myPhoneAccountHandle.packageName
-//            val className = myPhoneAccountHandle.className
-//            val componentName = ComponentName(packageName, className)
-//            val id = myPhoneAccountHandle.id
-//            PhoneAccountHandle(componentName, id)
-//        } else {
-//            null
-//        }
-//    }
+    fun saveCustomSIM(number: String, handle: PhoneAccountHandle) {
+        prefs.edit().putPhoneAccountHandle(REMEMBER_SIM_PREFIX + number, handle).apply()
+    }
+
+    fun getCustomSIM(number: String): PhoneAccountHandle? {
+        val myPhoneAccountHandle = prefs.getPhoneAccountHandleModel(REMEMBER_SIM_PREFIX + number, null)
+        return if (myPhoneAccountHandle != null) {
+            val packageName = myPhoneAccountHandle.packageName
+            val className = myPhoneAccountHandle.className
+            val componentName = ComponentName(packageName, className)
+            val id = myPhoneAccountHandle.id
+            PhoneAccountHandle(componentName, id)
+        } else {
+            null
+        }
+    }
 //
 //    fun removeCustomSIM(number: String) {
 //        prefs.edit().remove(REMEMBER_SIM_PREFIX + number).apply()
