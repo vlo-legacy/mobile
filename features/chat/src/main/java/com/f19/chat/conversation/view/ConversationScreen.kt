@@ -43,11 +43,13 @@ import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.view.widget.ConversationItem
+import com.f19.chat.conversation.view.widget.MultiSelectTopBar
 import com.f19.chat.conversation.view.widget.isDefaultSmsApp
 import com.f19.chat.conversation.viewmodel.ConversationSession
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.common.constants.Destination
 import com.f19.common.utils.requestDefaultSmsRole
+import com.f19.designsystem.components.dilog.LDialog
 import com.f19.resource.R
 import fzPoppins
 
@@ -68,7 +70,7 @@ fun ConversationScreen(
     val requestPermissionsLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
-        android.util.Log.d("ConversationScreen", "Permissions result: $permissions")
+        android.util.Log.d("ConversationScreen", "Kết quả quyền: $permissions")
         viewModel.onEvent(ConversationEvent.UpdatePermissionStatus)
         showPermissionDialog = !permissions.all { it.value }
         if (permissions.all { it.value }) viewModel.onEvent(ConversationEvent.LoadConversations)
@@ -79,7 +81,7 @@ fun ConversationScreen(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
         val isDefault = result.resultCode == Activity.RESULT_OK
-        android.util.Log.d("ConversationScreen", "SMS default status: $isDefault")
+        android.util.Log.d("ConversationScreen", "Trạng thái SMS mặc định: $isDefault")
     }
 
     // Launcher cho yêu cầu thông báo
@@ -100,22 +102,14 @@ fun ConversationScreen(
     ) {
         if (state.isMessageLockEnabled && !state.isAuthenticated && !ConversationSession.isAuthenticatedInSession && !state.hasNavigatedToLockScreen) {
             if (!state.passcode.isNullOrEmpty()) {
-                android.util.Log.d(
-                    "ConversationScreen",
-                    "Navigating to EnterPassword screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${ConversationSession.isAuthenticatedInSession}, HasNavigated=${state.hasNavigatedToLockScreen}"
-                )
                 viewModel.onEvent(ConversationEvent.EnterPassword(navController))
             } else {
-                android.util.Log.d(
-                    "ConversationScreen",
-                    "No passcode set, navigating to CreatePasswordMessage screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, HasNavigated=${state.hasNavigatedToLockScreen}"
-                )
                 viewModel.onEvent(ConversationEvent.CreatePasswordMessage(navController))
             }
         } else {
             android.util.Log.d(
                 "ConversationScreen",
-                "No navigation needed: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${ConversationSession.isAuthenticatedInSession}, HasNavigated=${state.hasNavigatedToLockScreen}"
+                "Không cần điều hướng: Khóa bật=${state.isMessageLockEnabled}, Đã xác thực=${state.isAuthenticated}, Phiên xác thực=${ConversationSession.isAuthenticatedInSession}, Đã điều hướng=${state.hasNavigatedToLockScreen}"
             )
         }
     }
@@ -146,35 +140,24 @@ fun ConversationScreen(
         }
     }
 
-    // Dialog xác nhận xóa
+    // Dialog xác nhận xóa sử dụng LDialog
     if (showDeleteConfirmationDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirmationDialog = false },
-            title = { Text("Xác nhận xóa") },
-            text = { Text("Bạn có chắc chắn muốn xóa ${state.selectedItems.size} cuộc trò chuyện đã chọn? Hành động này không thể hoàn tác.") },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.onEvent(ConversationEvent.DeleteSelectedConversations)
-                        showDeleteConfirmationDialog = false
-                        android.util.Log.d(
-                            "ConversationScreen",
-                            "Confirmed deletion of ${state.selectedItems.size} conversations"
-                        )
-                    }
-                ) {
-                    Text("Xác nhận")
-                }
+        LDialog(
+            titleText = "Xác nhận xóa",
+            descriptionText = "Bạn có chắc chắn muốn xóa ${state.selectedItems.size} cuộc trò chuyện đã chọn? Hành động này không thể hoàn tác.",
+            confirmText = "Xác nhận",
+            dismissText = "Hủy",
+            onDismiss = {
+                showDeleteConfirmationDialog = false
+                android.util.Log.d("ConversationScreen", "Hủy xóa")
             },
-            dismissButton = {
-                Button(
-                    onClick = {
-                        showDeleteConfirmationDialog = false
-                        android.util.Log.d("ConversationScreen", "Deletion canceled")
-                    }
-                ) {
-                    Text("Hủy")
-                }
+            onConfirm = {
+                viewModel.onEvent(ConversationEvent.DeleteSelectedConversations)
+                showDeleteConfirmationDialog = false
+                android.util.Log.d(
+                    "ConversationScreen",
+                    "Xác nhận xóa ${state.selectedItems.size} cuộc trò chuyện"
+                )
             }
         )
     }
@@ -265,6 +248,7 @@ fun ConversationScreen(
                                                     Text(
                                                         text = label,
                                                         style = TextStyle(
+                                                            fontFamily = fzPoppins,
                                                             fontSize = 14.sp,
                                                             fontWeight = FontWeight(400),
                                                             color = if (isSelected) Color.White else Color.Black
@@ -288,6 +272,7 @@ fun ConversationScreen(
                                                             text = conversationCount.toString(),
                                                             color = Color.White,
                                                             fontSize = 12.sp,
+                                                            fontFamily = fzPoppins,
                                                             fontWeight = FontWeight.SemiBold
                                                         )
                                                     }
@@ -566,6 +551,7 @@ fun ConversationScreen(
                 if (!state.hasSmsPermission) {
                     Text(
                         text = "Vui lòng cấp quyền đọc SMS để xem danh sách hội thoại.",
+                        fontFamily = fzPoppins,
                         modifier = Modifier.padding(16.dp)
                     )
                 } else if (state.hasSmsPermission && !isDefaultSmsApp(context)) {
@@ -576,6 +562,7 @@ fun ConversationScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
+                            fontFamily = fzPoppins,
                             text = "Không có quyền SMS mặc định. Một số tính năng có thể bị hạn chế.",
                             color = Color.Red,
                             modifier = Modifier.padding(bottom = 8.dp)
@@ -583,14 +570,15 @@ fun ConversationScreen(
                         Button(
                             onClick = {
                                 requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                                    android.util.Log.d(
-                                        "ConversationScreen",
-                                        "SMS default request result: $granted"
-                                    )
+                                    android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
+                                    if (granted) {
+                                        // Làm mới danh sách tin nhắn ngay sau khi được đặt làm ứng dụng mặc định
+                                        viewModel.onEvent(ConversationEvent.LoadConversations)
+                                    }
                                 }
                             }
                         ) {
-                            Text("Đặt làm ứng dụng SMS mặc định")
+                            Text("Đặt làm ứng dụng SMS mặc định",  fontFamily = fzPoppins,)
                         }
                         Button(
                             onClick = {
@@ -600,7 +588,7 @@ fun ConversationScreen(
                             },
                             modifier = Modifier.padding(top = 8.dp)
                         ) {
-                            Text("Cài đặt thông báo")
+                            Text("Cài đặt thông báo",  fontFamily = fzPoppins,)
                         }
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                             Button(
@@ -612,7 +600,7 @@ fun ConversationScreen(
                                 },
                                 modifier = Modifier.padding(top = 8.dp)
                             ) {
-                                Text("Tắt tối ưu hóa pin")
+                                Text("Tắt tối ưu hóa pin",  fontFamily = fzPoppins,)
                             }
                         }
                     }
@@ -698,6 +686,7 @@ fun ConversationScreen(
                     text = "Màn hình đã bị khóa",
                     color = Color.Black,
                     fontSize = 20.sp,
+                    fontFamily = fzPoppins,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
                 )
@@ -717,6 +706,7 @@ fun ConversationScreen(
                     Text(
                         text = "Mở khóa",
                         color = Color.White,
+                        fontFamily = fzPoppins,
                         fontSize = 16.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -724,131 +714,4 @@ fun ConversationScreen(
             }
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun MultiSelectTopBar(
-    state: ConversationState,
-    viewModel: ConversationViewModel,
-    onDeleteClick: () -> Unit,
-    onMarkAsReadClick: () -> Unit
-) {
-    val allSelected = state.selectedItems.size == state.conversations.size
-    TopAppBar(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(end = 10.dp),
-        title = {
-            Text(
-                text = "${state.selectedItems.size} mục",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.Black
-            )
-        },
-        navigationIcon = {
-            IconButton(
-                modifier = Modifier
-                    .padding(horizontal = 3.dp)
-                    .size(20.dp), onClick = {
-                    viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
-                }) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_close),
-                    contentDescription = "Đóng",
-                    tint = Color.Black
-                )
-            }
-        },
-        actions = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(24.dp),
-                    onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Icon mới clicked")
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_contacts),
-                        contentDescription = "Mới",
-                        tint = Color.Black
-                    )
-                }
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(24.dp),
-                    onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Đánh dấu đã đọc clicked")
-                        onMarkAsReadClick()
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_message_notif),
-                        contentDescription = "Đánh dấu đã đọc",
-                        tint = Color.Black
-                    )
-                }
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(24.dp),
-                    onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Xóa clicked")
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_spam),
-                        contentDescription = "Xóa",
-                        tint = Color.Black
-                    )
-                }
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(24.dp),
-                    onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Chuyển clicked")
-                        onDeleteClick()
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_remove),
-                        contentDescription = "Chuyển",
-                        tint = Color.Black
-                    )
-                }
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(24.dp),
-                    onClick = {
-                        if (allSelected) {
-                            viewModel.onEvent(ConversationEvent.DeselectAllItems)
-                        } else {
-                            viewModel.onEvent(ConversationEvent.SelectAllItems)
-                        }
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = if (allSelected) R.drawable.ic_deselect else R.drawable.ic_select),
-                        contentDescription = if (allSelected) "Bỏ chọn tất cả" else "Chọn tất cả",
-                        tint = if (allSelected) Color.Black else Color(0xFF24A85D)
-                    )
-                }
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.White,
-            titleContentColor = Color.Black,
-            navigationIconContentColor = Color.Black,
-            actionIconContentColor = Color.Black
-        )
-    )
 }
