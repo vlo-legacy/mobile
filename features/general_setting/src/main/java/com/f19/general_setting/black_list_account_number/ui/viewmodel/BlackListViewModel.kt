@@ -3,15 +3,16 @@ package com.f19.general_setting.black_list_account_number.ui.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.common.BlockedNumbersManager
+import com.f19.common.Events
 import com.f19.common.constants.Destination
 import com.f19.domain.di.ErrorMessages
+import com.f19.domain.usecase.user.DeleteItemBlackListUseCase
 import com.f19.domain.usecase.user.GetBlackListUseCase
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
 import com.f19.general_setting.black_list_account_number.ui.state.BlackListState
-import com.f19.model.response.BlackListData
-import com.f19.model.response.BlackListResponse
-import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.response.AccountBlocked
+import com.f19.model.response.BlackListResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,14 +24,14 @@ import javax.inject.Inject
 @HiltViewModel
 class BlackListViewModel @Inject constructor(
     private val getBlackListUseCase: GetBlackListUseCase,
-    private val userSettingLocalRepository: UserSettingLocalRepository
+    private val deleteItemBlackListUseCase: DeleteItemBlackListUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(BlackListState())
     val state: StateFlow<BlackListState> = _state.asStateFlow()
 
     init {
-        refreshData() // Load initial data
+        refreshData()
     }
 
     fun onEvent(event: BlackListEvent) {
@@ -41,8 +42,11 @@ class BlackListViewModel @Inject constructor(
             is BlackListEvent.LoadMore -> {
                 loadMore()
             }
-            is BlackListEvent.AddBlackList  -> {
+            is BlackListEvent.AddBlackList -> {
                 event.navController.navigate(Destination.AddBlackList.path)
+            }
+            is BlackListEvent.DeleteAccount -> {
+                deleteAccount(event.id)
             }
         }
     }
@@ -54,7 +58,8 @@ class BlackListViewModel @Inject constructor(
                 page = 0,
                 hasMore = true,
                 blockedAccounts = emptyList(),
-                error = null
+                error = null,
+                successMessage = null
             )
         }
         viewModelScope.launch {
@@ -74,31 +79,36 @@ class BlackListViewModel @Inject constructor(
     private fun fetchBlackList(page: Int) {
         viewModelScope.launch {
             try {
-                val blackListResult = getBlackListUseCase.execute(page, 10) // Gọi API với page và size
+                val blackListResult = getBlackListUseCase.execute(page, 10)
                 val blackListResponse = blackListResult.getOrNull()
                 _state.update { currentState ->
                     val newContent = if (page == 0) {
                         blackListResponse?.data?.content ?: emptyList()
                     } else {
-                        currentState.blockedAccounts + (blackListResponse?.data?.content ?: emptyList())
+                        val existingIds = currentState.blockedAccounts.map { it.id }.toSet()
+                        val newItems = (blackListResponse?.data?.content ?: emptyList())
+                            .filter { !existingIds.contains(it.id) }
+                        currentState.blockedAccounts + newItems
                     }
                     val hasMore = (blackListResponse?.data?.content?.size ?: 0) >= 10
+                    Log.d("BlackListViewModel", "Fetched black list for page $page, new items: ${newContent.size}, total: ${newContent.map { it.id }}")
                     currentState.copy(
-                        blockedAccounts = newContent,
+                        blockedAccounts = newContent.distinctBy { it.id },
                         isLoading = false,
                         isLoadingMore = false,
                         page = page,
                         hasMore = hasMore,
-                        error = null
+                        error = null,
+                        successMessage = null
                     )
                 }
-                Log.d("BlackListViewModel", "Fetched black list for page $page: $blackListResponse")
             } catch (e: Exception) {
                 _state.update {
                     it.copy(
                         error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
                         isLoading = false,
-                        isLoadingMore = false
+                        isLoadingMore = false,
+                        successMessage = null
                     )
                 }
                 Log.e("BlackListViewModel", "Error fetching black list for page $page: $e")
@@ -106,16 +116,57 @@ class BlackListViewModel @Inject constructor(
         }
     }
 
-    // Các hàm tương tự để quản lý danh sách (nếu cần)
-    fun addAccount(account: AccountBlocked) {
-        _state.update { currentState ->
-            currentState.copy(blockedAccounts = currentState.blockedAccounts + account)
+    private fun deleteAccount(id: String) {
+        viewModelScope.launch {
+            try {
+                val account = _state.value.blockedAccounts.find { it.id == id }
+                if (account == null) {
+                    _state.update {
+                        it.copy(
+                            error = "Không tìm thấy tài khoản chặn với ID: $id",
+                            successMessage = null
+                        )
+                    }
+                    Log.e("BlackListViewModel", "Không tìm thấy tài khoản chặn với ID: $id")
+                    return@launch
+                }
+
+                val result = deleteItemBlackListUseCase.execute(id)
+                result.onSuccess {
+                    _state.update { currentState ->
+                        currentState.copy(
+                            blockedAccounts = currentState.blockedAccounts.filterNot { it.id == id },
+                            error = null,
+                            successMessage = "Xóa số chặn thành công: ${account.accountNumber}"
+                        )
+                    }
+                }.onFailure { e ->
+                    _state.update {
+                        it.copy(
+                            error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
+                            successMessage = null
+                        )
+                    }
+                    Log.e("BlackListViewModel", "Lỗi khi xóa số chặn ID=$id: ${e.message}")
+                }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
+                        successMessage = null
+                    )
+                }
+                Log.e("BlackListViewModel", "Lỗi khi gọi API xóa số chặn: ${e.message}")
+            }
         }
     }
 
-    fun deleteAccount(account: AccountBlocked) {
+    fun addAccount(account: AccountBlocked) {
         _state.update { currentState ->
-            currentState.copy(blockedAccounts = currentState.blockedAccounts.filterNot { it.id == account.id })
+            currentState.copy(
+                blockedAccounts = currentState.blockedAccounts + account,
+                successMessage = "Thêm số chặn thành công: ${account.accountNumber}"
+            )
         }
     }
 
@@ -124,7 +175,8 @@ class BlackListViewModel @Inject constructor(
             currentState.copy(
                 blockedAccounts = currentState.blockedAccounts.map {
                     if (it.id == accountId) it.copy(accountName = newName) else it
-                }
+                },
+                successMessage = "Cập nhật tên thành công"
             )
         }
     }

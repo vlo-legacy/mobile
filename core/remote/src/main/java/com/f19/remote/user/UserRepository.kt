@@ -49,5 +49,5 @@ interface UserRepository {
     suspend fun getViewedUser(page: Int, size: Int): ViewerResponse
     suspend fun getSearchedUser(page: Int, pageSize: Int): ViewerResponse
     suspend fun getBlackList(page: Int, size: Int): BlackListResponse
-
+    suspend fun deleteItemBlackList(id: String): UpdateAvatarResponse
 }

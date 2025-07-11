@@ -1,6 +1,7 @@
 package com.f19.general_setting.black_list_account_number.ui.view
 
 import android.annotation.SuppressLint
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,22 +15,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.DismissDirection
 import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.SwipeToDismiss
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.rememberDismissState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -41,10 +37,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
 import com.f19.general_setting.black_list_account_number.ui.viewmodel.BlackListViewModel
 import com.f19.model.response.AccountBlocked
@@ -63,12 +59,29 @@ fun BlackListScreen(
     var showDialog by remember { mutableStateOf<AccountBlocked?>(null) }
     val swipeRefreshState = rememberSwipeRefreshState(isRefreshing = state.isLoading)
     val lazyListState = rememberLazyListState()
+    val context = LocalContext.current
+
+    // Hiển thị Toast khi có successMessage hoặc error
+    LaunchedEffect(state.successMessage) {
+        state.successMessage?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            // Reset successMessage sau khi hiển thị
+            viewModel.onEvent(BlackListEvent.Refresh)
+        }
+    }
+    LaunchedEffect(state.error) {
+        state.error?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            // Reset error sau khi hiển thị
+            viewModel.onEvent(BlackListEvent.Refresh)
+        }
+    }
 
     // Trigger refresh when swiping down
     LaunchedEffect(swipeRefreshState.isRefreshing) {
         if (swipeRefreshState.isRefreshing) {
             viewModel.onEvent(BlackListEvent.Refresh)
-            swipeRefreshState.isRefreshing = false // Reset state after refresh
+            swipeRefreshState.isRefreshing = false
         }
     }
 
@@ -85,7 +98,7 @@ fun BlackListScreen(
 
     SwipeRefresh(
         state = swipeRefreshState,
-        onRefresh = { swipeRefreshState.isRefreshing = true }, // Trigger refresh manually
+        onRefresh = { swipeRefreshState.isRefreshing = true },
         modifier = Modifier.fillMaxSize()
     ) {
         Scaffold(
@@ -139,7 +152,7 @@ fun BlackListScreen(
                     .padding(innerPadding)
             ) {
                 LazyColumn(
-                    state = lazyListState, // Sử dụng LazyListState để theo dõi cuộn
+                    state = lazyListState,
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
@@ -151,7 +164,9 @@ fun BlackListScreen(
                         )
                     }
 
-                    // Hiển thị loading khi đang tải thêm
+                    item {
+                        Spacer(Modifier.height(DeviceUtils.navigationBarHeight()+40.dp))
+                    }
                     if (state.isLoadingMore) {
                         item {
                             Box(
@@ -173,7 +188,7 @@ fun BlackListScreen(
                 account = showDialog!!,
                 onDismiss = { showDialog = null },
                 onConfirm = {
-                    viewModel.deleteAccount(showDialog!!)
+                    viewModel.onEvent(BlackListEvent.DeleteAccount(showDialog!!.id))
                     showDialog = null
                 }
             )
@@ -322,15 +337,6 @@ fun CustomSwipeToDismissItem(
                     .fillMaxHeight()
                     .padding(bottom = 16.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .graphicsLayer {
-                            alpha = 1f
-                            BlendMode.Multiply
-                        }
-                        .background(Color(0xFF8FD58F)) // Nút sẽ blend với phần nền phía sau
-                )
                 Spacer(modifier = Modifier.width(16.dp))
                 Box(
                     modifier = Modifier
@@ -340,7 +346,7 @@ fun CustomSwipeToDismissItem(
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data(account.bankImageUrl)
+                            .data("https://api6-vlo.osdev.cloud${account.bankImageUrl}")
                             .crossfade(true)
                             .build(),
                         contentDescription = "Cờ quốc gia",

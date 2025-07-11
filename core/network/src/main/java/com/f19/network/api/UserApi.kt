@@ -24,6 +24,7 @@ import com.f19.model.response.VerifyOtpResponse
 import com.f19.model.response.ViewerResponse
 import okhttp3.MultipartBody
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.Multipart
@@ -126,4 +127,8 @@ interface UserApi {
         @Query("page") page: Int,
         @Query("size") size: Int
     ): BlackListResponse
+    @DELETE("contacts/v1/bank-account-blacklist/{id}")
+    suspend fun deleteItemBlackList(
+        @Path("id") id: String
+    ): UpdateAvatarResponse
 }

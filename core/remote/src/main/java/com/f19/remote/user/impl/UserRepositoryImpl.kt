@@ -121,4 +121,7 @@ class UserRepositoryImpl @Inject constructor(
         size: Int
     ): BlackListResponse =
         userApi.getBlackList(page, size)
+
+    override suspend fun deleteItemBlackList(id: String): UpdateAvatarResponse =
+        userApi.deleteItemBlackList(id)
 }

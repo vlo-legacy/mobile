@@ -6,4 +6,5 @@ sealed class BlackListEvent {
     object Refresh : BlackListEvent()
     object LoadMore : BlackListEvent()
     data class AddBlackList(val navController: NavController): BlackListEvent()
+    data class DeleteAccount(val id: String ) : BlackListEvent()
 }

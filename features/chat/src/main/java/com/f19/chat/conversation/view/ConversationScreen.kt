@@ -89,7 +89,10 @@ fun ConversationScreen(
     val smsRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val isDefault = result.resultCode == Activity.RESULT_OK
         android.util.Log.d("ConversationScreen", "Trạng thái SMS mặc định: $isDefault")
-        if (isDefault) viewModel.onEvent(ConversationEvent.LoadConversations)
+        if (isDefault) {
+            android.util.Log.d("ConversationScreen", "Load tin nhắn")
+            viewModel.onEvent(ConversationEvent.LoadConversations)
+        }
     }
 
     // Xử lý điều hướng và quyền
@@ -364,7 +367,9 @@ private fun TopBar(
                                 android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
                             }
                         },
-                        navController = navController
+                        navController = navController,
+                        smsRoleLauncher = smsRoleLauncher,
+                        context= LocalContext.current
                     )
                 }
             }
@@ -375,7 +380,9 @@ private fun TopBar(
 @Composable
 private fun FilterMenuItems(
     onItemClick: (ConversationEvent?) -> Unit,
-    navController: NavController
+    navController: NavController,
+    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>,
+    context: Context
 ) {
     val menuItems = listOf(
         Triple("Danh sách chặn (sđt)", R.drawable.ic_spam, null),
@@ -409,7 +416,16 @@ private fun FilterMenuItems(
                         .clip(CircleShape)
                 )
             },
-            onClick = { onItemClick(event) }
+            onClick = {
+                if (title == "Đổi app nhắn tin mặc định") {
+                    android.util.Log.d("ConversationScreen", "Đã nhấn 'Đổi app nhắn tin mặc định', mở hộp thoại chọn SMS mặc định")
+                    requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
+                        android.util.Log.d("ConversationScreen", "Kết quả chọn SMS mặc định: $granted")
+                    }
+                } else {
+                    onItemClick(event)
+                }
+            }
         )
     }
 }
