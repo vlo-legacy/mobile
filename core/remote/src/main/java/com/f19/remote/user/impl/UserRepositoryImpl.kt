@@ -8,12 +8,14 @@ import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.request.toBody
+import com.f19.model.response.AddItemListBankParam
 import com.f19.model.response.BaseResponse
 import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
+import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SocialMediaResponse
@@ -41,7 +43,7 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun register(request: LoginRequest): VerifyOtpResponse =
         userApi.register(request)
 
-    override suspend fun resendOtp(request: LoginRequest): VerifyOtpResponse  =
+    override suspend fun resendOtp(request: LoginRequest): VerifyOtpResponse =
         userApi.resendOtp(request)
 
 
@@ -80,7 +82,7 @@ class UserRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun getBlockSetting(): SettingBlockResponse  =
+    override suspend fun getBlockSetting(): SettingBlockResponse =
         userApi.getBlockSetting()
 
     override suspend fun updateBlockSetting(request: UpdateBlockSettingRequest): SettingBlockResponse =
@@ -124,4 +126,13 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun deleteItemBlackList(id: String): UpdateAvatarResponse =
         userApi.deleteItemBlackList(id)
+
+    override suspend fun getListBank(
+        page: Int,
+        size: Int
+    ): GetListBankResponse =
+        userApi.getListBank(page, size)
+
+    override suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): UpdateAvatarResponse =
+        userApi.addItemToBankList(addItemListBankParam)
 }

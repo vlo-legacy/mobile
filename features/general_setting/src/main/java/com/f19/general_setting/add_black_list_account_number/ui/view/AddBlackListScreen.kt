@@ -1,14 +1,9 @@
 package com.f19.general_setting.black_list_account_number.ui.view
 
 import android.annotation.SuppressLint
-import android.app.TimePickerDialog
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -18,17 +13,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -36,12 +26,9 @@ import androidx.navigation.NavController
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.FTextField
 import com.f19.designsystem.constants.DeviceUtils
-
 import com.f19.general_setting.add_black_list_account_number.ui.event.AddBlackListEvent
-
-import com.f19.general_setting.black_list_account_number.ui.viewmodel.AddBlackListViewModel
-import com.f19.general_setting.profile.ui.event.MyProfileEvent
-import com.f19.resource.R
+import com.f19.general_setting.add_black_list_account_number.ui.viewmodel.AddBlackListViewModel
+import com.f19.model.response.BankInfo
 import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,12 +38,7 @@ fun AddBlackListScreen(
     navController: NavController,
     viewModel: AddBlackListViewModel = hiltViewModel()
 ) {
-    val banks = listOf("Vietcombank", "Techcombank", "BIDV")
-    var selectedBank by remember { mutableStateOf<String?>(null) }
-
     val state by viewModel.state.collectAsState()
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showTimePicker by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -92,9 +74,7 @@ fun AddBlackListScreen(
                 .padding(horizontal = 16.dp, vertical = 24.dp)
         ) {
             Text(
-                text = buildAnnotatedString {
-                    append("Chọn ngân hàng")
-                },
+                text = "Chọn ngân hàng",
                 style = TextStyle(
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
@@ -105,15 +85,13 @@ fun AddBlackListScreen(
             )
             Spacer(Modifier.height(10.dp))
             BankDropdown(
-                options = banks,
-                selectedOption = selectedBank,
-                onOptionSelected = { selectedBank = it }
+                banks = state.banks,
+                selectedBankCode = state.selectedBankCode,
+                onBankSelected = { viewModel.onEvent(AddBlackListEvent.SelectBank(it)) }
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = buildAnnotatedString {
-                    append("Số tài khoản")
-                },
+                text = "Số tài khoản",
                 style = TextStyle(
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
@@ -129,14 +107,13 @@ fun AddBlackListScreen(
                 label = "Số tài khoản",
                 keyboardType = KeyboardType.Number
             )
-
             Spacer(modifier = Modifier.weight(1f))
             GradientButton(
                 text = "Lưu",
                 gradient = Brush.horizontalGradient(
                     listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                 ),
-                onClick = { },
+                onClick = { viewModel.onEvent(AddBlackListEvent.Submit) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
@@ -147,8 +124,6 @@ fun AddBlackListScreen(
                     lineHeight = 24.sp
                 )
             )
-
-            // Hiển thị error nếu có
             state.error?.let { error ->
                 Text(
                     text = error,
@@ -157,57 +132,64 @@ fun AddBlackListScreen(
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }
-            Spacer(Modifier.height(DeviceUtils.navigationBarHeight()+20.dp))
+            Spacer(Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))
         }
     }
 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BankDropdown(
-    options: List<String>,
-    selectedOption: String?,
-    onOptionSelected: (String) -> Unit
+    banks: List<BankInfo>,
+    selectedBankCode: String?,
+    onBankSelected: (String) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val selectedBank = banks.find { it.code == selectedBankCode }
 
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { expanded = !expanded }
     ) {
         OutlinedTextField(
-            value = selectedOption ?: "Chọn ngân hàng",
+            value = selectedBank?.name ?: "Chọn ngân hàng",
             onValueChange = {},
             readOnly = true,
             trailingIcon = {
                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
             },
             modifier = Modifier
-                .menuAnchor() // bắt buộc
+                .menuAnchor()
                 .fillMaxWidth()
-                .height(56.dp),
-            shape = RoundedCornerShape(100.dp),
+                .height(56.dp)
+                .border(
+                    width = 1.dp,
+                    color = if (selectedBank != null) Color(0xFF24A85D) else Color(0x0A000000),
+                    shape = RoundedCornerShape(size = 100.dp)
+                ),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = Color(0xFFF2F3F5),
                 unfocusedContainerColor = Color(0xFFF2F3F5),
-                focusedBorderColor = Color(0xFF24A85D),
-                unfocusedBorderColor = Color(0x0A000000)
+                disabledContainerColor = Color(0xFFF2F3F5),
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent,
+                disabledBorderColor = Color.Transparent
             ),
             textStyle = TextStyle(
                 fontSize = 16.sp,
                 fontFamily = fzPoppins,
-                color = if (selectedOption != null) Color.Black else Color.Gray
+                color = if (selectedBank != null) Color.Black else Color.Gray
             )
         )
-
         ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false }
         ) {
-            options.forEach { item ->
+            banks.forEach { bank ->
                 DropdownMenuItem(
-                    text = { Text(item) },
+                    text = { Text(bank.name) },
                     onClick = {
-                        onOptionSelected(item)
+                        onBankSelected(bank.code)
                         expanded = false
                     }
                 )

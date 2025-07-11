@@ -7,12 +7,14 @@ import com.f19.model.request.SubmitLoginBody
 import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationBody
+import com.f19.model.response.AddItemListBankParam
 import com.f19.model.response.BaseResponse
 import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
+import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.RegisterResponse
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
@@ -130,5 +132,14 @@ interface UserApi {
     @DELETE("contacts/v1/bank-account-blacklist/{id}")
     suspend fun deleteItemBlackList(
         @Path("id") id: String
+    ): UpdateAvatarResponse
+    @GET("cms/v1/banks")
+    suspend fun getListBank(
+        @Query("page") page: Int,
+        @Query("size") size: Int
+    ): GetListBankResponse
+    @GET("contacts/v1/bank-account-blacklist")
+    suspend fun addItemToBankList(
+        @Body param: AddItemListBankParam
     ): UpdateAvatarResponse
 }

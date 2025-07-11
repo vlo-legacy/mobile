@@ -1,15 +1,15 @@
-package com.f19.general_setting.black_list_account_number.ui.viewmodel
+package com.f19.general_setting.add_black_list_account_number.ui.viewmodel
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.domain.di.ErrorMessages
-import com.f19.domain.usecase.user.GetBlackListUseCase
+import com.f19.domain.usecase.user.AddItemListBankUseCase
+import com.f19.domain.usecase.user.GetListBankUseCase
 import com.f19.general_setting.add_black_list_account_number.ui.event.AddBlackListEvent
 import com.f19.general_setting.add_black_list_account_number.ui.state.AddBlackListState
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.response.AccountBlocked
-import com.f19.model.response.BlackListResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,14 +18,53 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+
 @HiltViewModel
 class AddBlackListViewModel @Inject constructor(
-    private val getBlackListUseCase: GetBlackListUseCase,
-    private val userSettingLocalRepository: UserSettingLocalRepository
+    private val getListBankUseCase: GetListBankUseCase,
+    private val addItemListBankUseCase: AddItemListBankUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AddBlackListState())
     val state: StateFlow<AddBlackListState> = _state.asStateFlow()
+
+    init {
+        fetchBanks()
+    }
+
+    private fun fetchBanks() {
+        viewModelScope.launch {
+            try {
+                val result = getListBankUseCase.execute(0, 20)
+                result.onSuccess { response ->
+                    _state.update { currentState ->
+                        currentState.copy(
+                            banks = response.data?.content ?: emptyList(),
+                            error = null,
+                            successMessage = "Lấy danh sách ngân hàng thành công"
+                        )
+                    }
+                    Log.d("AddBlackListViewModel", "Fetched banks: ${response.data?.content}")
+                }.onFailure { e ->
+                    _state.update {
+                        it.copy(
+                            error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
+                            successMessage = null
+                        )
+                    }
+                    Log.e("AddBlackListViewModel", "Failed to fetch banks: ${e.message}")
+                }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
+                        successMessage = null
+                    )
+                }
+                Log.e("AddBlackListViewModel", "Error fetching banks: $e")
+            }
+        }
+    }
 
     fun onEvent(event: AddBlackListEvent) {
         when (event) {
@@ -44,6 +83,9 @@ class AddBlackListViewModel @Inject constructor(
             is AddBlackListEvent.UpdateTime -> {
                 _state.update { it.copy(time = event.time) }
             }
+            is AddBlackListEvent.SelectBank -> {
+                _state.update { it.copy(selectedBankCode = event.bankCode) }
+            }
             is AddBlackListEvent.Submit -> {
                 submitForm()
             }
@@ -54,18 +96,18 @@ class AddBlackListViewModel @Inject constructor(
         _state.update { it.copy(isLoading = true, error = null) }
         viewModelScope.launch {
             try {
-                // TODO: Implement API call to submit form data
+                val selectedBank = _state.value.banks.find { it.code == _state.value.selectedBankCode }
                 val newAccount = AccountBlocked(
                     id = "", // Generate or fetch ID from API
-                    bankName = "", // Fetch from bankCode if needed
-                    bankCode = _state.value.bankCode,
+                    bankName = selectedBank?.name ?: "",
+                    bankCode = _state.value.selectedBankCode ?: "",
                     countryName = "", // Fetch if needed
                     countryCode = "", // Fetch if needed
                     accountName = _state.value.accountName,
                     accountNumber = _state.value.accountNumber,
-                    bankImageUrl = "" // Fetch if needed
+                    bankImageUrl = selectedBank?.imageUrl ?: ""
                 )
-                // Gọi API để thêm tài khoản (ví dụ)
+                // Gọi API để thêm tài khoản
                 // userSettingLocalRepository.addBlockedAccount(newAccount)
                 _state.update { it.copy(isLoading = false, isSubmitted = true) }
                 Log.d("AddBlackListViewModel", "Form submitted: $newAccount")
