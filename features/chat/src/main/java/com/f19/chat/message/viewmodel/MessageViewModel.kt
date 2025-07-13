@@ -30,7 +30,7 @@ data class Message(
     val text: String,
     val timestamp: Long,
     val isSent: Boolean,
-    var isRead: Boolean = false // Thêm trường isRead để theo dõi trạng thái đã đọc
+    var isRead: Boolean = false
 )
 
 data class SimInfo(
@@ -68,6 +68,10 @@ class MessageViewModel @Inject constructor(
     private val _selectedSim = MutableStateFlow<SimInfo?>(null)
     val selectedSim: StateFlow<SimInfo?> = _selectedSim
 
+    // Thêm StateFlow cho số điện thoại
+    private val _phoneNumber = MutableStateFlow<String?>(null)
+    val phoneNumber: StateFlow<String?> = _phoneNumber
+
     fun updatePermissionStatus() {
         _hasSmsPermission.value = hasPermission()
     }
@@ -104,6 +108,9 @@ class MessageViewModel @Inject constructor(
             _error.value = null
             if (hasPermission()) {
                 try {
+                    // Lấy số điện thoại trước
+                    _phoneNumber.value = getPhoneNumberFromThreadId(threadId)
+
                     val cursor = context.contentResolver.query(
                         Telephony.Sms.CONTENT_URI,
                         arrayOf(
@@ -186,7 +193,7 @@ class MessageViewModel @Inject constructor(
                     put(Telephony.Sms.BODY, text)
                     put(Telephony.Sms.DATE, System.currentTimeMillis())
                     put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT)
-                    put(Telephony.Sms.READ, 1) // Đánh dấu đã đọc ngay khi gửi
+                    put(Telephony.Sms.READ, 1)
                 }
                 context.contentResolver.insert(Telephony.Sms.CONTENT_URI, values)
 
@@ -221,7 +228,6 @@ class MessageViewModel @Inject constructor(
         return phoneNumber ?: throw IllegalStateException("Không tìm thấy số điện thoại cho threadId: $threadId")
     }
 
-    // Phương thức để đánh dấu tin nhắn là đã đọc và hủy thông báo
     fun markMessagesAsRead(threadId: Long) {
         viewModelScope.launch {
             if (hasPermission()) {

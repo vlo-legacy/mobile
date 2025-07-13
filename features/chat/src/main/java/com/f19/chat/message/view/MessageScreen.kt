@@ -4,12 +4,14 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
@@ -17,13 +19,13 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -33,7 +35,9 @@ import com.f19.chat.message.viewmodel.MessageViewModel
 import com.f19.chat.message.viewmodel.SimInfo
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
+import com.f19.designsystem.extensions.square
 import com.f19.resource.R
+import fzPoppins
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,10 +51,15 @@ fun MessageScreen(
         topBar = {
             TopAppBar(
                 title = {
+                    val phoneNumber by viewModel.phoneNumber.collectAsState()
                     Text(
-                        text = "Nhắn tin",
-                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp),
-                        color = Color(0xFF2196F3)
+                        text = phoneNumber ?: "Đang tải...", // Hiển thị số điện thoại hoặc "Đang tải..." nếu chưa có
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFF333333),
+                            letterSpacing = 0.25.sp,
+                        )
                     )
                 },
                 navigationIcon = {
@@ -61,7 +70,7 @@ fun MessageScreen(
                     }) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = "Quay lại"
                         )
                     }
                 },
@@ -198,7 +207,7 @@ fun MessageScreen(
                 }
             }
 
-            LoadingOverlay(isLoading = viewModel.isLoading.collectAsState().value, title = "Loading ...") {
+            LoadingOverlay(isLoading = viewModel.isLoading.collectAsState().value, title = "Đang tải...") {
                 var showSheet by remember { mutableStateOf(false) }
 
                 if (showSheet) {
@@ -277,60 +286,65 @@ fun MessageScreen(
                         }
                     }
 
+                    Spacer(modifier = Modifier.height(10.dp))
+                    OutlinedTextField(
+                        value = messageText,
+                        onValueChange = { messageText = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .padding(horizontal = 16.dp),
+                        placeholder = {
+                            Text(
+                                "Gửi SMS", style = TextStyle(
+                                    fontSize = 16.sp,
+                                    lineHeight = 24.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFFA1A1A1),
+                                )
+                            )
+                        },
+                        shape = RoundedCornerShape(100.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0x0A000000),
+                            unfocusedBorderColor = Color(0x0A000000),
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(
-                            modifier = Modifier
-                                .clickable {
-                                    if (hasPhoneStatePermission) {
-                                        showSheet = true
-                                    } else {
-                                        showPhoneStatePermissionDialog = true
-                                    }
-                                }
-                                .padding(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            Text(
-                                text = selectedSim?.displayName ?: "Chọn SIM",
-                                style = TextStyle(fontSize = 16.sp, color = Color.Black)
+                            Icon(
+                                painter = painterResource(id = R.drawable.setting),
+                                contentDescription = "Emoji",
+                                tint = Color.Gray,
+                                modifier = Modifier.size(24.dp)
                             )
                             Icon(
-                                imageVector = Icons.Default.ArrowDropDown,
-                                contentDescription = "Chọn SIM",
-                                tint = Color.Black
+                                painter = painterResource(id = R.drawable.setting),
+                                contentDescription = "Đính kèm",
+                                tint = Color.Gray,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Icon(
+                                painter = painterResource(id = R.drawable.setting),
+                                contentDescription = "Micro",
+                                tint = Color.Gray,
+                                modifier = Modifier.size(24.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        BasicTextField(
-                            value = messageText,
-                            onValueChange = { messageText = it },
-                            modifier = Modifier
-                                .weight(1f)
-                                .background(Color(0xFFF5F5F5), RoundedCornerShape(8.dp))
-                                .padding(12.dp),
-                            textStyle = TextStyle(
-                                fontSize = 16.sp,
-                                color = Color.Black
-                            ),
-                            decorationBox = { innerTextField ->
-                                Box {
-                                    if (messageText.isEmpty()) {
-                                        Text(
-                                            text = "Nhập tin nhắn...",
-                                            color = Color.Gray,
-                                            fontSize = 16.sp
-                                        )
-                                    }
-                                    innerTextField()
-                                }
-                            }
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
+
                         IconButton(
                             onClick = {
                                 if (messageText.isNotBlank()) {
@@ -342,16 +356,28 @@ fun MessageScreen(
                                     }
                                 }
                             },
-                            enabled = messageText.isNotBlank() && selectedSim != null
+                            enabled = messageText.isNotBlank()
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Send,
-                                contentDescription = "Gửi",
-                                tint = if (messageText.isNotBlank() && selectedSim != null) Color(0xFF2196F3) else Color.Gray
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .background(
+                                        color = if (messageText.isNotBlank()) Color(0xFF24A85D) else Color.Gray,
+                                        shape = CircleShape
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_send_mess),
+                                    contentDescription = "Micro",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
-                    Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))
+
+
                 }
             }
         }
