@@ -55,6 +55,7 @@ import com.f19.call.model.RecentCall
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.action_bar.ContextualActionBar
+import com.f19.designsystem.components.textfield.AnimatedSearchField
 import com.f19.designsystem.extensions.square
 import com.f19.phone.ui.state.Seg
 import com.f19.phone.ui.view.component.ConfirmBlockDialog
@@ -363,39 +364,46 @@ fun PhoneScreen(
                     onSelectAll = { viewModel.selectAllOrClear() },
                 )
             } else {
-                OutlinedTextField(
-                    value = state.searchQuery,
-                    onValueChange = {},
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .square(100.dp)
-                        .padding(horizontal = 15.dp),
-                    placeholder = {
-                        Text(
-                            "Tìm kiếm số điện thoại", style = TextStyle(
-                                fontSize = 16.sp,
-                                lineHeight = 24.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(400),
-                                color = Color(0xFFA1A1A1),
+//                OutlinedTextField(
+//                    value = state.searchQuery,
+//                    onValueChange = {},
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .height(56.dp)
+//                        .square(100.dp)
+//                        .padding(horizontal = 15.dp),
+//                    placeholder = {
+//                        Text(
+//                            "Tìm kiếm số điện thoại", style = TextStyle(
+//                                fontSize = 16.sp,
+//                                lineHeight = 24.sp,
+//                                fontFamily = fzPoppins,
+//                                fontWeight = FontWeight(400),
+//                                color = Color(0xFFA1A1A1),
+//
+//                                )
+//                        )
+//                    },
+//                    leadingIcon = {
+//                        Image(
+//                            painter = painterResource(id = R.drawable.ic_search),
+//                            contentDescription = null,
+//                            modifier = Modifier
+//                                .size(17.dp)
+//                        )
+//                    },
+//                    shape = RoundedCornerShape(100.dp),
+//                    colors = OutlinedTextFieldDefaults.colors(
+//                        focusedBorderColor = Color(0xFF24A85D),
+//                        unfocusedBorderColor = Color(0x0A000000),
+//                    )
+//                )
 
-                                )
-                        )
+                AnimatedSearchField(
+                    searchQuery   = state.searchQuery,
+                    onClick       = {
+                        navController.navigate(Destination.Search.path)
                     },
-                    leadingIcon = {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_search),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(17.dp)
-                        )
-                    },
-                    shape = RoundedCornerShape(100.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF24A85D),
-                        unfocusedBorderColor = Color(0x0A000000),
-                    )
                 )
             }
             Row(

@@ -36,6 +36,7 @@ import com.f19.general_setting.setting.navigation.generalSetting
 import com.f19.general_setting.setting_notification.navigation.settingNotification
 import com.f19.general_setting.viewed_me.navigation.viewedMe
 import com.f19.home_container.navigation.homeContainer
+import com.f19.search_screen.navigation.search
 import com.f19.view_profile.navigation.viewProfile
 import com.f19.truecaller.viewmodel.MainViewModel
 
@@ -77,10 +78,7 @@ fun NavGraph(
         ) {
             homeContainer(navController = navHostController,snackbarViewModel=snackbarViewModel)
             viewProfile(navController = navHostController)
-//            dialog("diler",dialogProperties = DialogProperties(
-//                usePlatformDefaultWidth = false,
-//            )) { DialerScreen(onDismiss = { navHostController.popBackStack() })}
-//            composable("dialer") { DialerScreen() }
+            search(navController = navHostController)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,
