@@ -173,13 +173,16 @@ fun BankDropdown(
                 disabledContainerColor = Color(0xFFF2F3F5),
                 focusedBorderColor = Color.Transparent,
                 unfocusedBorderColor = Color.Transparent,
-                disabledBorderColor = Color.Transparent
+                disabledBorderColor = Color.Transparent,
+                focusedTextColor = if (selectedBank != null) Color.Black else Color.Gray, // Đảm bảo text color không bị ảnh hưởng
+                unfocusedTextColor = if (selectedBank != null) Color.Black else Color.Gray
             ),
             textStyle = TextStyle(
                 fontSize = 16.sp,
                 fontFamily = fzPoppins,
                 color = if (selectedBank != null) Color.Black else Color.Gray
-            )
+            ),
+            shape = RoundedCornerShape(size = 100.dp) // Đảm bảo shape của text field khớp với border
         )
         ExposedDropdownMenu(
             expanded = expanded,

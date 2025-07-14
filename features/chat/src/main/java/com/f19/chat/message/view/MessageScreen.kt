@@ -23,6 +23,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -54,6 +55,24 @@ fun MessageScreen(
     viewModel: MessageViewModel = hiltViewModel()
 ) {
     val focusManager = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+    var showFab by remember { mutableStateOf(false) }
+
+    // Thu thập trạng thái messages từ ViewModel
+    val messages by viewModel.messages.collectAsState()
+
+    // Theo dõi trạng thái cuộn để hiển thị FAB
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo }
+            .collect { layoutInfo ->
+                val totalItems = messages.size
+                val visibleItems = layoutInfo.visibleItemsInfo
+                val lastVisibleItem = visibleItems.lastOrNull()
+                showFab = totalItems > 0 && (lastVisibleItem?.index ?: -1) < totalItems - 1
+            }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -88,6 +107,30 @@ fun MessageScreen(
                 )
             )
         },
+        floatingActionButton = {
+            if (showFab && messages.isNotEmpty()) { // Chỉ hiển thị FAB khi cuộn lên và không thấy tin nhắn cuối
+                FloatingActionButton(
+                    onClick = {
+                        scope.launch {
+                            listState.animateScrollToItem(messages.size - 1) // Cuộn đến tin nhắn cuối
+                        }
+                    },
+                    modifier = Modifier
+                        .padding(bottom = DeviceUtils.navigationBarHeight() + 70.dp) // Padding từ cạnh dưới
+                        .size(24.dp),
+                    elevation = FloatingActionButtonDefaults.elevation(0.dp), // Đặt elevation = 0.dp để loại bỏ bóng
+                    containerColor = Color.Transparent, // Màu trong suốt
+                    content = {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_arrow_up_circle),
+                            contentDescription = "Scroll to bottom",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                )
+            }
+        },
         content = { padding ->
             val threadIdLong = threadId.toLongOrNull() ?: 0L
             LaunchedEffect(threadIdLong) {
@@ -105,7 +148,6 @@ fun MessageScreen(
             val hasPhoneStatePermission by viewModel.hasPhoneStatePermission.collectAsState()
             val simInfoList by viewModel.simInfoList.collectAsState()
             val selectedSim by viewModel.selectedSim.collectAsState()
-            val messages by viewModel.messages.collectAsState()
 
             var showReadPermissionDialog by remember { mutableStateOf(!hasSmsPermission) }
             var showSendPermissionDialog by remember { mutableStateOf(false) }
@@ -206,8 +248,6 @@ fun MessageScreen(
             }
 
             val sheetState = rememberModalBottomSheetState()
-            val scope = rememberCoroutineScope()
-            val listState = rememberLazyListState()
 
             LaunchedEffect(messages, messageText) {
                 if (messages.isNotEmpty()) {
@@ -271,12 +311,26 @@ fun MessageScreen(
                         .fillMaxSize()
                         .padding(padding)
                         .imePadding()
-                        .pointerInput(Unit) {  // Thêm modifier này để detect tap ngoài và clear focus
+                        .pointerInput(Unit) {
                             detectTapGestures(onTap = {
-                                focusManager.clearFocus()  // Unfocus và ẩn bàn phím khi tap ngoài
+                                focusManager.clearFocus()
                             })
                         }
                 ) {
+                    // Thêm shadow ở phía trên của LazyColumn
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(0.5.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
+                            .shadow(
+                                elevation = 0.5.dp,
+                                shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
+                                clip = false // Cho phép bóng lan ra phía trên
+                            )
+                    ) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                    }
+
                     val error by viewModel.error.collectAsState()
 
                     if (error != null) {
@@ -298,14 +352,26 @@ fun MessageScreen(
                             }
                         }
                     }
-
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(0.5.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
+                            .shadow(
+                                elevation = 0.5.dp,
+                                shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
+                                clip = false // Cho phép bóng lan ra phía trên
+                            )
+                    ) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                    }
                     Spacer(modifier = Modifier.height(10.dp))
+
                     OutlinedTextField(
                         value = messageText,
                         onValueChange = { messageText = it },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(50.dp)
+                            .height(51.dp)
                             .padding(horizontal = 12.dp),
                         placeholder = {
                             Text(
@@ -339,8 +405,8 @@ fun MessageScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Box(
-                                modifier = Modifier.size(20.dp), // Kích thước của icon và chữ
-                                contentAlignment = Alignment.Center // Canh giữa nội dung trong Box
+                                modifier = Modifier.size(20.dp),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_sms),
@@ -359,8 +425,8 @@ fun MessageScreen(
                                 )
                             }
                             Box(
-                                modifier = Modifier.size(20.dp), // Kích thước của icon và chữ
-                                contentAlignment = Alignment.Center // Canh giữa nội dung trong Box
+                                modifier = Modifier.size(20.dp),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_chat),
@@ -375,13 +441,12 @@ fun MessageScreen(
                                         fontFamily = fzPoppins,
                                         fontWeight = FontWeight(600),
                                         color = Color(0xFF8E8E93),
-
-                                        )
+                                    )
                                 )
                             }
                         }
 
-                        Row (
+                        Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(20.dp)
                         ) {
@@ -435,8 +500,6 @@ fun MessageScreen(
                             }
                         }
                     }
-
-
                 }
             }
         }
