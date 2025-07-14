@@ -159,6 +159,7 @@ fun ConversationScreen(
                     containerColor = UIConstants.PrimaryColor,
                     modifier = Modifier.size(UIConstants.FabSize),
                     elevation = FloatingActionButtonDefaults.elevation()
+
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_pencil),

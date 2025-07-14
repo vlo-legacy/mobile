@@ -144,7 +144,7 @@ class OtpCheckViewModel @Inject constructor(
                                     checkOtpResponse = response,
                                     error = when {
                                         response.code == 200 -> null
-                                        response.id == 4040003.0 -> response.message
+                                        response.id == 400135.0 -> response.message
                                         else -> ErrorMessages.UNKNOWN_ERROR// Hoặc null nếu muốn
                                     },
                                     successMessage = "Thânh công"

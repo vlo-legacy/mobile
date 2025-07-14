@@ -12,9 +12,10 @@ import com.f19.model.response.VerifyOtpData
 fun CreateNameRouter(
     navController: NavController,
     phoneNumber: String?,
-    idCreate: String?,
     snackbarViewModel: AppSnackbarViewModel,
     viewModel: CreateNameViewModel = hiltViewModel(),
+    otp: String?,
+    flow: String?,
 ) {
     // Lấy VerifyOtpResponse từ SavedStateHandle
     val verifyOtpData = navController.previousBackStackEntry?.savedStateHandle?.get<VerifyOtpData>("verifyOtp")
@@ -23,9 +24,10 @@ fun CreateNameRouter(
     CreateNameScreen(
         navController = navController,
         phoneNumber = phoneNumber,
-        idCreate = idCreate,
         viewModel = viewModel,
         verifyOtpData = verifyOtpData,
         snackbarViewModel=snackbarViewModel,
+        otp=otp,
+        flow=flow
     )
 }

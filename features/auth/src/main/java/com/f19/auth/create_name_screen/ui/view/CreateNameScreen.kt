@@ -49,17 +49,18 @@ import fzPoppins
 fun CreateNameScreen(
     navController: NavController,
     phoneNumber: String?,
-    idCreate: String?,
     viewModel: CreateNameViewModel = hiltViewModel(),
     verifyOtpData: VerifyOtpData?,
     snackbarViewModel: AppSnackbarViewModel,
+    otp: String?,
+    flow: String?,
 ) {
     val state by viewModel.state.collectAsState()
     val focusManager = LocalFocusManager.current
 
     // Debug giá trị đầu vào
     LaunchedEffect(Unit) {
-        println("CreateNameScreen: phoneNumber=$phoneNumber, idCreate=$idCreate, verifyOtpData=$verifyOtpData")
+        println("CreateNameScreen: phoneNumber=$phoneNumber,verifyOtpData=$verifyOtpData")
     }
 
     // Điều hướng khi cập nhật tên thành công
@@ -162,10 +163,11 @@ fun CreateNameScreen(
                     Button(
                         onClick = {
                             viewModel.onEvent(CreateNameScreenEvent.CompleteClicked)
-                            viewModel.createName(
+                            viewModel.createName2(
                                 phoneNumber = phoneNumber ?: "",
-                                idCreate = idCreate ?: "",
-                                fullName = state.name
+                                fullName = state.name,
+                                flow=flow?: "",
+                                otp=otp?: "",
                             )
                         },
                         enabled = state.name.isNotBlank() && !state.isLoading,

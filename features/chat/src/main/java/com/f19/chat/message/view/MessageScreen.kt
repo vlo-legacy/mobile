@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -33,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.chat.conversation.event.ConversationEvent
+import com.f19.chat.conversation.view.UIConstants
 import com.f19.chat.message.viewmodel.Message
 import com.f19.chat.message.viewmodel.MessageViewModel
 import com.f19.chat.message.viewmodel.SimInfo
@@ -302,8 +305,8 @@ fun MessageScreen(
                         onValueChange = { messageText = it },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(56.dp)
-                            .padding(horizontal = 16.dp),
+                            .height(50.dp)
+                            .padding(horizontal = 12.dp),
                         placeholder = {
                             Text(
                                 "Gửi SMS", style = TextStyle(
