@@ -56,7 +56,6 @@ import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.action_bar.ContextualActionBar
 import com.f19.designsystem.components.textfield.AnimatedSearchField
-import com.f19.designsystem.extensions.square
 import com.f19.phone.ui.state.Seg
 import com.f19.phone.ui.view.component.ConfirmBlockDialog
 import com.f19.phone.ui.view.component.UnBlockDialog
