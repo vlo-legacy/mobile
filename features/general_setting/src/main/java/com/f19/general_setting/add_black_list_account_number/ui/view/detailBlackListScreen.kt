@@ -1,4 +1,4 @@
-package com.f19.general_setting.black_list_account_number.ui.view
+package com.f19.general_setting.add_black_list_account_number.ui.view
 
 import android.annotation.SuppressLint
 import android.util.Log
@@ -34,7 +34,6 @@ import com.f19.general_setting.add_black_list_account_number.ui.event.AddBlackLi
 import com.f19.general_setting.add_black_list_account_number.ui.viewmodel.AddBlackListViewModel
 import com.f19.model.response.BankInfo
 import fzPoppins
-import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")

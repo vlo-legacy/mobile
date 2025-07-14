@@ -60,6 +60,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object ViewedMe : Destination(path = "viewed_me"){}
     data object BlackList : Destination(path = "black_list"){}
     data object AddBlackList : Destination(path = "add_black_list"){}
+    data object DetailBlackList : Destination(path = "detail_black_list"){}
     data object BlockManage : Destination(path = "block_manage"){}
     data object ListBlock : Destination(path = "list_block"){}
     data object ViewProfile : Destination(path = "view_profile"){}
