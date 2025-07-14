@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,6 +24,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +50,7 @@ fun MessageScreen(
     threadId: String,
     viewModel: MessageViewModel = hiltViewModel()
 ) {
+    val focusManager = LocalFocusManager.current
     Scaffold(
         topBar = {
             TopAppBar(
@@ -56,6 +60,7 @@ fun MessageScreen(
                         text = phoneNumber ?: "Đang tải...", // Hiển thị số điện thoại hoặc "Đang tải..." nếu chưa có
                         style = TextStyle(
                             fontSize = 18.sp,
+                            fontFamily = fzPoppins,
                             fontWeight = FontWeight(500),
                             color = Color(0xFF333333),
                             letterSpacing = 0.25.sp,
@@ -75,8 +80,8 @@ fun MessageScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
+                    containerColor = Color.White,
+                    titleContentColor = Color.White
                 )
             )
         },
@@ -263,6 +268,11 @@ fun MessageScreen(
                         .fillMaxSize()
                         .padding(padding)
                         .imePadding()
+                        .pointerInput(Unit) {  // Thêm modifier này để detect tap ngoài và clear focus
+                            detectTapGestures(onTap = {
+                                focusManager.clearFocus()  // Unfocus và ẩn bàn phím khi tap ngoài
+                            })
+                        }
                 ) {
                     val error by viewModel.error.collectAsState()
 
@@ -307,12 +317,12 @@ fun MessageScreen(
                         },
                         shape = RoundedCornerShape(100.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color(0x0A000000),
-                            unfocusedBorderColor = Color(0x0A000000),
+                            focusedBorderColor = Color(0x33000000),
+                            unfocusedBorderColor = Color(0x33000000),
                         )
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
 
                     Row(
                         modifier = Modifier
@@ -323,56 +333,102 @@ fun MessageScreen(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.setting),
-                                contentDescription = "Emoji",
-                                tint = Color.Gray,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Icon(
-                                painter = painterResource(id = R.drawable.setting),
-                                contentDescription = "Đính kèm",
-                                tint = Color.Gray,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Icon(
-                                painter = painterResource(id = R.drawable.setting),
-                                contentDescription = "Micro",
-                                tint = Color.Gray,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-
-                        IconButton(
-                            onClick = {
-                                if (messageText.isNotBlank()) {
-                                    if (hasSendSmsPermission) {
-                                        viewModel.sendMessage(threadIdLong, messageText)
-                                        messageText = ""
-                                    } else {
-                                        showSendPermissionDialog = true
-                                    }
-                                }
-                            },
-                            enabled = messageText.isNotBlank()
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .background(
-                                        color = if (messageText.isNotBlank()) Color(0xFF24A85D) else Color.Gray,
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
+                                modifier = Modifier.size(20.dp), // Kích thước của icon và chữ
+                                contentAlignment = Alignment.Center // Canh giữa nội dung trong Box
                             ) {
                                 Icon(
-                                    painter = painterResource(id = R.drawable.ic_send_mess),
-                                    contentDescription = "Micro",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
+                                    painter = painterResource(id = R.drawable.ic_sms),
+                                    contentDescription = "SMS",
+                                    tint = Color(0xFF24A85D),
+                                    modifier = Modifier.size(20.dp)
                                 )
+                                Text(
+                                    text = "SMS",
+                                    style = TextStyle(
+                                        fontSize = 5.25.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(600),
+                                        color = Color(0xFFFFFFFF),
+                                    )
+                                )
+                            }
+                            Box(
+                                modifier = Modifier.size(20.dp), // Kích thước của icon và chữ
+                                contentAlignment = Alignment.Center // Canh giữa nội dung trong Box
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_chat),
+                                    contentDescription = "Chat",
+                                    tint = Color(0xFFEDEDED),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = "Chat",
+                                    style = TextStyle(
+                                        fontSize = 5.25.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(600),
+                                        color = Color(0xFF8E8E93),
+
+                                        )
+                                )
+                            }
+                        }
+
+                        Row (
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(20.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_face),
+                                contentDescription = "Icon",
+                                tint = Color(0xFF9E9E9E),
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_tag),
+                                contentDescription = "Đính kèm",
+                                tint = Color(0xFF9E9E9E),
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_micro),
+                                contentDescription = "Microphone",
+                                tint = Color(0xFF9E9E9E),
+                                modifier = Modifier.size(20.dp)
+                            )
+                            IconButton(
+                                onClick = {
+                                    if (messageText.isNotBlank()) {
+                                        if (hasSendSmsPermission) {
+                                            viewModel.sendMessage(threadIdLong, messageText)
+                                            messageText = ""
+                                        } else {
+                                            showSendPermissionDialog = true
+                                        }
+                                    }
+                                },
+                                enabled = messageText.isNotBlank()
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .background(
+                                            color = if (messageText.isNotBlank()) Color(0xFF24A85D) else Color.Gray,
+                                            shape = CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_send_mess),
+                                        contentDescription = "Micro",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -412,12 +468,14 @@ fun MessageItem(message: Message) {
                 Text(
                     text = message.text,
                     fontSize = 16.sp,
+                    fontFamily = fzPoppins,
                     color = if (message.isRead) Color.Black else Color.Gray
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = formatTimestamp(message.timestamp),
                     fontSize = 12.sp,
+                    fontFamily = fzPoppins,
                     color = Color.Gray
                 )
             }
