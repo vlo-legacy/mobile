@@ -13,31 +13,38 @@ fun NavGraphBuilder.createName(navController: NavController,snackbarViewModel: A
     composable(
         route = Destination.CreateName.withArgsFormat(
             Destination.CreateName.phoneNumber,
-            Destination.CreateName.idCreate,
+            Destination.CreateName.otp,
+            Destination.CreateName.flow,
         ),
         arguments = listOf(
             navArgument(Destination.CreateName.phoneNumber) {
                 type = NavType.StringType
                 nullable = false
             },
-            navArgument(Destination.CreateName.idCreate) {
+            navArgument(Destination.CreateName.otp) {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            },
+            navArgument(Destination.CreateName.flow) {
                 type = NavType.StringType
                 nullable = true
                 defaultValue = null
             },
         ),
         deepLinks = listOf(navDeepLink {
-            uriPattern = "create_name://${Destination.CreateName.path}/{${Destination.CreateName.phoneNumber}}/{${Destination.CreateName.idCreate}}"
+            uriPattern = "create_name://${Destination.CreateName.path}/{${Destination.CreateName.phoneNumber}}/{${Destination.CreateName.otp}}/{${Destination.CreateName.flow}}"
         })
     ) { backStackEntry ->
         val phoneNumber = backStackEntry.arguments?.getString(Destination.CreateName.phoneNumber) ?: ""
-        val idCreate = backStackEntry.arguments?.getString(Destination.CreateName.idCreate) ?: ""
-
+        val otp = backStackEntry.arguments?.getString(Destination.CreateName.otp) ?: ""
+        val flow = backStackEntry.arguments?.getString(Destination.CreateName.flow) ?: ""
         CreateNameRouter(
             navController = navController,
-            idCreate=idCreate,
             phoneNumber=phoneNumber,
             snackbarViewModel=snackbarViewModel,
+            otp=otp,
+            flow=flow,
         )
     }
 }

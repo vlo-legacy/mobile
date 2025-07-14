@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.resource.R
+import fzPoppins
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -70,9 +71,10 @@ fun ConversationItem(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
+                    fontFamily = fzPoppins,
                     text = conversation.phoneNumber.take(2),
                     color = Color.White,
-                    fontSize = 20.sp
+                    fontSize = 22.sp,
                 )
             }
 
@@ -86,6 +88,7 @@ fun ConversationItem(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
+                        fontFamily = fzPoppins,
                         text = conversation.unreadCount.toString(),
                         color = Color.White,
                         fontSize = 12.sp
@@ -105,15 +108,17 @@ fun ConversationItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
+                    fontFamily = fzPoppins,
                     text = conversation.contactName ?: conversation.phoneNumber,
-                    fontSize = 14.sp,
+                    fontSize = 16.sp,
                     lineHeight = 24.sp,
                     fontWeight = FontWeight(600),
                     color = if (conversation.unreadCount > 0) Color(0xFF131313) else Color(0xFF131313)
                 )
                 Text(
+                    fontFamily = fzPoppins,
                     text = formatTimestamp(conversation.timestamp),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     color = if (conversation.unreadCount > 0) Color.Black else Color.Gray
                 )
             }

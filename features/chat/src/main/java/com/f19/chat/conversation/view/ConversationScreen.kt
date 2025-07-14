@@ -2,13 +2,8 @@ package com.f19.chat.conversation.view
 
 import android.Manifest
 import android.app.Activity
-import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.os.Build
-import android.provider.Settings
-import android.provider.Telephony
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
@@ -33,7 +28,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -43,90 +37,85 @@ import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.view.widget.ConversationItem
+import com.f19.chat.conversation.view.widget.LockedScreen
+import com.f19.chat.conversation.view.widget.MultiSelectTopBar
 import com.f19.chat.conversation.view.widget.isDefaultSmsApp
 import com.f19.chat.conversation.viewmodel.ConversationSession
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.common.constants.Destination
 import com.f19.common.utils.requestDefaultSmsRole
+import com.f19.designsystem.components.dilog.LDialog
 import com.f19.resource.R
 import fzPoppins
+
+// Định nghĩa UIConstants ở cấp độ package
+object UIConstants {
+    val PrimaryColor = Color(0xFF24A85D)
+    val SelectedChipColor = Color(0xFF6BC090)
+    val UnselectedChipColor = Color(0xFFBEBEBE)
+    val BackgroundColor = Color.White
+    val IconTint = Color(0xFF333333)
+    val ErrorColor = Color.Red
+    val FabSize = 51.dp
+    val IconSize = 20.dp
+    val SmallIconSize = 16.dp
+    val ChipSpacing = 3.dp
+    val ChipPadding = 4.dp
+    val TextPadding = 16.dp
+    val ButtonPadding = 8.dp
+    val DividerColor = Color(0x0A000000)
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConversationScreen(
     navController: NavController,
-    viewModel: ConversationViewModel
+    viewModel: ConversationViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     var showPermissionDialog by remember { mutableStateOf(!state.hasSmsPermission) }
-    var filterMenu by remember { mutableStateOf(false) }
-    var filterCallMenu by remember { mutableStateOf(false) }
+    var showFilterMenu by remember { mutableStateOf(false) }
     var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
 
-    // Launcher cho yêu cầu quyền
-    val requestPermissionsLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        android.util.Log.d("ConversationScreen", "Permissions result: $permissions")
+    // Launcher cho quyền và cài đặt
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
+        android.util.Log.d("ConversationScreen", "Kết quả quyền: $permissions")
         viewModel.onEvent(ConversationEvent.UpdatePermissionStatus)
         showPermissionDialog = !permissions.all { it.value }
         if (permissions.all { it.value }) viewModel.onEvent(ConversationEvent.LoadConversations)
     }
 
-    // Launcher cho yêu cầu SMS mặc định
-    val smsRoleLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
+    val smsRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val isDefault = result.resultCode == Activity.RESULT_OK
-        android.util.Log.d("ConversationScreen", "SMS default status: $isDefault")
+        android.util.Log.d("ConversationScreen", "Trạng thái SMS mặc định: $isDefault")
+        if (isDefault) {
+            android.util.Log.d("ConversationScreen", "Load tin nhắn")
+            viewModel.onEvent(ConversationEvent.LoadConversations)
+        }
     }
 
-    // Launcher cho yêu cầu thông báo
-    val notificationSettingsLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { }
-
-    // Launcher cho yêu cầu tối ưu hóa pin
-    val batteryOptimizationLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { }
-
+    // Xử lý điều hướng và quyền
     LaunchedEffect(state.isMessageLockEnabled, state.isAuthenticated, state.passcode, state.hasNavigatedToLockScreen) {
         if (state.isMessageLockEnabled && !state.isAuthenticated && !ConversationSession.isAuthenticatedInSession && !state.hasNavigatedToLockScreen) {
-            if (!state.passcode.isNullOrEmpty()) {
-                android.util.Log.d(
-                    "ConversationScreen",
-                    "Navigating to EnterPassword screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${ConversationSession.isAuthenticatedInSession}, HasNavigated=${state.hasNavigatedToLockScreen}"
-                )
-                viewModel.onEvent(ConversationEvent.EnterPassword(navController))
-            } else {
-                android.util.Log.d(
-                    "ConversationScreen",
-                    "No passcode set, navigating to CreatePasswordMessage screen: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, HasNavigated=${state.hasNavigatedToLockScreen}"
-                )
-                viewModel.onEvent(ConversationEvent.CreatePasswordMessage(navController))
-            }
-        } else {
-            android.util.Log.d(
-                "ConversationScreen",
-                "No navigation needed: Lock enabled=${state.isMessageLockEnabled}, Authenticated=${state.isAuthenticated}, SessionAuthenticated=${ConversationSession.isAuthenticatedInSession}, HasNavigated=${state.hasNavigatedToLockScreen}"
+            viewModel.onEvent(
+                if (state.passcode.isNullOrEmpty()) ConversationEvent.CreatePasswordMessage(navController)
+                else ConversationEvent.EnterPassword(navController)
             )
         }
     }
+
     LaunchedEffect(state.navigateToSettingMore) {
         if (state.navigateToSettingMore) {
-            navController.navigate(Destination.MessageSetting.path) {
-                launchSingleTop = true
-            }
+            navController.navigate(Destination.MessageSetting.path) { launchSingleTop = true }
             viewModel.onEvent(ConversationEvent.ResetNavigation)
         }
     }
 
     LaunchedEffect(state.hasSmsPermission) {
         if (!state.hasSmsPermission) {
-            android.util.Log.d("ConversationScreen", "Requesting permissions")
-            requestPermissionsLauncher.launch(
+            android.util.Log.d("ConversationScreen", "Yêu cầu quyền")
+            permissionLauncher.launch(
                 arrayOf(
                     Manifest.permission.READ_SMS,
                     Manifest.permission.RECEIVE_SMS,
@@ -136,59 +125,46 @@ fun ConversationScreen(
                 )
             )
         } else {
-            android.util.Log.d("ConversationScreen", "Permissions granted, loading conversations")
+            android.util.Log.d("ConversationScreen", "Quyền đã được cấp, tải hội thoại")
             viewModel.onEvent(ConversationEvent.LoadConversations)
         }
     }
 
     // Dialog xác nhận xóa
     if (showDeleteConfirmationDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirmationDialog = false },
-            title = { Text("Xác nhận xóa") },
-            text = { Text("Bạn có chắc chắn muốn xóa ${state.selectedItems.size} cuộc trò chuyện đã chọn? Hành động này không thể hoàn tác.") },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        viewModel.onEvent(ConversationEvent.DeleteSelectedConversations)
-                        showDeleteConfirmationDialog = false
-                        android.util.Log.d("ConversationScreen", "Confirmed deletion of ${state.selectedItems.size} conversations")
-                    }
-                ) {
-                    Text("Xác nhận")
-                }
+        LDialog(
+            titleText = "Xác nhận xóa",
+            descriptionText = "Bạn có chắc chắn muốn xóa ${state.selectedItems.size} cuộc trò chuyện đã chọn? Hành động này không thể hoàn tác.",
+            confirmText = "Xác nhận",
+            dismissText = "Hủy",
+            onDismiss = {
+                showDeleteConfirmationDialog = false
+                android.util.Log.d("ConversationScreen", "Hủy xóa")
             },
-            dismissButton = {
-                Button(
-                    onClick = {
-                        showDeleteConfirmationDialog = false
-                        android.util.Log.d("ConversationScreen", "Deletion canceled")
-                    }
-                ) {
-                    Text("Hủy")
-                }
+            onConfirm = {
+                viewModel.onEvent(ConversationEvent.DeleteSelectedConversations)
+                showDeleteConfirmationDialog = false
+                android.util.Log.d("ConversationScreen", "Xác nhận xóa ${state.selectedItems.size} cuộc trò chuyện")
             }
         )
     }
 
-    // Chỉ hiển thị nội dung nếu đã xác thực hoặc khóa không bật
+    // Giao diện chính
     if (!state.isMessageLockEnabled || state.isAuthenticated || ConversationSession.isAuthenticatedInSession) {
         Scaffold(
             floatingActionButton = {
                 FloatingActionButton(
-                    onClick = {
-                        viewModel.onEvent(ConversationEvent.CreateMessage(navController))
-                    },
+                    onClick = { viewModel.onEvent(ConversationEvent.CreateMessage(navController)) },
                     shape = CircleShape,
-                    containerColor = Color(0xff24A85D),
-                    modifier = Modifier.size(51.dp),
+                    containerColor = UIConstants.PrimaryColor,
+                    modifier = Modifier.size(UIConstants.FabSize),
                     elevation = FloatingActionButtonDefaults.elevation()
+
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_pencil),
                         contentDescription = null,
-                        modifier = Modifier
-                            .size(width = 26.dp, height = 22.dp)
+                        modifier = Modifier.size(width = 26.dp, height = 22.dp)
                     )
                 }
             }
@@ -197,7 +173,7 @@ fun ConversationScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .background(Color.White)
+                    .background(UIConstants.BackgroundColor)
             ) {
                 if (state.selectionMode) {
                     MultiSelectTopBar(
@@ -207,458 +183,194 @@ fun ConversationScreen(
                         onMarkAsReadClick = { viewModel.onEvent(ConversationEvent.MarkSelectedConversationsAsRead) }
                     )
                 } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                    ) {
-                        TopAppBar(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            title = {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                                    modifier = Modifier
-                                        .horizontalScroll(rememberScrollState())
-                                        .background(Color(0xFFFFFFFF), RoundedCornerShape(8.dp))
-                                ) {
-                                    listOf(
-                                        Seg.INBOX to "Hộp thư đến",
-                                        Seg.UNREAD to "Chưa đọc",
-                                        Seg.OTP to "OTP",
-                                        Seg.BLOCKED to "Chặn"
-                                    ).forEach { (seg, label) ->
-                                        val isSelected = seg == state.selectedSeg
-                                        val conversationCount = when (seg) {
-                                            Seg.INBOX -> state.allConversations.count { !it.isBlocked }
-                                            Seg.UNREAD -> state.allConversations.count { it.unreadCount > 0 && !it.isBlocked }
-                                            Seg.OTP -> state.allConversations.count { it.lastMessage.contains("OTP", ignoreCase = true) && !it.isBlocked }
-                                            Seg.BLOCKED -> state.allConversations.count { it.isBlocked }
-                                            else -> 0
-                                        }
-
-                                        FilterChip(
-                                            border = null,
-                                            selected = isSelected,
-                                            onClick = {
-                                                viewModel.onEvent(ConversationEvent.SegmentChanged(seg))
-                                            },
-                                            label = {
-                                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                                    Text(
-                                                        text = label,
-                                                        style = TextStyle(
-                                                            fontSize = 14.sp,
-                                                            fontWeight = FontWeight(400),
-                                                            color = if (isSelected) Color.White else Color.Black
-                                                        )
-                                                    )
-                                                    Spacer(modifier = Modifier.width(6.dp))
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .background(
-                                                                color = if (isSelected) Color(0xFF6BC090) else Color(0xFFBEBEBE),
-                                                                shape = CircleShape
-                                                            )
-                                                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                                                    ) {
-                                                        Text(
-                                                            text = conversationCount.toString(),
-                                                            color = Color.White,
-                                                            fontSize = 12.sp,
-                                                            fontWeight = FontWeight.SemiBold
-                                                        )
-                                                    }
-                                                }
-                                            },
-                                            shape = RoundedCornerShape(50.dp),
-                                            colors = FilterChipDefaults.filterChipColors(
-                                                selectedContainerColor = Color(0xFF24A85D),
-                                                containerColor = Color(0xFFEFEFEF)
-                                            ),
-                                            modifier = Modifier
-                                                .padding(vertical = 4.dp)
-                                                .then(if (isSelected) Modifier.animateContentSize() else Modifier)
-                                        )
-                                    }
-                                }
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = Color.Transparent,
-                                titleContentColor = Color.Black
-                            )
-                        )
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(top = 12.dp, end = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Box {
-                                IconButton(
-                                    onClick = { /* TODO: Xử lý tìm kiếm */ },
-                                    modifier = Modifier
-                                        .size(20.dp)
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_search),
-                                        contentDescription = "Search",
-                                        modifier = Modifier
-                                            .size(14.dp),
-                                        tint = Color(0xFF333333)
-                                    )
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.width(10.dp))
-
-                            Box {
-                                IconButton(
-                                    onClick = { filterMenu = true },
-                                    modifier = Modifier
-                                        .size(20.dp)
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_setting),
-                                        contentDescription = "Settings",
-                                        modifier = Modifier.size(14.dp),
-                                        tint = Color(0xFF333333)
-                                    )
-                                }
-                                DropdownMenu(
-                                    containerColor = Color.White,
-                                    expanded = filterMenu,
-                                    onDismissRequest = { filterMenu = false }
-                                ) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                "Danh sách chặn (sđt)",
-                                                style = TextStyle(
-                                                    fontSize = 12.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(400),
-                                                    color = Color(0xFF333333)
-                                                )
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Image(
-                                                painter = painterResource(id = R.drawable.ic_spam),
-                                                contentDescription = "Blocked List",
-                                                modifier = Modifier
-                                                    .size(width = 20.dp, height = 14.dp)
-                                                    .clip(CircleShape)
-                                            )
-                                        },
-                                        onClick = {
-                                            filterMenu = false
-                                            // TODO: Xử lý hiển thị danh sách chặn
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                "Xoá inbox",
-                                                style = TextStyle(
-                                                    fontSize = 12.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(400),
-                                                    color = Color(0xFF333333)
-                                                )
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Image(
-                                                painter = painterResource(id = R.drawable.ic_mesage_inbox),
-                                                contentDescription = "Delete Inbox",
-                                                modifier = Modifier
-                                                    .size(width = 20.dp, height = 14.dp)
-                                                    .clip(CircleShape)
-                                            )
-                                        },
-                                        onClick = {
-                                            filterMenu = false
-                                            viewModel.onEvent(ConversationEvent.MessageDelete(navController))
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                "Tin nhắn đánh dấu sao",
-                                                style = TextStyle(
-                                                    fontSize = 12.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(400),
-                                                    color = Color(0xFF333333)
-                                                )
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Image(
-                                                painter = painterResource(id = R.drawable.ic_mesage_star),
-                                                contentDescription = "Starred Messages",
-                                                modifier = Modifier
-                                                    .size(width = 20.dp, height = 14.dp)
-                                                    .clip(CircleShape)
-                                            )
-                                        },
-                                        onClick = {
-                                            filterMenu = false
-                                            viewModel.onEvent(ConversationEvent.MessageStar(navController))
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                "Đổi app nhắn tin mặc định",
-                                                style = TextStyle(
-                                                    fontSize = 12.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(400),
-                                                    color = Color(0xFF333333)
-                                                )
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Image(
-                                                painter = painterResource(id = R.drawable.ic_refresh_circle),
-                                                contentDescription = "Change Default SMS App",
-                                                modifier = Modifier
-                                                    .size(width = 20.dp, height = 14.dp)
-                                                    .clip(CircleShape)
-                                            )
-                                        },
-                                        onClick = {
-                                            filterMenu = false
-                                            requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                                                android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
-                                            }
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                "Cuộc trò chuyện lưu trữ",
-                                                style = TextStyle(
-                                                    fontSize = 12.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(400),
-                                                    color = Color(0xFF333333)
-                                                )
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Image(
-                                                painter = painterResource(id = R.drawable.ic_mesage_archive),
-                                                contentDescription = "Archived Conversations",
-                                                modifier = Modifier
-                                                    .size(width = 20.dp, height = 14.dp)
-                                                    .clip(CircleShape)
-                                            )
-                                        },
-                                        onClick = {
-                                            filterMenu = false
-                                            viewModel.onEvent(ConversationEvent.MessageArchive(navController))
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                "Cài đặt khóa trang nhắn tin",
-                                                style = TextStyle(
-                                                    fontSize = 12.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(400),
-                                                    color = Color(0xFF333333)
-                                                )
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Image(
-                                                painter = painterResource(id = R.drawable.ic_lock_2),
-                                                contentDescription = "Lock Settings",
-                                                modifier = Modifier
-                                                    .size(width = 20.dp, height = 14.dp)
-                                                    .clip(CircleShape)
-                                            )
-                                        },
-                                        onClick = {
-                                            filterMenu = false
-                                            viewModel.onEvent(ConversationEvent.CreatePasswordMessage(navController))
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                "Cài đặt thêm",
-                                                style = TextStyle(
-                                                    fontSize = 12.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(400),
-                                                    color = Color(0xFF333333)
-                                                )
-                                            )
-                                        },
-                                        leadingIcon = {
-                                            Image(
-                                                painter = painterResource(id = R.drawable.ic_setting_2),
-                                                contentDescription = "Additional Settings",
-                                                modifier = Modifier
-                                                    .size(width = 20.dp, height = 14.dp)
-                                                    .clip(CircleShape)
-                                            )
-                                        },
-                                        onClick = {
-                                            filterMenu = false
-                                            viewModel.onEvent(ConversationEvent.SettingMore)
-                                        }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                if (!state.hasSmsPermission) {
-                    Text(
-                        text = "Vui lòng cấp quyền đọc SMS để xem danh sách hội thoại.",
-                        modifier = Modifier.padding(16.dp)
+                    TopBar(
+                        state = state,
+                        viewModel = viewModel,
+                        showFilterMenu = showFilterMenu,
+                        onShowFilterMenu = { showFilterMenu = it },
+                        navController = navController,
+                        context = context,
+                        smsRoleLauncher = smsRoleLauncher
                     )
-                } else if (state.hasSmsPermission && !isDefaultSmsApp(context)) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "Không có quyền SMS mặc định. Một số tính năng có thể bị hạn chế.",
-                            color = Color.Red,
-                            modifier = Modifier.padding(bottom = 8.dp)
-                        )
-                        Button(
-                            onClick = {
-                                requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                                    android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
-                                }
-                            }
-                        ) {
-                            Text("Đặt làm ứng dụng SMS mặc định")
-                        }
-                        Button(
-                            onClick = {
-                                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                                notificationSettingsLauncher.launch(intent)
-                            },
-                            modifier = Modifier.padding(top = 8.dp)
-                        ) {
-                            Text("Cài đặt thông báo")
-                        }
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            Button(
-                                onClick = {
-                                    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-                                    intent.data = Uri.parse("package:${context.packageName}")
-                                    batteryOptimizationLauncher.launch(intent)
-                                },
-                                modifier = Modifier.padding(top = 8.dp)
-                            ) {
-                                Text("Tắt tối ưu hóa pin")
-                            }
-                        }
-                    }
-                } else {
-                    val conversations = state.conversations
-                    val isLoading = state.isLoading
-                    val error = state.error
-                    val selectionMode = state.selectionMode
+                }
 
-                    if (isLoading) {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            CircularProgressIndicator()
-                        }
-                    } else if (error != null) {
+                when {
+                    !state.hasSmsPermission -> {
                         Text(
-                            text = error,
-                            modifier = Modifier.padding(16.dp),
-                            color = Color.Red
+                            text = "Vui lòng cấp quyền đọc SMS để xem danh sách hội thoại.",
+                            fontFamily = fzPoppins,
+                            modifier = Modifier.padding(UIConstants.TextPadding)
                         )
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(1.dp)
-                        ) {
-                            items(conversations, key = { it.threadId }) { conversation ->
-                                Column {
-                                    ConversationItem(
-                                        conversation = conversation,
-                                        onClick = {
-                                            if (!selectionMode) {
-                                                val threadIdString = conversation.threadId.toString()
-                                                val route = "message/$threadIdString"
-                                                navController.navigate(route)
-                                            } else {
-                                                viewModel.onEvent(
-                                                    ConversationEvent.SelectItem(
-                                                        conversation.threadId
-                                                    )
-                                                )
-                                            }
-                                        },
-                                        onLongClick = {
-                                            viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
-                                            viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
-                                        },
-                                        selectionMode = selectionMode,
-                                        isSelected = conversation.threadId in state.selectedItems
-                                    )
-                                    Divider(
-                                        color = Color(0x0A000000),
-                                        thickness = 1.dp,
-                                        modifier = Modifier.fillMaxWidth()
-                                            .padding(horizontal = 20.dp)
-                                    )
-                                }
-                            }
-                        }
+                    }
+                    state.hasSmsPermission && !isDefaultSmsApp(context) -> {
+                        PermissionWarning(
+                            context = context,
+                            smsRoleLauncher = smsRoleLauncher
+                        )
+                    }
+                    else -> {
+                        ConversationList(
+                            state = state,
+                            navController = navController,
+                            viewModel = viewModel
+                        )
                     }
                 }
             }
         }
+    } else {
+        LockedScreen(viewModel, navController)
     }
-    else {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.White),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = "Màn hình đã bị khóa",
-                    color = Color.Black,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Button(
-                    onClick = {
-                        android.util.Log.d("ConversationScreen", "Unlock button clicked, navigating to EnterPassword screen")
-                        viewModel.onEvent(ConversationEvent.EnterPassword(navController))
-                    },
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TopBar(
+    state: ConversationState,
+    viewModel: ConversationViewModel,
+    showFilterMenu: Boolean,
+    onShowFilterMenu: (Boolean) -> Unit,
+    navController: NavController,
+    context: Context,
+    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
+) {
+    Box(modifier = Modifier.fillMaxWidth()) {
+        TopAppBar(
+            modifier = Modifier.fillMaxWidth(),
+            title = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(UIConstants.ChipSpacing),
                     modifier = Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth(0.6f)
+                        .padding(top = 10.dp)
+                        .horizontalScroll(rememberScrollState())
+                        .background(Color.White, RoundedCornerShape(8.dp))
                 ) {
-                    Text(
-                        text = "Mở khóa",
-                        color = Color.White,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold
+                    val segments = listOf(
+                        Seg.INBOX to "Hộp thư đến",
+                        Seg.UNREAD to "Chưa đọc",
+                        Seg.OTP to "OTP",
+                        Seg.BLOCKED to "Chặn"
+                    )
+                    segments.forEach { (seg, label) ->
+                        val isSelected = seg == state.selectedSeg
+                        val conversationCount by remember(state.allConversations, state.selectedSeg) {
+                            derivedStateOf {
+                                when (seg) {
+                                    Seg.INBOX -> state.allConversations.count { !it.isBlocked }
+                                    Seg.UNREAD -> state.allConversations.count { it.unreadCount > 0 && !it.isBlocked }
+                                    Seg.OTP -> state.allConversations.count {
+                                        it.lastMessage.contains("OTP", ignoreCase = true) && !it.isBlocked
+                                    }
+                                    Seg.BLOCKED -> state.allConversations.count { it.isBlocked }
+                                    else -> 0
+                                }
+                            }
+                        }
+
+                        FilterChip(
+                            border = null,
+                            selected = isSelected,
+                            onClick = { viewModel.onEvent(ConversationEvent.SegmentChanged(seg)) },
+                            label = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = label,
+                                        style = TextStyle(
+                                            fontFamily = fzPoppins,
+                                            fontSize = 14.sp,
+                                            fontWeight = FontWeight(400),
+                                            color = if (isSelected) Color.White else Color.Black
+                                        )
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .background(
+                                                color = if (isSelected) UIConstants.SelectedChipColor else UIConstants.UnselectedChipColor,
+                                                shape = CircleShape
+                                            )
+                                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                                    ) {
+                                        Text(
+                                            text = conversationCount.toString(),
+                                            color = Color.White,
+                                            fontSize = 12.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
+                                }
+                            },
+                            shape = RoundedCornerShape(50.dp),
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = UIConstants.PrimaryColor,
+                                containerColor = Color(0xFFEFEFEF)
+                            ),
+                            modifier = Modifier
+                                .padding(vertical = UIConstants.ChipPadding)
+                                .then(if (isSelected) Modifier.animateContentSize() else Modifier)
+                        )
+                    }
+                }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                titleContentColor = Color.Black
+            )
+        )
+
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 12.dp, end = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(25.dp)
+                    .clickable {  },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_search),
+                    contentDescription = "Search",
+                    modifier = Modifier.size(UIConstants.SmallIconSize),
+                    tint = UIConstants.IconTint
+                )
+            }
+
+            Spacer(modifier = Modifier.width(10.dp))
+
+            Box {
+                Box(
+                    modifier = Modifier
+                        .size(25.dp)
+                        .clickable { onShowFilterMenu(true) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_setting),
+                        contentDescription = "Settings",
+                        modifier = Modifier.size(UIConstants.SmallIconSize),
+                        tint = UIConstants.IconTint
+                    )
+                }
+                DropdownMenu(
+                    expanded = showFilterMenu,
+                    onDismissRequest = { onShowFilterMenu(false) },
+                    containerColor = Color.White
+                ) {
+                    FilterMenuItems(
+                        onItemClick = { event ->
+                            onShowFilterMenu(false)
+                            if (event != null) viewModel.onEvent(event)
+                            else requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
+                                android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
+                            }
+                        },
+                        navController = navController,
+                        smsRoleLauncher = smsRoleLauncher,
+                        context= LocalContext.current
                     )
                 }
             }
@@ -666,126 +378,143 @@ fun ConversationScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MultiSelectTopBar(
-    state: ConversationState,
-    viewModel: ConversationViewModel,
-    onDeleteClick: () -> Unit,
-    onMarkAsReadClick: () -> Unit
+private fun FilterMenuItems(
+    onItemClick: (ConversationEvent?) -> Unit,
+    navController: NavController,
+    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>,
+    context: Context
 ) {
-    val allSelected = state.selectedItems.size == state.conversations.size
-    TopAppBar(
+    val menuItems = listOf(
+        Triple("Danh sách chặn (sđt)", R.drawable.ic_spam, null),
+        Triple("Xoá inbox", R.drawable.ic_mesage_inbox, ConversationEvent.MessageDelete(navController)),
+        Triple("Tin nhắn đánh dấu sao", R.drawable.ic_mesage_star, ConversationEvent.MessageStar(navController)),
+        Triple("Đổi app nhắn tin mặc định", R.drawable.ic_refresh_circle, null),
+        Triple("Cuộc trò chuyện lưu trữ", R.drawable.ic_mesage_archive, ConversationEvent.MessageArchive(navController)),
+        Triple("Cài đặt khóa trang nhắn tin", R.drawable.ic_lock_2, ConversationEvent.CreatePasswordMessage(navController)),
+        Triple("Cài đặt thêm", R.drawable.ic_setting_2, ConversationEvent.SettingMore)
+    )
+
+    menuItems.forEach { (title, icon, event) ->
+        DropdownMenuItem(
+            text = {
+                Text(
+                    text = title,
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = UIConstants.IconTint
+                    )
+                )
+            },
+            leadingIcon = {
+                Image(
+                    painter = painterResource(id = icon),
+                    contentDescription = title,
+                    modifier = Modifier
+                        .size(width = 20.dp, height = 14.dp)
+                        .clip(CircleShape)
+                )
+            },
+            onClick = {
+                if (title == "Đổi app nhắn tin mặc định") {
+                    android.util.Log.d("ConversationScreen", "Đã nhấn 'Đổi app nhắn tin mặc định', mở hộp thoại chọn SMS mặc định")
+                    requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
+                        android.util.Log.d("ConversationScreen", "Kết quả chọn SMS mặc định: $granted")
+                    }
+                } else {
+                    onItemClick(event)
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun PermissionWarning(
+    context: Context,
+    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
+) {
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(end = 10.dp),
-        title = {
-            Text(
-                text = "${state.selectedItems.size} mục",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color.Black
-            )
-        },
-        navigationIcon = {
-            IconButton(onClick = {
-                viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
-            }) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_delete),
-                    contentDescription = "Đóng",
-                    tint = Color.Black
-                )
-            }
-        },
-        actions = {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(24.dp),
-                    onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Icon mới clicked")
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_contacts),
-                        contentDescription = "Mới",
-                        tint = Color.Black
-                    )
-                }
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(24.dp),
-                    onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Đánh dấu đã đọc clicked")
-                        onMarkAsReadClick()
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_message_notif),
-                        contentDescription = "Đánh dấu đã đọc",
-                        tint = Color.Black
-                    )
-                }
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(24.dp),
-                    onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Xóa clicked")
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_spam),
-                        contentDescription = "Xóa",
-                        tint = Color.Black
-                    )
-                }
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(24.dp),
-                    onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Chuyển clicked")
-                        onDeleteClick()
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_remove),
-                        contentDescription = "Chuyển",
-                        tint = Color.Black
-                    )
-                }
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(24.dp),
-                    onClick = {
-                        if (allSelected) {
-                            viewModel.onEvent(ConversationEvent.DeselectAllItems)
-                        } else {
-                            viewModel.onEvent(ConversationEvent.SelectAllItems)
-                        }
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = if (allSelected) R.drawable.ic_deselect else R.drawable.ic_select),
-                        contentDescription = if (allSelected) "Bỏ chọn tất cả" else "Chọn tất cả",
-                        tint = if (allSelected) Color.Black else Color(0xFF24A85D)
-                    )
-                }
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.White,
-            titleContentColor = Color.Black,
-            navigationIconContentColor = Color.Black,
-            actionIconContentColor = Color.Black
+            .padding(UIConstants.TextPadding),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "Không có quyền SMS mặc định. Một số tính năng có thể bị hạn chế.",
+            fontFamily = fzPoppins,
+            color = UIConstants.ErrorColor,
+            modifier = Modifier.padding(bottom = UIConstants.ButtonPadding)
         )
-    )
+        Button(
+            onClick = {
+                requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
+                    android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
+                }
+            }
+        ) {
+            Text("Đặt làm ứng dụng SMS mặc định", fontFamily = fzPoppins)
+        }
+    }
+}
+
+@Composable
+private fun ConversationList(
+    state: ConversationState,
+    navController: NavController,
+    viewModel: ConversationViewModel
+) {
+    when {
+        state.isLoading -> {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
+            }
+        }
+        state.error != null -> {
+            Text(
+                text = state.error,
+                modifier = Modifier.padding(UIConstants.TextPadding),
+                color = UIConstants.ErrorColor
+            )
+        }
+        else -> {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(1.dp)
+            ) {
+                items(state.conversations, key = { it.threadId }) { conversation ->
+                    Column {
+                        ConversationItem(
+                            conversation = conversation,
+                            onClick = {
+                                if (!state.selectionMode) {
+                                    navController.navigate("message/${conversation.threadId}")
+                                } else {
+                                    viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
+                                }
+                            },
+                            onLongClick = {
+                                viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
+                                viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
+                            },
+                            selectionMode = state.selectionMode,
+                            isSelected = conversation.threadId in state.selectedItems
+                        )
+                        Divider(
+                            color = UIConstants.DividerColor,
+                            thickness = 1.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
 }

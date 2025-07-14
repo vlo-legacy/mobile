@@ -7,11 +7,15 @@ import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
+import com.f19.model.response.AddItemListBankParam
+import com.f19.model.response.AddItemListBankResponse
 import com.f19.model.response.BaseResponse
+import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
+import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SocialMediaResponse
@@ -47,5 +51,8 @@ interface UserRepository {
     suspend fun updateUpdatePrivateMode(): UpdateAvatarResponse
     suspend fun getViewedUser(page: Int, size: Int): ViewerResponse
     suspend fun getSearchedUser(page: Int, pageSize: Int): ViewerResponse
-
+    suspend fun getBlackList(page: Int, size: Int): BlackListResponse
+    suspend fun deleteItemBlackList(id: String): UpdateAvatarResponse
+    suspend fun getListBank(page: Int, size: Int): GetListBankResponse
+    suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): AddItemListBankResponse
 }

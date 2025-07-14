@@ -4,7 +4,7 @@ import com.f19.model.response.ViewerResponse
 
 
 data class SettingNotificationState(
-    val voiceAnnouncement: Boolean = false,
+    val voiceAnnouncement: Boolean = true,
     val blockedCalls: Boolean = true,
     val missedCalls: Boolean = true,
     val smartMessages: Boolean = true,

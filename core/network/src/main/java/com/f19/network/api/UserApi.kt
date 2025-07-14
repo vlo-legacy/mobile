@@ -7,11 +7,15 @@ import com.f19.model.request.SubmitLoginBody
 import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationBody
+import com.f19.model.response.AddItemListBankParam
+import com.f19.model.response.AddItemListBankResponse
 import com.f19.model.response.BaseResponse
+import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetCountryResponse
+import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.RegisterResponse
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
@@ -23,6 +27,7 @@ import com.f19.model.response.VerifyOtpResponse
 import com.f19.model.response.ViewerResponse
 import okhttp3.MultipartBody
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.Multipart
@@ -120,4 +125,22 @@ interface UserApi {
         @Query("page") page: Int,
         @Query("pageSize") pageSize: Int
     ): ViewerResponse
+    @GET("contacts/v1/bank-account-blacklist")
+    suspend fun getBlackList(
+        @Query("page") page: Int,
+        @Query("size") size: Int
+    ): BlackListResponse
+    @DELETE("contacts/v1/bank-account-blacklist/{id}")
+    suspend fun deleteItemBlackList(
+        @Path("id") id: String
+    ): UpdateAvatarResponse
+    @GET("cms/v1/banks")
+    suspend fun getListBank(
+        @Query("page") page: Int,
+        @Query("size") size: Int
+    ): GetListBankResponse
+    @POST("contacts/v1/bank-account-blacklist")
+    suspend fun addItemToBankList(
+        @Body param: AddItemListBankParam
+    ): AddItemListBankResponse
 }

@@ -61,6 +61,7 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import coil3.svg.SvgDecoder
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -460,7 +461,7 @@ fun PhoneNumberTextField(
             ) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data(countryFlagRes) // Hoặc .png
+                        .data("${BackEndUrl}${countryFlagRes}") // Hoặc .png
                         .crossfade(true)
                         .build(),
                     contentDescription = "Cờ quốc gia",
@@ -587,7 +588,7 @@ fun CountrySheetContent(
 
         // Nút đóng
         Image(
-            painter = painterResource(R.drawable.ic_delete),
+            painter = painterResource(R.drawable.ic_close),
             contentDescription = "Đóng",
             colorFilter = ColorFilter.tint(Color.Black),
             modifier = Modifier
@@ -642,7 +643,7 @@ fun CountrySheetContent(
                 Column {
                     countrySearch.forEach { c ->
                         CountryOption(
-                            imageUrl = c.imageUrl,
+                            imageUrl = "${BackEndUrl}${c.imageUrl}",
                             countryName = "${c.name} (${c.code})",
                             isSelected = c.code == selectedCountry.code,
                             onClick = {
@@ -678,7 +679,7 @@ fun CountrySheetContent(
                     Column {
                         suggested.forEach { c ->
                             CountryOption(
-                                imageUrl = c.imageUrl,
+                                imageUrl = "${BackEndUrl}${c.imageUrl}",
                                 countryName = "${c.name} (${c.code})",
                                 isSelected = c.code == selectedCountry.code,
                                 onClick = {
@@ -714,7 +715,7 @@ fun CountrySheetContent(
                 Column {
                     filtered.forEach { c ->
                         CountryOption(
-                            imageUrl = c.imageUrl,
+                            imageUrl = "${BackEndUrl}${c.imageUrl}",
                             countryName = "${c.name} (${c.code})",
                             isSelected = c.code == selectedCountry.code,
                             onClick = {

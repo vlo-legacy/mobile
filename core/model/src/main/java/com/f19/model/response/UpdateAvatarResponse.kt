@@ -17,3 +17,8 @@ data class UpdateAvatarResponse(
         data = data
     )
 }
+data class AddItemListBankParam(
+    val accountNumber: String? = null,
+    val bankCode: String? = null, // Ví dụ: "TCB, VIB, ACB"
+    val accountName: String? = null
+)
