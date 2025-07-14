@@ -9,7 +9,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 28
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -31,6 +31,10 @@ android {
     kotlinOptions {
         jvmTarget = "11"
     }
+
+    buildFeatures {
+        viewBinding = true
+    }
 }
 
 dependencies {
@@ -40,17 +44,28 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
 
     // UI
+    implementation("androidx.compose.ui:ui-text:1.7.8")
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
+    api(libs.androidx.cardview)
+//    implementation(libs.androidx.material3)
     implementation(libs.androidx.ui.text.google.fonts)
     implementation(libs.material3)
     implementation (libs.androidx.constraintlayout.compose)
     implementation (libs.androidx.material.icons.core)
     implementation (libs.androidx.material.icons.extended)
+    implementation(libs.androidx.constraintlayout)
+    implementation(libs.material)
+    testImplementation(libs.junit.junit)
 
     // Core
     implementation(project(":core:model"))
-    testImplementation(libs.junit.junit)
+    implementation(project(":core:local"))
+    implementation(project(":core:resource"))
+//    implementation(project(":service:call"))
+
+    // coil
+    implementation(libs.coil.kt.coil.compose)
+    implementation(libs.coil)
 }

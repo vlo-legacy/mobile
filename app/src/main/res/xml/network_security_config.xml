@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Cấu hình cho tất cả host -->
+    <base-config cleartextTrafficPermitted="false" />
+
+    <!-- Cho phép clear-text chỉ với host 192.168.24.101 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">192.168.24.101</domain>
+    </domain-config>
+</network-security-config>

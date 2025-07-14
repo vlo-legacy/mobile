@@ -1,5 +1,8 @@
 package com.f19.common.constants
 
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+
 sealed class Destination(val path: String) : BaseDestination(path) {
 
     data object Quotes : Destination(path = "quotes")
@@ -8,9 +11,57 @@ sealed class Destination(val path: String) : BaseDestination(path) {
         const val quote = "quote"
     }
     data object Favorite : Destination(path = "favorite")
-    data object Profile : Destination(path = "profile")
-    data object Welcome : Destination(path = "welcome"){}
-    data object Login : Destination(path = "login"){}
-    data object Register : Destination(path = "register"){}
 
+    data object Profile : Destination(path = "profile")
+
+    //Auth
+    data object OtpCheck : Destination(path = "otp_check") {
+        const val phoneNumber = "phoneNumber"
+        const val flow = "flow"
+        const val step = "step"
+    }
+    data object SentOtp : Destination(path = "sent_otp"){}
+    data object CreateName : Destination(path = "create_name"){
+        const val phoneNumber = "phoneNum"
+        const val otp = "otp"
+        const val flow = "flow"
+    }
+    data object CheckPhone : Destination(path = "check_phone"){}
+
+    //Home
+    data object Policy : Destination(path = "policy"){}
+    data object HomeContainer : Destination(path = "home_container"){}
+    data object Phone : Destination(path = "phone"){}
+    data object Conversation : Destination(path = "conversation"){}
+    data object MessageSetting : Destination(path = "messages_setting"){}
+    data object MessageArchive : Destination(path = "messages_archive"){}
+    data object MessageStar : Destination(path = "messages_star"){}
+    data object MessageDelete : Destination(path = "messages_delete"){}
+    data object MessageLock : Destination(path = "messages_lock"){}
+    data object CreatePasswordMessage : Destination(path = "create_password_message"){}
+    data object SettingPasswordMessage : Destination(path = "setting_password_message"){}
+    data object EnterPasswordMessage : Destination(path = "enter_password_message"){}
+    data object CreateMessage : Destination(path = "create_message"){}
+    data object Message : Destination(path = "message/{threadId}") {
+        const val threadId = "threadId"
+        val arguments = listOf(
+            navArgument(threadId) {
+                type = NavType.StringType
+                nullable = false
+            }
+        )
+    }
+    data object Contacts : Destination(path = "contacts"){}
+    data object Account : Destination(path = "account"){}
+    data object Setting : Destination(path = "setting"){}
+    data object MyProfile : Destination(path = "my_profile"){}
+    data object GeneralSetting : Destination(path = "general_setting"){}
+    data object SettingNotification : Destination(path = "setting_notification"){}
+    data object ViewedMe : Destination(path = "viewed_me"){}
+    data object BlackList : Destination(path = "black_list"){}
+    data object AddBlackList : Destination(path = "add_black_list"){}
+    data object BlockManage : Destination(path = "block_manage"){}
+    data object ListBlock : Destination(path = "list_block"){}
+    data object ViewProfile : Destination(path = "view_profile"){}
+    data object Search : Destination(path = "search"){}
 }

@@ -1,5 +1,12 @@
 package com.f19.network.di
 
+import android.util.Log
+import com.f19.common.navigation.NavControllerHolder
+import com.f19.common.navigation.NavControllerProvider
+import com.f19.network.api.AuthInterceptor
+import com.f19.network.api.UnauthorizedInterceptor
+import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -9,34 +16,57 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
+import okhttp3.logging.HttpLoggingInterceptor
 
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
-
-    @Singleton
     @Provides
+    @Singleton
+    fun provideNavControllerProvider(): NavControllerProvider {
+        return NavControllerHolder
+    }
+    @Provides
+    @Singleton
+    fun provideGson(): Gson {
+        return GsonBuilder()
+            .setLenient() // Cho phép parse JSON linh hoạt
+            .create()
+    }
+
+    @Provides
+    @Singleton
     fun provideBaseUrl(): String {
-        return "https://dummyjson.com"
+        return "https://api6-vlo.osdev.cloud/"
     }
 
     @Singleton
     @Provides
-    fun provideHttpClient(): OkHttpClient {
+    fun provideHttpClient(authInterceptor: AuthInterceptor,unauthorizedInterceptor: UnauthorizedInterceptor): OkHttpClient {
+        val loggingInterceptor = HttpLoggingInterceptor { message ->
+            Log.d("OkHttp", message)
+
+        }.apply {
+            level = HttpLoggingInterceptor.Level.BODY // Luôn log header và body
+        }
+
         return OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor) // Log request/response
             .readTimeout(15, TimeUnit.SECONDS)
+            .addInterceptor(authInterceptor)
+            .addInterceptor(unauthorizedInterceptor)
             .connectTimeout(15, TimeUnit.SECONDS)
             .build()
     }
 
-    @Singleton
     @Provides
+    @Singleton
     fun provideConverterFactory(): GsonConverterFactory {
         return GsonConverterFactory.create()
     }
 
-    @Singleton
     @Provides
+    @Singleton
     fun provideRetrofit(
         baseUrl: String,
         okHttpClient: OkHttpClient,

@@ -1,0 +1,16 @@
+package com.f19.setting.ui.state
+
+data class SettingScreenState(
+    val phoneNumber: String = "",
+//    val countryCode: String = "+84",
+//    val countryFlagRes: Int = R.drawable.vn,
+//    val selectedCountryData: CountryData = CountryData(R.drawable.vn, "Việt Nam", "+84"),
+//    val isContinueEnabled: Boolean = false,
+//    val showCountrySheet: Boolean = false,
+//    val countrySearchQuery: String = "",
+//    val countries: List<CountryData> = emptyList(),
+//    val countriesSearch: List<CountryData> = emptyList(),
+//    val isLoading: Boolean = false,
+//    val error: String? = null,
+//    val checkPhoneData : CheckPhoneData?=null,
+)

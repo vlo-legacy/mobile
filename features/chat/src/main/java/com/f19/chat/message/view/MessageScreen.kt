@@ -1,0 +1,556 @@
+package com.f19.chat.message.view
+
+import android.app.Activity
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Send
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
+import com.f19.chat.conversation.event.ConversationEvent
+import com.f19.chat.conversation.view.UIConstants
+import com.f19.chat.message.viewmodel.Message
+import com.f19.chat.message.viewmodel.MessageViewModel
+import com.f19.chat.message.viewmodel.SimInfo
+import com.f19.designsystem.components.loadingcard.LoadingOverlay
+import com.f19.designsystem.constants.DeviceUtils
+import com.f19.designsystem.extensions.square
+import com.f19.resource.R
+import fzPoppins
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MessageScreen(
+    navController: NavController,
+    threadId: String,
+    viewModel: MessageViewModel = hiltViewModel()
+) {
+    val focusManager = LocalFocusManager.current
+    val scope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
+    var showFab by remember { mutableStateOf(false) }
+
+    // Thu thập trạng thái messages từ ViewModel
+    val messages by viewModel.messages.collectAsState()
+
+    // Theo dõi trạng thái cuộn để hiển thị FAB
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo }
+            .collect { layoutInfo ->
+                val totalItems = messages.size
+                val visibleItems = layoutInfo.visibleItemsInfo
+                val lastVisibleItem = visibleItems.lastOrNull()
+                showFab = totalItems > 0 && (lastVisibleItem?.index ?: -1) < totalItems - 1
+            }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    val phoneNumber by viewModel.phoneNumber.collectAsState()
+                    Text(
+                        text = phoneNumber ?: "Đang tải...", // Hiển thị số điện thoại hoặc "Đang tải..." nếu chưa có
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFF333333),
+                            letterSpacing = 0.25.sp,
+                        )
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = {
+                        if (navController.previousBackStackEntry != null) {
+                            navController.popBackStack()
+                        }
+                    }) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Quay lại"
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
+                    titleContentColor = Color.White
+                )
+            )
+        },
+        floatingActionButton = {
+            if (showFab && messages.isNotEmpty()) { // Chỉ hiển thị FAB khi cuộn lên và không thấy tin nhắn cuối
+                FloatingActionButton(
+                    onClick = {
+                        scope.launch {
+                            listState.animateScrollToItem(messages.size - 1) // Cuộn đến tin nhắn cuối
+                        }
+                    },
+                    modifier = Modifier
+                        .padding(bottom = DeviceUtils.navigationBarHeight() + 70.dp) // Padding từ cạnh dưới
+                        .size(24.dp),
+                    elevation = FloatingActionButtonDefaults.elevation(0.dp), // Đặt elevation = 0.dp để loại bỏ bóng
+                    containerColor = Color.Transparent, // Màu trong suốt
+                    content = {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_arrow_up_circle),
+                            contentDescription = "Scroll to bottom",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                )
+            }
+        },
+        content = { padding ->
+            val threadIdLong = threadId.toLongOrNull() ?: 0L
+            LaunchedEffect(threadIdLong) {
+                if (threadIdLong != 0L) {
+                    viewModel.loadMessages(threadIdLong)
+                    viewModel.loadSimInfo()
+                    viewModel.markMessagesAsRead(threadIdLong)
+                } else {
+                    navController.popBackStack()
+                }
+            }
+
+            val hasSmsPermission by viewModel.hasSmsPermission.collectAsState()
+            val hasSendSmsPermission by viewModel.hasSendSmsPermission.collectAsState()
+            val hasPhoneStatePermission by viewModel.hasPhoneStatePermission.collectAsState()
+            val simInfoList by viewModel.simInfoList.collectAsState()
+            val selectedSim by viewModel.selectedSim.collectAsState()
+
+            var showReadPermissionDialog by remember { mutableStateOf(!hasSmsPermission) }
+            var showSendPermissionDialog by remember { mutableStateOf(false) }
+            var showPhoneStatePermissionDialog by remember { mutableStateOf(!hasPhoneStatePermission) }
+            var messageText by remember { mutableStateOf("") }
+
+            val requestReadPermissionLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission()
+            ) { isGranted ->
+                viewModel.updatePermissionStatus()
+                showReadPermissionDialog = !isGranted
+                if (isGranted) viewModel.loadMessages(threadIdLong)
+            }
+
+            val requestSendPermissionLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission()
+            ) { isGranted ->
+                viewModel.updateSendPermissionStatus()
+                showSendPermissionDialog = !isGranted
+                if (isGranted && messageText.isNotBlank()) {
+                    viewModel.sendMessage(threadIdLong, messageText)
+                    messageText = ""
+                }
+            }
+
+            val requestPhoneStatePermissionLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission()
+            ) { isGranted ->
+                viewModel.updatePhoneStatePermissionStatus()
+                showPhoneStatePermissionDialog = !isGranted
+                if (isGranted) viewModel.loadSimInfo()
+            }
+
+            LaunchedEffect(hasSmsPermission) {
+                if (hasSmsPermission) {
+                    viewModel.loadMessages(threadIdLong)
+                }
+            }
+
+            LaunchedEffect(hasPhoneStatePermission) {
+                if (hasPhoneStatePermission) {
+                    viewModel.loadSimInfo()
+                }
+            }
+
+            if (showReadPermissionDialog && !hasSmsPermission) {
+                AlertDialog(
+                    onDismissRequest = { showReadPermissionDialog = false },
+                    title = { Text("Yêu cầu quyền truy cập SMS") },
+                    text = { Text("Ứng dụng cần quyền đọc SMS để hiển thị tin nhắn. Vui lòng cấp quyền để tiếp tục.") },
+                    confirmButton = {
+                        Button(onClick = { requestReadPermissionLauncher.launch(android.Manifest.permission.READ_SMS) }) {
+                            Text("Cấp quyền")
+                        }
+                    },
+                    dismissButton = {
+                        Button(onClick = { showReadPermissionDialog = false }) {
+                            Text("Hủy")
+                        }
+                    }
+                )
+            }
+
+            if (showSendPermissionDialog && !hasSendSmsPermission) {
+                AlertDialog(
+                    onDismissRequest = { showSendPermissionDialog = false },
+                    title = { Text("Yêu cầu quyền gửi SMS") },
+                    text = { Text("Ứng dụng cần quyền gửi SMS để gửi tin nhắn. Vui lòng cấp quyền để tiếp tục.") },
+                    confirmButton = {
+                        Button(onClick = { requestSendPermissionLauncher.launch(android.Manifest.permission.SEND_SMS) }) {
+                            Text("Cấp quyền")
+                        }
+                    },
+                    dismissButton = {
+                        Button(onClick = { showSendPermissionDialog = false }) {
+                            Text("Hủy")
+                        }
+                    }
+                )
+            }
+
+            if (showPhoneStatePermissionDialog && !hasPhoneStatePermission) {
+                AlertDialog(
+                    onDismissRequest = { showPhoneStatePermissionDialog = false },
+                    title = { Text("Yêu cầu quyền truy cập thông tin SIM") },
+                    text = { Text("Ứng dụng cần quyền đọc thông tin SIM để chọn SIM gửi tin nhắn. Vui lòng cấp quyền để tiếp tục.") },
+                    confirmButton = {
+                        Button(onClick = { requestPhoneStatePermissionLauncher.launch(android.Manifest.permission.READ_PHONE_STATE) }) {
+                            Text("Cấp quyền")
+                        }
+                    },
+                    dismissButton = {
+                        Button(onClick = { showPhoneStatePermissionDialog = false }) {
+                            Text("Hủy")
+                        }
+                    }
+                )
+            }
+
+            val sheetState = rememberModalBottomSheetState()
+
+            LaunchedEffect(messages, messageText) {
+                if (messages.isNotEmpty()) {
+                    listState.animateScrollToItem(messages.size - 1)
+                }
+            }
+
+            LoadingOverlay(isLoading = viewModel.isLoading.collectAsState().value, title = "Đang tải...") {
+                var showSheet by remember { mutableStateOf(false) }
+
+                if (showSheet) {
+                    ModalBottomSheet(
+                        onDismissRequest = { showSheet = false },
+                        sheetState = sheetState,
+                        containerColor = Color.White,
+                        shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                        ) {
+                            Text(
+                                text = "Chọn SIM",
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(bottom = 16.dp)
+                            )
+                            simInfoList.forEach { sim ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            viewModel.selectSim(sim)
+                                            showSheet = false
+                                        }
+                                        .padding(vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = sim.displayName,
+                                        style = TextStyle(fontSize = 16.sp),
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    if (sim == selectedSim) {
+                                        Icon(
+                                            painter = painterResource(id = R.drawable.check),
+                                            contentDescription = "Đã chọn",
+                                            tint = Color(0xFF24A85D),
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .imePadding()
+                        .pointerInput(Unit) {
+                            detectTapGestures(onTap = {
+                                focusManager.clearFocus()
+                            })
+                        }
+                ) {
+                    // Thêm shadow ở phía trên của LazyColumn
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(0.3.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
+                            .shadow(
+                                elevation = 0.3.dp,
+                                shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
+                                clip = false // Cho phép bóng lan ra phía trên
+                            )
+                    ) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                    }
+
+                    val error by viewModel.error.collectAsState()
+
+                    if (error != null) {
+                        Text(
+                            text = error!!,
+                            modifier = Modifier.padding(16.dp),
+                            color = Color.Red
+                        )
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(messages) { message ->
+                                MessageItem(message = message)
+                            }
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(0.3.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
+                            .shadow(
+                                elevation = 0.3.dp,
+                                shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
+                                clip = false // Cho phép bóng lan ra phía trên
+                            )
+                    ) {
+                        Spacer(modifier = Modifier.height(2.dp))
+                    }
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    OutlinedTextField(
+                        value = messageText,
+                        onValueChange = { messageText = it },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(51.dp)
+                            .padding(horizontal = 12.dp),
+                        placeholder = {
+                            Text(
+                                "Gửi SMS", style = TextStyle(
+                                    fontSize = 16.sp,
+                                    lineHeight = 24.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFFA1A1A1),
+                                )
+                            )
+                        },
+                        shape = RoundedCornerShape(100.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0x33000000),
+                            unfocusedBorderColor = Color(0x33000000),
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier.size(20.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_sms),
+                                    contentDescription = "SMS",
+                                    tint = Color(0xFF24A85D),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = "SMS",
+                                    style = TextStyle(
+                                        fontSize = 5.25.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(600),
+                                        color = Color(0xFFFFFFFF),
+                                    )
+                                )
+                            }
+                            Box(
+                                modifier = Modifier.size(20.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_chat),
+                                    contentDescription = "Chat",
+                                    tint = Color(0xFFEDEDED),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Text(
+                                    text = "Chat",
+                                    style = TextStyle(
+                                        fontSize = 5.25.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(600),
+                                        color = Color(0xFF8E8E93),
+                                    )
+                                )
+                            }
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(20.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_face),
+                                contentDescription = "Icon",
+                                tint = Color(0xFF9E9E9E),
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_tag),
+                                contentDescription = "Đính kèm",
+                                tint = Color(0xFF9E9E9E),
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_micro),
+                                contentDescription = "Microphone",
+                                tint = Color(0xFF9E9E9E),
+                                modifier = Modifier.size(20.dp)
+                            )
+                            IconButton(
+                                onClick = {
+                                    if (messageText.isNotBlank()) {
+                                        if (hasSendSmsPermission) {
+                                            viewModel.sendMessage(threadIdLong, messageText)
+                                            messageText = ""
+                                        } else {
+                                            showSendPermissionDialog = true
+                                        }
+                                    }
+                                },
+                                enabled = messageText.isNotBlank()
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(38.dp)
+                                        .background(
+                                            color = if (messageText.isNotBlank()) Color(0xFF24A85D) else Color.Gray,
+                                            shape = CircleShape
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_send_mess),
+                                        contentDescription = "Micro",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    )
+}
+
+@Composable
+fun MessageItem(message: Message) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        horizontalArrangement = if (message.isSent) Arrangement.End else Arrangement.Start
+    ) {
+        val backgroundColor = if (message.isSent) Color(0xFFDCF8C6) else Color(0xFFF4F4F4)
+        val bubbleShape = if (message.isSent) {
+            RoundedCornerShape(topStart = 20.dp, topEnd = 0.dp, bottomEnd = 20.dp, bottomStart = 20.dp)
+        } else {
+            RoundedCornerShape(topStart = 0.dp, topEnd = 20.dp, bottomEnd = 20.dp, bottomStart = 20.dp)
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(0.64f)
+                .background(
+                    color = backgroundColor,
+                    shape = bubbleShape
+                )
+                .padding(12.dp)
+        ) {
+            Column {
+                Text(
+                    text = message.text,
+                    fontSize = 16.sp,
+                    fontFamily = fzPoppins,
+                    color = if (message.isRead) Color.Black else Color.Gray
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = formatTimestamp(message.timestamp),
+                    fontSize = 12.sp,
+                    fontFamily = fzPoppins,
+                    color = Color.Gray
+                )
+            }
+        }
+    }
+}
+
+fun formatTimestamp(timestamp: Long): String {
+    val date = java.util.Date(timestamp)
+    val formatter = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+    return formatter.format(date)
+}

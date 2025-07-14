@@ -3,6 +3,9 @@ agp = "8.8.0"
 appUpdate = "2.1.0"
 assetDelivery = "2.3.0"
 coilCompose = "3.1.0"
+coilComposeBaseVersion = "2.7.0"
+coilComposeVersion = "2.6.0"
+coilVersion = "2.7.0"
 constraintlayoutCompose = "1.1.1"
 converterGson = "2.11.0"
 core = "2.0.3"
@@ -18,6 +21,7 @@ junitVersion = "1.2.1"
 espressoCore = "3.6.1"
 kotlinxCoroutinesAndroid = "1.7.3"
 kotlinxCoroutinesCore = "1.7.0"
+kotlinxSerializationJsonJvmVersion = "1.8.1"
 lifecycleRuntimeKtx = "2.8.7"
 activityCompose = "1.10.1"
 composeBom = "2025.03.00"
@@ -41,7 +45,26 @@ junitJunit = "4.12"
 splashScreenVersion="1.0.1"
 accompanistPagerVersion="0.36.0"
 accompanistPagerIndicatorsVersion="0.36.0"
-
+benchmarkCommonVersion = "1.3.4"
+squareupOkhttp3Version = "4.9.3"
+playServicesBasementVersion = "18.7.0"
+firebaseMessagingVersion = "24.1.1"
+lifecycleViewmodelAndroidVersion = "2.9.0"
+accompanistPermissionsVersion = "0.37.3"
+coreKtxVersion = "1.16.0"
+constraintlayoutVersion = "2.2.1"
+runtimeAndroidVersion = "1.8.2"
+volleyVersion = "1.2.1"
+foundationLayoutAndroidVersion = "1.8.2"
+firebaseCrashlyticsBuildtoolsVersion = "3.0.4"
+gson = "2.10.1"
+eventbus = "3.3.1"
+accompanistSystemuicontrollerVersion = "0.36.0"
+glide = "4.16.0"
+glideCompose = "1.0.0-beta01"
+reorderable = "2.5.1"
+libphoneNumberVersion= "9.0.8"
+cardViewVersion="1.0.0"
 [libraries]
 androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayoutCompose" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -56,7 +79,11 @@ androidx-material3-adaptive-navigation-suite = { module = "androidx.compose.mate
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 app-update = { module = "com.google.android.play:app-update", version.ref = "appUpdate" }
 asset-delivery = { module = "com.google.android.play:asset-delivery", version.ref = "assetDelivery" }
+coil = { module = "io.coil-kt:coil", version.ref = "coilVersion" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
+coil-compose-svg = { module = "io.coil-kt.coil3:coil-svg", version.ref = "coilCompose" }
+coil-compose-base = { module = "io.coil-kt:coil-compose-base", version.ref = "coilComposeBaseVersion" }
+coil-kt-coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilComposeVersion" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coilCompose" }
 core = { module = "com.google.android.play:core", version.ref = "core" }
 feature-delivery = { module = "com.google.android.play:feature-delivery", version.ref = "featureDelivery" }
@@ -74,12 +101,14 @@ androidx-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 androidx-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
-androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
+#androidx-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+kotlinx-serialization-json-jvm = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm", version.ref = "kotlinxSerializationJsonJvmVersion" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "converterGson" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "roomRuntime" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomRuntime" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }
@@ -96,10 +125,33 @@ junit-junit = { group = "junit", name = "junit", version.ref = "junitJunit" }
 splash-screen = { group = "androidx.core", name = "core-splashscreen", version.ref = "splashScreenVersion" }
 accompanist-pager = { group = "com.google.accompanist", name = "accompanist-pager", version.ref = "accompanistPagerVersion" }
 accompanist-pager-indicators = { group = "com.google.accompanist", name = "accompanist-pager-indicators", version.ref = "accompanistPagerIndicatorsVersion" }
+androidx-benchmark-common = { group = "androidx.benchmark", name = "benchmark-common", version.ref = "benchmarkCommonVersion" }
+squareup-okhttp3 = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "squareupOkhttp3Version" }
+squareup-okhttp3-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor", version.ref = "squareupOkhttp3Version" }
+play-services-basement = { group = "com.google.android.gms", name = "play-services-basement", version.ref = "playServicesBasementVersion" }
+firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging", version.ref = "firebaseMessagingVersion" }
+androidx-lifecycle-viewmodel-android = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-android", version.ref = "lifecycleViewmodelAndroidVersion" }
+accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanistPermissionsVersion" }
+core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtxVersion" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayoutVersion" }
+runtime-android = { group = "androidx.compose.runtime", name = "runtime-android", version.ref = "runtimeAndroidVersion" }
+volley = { group = "com.android.volley", name = "volley", version.ref = "volleyVersion" }
+foundation-layout-android = { group = "androidx.compose.foundation", name = "foundation-layout-android", version.ref = "foundationLayoutAndroidVersion" }
+firebase-crashlytics-buildtools = { group = "com.google.firebase", name = "firebase-crashlytics-buildtools", version.ref = "firebaseCrashlyticsBuildtoolsVersion" }
+accompanist-systemuicontroller = { group = "com.google.accompanist", name = "accompanist-systemuicontroller", version.ref = "accompanistSystemuicontrollerVersion" }
+eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
+googlecode-libphonenumber={ module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "libphoneNumberVersion" }
+androidx-cardview={module = "androidx.cardview:cardview", version.ref = "cardViewVersion"}
+
+#Glide
+glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
+glide-compose = { module = "com.github.bumptech.glide:compose", version.ref = "glideCompose" }
+glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = "glide" }
+reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version = "1.9.24" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

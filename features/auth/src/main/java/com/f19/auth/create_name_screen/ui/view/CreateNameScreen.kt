@@ -1,0 +1,251 @@
+package com.f19.auth.create_name_screen.ui.view
+
+import android.util.Log
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
+import com.f19.auth.create_name_screen.ui.event.CreateNameScreenEvent
+import com.f19.auth.create_name_screen.ui.viewmodel.CreateNameViewModel
+import com.f19.common.constants.Destination
+import com.f19.common.constants.NavRoute
+import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.designsystem.components.loadingcard.LoadingOverlay
+import com.f19.model.response.VerifyOtpData
+import com.f19.resource.R
+import fzPoppins
+
+@Composable
+fun CreateNameScreen(
+    navController: NavController,
+    phoneNumber: String?,
+    viewModel: CreateNameViewModel = hiltViewModel(),
+    verifyOtpData: VerifyOtpData?,
+    snackbarViewModel: AppSnackbarViewModel,
+    otp: String?,
+    flow: String?,
+) {
+    val state by viewModel.state.collectAsState()
+    val focusManager = LocalFocusManager.current
+
+    // Debug giá trị đầu vào
+    LaunchedEffect(Unit) {
+        println("CreateNameScreen: phoneNumber=$phoneNumber,verifyOtpData=$verifyOtpData")
+    }
+
+    // Điều hướng khi cập nhật tên thành công
+    LaunchedEffect(state.successMessage, state.code) {
+        if (state.successMessage != null && state.code == 200) {
+            navController.navigate(Destination.HomeContainer.path) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+            viewModel.clearCreateNameData()
+        }
+    }
+
+    // Hiển thị Snackbar cho lỗi
+    LaunchedEffect(state.error) {
+        state.error?.let { message ->
+            snackbarViewModel.showError(message)
+            viewModel.clearMessage()
+        }
+    }
+
+    // Hiển thị Snackbar cho thành công
+    LaunchedEffect(state.successMessage) {
+        state.successMessage?.let { message ->
+            snackbarViewModel.showSuccess(message)
+            viewModel.clearMessage()
+        }
+    }
+
+    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+        Scaffold(
+            modifier = Modifier.fillMaxSize()
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFFFFFFFF))
+                    .padding(paddingValues)
+                    .padding(horizontal = 24.dp)
+                    .padding(top = 8.dp)
+                    .clickable(
+                        onClick = { focusManager.clearFocus() },
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }),
+                horizontalAlignment = Alignment.Start) {
+                Box(
+                    modifier = Modifier
+                        .height(56.dp)
+                        .padding(end = 10.dp)
+                        .clickable { navController.popBackStack() },
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.arrow_back),
+                        contentDescription = "Biểu tượng back",
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Text(
+                    textAlign = TextAlign.Start, text = "Hoàn tất hồ sơ", style = TextStyle(
+                        fontSize = 28.sp,
+                        lineHeight = 36.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(600),
+                        color = Color(0xFF333333)
+                    )
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Cho VLO biết tên của bạn nhé!", style = TextStyle(
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF595959)
+                    )
+                )
+                Spacer(modifier = Modifier.height(40.dp))
+
+                Text(
+                    text = "Tên của bạn", style = TextStyle(
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF595959)
+                    )
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                NameTextField(
+                    onValueChange = { name ->
+                        viewModel.onEvent(CreateNameScreenEvent.NameChanged(name))
+                        Log.d("NameInput", name)
+                    })
+
+                Spacer(modifier = Modifier.height(24.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center
+                ) {
+                    Button(
+                        onClick = {
+                            viewModel.onEvent(CreateNameScreenEvent.CompleteClicked)
+                            viewModel.createName2(
+                                phoneNumber = phoneNumber ?: "",
+                                fullName = state.name,
+                                flow=flow?: "",
+                                otp=otp?: "",
+                            )
+                        },
+                        enabled = state.name.isNotBlank() && !state.isLoading,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (state.name.isNotBlank()) Color(0xFF24A85D) else Color(
+                                0xFFBDE5CE
+                            ), disabledContainerColor = Color(0xFFBDE5CE)
+                        ),
+                        shape = RoundedCornerShape(100.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                    ) {
+                        Text(
+                            text = "Hoàn tất", textAlign = TextAlign.Center, style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(600),
+                                color = Color.White
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun NameTextField(
+    onValueChange: (String) -> Unit
+) {
+    var name by remember { mutableStateOf("") }
+    var isFocused by remember { mutableStateOf(false) }
+    val focusRequester = remember { FocusRequester() }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0x40ADA4A4), RoundedCornerShape(24.dp))
+            .border(
+                width = 1.dp,
+                color = if (isFocused) Color(0xFF24A85D) else Color.Transparent,
+                shape = RoundedCornerShape(24.dp)
+            )
+            .clickable(
+                onClick = { focusRequester.requestFocus() },
+                indication = null,
+                interactionSource = remember { MutableInteractionSource() })
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        BasicTextField(
+            value = name,
+            onValueChange = {
+                name = it
+                onValueChange(it)
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.Transparent)
+                .padding(horizontal = 8.dp)
+                .focusRequester(focusRequester)
+                .onFocusChanged { focusState ->
+                    isFocused = focusState.isFocused
+                },
+            textStyle = TextStyle(
+                fontFamily = fzPoppins, fontSize = 16.sp, color = Color.Black
+            ),
+            decorationBox = { innerTextField ->
+                if (name.isEmpty()) {
+                    Text(
+                        text = "Nhập tên", style = TextStyle(
+                            fontFamily = fzPoppins, fontSize = 16.sp, color = Color.Gray
+                        )
+                    )
+                }
+                innerTextField()
+            })
+    }
+}

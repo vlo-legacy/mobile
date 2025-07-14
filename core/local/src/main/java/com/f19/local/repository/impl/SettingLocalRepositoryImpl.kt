@@ -57,10 +57,27 @@ class SettingLocalRepositoryImpl @Inject constructor(private val context: Contex
     override fun getAppConfig(): Flow<AppConfig> {
         return context.datastore.data.map { preferences ->
             AppConfig(
-                isDarkMode = preferences[PreferencesKeys.IS_DARK_MODE] ?: true,
+                isDarkMode = preferences[PreferencesKeys.IS_DARK_MODE] ?: false,
                 isCardStyle = preferences[PreferencesKeys.IS_CARD_STYLE] ?: true,
-                language = preferences[PreferencesKeys.LANGUAGE] ?: ""
+                language = preferences[PreferencesKeys.LANGUAGE] ?: "",
+                isShowPermission = preferences[PreferencesKeys.IS_SHOW_PERMISSION] ?: true
             )
+        }
+    }
+
+    override suspend fun toggleShowPermission(status: Boolean) {
+//        context.datastore.edit { preferences ->
+//            preferences[PreferencesKeys.IS_SHOW_PERMISSION] =
+//                !(preferences[PreferencesKeys.IS_SHOW_PERMISSION] ?: true)
+//        }
+        context.datastore.edit { preferences ->
+            preferences[PreferencesKeys.IS_SHOW_PERMISSION] = status
+        }
+    }
+
+    override fun isShowPermission(): Flow<Boolean> {
+        return context.datastore.data.map { preferences ->
+            preferences[PreferencesKeys.IS_SHOW_PERMISSION] ?: true
         }
     }
 
@@ -69,6 +86,7 @@ class SettingLocalRepositoryImpl @Inject constructor(private val context: Contex
             // Clear all preferences - without Language
             preferences[PreferencesKeys.IS_CARD_STYLE] = true
             preferences[PreferencesKeys.IS_DARK_MODE] = true
+            preferences[PreferencesKeys.IS_SHOW_PERMISSION] = true
 
             // Clear all preferences
             // preferences.clear()

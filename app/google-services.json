@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1036418476592",
+    "project_id": "truecaller-666a5",
+    "storage_bucket": "truecaller-666a5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1036418476592:android:4b2296923e6481503f5bf5",
+        "android_client_info": {
+          "package_name": "com.f19.notification"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAAgPp9pf9j-SNrp7PjA8yTgASwyXQKpfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1036418476592:android:aca98ae847d0eb823f5bf5",
+        "android_client_info": {
+          "package_name": "com.f19.truecaller"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAAgPp9pf9j-SNrp7PjA8yTgASwyXQKpfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

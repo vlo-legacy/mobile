@@ -8,7 +8,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 28
 
     }
     compileOptions {
@@ -42,4 +42,15 @@ android {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+
+    // Lifecycle
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation("androidx.biometric:biometric:1.2.0-alpha05")
+    //UI
+    implementation(libs.material3)
+    implementation(libs.androidx.lifecycle.viewmodel.android)
 }

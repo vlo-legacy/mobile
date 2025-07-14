@@ -2,7 +2,9 @@ package com.f19.local.di
 
 import android.content.Context
 import androidx.room.Room
+import com.f19.local.dao.BlockContactDatabase
 import com.f19.local.dao.QuoteDatabase
+import com.f19.local.dao.UserSettingDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -22,6 +24,28 @@ object DatabaseModule {
             context,
             QuoteDatabase::class.java,
             "quote_database"
+        ).build()
+    }
+    @Provides
+    @Singleton
+    fun provideUserSettingDatabase(
+        @ApplicationContext context: Context
+    ): UserSettingDatabase {
+        return Room.databaseBuilder(
+            context,
+            UserSettingDatabase::class.java,
+            "user_setting_database"
+        ).build()
+    }
+    @Provides
+    @Singleton
+    fun provideBlockContactDatabase(
+        @ApplicationContext context: Context
+    ): BlockContactDatabase {
+        return Room.databaseBuilder(
+            context,
+            BlockContactDatabase::class.java,
+            "block_contact_database.db"
         ).build()
     }
 

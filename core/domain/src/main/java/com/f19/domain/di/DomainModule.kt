@@ -1,14 +1,68 @@
 package com.f19.domain.di
 
+import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
+import com.f19.domain.usecase.call.GetSpamListUseCase
+import com.f19.domain.usecase.call.ViewProfileUseCase
+import com.f19.domain.usecase.call.impl.GetFavoriteContactsImpl
+import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
+import com.f19.domain.usecase.call.impl.GetSpamListImpl
+import com.f19.domain.usecase.call.impl.ViewProfileImpl
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
 import com.f19.domain.usecase.settings.impl.SetConfigUseCaseImpl
+import com.f19.domain.usecase.user.AddItemListBankUseCase
+import com.f19.domain.usecase.user.BlockSettingUseCase
+import com.f19.domain.usecase.user.CheckPhoneUseCase
+import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
+import com.f19.domain.usecase.user.CreateLoginFlowUseCase
+import com.f19.domain.usecase.user.CreateNameUseCase
+import com.f19.domain.usecase.user.DeleteItemBlackListUseCase
+import com.f19.domain.usecase.user.GetBlackListUseCase
+import com.f19.domain.usecase.user.GetCountryUseCase
+import com.f19.domain.usecase.user.GetListBankUseCase
+import com.f19.domain.usecase.user.GetProfileUseCase
+import com.f19.domain.usecase.user.GetSearchedUsersUseCase
+import com.f19.domain.usecase.user.impl.GetSearchedUsersUseCaseImpl
+import com.f19.domain.usecase.user.GetSocialMediaUseCase
+import com.f19.domain.usecase.user.GetViewedUsersUseCase
+import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
+import com.f19.domain.usecase.user.UpdateAvatarUseCase
+import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
+import com.f19.domain.usecase.user.UpdatePrivateModeUseCase
+import com.f19.domain.usecase.user.UpdateProfileUseCase
+import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
+import com.f19.domain.usecase.user.impl.AddItemListBankUseCaseImpl
+import com.f19.domain.usecase.user.impl.BlockSettingUseCaseImpl
+import com.f19.domain.usecase.user.impl.CheckPhoneUseCaseImpl
+import com.f19.domain.usecase.user.impl.CreateCreateRegistrationFlowUseCaseImpl
+import com.f19.domain.usecase.user.impl.CreateLoginFlowUseCaseImpl
+import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
+import com.f19.domain.usecase.user.impl.DeleteItemBlackListUseCaseImpl
+import com.f19.domain.usecase.user.impl.GetBlackListUseCaseImpl
+import com.f19.domain.usecase.user.impl.GetCountryUseCaseImpl
+import com.f19.domain.usecase.user.impl.GetListBankUseCaseImpl
+import com.f19.domain.usecase.user.impl.GetProfileUseCaseImpl
+import com.f19.domain.usecase.user.impl.GetSocialMediaUseCaseImpl
+import com.f19.domain.usecase.user.impl.GetViewedUsersUseCaseImpl
+import com.f19.domain.usecase.user.impl.SubmitLoginFlowUseCaseImpl
+import com.f19.domain.usecase.user.impl.UpdateAvatarUseCaseImpl
+import com.f19.domain.usecase.user.impl.UpdateBlockSettingUseCaseImpl
+import com.f19.domain.usecase.user.impl.UpdatePrivateModeUseCaseImpl
+import com.f19.domain.usecase.user.impl.UpdateProfileUseCaseImpl
+import com.f19.domain.usecase.user.impl.UpdateRegistrationFlowUseCaseImpl
+import com.f19.local.dao.UserSettingDAO
+import com.f19.local.repository.BlockContactRepository
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
+import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.local.repository.impl.UserSettingLocalRepositoryImpl
+import com.f19.remote.call.CallRepository
 import com.f19.remote.quote.QuoteRepository
+import com.f19.remote.user.UserRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -44,4 +98,164 @@ object DomainModule {
     ): SetConfigUseCase {
         return SetConfigUseCaseImpl(settingLocalRepository, quoteLocalRepository)
     }
+
+
+    @Singleton
+    @Provides
+    fun provideCreateNameUseCase(
+        userRepository: UserRepository,
+    ): CreateNameUseCase =
+        CreateNameUseCaseImpl(userRepository,)
+
+    @Singleton
+    @Provides
+    fun provideCheckPhoneUseCase(
+        userRepository: UserRepository,
+    ): CheckPhoneUseCase =
+        CheckPhoneUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideUserSettingRepository(
+        userSettingDao: UserSettingDAO
+    ): UserSettingLocalRepository =
+        UserSettingLocalRepositoryImpl(userSettingDao)
+    @Singleton
+    @Provides
+    fun provideGetCountryUseCase(
+        userRepository: UserRepository,
+    ): GetCountryUseCase =
+        GetCountryUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideCreateLoginFlowUseCase(
+        userRepository: UserRepository,
+    ): CreateLoginFlowUseCase =
+        CreateLoginFlowUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideCreateRegistrationFlowUseCase(
+        userRepository: UserRepository,
+    ): CreateRegistrationFlowUseCase =
+        CreateCreateRegistrationFlowUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideSubmitLoginFlowUseCase(
+        userRepository: UserRepository,
+        userSettingRepository: UserSettingLocalRepository,
+    ): SubmitLoginFlowUseCase =
+        SubmitLoginFlowUseCaseImpl(userRepository,userSettingRepository)
+    @Singleton
+    @Provides
+    fun provideUpdateRegistrationFlowUseCase(
+        userSettingRepository: UserSettingLocalRepository,
+        userRepository: UserRepository,
+    ): UpdateRegistrationFlowUseCase =
+        UpdateRegistrationFlowUseCaseImpl(userRepository,userSettingRepository)
+    @Singleton
+    @Provides
+    fun provideBlockSettingUseCase(
+        userRepository: UserRepository,
+    ): BlockSettingUseCase =
+        BlockSettingUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideUpdateBlockSettingUseCase(
+        userRepository: UserRepository,
+    ): UpdateBlockSettingUseCase =
+        UpdateBlockSettingUseCaseImpl(userRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetFavoriteContactsUseCase(
+        callRepository: CallRepository,
+    ): GetFavoriteContactsUseCase =
+        GetFavoriteContactsImpl(callRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetServerPublicKeyUseCase(
+        callRepository: CallRepository,
+    ): GetServerPublicKeyUseCase =
+        GetServerPublicKeyImpl(callRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetSpamListUseCase(
+        callRepository: CallRepository,
+        blockContactRepository: BlockContactRepository
+    ): GetSpamListUseCase =
+        GetSpamListImpl(callRepository,blockContactRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetProfileUseCase(
+        userRepository: UserRepository,
+    ): GetProfileUseCase =
+        GetProfileUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideUpdateProfileUseCase(
+        userRepository: UserRepository,
+    ): UpdateProfileUseCase =
+        UpdateProfileUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideGetSocialMediaUseCase(
+        userRepository: UserRepository,
+    ): GetSocialMediaUseCase =
+        GetSocialMediaUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideUpdateAvatarUseCase(
+        userRepository: UserRepository,
+    ): UpdateAvatarUseCase =
+        UpdateAvatarUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideUpdatePrivateModeUseCase(
+        userRepository: UserRepository,
+    ): UpdatePrivateModeUseCase =
+        UpdatePrivateModeUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideGetViewedUsersUseCase(
+        userRepository: UserRepository,
+    ): GetViewedUsersUseCase =
+        GetViewedUsersUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideGetSearchedUsersUseCase(
+        userRepository: UserRepository,
+    ): GetSearchedUsersUseCase =
+        GetSearchedUsersUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideViewProfileUseCase(
+        callRepository: CallRepository,
+    ): ViewProfileUseCase =
+        ViewProfileImpl(callRepository)
+    @Singleton
+    @Provides
+    fun provideBlackListUseCase(
+        userRepository: UserRepository,
+    ): GetBlackListUseCase =
+        GetBlackListUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideDeleteItemBlackListUseCase(
+        userRepository: UserRepository,
+    ): DeleteItemBlackListUseCase =
+        DeleteItemBlackListUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideGetListBankUseCase(
+        userRepository: UserRepository,
+    ): GetListBankUseCase =
+        GetListBankUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideAddItemListBankUseCase(
+        userRepository: UserRepository,
+    ): AddItemListBankUseCase =
+        AddItemListBankUseCaseImpl(userRepository)
 }

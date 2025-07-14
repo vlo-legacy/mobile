@@ -14,16 +14,32 @@ android {
 
     defaultConfig {
         applicationId = "com.f19.truecaller"
-        minSdk = 24
+        minSdk = 28
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-
+    signingConfigs {
+        create("release") {
+            storeFile = file("/Users/vuluan/Documents/source_project/mobile/app/upload-keystore.jks")
+//            storeFile = file("/Users/longkhongfive/Documents/Flutter/upload-keystore-contrast.jks") // Đường dẫn keystore
+            storePassword = "contrast24h" // Mật khẩu keystore của bạn
+            keyAlias = "upload" // Alias của key
+            keyPassword = "contrast24h"
+        }
+    }
     buildTypes {
-        release {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release") // Liên kết signing config với bản release
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        debug {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -34,6 +50,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true // Bật desugaring
     }
     kotlinOptions {
         jvmTarget = "11"
@@ -51,6 +68,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3") // Cập nhật lên 2.1.3
 
     // Common
     implementation(libs.androidx.core.ktx)
@@ -59,7 +77,7 @@ dependencies {
 
     implementation(libs.material3)
     implementation(libs.androidx.ui)
-    implementation(libs.androidx.material3)
+//    implementation(libs.androidx.material3)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.activity.compose)
@@ -84,16 +102,8 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
 
-    // splash
+    // Splash
     implementation(libs.splash.screen)
-
-    // For dynamic features
-//    implementation(libs.core)
-//    implementation(libs.asset.delivery)
-//    implementation(libs.feature.delivery)
-//    implementation(libs.review)
-//    implementation(libs.app.update)
-
 
     // Modules
     implementation(project(":core:designsystem"))
@@ -101,13 +111,22 @@ dependencies {
     implementation(project(":core:l10n"))
     implementation(project(":core:domain"))
     implementation(project(":core:model"))
-
+    implementation(project(":core:remote"))
+    implementation(project(":core:local"))
+    implementation(project(":core:notification"))
+    implementation(project(":core:network"))
+    implementation(project(":features:home"))
+    implementation(project(":features:chat"))
     implementation(project(":features:auth"))
+    implementation(project(":features:general_setting"))
     implementation(project(":features:quotes"))
     implementation(project(":features:quotedetail"))
     implementation(project(":features:favorite"))
     implementation(project(":features:profile"))
-
+//    implementation(project(":features:callscreening"))
+    implementation(project(":service:message"))
+    implementation(project(":service:call"))
+    implementation("com.google.firebase:firebase-messaging:24.1.1")
 //    implementation(project(":dynamicfeature:df1"))
 }
 

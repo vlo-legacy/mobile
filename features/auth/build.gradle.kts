@@ -11,7 +11,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 28
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -46,7 +46,7 @@ dependencies {
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
+    implementation(libs.material3)
     implementation (libs.androidx.constraintlayout.compose)
     implementation (libs.androidx.material.icons.core)
     implementation (libs.androidx.material.icons.extended)
@@ -60,6 +60,7 @@ dependencies {
 
     // Hilt
     implementation(libs.hilt.android)
+    implementation(libs.androidx.benchmark.common)
     kapt(libs.hilt.android.compiler)
 
     // Navigation
@@ -69,6 +70,7 @@ dependencies {
     // Coil
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.compose.svg)
 
     // Internal core
     implementation(project(":core:domain"))
@@ -77,4 +79,6 @@ dependencies {
     implementation(project(":core:resource"))
     implementation(project(":core:l10n"))
     implementation(project(":core:designsystem"))
+    implementation("io.coil-kt:coil-compose:2.4.0")
+    implementation("io.coil-kt:coil-svg:2.4.0")
 }

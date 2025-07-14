@@ -1,50 +1,57 @@
-package com.f19.designsystem.theme
-
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 
-import androidx.compose.ui.text.googlefonts.GoogleFont
-import androidx.compose.ui.text.googlefonts.Font
 import com.f19.designsystem.R
 
-val provider = GoogleFont.Provider(
-    providerAuthority = "com.google.android.gms.fonts",
-    providerPackage = "com.google.android.gms",
-    certificates = R.array.com_google_android_gms_fonts_certs
+val fzPoppins = FontFamily(
+    Font(R.font.fz_poppins_thin, FontWeight.Thin),
+    Font(R.font.fz_poppins_thin_italic, FontWeight.Thin, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_extra_light, FontWeight.ExtraLight),
+    Font(R.font.fz_poppins_extra_light_italic, FontWeight.ExtraLight, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_light, FontWeight.Light),
+    Font(R.font.fz_poppins_light_italic, FontWeight.Light, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_regular, FontWeight.Normal),
+    Font(R.font.fz_poppins_italic, FontWeight.Normal, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_medium, FontWeight.Medium),
+    Font(R.font.fz_poppins_medium_italic, FontWeight.Medium, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_semi_bold, FontWeight.SemiBold),
+    Font(R.font.fz_poppins_semi_bold_italic, FontWeight.SemiBold, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_bold, FontWeight.Bold),
+    Font(R.font.fz_poppins_bold_italic, FontWeight.Bold, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_extra_bold, FontWeight.ExtraBold),
+    Font(R.font.fz_poppins_extra_bold_italic, FontWeight.ExtraBold, FontStyle.Italic),
+
+    Font(R.font.fz_poppins_black, FontWeight.Black),
+    Font(R.font.fz_poppins_black_italic, FontWeight.Black, FontStyle.Italic)
 )
 
-val bodyFontFamily = FontFamily(
-    Font(
-        googleFont = GoogleFont("Urbanist"),
-        fontProvider = provider,
-    )
-)
-
-val displayFontFamily = FontFamily(
-    Font(
-        googleFont = GoogleFont("Urbanist"),
-        fontProvider = provider,
-    )
-)
-
-// Default Material 3 typography values
 val baseline = Typography()
 
 val AppTypography = Typography(
-    displayLarge = baseline.displayLarge.copy(fontFamily = displayFontFamily),
-    displayMedium = baseline.displayMedium.copy(fontFamily = displayFontFamily),
-    displaySmall = baseline.displaySmall.copy(fontFamily = displayFontFamily),
-    headlineLarge = baseline.headlineLarge.copy(fontFamily = displayFontFamily),
-    headlineMedium = baseline.headlineMedium.copy(fontFamily = displayFontFamily),
-    headlineSmall = baseline.headlineSmall.copy(fontFamily = displayFontFamily),
-    titleLarge = baseline.titleLarge.copy(fontFamily = displayFontFamily),
-    titleMedium = baseline.titleMedium.copy(fontFamily = displayFontFamily),
-    titleSmall = baseline.titleSmall.copy(fontFamily = displayFontFamily),
-    bodyLarge = baseline.bodyLarge.copy(fontFamily = bodyFontFamily),
-    bodyMedium = baseline.bodyMedium.copy(fontFamily = bodyFontFamily),
-    bodySmall = baseline.bodySmall.copy(fontFamily = bodyFontFamily),
-    labelLarge = baseline.labelLarge.copy(fontFamily = bodyFontFamily),
-    labelMedium = baseline.labelMedium.copy(fontFamily = bodyFontFamily),
-    labelSmall = baseline.labelSmall.copy(fontFamily = bodyFontFamily),
+    displayLarge = baseline.displayLarge.copy(fontFamily = fzPoppins),
+    displayMedium = baseline.displayMedium.copy(fontFamily = fzPoppins),
+    displaySmall = baseline.displaySmall.copy(fontFamily = fzPoppins),
+    headlineLarge = baseline.headlineLarge.copy(fontFamily = fzPoppins),
+    headlineMedium = baseline.headlineMedium.copy(fontFamily = fzPoppins),
+    headlineSmall = baseline.headlineSmall.copy(fontFamily = fzPoppins),
+    titleLarge = baseline.titleLarge.copy(fontFamily = fzPoppins),
+    titleMedium = baseline.titleMedium.copy(fontFamily = fzPoppins),
+    titleSmall = baseline.titleSmall.copy(fontFamily = fzPoppins),
+    bodyLarge = baseline.bodyLarge.copy(fontFamily = fzPoppins),
+    bodyMedium = baseline.bodyMedium.copy(fontFamily = fzPoppins),
+    bodySmall = baseline.bodySmall.copy(fontFamily = fzPoppins),
+    labelLarge = baseline.labelLarge.copy(fontFamily = fzPoppins),
+    labelMedium = baseline.labelMedium.copy(fontFamily = fzPoppins),
+    labelSmall = baseline.labelSmall.copy(fontFamily = fzPoppins),
 )
 

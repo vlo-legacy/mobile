@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">TrueCaller</string>
+    <string name="app_name">VLO</string>
 
     <!-- Begin - Common -->
     <string name="message_share">Share your daily quote with friends and family!</string>
@@ -29,6 +29,16 @@
     <string name="profile_dl_clearCacheTitleDescription">All local data will be clear</string>
     <string name="profile_dl_clearCacheConfirm">Clear cache</string>
     <string name="profile_dl_clearCacheCancel">Cancel</string>
+    <string name="phone">Call</string>
+    <string name="message">Message</string>
+    <string name="contacts">Contacts</string>
+    <string name="account">Account</string>
+    <string name="setting">Setting</string>
+    <string name="audio_route_speaker">Speaker</string>
+    <string name="audio_route_earpiece">Earpiece</string>
+    <string name="audio_route_bluetooth">Bluetooth</string>
+    <string name="audio_route_wired_headset">Wired Headset</string>
+    <string name="audio_route_wired_or_earpiece">Wired or Earpiece</string>
     <!-- End - Profile Menu -->
 
 </resources>

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">TrueCaller</string>
+    <string name="app_name">VLO</string>
 
     <!-- Begin - Common -->
     <string name="message_share">Chia sẻ trích dẫn hàng ngày của bạn với bạn bè và gia đình!</string>
@@ -28,5 +28,15 @@
     <string name="profile_dl_clearCacheTitleDescription">Tất cả dữ liệu cục bộ sẽ bị xóa</string>
     <string name="profile_dl_clearCacheConfirm">Xóa bộ nhớ đệm</string>
     <string name="profile_dl_clearCacheCancel">Hủy</string>
+    <string name="phone">Cuộc gọi</string>
+    <string name="message">Tin nhắn</string>
+    <string name="contacts">Danh bạ</string>
+    <string name="account">Tài khoản</string>
+    <string name="setting">Cài đặt</string>
+    <string name="audio_route_speaker">Speaker</string>
+    <string name="audio_route_earpiece">Earpiece</string>
+    <string name="audio_route_bluetooth">Bluetooth</string>
+    <string name="audio_route_wired_headset">Wired Headset</string>
+    <string name="audio_route_wired_or_earpiece">Wired or Earpiece</string>
     <!-- End - Profile Menu -->
 </resources>

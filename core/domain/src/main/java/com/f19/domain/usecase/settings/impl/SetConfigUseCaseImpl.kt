@@ -3,6 +3,7 @@ package com.f19.domain.usecase.settings.impl
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
+import kotlinx.coroutines.flow.Flow
 
 class SetConfigUseCaseImpl(
     private val settingLocalRepository: SettingLocalRepository,
@@ -24,4 +25,12 @@ class SetConfigUseCaseImpl(
         settingLocalRepository.clearCache()
         quoteLocalRepository.clearCache()
     }
+
+    override suspend fun toggleShowPermission(status: Boolean) {
+        settingLocalRepository.toggleShowPermission(status)
+    }
+
+//    override suspend fun isShowPermission(): Flow<Boolean> {
+//        return settingLocalRepository.isShowPermission()
+//    }
 }

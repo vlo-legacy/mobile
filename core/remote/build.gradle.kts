@@ -10,7 +10,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 28
     }
 
     compileOptions {
@@ -26,9 +26,10 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.hilt.android)
     kapt(libs.hilt.android.compiler)
-
+    implementation("com.google.code.gson:gson:2.13.1")
     implementation(project(":core:model"))
     implementation(project(":core:network"))
+    implementation (libs.squareup.okhttp3)
 }
 
 kapt {

@@ -11,7 +11,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 28
     }
 
     compileOptions {
@@ -29,8 +29,18 @@ dependencies {
     implementation (libs.converter.gson)
     implementation(libs.hilt.android)
     kapt(libs.hilt.android.compiler)
-
+    implementation (libs.squareup.okhttp3)
+    implementation(libs.squareup.okhttp3.logging.interceptor)
+    // Navigation
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.navigation.compose)
+//// Gson
+//    implementation("com.google.code.gson:gson:2.13.1")
+//// OkHttp Logging Interceptor (đã có trong NetworkModule)
+//    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation(project(":core:common"))
     implementation(project(":core:model"))
+    implementation(project(":core:local"))
 }
 
 kapt {
