@@ -4,12 +4,12 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.common.BlockedNumbersManager
-import com.f19.common.Events
 import com.f19.common.constants.Destination
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.DeleteItemBlackListUseCase
 import com.f19.domain.usecase.user.GetBlackListUseCase
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
+import com.f19.general_setting.black_list_account_number.ui.event.EventBlacklist
 import com.f19.general_setting.black_list_account_number.ui.state.BlackListState
 import com.f19.model.response.AccountBlocked
 import com.f19.model.response.BlackListResponse
@@ -32,6 +32,23 @@ class BlackListViewModel @Inject constructor(
 
     init {
         refreshData()
+        observeEvents()
+    }
+
+    private fun observeEvents() {
+        viewModelScope.launch {
+            EventBlacklist.eventFlow.collect { event ->
+                when (event) {
+                    is EventBlacklist.BlacklistEvent.RefreshBlackList -> {
+                        refreshData() // Refresh danh sách khi nhận sự kiện
+                    }
+                    is EventBlacklist.BlacklistEvent.DeleteBlackListAccount -> {
+                        deleteAccount(event.id)
+                    }
+                    else -> Unit
+                }
+            }
+        }
     }
 
     fun onEvent(event: BlackListEvent) {
@@ -140,6 +157,8 @@ class BlackListViewModel @Inject constructor(
                             successMessage = "Xóa số chặn thành công: ${account.accountNumber}"
                         )
                     }
+                    // Gửi sự kiện xóa tài khoản
+                    EventBlacklist.sendEvent(EventBlacklist.BlacklistEvent.DeleteBlackListAccount(id))
                 }.onFailure { e ->
                     _state.update {
                         it.copy(
@@ -168,6 +187,8 @@ class BlackListViewModel @Inject constructor(
                 successMessage = "Thêm số chặn thành công: ${account.accountNumber}"
             )
         }
+        // Refresh danh sách để đảm bảo đồng bộ
+        refreshData()
     }
 
     fun editAccountName(accountId: String, newName: String) {

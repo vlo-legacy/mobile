@@ -14,5 +14,7 @@ data class AddBlackListState(
     val error: String? = null,
     val banks: List<BankInfo> = emptyList(), // Danh sách ngân hàng
     val selectedBankCode: String? = null,
-    val successMessage: String? = null // Thêm để hỗ trợ thông báo thành công
+    val navAction: String? = null,
+    val successMessage: String? = null // Thêm để hỗ trợ thông báo thành công,
+
 )

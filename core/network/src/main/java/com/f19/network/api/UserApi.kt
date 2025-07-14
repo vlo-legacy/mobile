@@ -8,6 +8,7 @@ import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationBody
 import com.f19.model.response.AddItemListBankParam
+import com.f19.model.response.AddItemListBankResponse
 import com.f19.model.response.BaseResponse
 import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
@@ -138,8 +139,8 @@ interface UserApi {
         @Query("page") page: Int,
         @Query("size") size: Int
     ): GetListBankResponse
-    @GET("contacts/v1/bank-account-blacklist")
+    @POST("contacts/v1/bank-account-blacklist")
     suspend fun addItemToBankList(
         @Body param: AddItemListBankParam
-    ): UpdateAvatarResponse
+    ): AddItemListBankResponse
 }

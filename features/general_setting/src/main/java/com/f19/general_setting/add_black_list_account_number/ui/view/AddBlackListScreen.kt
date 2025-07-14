@@ -1,6 +1,8 @@
 package com.f19.general_setting.black_list_account_number.ui.view
 
 import android.annotation.SuppressLint
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,6 +10,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -30,6 +34,7 @@ import com.f19.general_setting.add_black_list_account_number.ui.event.AddBlackLi
 import com.f19.general_setting.add_black_list_account_number.ui.viewmodel.AddBlackListViewModel
 import com.f19.model.response.BankInfo
 import fzPoppins
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -39,6 +44,16 @@ fun AddBlackListScreen(
     viewModel: AddBlackListViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+
+    // Hiển thị Toast khi successMessage thay đổi và quay lại sau độ trễ
+    LaunchedEffect(state.successMessage) {
+        state.successMessage?.let { message ->
+            Log.d("AddBlackListScreen", "Success message: $message")
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            navController.popBackStack()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -107,6 +122,24 @@ fun AddBlackListScreen(
                 label = "Số tài khoản",
                 keyboardType = KeyboardType.Number
             )
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = "Tên tài khoản",
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    lineHeight = 20.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xFF595959)
+                )
+            )
+            Spacer(Modifier.height(5.dp))
+            FTextField(
+                value = state.accountName,
+                onValueChange = { viewModel.onEvent(AddBlackListEvent.UpdateAccountName(it)) },
+                label = "Tên tài khoản",
+                keyboardType = KeyboardType.Text
+            )
             Spacer(modifier = Modifier.weight(1f))
             GradientButton(
                 text = "Lưu",
@@ -174,7 +207,7 @@ fun BankDropdown(
                 focusedBorderColor = Color.Transparent,
                 unfocusedBorderColor = Color.Transparent,
                 disabledBorderColor = Color.Transparent,
-                focusedTextColor = if (selectedBank != null) Color.Black else Color.Gray, // Đảm bảo text color không bị ảnh hưởng
+                focusedTextColor = if (selectedBank != null) Color.Black else Color.Gray,
                 unfocusedTextColor = if (selectedBank != null) Color.Black else Color.Gray
             ),
             textStyle = TextStyle(
@@ -182,7 +215,7 @@ fun BankDropdown(
                 fontFamily = fzPoppins,
                 color = if (selectedBank != null) Color.Black else Color.Gray
             ),
-            shape = RoundedCornerShape(size = 100.dp) // Đảm bảo shape của text field khớp với border
+            shape = RoundedCornerShape(size = 100.dp)
         )
         ExposedDropdownMenu(
             expanded = expanded,

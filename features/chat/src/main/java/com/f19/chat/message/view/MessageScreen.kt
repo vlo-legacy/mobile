@@ -321,14 +321,14 @@ fun MessageScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(0.5.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
+                            .height(0.3.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
                             .shadow(
-                                elevation = 0.5.dp,
+                                elevation = 0.3.dp,
                                 shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
                                 clip = false // Cho phép bóng lan ra phía trên
                             )
                     ) {
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                     }
 
                     val error by viewModel.error.collectAsState()
@@ -355,14 +355,14 @@ fun MessageScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(0.5.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
+                            .height(0.3.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
                             .shadow(
-                                elevation = 0.5.dp,
+                                elevation = 0.3.dp,
                                 shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
                                 clip = false // Cho phép bóng lan ra phía trên
                             )
                     ) {
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                     }
                     Spacer(modifier = Modifier.height(10.dp))
 

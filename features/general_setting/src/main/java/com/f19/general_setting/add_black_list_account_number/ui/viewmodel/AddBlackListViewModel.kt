@@ -8,8 +8,9 @@ import com.f19.domain.usecase.user.AddItemListBankUseCase
 import com.f19.domain.usecase.user.GetListBankUseCase
 import com.f19.general_setting.add_black_list_account_number.ui.event.AddBlackListEvent
 import com.f19.general_setting.add_black_list_account_number.ui.state.AddBlackListState
-import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.general_setting.black_list_account_number.ui.event.EventBlacklist
 import com.f19.model.response.AccountBlocked
+import com.f19.model.response.AddItemListBankParam
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +18,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
 
 @HiltViewModel
 class AddBlackListViewModel @Inject constructor(
@@ -40,16 +40,14 @@ class AddBlackListViewModel @Inject constructor(
                     _state.update { currentState ->
                         currentState.copy(
                             banks = response.data?.content ?: emptyList(),
-                            error = null,
-                            successMessage = "Lấy danh sách ngân hàng thành công"
+                            error = null
                         )
                     }
                     Log.d("AddBlackListViewModel", "Fetched banks: ${response.data?.content}")
                 }.onFailure { e ->
                     _state.update {
                         it.copy(
-                            error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
-                            successMessage = null
+                            error = e.message ?: ErrorMessages.UNKNOWN_ERROR
                         )
                     }
                     Log.e("AddBlackListViewModel", "Failed to fetch banks: ${e.message}")
@@ -57,8 +55,7 @@ class AddBlackListViewModel @Inject constructor(
             } catch (e: Exception) {
                 _state.update {
                     it.copy(
-                        error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
-                        successMessage = null
+                        error = e.message ?: ErrorMessages.UNKNOWN_ERROR
                     )
                 }
                 Log.e("AddBlackListViewModel", "Error fetching banks: $e")
@@ -97,23 +94,41 @@ class AddBlackListViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val selectedBank = _state.value.banks.find { it.code == _state.value.selectedBankCode }
-                val newAccount = AccountBlocked(
-                    id = "", // Generate or fetch ID from API
-                    bankName = selectedBank?.name ?: "",
-                    bankCode = _state.value.selectedBankCode ?: "",
-                    countryName = "", // Fetch if needed
-                    countryCode = "", // Fetch if needed
-                    accountName = _state.value.accountName,
-                    accountNumber = _state.value.accountNumber,
-                    bankImageUrl = selectedBank?.imageUrl ?: ""
+                val newAccount = AddItemListBankParam(
+                    bankCode = selectedBank?.code ?: "",
+                    accountNumber = _state.value.accountNumber ?: "",
+                    accountName = _state.value.accountName ?: ""
                 )
-                // Gọi API để thêm tài khoản
-                // userSettingLocalRepository.addBlockedAccount(newAccount)
-                _state.update { it.copy(isLoading = false, isSubmitted = true) }
-                Log.d("AddBlackListViewModel", "Form submitted: $newAccount")
+                // Gọi API để thêm tài khoản bằng addItemListBankUseCase
+                val result = addItemListBankUseCase.execute(newAccount)
+                result.onSuccess { response ->
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            isSubmitted = true,
+                            successMessage = "Thêm tài khoản đen thành công",
+                            error = null
+                        )
+                    }
+                    EventBlacklist.sendEvent(EventBlacklist.BlacklistEvent.RefreshBlackList)
+                    Log.d("AddBlackListViewModel", "API response: $response")
+                }.onFailure { e ->
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
+                            successMessage = null
+                        )
+                    }
+                    Log.e("AddBlackListViewModel", "API error: ${e.message}")
+                }
             } catch (e: Exception) {
                 _state.update {
-                    it.copy(isLoading = false, error = e.message ?: ErrorMessages.UNKNOWN_ERROR)
+                    it.copy(
+                        isLoading = false,
+                        error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
+                        successMessage = null
+                    )
                 }
                 Log.e("AddBlackListViewModel", "Error submitting form: $e")
             }

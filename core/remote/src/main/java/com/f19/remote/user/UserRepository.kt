@@ -8,6 +8,7 @@ import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.response.AddItemListBankParam
+import com.f19.model.response.AddItemListBankResponse
 import com.f19.model.response.BaseResponse
 import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
@@ -53,5 +54,5 @@ interface UserRepository {
     suspend fun getBlackList(page: Int, size: Int): BlackListResponse
     suspend fun deleteItemBlackList(id: String): UpdateAvatarResponse
     suspend fun getListBank(page: Int, size: Int): GetListBankResponse
-    suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): UpdateAvatarResponse
+    suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): AddItemListBankResponse
 }

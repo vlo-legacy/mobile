@@ -12,6 +12,7 @@ import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.response.AddItemListBankParam
+import com.f19.model.response.AddItemListBankResponse
 import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.GetListBankResponse
@@ -29,7 +30,7 @@ class AddItemListBankUseCaseImpl @Inject constructor(
     private val repo: UserRepository
 ) : AddItemListBankUseCase {
 
-    override suspend fun execute(addItemListBankParam: AddItemListBankParam): Result<UpdateAvatarResponse> {
+    override suspend fun execute(addItemListBankParam: AddItemListBankParam): Result<AddItemListBankResponse> {
         return try {
             val response = repo.getAddItemListBank(addItemListBankParam)
             Result.success(response)

@@ -9,6 +9,7 @@ import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.request.toBody
 import com.f19.model.response.AddItemListBankParam
+import com.f19.model.response.AddItemListBankResponse
 import com.f19.model.response.BaseResponse
 import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
@@ -133,6 +134,6 @@ class UserRepositoryImpl @Inject constructor(
     ): GetListBankResponse =
         userApi.getListBank(page, size)
 
-    override suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): UpdateAvatarResponse =
+    override suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): AddItemListBankResponse =
         userApi.addItemToBankList(addItemListBankParam)
 }
