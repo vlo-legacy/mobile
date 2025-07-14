@@ -6,5 +6,6 @@ sealed class AddBlackListEvent {
     data class UpdateBankCode(val code: String) : AddBlackListEvent()
     data class UpdateDate(val date: String) : AddBlackListEvent()
     data class UpdateTime(val time: String) : AddBlackListEvent()
+    data class SelectBank(val bankCode: String) : AddBlackListEvent() // Sự kiện chọn ngân hàng
     object Submit : AddBlackListEvent()
 }

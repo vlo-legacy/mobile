@@ -60,7 +60,7 @@ class UpdateRegistrationFlowUseCaseImpl @Inject constructor(
                         val sendOtpResponse = if (!messages.isNullOrEmpty()) {
                             val firstMessage = messages.first()
                             SendOtpResponse(
-                                code = 400,
+                                code = 200,
                                 id = firstMessage["id"] as? Double,
                                 message = firstMessage["text"] as? String,
                                 idCreate = idCreate

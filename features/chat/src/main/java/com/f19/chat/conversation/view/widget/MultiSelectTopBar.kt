@@ -1,0 +1,154 @@
+package com.f19.chat.conversation.view.widget
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.f19.chat.conversation.event.ConversationEvent
+import com.f19.chat.conversation.state.ConversationState
+import com.f19.chat.conversation.viewmodel.ConversationViewModel
+import com.f19.resource.R
+import fzPoppins
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MultiSelectTopBar(
+    state: ConversationState,
+    viewModel: ConversationViewModel,
+    onDeleteClick: () -> Unit,
+    onMarkAsReadClick: () -> Unit
+) {
+    val allSelected = state.selectedItems.size == state.conversations.size
+    TopAppBar(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(end = 10.dp),
+        title = {
+            Text(
+                text = "${state.selectedItems.size} mục",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.SemiBold,
+                fontFamily = fzPoppins,
+                color = Color.Black
+            )
+        },
+        navigationIcon = {
+            IconButton(
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .size(20.dp), onClick = {
+                    viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
+                }) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_close),
+                    contentDescription = "Đóng",
+                    tint = Color.Black
+                )
+            }
+        },
+        actions = {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    modifier = Modifier
+                        .padding(horizontal = 3.dp)
+                        .size(24.dp),
+                    onClick = {
+                        android.util.Log.d("MultiSelectTopBar", "Icon mới clicked")
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_contacts),
+                        contentDescription = "Mới",
+                        tint = Color.Black
+                    )
+                }
+                IconButton(
+                    modifier = Modifier
+                        .padding(horizontal = 3.dp)
+                        .size(24.dp),
+                    onClick = {
+                        android.util.Log.d("MultiSelectTopBar", "Đánh dấu đã đọc clicked")
+                        onMarkAsReadClick()
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_message_notif),
+                        contentDescription = "Đánh dấu đã đọc",
+                        tint = Color.Black
+                    )
+                }
+                IconButton(
+                    modifier = Modifier
+                        .padding(horizontal = 3.dp)
+                        .size(24.dp),
+                    onClick = {
+                        android.util.Log.d("MultiSelectTopBar", "Xóa clicked")
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_spam),
+                        contentDescription = "Xóa",
+                        tint = Color.Black
+                    )
+                }
+                IconButton(
+                    modifier = Modifier
+                        .padding(horizontal = 3.dp)
+                        .size(24.dp),
+                    onClick = {
+                        android.util.Log.d("MultiSelectTopBar", "Chuyển clicked")
+                        onDeleteClick()
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_remove),
+                        contentDescription = "Chuyển",
+                        tint = Color.Black
+                    )
+                }
+                IconButton(
+                    modifier = Modifier
+                        .padding(horizontal = 3.dp)
+                        .size(24.dp),
+                    onClick = {
+                        if (allSelected) {
+                            viewModel.onEvent(ConversationEvent.DeselectAllItems)
+                        } else {
+                            viewModel.onEvent(ConversationEvent.SelectAllItems)
+                        }
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(id = if (allSelected) R.drawable.ic_deselect else R.drawable.ic_select),
+                        contentDescription = if (allSelected) "Bỏ chọn tất cả" else "Chọn tất cả",
+                        tint = if (allSelected) Color.Black else Color(0xFF24A85D)
+                    )
+                }
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.White,
+            titleContentColor = Color.Black,
+            navigationIconContentColor = Color.Black,
+            actionIconContentColor = Color.Black
+        )
+    )
+}

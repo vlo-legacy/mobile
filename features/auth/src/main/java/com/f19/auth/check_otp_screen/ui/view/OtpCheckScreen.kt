@@ -70,11 +70,13 @@ fun OtpCheckScreen(
 
     // Điều hướng khi verify OTP thành công
     LaunchedEffect(state.checkOtpResponse, state.successMessage) {
+        val otpCode = state.code.joinToString("") { it?.toString() ?: "" }
         if (state.successMessage != null && state.checkOtpResponse?.code == 200) {
             navController.navigate(
                 Destination.CreateName.withArgs(
                     phoneNumber,
-                    state.checkOtpResponse?.idCreate ?: ""
+                    otpCode,
+                    flow,
                 )
             )
             viewModel.clearMessage() // Xóa thông báo sau khi điều hướng

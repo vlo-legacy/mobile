@@ -23,7 +23,8 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object SentOtp : Destination(path = "sent_otp"){}
     data object CreateName : Destination(path = "create_name"){
         const val phoneNumber = "phoneNum"
-        const val idCreate = "idCreate"
+        const val otp = "otp"
+        const val flow = "flow"
     }
     data object CheckPhone : Destination(path = "check_phone"){}
 
