@@ -55,4 +55,8 @@ open class BaseConfig(val context: Context) {
     var blockHiddenNumbers: Boolean
         get() = prefs.getBoolean(BLOCK_HIDDEN_NUMBERS, false)
         set(blockHiddenNumbers) = prefs.edit().putBoolean(BLOCK_HIDDEN_NUMBERS, blockHiddenNumbers).apply()
+
+    var useMainSIM: String?
+        get() = prefs.getString(USE_MAIN_SIM,  null)
+        set(useMainSIM) = prefs.edit().putString(USE_MAIN_SIM, useMainSIM).apply()
 }

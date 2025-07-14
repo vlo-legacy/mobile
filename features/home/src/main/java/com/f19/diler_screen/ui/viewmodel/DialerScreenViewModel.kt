@@ -10,6 +10,7 @@ import com.f19.call.extensions.areMultipleSIMsAvailable
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getAvailableSIMCardLabels
 import com.f19.call.extensions.getMyContactsCursor
+import com.f19.call.extensions.getSimInfo
 import com.f19.call.extensions.isDefaultDialer
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
@@ -36,8 +37,9 @@ class DialerScreenViewModel @Inject constructor(
         getContacts()
     }
 
-    fun getContacts(){
-        val privateCursor = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+    fun getContacts() {
+        val privateCursor =
+            context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
         ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
             val allContacts = contacts
 
@@ -68,26 +70,72 @@ class DialerScreenViewModel @Inject constructor(
         _uiState.update { it.copy(matchingContacts = matches) }
     }
 
-    fun callHandle(number: String){
-        if (number.isNotEmpty()) {
-            if (context.areMultipleSIMsAvailable()){
-                callContactWithSim(number,false)
+
+//    fun callHandle(number: String){
+//        if (number.isNotEmpty()) {
+//            if (context.areMultipleSIMsAvailable()&&context.baseConfig.useMainSIM.isNotEmpty()){
+//                callContactWithSim(number,context.baseConfig.useMainSIM=="0")
+//            }else{
+//                _uiState.update { it.copy(showSelectSim = !_uiState.value.showSelectSim!!) }
+//            }
+//        }
+//    }
+
+    fun callHandle(number: String) {
+        if (number.isBlank()) return
+
+        if (context.areMultipleSIMsAvailable()) {
+            // nếu đã có SIM default lưu trong prefs
+            context.baseConfig.useMainSIM?.let { simString ->
+                val simIndex = simString.toIntOrNull() ?: 0
+                // simIndex == 0 -> gọi SIM1; ==1 -> gọi SIM2
+                callContactWithSim(number, simIndex == 0)
+                return
             }
+            _uiState.update { it.copy(simAccounts=context.getSimInfo().sortedBy { it.id }) }
+            _uiState.update {
+                it.copy(
+                    showSelectSim = true,
+                )
+            }
+        } else {
+            // chỉ 1 SIM: gọi ngay SIM mặc định (giả sử là SIM1)
+            callContactWithSim(number, /*useSim1=*/true)
         }
     }
 
-    fun callContactWithSim(number: String ,useMainSIM: Boolean){
+    fun onDialogDismiss() {
+        _uiState.update { it.copy(showSelectSim = false) }
+    }
+
+    fun onSimChosen(simIndex: Int, setDefault: Boolean, pendingNumber: String) {
+        // 1. Thực hiện cuộc gọi
+        callContactWithSim(pendingNumber, simIndex == 0)
+        // 2. Nếu chọn đặt làm default, lưu prefs
+        if (setDefault) {
+            context.baseConfig.useMainSIM = simIndex.toString()
+        }
+        // 3. ẩn dialog
+        onDialogDismiss()
+    }
+
+    fun callContactWithSim(number: String, useMainSIM: Boolean) {
         val wantedSimIndex = if (useMainSIM) 0 else 1
-        val handle = context.getAvailableSIMCardLabels().sortedBy { it.id }.getOrNull(wantedSimIndex)?.handle
+        val handle =
+            context.getAvailableSIMCardLabels().sortedBy { it.id }.getOrNull(wantedSimIndex)?.handle
         launchCallIntent(number, handle)
     }
 
-    fun launchCallIntent(number: String,handle: PhoneAccountHandle? = null){
+    fun launchCallIntent(number: String, handle: PhoneAccountHandle? = null) {
         val action = Intent.ACTION_CALL
         val intent = Intent(action).apply {
             data = Uri.fromParts("tel", number, null)
 
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+            if (handle != null) {
+                putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)
+            }
 
             if (context.isDefaultDialer()) {
                 val packageName = "com.f19.truecaller"

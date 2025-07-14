@@ -49,6 +49,7 @@ import fzPoppins
 import androidx.compose.foundation.lazy.grid.items
 import androidx.navigation.NavController
 import com.f19.common.constants.Destination
+import com.f19.diler_screen.ui.view.compose.SimSelectionDialog
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
@@ -81,9 +82,9 @@ fun DialerScreen(
     }
 
     BottomSheetScaffold(
-        scaffoldState  = scaffoldState,
+        scaffoldState = scaffoldState,
         sheetPeekHeight = 0.dp,
-        backgroundColor     = Color.Transparent,
+        backgroundColor = Color.Transparent,
         sheetContent = {
             Column(
                 modifier = Modifier
@@ -111,13 +112,13 @@ fun DialerScreen(
                         viewModel.callHandle(searchPhoneNumber)
                     },
                     onAddContact = {
-                        // TODO: xử lý thêm contact
+
                     },
                 )
             }
         }
     ) {
-        if(searchPhoneNumber.isEmpty()){
+        if (searchPhoneNumber.isEmpty()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -127,18 +128,21 @@ fun DialerScreen(
                         detectTapGestures { {} }
                     }
             )
-        }else{
+        } else {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
                     .navigationBarsPadding()
                     .background(Color.White)
-            ){
-                Column (modifier = Modifier.padding(horizontal = 20.dp),){
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 20.dp)) {
                     Spacer(modifier = Modifier.size(5.dp))
-                    Row (modifier = Modifier.height(42.dp), verticalAlignment = Alignment.CenterVertically){
-                        IconButton(onClick =showKeyBoard,modifier = Modifier.size(12.dp),) {
+                    Row(
+                        modifier = Modifier.height(42.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = showKeyBoard, modifier = Modifier.size(12.dp)) {
                             Image(
                                 painter = painterResource(R.drawable.ic_close),
                                 contentDescription = null,
@@ -210,6 +214,17 @@ fun DialerScreen(
                 }
             }
         }
+        if (state.showSelectSim == true) {
+            SimSelectionDialog(
+                simAccounts = state.simAccounts,
+                phoneNumber = searchPhoneNumber,
+                currentDefaultSim = 0,
+                onDismiss = { viewModel.onDialogDismiss() },
+                onConfirm = { sim, setDefault ->
+                    viewModel.onSimChosen(sim, setDefault, searchPhoneNumber)
+                }
+            )
+        }
     }
 }
 
@@ -222,7 +237,7 @@ fun DialPad(
     onDelete: () -> Unit,
     onCall: () -> Unit,
     onAddContact: () -> Unit,
-){
+) {
 
     val keys = listOf(
         "1" to "",
@@ -240,7 +255,7 @@ fun DialPad(
     )
     Box(
         modifier = Modifier.height(500.dp)
-    ){
+    ) {
         Image(
             painter = painterResource(id = R.drawable.bg_dial_pad),
             contentDescription = null,
@@ -339,14 +354,14 @@ fun DialPad(
                     painter = painterResource(id = R.drawable.ic_add_contact),
                     contentDescription = "Add Contact",
                     modifier = Modifier
-                        .clickable{onAddContact()}
+                        .clickable { onAddContact() }
                         .width(22.dp)
                         .height(20.dp),
                     tint = Color.White
                 )
                 Image(
                     modifier = Modifier
-                        .clickable{onCall()},
+                        .clickable { onCall() },
                     painter = painterResource(id = R.drawable.ic_call_dial_pad),
                     contentDescription = null,
                     contentScale = ContentScale.Crop
@@ -354,7 +369,8 @@ fun DialPad(
                 Image(
                     painter = painterResource(id = R.drawable.ic_delete_dial_pad),
                     contentDescription = null,
-                    modifier = Modifier.clickable{onDelete()}
+                    modifier = Modifier
+                        .clickable { onDelete() }
                         .size(width = 30.1.dp, height = 22.dp),
                 )
             }

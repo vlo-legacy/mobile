@@ -20,6 +20,8 @@ import android.provider.ContactsContract.CommonDataKinds.BaseTypes
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
+import android.telephony.SubscriptionInfo
+import android.telephony.SubscriptionManager
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.loader.content.CursorLoader
@@ -55,6 +57,7 @@ import com.f19.call.helpers.isNougatPlus
 import com.f19.call.helpers.isQPlus
 import com.f19.call.model.BlockedNumber
 import com.f19.call.model.SIMAccount
+import com.f19.call.model.SIMInfo
 import kotlin.compareTo
 import kotlin.toString
 
@@ -72,17 +75,29 @@ val Context.notificationManager: NotificationManager get() = getSystemService(Co
 
 val Context.telecomManager: TelecomManager get() = getSystemService(Context.TELECOM_SERVICE) as TelecomManager
 
+val Context.subManager: SubscriptionManager get() = getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
+
 fun Context.getMyContactsCursor(favoritesOnly: Boolean, withPhoneNumbersOnly: Boolean) = try {
     val getFavoritesOnly = if (favoritesOnly) "1" else "0"
     val getWithPhoneNumbersOnly = if (withPhoneNumbersOnly) "1" else "0"
     val args = arrayOf(getFavoritesOnly, getWithPhoneNumbersOnly)
-    CursorLoader(this, MyContactsContentProvider.CONTACTS_CONTENT_URI, null, null, args, null).loadInBackground()
+    CursorLoader(
+        this,
+        MyContactsContentProvider.CONTACTS_CONTENT_URI,
+        null,
+        null,
+        args,
+        null
+    ).loadInBackground()
 } catch (e: Exception) {
     null
 }
 
 //
-fun Context.hasPermission(permId: Int) = ContextCompat.checkSelfPermission(this, getPermissionString(permId)) == PackageManager.PERMISSION_GRANTED
+fun Context.hasPermission(permId: Int) = ContextCompat.checkSelfPermission(
+    this,
+    getPermissionString(permId)
+) == PackageManager.PERMISSION_GRANTED
 
 @SuppressLint("MissingPermission")
 fun Context.areMultipleSIMsAvailable(): Boolean {
@@ -196,7 +211,10 @@ fun Context.queryCursor(
     }
 }
 
-fun Context.isNumberBlocked(number: String, blockedNumbers: ArrayList<BlockedNumber> = getBlockedNumbers()): Boolean {
+fun Context.isNumberBlocked(
+    number: String,
+    blockedNumbers: ArrayList<BlockedNumber> = getBlockedNumbers()
+): Boolean {
     if (!isNougatPlus()) {
         return false
     }
@@ -210,7 +228,10 @@ fun Context.isNumberBlocked(number: String, blockedNumbers: ArrayList<BlockedNum
     } || isNumberBlockedByPattern(number, blockedNumbers)
 }
 
-fun Context.isNumberBlockedByPattern(number: String, blockedNumbers: ArrayList<BlockedNumber> = getBlockedNumbers()): Boolean {
+fun Context.isNumberBlockedByPattern(
+    number: String,
+    blockedNumbers: ArrayList<BlockedNumber> = getBlockedNumbers()
+): Boolean {
     for (blockedNumber in blockedNumbers) {
         val num = blockedNumber.number
         if (num.isBlockedNumberPattern()) {
@@ -283,7 +304,8 @@ fun Context.deleteBlockedNumber(number: String): Boolean {
     val selectionArgs = arrayOf(number)
 
     return if (isNumberBlocked(number)) {
-        val deletedRowCount = contentResolver.delete(BlockedNumbers.CONTENT_URI, selection, selectionArgs)
+        val deletedRowCount =
+            contentResolver.delete(BlockedNumbers.CONTENT_URI, selection, selectionArgs)
 
         deletedRowCount > 0
     } else {
@@ -318,4 +340,29 @@ fun Context.getAvailableSIMCardLabels(): List<SIMAccount> {
     }
 
     return simAccounts
+}
+
+@SuppressLint("MissingPermission")
+fun Context.getSimInfo(): List<SIMInfo> {
+    val simInfos = mutableListOf<SIMInfo>()
+    try {
+        val subs: List<SubscriptionInfo> =
+            subManager.activeSubscriptionInfoList ?: emptyList()
+
+        subs.mapNotNull { subInfo ->
+            val slot = subInfo.simSlotIndex
+
+            simInfos.add(
+                SIMInfo(
+                    id = slot,
+                    label = subInfo.displayName.toString(),
+                    phoneNumber = subInfo.number ?: "",
+                    color = subInfo.iconTint
+                )
+            )
+        }
+    } catch (ignored: Exception) {
+    }
+
+    return simInfos
 }
