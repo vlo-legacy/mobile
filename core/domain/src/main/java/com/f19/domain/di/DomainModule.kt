@@ -21,6 +21,7 @@ import com.f19.domain.usecase.user.CheckTokenUseCase
 import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.CreateNameUseCase
+import com.f19.domain.usecase.user.DeleteAccountUseCase
 import com.f19.domain.usecase.user.DeleteItemBlackListUseCase
 import com.f19.domain.usecase.user.EditItemListBankUseCase
 import com.f19.domain.usecase.user.GetBlackListUseCase
@@ -44,6 +45,7 @@ import com.f19.domain.usecase.user.impl.CheckTokenUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateCreateRegistrationFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateLoginFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
+import com.f19.domain.usecase.user.impl.DeleteAccountUseCaseImpl
 import com.f19.domain.usecase.user.impl.DeleteItemBlackListUseCaseImpl
 import com.f19.domain.usecase.user.impl.EditItemListBankUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetBlackListUseCaseImpl
@@ -274,4 +276,10 @@ object DomainModule {
         userRepository: UserRepository,
     ): CheckTokenUseCase =
         CheckTokenUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideDeleteAccountUseCase(
+        userRepository: UserRepository,
+    ): DeleteAccountUseCase =
+        DeleteAccountUseCaseImpl(userRepository)
 }

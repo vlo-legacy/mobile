@@ -17,4 +17,5 @@ sealed class GeneralSettingEvent {
     object DeleteAccountClicked : GeneralSettingEvent()
     object LogoutClicked : GeneralSettingEvent()
     object RingtoneClicked : GeneralSettingEvent()
+    object DeleteAccountWithUserIdFromRepo : GeneralSettingEvent()
 }

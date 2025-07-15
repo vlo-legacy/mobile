@@ -50,3 +50,6 @@ data class CheckTokenParam(
     val networkType: String? = null,  // Không bắt buộc, ví dụ: "wifi"
     val carrier: String? = null       // Không bắt buộc, ví dụ: "Viettel"
 )
+data class DeleteAccountParam(
+    val userId: String,              // Bắt buộc
+)

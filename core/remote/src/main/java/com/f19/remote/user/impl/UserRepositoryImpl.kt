@@ -17,6 +17,7 @@ import com.f19.model.response.CheckTokenParam
 import com.f19.model.response.CheckTokenResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
+import com.f19.model.response.DeleteAccountParam
 import com.f19.model.response.EditItemListBankParam
 import com.f19.model.response.EditItemListBankRequest
 import com.f19.model.response.GetCountryResponse
@@ -151,4 +152,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun checkToken(checkTokenParam: CheckTokenParam): CheckTokenResponse =
         userApi.checkToken(checkTokenParam)
+
+    override suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): CheckTokenResponse =
+        userApi.deleteAccount(deleteAccountParam.userId)
 }

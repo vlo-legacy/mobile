@@ -156,4 +156,8 @@ interface UserApi {
     suspend fun checkToken(
         @Body body: CheckTokenParam,
     ): CheckTokenResponse
+    @DELETE("api/identities/{userId}")
+    suspend fun deleteAccount(
+        @Path("userId") userId: String,
+    ): CheckTokenResponse
 }
