@@ -12,6 +12,8 @@ import com.f19.model.response.AddItemListBankResponse
 import com.f19.model.response.BaseResponse
 import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
+import com.f19.model.response.CheckTokenParam
+import com.f19.model.response.CheckTokenResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.EditItemListBankParam
@@ -57,4 +59,5 @@ interface UserRepository {
     suspend fun getListBank(page: Int, size: Int): GetListBankResponse
     suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): AddItemListBankResponse
     suspend fun editAddItemListBank(editItemListBankParam: EditItemListBankParam): AddItemListBankResponse
+    suspend fun checkToken(checkTokenParam: CheckTokenParam): CheckTokenResponse
 }

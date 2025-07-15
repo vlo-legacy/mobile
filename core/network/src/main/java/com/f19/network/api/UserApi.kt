@@ -12,6 +12,8 @@ import com.f19.model.response.AddItemListBankResponse
 import com.f19.model.response.BaseResponse
 import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
+import com.f19.model.response.CheckTokenParam
+import com.f19.model.response.CheckTokenResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.EditItemListBankParam
@@ -150,4 +152,8 @@ interface UserApi {
         @Path("id") id: String,
         @Body param: EditItemListBankRequest
     ): AddItemListBankResponse
+    @POST("analysis/v1/actions")
+    suspend fun checkToken(
+        @Body body: CheckTokenParam,
+    ): CheckTokenResponse
 }

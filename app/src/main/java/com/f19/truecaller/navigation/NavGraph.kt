@@ -2,8 +2,12 @@ package com.f19.truecaller.navigation
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -49,11 +53,23 @@ fun NavGraph(
     mainViewModel: MainViewModel
 ) {
 
-    val hasToken = mainViewModel.hasToken.collectAsState().value
-    val startDestination = if (hasToken) {
-        NavRoute.HomeRoute.route
-    } else {
-        NavRoute.AuthRoute.route
+    val authState = mainViewModel.authState.collectAsState().value
+    // Hiển thị loading khi đang kiểm tra token
+    if (authState == MainViewModel.AuthState.CHECKING) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+
+    // Xác định startDestination dựa trên authState
+    val startDestination = when (authState) {
+        MainViewModel.AuthState.AUTHENTICATED -> NavRoute.HomeRoute.route
+        MainViewModel.AuthState.UNAUTHENTICATED -> NavRoute.AuthRoute.route
+        MainViewModel.AuthState.CHECKING -> NavRoute.AuthRoute.route // fallback
     }
     NavHost(
         navController = navHostController,

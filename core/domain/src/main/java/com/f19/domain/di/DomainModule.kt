@@ -17,6 +17,7 @@ import com.f19.domain.usecase.settings.impl.SetConfigUseCaseImpl
 import com.f19.domain.usecase.user.AddItemListBankUseCase
 import com.f19.domain.usecase.user.BlockSettingUseCase
 import com.f19.domain.usecase.user.CheckPhoneUseCase
+import com.f19.domain.usecase.user.CheckTokenUseCase
 import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.CreateNameUseCase
@@ -39,6 +40,7 @@ import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.impl.AddItemListBankUseCaseImpl
 import com.f19.domain.usecase.user.impl.BlockSettingUseCaseImpl
 import com.f19.domain.usecase.user.impl.CheckPhoneUseCaseImpl
+import com.f19.domain.usecase.user.impl.CheckTokenUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateCreateRegistrationFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateLoginFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
@@ -266,4 +268,10 @@ object DomainModule {
         userRepository: UserRepository,
     ): AddItemListBankUseCase =
         AddItemListBankUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideCheckTokenUseCase(
+        userRepository: UserRepository,
+    ): CheckTokenUseCase =
+        CheckTokenUseCaseImpl(userRepository)
 }

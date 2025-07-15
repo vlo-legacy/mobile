@@ -13,6 +13,8 @@ import com.f19.model.response.AddItemListBankResponse
 import com.f19.model.response.BaseResponse
 import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
+import com.f19.model.response.CheckTokenParam
+import com.f19.model.response.CheckTokenResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.EditItemListBankParam
@@ -147,4 +149,6 @@ class UserRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun checkToken(checkTokenParam: CheckTokenParam): CheckTokenResponse =
+        userApi.checkToken(checkTokenParam)
 }
