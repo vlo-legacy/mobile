@@ -14,6 +14,8 @@ import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
+import com.f19.model.response.EditItemListBankParam
+import com.f19.model.response.EditItemListBankRequest
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.RegisterResponse
@@ -142,5 +144,10 @@ interface UserApi {
     @POST("contacts/v1/bank-account-blacklist")
     suspend fun addItemToBankList(
         @Body param: AddItemListBankParam
+    ): AddItemListBankResponse
+    @PUT("contacts/v1/bank-account-blacklist/{id}")
+    suspend fun editItemToBankList(
+        @Path("id") id: String,
+        @Body param: EditItemListBankRequest
     ): AddItemListBankResponse
 }

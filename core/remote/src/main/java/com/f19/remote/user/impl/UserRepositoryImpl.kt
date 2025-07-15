@@ -15,6 +15,8 @@ import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
+import com.f19.model.response.EditItemListBankParam
+import com.f19.model.response.EditItemListBankRequest
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.SendOtpResponse
@@ -136,4 +138,13 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): AddItemListBankResponse =
         userApi.addItemToBankList(addItemListBankParam)
+
+    override suspend fun editAddItemListBank(request: EditItemListBankParam): AddItemListBankResponse {
+        val param = request.toBody()
+        return userApi.editItemToBankList(
+            param = param,
+            id = request.id
+        )
+    }
+
 }

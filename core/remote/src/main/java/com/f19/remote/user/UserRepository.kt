@@ -14,6 +14,7 @@ import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
+import com.f19.model.response.EditItemListBankParam
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.SendOtpResponse
@@ -55,4 +56,5 @@ interface UserRepository {
     suspend fun deleteItemBlackList(id: String): UpdateAvatarResponse
     suspend fun getListBank(page: Int, size: Int): GetListBankResponse
     suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): AddItemListBankResponse
+    suspend fun editAddItemListBank(editItemListBankParam: EditItemListBankParam): AddItemListBankResponse
 }

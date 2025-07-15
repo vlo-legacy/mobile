@@ -65,6 +65,9 @@ class BlackListViewModel @Inject constructor(
             is BlackListEvent.DeleteAccount -> {
                 deleteAccount(event.id)
             }
+            is BlackListEvent.DetailAccount -> {
+                event.navController.navigate(Destination.DetailBlackList.path)
+            }
         }
     }
 

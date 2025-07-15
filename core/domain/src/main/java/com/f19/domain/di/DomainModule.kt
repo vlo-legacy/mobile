@@ -21,6 +21,7 @@ import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.CreateNameUseCase
 import com.f19.domain.usecase.user.DeleteItemBlackListUseCase
+import com.f19.domain.usecase.user.EditItemListBankUseCase
 import com.f19.domain.usecase.user.GetBlackListUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.domain.usecase.user.GetListBankUseCase
@@ -42,6 +43,7 @@ import com.f19.domain.usecase.user.impl.CreateCreateRegistrationFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateLoginFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
 import com.f19.domain.usecase.user.impl.DeleteItemBlackListUseCaseImpl
+import com.f19.domain.usecase.user.impl.EditItemListBankUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetBlackListUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetCountryUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetListBankUseCaseImpl
@@ -252,6 +254,12 @@ object DomainModule {
         userRepository: UserRepository,
     ): GetListBankUseCase =
         GetListBankUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideEditItemListBankUseCase(
+        userRepository: UserRepository,
+    ): EditItemListBankUseCase =
+        EditItemListBankUseCaseImpl(userRepository)
     @Singleton
     @Provides
     fun provideAddItemListBankUseCase(
