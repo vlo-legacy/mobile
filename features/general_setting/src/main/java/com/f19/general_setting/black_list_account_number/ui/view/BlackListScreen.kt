@@ -45,6 +45,7 @@ import com.f19.designsystem.components.encode.encodeUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
 import com.f19.general_setting.black_list_account_number.ui.viewmodel.BlackListViewModel
+import com.f19.general_setting.detail_black_list_account_number.ui.event.DetailBlackListEvent
 import com.f19.model.response.AccountBlocked
 import com.f19.resource.R
 import com.google.accompanist.swiperefresh.SwipeRefresh
@@ -162,7 +163,9 @@ fun BlackListScreen(
                         CustomSwipeToDismissItem(
                             navController = navController,
                             account = account,
-                            onEdit = { viewModel.editAccount(account) },
+                            onEdit = {
+                                viewModel.onEvent(BlackListEvent.OnEditClick(account.id,account.bankCode,account.accountName,account.accountNumber,navController))
+                                     },
                             onDelete = { showDialog = account }
                         )
                     }

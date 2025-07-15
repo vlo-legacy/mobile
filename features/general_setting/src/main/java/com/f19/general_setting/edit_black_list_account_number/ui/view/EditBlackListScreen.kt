@@ -49,12 +49,6 @@ fun EditBlackListScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
 
-    // Log giá trị ban đầu để gỡ lỗi
-    LaunchedEffect(Unit) {
-        Log.d("EditBlackListScreen", "Initial params - id: $id, bankCode: $bankCode, accountName: $accountName, accountNumber: $accountNumber")
-        Log.d("EditBlackListScreen", "State - selectedBankCode: ${state.selectedBankCode}, banks: ${state.banks.map { it.code }}")
-    }
-
     // Hiển thị Toast khi successMessage thay đổi và quay lại
     LaunchedEffect(state.successMessage) {
         state.successMessage?.let { message ->
@@ -216,7 +210,7 @@ fun BankDropdown(
                 .height(56.dp)
                 .border(
                     width = 1.dp,
-                    color = if (selectedBank != null) Color(0xFF24A85D) else Color(0x0A000000),
+                    color = if (selectedBank != null) Color(0x0A000000) else Color(0x0A000000),
                     shape = RoundedCornerShape(size = 100.dp)
                 ),
             colors = OutlinedTextFieldDefaults.colors(
