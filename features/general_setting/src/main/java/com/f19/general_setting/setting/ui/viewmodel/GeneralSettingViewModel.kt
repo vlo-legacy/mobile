@@ -101,8 +101,8 @@ class GeneralSettingViewModel @Inject constructor(
             is GeneralSettingEvent.InsertClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến cài đặt Chèn") }
             }
-            is GeneralSettingEvent.IncomingClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến cài đặt Ngõ vào") }
+            is GeneralSettingEvent.ChangeLanguageClicked -> {
+                navController?.navigate(Destination.ChangeLanguage.path)
             }
             is GeneralSettingEvent.RingtoneClicked -> {
                 navController?.let { controller ->

@@ -5,7 +5,7 @@ sealed class GeneralSettingEvent {
     object MessageClicked : GeneralSettingEvent()
     object MyProfileClicked : GeneralSettingEvent()
     object InsertClicked : GeneralSettingEvent()
-    object IncomingClicked : GeneralSettingEvent()
+    object ChangeLanguageClicked : GeneralSettingEvent()
     object VolumeClicked : GeneralSettingEvent()
     object NotificationClicked : GeneralSettingEvent()
     object SupportClicked : GeneralSettingEvent()

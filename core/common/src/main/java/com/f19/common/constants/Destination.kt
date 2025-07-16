@@ -75,6 +75,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
         const val accountName = "accountName"
         const val accountNumber = "accountNumber"
     }
+    data object ChangeLanguage : Destination(path = "change_language"){}
     data object BlockManage : Destination(path = "block_manage"){}
     data object ListBlock : Destination(path = "list_block"){}
     data object ViewProfile : Destination(path = "view_profile"){}

@@ -244,7 +244,7 @@ fun GeneralSettingScreen(
                             }
                             item {
                                 SettingItem("Ngôn ngữ", R.drawable.ic_language) {
-                                    viewModel.onEvent(GeneralSettingEvent.IncomingClicked, navController)
+                                    viewModel.onEvent(GeneralSettingEvent.ChangeLanguageClicked, navController)
                                 }
                             }
                             item {
