@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -448,24 +449,40 @@ fun MessageScreen(
                                 .weight(1f),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            items(messages) { message ->
-                                MessageItem(
-                                    message = message,
-                                    selectionMode = selectionMode,
-                                    isSelected = message.id in selectedMessages,
-                                    onClick = {
-                                        if (selectionMode) {
-                                            viewModel.toggleMessageSelection(message.id)
+                            // Group messages by date
+                            val groupedMessages = messages.groupBy { message ->
+                                val calendar = java.util.Calendar.getInstance().apply {
+                                    timeInMillis = message.timestamp
+                                }
+                                "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
+                            }
+
+                            groupedMessages.forEach { (dateKey, messagesInDay) ->
+                                // Add date separator
+                                item(key = "date_$dateKey") {
+                                    DateSeparator(formatDateSeparator(messagesInDay.first().timestamp))
+                                }
+                                
+                                // Add messages for this day
+                                items(messagesInDay, key = { it.id }) { message ->
+                                    MessageItem(
+                                        message = message,
+                                        selectionMode = selectionMode,
+                                        isSelected = message.id in selectedMessages,
+                                        onClick = {
+                                            if (selectionMode) {
+                                                viewModel.toggleMessageSelection(message.id)
+                                            }
+                                        },
+                                        onLongClick = {
+                                            // This will be called after animation completes
+                                            if (!selectionMode) {
+                                                viewModel.toggleSelectionMode()
+                                                viewModel.toggleMessageSelection(message.id)
+                                            }
                                         }
-                                    },
-                                    onLongClick = {
-                                        // This will be called after animation completes
-                                        if (!selectionMode) {
-                                            viewModel.toggleSelectionMode()
-                                            viewModel.toggleMessageSelection(message.id)
-                                        }
-                                    }
-                                )
+                                    )
+                                }
                             }
                         }
                     }
@@ -755,12 +772,36 @@ fun MessageItem(
                         color = if (message.isRead) Color.Black else Color.Gray
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = formatTimestamp(message.timestamp),
-                        fontSize = 12.sp,
-                        fontFamily = fzPoppins,
-                        color = Color.Gray
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier.size(12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_sim_app),
+                                contentDescription = "SIM",
+                                tint = Color(0xFF9E9E9E),
+                                modifier = Modifier.size(12.dp)
+                            )
+                            Text(
+                                text = "1",
+                                color = Color.Black, // Đổi sang màu đen để dễ nhìn hơn
+                                fontSize = 7.sp, // Tăng size để dễ nhìn hơn
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = fzPoppins,
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                        }
+                        Text(
+                            text = formatTimestamp(message.timestamp),
+                            fontSize = 12.sp,
+                            fontFamily = fzPoppins,
+                            color = Color.Gray
+                        )
+                    }
                 }
             }
         }
@@ -817,6 +858,57 @@ private fun MessageDropdownMenuItems(
                 onItemClick()
             }
         )
+    }
+}
+
+@Composable
+private fun DateSeparator(date: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .background(color = Color(0xFFE3E3E3), shape = RoundedCornerShape(size = 100.dp))
+                .padding(start = 20.dp, top = 4.dp, end = 20.dp, bottom = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = date,
+                style = TextStyle(
+                    fontSize = 10.sp,
+                    lineHeight = 16.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xFF606060),
+                )
+            )
+        }
+    }
+}
+
+fun formatDateSeparator(timestamp: Long): String {
+    val messageDate = java.util.Calendar.getInstance().apply {
+        timeInMillis = timestamp
+    }
+    val today = java.util.Calendar.getInstance()
+    val yesterday = java.util.Calendar.getInstance().apply {
+        add(java.util.Calendar.DAY_OF_YEAR, -1)
+    }
+
+    return when {
+        messageDate.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR) &&
+        messageDate.get(java.util.Calendar.DAY_OF_YEAR) == today.get(java.util.Calendar.DAY_OF_YEAR) -> "Hôm nay"
+        
+        messageDate.get(java.util.Calendar.YEAR) == yesterday.get(java.util.Calendar.YEAR) &&
+        messageDate.get(java.util.Calendar.DAY_OF_YEAR) == yesterday.get(java.util.Calendar.DAY_OF_YEAR) -> "Hôm qua"
+        
+        else -> {
+            val formatter = java.text.SimpleDateFormat("d/M/yyyy", java.util.Locale.getDefault())
+            formatter.format(messageDate.time)
+        }
     }
 }
 
