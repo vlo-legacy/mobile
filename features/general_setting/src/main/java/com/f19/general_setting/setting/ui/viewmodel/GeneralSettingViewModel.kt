@@ -238,7 +238,7 @@ class GeneralSettingViewModel @Inject constructor(
                                         isLogoutConfirmed = true
                                     )
                                 }
-
+                                Log.e("GeneralSettingViewModel", "Delete account error: code 200")
                                 // Điều hướng về màn hình auth
                                 navController?.navigate("auth_route") {
                                     popUpTo("home_route") { inclusive = true }
