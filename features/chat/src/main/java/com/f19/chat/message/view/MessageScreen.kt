@@ -119,6 +119,56 @@ fun MessageScreen(
                             )
                         }
                     },
+                    actions = {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(
+                                modifier = Modifier
+                                    .padding(horizontal = 3.dp)
+                                    .size(24.dp),
+                                onClick = {
+                                    android.util.Log.d("MessageTopBar", "Video call clicked")
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_call_message),
+                                    contentDescription = "Video call",
+                                    tint = Color.Black
+                                )
+                            }
+                            IconButton(
+                                modifier = Modifier
+                                    .padding(horizontal = 3.dp)
+                                    .size(24.dp),
+                                onClick = {
+                                    android.util.Log.d("MessageTopBar", "Voice call clicked")
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_message_song),
+                                    contentDescription = "Voice call",
+                                    tint = Color.Black
+                                )
+                            }
+                            IconButton(
+                                modifier = Modifier
+                                    .padding(horizontal = 3.dp)
+                                    .size(24.dp),
+                                onClick = {
+                                    android.util.Log.d("MessageTopBar", "More options clicked")
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_pagination),
+                                    contentDescription = "More options",
+                                    tint = Color.Black
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(4.dp))
+                        }
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.White,
                         titleContentColor = Color.White
