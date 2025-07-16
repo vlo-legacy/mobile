@@ -1,5 +1,6 @@
 package com.f19.network.api
 
+import com.f19.model.response.SearchHistoryResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import retrofit2.http.GET
 import retrofit2.http.QueryMap
@@ -9,4 +10,9 @@ interface SearchApi {
     suspend fun searchPhoneNumbers(
         @QueryMap params: Map<String, String>
     ): SearchPhoneNumberResponse
+
+    @GET("v1/search-histories/mine")
+    suspend fun getSearchHistories(
+        @QueryMap params: Map<String, String>
+    ): SearchHistoryResponse
 }

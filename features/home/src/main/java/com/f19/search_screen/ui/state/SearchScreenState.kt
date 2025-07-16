@@ -2,6 +2,7 @@ package com.f19.search_screen.ui.state
 
 import com.f19.call.model.contacts.Contact
 import com.f19.model.response.PhoneNumberInfo
+import com.f19.model.response.SearchHistoryItem
 
 data class SearchScreenState (
     val searchQuery: String = "",
@@ -19,8 +20,14 @@ data class SearchScreenState (
     val isLoading: Boolean = false,
     val searchResults: List<PhoneNumberInfo> = emptyList(),
     val errorMessage: String? = null,
-    val allContacts: ArrayList<Contact> = arrayListOf(),
-    val matchingContacts: List<Contact> = arrayListOf()
+    val allContacts: List<Contact> = emptyList(),
+    val matchingContacts: List<Contact> = emptyList(),
+    
+    // Search histories cho từng entityType
+    val profileHistories: List<SearchHistoryItem> = emptyList(),
+    val bankAccountHistories: List<SearchHistoryItem> = emptyList(),
+    val personalTaxHistories: List<SearchHistoryItem> = emptyList(),
+    val businessTaxHistories: List<SearchHistoryItem> = emptyList(),
 )
 
 enum class Seg { ALL, PHONE_NUMBER, SMS,HOTLINE,STK , PERSONAL_TAX_IDENTIFICATION_NUMBER,BUSINESS_TAX_IDENTIFICATION_NUMBER}

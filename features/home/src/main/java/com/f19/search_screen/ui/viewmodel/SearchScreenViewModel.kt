@@ -9,7 +9,9 @@ import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.search.GetSearchHistoriesUseCase
 import com.f19.domain.usecase.search.SearchPhoneUseCase
+import com.f19.model.request.SearchHistoryRequest
 import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.SearchScreenState
@@ -25,6 +27,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SearchScreenViewModel @Inject constructor(
     private val searchPhoneUseCase: SearchPhoneUseCase,
+    private val getSearchHistoriesUseCase: GetSearchHistoriesUseCase,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -33,6 +36,53 @@ class SearchScreenViewModel @Inject constructor(
 
     init {
         getContacts()
+        getSearchHistories()
+    }
+
+    private fun getSearchHistories() {
+        val entityTypes = listOf("profile", "bankAccount", "personalTaxProfile", "businessTaxProfile")
+        
+        viewModelScope.launch {
+            entityTypes.forEach { entityType ->
+                val request = SearchHistoryRequest(
+                    entityType = entityType,
+                    page = 0,
+                    pageSize = 10
+                )
+                
+                getSearchHistoriesUseCase.execute(request)
+                    .onSuccess { response ->
+                        android.util.Log.d("SearchViewModel", "Search histories for $entityType: ${response.data?.content?.size ?: 0} items")
+                        
+                        // Cập nhật state dựa trên entityType
+                        when (entityType) {
+                            "profile" -> {
+                                _uiState.update { 
+                                    it.copy(profileHistories = response.data?.content ?: emptyList())
+                                }
+                            }
+                            "bankAccount" -> {
+                                _uiState.update { 
+                                    it.copy(bankAccountHistories = response.data?.content ?: emptyList())
+                                }
+                            }
+                            "personalTaxProfile" -> {
+                                _uiState.update { 
+                                    it.copy(personalTaxHistories = response.data?.content ?: emptyList())
+                                }
+                            }
+                            "businessTaxProfile" -> {
+                                _uiState.update { 
+                                    it.copy(businessTaxHistories = response.data?.content ?: emptyList())
+                                }
+                            }
+                        }
+                    }
+                    .onFailure { error ->
+                        android.util.Log.e("SearchViewModel", "Error getting search histories for $entityType: ${error.message}", error)
+                    }
+            }
+        }
     }
 
     fun getContacts() {
