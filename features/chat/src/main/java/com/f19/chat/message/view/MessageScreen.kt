@@ -4,10 +4,14 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,8 +27,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
@@ -40,6 +46,8 @@ import com.f19.chat.conversation.view.UIConstants
 import com.f19.chat.message.viewmodel.Message
 import com.f19.chat.message.viewmodel.MessageViewModel
 import com.f19.chat.message.viewmodel.SimInfo
+import com.f19.chat.message.view.widget.MessageMultiSelectTopBar
+import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.designsystem.extensions.square
@@ -61,6 +69,8 @@ fun MessageScreen(
 
     // Thu thập trạng thái messages từ ViewModel
     val messages by viewModel.messages.collectAsState()
+    val selectionMode by viewModel.selectionMode.collectAsState()
+    val selectedMessages by viewModel.selectedMessages.collectAsState()
 
     // Theo dõi trạng thái cuộn để hiển thị FAB
     LaunchedEffect(listState) {
@@ -75,37 +85,46 @@ fun MessageScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    val phoneNumber by viewModel.phoneNumber.collectAsState()
-                    Text(
-                        text = phoneNumber ?: "Đang tải...", // Hiển thị số điện thoại hoặc "Đang tải..." nếu chưa có
-                        style = TextStyle(
-                            fontSize = 18.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(500),
-                            color = Color(0xFF333333),
-                            letterSpacing = 0.25.sp,
-                        )
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = {
-                        if (navController.previousBackStackEntry != null) {
-                            navController.popBackStack()
-                        }
-                    }) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Quay lại"
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    titleContentColor = Color.White
+            if (selectionMode) {
+                MessageMultiSelectTopBar(
+                    selectedCount = selectedMessages.size,
+                    totalCount = messages.size,
+                    viewModel = viewModel,
+                    onDeleteClick = {  }
                 )
-            )
+            } else {
+                TopAppBar(
+                    title = {
+                        val phoneNumber by viewModel.phoneNumber.collectAsState()
+                        Text(
+                            text = phoneNumber ?: "Đang tải...", // Hiển thị số điện thoại hoặc "Đang tải..." nếu chưa có
+                            style = TextStyle(
+                                fontSize = 18.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color(0xFF333333),
+                                letterSpacing = 0.25.sp,
+                            )
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = {
+                            if (navController.previousBackStackEntry != null) {
+                                navController.popBackStack()
+                            }
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.ArrowBack,
+                                contentDescription = "Quay lại"
+                            )
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.White,
+                        titleContentColor = Color.White
+                    )
+                )
+            }
         },
         floatingActionButton = {
             if (showFab && messages.isNotEmpty()) { // Chỉ hiển thị FAB khi cuộn lên và không thấy tin nhắn cuối
@@ -153,6 +172,7 @@ fun MessageScreen(
             var showSendPermissionDialog by remember { mutableStateOf(false) }
             var showPhoneStatePermissionDialog by remember { mutableStateOf(!hasPhoneStatePermission) }
             var messageText by remember { mutableStateOf("") }
+            var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
 
             val requestReadPermissionLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.RequestPermission()
@@ -255,6 +275,23 @@ fun MessageScreen(
                 }
             }
 
+            // Delete confirmation dialog
+            if (showDeleteConfirmationDialog) {
+                LDialog(
+                    titleText = "Xác nhận xóa",
+                    descriptionText = "Bạn có chắc chắn muốn xóa ${selectedMessages.size} tin nhắn đã chọn? Hành động này không thể hoàn tác.",
+                    confirmText = "Xác nhận",
+                    dismissText = "Hủy",
+                    onDismiss = {
+                        showDeleteConfirmationDialog = false
+                    },
+                    onConfirm = {
+                        viewModel.deleteSelectedMessages()
+                        showDeleteConfirmationDialog = false
+                    }
+                )
+            }
+
             LoadingOverlay(isLoading = viewModel.isLoading.collectAsState().value, title = "Đang tải...") {
                 var showSheet by remember { mutableStateOf(false) }
 
@@ -343,12 +380,27 @@ fun MessageScreen(
                         LazyColumn(
                             state = listState,
                             modifier = Modifier
-                                .weight(1f)
-                                .padding(horizontal = 16.dp),
+                                .weight(1f),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             items(messages) { message ->
-                                MessageItem(message = message)
+                                MessageItem(
+                                    message = message,
+                                    selectionMode = selectionMode,
+                                    isSelected = message.id in selectedMessages,
+                                    onClick = {
+                                        if (selectionMode) {
+                                            viewModel.toggleMessageSelection(message.id)
+                                        }
+                                    },
+                                    onLongClick = {
+                                        // This will be called after animation completes
+                                        if (!selectionMode) {
+                                            viewModel.toggleSelectionMode()
+                                            viewModel.toggleMessageSelection(message.id)
+                                        }
+                                    }
+                                )
                             }
                         }
                     }
@@ -506,45 +558,140 @@ fun MessageScreen(
     )
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun MessageItem(message: Message) {
-    Row(
+fun MessageItem(
+    message: Message,
+    selectionMode: Boolean = false,
+    isSelected: Boolean = false,
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {}
+) {
+    var isAnimating by remember { mutableStateOf(false) }
+
+    // Animation states
+    val animationProgress by animateFloatAsState(
+        targetValue = if (isAnimating || selectionMode) 1f else 0f,
+        animationSpec = tween(durationMillis = 300),
+        finishedListener = {
+            if (isAnimating && it == 1f) {
+                onLongClick() // Kích hoạt chế độ chọn sau khi animation hoàn tất
+                isAnimating = false
+            }
+        }
+    )
+
+    // Khác biệt cho tin nhắn gửi và nhận
+    val messageOffset = if (message.isSent) {
+        (-25 * animationProgress).dp // Tin nhắn gửi đi dịch sang trái
+    } else {
+        0.dp // Tin nhắn nhận giữ nguyên vị trí
+    }
+
+    val messageWidthFraction = 0.64f // Giữ nguyên chiều rộng
+    val iconAlpha = animationProgress
+
+    // Reset animation khi chế độ chọn bị tắt
+    LaunchedEffect(selectionMode) {
+        if (!selectionMode) {
+            isAnimating = false
+        }
+    }
+
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        horizontalArrangement = if (message.isSent) Arrangement.End else Arrangement.Start
+            .background(
+                color = if (selectionMode && isSelected) Color(0xFFE7E6E6) else Color.Transparent
+            )
+            .padding(vertical = 4.dp, horizontal = 16.dp)
     ) {
+        // Giữ màu bong bóng tin nhắn gốc
         val backgroundColor = if (message.isSent) Color(0xFFDCF8C6) else Color(0xFFF4F4F4)
+
         val bubbleShape = if (message.isSent) {
             RoundedCornerShape(topStart = 20.dp, topEnd = 0.dp, bottomEnd = 20.dp, bottomStart = 20.dp)
         } else {
             RoundedCornerShape(topStart = 0.dp, topEnd = 20.dp, bottomEnd = 20.dp, bottomStart = 20.dp)
         }
 
-        Box(
+        // Nội dung với cách sắp xếp phù hợp cho tin nhắn gửi/nhận
+        Row(
             modifier = Modifier
-                .fillMaxWidth(0.64f)
-                .background(
-                    color = backgroundColor,
-                    shape = bubbleShape
+                .fillMaxWidth()
+                .then(
+                    if (message.isSent) {
+                        Modifier.offset(x = messageOffset)
+                    } else {
+                        Modifier
+                    }
                 )
-                .padding(12.dp)
+                .then(
+                    if (message.isSent && (selectionMode || isAnimating)) {
+                        Modifier.padding(end = 4.dp) // Giảm khoảng cách còn 4.dp
+                    } else {
+                        Modifier
+                    }
+                ),
+            horizontalArrangement = if (message.isSent) Arrangement.End else Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
-                Text(
-                    text = message.text,
-                    fontSize = 16.sp,
-                    fontFamily = fzPoppins,
-                    color = if (message.isRead) Color.Black else Color.Gray
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = formatTimestamp(message.timestamp),
-                    fontSize = 12.sp,
-                    fontFamily = fzPoppins,
-                    color = Color.Gray
-                )
+            Box(
+                modifier = Modifier
+                    .then(
+                        if (message.isSent) {
+                            Modifier.widthIn(max = 250.dp) // Giới hạn chiều rộng tối đa cho tin nhắn gửi
+                        } else {
+                            Modifier.fillMaxWidth(messageWidthFraction)
+                        }
+                    )
+                    .background(
+                        color = backgroundColor,
+                        shape = bubbleShape
+                    )
+                    .combinedClickable(
+                        onClick = {
+                            if (selectionMode) {
+                                onClick()
+                            }
+                        },
+                        onLongClick = {
+                            if (!selectionMode && !isAnimating) {
+                                isAnimating = true
+                            }
+                        }
+                    )
+                    .padding(12.dp)
+            ) {
+                Column {
+                    Text(
+                        text = message.text,
+                        fontSize = 16.sp,
+                        fontFamily = fzPoppins,
+                        color = if (message.isRead) Color.Black else Color.Gray
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = formatTimestamp(message.timestamp),
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        color = Color.Gray
+                    )
+                }
             }
+        }
+
+        // Biểu tượng chọn ở vị trí cố định cho cả 2 loại tin nhắn
+        if (selectionMode || isAnimating) {
+            Image(
+                painter = painterResource(id = if (isSelected) R.drawable.ic_select else R.drawable.ic_deselect),
+                contentDescription = if (isSelected) "Đã chọn" else "Chưa chọn",
+                modifier = Modifier
+                    .size(17.dp)
+                    .alpha(iconAlpha)
+                    .align(Alignment.CenterEnd)
+                    .clickable { onClick() }
+            )
         }
     }
 }

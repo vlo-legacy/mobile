@@ -119,7 +119,7 @@ fun MultiSelectTopBar(
                     }
                 ) {
                     Icon(
-                        painter = painterResource(id = R.drawable.ic_remove),
+                        painter = painterResource(id = R.drawable.ic_remove_2),
                         contentDescription = "Chuyển",
                         tint = Color.Black
                     )
