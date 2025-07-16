@@ -1,6 +1,11 @@
 package com.f19.search_screen.ui.event
 
+import com.f19.search_screen.ui.state.Seg
+
 sealed class SearchScreenEvent {
     object NavigateBack: SearchScreenEvent()
     object NavigateToSearch: SearchScreenEvent()
+    data class OnSegmentSelected(val seg: Seg) : SearchScreenEvent()
+    data class OnSearchQueryChange(val query: String) : SearchScreenEvent()
+    object OnSearchPhone : SearchScreenEvent()
 }
