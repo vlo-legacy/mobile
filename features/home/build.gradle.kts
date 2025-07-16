@@ -91,6 +91,11 @@ dependencies {
     //network
     implementation (libs.converter.gson)
 
+    // Firebase
+    implementation(platform("com.google.firebase:firebase-bom:32.7.0"))
+    implementation("com.google.firebase:firebase-config-ktx")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
+
     // Internal core
     implementation(project(":core:local"))
     implementation(project(":core:domain"))

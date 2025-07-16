@@ -10,6 +10,7 @@ import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.home_container.ui.event.UIEvent
+import com.f19.home_container.update.UpdateManager
 import com.f19.local.security.DHKeyExchangeUtils
 import com.f19.local.security.KeyStoreCrypto
 import com.f19.model.AppConfig
@@ -40,7 +41,8 @@ class HomeContainerViewModel @Inject constructor(
     private val getConfigUseCase: GetConfigUseCase,
     private val setConfigUseCase: SetConfigUseCase,
     private val getGetServerPublicKeyUseCase: GetServerPublicKeyUseCase,
-    private val getSpamListUseCase: GetSpamListUseCase
+    private val getSpamListUseCase: GetSpamListUseCase,
+    private val updateManager: UpdateManager
 ) : ViewModel(), DefaultLifecycleObserver {
 
     private val _appConfig = MutableStateFlow<AppConfig?>(null)
@@ -51,6 +53,13 @@ class HomeContainerViewModel @Inject constructor(
     val uiEvent = _uiEvent.receiveAsFlow()
     private var hasTriedRefreshKey = false
 
+    // Update-related states
+    private val _showUpdateDialog = MutableStateFlow(false)
+    val showUpdateDialog: StateFlow<Boolean> = _showUpdateDialog
+
+    private val _updateInfo = MutableStateFlow<UpdateManager.UpdateInfo?>(null)
+    val updateInfo: StateFlow<UpdateManager.UpdateInfo?> = _updateInfo
+
     init {
         viewModelScope.launch {
             getConfigUseCase.getAppConfig().collect {
@@ -59,6 +68,7 @@ class HomeContainerViewModel @Inject constructor(
         }
 
         initSpamList()
+        checkForAppUpdate()
     }
 
 //    fun initSpamList() {
@@ -234,6 +244,52 @@ class HomeContainerViewModel @Inject constructor(
 
     fun onManageClicked() = viewModelScope.launch {
         _uiEvent.send(UIEvent.OpenSettings)
+    }
+
+    // Update related methods
+    private fun checkForAppUpdate() {
+        viewModelScope.launch {
+            try {
+                Log.d("HomeContainerViewModel", "Checking for app update...")
+                val updateInfo = updateManager.checkForUpdate()
+                if (updateInfo != null) {
+                    val currentVersion = updateManager.getCurrentAppVersion()
+                    val latestVersion = updateInfo.androidVersion
+                    
+                    Log.d("HomeContainerViewModel", "Current version: $currentVersion, Latest: $latestVersion")
+                    
+                    if (updateManager.isVersionNewer(latestVersion, currentVersion)) {
+                        _updateInfo.value = updateInfo
+                        _showUpdateDialog.value = true
+                        Log.d("HomeContainerViewModel", "Update available - showing dialog")
+                    } else {
+                        Log.d("HomeContainerViewModel", "No update needed")
+                    }
+                } else {
+                    Log.d("HomeContainerViewModel", "No update info found")
+                }
+            } catch (e: Exception) {
+                Log.e("HomeContainerViewModel", "Error checking for update: ${e.message}", e)
+            }
+        }
+    }
+
+    fun onUpdateClicked() {
+        val info = _updateInfo.value
+        if (info != null) {
+            updateManager.launchUpdateUrl(info.updateUrlAndroid)
+            Log.d("HomeContainerViewModel", "Launching update URL: ${info.updateUrlAndroid}")
+        }
+    }
+
+    fun onUpdateDialogDismissed() {
+        _showUpdateDialog.value = false
+        Log.d("HomeContainerViewModel", "Update dialog dismissed")
+    }
+
+    fun retryUpdateCheck() {
+        Log.d("HomeContainerViewModel", "Retrying update check...")
+        checkForAppUpdate()
     }
 
 }
