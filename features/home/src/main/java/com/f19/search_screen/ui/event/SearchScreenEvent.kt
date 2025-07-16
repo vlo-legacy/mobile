@@ -8,4 +8,7 @@ sealed class SearchScreenEvent {
     data class OnSegmentSelected(val seg: Seg) : SearchScreenEvent()
     data class OnSearchQueryChange(val query: String) : SearchScreenEvent()
     object OnSearchPhone : SearchScreenEvent()
+    object OnSearchSTK : SearchScreenEvent()
+    object OnSearchPersonalTaxIdentificationNumber : SearchScreenEvent()
+    object OnSearchBusinessTaxIdentificationNumber : SearchScreenEvent()
 }

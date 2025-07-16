@@ -139,9 +139,23 @@ fun SearchScreen(
                         ),
                         keyboardActions = KeyboardActions(
                             onSearch = {
-//                                if (state.selectedSegment == Seg.PHONE_NUMBER) {
-//                                    viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
-//                                }
+                                when (state.selectedSegment) {
+                                    Seg.PHONE_NUMBER -> {
+                                        viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
+                                    }
+                                    Seg.STK -> {
+                            //                                        viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
+                                    }
+                                    Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER -> {
+                            //                                        viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
+                                    }
+                                    Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER -> {
+                            //                                        viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
+                                    }
+                                    else -> {
+
+                                    }
+                                }
                             }
                         ),
                         modifier = Modifier
@@ -211,9 +225,9 @@ fun SearchScreen(
                         Seg.PHONE_NUMBER ->  SearchPhoneScreen(state, onSearchPhone = {viewModel.onEvent(SearchScreenEvent.OnSearchPhone)}, onDetail = {navController.navigate(Destination.ViewProfile.path)})
                         Seg.SMS          ->  SearchSmsScreen()
                         Seg.HOTLINE      ->  SearchHotlineScreen()
-                        Seg.STK          ->  SearchStkScreen()
-                        Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER -> SearchPersonalTaxCodeScreen()
-                        Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER -> SearchTaxIdentificationNumberScreen()
+                        Seg.STK          ->  SearchStkScreen(state)
+                        Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER -> SearchPersonalTaxCodeScreen(state)
+                        Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER -> SearchTaxIdentificationNumberScreen(state)
                     }
                 }
             }

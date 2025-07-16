@@ -1,8 +1,10 @@
 package com.f19.remote.search.impl
 
+import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchHistoryRequest
 import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.model.response.PhoneNumberInfo
+import com.f19.model.response.SearchBankAccountResponse
 import com.f19.model.response.SearchHistoryResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import com.f19.network.api.SearchApi
@@ -16,6 +18,12 @@ class SearchRepositoryImpl @Inject constructor(
         request: SearchPhoneNumberRequest,
     ): SearchPhoneNumberResponse {
         return searchApi.searchPhoneNumbers(request.toQueryMap())
+    }
+
+    override suspend fun searchBankAccounts(
+        request: SearchBankAccountRequest,
+    ): SearchBankAccountResponse {
+        return searchApi.searchBankAccounts(request.toQueryMap())
     }
 
     override suspend fun getSearchHistories(

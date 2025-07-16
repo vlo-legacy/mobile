@@ -10,7 +10,9 @@ import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.domain.usecase.search.GetSearchHistoriesUseCase
+import com.f19.domain.usecase.search.SearchBankAccountUseCase
 import com.f19.domain.usecase.search.SearchPhoneUseCase
+import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchHistoryRequest
 import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.search_screen.ui.event.SearchScreenEvent
@@ -27,6 +29,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SearchScreenViewModel @Inject constructor(
     private val searchPhoneUseCase: SearchPhoneUseCase,
+    private val searchBankAccountUseCase: SearchBankAccountUseCase,
     private val getSearchHistoriesUseCase: GetSearchHistoriesUseCase,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
@@ -134,7 +137,8 @@ class SearchScreenViewModel @Inject constructor(
                 _uiState.update { it.copy(
                     searchQuery = event.query, 
                     errorMessage = null,
-                    searchPhoneResults = emptyList() // Xóa kết quả tìm kiếm cũ khi thay đổi query
+                    searchPhoneResults = emptyList(), // Xóa kết quả tìm kiếm cũ khi thay đổi query
+                    searchBankAccountResults = emptyList() // Xóa kết quả STK cũ
                 ) }
                 if(_uiState.value.selectedSegment==Seg.PHONE_NUMBER){
                     getMatchingContacts(event.query)
@@ -143,12 +147,58 @@ class SearchScreenViewModel @Inject constructor(
             is SearchScreenEvent.OnSearchPhone -> {
                 searchPhoneNumbers()
             }
+            is SearchScreenEvent.OnSearchSTK -> {
+                searchSTK()
+            }
+            is SearchScreenEvent.OnSearchPersonalTaxIdentificationNumber -> {
+                searchPersonalTaxIdentificationNumber()
+            }
+            is SearchScreenEvent.OnSearchBusinessTaxIdentificationNumber -> {
+                searchBusinessTaxIdentificationNumber()
+            }
         }
     }
 
     fun clearErrorMessage() {
         _uiState.update { it.copy(errorMessage = null) }
     }
+
+    private fun searchSTK() {
+        val currentState = _uiState.value
+        if (currentState.searchQuery.isBlank()) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            
+            val request = SearchBankAccountRequest(
+                accountNumber = currentState.searchQuery
+            )
+            
+            searchBankAccountUseCase.execute(request)
+                .onSuccess { response ->
+                    _uiState.update { 
+                        it.copy(
+                            isLoading = false,
+                            searchBankAccountResults = response.data?.content ?: emptyList(),
+                            errorMessage = null
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    _uiState.update { 
+                        it.copy(
+                            isLoading = false,
+                            searchBankAccountResults = emptyList(),
+                            errorMessage = error.message ?: "Đã xảy ra lỗi"
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun searchPersonalTaxIdentificationNumber() {}
+
+    private fun searchBusinessTaxIdentificationNumber() {}
 
     private fun searchPhoneNumbers() {
         val currentState = _uiState.value
