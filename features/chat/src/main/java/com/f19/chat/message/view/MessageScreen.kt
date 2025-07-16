@@ -66,6 +66,7 @@ fun MessageScreen(
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     var showFab by remember { mutableStateOf(false) }
+    var showDropdownMenu by remember { mutableStateOf(false) }
 
     // Thu thập trạng thái messages từ ViewModel
     val messages by viewModel.messages.collectAsState()
@@ -152,19 +153,33 @@ fun MessageScreen(
                                     tint = Color.Black
                                 )
                             }
-                            IconButton(
-                                modifier = Modifier
-                                    .padding(horizontal = 3.dp)
-                                    .size(24.dp),
-                                onClick = {
-                                    android.util.Log.d("MessageTopBar", "More options clicked")
+                            Box {
+                                IconButton(
+                                    modifier = Modifier
+                                        .padding(horizontal = 3.dp)
+                                        .size(24.dp),
+                                    onClick = {
+                                        showDropdownMenu = true
+                                    }
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_pagination),
+                                        contentDescription = "More options",
+                                        tint = Color.Black
+                                    )
                                 }
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_pagination),
-                                    contentDescription = "More options",
-                                    tint = Color.Black
-                                )
+                                DropdownMenu(
+                                    expanded = showDropdownMenu,
+                                    onDismissRequest = { showDropdownMenu = false },
+                                    containerColor = Color.White
+                                ) {
+                                    MessageDropdownMenuItems(
+                                        onItemClick = { 
+                                            showDropdownMenu = false
+                                            android.util.Log.d("MessageTopBar", "Menu item clicked")
+                                        }
+                                    )
+                                }
                             }
                             Spacer(modifier = Modifier.width(4.dp))
                         }
@@ -552,6 +567,25 @@ fun MessageScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(20.dp)
                         ) {
+                            Box(
+                                modifier = Modifier.size(20.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_sim_app),
+                                    contentDescription = "Icon",
+                                    tint = Color(0xFF9E9E9E),
+                                    modifier = Modifier.size(20.dp)
+
+                                )
+                                Text(
+                                    text = "1",
+                                    color = Color(0xFF9E9E9E), // hoặc màu khác tùy theo icon nền
+                                    fontSize = 10.sp, // chỉnh cho vừa
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_face),
                                 contentDescription = "Icon",
@@ -743,6 +777,46 @@ fun MessageItem(
                     .clickable { onClick() }
             )
         }
+    }
+}
+
+@Composable
+private fun MessageDropdownMenuItems(
+    onItemClick: () -> Unit
+) {
+    val menuItems = listOf(
+        Triple("Thêm liên hệ", R.drawable.ic_add_account, {}),
+        Triple("Xem hồ sơ", R.drawable.ic_view_profile, {}),
+        Triple("Xóa tin nhắn", R.drawable.ic_remove_2, {}),
+        Triple("Chặn số này", R.drawable.ic_spam, {}),
+    )
+
+    menuItems.forEach { (title, icon, action) ->
+        DropdownMenuItem(
+            text = {
+                Text(
+                    text = title,
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF333333)
+                    )
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(id = icon),
+                    contentDescription = title,
+                    modifier = Modifier.size(16.dp),
+                    tint = Color(0xFF333333)
+                )
+            },
+            onClick = {
+                android.util.Log.d("MessageDropdown", "$title clicked")
+                onItemClick()
+            }
+        )
     }
 }
 
