@@ -21,10 +21,13 @@ import com.f19.domain.usecase.settings.impl.SetConfigUseCaseImpl
 import com.f19.domain.usecase.user.AddItemListBankUseCase
 import com.f19.domain.usecase.user.BlockSettingUseCase
 import com.f19.domain.usecase.user.CheckPhoneUseCase
+import com.f19.domain.usecase.user.CheckTokenUseCase
 import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.CreateNameUseCase
+import com.f19.domain.usecase.user.DeleteAccountUseCase
 import com.f19.domain.usecase.user.DeleteItemBlackListUseCase
+import com.f19.domain.usecase.user.EditItemListBankUseCase
 import com.f19.domain.usecase.user.GetBlackListUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.domain.usecase.user.GetListBankUseCase
@@ -42,10 +45,13 @@ import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.impl.AddItemListBankUseCaseImpl
 import com.f19.domain.usecase.user.impl.BlockSettingUseCaseImpl
 import com.f19.domain.usecase.user.impl.CheckPhoneUseCaseImpl
+import com.f19.domain.usecase.user.impl.CheckTokenUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateCreateRegistrationFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateLoginFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
+import com.f19.domain.usecase.user.impl.DeleteAccountUseCaseImpl
 import com.f19.domain.usecase.user.impl.DeleteItemBlackListUseCaseImpl
+import com.f19.domain.usecase.user.impl.EditItemListBankUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetBlackListUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetCountryUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetListBankUseCaseImpl
@@ -259,6 +265,12 @@ object DomainModule {
         GetListBankUseCaseImpl(userRepository)
     @Singleton
     @Provides
+    fun provideEditItemListBankUseCase(
+        userRepository: UserRepository,
+    ): EditItemListBankUseCase =
+        EditItemListBankUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
     fun provideAddItemListBankUseCase(
         userRepository: UserRepository,
     ): AddItemListBankUseCase =
@@ -270,6 +282,18 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): SearchPhoneUseCase =
         SearchPhoneUseCaseImpl(searchRepository)
+    @Singleton
+    @Provides
+    fun provideCheckTokenUseCase(
+        userRepository: UserRepository,
+    ): CheckTokenUseCase =
+        CheckTokenUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideDeleteAccountUseCase(
+        userRepository: UserRepository,
+    ): DeleteAccountUseCase =
+        DeleteAccountUseCaseImpl(userRepository)
 
     @Singleton
     @Provides

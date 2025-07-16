@@ -60,6 +60,22 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object ViewedMe : Destination(path = "viewed_me"){}
     data object BlackList : Destination(path = "black_list"){}
     data object AddBlackList : Destination(path = "add_black_list"){}
+    data object DetailBlackList : Destination(path = "detail_black_list"){
+        const val id = "id"
+        const val bankName = "bankName"
+        const val countryName = "countryName"
+        const val accountName = "accountName"
+        const val accountNumber = "accountNumber"
+        const val bankCode = "bankCode"
+        const val bankImageUrl = "bankImageUrl"
+    }
+    data object EditBlackList : Destination(path = "detail_black_list"){
+        const val id = "id"
+        const val bankCode = "bankCode"
+        const val accountName = "accountName"
+        const val accountNumber = "accountNumber"
+    }
+    data object ChangeLanguage : Destination(path = "change_language"){}
     data object BlockManage : Destination(path = "block_manage"){}
     data object ListBlock : Destination(path = "list_block"){}
     data object ViewProfile : Destination(path = "view_profile"){}

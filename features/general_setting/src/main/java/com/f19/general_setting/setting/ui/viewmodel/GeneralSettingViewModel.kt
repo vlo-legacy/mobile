@@ -5,11 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.common.constants.Destination
 import com.f19.domain.di.ErrorMessages
+import com.f19.domain.usecase.user.DeleteAccountUseCase
 import com.f19.domain.usecase.user.GetProfileUseCase
 import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.state.GeneralSettingState
 import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.model.response.DeleteAccountParam
+import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.Relationship
 import com.f19.model.response.SocialNetwork
 import com.f19.model.response.UserProfileData
@@ -20,6 +23,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -27,7 +31,8 @@ import javax.inject.Inject
 @HiltViewModel
 class GeneralSettingViewModel @Inject constructor(
     private val userSettingRepository: UserSettingLocalRepository,
-    private val getProfileUseCase: GetProfileUseCase
+    private val getProfileUseCase: GetProfileUseCase,
+    private val deleteAccountUseCase: DeleteAccountUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(GeneralSettingState())
     val state = _state.asStateFlow()
@@ -96,8 +101,8 @@ class GeneralSettingViewModel @Inject constructor(
             is GeneralSettingEvent.InsertClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến cài đặt Chèn") }
             }
-            is GeneralSettingEvent.IncomingClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến cài đặt Ngõ vào") }
+            is GeneralSettingEvent.ChangeLanguageClicked -> {
+                navController?.navigate(Destination.ChangeLanguage.path)
             }
             is GeneralSettingEvent.RingtoneClicked -> {
                 navController?.let { controller ->
@@ -199,6 +204,72 @@ class GeneralSettingViewModel @Inject constructor(
                     }
                 }
             }
+            is GeneralSettingEvent.DeleteAccountWithUserIdFromRepo -> {
+                _state.update { it.copy(isLoading = true) }
+                viewModelScope.launch {
+                    try {
+                        // Đọc userId từ userSettingRepository
+                        val userSetting = userSettingRepository.getUserSetting().firstOrNull()
+                        val userId = userSetting?.userId
+
+                        if (userId.isNullOrEmpty()) {
+                            _state.update {
+                                it.copy(
+                                    isLoading = false,
+                                    error = "Không tìm thấy thông tin người dùng"
+                                )
+                            }
+                            return@launch
+                        }
+
+                        Log.d("GeneralSettingViewModel", "Deleting account for userId: $userId")
+
+                        // Call API delete account với userId từ repository
+                        deleteAccountUseCase.execute(DeleteAccountParam(userId)).onSuccess { response ->
+                            if (response.code == 200) {
+                                // Xóa thành công -> clear local data và logout
+                                userSettingRepository.clearUserSetting()
+                                ProfileManager.clearProfile()
+
+                                _state.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        successMessage = "Tài khoản đã được xóa thành công",
+                                        isLogoutConfirmed = true
+                                    )
+                                }
+
+                                // Điều hướng về màn hình auth
+                                navController?.navigate("auth_route") {
+                                    popUpTo("home_route") { inclusive = true }
+                                    launchSingleTop = true
+                                }
+                            } else {
+                                _state.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        error = "Lỗi xóa tài khoản (Code: ${response.code})"
+                                    )
+                                }
+                            }
+                        }.onFailure { error ->
+                            Log.e("GeneralSettingViewModel", "Delete account error: $error")
+                            _state.update {
+                                it.copy(
+                                    isLoading = false,
+                                    error = "Lỗi xóa tài khoản: ${error.message}"
+                                )
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.e("GeneralSettingViewModel", "Delete account exception: $e")
+                        _state.update {
+                            it.copy(isLoading = false, error = "Lỗi xóa tài khoản: ${e.message}")
+                        }
+                    }
+                }
+            }
+
         }
     }
 

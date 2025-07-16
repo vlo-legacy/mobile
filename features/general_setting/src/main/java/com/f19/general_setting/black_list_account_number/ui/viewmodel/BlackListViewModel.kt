@@ -65,6 +65,19 @@ class BlackListViewModel @Inject constructor(
             is BlackListEvent.DeleteAccount -> {
                 deleteAccount(event.id)
             }
+            is BlackListEvent.DetailAccount -> {
+                event.navController.navigate(Destination.DetailBlackList.path)
+            }
+            is BlackListEvent.OnEditClick -> {
+                event.navController.navigate(
+                    Destination.EditBlackList.withArgs(
+                        event.id,
+                        event.bankCode,
+                        event.accountName,
+                        event.accountNumber,
+                    )
+                )
+            }
         }
     }
 
