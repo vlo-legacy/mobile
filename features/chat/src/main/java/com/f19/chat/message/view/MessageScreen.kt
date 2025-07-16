@@ -220,8 +220,9 @@ fun MessageScreen(
             val threadIdLong = threadId.toLongOrNull() ?: 0L
             LaunchedEffect(threadIdLong) {
                 if (threadIdLong != 0L) {
-                    viewModel.loadMessages(threadIdLong)
+                    // Load SIM info trước để có đầy đủ thông tin mapping
                     viewModel.loadSimInfo()
+                    viewModel.loadMessages(threadIdLong)
                     viewModel.markMessagesAsRead(threadIdLong)
                 } else {
                     navController.popBackStack()
@@ -276,6 +277,10 @@ fun MessageScreen(
             LaunchedEffect(hasPhoneStatePermission) {
                 if (hasPhoneStatePermission) {
                     viewModel.loadSimInfo()
+                    // Reload messages sau khi có SIM info để mapping đúng
+                    if (threadIdLong != 0L) {
+                        viewModel.loadMessages(threadIdLong)
+                    }
                 }
             }
 
@@ -427,7 +432,12 @@ fun MessageScreen(
                             .height(0.3.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
                             .shadow(
                                 elevation = 0.3.dp,
-                                shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
+                                shape = RoundedCornerShape(
+                                    topStart = 0.dp,
+                                    topEnd = 0.dp,
+                                    bottomEnd = 0.dp,
+                                    bottomStart = 0.dp
+                                ),
                                 clip = false // Cho phép bóng lan ra phía trên
                             )
                     ) {
@@ -492,7 +502,12 @@ fun MessageScreen(
                             .height(0.3.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
                             .shadow(
                                 elevation = 0.3.dp,
-                                shape = RoundedCornerShape(topStart = 0.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 0.dp),
+                                shape = RoundedCornerShape(
+                                    topStart = 0.dp,
+                                    topEnd = 0.dp,
+                                    bottomEnd = 0.dp,
+                                    bottomStart = 0.dp
+                                ),
                                 clip = false // Cho phép bóng lan ra phía trên
                             )
                     ) {
@@ -585,21 +600,43 @@ fun MessageScreen(
                             horizontalArrangement = Arrangement.spacedBy(20.dp)
                         ) {
                             Box(
-                                modifier = Modifier.size(20.dp),
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clickable {
+                                        // Toggle giữa các SIM có sẵn
+                                        if (simInfoList.size > 1) {
+                                            val currentIndex = simInfoList.indexOf(selectedSim)
+                                            val nextIndex =
+                                                if (currentIndex >= 0 && currentIndex < simInfoList.size - 1) {
+                                                    currentIndex + 1
+                                                } else {
+                                                    0
+                                                }
+                                            viewModel.selectSim(simInfoList[nextIndex])
+                                        }
+                                    },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_sim_app),
-                                    contentDescription = "Icon",
+                                    contentDescription = "SIM",
                                     tint = Color(0xFF9E9E9E),
                                     modifier = Modifier.size(20.dp)
-
                                 )
                                 Text(
-                                    text = "1",
-                                    color = Color(0xFF9E9E9E), // hoặc màu khác tùy theo icon nền
-                                    fontSize = 10.sp, // chỉnh cho vừa
-                                    fontWeight = FontWeight.Bold
+                                    text = selectedSim?.let { sim ->
+                                        // Hiển thị số SIM dựa trên vị trí trong danh sách (1, 2, 3...)
+                                        val simIndex = simInfoList.indexOf(sim)
+                                        if (simIndex >= 0) {
+                                            (simIndex + 1).toString()
+                                        } else {
+                                            "1"
+                                        }
+                                    } ?: "1",
+                                    color = Color(0xFF9E9E9E),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = fzPoppins
                                 )
                             }
 
@@ -776,31 +813,26 @@ fun MessageItem(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Box(
-                            modifier = Modifier.size(12.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_sim_app),
-                                contentDescription = "SIM",
-                                tint = Color(0xFF9E9E9E),
-                                modifier = Modifier.size(12.dp)
-                            )
+                        Icon(
+                            painter = painterResource(
+                                id = when (message.simSlot) {
+                                    1 -> R.drawable.ic_simcard_1
+                                    2 -> R.drawable.ic_simcard_2
+                                    else -> R.drawable.ic_simcard_1 // Fallback
+                                }
+                            ),
+                            contentDescription = "SIM ${message.simSlot}",
+                            tint = Color(0xFF9E9E9E),
+                            modifier = Modifier.size(12.dp)
+                        )
+                        Row {
                             Text(
-                                text = "1",
-                                color = Color.Black, // Đổi sang màu đen để dễ nhìn hơn
-                                fontSize = 7.sp, // Tăng size để dễ nhìn hơn
-                                fontWeight = FontWeight.Bold,
+                                text = formatTimestamp(message.timestamp),
+                                fontSize = 12.sp,
                                 fontFamily = fzPoppins,
-                                modifier = Modifier.align(Alignment.Center)
+                                color = Color.Gray
                             )
                         }
-                        Text(
-                            text = formatTimestamp(message.timestamp),
-                            fontSize = 12.sp,
-                            fontFamily = fzPoppins,
-                            color = Color.Gray
-                        )
                     }
                 }
             }

@@ -31,7 +31,8 @@ data class Message(
     val text: String,
     val timestamp: Long,
     val isSent: Boolean,
-    var isRead: Boolean = false
+    var isRead: Boolean = false,
+    val simSlot: Int = 1 // SIM slot của tin nhắn (1 hoặc 2)
 )
 
 data class SimInfo(
@@ -126,7 +127,8 @@ class MessageViewModel @Inject constructor(
                             Telephony.Sms.BODY,
                             Telephony.Sms.DATE,
                             Telephony.Sms.TYPE,
-                            Telephony.Sms.READ
+                            Telephony.Sms.READ,
+                            Telephony.Sms.SUBSCRIPTION_ID
                         ),
                         "${Telephony.Sms.THREAD_ID} = ?",
                         arrayOf(threadId.toString()),
@@ -138,6 +140,7 @@ class MessageViewModel @Inject constructor(
                         val dateIndex = it.getColumnIndex(Telephony.Sms.DATE)
                         val typeIndex = it.getColumnIndex(Telephony.Sms.TYPE)
                         val readIndex = it.getColumnIndex(Telephony.Sms.READ)
+                        val subscriptionIdIndex = it.getColumnIndex(Telephony.Sms.SUBSCRIPTION_ID)
 
                         while (it.moveToNext()) {
                             val body = it.getString(bodyIndex) ?: ""
@@ -145,10 +148,21 @@ class MessageViewModel @Inject constructor(
                             val type = it.getInt(typeIndex)
                             val isRead = it.getInt(readIndex) == 1
                             val isSent = type == Telephony.Sms.MESSAGE_TYPE_SENT
+                            val subscriptionId = if (subscriptionIdIndex >= 0) it.getInt(subscriptionIdIndex) else -1
+
+                            // Convert subscriptionId to simSlot (1 or 2)
+                            val simSlot = if (_simInfoList.value.isNotEmpty()) {
+                                _simInfoList.value.indexOfFirst { sim -> sim.subscriptionId == subscriptionId }.let { index ->
+                                    if (index >= 0) index + 1 else 1
+                                }
+                            } else {
+                                // Fallback đơn giản khi simInfoList chưa được load
+                                if (subscriptionId > 0) 1 else 1 // Tạm thời set = 1, sẽ đúng khi reload
+                            }
 
                             // Create unique ID using timestamp and content hash
                             val messageId = "${date}_${body.hashCode()}_${isSent}"
-                            messages.add(Message(messageId, body, date, isSent, isRead))
+                            messages.add(Message(messageId, body, date, isSent, isRead, simSlot))
                         }
                     }
                     _messages.value = messages
@@ -204,12 +218,24 @@ class MessageViewModel @Inject constructor(
                     put(Telephony.Sms.DATE, System.currentTimeMillis())
                     put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT)
                     put(Telephony.Sms.READ, 1)
+                    // Quan trọng: Lưu subscription ID để biết tin nhắn được gửi từ SIM nào
+                    _selectedSim.value?.subscriptionId?.let { subscriptionId ->
+                        put(Telephony.Sms.SUBSCRIPTION_ID, subscriptionId)
+                    }
                 }
                 context.contentResolver.insert(Telephony.Sms.CONTENT_URI, values)
 
                 val timestamp = System.currentTimeMillis()
                 val messageId = "${timestamp}_${text.hashCode()}_true"
-                _messages.value = _messages.value + Message(messageId, text, timestamp, true, true)
+                
+                // Get simSlot from selected SIM - sử dụng cùng logic như khi đọc từ database
+                val simSlot = _selectedSim.value?.let { sim ->
+                    _simInfoList.value.indexOfFirst { it.subscriptionId == sim.subscriptionId }.let { index ->
+                        if (index >= 0) index + 1 else 1
+                    }
+                } ?: 1
+                
+                _messages.value = _messages.value + Message(messageId, text, timestamp, true, true, simSlot)
             } catch (e: Exception) {
                 _error.value = "Lỗi khi gửi tin nhắn: ${e.message}"
             } finally {
