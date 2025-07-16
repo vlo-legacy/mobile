@@ -12,8 +12,13 @@ import com.f19.model.response.AddItemListBankResponse
 import com.f19.model.response.BaseResponse
 import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
+import com.f19.model.response.CheckTokenParam
+import com.f19.model.response.CheckTokenResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
+import com.f19.model.response.DeleteTokenResponse
+import com.f19.model.response.EditItemListBankParam
+import com.f19.model.response.EditItemListBankRequest
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.RegisterResponse
@@ -68,7 +73,7 @@ interface UserApi {
         @Path("id") idCreate: String,
         @Body body: CreateNameRequest
     ): CreateNameResponse
-    @GET("contacts/v1/countries?page=0&size=200")
+    @GET("v1/countries?page=0&size=200")
     suspend fun getCountry(
     ): GetCountryResponse
     @GET("self-service/login/api")
@@ -89,10 +94,10 @@ interface UserApi {
         @Body body: UpdateRegistrationBody,
         @Query("flow") identifier: String
     ): SendOtpResponse
-    @GET("contacts/v1/block-settings/current")
+    @GET("v1/block-settings/current")
     suspend fun getBlockSetting(
     ): SettingBlockResponse
-    @PUT("contacts/v1/block-settings/current")
+    @PUT("v1/block-settings/current")
     suspend fun updateBlockSetting(
         @Body body: UpdateBlockSettingRequest
     ): SettingBlockResponse
@@ -125,22 +130,35 @@ interface UserApi {
         @Query("page") page: Int,
         @Query("pageSize") pageSize: Int
     ): ViewerResponse
-    @GET("contacts/v1/bank-account-blacklist")
+    @GET("v1/bank-account-blacklist")
     suspend fun getBlackList(
         @Query("page") page: Int,
         @Query("size") size: Int
     ): BlackListResponse
-    @DELETE("contacts/v1/bank-account-blacklist/{id}")
+    @DELETE("v1/bank-account-blacklist/{id}")
     suspend fun deleteItemBlackList(
         @Path("id") id: String
     ): UpdateAvatarResponse
-    @GET("contacts/v1/banks")
+    @GET("v1/banks")
     suspend fun getListBank(
         @Query("page") page: Int,
         @Query("size") size: Int
     ): GetListBankResponse
-    @POST("contacts/v1/bank-account-blacklist")
+    @POST("v1/bank-account-blacklist")
     suspend fun addItemToBankList(
         @Body param: AddItemListBankParam
     ): AddItemListBankResponse
+    @PUT("v1/bank-account-blacklist/{id}")
+    suspend fun editItemToBankList(
+        @Path("id") id: String,
+        @Body param: EditItemListBankRequest
+    ): AddItemListBankResponse
+    @POST("analysis/v1/actions")
+    suspend fun checkToken(
+        @Body body: CheckTokenParam,
+    ): CheckTokenResponse
+    @DELETE("api/identities/{userId}")
+    suspend fun deleteAccount(
+        @Path("userId") userId: String,
+    ): DeleteTokenResponse
 }

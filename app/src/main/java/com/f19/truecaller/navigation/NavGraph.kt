@@ -2,8 +2,12 @@ package com.f19.truecaller.navigation
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -28,6 +32,9 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.general_setting.add_black_list_account_number.navigation.addBlackListAccountNumber
 import com.f19.general_setting.black_list_account_number.navigation.blackListAccountNumber
 import com.f19.general_setting.block_manage.navigation.blockManage
+import com.f19.general_setting.change_language.navigation.changeLanguage
+import com.f19.general_setting.detail_black_list_account_number.navigation.detailBlackListAccountNumber
+import com.f19.general_setting.edit_black_list_account_number.navigation.editBlackListAccountNumber
 import com.f19.general_setting.list_block.navigation.listBlock
 import com.f19.general_setting.profile.navigation.myProfile
 import com.f19.general_setting.setting.navigation.generalSetting
@@ -48,11 +55,23 @@ fun NavGraph(
     mainViewModel: MainViewModel
 ) {
 
-    val hasToken = mainViewModel.hasToken.collectAsState().value
-    val startDestination = if (hasToken) {
-        NavRoute.HomeRoute.route
-    } else {
-        NavRoute.AuthRoute.route
+    val authState = mainViewModel.authState.collectAsState().value
+    // Hiển thị loading khi đang kiểm tra token
+    if (authState == MainViewModel.AuthState.CHECKING) {
+        Box(
+            modifier = modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
+        return
+    }
+
+    // Xác định startDestination dựa trên authState
+    val startDestination = when (authState) {
+        MainViewModel.AuthState.AUTHENTICATED -> NavRoute.HomeRoute.route
+        MainViewModel.AuthState.UNAUTHENTICATED -> NavRoute.AuthRoute.route
+        MainViewModel.AuthState.CHECKING -> NavRoute.AuthRoute.route // fallback
     }
     NavHost(
         navController = navHostController,
@@ -90,6 +109,9 @@ fun NavGraph(
             settingNotification(navController = navHostController)
             blackListAccountNumber(navController = navHostController)
             addBlackListAccountNumber(navController = navHostController)
+            detailBlackListAccountNumber(navController = navHostController)
+            editBlackListAccountNumber(navController = navHostController)
+            changeLanguage(navController = navHostController)
         }
         navigation(
             startDestination = Destination.Message.path,

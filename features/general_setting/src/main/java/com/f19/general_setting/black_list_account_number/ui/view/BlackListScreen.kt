@@ -40,13 +40,17 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.f19.common.constants.Destination
+import com.f19.designsystem.components.encode.encodeUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
 import com.f19.general_setting.black_list_account_number.ui.viewmodel.BlackListViewModel
+import com.f19.general_setting.detail_black_list_account_number.ui.event.DetailBlackListEvent
 import com.f19.model.response.AccountBlocked
 import com.f19.resource.R
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
+import fzPoppins
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -156,30 +160,91 @@ fun BlackListScreen(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
-                    items(state.blockedAccounts, key = { it.id }) { account ->
-                        CustomSwipeToDismissItem(
-                            account = account,
-                            onEdit = { viewModel.editAccount(account) },
-                            onDelete = { showDialog = account }
-                        )
-                    }
-
-                    item {
-                        Spacer(Modifier.height(DeviceUtils.navigationBarHeight()+40.dp))
-                    }
-                    if (state.isLoadingMore) {
+                    if (state.blockedAccounts.isEmpty() && !state.isLoadingMore) {
                         item {
                             Box(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
+                                    .fillMaxSize()
+                                    .padding(top = 100.dp), // hoặc centerVertically nếu muốn
                                 contentAlignment = Alignment.Center
                             ) {
-                                CircularProgressIndicator(color = Color(0xFF24A85D))
+                                Image(
+                                    painter = painterResource(id = R.drawable.emty_list_viewed),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(width = 234.dp, height = 187.dp)
+                                )
+                            }
+                        }
+                        item {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 48.dp, vertical = 24.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                Text(
+                                    text = "Danh sách trống",
+                                    style = TextStyle(
+                                        fontSize = 18.75.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight.SemiBold, // hoặc FontWeight(600)
+                                        color = Color(0xFF4A4A4A),
+                                        textAlign = TextAlign.Center
+                                    )
+                                )
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    text = "Bạn có thể thêm và quản lý các số tài khoản ngân hàng đen tại đây",
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight.Normal, // hoặc FontWeight(400)
+                                        color = Color(0xFF9E9E9E),
+                                        textAlign = TextAlign.Center
+                                    )
+                                )
+                            }
+                        }
+
+                    } else {
+                        items(state.blockedAccounts, key = { it.id }) { account ->
+                            CustomSwipeToDismissItem(
+                                navController = navController,
+                                account = account,
+                                onEdit = {
+                                    viewModel.onEvent(
+                                        BlackListEvent.OnEditClick(
+                                            account.id,
+                                            account.bankCode,
+                                            account.accountName,
+                                            account.accountNumber,
+                                            navController
+                                        )
+                                    )
+                                },
+                                onDelete = { showDialog = account }
+                            )
+                        }
+
+                        item {
+                            Spacer(Modifier.height(DeviceUtils.navigationBarHeight() + 40.dp))
+                        }
+
+                        if (state.isLoadingMore) {
+                            item {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    CircularProgressIndicator(color = Color(0xFF24A85D))
+                                }
                             }
                         }
                     }
                 }
+
             }
         }
 
@@ -202,7 +267,8 @@ fun BlackListScreen(
 fun CustomSwipeToDismissItem(
     account: AccountBlocked,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    navController: NavController,
 ) {
     val density = LocalDensity.current
     var offsetX by remember { mutableFloatStateOf(0f) }
@@ -314,7 +380,17 @@ fun CustomSwipeToDismissItem(
                 .height(64.dp)
                 .background(Color.White)
                 .clickable(onClick = {
-                    // TODO: xử lý sự kiện khi ấn
+                    navController.navigate(
+                        Destination.DetailBlackList.withArgs(
+                            account.id,
+                            account.bankName,
+                            account.countryName,
+                            account.accountName,
+                            account.accountNumber,
+                            account.bankCode,
+                            encodeUrl(account.bankImageUrl),
+                        )
+                    )
                 })
                 .draggable(
                     state = rememberDraggableState { delta ->
@@ -333,14 +409,19 @@ fun CustomSwipeToDismissItem(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier
+                    .fillMaxWidth()
                     .fillMaxHeight()
                     .padding(bottom = 16.dp)
             ) {
                 Spacer(modifier = Modifier.width(16.dp))
                 Box(
                     modifier = Modifier
-                        .border(width = 1.dp, color = Color(0x0A000000), shape = RoundedCornerShape(size = 48.dp))
+                        .border(
+                            width = 1.dp,
+                            color = Color(0x0A000000),
+                            shape = RoundedCornerShape(size = 48.dp)
+                        )
                         .size(48.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -440,7 +521,11 @@ fun ConfirmDeleteDialog(
         dismissButton = {
             Box(
                 modifier = Modifier
-                    .border(width = 1.dp, color = Color(0x1A000000), shape = RoundedCornerShape(size = 100.dp))
+                    .border(
+                        width = 1.dp,
+                        color = Color(0x1A000000),
+                        shape = RoundedCornerShape(size = 100.dp)
+                    )
                     .height(32.dp)
                     .width(72.dp),
                 contentAlignment = Alignment.Center

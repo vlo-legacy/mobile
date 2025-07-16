@@ -1,0 +1,374 @@
+package com.f19.general_setting.detail_black_list_account_number.ui.view
+
+import android.content.Intent
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavController
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import com.f19.designsystem.components.encode.decodeUrl
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.general_setting.detail_black_list_account_number.ui.event.DetailBlackListEvent
+import com.f19.general_setting.detail_black_list_account_number.ui.viewmodel.DetailBlackListViewModel
+import com.f19.resource.R
+import fzPoppins
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DetailBlackListScreen(
+    navController: NavController,
+    viewModel: DetailBlackListViewModel = hiltViewModel(),
+    id: String,
+    bankName: String,
+    countryName: String,
+    accountName: String,
+    accountNumber: String,
+    bankCode: String,
+    bankImageUrl: String,
+) {
+    val state by viewModel.state.collectAsState()
+    val context = LocalContext.current
+
+    // Hiển thị Toast và điều hướng khi xóa thành công
+    LaunchedEffect(state.successMessage, state.isDeleted) {
+        state.successMessage?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            if (state.isDeleted) {
+                navController.popBackStack()
+            }
+        }
+    }
+    LaunchedEffect(state.error) {
+        state.error?.let {
+            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = "Danh sách đen số tài khoản",
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF333333)
+                        )
+                    )
+                },
+                navigationIcon = {
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color(0xFF333333)
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+            )
+        },
+        containerColor = Color.White
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp)
+        ) {
+            // Avatar + Name
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Avatar placeholder
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xFFE0F2F1),
+                    modifier = Modifier
+                        .size(96.dp)
+                        .border(
+                            width = 1.dp,
+                            color = Color(0x1A000000),
+                            shape = RoundedCornerShape(size = 1000.dp)
+                        )
+                ) {
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data("$BackEndUrl${decodeUrl(bankImageUrl)}")
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = "Ngân hàng",
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = accountName,
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        lineHeight = 26.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(700),
+                        color = Color(0xFF131313),
+                        textAlign = TextAlign.Center,
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Action Buttons
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                ActionItem(
+                    icon = R.drawable.ic_edit_2,
+                    label = "Chỉnh sửa",
+                    color = Color.Black,
+                ) {
+                    viewModel.onEvent(DetailBlackListEvent.OnEditClick(id,bankCode,accountName,accountNumber,navController))
+                }
+                ActionItem(
+                    icon = R.drawable.ic_flag_2,
+                    label = "Báo Cáo",
+                    color = Color.Black,
+                ) {
+                    viewModel.onEvent(DetailBlackListEvent.OnReportClick)
+                }
+                ActionItem(
+                    icon = R.drawable.ic_remove,
+                    label = "Xoá",
+                    color = Color.Red
+                ) {
+                    viewModel.onEvent(DetailBlackListEvent.OnDeleteClick(id,navController))
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Info box
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFFFF)),
+                elevation = CardDefaults.cardElevation(0.dp),
+                modifier = Modifier
+                    .border(
+                        width = 1.dp,
+                        color = Color(0x1A000000),
+                        shape = RoundedCornerShape(size = 20.dp)
+                    )
+                    .fillMaxWidth()
+                    .background(
+                        color = Color(0xFFFFFFFF),
+                        shape = RoundedCornerShape(size = 20.dp)
+                    )
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    InfoRow("Chủ tài khoản", accountName)
+                    InfoRow("Ngân hàng", bankName)
+                    InfoRow("Số tài khoản", accountNumber)
+                    InfoRow("Quốc Gia", countryName)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Card(
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFFFF)),
+                elevation = CardDefaults.cardElevation(0.dp),
+                modifier = Modifier
+                    .border(
+                        width = 1.dp,
+                        color = Color(0x1A000000),
+                        shape = RoundedCornerShape(size = 20.dp)
+                    )
+                    .fillMaxWidth()
+                    .background(
+                        color = Color(0xFFFFFFFF),
+                        shape = RoundedCornerShape(size = 20.dp)
+                    )
+                    .padding(start = 0.dp, top = 0.dp, end = 0.dp, bottom = 0.dp)
+            ) {
+                Column {
+                    // Tìm kiếm trên web
+                    SettingItem(
+                        iconLeft = R.drawable.ic_search_2,
+                        iconRight = R.drawable.ic_arrow_right,
+                        onClick = {
+                            viewModel.onEvent(DetailBlackListEvent.OnWebSearchClick)
+                            val searchQuery = "https://www.google.com/search?q=${accountNumber}"
+                            val intent = Intent(Intent.ACTION_VIEW, searchQuery.toUri())
+                            context.startActivity(intent)
+                        },
+                        title = "Tìm kiếm trên web"
+                    )
+                    // Chia sẻ
+                    SettingItem(
+                        iconLeft = R.drawable.ic_share_2,
+                        iconRight = R.drawable.ic_arrow_right,
+                        onClick = {
+                            viewModel.onEvent(DetailBlackListEvent.OnShareClick)
+                            val shareIntent = Intent().apply {
+                                action = Intent.ACTION_SEND
+                                putExtra(Intent.EXTRA_TEXT, "Số tài khoản: $accountNumber - chủ tài khoản: $accountName")
+                                type = "text/plain"
+                            }
+                            context.startActivity(Intent.createChooser(shareIntent, "Chia sẻ số tài khoản"))
+                        },
+                        title = "Chia sẻ số tài khoản"
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ActionItem(
+    icon: Int,
+    label: String,
+    color: Color,
+    onClick: () -> Unit
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .border(
+                    width = 1.dp,
+                    color = Color(0x1A000000),
+                    shape = RoundedCornerShape(size = 1000.dp)
+                )
+                .padding(0.5.dp)
+                .width(56.dp)
+                .height(56.dp)
+                .background(
+                    color = Color(0xFFFFFFFF),
+                    shape = RoundedCornerShape(size = 1000.dp)
+                )
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(id = icon),
+                contentDescription = label,
+                modifier = Modifier.size(24.dp),
+                tint = color
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = label,
+            style = TextStyle(
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                fontFamily = fzPoppins,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF595959),
+                textAlign = TextAlign.Center
+            )
+        )
+    }
+}
+
+@Composable
+fun InfoRow(title: String, value: String) {
+    Column(modifier = Modifier.padding(vertical = 16.dp)) {
+        Text(
+            text = title,
+            style = TextStyle(
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                fontFamily = fzPoppins,
+                fontWeight = FontWeight(400),
+                color = Color(0xFF595959),
+            )
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = value,
+            style = TextStyle(
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                fontFamily = fzPoppins,
+                fontWeight = FontWeight(400),
+                color = Color(0xFF131313),
+            )
+        )
+    }
+}
+
+@Composable
+fun SettingItem(
+    title: String,
+    iconLeft: Int,
+    iconRight: Int,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() }
+            .padding(all = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            painter = painterResource(id = iconLeft),
+            contentDescription = "Icon",
+            modifier = Modifier.size(20.dp),
+            tint = Color.Black
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = TextStyle(
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                fontFamily = fzPoppins,
+                fontWeight = FontWeight.W400,
+                color = Color(0xFF131313)
+            )
+        )
+
+        Icon(
+            painter = painterResource(id = iconRight),
+            contentDescription = "Icon",
+            modifier = Modifier.size(14.dp),
+            tint = Color.Black
+        )
+    }
+}

@@ -22,3 +22,34 @@ data class AddItemListBankParam(
     val bankCode: String? = null, // Ví dụ: "TCB, VIB, ACB"
     val accountName: String? = null
 )
+data class EditItemListBankParam(
+    val id: String,
+    val bankCode: String,
+    val accountNumber: String,
+    val accountName: String
+) {
+    fun toBody() = EditItemListBankRequest(
+        bankCode = bankCode,
+        accountNumber = accountNumber,
+        accountName = accountName
+    )
+}
+data class EditItemListBankRequest(
+    val accountNumber: String? = null,
+    val bankCode: String? = null, // Ví dụ: "TCB, VIB, ACB"
+    val accountName: String? = null
+)
+data class CheckTokenParam(
+    val actionType: Int,              // Bắt buộc
+    val appVersion: String,           // Bắt buộc
+    val deviceModel: String,          // Bắt buộc
+    val osName: String,               // Bắt buộc
+    val osVersion: String,            // Bắt buộc
+    val language: String? = null,     // Không bắt buộc, ví dụ: "en-US"
+    val timezone: String? = null,     // Không bắt buộc, ví dụ: "Asia/Ho_Chi_Minh"
+    val networkType: String? = null,  // Không bắt buộc, ví dụ: "wifi"
+    val carrier: String? = null       // Không bắt buộc, ví dụ: "Viettel"
+)
+data class DeleteAccountParam(
+    val userId: String,              // Bắt buộc
+)

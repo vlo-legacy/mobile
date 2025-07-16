@@ -93,8 +93,7 @@ fun GeneralSettingScreen(
                         buttonColor = Color(0xFFE53935),
                         onConfirm = {
                             scope.launch {
-                                viewModel.onEvent(GeneralSettingEvent.DeleteAccountClicked, navController)
-                                deleteAccountSheetState.hide()
+                                viewModel.onEvent(GeneralSettingEvent.DeleteAccountWithUserIdFromRepo)
                             }
                         },
                         onClose = { scope.launch { deleteAccountSheetState.hide() } }
@@ -245,7 +244,7 @@ fun GeneralSettingScreen(
                             }
                             item {
                                 SettingItem("Ngôn ngữ", R.drawable.ic_language) {
-                                    viewModel.onEvent(GeneralSettingEvent.IncomingClicked, navController)
+                                    viewModel.onEvent(GeneralSettingEvent.ChangeLanguageClicked, navController)
                                 }
                             }
                             item {

@@ -5,7 +5,7 @@ sealed class GeneralSettingEvent {
     object MessageClicked : GeneralSettingEvent()
     object MyProfileClicked : GeneralSettingEvent()
     object InsertClicked : GeneralSettingEvent()
-    object IncomingClicked : GeneralSettingEvent()
+    object ChangeLanguageClicked : GeneralSettingEvent()
     object VolumeClicked : GeneralSettingEvent()
     object NotificationClicked : GeneralSettingEvent()
     object SupportClicked : GeneralSettingEvent()
@@ -17,4 +17,5 @@ sealed class GeneralSettingEvent {
     object DeleteAccountClicked : GeneralSettingEvent()
     object LogoutClicked : GeneralSettingEvent()
     object RingtoneClicked : GeneralSettingEvent()
+    object DeleteAccountWithUserIdFromRepo : GeneralSettingEvent()
 }
