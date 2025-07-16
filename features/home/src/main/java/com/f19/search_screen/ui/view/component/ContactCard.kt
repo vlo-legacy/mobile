@@ -1,6 +1,7 @@
 package com.f19.search_screen.ui.view.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,13 +33,14 @@ import com.f19.call.model.contacts.Contact
 import com.f19.resource.R
 import com.f19.search_screen.ui.view.screen.ContactItem
 import fzPoppins
+import kotlin.Unit
 
 @Composable
-fun ContactCard(contact: Contact) {
+fun ContactCard(contact: Contact,onDetail: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(62.dp),
+            .height(62.dp).clickable{onDetail()},
     ) {
         Row(
             modifier = Modifier

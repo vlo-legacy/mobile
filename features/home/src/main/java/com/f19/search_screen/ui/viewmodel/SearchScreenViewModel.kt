@@ -1,6 +1,7 @@
 package com.f19.search_screen.ui.viewmodel
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
@@ -8,7 +9,6 @@ import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
-import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
 import com.f19.domain.usecase.search.GetSearchHistoriesUseCase
 import com.f19.domain.usecase.search.SearchPhoneUseCase
 import com.f19.model.request.SearchHistoryRequest
@@ -53,13 +53,14 @@ class SearchScreenViewModel @Inject constructor(
                 getSearchHistoriesUseCase.execute(request)
                     .onSuccess { response ->
                         android.util.Log.d("SearchViewModel", "Search histories for $entityType: ${response.data?.content?.size ?: 0} items")
-                        
-                        // Cập nhật state dựa trên entityType
+
+
                         when (entityType) {
                             "profile" -> {
                                 _uiState.update { 
                                     it.copy(profileHistories = response.data?.content ?: emptyList())
                                 }
+                                Log.d("khoa",_uiState.value.profileHistories.toString())
                             }
                             "bankAccount" -> {
                                 _uiState.update { 
@@ -127,10 +128,14 @@ class SearchScreenViewModel @Inject constructor(
 
             }
             is SearchScreenEvent.OnSegmentSelected -> {
-                _uiState.update { it.copy(selectedSegment = event.seg) }
+                _uiState.update { it.copy(selectedSegment = event.seg, errorMessage = null) }
             }
             is SearchScreenEvent.OnSearchQueryChange -> {
-                _uiState.update { it.copy(searchQuery = event.query) }
+                _uiState.update { it.copy(
+                    searchQuery = event.query, 
+                    errorMessage = null,
+                    searchPhoneResults = emptyList() // Xóa kết quả tìm kiếm cũ khi thay đổi query
+                ) }
                 if(_uiState.value.selectedSegment==Seg.PHONE_NUMBER){
                     getMatchingContacts(event.query)
                 }
@@ -141,15 +146,22 @@ class SearchScreenViewModel @Inject constructor(
         }
     }
 
+    fun clearErrorMessage() {
+        _uiState.update { it.copy(errorMessage = null) }
+    }
+
     private fun searchPhoneNumbers() {
         val currentState = _uiState.value
-//        if (currentState.searchQuery.isBlank()) return
+        if (currentState.searchQuery.isBlank()) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             
+            // Chuyển đổi số điện thoại sang định dạng có mã quốc gia
+            val formattedPhoneNumber = formatPhoneNumber(currentState.searchQuery)
+            
             val request = SearchPhoneNumberRequest(
-                phoneNumber = currentState.searchQuery
+                phoneNumber = formattedPhoneNumber
             )
             
             searchPhoneUseCase.execute(request)
@@ -157,7 +169,7 @@ class SearchScreenViewModel @Inject constructor(
                     _uiState.update { 
                         it.copy(
                             isLoading = false,
-                            searchResults = response.data?.content ?: emptyList(),
+                            searchPhoneResults = response.data?.content ?: emptyList(),
                             errorMessage = null
                         )
                     }
@@ -166,11 +178,102 @@ class SearchScreenViewModel @Inject constructor(
                     _uiState.update { 
                         it.copy(
                             isLoading = false,
-                            searchResults = emptyList(),
+                            searchPhoneResults = emptyList(),
                             errorMessage = error.message ?: "Đã xảy ra lỗi"
                         )
                     }
                 }
+        }
+    }
+
+    private fun formatPhoneNumber(phoneNumber: String): String {
+        val cleanedNumber = phoneNumber.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+        
+        // Nếu số đã có mã quốc gia (+) thì giữ nguyên
+        if (cleanedNumber.startsWith("+")) {
+            return cleanedNumber
+        }
+        
+        // Nếu số đã có mã quốc gia (00) thì chuyển thành +
+        if (cleanedNumber.startsWith("00")) {
+            return "+${cleanedNumber.substring(2)}"
+        }
+        
+        // Xác định mã quốc gia dựa trên đầu số
+        val countryCode = detectCountryCode(cleanedNumber)
+        
+        return when {
+            countryCode != null -> {
+                // Loại bỏ số 0 đầu tiên (nếu có) và thêm mã quốc gia
+                val nationalNumber = if (cleanedNumber.startsWith("0")) {
+                    cleanedNumber.substring(1)
+                } else {
+                    cleanedNumber
+                }
+                "+$countryCode$nationalNumber"
+            }
+            // Nếu số bắt đầu bằng mã quốc gia nhưng không có dấu +
+            cleanedNumber.length >= 10 && isValidCountryCode(cleanedNumber) -> {
+                "+$cleanedNumber"
+            }
+            else -> cleanedNumber
+        }
+    }
+    
+    private fun detectCountryCode(phoneNumber: String): String? {
+        // Loại bỏ số 0 đầu tiên để phân tích đầu số
+        val numberToAnalyze = if (phoneNumber.startsWith("0")) {
+            phoneNumber.substring(1)
+        } else {
+            phoneNumber
+        }
+        
+        return when {
+            // Việt Nam - đầu số di động
+            numberToAnalyze.startsWith("9") || // 09x
+            numberToAnalyze.startsWith("8") || // 08x
+            numberToAnalyze.startsWith("7") || // 07x
+            numberToAnalyze.startsWith("5") || // 05x
+            numberToAnalyze.startsWith("3") || // 03x
+            numberToAnalyze.matches(Regex("^(16|17|18|19).*")) -> "84"
+            
+            // Trung Quốc - đầu số di động
+            numberToAnalyze.matches(Regex("^(13|14|15|16|17|18|19).*")) && numberToAnalyze.length == 11 -> "86"
+            
+            // Hàn Quốc - đầu số di động
+            numberToAnalyze.matches(Regex("^(10|11).*")) && numberToAnalyze.length == 10 -> "82"
+            
+            // Nhật Bản - đầu số di động
+            numberToAnalyze.matches(Regex("^(70|80|90).*")) && numberToAnalyze.length == 10 -> "81"
+            
+            // Thái Lan - đầu số di động
+            numberToAnalyze.matches(Regex("^(6|8|9).*")) && numberToAnalyze.length == 9 -> "66"
+            
+            // Singapore - đầu số di động
+            numberToAnalyze.matches(Regex("^(8|9).*")) && numberToAnalyze.length == 8 -> "65"
+            
+            // Malaysia - đầu số di động
+            numberToAnalyze.matches(Regex("^(10|11|12|13|14|15|16|17|18|19).*")) && numberToAnalyze.length == 9 -> "60"
+            
+            // Indonesia - đầu số di động
+            numberToAnalyze.matches(Regex("^(8).*")) && numberToAnalyze.length >= 9 -> "62"
+            
+            // Philippines - đầu số di động
+            numberToAnalyze.matches(Regex("^(9).*")) && numberToAnalyze.length == 10 -> "63"
+            
+            // Mỹ/Canada - đầu số di động
+            numberToAnalyze.length == 10 && numberToAnalyze.matches(Regex("^[2-9].*")) -> "1"
+            
+            else -> null
+        }
+    }
+    
+    private fun isValidCountryCode(phoneNumber: String): Boolean {
+        // Kiểm tra xem số có bắt đầu bằng mã quốc gia hợp lệ không
+        val commonCountryCodes = listOf("1", "7", "20", "27", "30", "31", "32", "33", "34", "36", "39", "40", "41", "43", "44", "45", "46", "47", "48", "49", "51", "52", "53", "54", "55", "56", "57", "58", "60", "61", "62", "63", "64", "65", "66", "81", "82", "84", "86", "90", "91", "92", "93", "94", "95", "98")
+        
+        return commonCountryCodes.any { code ->
+            phoneNumber.startsWith(code) && phoneNumber.length >= code.length + 7
         }
     }
 }

@@ -13,14 +13,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,18 +33,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f19.model.response.PhoneNumberInfo
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.component.ContactCard
+import com.f19.search_screen.ui.view.component.NoSearchBox
+import com.f19.search_screen.ui.view.component.SearchHistoryCard
 import fzPoppins
 
 
 @Composable
 fun SearchPhoneScreen(
-    state: SearchScreenState
+    state: SearchScreenState,
+    onSearchPhone: () -> Unit,
+    onDetail: () -> Unit
 ) {
 
     Box(
@@ -52,11 +57,62 @@ fun SearchPhoneScreen(
     ) {
         when {
             state.searchQuery.isEmpty() -> {
-                Text(
-                    text = "Nhập số điện thoại để tìm kiếm",
-                    color = Color.Gray,
-                    modifier = Modifier.align(Alignment.Center)
-                )
+                if(state.profileHistories.isNotEmpty()){
+                    Column {
+                        Spacer(modifier = Modifier.height(20.dp))
+                        Row {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_search_history),
+                                contentDescription = "Search",
+                                tint = Color.Unspecified,
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "Tìm kiếm gần đây",
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0x99333333),
+
+                                    textAlign = TextAlign.Center,
+                                )
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(20.dp))
+                        LazyColumn(
+                            modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+                            verticalArrangement = Arrangement.spacedBy(20.dp)
+                        ) {
+                            items(state.profileHistories) { profileHistory ->
+                                SearchHistoryCard(searchHistory = profileHistory,onDetail=onDetail)
+                            }
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth(),  // tùy chỉnh padding phải
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            Text(
+                                text = "Xóa lịch sử tìm kiếm",
+                                style = TextStyle(
+                                    fontSize = 12.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF24A85D),
+
+                                    textAlign = TextAlign.Right,
+                                ),
+                                modifier = Modifier
+                                    .clickable { /* TODO: clear history */ }
+                            )
+                        }
+                    }
+                }
+                else{
+                    Spacer(modifier = Modifier.height(30.dp))
+                    NoSearchBox()
+                }
             }
             else -> {
                 Column {
@@ -74,52 +130,81 @@ fun SearchPhoneScreen(
                     
                     Spacer(modifier = Modifier.height(8.dp))
                     
-                    // Search Button
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp)
-                            .clip(RoundedCornerShape(100.dp))
-                            .background(Color(0xFFD0FECF))
-                            .clickable {
-                                // Handle search on VLO action
-                            }
-                            .padding(horizontal = 16.dp),
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically
+                    // Hiển thị Search Button hoặc Search Results
+                    if (state.searchPhoneResults.isEmpty() && !state.isLoading) {
+                        // Search Button
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(56.dp)
+                                .clip(RoundedCornerShape(100.dp))
+                                .background(Color(0xFFD0FECF))
+                                .clickable {
+                                    onSearchPhone()
+                                }
+                                .padding(horizontal = 16.dp),
+                            contentAlignment = Alignment.CenterStart
                         ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_search_vlo),
-                                contentDescription = "Search",
-                                tint = Color.Unspecified,
-                            )
-                            
-                            Spacer(modifier = Modifier.width(18.dp))
-                            
-                            Text(
-                                text = buildAnnotatedString {
-                                    withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                        append("Tìm kiếm ")
-                                    }
-                                    withStyle(style = SpanStyle(fontWeight = FontWeight(500))) {
-                                        append("\"${state.searchQuery}\"")
-                                    }
-                                    withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                        append(" trên VLO")
-                                    }
-                                },
-                                style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontFamily = fzPoppins,
-                                    color = Color(0xFF15603E),
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_search_vlo),
+                                    contentDescription = "Search",
+                                    tint = Color.Unspecified,
                                 )
-                            )
+                                
+                                Spacer(modifier = Modifier.width(18.dp))
+                                
+                                Text(
+                                    text = buildAnnotatedString {
+                                        withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
+                                            append("Tìm kiếm ")
+                                        }
+                                        withStyle(style = SpanStyle(fontWeight = FontWeight(500))) {
+                                            append("\"${state.searchQuery}\"")
+                                        }
+                                        withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
+                                            append(" trên VLO")
+                                        }
+                                    },
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        color = Color(0xFF15603E),
+                                    )
+                                )
+                            }
+                        }
+                        
+                        Spacer(modifier = Modifier.height(16.dp))
+                    } else if (state.searchPhoneResults.isNotEmpty()) {
+                        // Search Results từ VLO
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            items(state.searchPhoneResults) { phoneInfo ->
+                                PhoneResultCard(phoneInfo = phoneInfo,onDetail=onDetail)
+                            }
                         }
                     }
                     
-                    Spacer(modifier = Modifier.height(16.dp))
+                    // Loading indicator
+                    if (state.isLoading) {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Box(
+                            modifier = Modifier.fillMaxWidth(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                color = Color(0xFF24A85D),
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
                     if(state.matchingContacts.isNotEmpty()){
                         Text(
                             text = "Danh bạ",
@@ -141,11 +226,92 @@ fun SearchPhoneScreen(
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             items(state.matchingContacts) { contact ->
-                                ContactCard(contact = contact)
+                                ContactCard(contact = contact,onDetail=onDetail)
                             }
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun PhoneResultCard(phoneInfo: PhoneNumberInfo,onDetail: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(62.dp).clickable{onDetail()},
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .background(Color(0x1F31E82B)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = phoneInfo.name?.get(0).toString(),
+                    style = TextStyle(
+                        fontSize = 22.sp,
+                        lineHeight = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500),
+                        color = Color(0xFF529858),
+
+                        )
+                )
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            // Name and Phone
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = phoneInfo.name.toString(),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500),
+                        color = Color(0xFF131313),
+
+                        )
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = phoneInfo.number.toString(),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF595959),
+
+                        )
+                )
+            }
+
+            // Call Icon
+            IconButton(
+                onClick = {
+                    // Handle call action
+                },
+                modifier = Modifier.size(48.dp)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.icon_call_search_phone),
+                    contentDescription = "Call",
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(48.dp)
+                )
             }
         }
     }

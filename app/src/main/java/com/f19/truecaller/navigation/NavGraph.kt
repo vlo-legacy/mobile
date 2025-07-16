@@ -95,7 +95,7 @@ fun NavGraph(
         ) {
             homeContainer(navController = navHostController,snackbarViewModel=snackbarViewModel)
             viewProfile(navController = navHostController)
-            search(navController = navHostController)
+            search(navController = navHostController,snackbarViewModel=snackbarViewModel)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,

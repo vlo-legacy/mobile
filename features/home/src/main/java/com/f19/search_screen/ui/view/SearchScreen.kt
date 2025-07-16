@@ -1,5 +1,7 @@
 package com.f19.search_screen.ui.view
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -51,15 +53,19 @@ import com.f19.search_screen.ui.view.screen.SearchTaxIdentificationNumberScreen
 import fzPoppins
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import com.f19.common.constants.Destination
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
     navController: NavController,
-    viewModel: SearchScreenViewModel
+    viewModel: SearchScreenViewModel,
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
 
     val state by viewModel.state.collectAsState()
@@ -70,6 +76,15 @@ fun SearchScreen(
         skipHalfExpanded = skipHalfExpanded
     )
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { errMsg ->
+            snackbarViewModel.showError(
+                message = errMsg
+            )
+            viewModel.clearErrorMessage()
+        }
+    }
 
     ModalBottomSheetLayout(
         sheetState = sheetState,
@@ -86,11 +101,18 @@ fun SearchScreen(
     ) {
         Scaffold(
             content = { padding ->
+                val keyboardController = LocalSoftwareKeyboardController.current
                 Column(
                     Modifier
                         .padding(padding)
                         .padding(horizontal = 20.dp)
                         .fillMaxSize()
+                        .clickable(
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() }
+                        ) {
+                            keyboardController?.hide()
+                        }
                 ) {
                     Spacer(Modifier.height(5.dp))
                     OutlinedTextField(
@@ -117,9 +139,9 @@ fun SearchScreen(
                         ),
                         keyboardActions = KeyboardActions(
                             onSearch = {
-                                if (state.selectedSegment == Seg.PHONE_NUMBER) {
-                                    viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
-                                }
+//                                if (state.selectedSegment == Seg.PHONE_NUMBER) {
+//                                    viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
+//                                }
                             }
                         ),
                         modifier = Modifier
@@ -186,7 +208,7 @@ fun SearchScreen(
                     )
                     when (state.selectedSegment) {
                         Seg.ALL          ->  SearchAllScreen()
-                        Seg.PHONE_NUMBER ->  SearchPhoneScreen(state)
+                        Seg.PHONE_NUMBER ->  SearchPhoneScreen(state, onSearchPhone = {viewModel.onEvent(SearchScreenEvent.OnSearchPhone)}, onDetail = {navController.navigate(Destination.ViewProfile.path)})
                         Seg.SMS          ->  SearchSmsScreen()
                         Seg.HOTLINE      ->  SearchHotlineScreen()
                         Seg.STK          ->  SearchStkScreen()

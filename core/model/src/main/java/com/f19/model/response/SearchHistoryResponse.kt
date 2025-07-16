@@ -1,5 +1,7 @@
 package com.f19.model.response
 
+import com.google.gson.annotations.SerializedName
+
 data class SearchHistoryResponse(
     val data: SearchHistoryData?,
     val code: Int,
@@ -17,9 +19,16 @@ data class SearchHistoryData(
 
 data class SearchHistoryItem(
     val id: String?,
+    @SerializedName("user_id")
+    val userId: String?,
+    @SerializedName("entity_type")
     val entityType: String?,
+    @SerializedName("created_at")
+    val createdAt: String?,
+    @SerializedName("entity_id")
     val entityId: String?,
-    val searchQuery: String?,
-    val createdAt: Long?,
-    val updatedAt: Long?
+    val name: String?,
+    val number: String?,
+    val avatar: String?,
+    val metadata: Map<String, Any>?
 ) 
