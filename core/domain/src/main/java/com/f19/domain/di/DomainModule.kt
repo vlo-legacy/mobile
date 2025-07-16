@@ -16,6 +16,10 @@ import com.f19.domain.usecase.search.SearchPhoneUseCase
 import com.f19.domain.usecase.search.impl.GetSearchHistoriesUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchBankAccountUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchPhoneUseCaseImpl
+import com.f19.domain.usecase.search.SearchBusinessTaxUseCase
+import com.f19.domain.usecase.search.SearchPersonalTaxUseCase
+import com.f19.domain.usecase.search.impl.SearchBusinessTaxUseCaseImpl
+import com.f19.domain.usecase.search.impl.SearchPersonalTaxUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
@@ -311,4 +315,18 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): GetSearchHistoriesUseCase =
         GetSearchHistoriesUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideSearchBusinessTaxUseCase(
+        searchRepository: SearchRepository,
+    ): SearchBusinessTaxUseCase =
+        SearchBusinessTaxUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideSearchPersonalTaxUseCase(
+        searchRepository: SearchRepository,
+    ): SearchPersonalTaxUseCase =
+        SearchPersonalTaxUseCaseImpl(searchRepository)
 }

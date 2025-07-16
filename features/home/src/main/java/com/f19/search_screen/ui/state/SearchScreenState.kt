@@ -2,6 +2,7 @@ package com.f19.search_screen.ui.state
 
 import com.f19.call.model.contacts.Contact
 import com.f19.model.response.BankAccountInfo
+import com.f19.model.response.TaxInfo
 import com.f19.model.response.PhoneNumberInfo
 import com.f19.model.response.SearchHistoryItem
 
@@ -22,6 +23,8 @@ data class SearchScreenState (
     val failure: Boolean = false,
     val searchPhoneResults: List<PhoneNumberInfo> = emptyList(),
     val searchBankAccountResults: List<BankAccountInfo> = emptyList(),
+    val searchPersonalTaxResults: List<TaxInfo> = emptyList(),
+    val searchBusinessTaxResults: List<TaxInfo> = emptyList(),
     val errorMessage: String? = null,
     val allContacts: List<Contact> = emptyList(),
     val matchingContacts: List<Contact> = emptyList(),

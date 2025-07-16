@@ -117,7 +117,13 @@ fun SearchScreen(
                     Spacer(Modifier.height(5.dp))
                     OutlinedTextField(
                         value = state.searchQuery,
-                        onValueChange = { it ->viewModel.onEvent(SearchScreenEvent.OnSearchQueryChange(it))},
+                        onValueChange = { it ->
+                            viewModel.onEvent(
+                                SearchScreenEvent.OnSearchQueryChange(
+                                    it
+                                )
+                            )
+                        },
                         singleLine = true,
                         placeholder = {              // <-- đây là hint text
                             Text(
@@ -135,7 +141,7 @@ fun SearchScreen(
                             )
                         },
                         keyboardOptions = KeyboardOptions(
-                            imeAction = if (state.selectedSegment == Seg.PHONE_NUMBER) ImeAction.Search else ImeAction.Default
+                            imeAction = ImeAction.Search
                         ),
                         keyboardActions = KeyboardActions(
                             onSearch = {
@@ -143,15 +149,19 @@ fun SearchScreen(
                                     Seg.PHONE_NUMBER -> {
                                         viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
                                     }
+
                                     Seg.STK -> {
-                            //                                        viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
+                                        viewModel.onEvent(SearchScreenEvent.OnSearchSTK)
                                     }
+
                                     Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER -> {
-                            //                                        viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
+                                        viewModel.onEvent(SearchScreenEvent.OnSearchPersonalTaxIdentificationNumber)
                                     }
+
                                     Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER -> {
-                            //                                        viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
+                                        viewModel.onEvent(SearchScreenEvent.OnSearchBusinessTaxIdentificationNumber)
                                     }
+
                                     else -> {
 
                                     }
@@ -179,7 +189,7 @@ fun SearchScreen(
                             }
                         },
                         trailingIcon = {
-                            if(state.searchQuery.isNotEmpty()){
+                            if (state.searchQuery.isNotEmpty()) {
                                 IconButton(
                                     onClick = {
                                         viewModel.onEvent(SearchScreenEvent.OnSearchQueryChange(""))
@@ -221,13 +231,19 @@ fun SearchScreen(
                         }
                     )
                     when (state.selectedSegment) {
-                        Seg.ALL          ->  SearchAllScreen()
-                        Seg.PHONE_NUMBER ->  SearchPhoneScreen(state, onSearchPhone = {viewModel.onEvent(SearchScreenEvent.OnSearchPhone)}, onDetail = {navController.navigate(Destination.ViewProfile.path)})
-                        Seg.SMS          ->  SearchSmsScreen()
-                        Seg.HOTLINE      ->  SearchHotlineScreen()
-                        Seg.STK          ->  SearchStkScreen(state)
+                        Seg.ALL -> SearchAllScreen()
+                        Seg.PHONE_NUMBER -> SearchPhoneScreen(
+                            state,
+                            onSearchPhone = { viewModel.onEvent(SearchScreenEvent.OnSearchPhone) },
+                            onDetail = { navController.navigate(Destination.ViewProfile.path) })
+
+                        Seg.SMS -> SearchSmsScreen()
+                        Seg.HOTLINE -> SearchHotlineScreen()
+                        Seg.STK -> SearchStkScreen(state)
                         Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER -> SearchPersonalTaxCodeScreen(state)
-                        Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER -> SearchTaxIdentificationNumberScreen(state)
+                        Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER -> SearchTaxIdentificationNumberScreen(
+                            state
+                        )
                     }
                 }
             }
