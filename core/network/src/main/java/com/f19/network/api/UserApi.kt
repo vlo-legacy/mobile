@@ -73,7 +73,7 @@ interface UserApi {
         @Path("id") idCreate: String,
         @Body body: CreateNameRequest
     ): CreateNameResponse
-    @GET("/v1/countries?page=0&size=200")
+    @GET("contacts/v1/countries?page=0&size=200")
     suspend fun getCountry(
     ): GetCountryResponse
     @GET("self-service/login/api")
@@ -139,7 +139,7 @@ interface UserApi {
     suspend fun deleteItemBlackList(
         @Path("id") id: String
     ): UpdateAvatarResponse
-    @GET("cms/v1/banks")
+    @GET("contacts/v1/banks")
     suspend fun getListBank(
         @Query("page") page: Int,
         @Query("size") size: Int

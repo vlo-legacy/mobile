@@ -8,6 +8,10 @@ import com.f19.call.model.contacts.LocalContact
 import com.f19.call.extensions.times
 
 //
+const val REQUEST_CODE_SET_DEFAULT_DIALER = 1007
+const val REMEMBER_SIM_PREFIX = "remember_sim_"
+
+//
 const val DEFAULT_MIMETYPE = ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE
 
 // shared preferences
@@ -24,6 +28,7 @@ const val DISABLE_PROXIMITY_SENSOR = "disable_proximity_sensor"
 const val GROUP_SUBSEQUENT_CALLS = "group_subsequent_calls"
 const val BLOCK_UNKNOWN_NUMBERS = "block_unknown_numbers"
 const val BLOCK_HIDDEN_NUMBERS = "block_hidden_numbers"
+const val USE_MAIN_SIM = "use_main_sim"
 
 // apps with special handling
 const val TELEGRAM_PACKAGE = "org.telegram.messenger"

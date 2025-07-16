@@ -1,8 +1,8 @@
 package com.f19.view_profile.ui.view
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,46 +12,23 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Message
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.Business
-import androidx.compose.material.icons.filled.Call
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Event
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Message
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Phone
-import androidx.compose.material.icons.filled.Report
-import androidx.compose.material.icons.filled.ReportOff
-import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -66,11 +43,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
-import com.f19.account.ui.viewmodel.AccountScreenViewModel
 import com.f19.resource.R
+import com.f19.view_profile.ui.state.typeCode
 import com.f19.view_profile.ui.view.components.DetailItem
 import com.f19.view_profile.ui.view.components.ProfileActionButton
 import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
@@ -83,33 +58,49 @@ fun ViewProfileScreen(
     viewModel: ViewProfileScreenViewModel
 ) {
     val state by viewModel.state.collectAsState()
+    val type = state.dataViewProfile?.typeCode()
+
+    @DrawableRes val bgRes = when (type) {
+        0, 1 -> R.drawable.bg_strange_profile
+        2, 3, 4 -> R.drawable.bg_profile_spam
+        else -> R.drawable.bg_strange_profile
+    }
+
+    @DrawableRes val avatarRes = when (type) {
+        0, 1 -> R.drawable.ic_call_test
+        2, 3, 4 -> R.drawable.view_profile_spam
+        else -> R.drawable.ic_call_test
+    }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { innerPadding ->
 
         Box(
-            modifier = Modifier.padding(innerPadding)
-        ){
+            modifier = Modifier.padding(innerPadding).navigationBarsPadding()
+        ) {
             Image(
                 painter = painterResource(
-                    id = R.drawable.bg_profile_spam
+                    id = bgRes
                 ),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.matchParentSize(),
             )
 
-            Column (modifier = Modifier.fillMaxSize()){
+            Column(modifier = Modifier.fillMaxSize()) {
                 Spacer(modifier = Modifier.height(32.dp))
-                Row (
+                Row(
                     modifier = Modifier
-                        .fillMaxWidth()
-                    ,
+                        .fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
-                ){
-                    IconButton(onClick = {}) {
-                        Icon(painter = painterResource(id = R.drawable.ic_back), contentDescription = "Back", tint = Color.White)
+                ) {
+                    IconButton(onClick = {navController.popBackStack()}) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_back),
+                            contentDescription = "Back",
+                            tint = Color.White
+                        )
                     }
                     Text(
                         text = "VLO ĐÃ KIỂM CHỨNG",
@@ -125,44 +116,34 @@ fun ViewProfileScreen(
                         )
                     )
                     IconButton(onClick = { /* more */ }) {
-                        Icon(Icons.Default.MoreVert, contentDescription = "More", tint = Color.White)
-                    }
-                }
-                Spacer(modifier = Modifier.height(52.dp))
-                Box (modifier = Modifier.weight(1f)){
-                    Surface(
-                        shape = RoundedCornerShape(
-                            topStart = 24.dp,
-                            topEnd = 24.dp,
-                            bottomStart = 0.dp,
-                            bottomEnd = 0.dp
-                        ),
-                        color = Color.White,
-                        tonalElevation = 4.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp)
-                    ) { /* empty */ }
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(90.dp)
-                            .align(Alignment.TopCenter)
-                            .offset(y = -(90.dp / 2))
-                            .background(Color.White, CircleShape)
-                    ) {
-                        Image(
-                            painter = painterResource(R.drawable.view_profile_spam),
-                            contentDescription = null,
+                        Icon(
+                            Icons.Default.MoreVert,
+                            contentDescription = "More",
+                            tint = Color.White
                         )
                     }
-                    Box(
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    contentAlignment = Alignment.TopCenter
+                ) {
+                    androidx.compose.material.Card(
+                        backgroundColor = Color.White,
+                        shape = RoundedCornerShape(24.dp),
+                        elevation = 4.dp,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .verticalScroll(rememberScrollState())
-                            .padding(top = 48.dp)
+                            .padding(top = 90.dp / 2)
                     ) {
-                        Column(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier
+                                .verticalScroll(rememberScrollState())
+                                .fillMaxWidth()
+                                .padding(top = 90.dp / 2 + 8.dp, bottom = 16.dp)
+                        ) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier.fillMaxWidth()
@@ -183,12 +164,16 @@ fun ViewProfileScreen(
                                         )
                                     )
                                     IconButton(onClick = {}) {
-                                        Icon(painter = painterResource(id = R.drawable.ic_edit), contentDescription = "Edit", tint = Color(0xff4253F0))
+                                        Icon(
+                                            painter = painterResource(id = R.drawable.ic_edit),
+                                            contentDescription = "Edit",
+                                            tint = Color(0xff4253F0)
+                                        )
                                     }
                                 }
-                                Row (
+                                Row(
                                     verticalAlignment = Alignment.CenterVertically
-                                ){
+                                ) {
                                     Text(
                                         text = "0911 331 192",
                                         style = TextStyle(
@@ -227,11 +212,11 @@ fun ViewProfileScreen(
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp)
                             ) {
-                                ProfileActionButton(R.drawable.ic_call_calling_profile, "Gọi", {})
-                                ProfileActionButton(R.drawable.ic_messages, "Tin Nhắn", {})
-                                ProfileActionButton(R.drawable.ic_flag, "Báo Cáo", {})
-                                ProfileActionButton(R.drawable.ic_profile_tym, "Bỏ thích", {})
-                                ProfileActionButton(R.drawable.ic_profile_block, "Chặn", {})
+                                ProfileActionButton(R.drawable.ic_call_calling_profile, "Gọi", {},type!=null &&type>1)
+                                ProfileActionButton(R.drawable.ic_messages, "Tin Nhắn", {},type!=null &&type>1)
+                                ProfileActionButton(R.drawable.ic_flag, "Báo Cáo", {},type!=null &&type>1)
+                                ProfileActionButton(R.drawable.ic_profile_tym, "Bỏ thích", {},type!=null &&type>1)
+                                ProfileActionButton(R.drawable.ic_profile_block, "Chặn", {},type!=null &&type>1)
                             }
                             Spacer(Modifier.height(20.dp))
                             Column(modifier = Modifier.padding(horizontal = 16.dp)) {
@@ -281,7 +266,10 @@ fun ViewProfileScreen(
                                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
                             ) {
                                 Column(modifier = Modifier.padding(16.dp)) {
-                                    Text("Lịch sử cuộc gọi", style = MaterialTheme.typography.titleMedium)
+                                    Text(
+                                        "Lịch sử cuộc gọi",
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
                                     Spacer(Modifier.height(8.dp))
 //                            profile.callHistory.take(4).forEach { record ->
 //                                CallHistoryRow(record)
@@ -295,12 +283,29 @@ fun ViewProfileScreen(
 //                            }
                                 }
                             }
-                            Spacer(Modifier.height(24.dp))
                         }
+                    }
+
+                    // Circular icon overlapping the card
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(90.dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                    ) {
+                        Icon(
+                            painter = painterResource(avatarRes),
+                            contentDescription = null,
+                            tint =if(type!=null &&type>1){
+                                Color(0xFFE23744)
+                            }else{
+                                Color.Gray
+                            }
+                        )
                     }
                 }
             }
         }
     }
 }
-

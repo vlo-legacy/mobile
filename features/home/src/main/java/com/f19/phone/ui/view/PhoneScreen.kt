@@ -16,13 +16,19 @@ import androidx.navigation.NavController
 //import coil.ImageLoader
 import com.f19.phone.ui.viewmodel.PhoneScreenViewModel
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Call
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -49,7 +55,7 @@ import com.f19.call.model.RecentCall
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.action_bar.ContextualActionBar
-import com.f19.designsystem.extensions.square
+import com.f19.designsystem.components.textfield.AnimatedSearchField
 import com.f19.phone.ui.state.Seg
 import com.f19.phone.ui.view.component.ConfirmBlockDialog
 import com.f19.phone.ui.view.component.UnBlockDialog
@@ -67,6 +73,7 @@ fun PhoneScreen(
     navController: NavController,
     viewModel: PhoneScreenViewModel,
     snackbarViewModel: AppSnackbarViewModel,
+    showKeyBoard:() -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     var filterMenu by remember { mutableStateOf(false) }
@@ -122,10 +129,14 @@ fun PhoneScreen(
         }
     }
 
+    val openFullDialogCustom = remember { mutableStateOf(false) }
+
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { /* ... */ },
+                onClick = {
+                    showKeyBoard()
+                          },
                 shape = CircleShape,
                 containerColor = Color(0xff24A85D),
                 modifier = Modifier.size(51.dp),
@@ -352,39 +363,46 @@ fun PhoneScreen(
                     onSelectAll = { viewModel.selectAllOrClear() },
                 )
             } else {
-                OutlinedTextField(
-                    value = state.searchQuery,
-                    onValueChange = {},
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .square(100.dp)
-                        .padding(horizontal = 15.dp),
-                    placeholder = {
-                        Text(
-                            "Tìm kiếm số điện thoại", style = TextStyle(
-                                fontSize = 16.sp,
-                                lineHeight = 24.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(400),
-                                color = Color(0xFFA1A1A1),
+//                OutlinedTextField(
+//                    value = state.searchQuery,
+//                    onValueChange = {},
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .height(56.dp)
+//                        .square(100.dp)
+//                        .padding(horizontal = 15.dp),
+//                    placeholder = {
+//                        Text(
+//                            "Tìm kiếm số điện thoại", style = TextStyle(
+//                                fontSize = 16.sp,
+//                                lineHeight = 24.sp,
+//                                fontFamily = fzPoppins,
+//                                fontWeight = FontWeight(400),
+//                                color = Color(0xFFA1A1A1),
+//
+//                                )
+//                        )
+//                    },
+//                    leadingIcon = {
+//                        Image(
+//                            painter = painterResource(id = R.drawable.ic_search),
+//                            contentDescription = null,
+//                            modifier = Modifier
+//                                .size(17.dp)
+//                        )
+//                    },
+//                    shape = RoundedCornerShape(100.dp),
+//                    colors = OutlinedTextFieldDefaults.colors(
+//                        focusedBorderColor = Color(0xFF24A85D),
+//                        unfocusedBorderColor = Color(0x0A000000),
+//                    )
+//                )
 
-                                )
-                        )
+                AnimatedSearchField(
+                    searchQuery   = state.searchQuery,
+                    onClick       = {
+                        navController.navigate(Destination.Search.path)
                     },
-                    leadingIcon = {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_search),
-                            contentDescription = null,
-                            modifier = Modifier
-                                .size(17.dp)
-                        )
-                    },
-                    shape = RoundedCornerShape(100.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF24A85D),
-                        unfocusedBorderColor = Color(0x0A000000),
-                    )
                 )
             }
             Row(

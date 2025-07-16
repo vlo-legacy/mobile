@@ -1,0 +1,200 @@
+package com.f19.search_screen.ui.view
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavController
+import com.f19.search_screen.ui.viewmodel.SearchScreenViewModel
+import androidx.compose.material.ModalBottomSheetLayout
+import androidx.compose.material.ModalBottomSheetValue
+import androidx.compose.material.rememberModalBottomSheetState
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.f19.resource.R
+import com.f19.search_screen.ui.event.SearchScreenEvent
+import com.f19.search_screen.ui.state.Seg
+import com.f19.search_screen.ui.view.component.SegmentChips
+import com.f19.search_screen.ui.view.screen.SearchAllScreen
+import com.f19.search_screen.ui.view.screen.SearchHotlineScreen
+import com.f19.search_screen.ui.view.screen.SearchPersonalTaxCodeScreen
+import com.f19.search_screen.ui.view.screen.SearchPhoneScreen
+import com.f19.search_screen.ui.view.screen.SearchSmsScreen
+import com.f19.search_screen.ui.view.screen.SearchStkScreen
+import com.f19.search_screen.ui.view.screen.SearchTaxIdentificationNumberScreen
+import fzPoppins
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchScreen(
+    navController: NavController,
+    viewModel: SearchScreenViewModel
+) {
+
+    val state by viewModel.state.collectAsState()
+
+    var skipHalfExpanded by remember { mutableStateOf(true) }
+    val sheetState = rememberModalBottomSheetState(
+        initialValue = ModalBottomSheetValue.Hidden,
+        skipHalfExpanded = skipHalfExpanded
+    )
+    val scope = rememberCoroutineScope()
+
+    ModalBottomSheetLayout(
+        sheetState = sheetState,
+        sheetBackgroundColor = Color(0xffF2F3F5),
+        sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        sheetContent = {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(text = "Phone Screen")
+            }
+        }
+    ) {
+        Scaffold(
+            content = { padding ->
+                Column(
+                    Modifier
+                        .padding(padding)
+                        .padding(horizontal = 20.dp)
+                        .fillMaxSize()
+                ) {
+                    Spacer(Modifier.height(5.dp))
+                    OutlinedTextField(
+                        value = state.searchQuery,
+                        onValueChange = { it ->viewModel.onEvent(SearchScreenEvent.OnSearchQueryChange(it))},
+                        singleLine = true,
+                        placeholder = {              // <-- đây là hint text
+                            Text(
+                                maxLines = 1,
+                                text = "Tìm kiếm số điện thoại, tin nhắn, MST...",
+                                overflow = TextOverflow.Ellipsis,
+                                style = TextStyle(
+                                    fontSize = 16.sp,
+                                    lineHeight = 24.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0x66000000),
+
+                                    )
+                            )
+                        },
+                        keyboardOptions = KeyboardOptions(
+                            imeAction = if (state.selectedSegment == Seg.PHONE_NUMBER) ImeAction.Search else ImeAction.Default
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onSearch = {
+                                if (state.selectedSegment == Seg.PHONE_NUMBER) {
+                                    viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
+                                }
+                            }
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth(),
+
+                        leadingIcon = {
+                            IconButton(
+                                onClick = {
+                                    navController.popBackStack()
+                                },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.arrow_back),
+                                    contentDescription = "Back",
+                                    tint = Color(0xFF595959),
+                                    modifier = Modifier
+                                        .width(16.dp)
+                                        .height(14.dp)
+                                )
+                            }
+                        },
+                        trailingIcon = {
+                            if(state.searchQuery.isNotEmpty()){
+                                IconButton(
+                                    onClick = {
+                                        viewModel.onEvent(SearchScreenEvent.OnSearchQueryChange(""))
+                                    },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_clear_text),
+                                        contentDescription = "Clear",
+                                        tint = Color.Unspecified,
+                                    )
+                                }
+                            }
+                        },
+
+                        shape = RoundedCornerShape(100.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = Color(0xFF24A85D),
+                            unfocusedBorderColor = Color(0x0A000000),
+                        )
+                    )
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        text = "Gợi ý",
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            lineHeight = 24.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFF595959),
+
+                            )
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    SegmentChips(
+                        selectedSegment = state.selectedSegment,
+                        onSegmentSelected = {
+                            viewModel.onEvent(SearchScreenEvent.OnSegmentSelected(it))
+                        }
+                    )
+                    when (state.selectedSegment) {
+                        Seg.ALL          ->  SearchAllScreen()
+                        Seg.PHONE_NUMBER ->  SearchPhoneScreen(state)
+                        Seg.SMS          ->  SearchSmsScreen()
+                        Seg.HOTLINE      ->  SearchHotlineScreen()
+                        Seg.STK          ->  SearchStkScreen()
+                        Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER -> SearchPersonalTaxCodeScreen()
+                        Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER -> SearchTaxIdentificationNumberScreen()
+                    }
+                }
+            }
+        )
+    }
+}

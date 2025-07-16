@@ -1,0 +1,12 @@
+package com.f19.network.api
+
+import com.f19.model.response.SearchPhoneNumberResponse
+import retrofit2.http.GET
+import retrofit2.http.QueryMap
+
+interface SearchApi {
+    @GET("v1/search/phone-numbers")
+    suspend fun searchPhoneNumbers(
+        @QueryMap params: Map<String, String>
+    ): SearchPhoneNumberResponse
+}

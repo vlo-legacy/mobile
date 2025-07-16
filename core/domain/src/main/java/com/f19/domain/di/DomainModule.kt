@@ -10,6 +10,8 @@ import com.f19.domain.usecase.call.impl.GetSpamListImpl
 import com.f19.domain.usecase.call.impl.ViewProfileImpl
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
+import com.f19.domain.usecase.search.SearchPhoneUseCase
+import com.f19.domain.usecase.search.impl.SearchPhoneUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
@@ -68,6 +70,7 @@ import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.local.repository.impl.UserSettingLocalRepositoryImpl
 import com.f19.remote.call.CallRepository
 import com.f19.remote.quote.QuoteRepository
+import com.f19.remote.search.SearchRepository
 import com.f19.remote.user.UserRepository
 import dagger.Module
 import dagger.Provides
@@ -270,6 +273,13 @@ object DomainModule {
         userRepository: UserRepository,
     ): AddItemListBankUseCase =
         AddItemListBankUseCaseImpl(userRepository)
+    //search
+    @Singleton
+    @Provides
+    fun provideSearchPhoneUseCase(
+        searchRepository: SearchRepository,
+    ): SearchPhoneUseCase =
+        SearchPhoneUseCaseImpl(searchRepository)
     @Singleton
     @Provides
     fun provideCheckTokenUseCase(
