@@ -11,12 +11,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.general_setting.change_language.ui.event.ChangeLanguageEvent
 import com.f19.general_setting.change_language.ui.viewmodel.ChangeLanguageViewModel
+import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,18 +67,7 @@ fun ChangeLanguageScreen(
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
         ) {
-            // Section header
-            Text(
-                text = "CHỌN NGÔN NGỮ",
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    fontWeight = FontWeight(600),
-                    color = Color(0xFF606060)
-                )
-            )
-
-            Spacer(modifier = Modifier.height(5.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             // Language options
             state.availableLanguages.forEach { language ->
@@ -90,6 +81,19 @@ fun ChangeLanguageScreen(
                         },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    Text(
+                        text = language.name,
+                        style = TextStyle(
+                            fontSize = 16.sp,
+                            lineHeight = 24.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF131313),
+
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
                     RadioButton(
                         selected = state.selectedLanguage == language.code,
                         onClick = {
@@ -100,18 +104,6 @@ fun ChangeLanguageScreen(
                         colors = RadioButtonDefaults.colors(
                             selectedColor = Color(0xFF24A85D), // Green color when selected
                             unselectedColor = Color(0xFF999999) // Gray color when unselected
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    Text(
-                        text = language.name,
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Normal,
-                            color = if (state.selectedLanguage == language.code)
-                                Color(0xFF24A85D) else Color(0xFF999999)
                         )
                     )
                 }
