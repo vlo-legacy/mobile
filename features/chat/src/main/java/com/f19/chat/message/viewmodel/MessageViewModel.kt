@@ -27,10 +27,12 @@ import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 data class Message(
+    val id: String, // Unique identifier for each message
     val text: String,
     val timestamp: Long,
     val isSent: Boolean,
-    var isRead: Boolean = false
+    var isRead: Boolean = false,
+    val simSlot: Int = 1 // SIM slot của tin nhắn (1 hoặc 2)
 )
 
 data class SimInfo(
@@ -71,6 +73,13 @@ class MessageViewModel @Inject constructor(
     // Thêm StateFlow cho số điện thoại
     private val _phoneNumber = MutableStateFlow<String?>(null)
     val phoneNumber: StateFlow<String?> = _phoneNumber
+
+    // Selection mode states
+    private val _selectionMode = MutableStateFlow(false)
+    val selectionMode: StateFlow<Boolean> = _selectionMode
+
+    private val _selectedMessages = MutableStateFlow<Set<String>>(emptySet())
+    val selectedMessages: StateFlow<Set<String>> = _selectedMessages
 
     fun updatePermissionStatus() {
         _hasSmsPermission.value = hasPermission()
@@ -118,7 +127,8 @@ class MessageViewModel @Inject constructor(
                             Telephony.Sms.BODY,
                             Telephony.Sms.DATE,
                             Telephony.Sms.TYPE,
-                            Telephony.Sms.READ
+                            Telephony.Sms.READ,
+                            Telephony.Sms.SUBSCRIPTION_ID
                         ),
                         "${Telephony.Sms.THREAD_ID} = ?",
                         arrayOf(threadId.toString()),
@@ -130,6 +140,7 @@ class MessageViewModel @Inject constructor(
                         val dateIndex = it.getColumnIndex(Telephony.Sms.DATE)
                         val typeIndex = it.getColumnIndex(Telephony.Sms.TYPE)
                         val readIndex = it.getColumnIndex(Telephony.Sms.READ)
+                        val subscriptionIdIndex = it.getColumnIndex(Telephony.Sms.SUBSCRIPTION_ID)
 
                         while (it.moveToNext()) {
                             val body = it.getString(bodyIndex) ?: ""
@@ -137,8 +148,21 @@ class MessageViewModel @Inject constructor(
                             val type = it.getInt(typeIndex)
                             val isRead = it.getInt(readIndex) == 1
                             val isSent = type == Telephony.Sms.MESSAGE_TYPE_SENT
+                            val subscriptionId = if (subscriptionIdIndex >= 0) it.getInt(subscriptionIdIndex) else -1
 
-                            messages.add(Message(body, date, isSent, isRead))
+                            // Convert subscriptionId to simSlot (1 or 2)
+                            val simSlot = if (_simInfoList.value.isNotEmpty()) {
+                                _simInfoList.value.indexOfFirst { sim -> sim.subscriptionId == subscriptionId }.let { index ->
+                                    if (index >= 0) index + 1 else 1
+                                }
+                            } else {
+                                // Fallback đơn giản khi simInfoList chưa được load
+                                if (subscriptionId > 0) 1 else 1 // Tạm thời set = 1, sẽ đúng khi reload
+                            }
+
+                            // Create unique ID using timestamp and content hash
+                            val messageId = "${date}_${body.hashCode()}_${isSent}"
+                            messages.add(Message(messageId, body, date, isSent, isRead, simSlot))
                         }
                     }
                     _messages.value = messages
@@ -194,10 +218,24 @@ class MessageViewModel @Inject constructor(
                     put(Telephony.Sms.DATE, System.currentTimeMillis())
                     put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT)
                     put(Telephony.Sms.READ, 1)
+                    // Quan trọng: Lưu subscription ID để biết tin nhắn được gửi từ SIM nào
+                    _selectedSim.value?.subscriptionId?.let { subscriptionId ->
+                        put(Telephony.Sms.SUBSCRIPTION_ID, subscriptionId)
+                    }
                 }
                 context.contentResolver.insert(Telephony.Sms.CONTENT_URI, values)
 
-                _messages.value = _messages.value + Message(text, System.currentTimeMillis(), true, true)
+                val timestamp = System.currentTimeMillis()
+                val messageId = "${timestamp}_${text.hashCode()}_true"
+                
+                // Get simSlot from selected SIM - sử dụng cùng logic như khi đọc từ database
+                val simSlot = _selectedSim.value?.let { sim ->
+                    _simInfoList.value.indexOfFirst { it.subscriptionId == sim.subscriptionId }.let { index ->
+                        if (index >= 0) index + 1 else 1
+                    }
+                } ?: 1
+                
+                _messages.value = _messages.value + Message(messageId, text, timestamp, true, true, simSlot)
             } catch (e: Exception) {
                 _error.value = "Lỗi khi gửi tin nhắn: ${e.message}"
             } finally {
@@ -273,5 +311,57 @@ class MessageViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    // Selection mode methods
+    fun toggleSelectionMode() {
+        _selectionMode.value = !_selectionMode.value
+        if (!_selectionMode.value) {
+            _selectedMessages.value = emptySet()
+        }
+    }
+
+    fun toggleMessageSelection(messageId: String) {
+        val currentSelected = _selectedMessages.value
+        _selectedMessages.value = if (messageId in currentSelected) {
+            currentSelected - messageId
+        } else {
+            currentSelected + messageId
+        }
+        if (_selectedMessages.value.isEmpty()) {
+            _selectionMode.value = false
+        }
+    }
+
+    fun selectAllMessages() {
+        val allMessageIds = _messages.value.map { it.id }.toSet()
+        _selectedMessages.value = allMessageIds
+    }
+
+    fun deselectAllMessages() {
+        _selectedMessages.value = emptySet()
+    }
+
+    fun deleteSelectedMessages() {
+        // TODO: Implement delete functionality
+        val selectedIds = _selectedMessages.value
+        _messages.value = _messages.value.filter { it.id !in selectedIds }
+        _selectedMessages.value = emptySet()
+        _selectionMode.value = false
+    }
+
+    fun copySelectedMessages(): String {
+        val selectedIds = _selectedMessages.value
+        val selectedMessagesText = _messages.value
+            .filter { it.id in selectedIds }
+            .sortedBy { it.timestamp }
+            .joinToString("\n") { "${if (it.isSent) "Bạn" else "Người gửi"}: ${it.text}" }
+        return selectedMessagesText
+    }
+
+    fun forwardSelectedMessages() {
+        // TODO: Implement forward functionality
+        _selectedMessages.value = emptySet()
+        _selectionMode.value = false
     }
 }

@@ -93,7 +93,7 @@ fun GeneralSettingScreen(
                         buttonColor = Color(0xFFE53935),
                         onConfirm = {
                             scope.launch {
-                                viewModel.onEvent(GeneralSettingEvent.DeleteAccountWithUserIdFromRepo)
+                                viewModel.onEvent(GeneralSettingEvent.DeleteAccountWithUserIdFromRepo,navController)
                             }
                         },
                         onClose = { scope.launch { deleteAccountSheetState.hide() } }
