@@ -12,6 +12,7 @@ import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.state.GeneralSettingState
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.response.DeleteAccountParam
+import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.Relationship
 import com.f19.model.response.SocialNetwork
 import com.f19.model.response.UserProfileData
@@ -225,7 +226,7 @@ class GeneralSettingViewModel @Inject constructor(
 
                         // Call API delete account với userId từ repository
                         deleteAccountUseCase.execute(DeleteAccountParam(userId)).onSuccess { response ->
-                            if (response.data!=null) {
+                            if (response.code == 200) {
                                 // Xóa thành công -> clear local data và logout
                                 userSettingRepository.clearUserSetting()
                                 ProfileManager.clearProfile()
@@ -240,14 +241,14 @@ class GeneralSettingViewModel @Inject constructor(
 
                                 // Điều hướng về màn hình auth
                                 navController?.navigate("auth_route") {
-                                    popUpTo(0) { inclusive = true }
+                                    popUpTo("home_route") { inclusive = true }
                                     launchSingleTop = true
                                 }
                             } else {
                                 _state.update {
                                     it.copy(
                                         isLoading = false,
-                                        error = "Lỗi xóa tài khoản"
+                                        error = "Lỗi xóa tài khoản (Code: ${response.code})"
                                     )
                                 }
                             }

@@ -20,6 +20,7 @@ import com.f19.model.response.CheckTokenParam
 import com.f19.model.response.CheckTokenResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.DeleteAccountParam
+import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.UpdateAvatarResponse
@@ -35,10 +36,16 @@ class DeleteAccountUseCaseImpl @Inject constructor(
     private val repo: UserRepository
 ) : DeleteAccountUseCase {
 
-    override suspend fun execute(deleteAccountParam: DeleteAccountParam): Result<CheckTokenResponse> {
+    override suspend fun execute(deleteAccountParam: DeleteAccountParam): Result<DeleteTokenResponse> {
         return try {
             val response = repo.deleteAccount(deleteAccountParam)
-            Result.success(response)
+            // Thành công, tạo response với code = 200
+            val successResponse = DeleteTokenResponse(
+                code = 200,
+                data = response.data,
+                resultMetadata = response.resultMetadata
+            )
+            Result.success(successResponse)
         } catch (e: HttpException) {
             val errorBody = e.response()?.errorBody()?.string()
             val errorMessage = errorBody?.let { ErrorUtils.parseErrorMessage(it) } ?: ErrorMessages.UNKNOWN_ERROR

@@ -17,6 +17,7 @@ import com.f19.model.response.CheckTokenResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.DeleteAccountParam
+import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.EditItemListBankParam
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetListBankResponse
@@ -61,5 +62,5 @@ interface UserRepository {
     suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): AddItemListBankResponse
     suspend fun editAddItemListBank(editItemListBankParam: EditItemListBankParam): AddItemListBankResponse
     suspend fun checkToken(checkTokenParam: CheckTokenParam): CheckTokenResponse
-    suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): CheckTokenResponse
+    suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): DeleteTokenResponse
 }

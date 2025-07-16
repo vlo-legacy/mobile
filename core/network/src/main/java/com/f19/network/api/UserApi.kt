@@ -16,6 +16,7 @@ import com.f19.model.response.CheckTokenParam
 import com.f19.model.response.CheckTokenResponse
 import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
+import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.EditItemListBankParam
 import com.f19.model.response.EditItemListBankRequest
 import com.f19.model.response.GetCountryResponse
@@ -72,7 +73,7 @@ interface UserApi {
         @Path("id") idCreate: String,
         @Body body: CreateNameRequest
     ): CreateNameResponse
-    @GET("cms/v1/countries?page=0&size=200")
+    @GET("/v1/countries?page=0&size=200")
     suspend fun getCountry(
     ): GetCountryResponse
     @GET("self-service/login/api")
@@ -159,5 +160,5 @@ interface UserApi {
     @DELETE("api/identities/{userId}")
     suspend fun deleteAccount(
         @Path("userId") userId: String,
-    ): CheckTokenResponse
+    ): DeleteTokenResponse
 }
