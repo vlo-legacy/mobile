@@ -77,14 +77,14 @@ fun MessageMultiSelectTopBar(
                 IconButton(
                     modifier = Modifier
                         .padding(horizontal = 3.dp)
-                        .size(24.dp),
+                        .size(20.dp),
                     onClick = {
                         android.util.Log.d("MessageMultiSelectTopBar", "Delete clicked")
                         onDeleteClick()
                     }
                 ) {
                     Icon(
-                        painter = painterResource(id = R.drawable.ic_remove),
+                        painter = painterResource(id = R.drawable.ic_check_star),
                         contentDescription = "Xóa",
                         tint = Color.Black
                     )
@@ -94,7 +94,7 @@ fun MessageMultiSelectTopBar(
                 IconButton(
                     modifier = Modifier
                         .padding(horizontal = 3.dp)
-                        .size(24.dp),
+                        .size(20.dp),
                     onClick = {
                         if (allSelected) {
                             viewModel.deselectAllMessages()
@@ -106,7 +106,8 @@ fun MessageMultiSelectTopBar(
                     Icon(
                         painter = painterResource(id = if (allSelected) R.drawable.ic_deselect else R.drawable.ic_select),
                         contentDescription = if (allSelected) "Bỏ chọn tất cả" else "Chọn tất cả",
-                        tint = if (allSelected) Color.Black else Color(0xFF24A85D)
+                        tint = if (allSelected) Color.Black else Color(0xFF24A85D),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
