@@ -42,6 +42,7 @@ import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.designsystem.theme.TrueCallerAppTheme
 import com.f19.truecaller.ui.AdaptiveApp
 import com.f19.truecaller.viewmodel.MainViewModel
+import com.f19.home_container.update.UpdateViewModel
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -86,6 +87,7 @@ class MainActivity : AppCompatActivity() {
         setContent {
             val viewModel: MainViewModel = hiltViewModel()
             val appConfig by viewModel.appConfig.collectAsStateWithLifecycle()
+            val updateViewModel: UpdateViewModel = hiltViewModel()
 
             val globalSnackbarHostState = remember { SnackbarHostState() }
             val snackbarViewModel: AppSnackbarViewModel = hiltViewModel()
@@ -123,6 +125,16 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // UpdateViewModel sẽ được khởi tạo trong Compose, ta chỉ cần đảm bảo lifecycle
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // UpdateViewModel sẽ tự cleanup qua onCleared()
     }
 
     private fun setupSplashScreenExitAnimation() {

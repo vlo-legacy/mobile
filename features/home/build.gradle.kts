@@ -96,6 +96,10 @@ dependencies {
     implementation("com.google.firebase:firebase-config-ktx")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
 
+    // Google Play Core - App Update
+    implementation("com.google.android.play:app-update:2.1.0")
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
+
     // Internal core
     implementation(project(":core:local"))
     implementation(project(":core:domain"))
