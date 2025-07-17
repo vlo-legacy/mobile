@@ -47,6 +47,7 @@ import com.f19.home_container.ui.view.compose.PermissionBottomSheet
 import com.f19.home_container.ui.view.compose.PermissionLockScreen
 import com.f19.home_container.ui.event.UIEvent
 import com.f19.home_container.update.UpdateViewModel
+import com.f19.home_container.update.UpdateState
 import com.f19.home_container.update.UpdateSnackbar
 import fzPoppins
 import android.Manifest
@@ -128,12 +129,31 @@ fun HomeContainerScreen(
     // Initialize Update system
     val updateState by updateViewModel.updateState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
-    
-    // Initialize UpdateManager with current activity
+
+    // Launcher cho app update
+    val updateLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        when (result.resultCode) {
+            Activity.RESULT_OK -> { /* Update completed */ }
+            Activity.RESULT_CANCELED -> { /* Update cancelled */ }
+            else -> { /* Update failed */ }
+        }
+    }
+
+    // Initialize UpdateManager
     LaunchedEffect(Unit) {
-        if (context is ComponentActivity) {
-            updateViewModel.init(context)
-            updateViewModel.checkForUpdates()
+        updateViewModel.init()
+        updateViewModel.setUpdateLauncher(updateLauncher)
+        updateViewModel.checkForUpdates()
+    }
+
+    // Handle flexible update
+    LaunchedEffect(updateState) {
+        val currentUpdateState = updateState
+        if (currentUpdateState is UpdateState.UpdateAvailable && !currentUpdateState.isImmediate && context is ComponentActivity) {
+            // Xử lý flexible update
+            updateViewModel.startFlexibleUpdate(context)
         }
     }
 

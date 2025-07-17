@@ -23,34 +23,22 @@ import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 
 class UpdateManagerWrapper @Inject constructor(
-    context: Context,
-    private val activity: ComponentActivity
+    context: Context
 ) {
     private val updateManager = AppUpdateManagerFactory.create(context)
 
     private val _installStatus = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val installStatus: StateFlow<UpdateState> = _installStatus
 
-    private lateinit var updateLauncher: ActivityResultLauncher<IntentSenderRequest>
+    private var updateLauncher: ActivityResultLauncher<IntentSenderRequest>? = null
 
     private var installStateListener: InstallStateUpdatedListener? = null
     private var listenerRegistered = false
+    private var currentUpdateInfo: AppUpdateInfo? = null
 
-    init {
-        registerUpdateLauncher()
-    }
-
-    private fun registerUpdateLauncher() {
-        updateLauncher = activity.registerForActivityResult(
-            ActivityResultContracts.StartIntentSenderForResult()
-        ) { result ->
-            when (result.resultCode) {
-                Activity.RESULT_OK -> { _installStatus.value = UpdateState.Completed }
-                Activity.RESULT_CANCELED -> { _installStatus.value = UpdateState.Cancelled }
-                // ActivityResult.RESULT_IN_APP_UPDATE_FAILED -> { _installStatus.value = UpdateState.Failed }
-                else -> { _installStatus.value = UpdateState.Failed }
-            }
-        }
+    // Nhận ActivityResultLauncher từ bên ngoài thay vì tự đăng ký
+    fun setUpdateLauncher(launcher: ActivityResultLauncher<IntentSenderRequest>) {
+        updateLauncher = launcher
     }
 
     fun checkForUpdates() {
@@ -70,7 +58,8 @@ class UpdateManagerWrapper @Inject constructor(
 
                     info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE) -> {
                         _installStatus.value = UpdateState.UpdateAvailable(false, staleness, priority)
-                        startUpdate(info, AppUpdateType.FLEXIBLE)
+                        // Lưu thông tin update để sử dụng sau
+                        currentUpdateInfo = info
                         observeFlexibleUpdates()
                     }
 
@@ -97,17 +86,17 @@ class UpdateManagerWrapper @Inject constructor(
             .build()
         try {
             if (type == AppUpdateType.IMMEDIATE) {
-                updateManager.startUpdateFlowForResult(
-                    info,
-                    updateLauncher,
-                    options
-                )
+                updateLauncher?.let { launcher ->
+                    updateManager.startUpdateFlowForResult(
+                        info,
+                        launcher,
+                        options
+                    )
+                }
             } else {
-                updateManager.startUpdateFlow(
-                    info,
-                    activity,
-                    options
-                )
+                // Cho flexible update, chúng ta cần activity context
+                // Nhưng không thể truy cập trực tiếp từ đây
+                // Sẽ xử lý trong ViewModel
             }
         } catch (e: IntentSender.SendIntentException) {
             e.printStackTrace()
@@ -150,11 +139,13 @@ class UpdateManagerWrapper @Inject constructor(
             .addOnSuccessListener { info ->
                 if (info.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
                     // If an in-app update is already running, resume the update.
-                    updateManager.startUpdateFlowForResult(
-                        info,
-                        updateLauncher,
-                        AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
-                    )
+                    updateLauncher?.let { launcher ->
+                        updateManager.startUpdateFlowForResult(
+                            info,
+                            launcher,
+                            AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
+                        )
+                    }
                 }
                 if (info.installStatus() == InstallStatus.DOWNLOADED) {
                     _installStatus.value = UpdateState.Downloaded
@@ -171,6 +162,25 @@ class UpdateManagerWrapper @Inject constructor(
             updateManager.unregisterListener(it)
             listenerRegistered = false
             installStateListener = null
+        }
+    }
+
+    // Thêm method để xử lý flexible update với activity context
+    fun startFlexibleUpdate(activity: ComponentActivity) {
+        currentUpdateInfo?.let { info ->
+            val options = AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE)
+                .setAllowAssetPackDeletion(true)
+                .build()
+            try {
+                updateManager.startUpdateFlow(
+                    info,
+                    activity,
+                    options
+                )
+            } catch (e: Exception) {
+                e.printStackTrace()
+                _installStatus.value = UpdateState.Failed
+            }
         }
     }
 } 
