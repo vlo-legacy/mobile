@@ -137,7 +137,7 @@ class MainActivity : AppCompatActivity() {
                 )
 
                 slideOut.interpolator = AnticipateInterpolator()
-                slideOut.duration = 600L // 600ms for slide animation
+                slideOut.duration = 300L // 600ms for slide animation
 
                 // Animate out the splash screen by sliding to the right
                 slideOut.doOnEnd {
