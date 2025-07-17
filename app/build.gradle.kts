@@ -93,6 +93,7 @@ dependencies {
 
     // Firebase
     implementation(platform(libs.firebase.bom))
+    implementation("com.google.firebase:firebase-config-ktx")
 
     // Navigation
     implementation(libs.androidx.navigation.compose)

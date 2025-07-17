@@ -46,6 +46,7 @@ import com.f19.home_container.ui.viewmodel.HomeContainerViewModel
 import com.f19.home_container.ui.view.compose.PermissionBottomSheet
 import com.f19.home_container.ui.view.compose.PermissionLockScreen
 import com.f19.home_container.ui.event.UIEvent
+import com.f19.home_container.update.UpdateDialog
 import fzPoppins
 import android.Manifest
 import android.app.Activity
@@ -113,6 +114,10 @@ fun HomeContainerScreen(
     // Cấu hình ứng dụng và trạng thái hiển thị bottom sheet
     val appConfig by viewModel.appConfig.collectAsState()
     val showSheet = appConfig?.isShowPermission ?: false
+
+    // Update states
+    val showUpdateDialog by viewModel.showUpdateDialog.collectAsState()
+    val updateInfo by viewModel.updateInfo.collectAsState()
 
     val sheetState = rememberModalBottomSheetState(
         initialValue = ModalBottomSheetValue.Hidden,
@@ -372,6 +377,20 @@ fun HomeContainerScreen(
         }
         if(showKeyBoard){
             DialerScreen(showKeyBoard={showKeyBoard=!showKeyBoard}, showFastCall = {showFastCall=!showFastCall},navController=navController)
+        }
+
+        // Update Dialog
+        if (showUpdateDialog && updateInfo != null) {
+            UpdateDialog(
+                updateMessage = updateInfo!!.updateMessage,
+                updateRequired = updateInfo!!.updateRequired,
+                onUpdateClick = {
+                    viewModel.onUpdateClicked()
+                },
+                onDismiss = {
+                    viewModel.onUpdateDialogDismissed()
+                }
+            )
         }
     }
 }
