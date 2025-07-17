@@ -169,7 +169,7 @@ fun BlackListScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Image(
-                                    painter = painterResource(id = R.drawable.emty_list_viewed),
+                                    painter = painterResource(id = R.drawable.empty_blacklist),
                                     contentDescription = null,
                                     modifier = Modifier.size(width = 234.dp, height = 187.dp)
                                 )
