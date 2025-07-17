@@ -262,8 +262,8 @@ fun BankDropdown(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
-                    banks.forEach { bank ->
-                        DropdownMenuItem(
+            banks.forEach { bank ->
+                DropdownMenuItem(
                             text = {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -291,11 +291,11 @@ fun BankDropdown(
                                     )
                                 }
                             },
-                            onClick = {
-                                onBankSelected(bank.code)
-                                expanded = false
-                            }
-                        )
+                    onClick = {
+                        onBankSelected(bank.code)
+                        expanded = false
+                    }
+                )
                     }
                 }
             }
