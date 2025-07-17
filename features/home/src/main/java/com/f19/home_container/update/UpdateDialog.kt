@@ -25,7 +25,7 @@ fun UpdateDialog(
         },
         title = {
             Text(
-                text = "📱 Cập nhật phiên bản",
+                text = "Cập nhật phiên bản",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.Black
