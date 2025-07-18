@@ -17,6 +17,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.StateFlow
+import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.getMyContactsCursor
+import com.f19.call.helpers.ContactsHelper
+import com.f19.call.helpers.MyContactsContentProvider
+import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.call.model.contacts.Contact
 
 // Helper object để share data giữa CreateMessageViewModel và MessageViewModel
 object NewConversationHelper {
@@ -53,37 +59,62 @@ class CreateMessageViewModel @Inject constructor(
     val newConversationPhone: StateFlow<String?> = _newConversationPhone.asStateFlow()
 
     init {
-        loadContacts()
+        getContacts()
     }
 
     fun onSearchQueryChange(query: String) {
         _state.update { it.copy(searchQuery = query) }
-        filterContacts(query)
+        getMatchingContacts(query)
     }
 
-    private fun filterContacts(query: String) {
-        // TODO: Implement contact filtering logic
-    }
-
-    private fun loadContacts() {
+    private fun getContacts() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
-            delay(500) // Giả lập loading
-            val contacts = sampleContacts()
-            _state.update { it.copy(contacts = contacts, isLoading = false) }
+            
+            val privateCursor =
+                context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+            ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
+                val allContacts = contacts
+
+                if (SMT_PRIVATE !in context.baseConfig.ignoredContactSources) {
+                    val privateContacts = MyContactsContentProvider.getContacts(context, privateCursor)
+                    if (privateContacts.isNotEmpty()) {
+                        allContacts.addAll(privateContacts)
+                        allContacts.sort()
+                    }
+                }
+
+                _state.update { 
+                    it.copy(
+                        allContacts = allContacts,
+                        matchingContacts = allContacts, // Hiển thị tất cả contacts ban đầu
+                        isLoading = false
+                    ) 
+                }
+            }
         }
     }
 
-    private fun sampleContacts(): List<ContactModel> = listOf(
-        ContactModel("An Nguyen", "0337 663 227", isTrueCallerContact = true),
-        ContactModel("Bao Le", "0987 654 321", isSpam = true),
-        ContactModel("Chi Tran", "0901 234 567"),
-        ContactModel("Dung Pham", "0912 345 678", isTrueCallerContact = true),
-        ContactModel("Em Vo", "0923 456 789"),
-        ContactModel("Giang Hoang", "0934 567 890", isSpam = true),
-        ContactModel("Hai Do", "0945 678 901"),
-        ContactModel("Huong Nguyen", "0938 553 692", isTrueCallerContact = true)
-    )
+    private fun getMatchingContacts(query: String) {
+        val cleanedQuery = query.replace(" ", "").lowercase()
+        val matches = if (cleanedQuery.isBlank()) {
+            // Nếu không có query, hiển thị tất cả contacts
+            _state.value.allContacts
+        } else {
+            _state.value.allContacts.filter { contact ->
+                // Tìm kiếm theo tên
+                contact.name.lowercase().contains(cleanedQuery) ||
+                contact.name.lowercase().replace(" ", "").contains(cleanedQuery) ||
+                // Tìm kiếm theo số điện thoại
+                contact.phoneNumbers.any { phone ->
+                    phone.value.replace(" ", "").replace("-", "").replace("(", "").replace(")", "").contains(cleanedQuery)
+                }
+            }
+        }
+        _state.update { it.copy(matchingContacts = matches) }
+    }
+
+
 
     // Method để tạo hoặc tìm threadId cho số điện thoại
     suspend fun getOrCreateThreadId(phoneNumber: String): Long {

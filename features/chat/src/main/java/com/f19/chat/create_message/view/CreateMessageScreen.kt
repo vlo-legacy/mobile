@@ -37,6 +37,7 @@ import com.f19.designsystem.R as DesignSystemR
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlin.math.abs
 import kotlinx.coroutines.launch
+import com.f19.call.model.contacts.Contact
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -88,7 +89,7 @@ fun CreateMessageScreen(
                             onValueChange = viewModel::onSearchQueryChange,
                             placeholder = { 
                                 Text(
-                                    text = "Tìm kiếm tên/số điện thoại",
+                                    text = "Tìm kiếm tên hoặc số điện thoại",
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     softWrap = false,
@@ -107,7 +108,7 @@ fun CreateMessageScreen(
                                         }
                                     ) {
                                         Icon(
-                                            painter = painterResource(id = R.drawable.ic_clear_text),
+                                            painter = painterResource(id = com.f19.designsystem.R.drawable.icon_close),
                                             contentDescription = "Clear text",
                                             tint = Color(0xFF666666)
                                         )
@@ -236,25 +237,35 @@ fun CreateMessageScreen(
                         }
                     }
 
-                    items(state.contacts) { contact ->
-                        ContactItem(
-                            contact = contact,
-                            isSelected = contact in selectedContacts,
-                            onContactClick = { 
-                                if (selectedContacts.isNotEmpty()) {
-                                    // Đang trong mode chọn nhiều contact để tạo nhóm
-                                    toggleContactSelection(it) 
-                                } else {
-                                    // Click đơn lẻ → sử dụng ViewModel để handle navigation
-                                    android.util.Log.d("CreateMessageScreen", "Contact clicked: ${contact.name} - ${contact.phoneNumber}")
-                                    viewModel.navigateToConversation(contact.phoneNumber)
-                                }
-                            },
-                            onLongClick = {
-                                // Long press để bắt đầu mode chọn nhiều
-                                toggleContactSelection(contact)
+                    // Hiển thị tất cả matching contacts từ danh bạ
+                    if (state.matchingContacts.isNotEmpty()) {
+                        if (state.searchQuery.isNotEmpty()) {
+                            item {
+                                Text(
+                                    text = "Danh bạ",
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xFFA1A1A1)
+                                    ),
+                                    modifier = Modifier.padding(vertical = 8.dp)
+                                )
                             }
-                        )
+                        }
+                        
+                        items(state.matchingContacts) { contact ->
+                            ContactSearchItem(
+                                contact = contact,
+                                onContactClick = { 
+                                    // Lấy số điện thoại đầu tiên để navigate
+                                    val phoneNumber = contact.phoneNumbers.firstOrNull()?.value ?: ""
+                                    if (phoneNumber.isNotEmpty()) {
+                                        android.util.Log.d("CreateMessageScreen", "Contact clicked: ${contact.name} - $phoneNumber")
+                                        viewModel.navigateToConversation(phoneNumber)
+                                    }
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -289,7 +300,7 @@ fun ContactItem(
         // Avatar hoặc icon đặc biệt
         Box(
             modifier = Modifier
-                .size(50.dp)
+                .size(40.dp)
                 .clip(CircleShape)
                 .background(
                     when {
@@ -306,7 +317,7 @@ fun ContactItem(
                         painter = painterResource(id = DesignSystemR.drawable.ic_phone),
                         contentDescription = "Group",
                         tint = Color.White,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
                 isPhoneNumber -> {
@@ -314,7 +325,7 @@ fun ContactItem(
                         painter = painterResource(id = DesignSystemR.drawable.ic_phone),
                         contentDescription = "Phone",
                         tint = Color.White,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                 }
                 else -> {
@@ -372,6 +383,61 @@ fun ContactItem(
                     contentDescription = "Spam",
                     tint = Color.Red,
                     modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ContactSearchItem(
+    contact: Contact,
+    onContactClick: (Contact) -> Unit
+) {
+    val avatarColor = getAvatarColor(contact.name)
+    val phoneNumber = contact.phoneNumbers.firstOrNull()?.value ?: ""
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onContactClick(contact) }
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // Avatar
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(CircleShape)
+                .background(avatarColor),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = contact.name.firstOrNull()?.uppercase() ?: "?",
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+                fontSize = 18.sp
+            )
+        }
+
+        Spacer(modifier = Modifier.width(12.dp))
+
+        // Thông tin liên hệ
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(
+                text = contact.name,
+                fontWeight = FontWeight.Medium,
+                fontSize = 16.sp,
+                color = Color.Black
+            )
+            if (phoneNumber.isNotEmpty()) {
+                Text(
+                    text = phoneNumber,
+                    fontSize = 14.sp,
+                    color = Color.Gray
                 )
             }
         }

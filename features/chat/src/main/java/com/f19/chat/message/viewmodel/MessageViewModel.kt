@@ -26,6 +26,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
+import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.getMyContactsCursor
+import com.f19.call.helpers.ContactsHelper
+import com.f19.call.helpers.MyContactsContentProvider
+import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.call.model.contacts.Contact
 
 data class Message(
     val id: String, // Unique identifier for each message
@@ -75,12 +81,62 @@ class MessageViewModel @Inject constructor(
     private val _phoneNumber = MutableStateFlow<String?>(null)
     val phoneNumber: StateFlow<String?> = _phoneNumber
 
+    // Thêm StateFlow cho display name (tên trong danh bạ hoặc số điện thoại)
+    private val _contactDisplayName = MutableStateFlow<String?>(null)
+    val contactDisplayName: StateFlow<String?> = _contactDisplayName
+
+    // Contacts list
+    private val _allContacts = MutableStateFlow<List<Contact>>(emptyList())
+    val allContacts: StateFlow<List<Contact>> = _allContacts
+
     // Selection mode states
     private val _selectionMode = MutableStateFlow(false)
     val selectionMode: StateFlow<Boolean> = _selectionMode
 
     private val _selectedMessages = MutableStateFlow<Set<String>>(emptySet())
     val selectedMessages: StateFlow<Set<String>> = _selectedMessages
+
+    init {
+        loadContacts()
+    }
+
+    private fun loadContacts() {
+        val privateCursor =
+            context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+        ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
+            val allContacts = contacts
+
+            if (SMT_PRIVATE !in context.baseConfig.ignoredContactSources) {
+                val privateContacts = MyContactsContentProvider.getContacts(context, privateCursor)
+                if (privateContacts.isNotEmpty()) {
+                    allContacts.addAll(privateContacts)
+                    allContacts.sort()
+                }
+            }
+
+            _allContacts.value = allContacts
+        }
+    }
+
+    private fun findContactNameByPhoneNumber(phoneNumber: String): String? {
+        val cleanedQuery = phoneNumber.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+        
+        return _allContacts.value.find { contact ->
+            contact.phoneNumbers.any { phone ->
+                val cleanedPhone = phone.value.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+                cleanedPhone.contains(cleanedQuery) || cleanedQuery.contains(cleanedPhone)
+            }
+        }?.name
+    }
+
+    private fun updateDisplayName(phoneNumber: String?) {
+        if (phoneNumber != null) {
+            val contactName = findContactNameByPhoneNumber(phoneNumber)
+            _contactDisplayName.value = contactName ?: phoneNumber
+        } else {
+            _contactDisplayName.value = "Đang tải..."
+        }
+    }
 
     fun updatePermissionStatus() {
         _hasSmsPermission.value = hasPermission()
@@ -121,6 +177,9 @@ class MessageViewModel @Inject constructor(
                     // Lấy số điện thoại trước (có thể null cho threadId mới)
                     val phoneNumber = getPhoneNumberFromThreadId(threadId)
                     _phoneNumber.value = phoneNumber ?: "Đang tải..."
+                    
+                    // Cập nhật display name (tên contact hoặc số điện thoại)
+                    updateDisplayName(phoneNumber)
 
                     val cursor = context.contentResolver.query(
                         Telephony.Sms.CONTENT_URI,

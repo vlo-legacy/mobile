@@ -102,9 +102,9 @@ fun MessageScreen(
             } else {
                 TopAppBar(
                     title = {
-                        val phoneNumber by viewModel.phoneNumber.collectAsState()
+                        val contactDisplayName by viewModel.contactDisplayName.collectAsState()
                         Text(
-                            text = phoneNumber ?: "Đang tải...", // Hiển thị số điện thoại hoặc "Đang tải..." nếu chưa có
+                            text = contactDisplayName ?: "Đang tải...", // Hiển thị tên contact hoặc số điện thoại
                             style = TextStyle(
                                 fontSize = 18.sp,
                                 fontFamily = fzPoppins,
