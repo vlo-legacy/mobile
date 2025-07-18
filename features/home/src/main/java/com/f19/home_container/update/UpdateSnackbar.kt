@@ -222,47 +222,47 @@ fun UpdateSnackbar(
                 }
             }
         }
-
-        is UpdateState.Failed -> {
-            Box(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFF2E2E2E))
-                    .padding(16.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = "Cập nhật thất bại",
-                            color = Color(0xFFFF6B6B),
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.W500
-                        )
-                        Text(
-                            text = "Vui lòng thử lại sau",
-                            color = Color(0xFFBBBBBB),
-                            fontSize = 12.sp
-                        )
-                    }
-                    if (onDismiss != null) {
-                        TextButton(
-                            onClick = onDismiss,
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = Color(0xFFBBBBBB)
-                            )
-                        ) {
-                            Text("Đóng", fontSize = 12.sp)
-                        }
-                    }
-                }
-            }
-        }
+//
+//        is UpdateState.Failed -> {
+//            Box(
+//                modifier = modifier
+//                    .fillMaxWidth()
+//                    .padding(16.dp)
+//                    .clip(RoundedCornerShape(12.dp))
+//                    .background(Color(0xFF2E2E2E))
+//                    .padding(16.dp)
+//            ) {
+//                Row(
+//                    modifier = Modifier.fillMaxWidth(),
+//                    horizontalArrangement = Arrangement.SpaceBetween,
+//                    verticalAlignment = Alignment.CenterVertically
+//                ) {
+//                    Column {
+//                        Text(
+//                            text = "Cập nhật thất bại",
+//                            color = Color(0xFFFF6B6B),
+//                            fontSize = 14.sp,
+//                            fontWeight = FontWeight.W500
+//                        )
+//                        Text(
+//                            text = "Vui lòng thử lại sau",
+//                            color = Color(0xFFBBBBBB),
+//                            fontSize = 12.sp
+//                        )
+//                    }
+//                    if (onDismiss != null) {
+//                        TextButton(
+//                            onClick = onDismiss,
+//                            colors = ButtonDefaults.textButtonColors(
+//                                contentColor = Color(0xFFBBBBBB)
+//                            )
+//                        ) {
+//                            Text("Đóng", fontSize = 12.sp)
+//                        }
+//                    }
+//                }
+//            }
+//        }
 
         else -> {
             // No UI for Idle, Checking, Completed, Cancelled states
