@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Background màu trắng -->
+    <item android:drawable="@android:color/white" />
+    
+    <!-- Chỉ hiển thị logo app đơn giản -->
+    <item
+        android:width="120dp"
+        android:height="120dp"
+        android:gravity="center"
+        android:drawable="@drawable/ic_app_logo" />
+</layer-list> 

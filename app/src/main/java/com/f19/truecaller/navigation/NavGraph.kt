@@ -25,6 +25,7 @@ import com.f19.chat.message_delete.navigation.messageDelete
 import com.f19.chat.message_lock.navigation.messageLock
 import com.f19.chat.message_setting.navigation.messageSetting
 import com.f19.chat.message_star.navigation.messageStar
+import com.f19.chat.search_message.navigation.searchMessage
 import com.f19.chat.setting_password_mesage.navigation.settingPasswordMessage
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
@@ -127,6 +128,7 @@ fun NavGraph(
             createMessage(navController = navHostController)
             enterPasswordMessage(navController = navHostController)
             settingPasswordMessage(navController = navHostController)
+            searchMessage(navController = navHostController)
         }
     }
 }

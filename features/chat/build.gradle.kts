@@ -81,6 +81,7 @@ dependencies {
     implementation(project(":core:common"))
     implementation(project(":core:resource"))
     implementation(project(":core:l10n"))
+    implementation(project(":service:call"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:domain"))
     implementation(project(":core:local"))

@@ -46,11 +46,14 @@ import com.f19.home_container.ui.viewmodel.HomeContainerViewModel
 import com.f19.home_container.ui.view.compose.PermissionBottomSheet
 import com.f19.home_container.ui.view.compose.PermissionLockScreen
 import com.f19.home_container.ui.event.UIEvent
-import com.f19.home_container.update.UpdateDialog
+import com.f19.home_container.update.UpdateViewModel
+import com.f19.home_container.update.UpdateState
+import com.f19.home_container.update.UpdateSnackbar
 import fzPoppins
 import android.Manifest
 import android.app.Activity
 import android.app.role.RoleManager
+import androidx.activity.ComponentActivity
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -67,6 +70,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -75,6 +79,12 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaul
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.DisposableEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.diler_screen.ui.view.DialerScreen
@@ -90,6 +100,7 @@ fun HomeContainerScreen(
     viewModel: HomeContainerViewModel,
     navController: NavController,
     snackbarViewModel: AppSnackbarViewModel,
+    updateViewModel: UpdateViewModel = hiltViewModel()
 ) {
     val homeNavController = rememberNavController()
     val adaptiveInfo = currentWindowAdaptiveInfo()
@@ -115,9 +126,55 @@ fun HomeContainerScreen(
     val appConfig by viewModel.appConfig.collectAsState()
     val showSheet = appConfig?.isShowPermission ?: false
 
-    // Update states
-    val showUpdateDialog by viewModel.showUpdateDialog.collectAsState()
-    val updateInfo by viewModel.updateInfo.collectAsState()
+    // Initialize Update system
+    val updateState by updateViewModel.updateState.collectAsStateWithLifecycle()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // Launcher cho app update
+    val updateLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        when (result.resultCode) {
+            Activity.RESULT_OK -> { /* Update completed */ }
+            Activity.RESULT_CANCELED -> { /* Update cancelled */ }
+            else -> { /* Update failed */ }
+        }
+    }
+
+    // Initialize UpdateManager
+    LaunchedEffect(Unit) {
+        updateViewModel.init()
+        updateViewModel.setUpdateLauncher(updateLauncher)
+        updateViewModel.checkForUpdates()
+    }
+
+    // Handle flexible update
+    LaunchedEffect(updateState) {
+        val currentUpdateState = updateState
+        if (currentUpdateState is UpdateState.UpdateAvailable && !currentUpdateState.isImmediate && context is ComponentActivity) {
+            // Xử lý flexible update
+            updateViewModel.startFlexibleUpdate(context)
+        }
+    }
+
+    // Handle lifecycle events for update system
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    updateViewModel.checkDownloadedOnResume()
+                }
+                Lifecycle.Event.ON_DESTROY -> {
+                    updateViewModel.unregisterListener()
+                }
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
 
     val sheetState = rememberModalBottomSheetState(
         initialValue = ModalBottomSheetValue.Hidden,
@@ -379,16 +436,15 @@ fun HomeContainerScreen(
             DialerScreen(showKeyBoard={showKeyBoard=!showKeyBoard}, showFastCall = {showFastCall=!showFastCall},navController=navController)
         }
 
-        // Update Dialog
-        if (showUpdateDialog && updateInfo != null) {
-            UpdateDialog(
-                updateMessage = updateInfo!!.updateMessage,
-                updateRequired = updateInfo!!.updateRequired,
-                onUpdateClick = {
-                    viewModel.onUpdateClicked()
-                },
-                onDismiss = {
-                    viewModel.onUpdateDialogDismissed()
+        // Update Snackbar
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.BottomCenter
+        ) {
+            UpdateSnackbar(
+                updateState = updateState,
+                onCompleteUpdate = {
+                    updateViewModel.completeUpdate()
                 }
             )
         }

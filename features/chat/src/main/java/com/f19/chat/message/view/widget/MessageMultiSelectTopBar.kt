@@ -104,9 +104,9 @@ fun MessageMultiSelectTopBar(
                     }
                 ) {
                     Icon(
-                        painter = painterResource(id = if (allSelected) R.drawable.ic_deselect else R.drawable.ic_select),
+                        painter = painterResource(id = if (allSelected) R.drawable.ic_select else R.drawable.ic_deselect),
                         contentDescription = if (allSelected) "Bỏ chọn tất cả" else "Chọn tất cả",
-                        tint = if (allSelected) Color.Black else Color(0xFF24A85D),
+                        tint = if (!allSelected) Color.Black else Color(0xFF24A85D),
                         modifier = Modifier.size(20.dp)
                     )
                 }

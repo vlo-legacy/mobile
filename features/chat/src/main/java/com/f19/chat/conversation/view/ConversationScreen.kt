@@ -328,7 +328,9 @@ private fun TopBar(
             Box(
                 modifier = Modifier
                     .size(25.dp)
-                    .clickable {  },
+                    .clickable {
+                        viewModel.onEvent(ConversationEvent.MessageSearch(navController))
+                    },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(

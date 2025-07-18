@@ -41,7 +41,7 @@
         android:name="textGroup"
         android:translateX="240">
         <!-- Text cách logo một khoảng vừa phải, cao hơn một chút -->
-        <group android:translateX="90" android:translateY="110" android:scaleX="0.7" android:scaleY="0.7">
+        <group android:translateX="90" android:translateY="110" android:scaleX="0.7" android:scaleY="0.8">
             <!-- Transform từ viewBox 156x59 về 95.95x30.81 -->
             <group android:scaleX="0.615" android:scaleY="0.522">
                 <path

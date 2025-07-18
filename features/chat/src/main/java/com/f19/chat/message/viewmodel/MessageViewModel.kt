@@ -17,6 +17,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.common.Events
+import com.f19.chat.create_message.viewmodel.NewConversationHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
+import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.getMyContactsCursor
+import com.f19.call.helpers.ContactsHelper
+import com.f19.call.helpers.MyContactsContentProvider
+import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.call.model.contacts.Contact
 
 data class Message(
     val id: String, // Unique identifier for each message
@@ -74,12 +81,62 @@ class MessageViewModel @Inject constructor(
     private val _phoneNumber = MutableStateFlow<String?>(null)
     val phoneNumber: StateFlow<String?> = _phoneNumber
 
+    // Thêm StateFlow cho display name (tên trong danh bạ hoặc số điện thoại)
+    private val _contactDisplayName = MutableStateFlow<String?>(null)
+    val contactDisplayName: StateFlow<String?> = _contactDisplayName
+
+    // Contacts list
+    private val _allContacts = MutableStateFlow<List<Contact>>(emptyList())
+    val allContacts: StateFlow<List<Contact>> = _allContacts
+
     // Selection mode states
     private val _selectionMode = MutableStateFlow(false)
     val selectionMode: StateFlow<Boolean> = _selectionMode
 
     private val _selectedMessages = MutableStateFlow<Set<String>>(emptySet())
     val selectedMessages: StateFlow<Set<String>> = _selectedMessages
+
+    init {
+        loadContacts()
+    }
+
+    private fun loadContacts() {
+        val privateCursor =
+            context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+        ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
+            val allContacts = contacts
+
+            if (SMT_PRIVATE !in context.baseConfig.ignoredContactSources) {
+                val privateContacts = MyContactsContentProvider.getContacts(context, privateCursor)
+                if (privateContacts.isNotEmpty()) {
+                    allContacts.addAll(privateContacts)
+                    allContacts.sort()
+                }
+            }
+
+            _allContacts.value = allContacts
+        }
+    }
+
+    private fun findContactNameByPhoneNumber(phoneNumber: String): String? {
+        val cleanedQuery = phoneNumber.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+        
+        return _allContacts.value.find { contact ->
+            contact.phoneNumbers.any { phone ->
+                val cleanedPhone = phone.value.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+                cleanedPhone.contains(cleanedQuery) || cleanedQuery.contains(cleanedPhone)
+            }
+        }?.name
+    }
+
+    private fun updateDisplayName(phoneNumber: String?) {
+        if (phoneNumber != null) {
+            val contactName = findContactNameByPhoneNumber(phoneNumber)
+            _contactDisplayName.value = contactName ?: phoneNumber
+        } else {
+            _contactDisplayName.value = "Đang tải..."
+        }
+    }
 
     fun updatePermissionStatus() {
         _hasSmsPermission.value = hasPermission()
@@ -117,8 +174,12 @@ class MessageViewModel @Inject constructor(
             _error.value = null
             if (hasPermission()) {
                 try {
-                    // Lấy số điện thoại trước
-                    _phoneNumber.value = getPhoneNumberFromThreadId(threadId)
+                    // Lấy số điện thoại trước (có thể null cho threadId mới)
+                    val phoneNumber = getPhoneNumberFromThreadId(threadId)
+                    _phoneNumber.value = phoneNumber ?: "Đang tải..."
+                    
+                    // Cập nhật display name (tên contact hoặc số điện thoại)
+                    updateDisplayName(phoneNumber)
 
                     val cursor = context.contentResolver.query(
                         Telephony.Sms.CONTENT_URI,
@@ -206,6 +267,11 @@ class MessageViewModel @Inject constructor(
             _error.value = null
             try {
                 val phoneNumber = getPhoneNumberFromThreadId(threadId)
+                if (phoneNumber == null) {
+                    _error.value = "Không tìm thấy số điện thoại để gửi tin nhắn"
+                    return@launch
+                }
+                
                 val smsManager = _selectedSim.value?.let {
                     SmsManager.getSmsManagerForSubscriptionId(it.subscriptionId)
                 } ?: SmsManager.getDefault()
@@ -236,6 +302,10 @@ class MessageViewModel @Inject constructor(
                 } ?: 1
                 
                 _messages.value = _messages.value + Message(messageId, text, timestamp, true, true, simSlot)
+                
+                // Cleanup NewConversationHelper sau khi gửi tin nhắn đầu tiên thành công
+                NewConversationHelper.clearThread(threadId)
+                android.util.Log.d("MessageViewModel", "Cleared NewConversationHelper for threadId: $threadId")
             } catch (e: Exception) {
                 _error.value = "Lỗi khi gửi tin nhắn: ${e.message}"
             } finally {
@@ -244,8 +314,21 @@ class MessageViewModel @Inject constructor(
         }
     }
 
+    // Map để lưu phoneNumber cho threadId mới
+    private val threadPhoneMap = mutableMapOf<Long, String>()
+
     @SuppressLint("Range")
-    private fun getPhoneNumberFromThreadId(threadId: Long): String {
+    private fun getPhoneNumberFromThreadId(threadId: Long): String? {
+        // Trước tiên check NewConversationHelper cho cuộc trò chuyện mới
+        NewConversationHelper.getPhoneNumberForThread(threadId)?.let { phoneNumber ->
+            android.util.Log.d("MessageViewModel", "Found phoneNumber from NewConversationHelper: $phoneNumber")
+            threadPhoneMap[threadId] = phoneNumber
+            return phoneNumber
+        }
+        
+        // Sau đó check local cache
+        threadPhoneMap[threadId]?.let { return it }
+        
         var phoneNumber: String? = null
         try {
             val cursor = context.contentResolver.query(
@@ -261,9 +344,22 @@ class MessageViewModel @Inject constructor(
                 }
             }
         } catch (e: Exception) {
-            _error.value = "Lỗi khi lấy số điện thoại: ${e.message}"
+            android.util.Log.e("MessageViewModel", "Lỗi khi lấy số điện thoại: ${e.message}")
         }
-        return phoneNumber ?: throw IllegalStateException("Không tìm thấy số điện thoại cho threadId: $threadId")
+        
+        if (phoneNumber != null) {
+            // Cache phoneNumber nếu tìm thấy
+            threadPhoneMap[threadId] = phoneNumber!!
+        }
+        
+        return phoneNumber
+    }
+
+    // Method để set phoneNumber cho threadId mới (sẽ được gọi từ bên ngoài)
+    fun setPhoneNumberForThread(threadId: Long, phoneNumber: String) {
+        android.util.Log.d("MessageViewModel", "Setting phoneNumber $phoneNumber for threadId $threadId")
+        threadPhoneMap[threadId] = phoneNumber
+        _phoneNumber.value = phoneNumber
     }
 
     fun markMessagesAsRead(threadId: Long) {
