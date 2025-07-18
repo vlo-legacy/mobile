@@ -50,7 +50,7 @@ import dagger.hilt.android.AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private var splashScreen: SplashScreen? = null
     private var keepSplashOnScreen = true
-    private val delay = 1000L // 3 seconds delay
+    private val delay = 800L // 3 seconds delay
 
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun onCreate(savedInstanceState: Bundle?) {
