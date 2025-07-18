@@ -1009,7 +1009,7 @@ private fun SelectionActionItem(
         Text(
             text = label,
             style = TextStyle(
-                fontSize = 12.sp,
+                fontSize = 10.sp,
                 fontFamily = fzPoppins,
                 fontWeight = FontWeight(400),
                 color = Color(0xFF333333)

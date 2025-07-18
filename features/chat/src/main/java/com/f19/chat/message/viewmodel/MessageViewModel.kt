@@ -17,6 +17,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.common.Events
+import com.f19.chat.create_message.viewmodel.NewConversationHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -117,8 +118,9 @@ class MessageViewModel @Inject constructor(
             _error.value = null
             if (hasPermission()) {
                 try {
-                    // Lấy số điện thoại trước
-                    _phoneNumber.value = getPhoneNumberFromThreadId(threadId)
+                    // Lấy số điện thoại trước (có thể null cho threadId mới)
+                    val phoneNumber = getPhoneNumberFromThreadId(threadId)
+                    _phoneNumber.value = phoneNumber ?: "Đang tải..."
 
                     val cursor = context.contentResolver.query(
                         Telephony.Sms.CONTENT_URI,
@@ -206,6 +208,11 @@ class MessageViewModel @Inject constructor(
             _error.value = null
             try {
                 val phoneNumber = getPhoneNumberFromThreadId(threadId)
+                if (phoneNumber == null) {
+                    _error.value = "Không tìm thấy số điện thoại để gửi tin nhắn"
+                    return@launch
+                }
+                
                 val smsManager = _selectedSim.value?.let {
                     SmsManager.getSmsManagerForSubscriptionId(it.subscriptionId)
                 } ?: SmsManager.getDefault()
@@ -236,6 +243,10 @@ class MessageViewModel @Inject constructor(
                 } ?: 1
                 
                 _messages.value = _messages.value + Message(messageId, text, timestamp, true, true, simSlot)
+                
+                // Cleanup NewConversationHelper sau khi gửi tin nhắn đầu tiên thành công
+                NewConversationHelper.clearThread(threadId)
+                android.util.Log.d("MessageViewModel", "Cleared NewConversationHelper for threadId: $threadId")
             } catch (e: Exception) {
                 _error.value = "Lỗi khi gửi tin nhắn: ${e.message}"
             } finally {
@@ -244,8 +255,21 @@ class MessageViewModel @Inject constructor(
         }
     }
 
+    // Map để lưu phoneNumber cho threadId mới
+    private val threadPhoneMap = mutableMapOf<Long, String>()
+
     @SuppressLint("Range")
-    private fun getPhoneNumberFromThreadId(threadId: Long): String {
+    private fun getPhoneNumberFromThreadId(threadId: Long): String? {
+        // Trước tiên check NewConversationHelper cho cuộc trò chuyện mới
+        NewConversationHelper.getPhoneNumberForThread(threadId)?.let { phoneNumber ->
+            android.util.Log.d("MessageViewModel", "Found phoneNumber from NewConversationHelper: $phoneNumber")
+            threadPhoneMap[threadId] = phoneNumber
+            return phoneNumber
+        }
+        
+        // Sau đó check local cache
+        threadPhoneMap[threadId]?.let { return it }
+        
         var phoneNumber: String? = null
         try {
             val cursor = context.contentResolver.query(
@@ -261,9 +285,22 @@ class MessageViewModel @Inject constructor(
                 }
             }
         } catch (e: Exception) {
-            _error.value = "Lỗi khi lấy số điện thoại: ${e.message}"
+            android.util.Log.e("MessageViewModel", "Lỗi khi lấy số điện thoại: ${e.message}")
         }
-        return phoneNumber ?: throw IllegalStateException("Không tìm thấy số điện thoại cho threadId: $threadId")
+        
+        if (phoneNumber != null) {
+            // Cache phoneNumber nếu tìm thấy
+            threadPhoneMap[threadId] = phoneNumber!!
+        }
+        
+        return phoneNumber
+    }
+
+    // Method để set phoneNumber cho threadId mới (sẽ được gọi từ bên ngoài)
+    fun setPhoneNumberForThread(threadId: Long, phoneNumber: String) {
+        android.util.Log.d("MessageViewModel", "Setting phoneNumber $phoneNumber for threadId $threadId")
+        threadPhoneMap[threadId] = phoneNumber
+        _phoneNumber.value = phoneNumber
     }
 
     fun markMessagesAsRead(threadId: Long) {

@@ -27,17 +27,20 @@ import com.f19.chat.create_message.viewmodel.CreateMessageViewModel
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
 import com.f19.designsystem.R as DesignSystemR
+import androidx.hilt.navigation.compose.hiltViewModel
+import kotlin.math.abs
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun CreateMessageScreen(
     navController: NavController,
-    viewModel: CreateMessageViewModel
+    viewModel: CreateMessageViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     var selectedContacts by remember { mutableStateOf(setOf<ContactModel>()) }
 
+    // Hàm xử lý chọn liên hệ
     fun toggleContactSelection(contact: ContactModel) {
         selectedContacts = if (contact in selectedContacts) {
             selectedContacts - contact
@@ -46,64 +49,60 @@ fun CreateMessageScreen(
         }
     }
 
+    // Listen for navigation events
+    val navigationThreadId by viewModel.navigationThreadId.collectAsState()
+    
+    LaunchedEffect(navigationThreadId) {
+        navigationThreadId?.let { threadId ->
+            android.util.Log.d("CreateMessageScreen", "Navigating to conversation with threadId: $threadId")
+            navController.navigate("message/$threadId")
+            viewModel.resetNavigationState()
+            viewModel.resetNewConversationPhone()
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(Color.White)
     ) {
-        // Status bar spacing
-        Spacer(modifier = Modifier.height(DeviceUtils.statusBarHeight() + 11.dp))
-        
-        // Header bar with back button and search field
+        // Header với spacing phù hợp StatusBar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 8.dp, end = 16.dp),
+                .background(Color.White)
+                .padding(top = DeviceUtils.statusBarHeight() + 11.dp)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = { navController.popBackStack() }) {
+            // Back button
+            IconButton(
+                onClick = { navController.popBackStack() },
+                modifier = Modifier.size(40.dp)
+            ) {
                 Icon(
-                    Icons.AutoMirrored.Filled.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back",
                     tint = Color.Black
                 )
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            TextField(
+
+            // Search field
+            OutlinedTextField(
                 value = state.searchQuery,
                 onValueChange = viewModel::onSearchQueryChange,
-                placeholder = {
-                    Text(
-                        "Tìm kiếm tên hoặc số điện thoại",
-                        color = Color(0xFF999999),
-                        fontSize = 14.sp
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_search),
-                        contentDescription = "Search",
-                        tint = Color(0xFF666666),
-                        modifier = Modifier.size(20.dp)
-                    )
-                },
+                placeholder = { Text("Tìm kiếm", color = Color.Gray) },
                 modifier = Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(12.dp)),
-                singleLine = true,
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    focusedContainerColor = Color(0xFFF5F5F5),
-                    unfocusedContainerColor = Color(0xFFF5F5F5),
-                    focusedTextColor = Color.Black,
-                    unfocusedTextColor = Color.Black
+                    .padding(start = 8.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Color(0xFF24A85D),
+                    unfocusedBorderColor = Color.LightGray
                 ),
-                textStyle = TextStyle(fontSize = 14.sp)
+                shape = RoundedCornerShape(8.dp),
+                singleLine = true
             )
         }
-        
-        Spacer(modifier = Modifier.height(20.dp))
 
         if (state.isLoading) {
             Box(
@@ -127,7 +126,8 @@ fun CreateMessageScreen(
                         ),
                         isSelected = false,
                         onContactClick = { /* TODO: Handle group creation */ },
-                        isSpecial = true
+                        isSpecial = true,
+                        onLongClick = null // Special items không support long click
                     )
                 }
 
@@ -142,33 +142,34 @@ fun CreateMessageScreen(
                             ),
                             isSelected = false,
                             onContactClick = { 
-                                // TODO: Handle calling or messaging this number
-                                navController.navigate("compose/${state.searchQuery}")
+                                // Sử dụng ViewModel để handle navigation
+                                android.util.Log.d("CreateMessageScreen", "Phone number clicked: ${state.searchQuery}")
+                                viewModel.navigateToConversation(state.searchQuery)
                             },
-                            isPhoneNumber = true
+                            isPhoneNumber = true,
+                            onLongClick = null // Phone number items không support long click
                         )
                     }
-                }
-
-                item {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = if (state.searchQuery.isNotEmpty()) "Kết quả tìm kiếm"
-                        else "Các liên hệ trên Truecaller Chat",
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Normal,
-                            color = Color(0xFF666666)
-                        ),
-                        modifier = Modifier.padding(vertical = 8.dp)
-                    )
                 }
 
                 items(state.contacts) { contact ->
                     ContactItem(
                         contact = contact,
                         isSelected = contact in selectedContacts,
-                        onContactClick = { toggleContactSelection(it) }
+                        onContactClick = { 
+                            if (selectedContacts.isNotEmpty()) {
+                                // Đang trong mode chọn nhiều contact để tạo nhóm
+                                toggleContactSelection(it) 
+                            } else {
+                                // Click đơn lẻ → sử dụng ViewModel để handle navigation
+                                android.util.Log.d("CreateMessageScreen", "Contact clicked: ${contact.name} - ${contact.phoneNumber}")
+                                viewModel.navigateToConversation(contact.phoneNumber)
+                            }
+                        },
+                        onLongClick = {
+                            // Long press để bắt đầu mode chọn nhiều
+                            toggleContactSelection(contact)
+                        }
                     )
                 }
             }
@@ -176,68 +177,51 @@ fun CreateMessageScreen(
     }
 }
 
-// Tạo màu avatar ngẫu nhiên từ ký tự đầu
-fun getAvatarColor(name: String): Color {
-    val colors = listOf(
-        Color(0xFFB3E5FC), // Light Blue
-        Color(0xFFC8E6C9), // Light Green  
-        Color(0xFFFFE0B2), // Light Orange
-        Color(0xFFF8BBD9), // Light Pink
-        Color(0xFFE1BEE7), // Light Purple
-        Color(0xFFFFCDD2), // Light Red
-        Color(0xFFDCEDC8), // Light Lime
-        Color(0xFFD7CCC8), // Light Brown
-        Color(0xFFF0F4C3), // Light Yellow
-        Color(0xFFE0E0E0)  // Light Gray
-    )
-    val index = (name.firstOrNull()?.code ?: 0) % colors.size
-    return colors[index]
-}
-
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ContactItem(
     contact: ContactModel,
     isSelected: Boolean,
     onContactClick: (ContactModel) -> Unit,
     isSpecial: Boolean = false,
-    isPhoneNumber: Boolean = false
+    isPhoneNumber: Boolean = false,
+    onLongClick: ((ContactModel) -> Unit)? = null
 ) {
     val avatarColor = if (contact.isSpam) Color.Red else getAvatarColor(contact.name)
-    val borderColor = if (isSelected) Color(0xFF24A85D) else Color.Transparent
-    val firstChar = contact.name.firstOrNull()?.toString()?.uppercase() ?: "#"
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onContactClick(contact) }
+            .combinedClickable(
+                onClick = { onContactClick(contact) },
+                onLongClick = if (onLongClick != null) {
+                    { onLongClick(contact) }
+                } else null
+            )
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // Avatar hoặc icon đặc biệt
         Box(
             modifier = Modifier
-                .size(42.dp)
+                .size(50.dp)
                 .clip(CircleShape)
                 .background(
                     when {
-                        isSpecial -> Color(0xFF2196F3)
-                        isPhoneNumber -> Color(0xFF4CAF50)
+                        isSpecial -> Color(0xFF1976D2) // Màu xanh cho "Tạo nhóm"
+                        isPhoneNumber -> Color(0xFF24A85D) // Màu xanh lá cho số điện thoại
                         else -> avatarColor
                     }
-                )
-                .border(
-                    width = if (isSelected) 2.dp else 0.dp,
-                    color = borderColor,
-                    shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
         ) {
             when {
                 isSpecial -> {
                     Icon(
-                        painter = painterResource(id = R.drawable.user),
-                        contentDescription = "User",
+                        painter = painterResource(id = DesignSystemR.drawable.ic_phone),
+                        contentDescription = "Group",
                         tint = Color.White,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
                 isPhoneNumber -> {
@@ -245,15 +229,15 @@ fun ContactItem(
                         painter = painterResource(id = DesignSystemR.drawable.ic_phone),
                         contentDescription = "Phone",
                         tint = Color.White,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(24.dp)
                     )
                 }
                 else -> {
                     Text(
-                        text = firstChar,
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 16.sp,
-                        color = if (contact.isSpam) Color.White else Color.Black
+                        text = contact.name.firstOrNull()?.uppercase() ?: "?",
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp
                     )
                 }
             }
@@ -261,37 +245,68 @@ fun ContactItem(
 
         Spacer(modifier = Modifier.width(12.dp))
 
+        // Thông tin liên hệ
         Column(
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = if (isPhoneNumber) contact.name else contact.name,
-                style = TextStyle(
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp,
-                    color = Color.Black
-                ),
-                maxLines = 1
+                text = if (isSpecial) contact.name else contact.name,
+                fontWeight = if (isSpecial) FontWeight.Bold else FontWeight.Medium,
+                fontSize = 16.sp,
+                color = if (isSpecial) Color(0xFF1976D2) else Color.Black
             )
-            if (contact.phoneNumber.isNotBlank()) {
+            if (!isSpecial && contact.phoneNumber.isNotEmpty()) {
                 Text(
-                    text = if (isPhoneNumber) contact.phoneNumber else contact.phoneNumber,
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        color = Color(0xFF666666)
-                    ),
-                    maxLines = 1
+                    text = contact.phoneNumber,
+                    fontSize = 14.sp,
+                    color = Color.Gray
                 )
             }
         }
 
-        if (isSelected && !isSpecial && !isPhoneNumber) {
-            Icon(
-                painter = painterResource(id = R.drawable.tich),
-                contentDescription = "Selected",
-                tint = Color(0xFF24A85D),
-                modifier = Modifier.size(18.dp)
-            )
+        // Icon trạng thái
+        when {
+            isSelected -> {
+                Icon(
+                    painter = painterResource(id = DesignSystemR.drawable.ic_phone),
+                    contentDescription = "Selected",
+                    tint = Color(0xFF24A85D),
+                    modifier = Modifier.size(24.dp)
+                )
+            }
+            contact.isTrueCallerContact -> {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_phone),
+                    contentDescription = "TrueCaller",
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            contact.isSpam -> {
+                Icon(
+                    painter = painterResource(id = DesignSystemR.drawable.ic_phone),
+                    contentDescription = "Spam",
+                    tint = Color.Red,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
         }
     }
+}
+
+// Hàm tạo màu avatar đa dạng
+@Composable
+fun getAvatarColor(name: String): Color {
+    val colors = listOf(
+        Color(0xFF1976D2), // Blue
+        Color(0xFF388E3C), // Green
+        Color(0xFFE91E63), // Pink
+        Color(0xFFFF9800), // Orange
+        Color(0xFF9C27B0), // Purple
+        Color(0xFF00ACC1), // Cyan
+        Color(0xFFFF5722), // Deep Orange
+        Color(0xFF795548), // Brown
+        Color(0xFF607D8B), // Blue Grey
+        Color(0xFF3F51B5)  // Indigo
+    )
+    return colors[abs(name.hashCode()) % colors.size]
 }
