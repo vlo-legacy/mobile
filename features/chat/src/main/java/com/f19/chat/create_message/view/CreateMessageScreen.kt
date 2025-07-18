@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -13,12 +14,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -29,6 +36,7 @@ import com.f19.resource.R
 import com.f19.designsystem.R as DesignSystemR
 import androidx.hilt.navigation.compose.hiltViewModel
 import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
@@ -39,6 +47,10 @@ fun CreateMessageScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     var selectedContacts by remember { mutableStateOf(setOf<ContactModel>()) }
+    var isNumericKeyboard by remember { mutableStateOf(true) } // Bắt đầu với bàn phím số
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val scope = rememberCoroutineScope()
 
     // Hàm xử lý chọn liên hệ
     fun toggleContactSelection(contact: ContactModel) {
@@ -61,116 +73,189 @@ fun CreateMessageScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White)
-    ) {
-        // Header với spacing phù hợp StatusBar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.White)
-                .padding(top = DeviceUtils.statusBarHeight() + 11.dp)
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Back button
-            IconButton(
-                onClick = { navController.popBackStack() },
-                modifier = Modifier.size(40.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
-                    tint = Color.Black
-                )
-            }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        // Search field
+                        TextField(
+                            value = state.searchQuery,
+                            onValueChange = viewModel::onSearchQueryChange,
+                            placeholder = { 
+                                Text(
+                                    text = "Tìm kiếm tên/số điện thoại",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    softWrap = false,
+                                    style = TextStyle(
+                                        fontSize = 16.sp,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0x66000000)
+                                    )
+                                ) 
+                            },
+                            trailingIcon = {
+                                if (state.searchQuery.isNotEmpty()) {
+                                    IconButton(
+                                        onClick = {
+                                            viewModel.onSearchQueryChange("")
+                                        }
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(id = R.drawable.ic_clear_text),
+                                            contentDescription = "Clear text",
+                                            tint = Color(0xFF666666)
+                                        )
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            maxLines = 1,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 8.dp)
+                                .focusRequester(focusRequester),
+                            colors = TextFieldDefaults.colors(
+                                focusedIndicatorColor = Color.Transparent,
+                                unfocusedIndicatorColor = Color.Transparent,
+                                disabledIndicatorColor = Color.Transparent,
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color.White
+                            ),
+                            shape = RoundedCornerShape(4.dp),
+                            textStyle = TextStyle(
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF333333)
+                            ),
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = if (isNumericKeyboard) KeyboardType.Number else KeyboardType.Text
+                            )
+                        )
 
-            // Search field
-            OutlinedTextField(
-                value = state.searchQuery,
-                onValueChange = viewModel::onSearchQueryChange,
-                placeholder = { Text("Tìm kiếm", color = Color.Gray) },
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 8.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Color(0xFF24A85D),
-                    unfocusedBorderColor = Color.LightGray
+                        Image(
+                            painter = painterResource(
+                                id = if (isNumericKeyboard) R.drawable.ic_keypad else R.drawable.ic_keyboard_2
+                            ),
+                            contentDescription = if (isNumericKeyboard) "Numeric keyboard" else "Text keyboard",
+                            contentScale = ContentScale.Fit,
+                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color.Black),
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clickable { 
+                                    isNumericKeyboard = !isNumericKeyboard
+                                    // If TextField is focused, hide and show keyboard to apply new type
+                                    keyboardController?.hide()
+                                    // Small delay to ensure keyboard hides before showing again
+                                    scope.launch {
+                                        kotlinx.coroutines.delay(100)
+                                        focusRequester.requestFocus()
+                                        keyboardController?.show()
+                                    }
+                                }
+                        )
+                        Spacer(Modifier.width(8.dp))
+                    }
+                },
+                navigationIcon = {
+                    IconButton(
+                        onClick = { navController.popBackStack() }
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back",
+                            tint = Color(0xFF333333)
+                        )
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
+                    titleContentColor = Color.White
                 ),
-                shape = RoundedCornerShape(8.dp),
-                singleLine = true
+                modifier = Modifier.fillMaxWidth()
             )
-        }
-
-        if (state.isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = Color(0xFF24A85D))
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 16.dp)
-            ) {
-                item {
-                    // Mục "Tạo nhóm MMS/SMS"
-                    ContactItem(
-                        contact = ContactModel(
-                            name = "Tạo nhóm MMS/SMS",
-                            phoneNumber = "",
-                            isSpam = false
-                        ),
-                        isSelected = false,
-                        onContactClick = { /* TODO: Handle group creation */ },
-                        isSpecial = true,
-                        onLongClick = null // Special items không support long click
-                    )
+        },
+        containerColor = Color.White
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .background(Color.White)
+        ) {
+            if (state.isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = Color(0xFF24A85D))
                 }
-
-                // Hiển thị số điện thoại được nhập làm item sau "Tạo nhóm MMS/SMS"
-                if (state.searchQuery.isNotBlank() && state.searchQuery.all { it.isDigit() || it == '+' || it == ' ' || it == '-' }) {
+            } else {
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 16.dp)
+                ) {
                     item {
+                        // Mục "Tạo nhóm MMS/SMS"
                         ContactItem(
                             contact = ContactModel(
-                                name = state.searchQuery,
-                                phoneNumber = state.searchQuery,
+                                name = "Tạo nhóm MMS/SMS",
+                                phoneNumber = "",
                                 isSpam = false
                             ),
                             isSelected = false,
-                            onContactClick = { 
-                                // Sử dụng ViewModel để handle navigation
-                                android.util.Log.d("CreateMessageScreen", "Phone number clicked: ${state.searchQuery}")
-                                viewModel.navigateToConversation(state.searchQuery)
-                            },
-                            isPhoneNumber = true,
-                            onLongClick = null // Phone number items không support long click
+                            onContactClick = { /* TODO: Handle group creation */ },
+                            isSpecial = true,
+                            onLongClick = null // Special items không support long click
                         )
                     }
-                }
 
-                items(state.contacts) { contact ->
-                    ContactItem(
-                        contact = contact,
-                        isSelected = contact in selectedContacts,
-                        onContactClick = { 
-                            if (selectedContacts.isNotEmpty()) {
-                                // Đang trong mode chọn nhiều contact để tạo nhóm
-                                toggleContactSelection(it) 
-                            } else {
-                                // Click đơn lẻ → sử dụng ViewModel để handle navigation
-                                android.util.Log.d("CreateMessageScreen", "Contact clicked: ${contact.name} - ${contact.phoneNumber}")
-                                viewModel.navigateToConversation(contact.phoneNumber)
-                            }
-                        },
-                        onLongClick = {
-                            // Long press để bắt đầu mode chọn nhiều
-                            toggleContactSelection(contact)
+                    // Hiển thị số điện thoại được nhập làm item sau "Tạo nhóm MMS/SMS"
+                    if (state.searchQuery.isNotBlank() && state.searchQuery.all { it.isDigit() || it == '+' || it == ' ' || it == '-' }) {
+                        item {
+                            ContactItem(
+                                contact = ContactModel(
+                                    name = state.searchQuery,
+                                    phoneNumber = state.searchQuery,
+                                    isSpam = false
+                                ),
+                                isSelected = false,
+                                onContactClick = { 
+                                    // Sử dụng ViewModel để handle navigation
+                                    android.util.Log.d("CreateMessageScreen", "Phone number clicked: ${state.searchQuery}")
+                                    viewModel.navigateToConversation(state.searchQuery)
+                                },
+                                isPhoneNumber = true,
+                                onLongClick = null // Phone number items không support long click
+                            )
                         }
-                    )
+                    }
+
+                    items(state.contacts) { contact ->
+                        ContactItem(
+                            contact = contact,
+                            isSelected = contact in selectedContacts,
+                            onContactClick = { 
+                                if (selectedContacts.isNotEmpty()) {
+                                    // Đang trong mode chọn nhiều contact để tạo nhóm
+                                    toggleContactSelection(it) 
+                                } else {
+                                    // Click đơn lẻ → sử dụng ViewModel để handle navigation
+                                    android.util.Log.d("CreateMessageScreen", "Contact clicked: ${contact.name} - ${contact.phoneNumber}")
+                                    viewModel.navigateToConversation(contact.phoneNumber)
+                                }
+                            },
+                            onLongClick = {
+                                // Long press để bắt đầu mode chọn nhiều
+                                toggleContactSelection(contact)
+                            }
+                        )
+                    }
                 }
             }
         }
