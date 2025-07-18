@@ -26,6 +26,7 @@ import com.f19.chat.create_message.state.ContactModel
 import com.f19.chat.create_message.viewmodel.CreateMessageViewModel
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
+import com.f19.designsystem.R as DesignSystemR
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -130,6 +131,25 @@ fun CreateMessageScreen(
                     )
                 }
 
+                // Hiển thị số điện thoại được nhập làm item sau "Tạo nhóm MMS/SMS"
+                if (state.searchQuery.isNotBlank() && state.searchQuery.all { it.isDigit() || it == '+' || it == ' ' || it == '-' }) {
+                    item {
+                        ContactItem(
+                            contact = ContactModel(
+                                name = state.searchQuery,
+                                phoneNumber = state.searchQuery,
+                                isSpam = false
+                            ),
+                            isSelected = false,
+                            onContactClick = { 
+                                // TODO: Handle calling or messaging this number
+                                navController.navigate("compose/${state.searchQuery}")
+                            },
+                            isPhoneNumber = true
+                        )
+                    }
+                }
+
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
@@ -179,7 +199,8 @@ fun ContactItem(
     contact: ContactModel,
     isSelected: Boolean,
     onContactClick: (ContactModel) -> Unit,
-    isSpecial: Boolean = false
+    isSpecial: Boolean = false,
+    isPhoneNumber: Boolean = false
 ) {
     val avatarColor = if (contact.isSpam) Color.Red else getAvatarColor(contact.name)
     val borderColor = if (isSelected) Color(0xFF24A85D) else Color.Transparent
@@ -196,7 +217,13 @@ fun ContactItem(
             modifier = Modifier
                 .size(42.dp)
                 .clip(CircleShape)
-                .background(if (isSpecial) Color(0xFF2196F3) else avatarColor)
+                .background(
+                    when {
+                        isSpecial -> Color(0xFF2196F3)
+                        isPhoneNumber -> Color(0xFF4CAF50)
+                        else -> avatarColor
+                    }
+                )
                 .border(
                     width = if (isSelected) 2.dp else 0.dp,
                     color = borderColor,
@@ -204,20 +231,31 @@ fun ContactItem(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            if (isSpecial) {
-                Icon(
-                    painter = painterResource(id = R.drawable.user),
-                    contentDescription = "User",
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp)
-                )
-            } else {
-                Text(
-                    text = firstChar,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp,
-                    color = if (contact.isSpam) Color.White else Color.Black
-                )
+            when {
+                isSpecial -> {
+                    Icon(
+                        painter = painterResource(id = R.drawable.user),
+                        contentDescription = "User",
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                isPhoneNumber -> {
+                    Icon(
+                        painter = painterResource(id = DesignSystemR.drawable.ic_phone),
+                        contentDescription = "Phone",
+                        tint = Color.White,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                else -> {
+                    Text(
+                        text = firstChar,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 16.sp,
+                        color = if (contact.isSpam) Color.White else Color.Black
+                    )
+                }
             }
         }
 
@@ -227,7 +265,7 @@ fun ContactItem(
             modifier = Modifier.weight(1f)
         ) {
             Text(
-                text = contact.name,
+                text = if (isPhoneNumber) contact.name else contact.name,
                 style = TextStyle(
                     fontWeight = FontWeight.Medium,
                     fontSize = 16.sp,
@@ -237,7 +275,7 @@ fun ContactItem(
             )
             if (contact.phoneNumber.isNotBlank()) {
                 Text(
-                    text = contact.phoneNumber,
+                    text = if (isPhoneNumber) contact.phoneNumber else contact.phoneNumber,
                     style = TextStyle(
                         fontSize = 14.sp,
                         color = Color(0xFF666666)
@@ -247,7 +285,7 @@ fun ContactItem(
             }
         }
 
-        if (isSelected && !isSpecial) {
+        if (isSelected && !isSpecial && !isPhoneNumber) {
             Icon(
                 painter = painterResource(id = R.drawable.tich),
                 contentDescription = "Selected",
