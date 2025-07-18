@@ -42,6 +42,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object SettingPasswordMessage : Destination(path = "setting_password_message"){}
     data object EnterPasswordMessage : Destination(path = "enter_password_message"){}
     data object CreateMessage : Destination(path = "create_message"){}
+    data object SearchMessage : Destination(path = "search_message"){}
     data object Message : Destination(path = "message/{threadId}") {
         const val threadId = "threadId"
         val arguments = listOf(
