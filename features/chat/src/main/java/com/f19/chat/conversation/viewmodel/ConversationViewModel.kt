@@ -100,6 +100,9 @@ class ConversationViewModel @Inject constructor(
             is ConversationEvent.MessageArchive -> {
                 event.navController.navigate(Destination.MessageArchive.path)
             }
+            is ConversationEvent.MessageSearch -> {
+                event.navController.navigate(Destination.SearchMessage.path)
+            }
             is ConversationEvent.MessageStar -> {
                 event.navController.navigate(Destination.MessageStar.path)
             }

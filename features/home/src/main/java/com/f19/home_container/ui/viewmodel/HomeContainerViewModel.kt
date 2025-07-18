@@ -220,7 +220,6 @@ class HomeContainerViewModel @Inject constructor(
         _uiEvent.send(UIEvent.RequestPermissions)
     }
 
-
     fun onPermissionsResult(allGranted: Boolean, permanentlyDenied: Boolean) =
         viewModelScope.launch {
             if (allGranted) {
@@ -231,9 +230,7 @@ class HomeContainerViewModel @Inject constructor(
             }
         }
 
-
     fun onManageClicked() = viewModelScope.launch {
         _uiEvent.send(UIEvent.OpenSettings)
     }
-
 }
