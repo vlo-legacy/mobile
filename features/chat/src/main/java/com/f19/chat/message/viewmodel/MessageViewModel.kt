@@ -96,6 +96,9 @@ class MessageViewModel @Inject constructor(
     private val _selectedMessages = MutableStateFlow<Set<String>>(emptySet())
     val selectedMessages: StateFlow<Set<String>> = _selectedMessages
 
+    private val _isDeleting = MutableStateFlow(false)
+    val isDeleting: StateFlow<Boolean> = _isDeleting
+
     init {
         loadContacts()
     }
@@ -489,11 +492,45 @@ class MessageViewModel @Inject constructor(
     }
 
     fun deleteSelectedMessages() {
-        // TODO: Implement delete functionality
-        val selectedIds = _selectedMessages.value
-        _messages.value = _messages.value.filter { it.id !in selectedIds }
-        _selectedMessages.value = emptySet()
-        _selectionMode.value = false
+        viewModelScope.launch {
+            val selectedIds = _selectedMessages.value
+            if (selectedIds.isEmpty()) return@launch
+
+            // Kiểm tra permission
+
+            _isLoading.value = true
+            _error.value = null
+            _isDeleting.value = true
+
+            try {
+                // Xóa trong database
+                withContext(Dispatchers.IO) {
+                    selectedIds.forEach { messageId ->
+                        val realId = messageId.split("_").first()
+                        context.contentResolver.delete(
+                            Telephony.Sms.CONTENT_URI,
+                            "${Telephony.Sms._ID} = ? OR ${Telephony.Sms.DATE} = ?",
+                            arrayOf(realId, realId)
+                        )
+                    }
+                }
+
+                // Cập nhật UI
+                _messages.value = _messages.value.filter { it.id !in selectedIds }
+                _selectedMessages.value = emptySet()
+                _selectionMode.value = false
+
+                // Cập nhật danh sách hội tho
+                EventBus.getDefault().post(Events.RefreshConversations())
+
+            } catch (e: Exception) {
+                android.util.Log.e("MessageViewModel", "Lỗi khi xóa tin nhắn", e)
+                _error.value = "Lỗi khi xóa tin nhắn: ${e.message}"
+            } finally {
+                _isLoading.value = false
+                _isDeleting.value = false
+            }
+        }
     }
 
     fun copySelectedMessages(): String {
