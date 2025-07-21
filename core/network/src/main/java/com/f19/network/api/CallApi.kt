@@ -20,7 +20,7 @@ interface CallApi {
         @Body body: GetServerPublicKeyRequest
     ): GetServerPublicKeyResponse
 
-    @GET("v1/spam-list?version=1&appVersion=123")
+    @GET("v1/spam-list/hmac?version=1&appVersion=123")
     suspend fun getSpamList(
     ): GetSpamListResponse
 

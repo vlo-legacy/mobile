@@ -19,6 +19,7 @@ object KeyStoreCrypto {
     private const val PREFS_NAME = "secure_prefs"
     private const val PREFS_AES_KEY = "local_encrypted_aes_key"
     private const val PREFS_DH_AES_KEY = "session_encrypted_dh_aes_key"
+    private const val PREFS_HASH_KEY = "session_encrypted_hash_key"
 
     // Gọi trong Application.onCreate
     fun generateRSAKeyIfNeeded() {
@@ -96,6 +97,35 @@ object KeyStoreCrypto {
         val cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding")
         cipher.init(Cipher.DECRYPT_MODE, privateKey)
         return cipher.doFinal(wrappedKey)
+    }
+
+    fun wrapAndStoreHashKey(context: Context, hashKey: String) {
+        val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE)
+        keyStore.load(null)
+        val publicKey = keyStore.getCertificate(KEY_ALIAS).publicKey
+
+        val cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding")
+        cipher.init(Cipher.ENCRYPT_MODE, publicKey)
+        val wrappedKey = cipher.doFinal(hashKey.toByteArray())
+
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(PREFS_HASH_KEY, Base64.encodeToString(wrappedKey, Base64.DEFAULT)).apply()
+    }
+
+    fun unwrapHashKey(context: Context): String {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val wrappedKeyBase64 = prefs.getString(PREFS_HASH_KEY, null) ?: throw Exception("No Hash key")
+
+        val wrappedKey = Base64.decode(wrappedKeyBase64, Base64.DEFAULT)
+
+        val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE)
+        keyStore.load(null)
+        val privateKey = keyStore.getKey(KEY_ALIAS, null)
+
+        val cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding")
+        cipher.init(Cipher.DECRYPT_MODE, privateKey)
+        val decryptedKey = cipher.doFinal(wrappedKey)
+        return String(decryptedKey)
     }
 
     private fun getPrefs(context: Context): SharedPreferences {

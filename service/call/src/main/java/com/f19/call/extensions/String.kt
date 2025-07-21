@@ -45,6 +45,186 @@ fun String.phoneNumberStandardization(phone: String, countryIso: String = "VN"):
     }
 }
 
+/**
+ * Tối ưu: Chuyển số điện thoại thành format chuẩn quốc tế: mã quốc gia + số (vd: 84977470374, 1234567890)
+ * Tự động detect country code từ số điện thoại, fallback về VN nếu không detect được
+ * 
+ * @return Số điện thoại đã chuẩn hóa dạng mã quốc gia + số (không có dấu + ở đầu)
+ * 
+ * Examples:
+ * - "0977470374".toStandardPhoneNumber() -> "84977470374" (auto-detect VN)
+ * - "+84 977 470 374".toStandardPhoneNumber() -> "84977470374" (detect từ +84)
+ * - "+1-555-1234".toStandardPhoneNumber() -> "15551234" (detect từ +1)
+ * - "+81-90-1234-5678".toStandardPhoneNumber() -> "819012345678" (detect từ +81)
+ */
+private val phoneUtilInstance = PhoneNumberUtil.getInstance()
+
+fun String.toStandardPhoneNumber(): String {
+    if (this.isBlank()) return this
+    
+    return try {
+        // Fast path: Nếu đã là số chuẩn (chỉ digits và có độ dài hợp lệ)
+        val digitsOnly = this.replace(Regex("[^0-9]"), "")
+        if (digitsOnly.length >= 10 && digitsOnly.length <= 15) {
+            // Kiểm tra nếu đã có country code
+            when {
+                digitsOnly.length == 10 && !digitsOnly.startsWith("0") -> return "1$digitsOnly" // US 10-digit
+                digitsOnly.length == 11 && digitsOnly.startsWith("1") -> return digitsOnly // US/Canada
+                digitsOnly.length >= 11 && digitsOnly.startsWith("7") -> return digitsOnly // Russia
+                digitsOnly.length >= 12 && digitsOnly.startsWith("44") -> return digitsOnly // UK
+                digitsOnly.length >= 12 && digitsOnly.startsWith("49") -> return digitsOnly // Germany  
+                digitsOnly.length >= 12 && digitsOnly.startsWith("33") -> return digitsOnly // France
+                digitsOnly.length >= 11 && digitsOnly.startsWith("81") -> return digitsOnly // Japan
+                digitsOnly.length >= 11 && digitsOnly.startsWith("82") -> return digitsOnly // South Korea
+                digitsOnly.length >= 11 && digitsOnly.startsWith("86") -> return digitsOnly // China
+                digitsOnly.length >= 12 && digitsOnly.startsWith("91") -> return digitsOnly // India
+                digitsOnly.length >= 11 && digitsOnly.startsWith("84") -> return digitsOnly // Vietnam
+                digitsOnly.length >= 10 && digitsOnly.startsWith("65") -> return digitsOnly // Singapore
+                digitsOnly.length >= 11 && digitsOnly.startsWith("60") -> return digitsOnly // Malaysia
+                digitsOnly.length >= 11 && digitsOnly.startsWith("66") -> return digitsOnly // Thailand
+                digitsOnly.length >= 11 && digitsOnly.startsWith("62") -> return digitsOnly // Indonesia
+                digitsOnly.length >= 11 && digitsOnly.startsWith("63") -> return digitsOnly // Philippines
+            }
+        }
+        
+        // Auto-detect country từ số điện thoại
+        val detectedCountry = detectCountryFromNumber(this)
+        
+        // Parse với PhoneNumberUtil
+        val parsedNumber = when {
+            this.startsWith("+") -> phoneUtilInstance.parse(this, null)
+            else -> phoneUtilInstance.parse(this, detectedCountry)
+        }
+        
+        if (phoneUtilInstance.isValidNumber(parsedNumber)) {
+            // Format: country code + national number (không có dấu + ở đầu)
+            "${parsedNumber.countryCode}${parsedNumber.nationalNumber}"
+        } else {
+            fallbackStandardization(this, detectedCountry)
+        }
+    } catch (e: Exception) {
+        fallbackStandardization(this, detectCountryFromNumber(this))
+    }
+}
+
+/**
+ * Auto-detect country code từ format số điện thoại
+ */
+private fun detectCountryFromNumber(number: String): String {
+    val digitsOnly = number.replace(Regex("[^0-9]"), "")
+    
+    return when {
+        // Có dấu + ở đầu - parse country code
+        number.startsWith("+") -> {
+            when {
+                number.startsWith("+1") -> "US"
+                number.startsWith("+7") -> "RU" 
+                number.startsWith("+44") -> "GB"
+                number.startsWith("+49") -> "DE"
+                number.startsWith("+33") -> "FR"
+                number.startsWith("+81") -> "JP"
+                number.startsWith("+82") -> "KR"
+                number.startsWith("+86") -> "CN"
+                number.startsWith("+91") -> "IN"
+                number.startsWith("+84") -> "VN"
+                number.startsWith("+65") -> "SG"
+                number.startsWith("+60") -> "MY"
+                number.startsWith("+66") -> "TH"
+                number.startsWith("+62") -> "ID"
+                number.startsWith("+63") -> "PH"
+                else -> "VN" // Default
+            }
+        }
+        
+        // Phân tích theo độ dài và pattern
+        digitsOnly.length == 10 -> {
+            when {
+                digitsOnly.startsWith("0") -> "VN" // 0xxxxxxxxx - Vietnam pattern
+                else -> "US" // xxxxxxxxxx - US pattern
+            }
+        }
+        
+        digitsOnly.length == 11 -> {
+            when {
+                digitsOnly.startsWith("1") -> "US" // 1xxxxxxxxxx - US/Canada
+                digitsOnly.startsWith("0") -> "VN" // 0xxxxxxxxxx - Vietnam  
+                else -> "VN"
+            }
+        }
+        
+        digitsOnly.length >= 12 -> {
+            when {
+                digitsOnly.startsWith("84") -> "VN" // 84xxxxxxxxx - Vietnam
+                digitsOnly.startsWith("86") -> "CN" // 86xxxxxxxxx - China
+                digitsOnly.startsWith("81") -> "JP" // 81xxxxxxxxx - Japan
+                digitsOnly.startsWith("82") -> "KR" // 82xxxxxxxxx - South Korea
+                digitsOnly.startsWith("91") -> "IN" // 91xxxxxxxxx - India
+                else -> "VN"
+            }
+        }
+        
+        // Default fallback
+        else -> "VN"
+    }
+}
+
+/**
+ * Fallback standardization khi PhoneNumberUtil thất bại
+ */
+private fun fallbackStandardization(number: String, detectedCountry: String): String {
+    val cleanNumber = number.replace(Regex("[^0-9]"), "")
+    if (cleanNumber.isEmpty()) return number
+    
+    return when {
+        // Đã có country code
+        cleanNumber.length >= 11 -> {
+            when {
+                cleanNumber.startsWith("1") && cleanNumber.length <= 11 -> cleanNumber // US/Canada
+                cleanNumber.startsWith("7") && cleanNumber.length <= 11 -> cleanNumber // Russia
+                cleanNumber.startsWith("44") && cleanNumber.length <= 13 -> cleanNumber // UK  
+                cleanNumber.startsWith("49") && cleanNumber.length <= 12 -> cleanNumber // Germany
+                cleanNumber.startsWith("33") && cleanNumber.length <= 12 -> cleanNumber // France
+                cleanNumber.startsWith("81") && cleanNumber.length <= 12 -> cleanNumber // Japan
+                cleanNumber.startsWith("82") && cleanNumber.length <= 12 -> cleanNumber // South Korea
+                cleanNumber.startsWith("86") && cleanNumber.length <= 13 -> cleanNumber // China
+                cleanNumber.startsWith("91") && cleanNumber.length <= 12 -> cleanNumber // India
+                cleanNumber.startsWith("84") && cleanNumber.length <= 12 -> cleanNumber // Vietnam
+                cleanNumber.startsWith("65") && cleanNumber.length <= 11 -> cleanNumber // Singapore
+                cleanNumber.startsWith("60") && cleanNumber.length <= 12 -> cleanNumber // Malaysia
+                cleanNumber.startsWith("66") && cleanNumber.length <= 12 -> cleanNumber // Thailand
+                cleanNumber.startsWith("62") && cleanNumber.length <= 13 -> cleanNumber // Indonesia
+                cleanNumber.startsWith("63") && cleanNumber.length <= 12 -> cleanNumber // Philippines
+                else -> cleanNumber // Keep as is if unrecognized but has length
+            }
+        }
+        
+        // Cần thêm country code dựa trên detected country
+        else -> {
+            when (detectedCountry.uppercase()) {
+                "VN" -> when {
+                    cleanNumber.startsWith("0") -> "84${cleanNumber.substring(1)}"
+                    else -> "84$cleanNumber"
+                }
+                "US", "CA" -> "1$cleanNumber" // US/Canada
+                "JP" -> "81$cleanNumber"      // Japan
+                "KR" -> "82$cleanNumber"      // South Korea  
+                "CN" -> "86$cleanNumber"      // China
+                "IN" -> "91$cleanNumber"      // India
+                "SG" -> "65$cleanNumber"      // Singapore
+                "MY" -> "60$cleanNumber"      // Malaysia
+                "TH" -> "66$cleanNumber"      // Thailand
+                "ID" -> "62$cleanNumber"      // Indonesia
+                "PH" -> "63$cleanNumber"      // Philippines
+                "GB" -> "44$cleanNumber"      // UK
+                "DE" -> "49$cleanNumber"      // Germany
+                "FR" -> "33$cleanNumber"      // France
+                "RU" -> "7$cleanNumber"       // Russia
+                else -> "84$cleanNumber"      // Default to Vietnam if unknown
+            }
+        }
+    }
+}
+
 operator fun String.times(x: Int): String {
     val stringBuilder = StringBuilder()
     for (i in 1..x) {
