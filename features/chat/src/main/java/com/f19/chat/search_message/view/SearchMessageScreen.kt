@@ -1,5 +1,6 @@
 package com.f19.chat.search_message.view
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -148,12 +149,12 @@ fun SearchMessageScreen(
         ) {
             when {
                 state.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(color = Color(0xFF24A85D))
-                    }
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(color = Color(0xFF24A85D))
+                }
                 }
                 
                 state.error != null -> {
@@ -190,15 +191,15 @@ fun SearchMessageScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center // Căn giữa theo chiều dọc
                         ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_search_2),
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_search_message),
                                 contentDescription = "Search",
-                                tint = Color(0xFF666666),
-                                modifier = Modifier.size(64.dp)
+                                modifier = Modifier.height(187.dp).width(234.dp)
                             )
-                            Spacer(modifier = Modifier.height(16.dp))
                             Text(
                                 text = "Nhập nội dung để tìm kiếm tin nhắn",
                                 style = TextStyle(
@@ -227,12 +228,12 @@ fun SearchMessageScreen(
                                 modifier = Modifier.size(64.dp)
                             )
                             Spacer(modifier = Modifier.height(16.dp))
-                            Text(
+                                Text(
                                 text = "Không tìm thấy tin nhắn nào",
-                                style = TextStyle(
+                                    style = TextStyle(
                                     fontSize = 16.sp,
                                     fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
+                                        fontWeight = FontWeight(400),
                                     color = Color(0xFF666666)
                                 )
                             )
@@ -306,16 +307,16 @@ fun MessageSearchResultItem(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
+        ) {
+            Text(
                     text = displayName,
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                fontSize = 16.sp,
                     color = Color.Black,
                     modifier = Modifier.weight(1f),
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 1
-                )
+            )
                 
                 Text(
                     text = formattedDate,
@@ -332,14 +333,14 @@ fun MessageSearchResultItem(
             // Message content with highlighted search term - on its own row
             Text(
                 text = highlightSearchTerm(result.messageBody, searchQuery),
-                fontSize = 14.sp,
+                    fontSize = 14.sp,
                 color = Color.Gray,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
-            )
+                )
+            }
         }
     }
-}
 
 fun formatDateSmart(timestamp: Long): String {
     val now = System.currentTimeMillis()

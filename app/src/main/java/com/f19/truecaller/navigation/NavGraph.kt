@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,8 +58,20 @@ fun NavGraph(
 ) {
 
     val authState = mainViewModel.authState.collectAsState().value
-    // Hiển thị loading khi đang kiểm tra token
-    if (authState == MainViewModel.AuthState.CHECKING) {
+    val shouldLogout = mainViewModel.shouldLogout.collectAsState().value
+    
+    // Handle force logout (khi API trả về 401)
+    LaunchedEffect(shouldLogout) {
+        if (shouldLogout) {
+            navHostController.navigate(NavRoute.AuthRoute.route) {
+                popUpTo(0) { inclusive = true }
+            }
+            mainViewModel.onLogoutHandled()
+        }
+    }
+
+    // Hiển thị loading chỉ khi chưa xác định được authState
+    if (authState == null) {
         Box(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -72,7 +85,6 @@ fun NavGraph(
     val startDestination = when (authState) {
         MainViewModel.AuthState.AUTHENTICATED -> NavRoute.HomeRoute.route
         MainViewModel.AuthState.UNAUTHENTICATED -> NavRoute.AuthRoute.route
-        MainViewModel.AuthState.CHECKING -> NavRoute.AuthRoute.route // fallback
     }
     NavHost(
         navController = navHostController,
