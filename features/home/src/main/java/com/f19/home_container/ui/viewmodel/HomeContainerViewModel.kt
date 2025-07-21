@@ -88,7 +88,7 @@ class HomeContainerViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            addTestPhone()
+//            addTestPhone()
         }
 
         viewModelScope.launch {

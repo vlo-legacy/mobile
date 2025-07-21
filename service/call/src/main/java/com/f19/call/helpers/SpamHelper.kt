@@ -2,9 +2,11 @@ package com.f19.call.helpers
 
 import android.content.Context
 import com.f19.call.extensions.blockContactDB
+import com.f19.call.extensions.contactVloBlockDB
 import com.f19.local.security.KeyStoreCrypto
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import com.f19.common.utils.HashUtils
 import java.security.MessageDigest
 import kotlinx.coroutines.Dispatchers
@@ -50,11 +52,31 @@ class SpamHelper(val context: Context) {
                 // Hash số điện thoại với hash key từ server
                 val hashedPhone = hashPhoneNumber(spamPhone)
                 
-                // Check trong database với số đã hash
-                context.blockContactDB.isPhoneBlocked(hashedPhone)
+                // Check trong contactVloBlockDB với số đã hash (primary check)
+                val isBlockedInVlo = context.contactVloBlockDB.isPhoneBlocked(hashedPhone)
+                
+                if (isBlockedInVlo) {
+                    Log.d("isBlockedInVlo",isBlockedInVlo.toString())
+                    // Nếu tìm thấy trong contactVloBlockDB -> đây là blocked contact
+                    true
+                } else {
+                    Log.d("isBlockedInVlo",isBlockedInVlo.toString())
+                    // Nếu không tìm thấy trong contactVloBlockDB, check trong blockContactDB (legacy)
+                    context.blockContactDB.isPhoneBlocked(hashedPhone)
+                }
             } catch (e: Exception) {
                 // Fallback: check với số gốc nếu hash thất bại
-                context.blockContactDB.isPhoneBlocked(spamPhone)
+                try {
+                    val isBlockedInVlo = context.contactVloBlockDB.isPhoneBlocked(spamPhone)
+                    if (isBlockedInVlo) {
+                        true
+                    } else {
+                        context.blockContactDB.isPhoneBlocked(spamPhone)
+                    }
+                } catch (e2: Exception) {
+                    // Final fallback: chỉ check blockContactDB
+                    context.blockContactDB.isPhoneBlocked(spamPhone)
+                }
             }
         }
     }
@@ -64,8 +86,7 @@ class SpamHelper(val context: Context) {
      */
     private fun hashPhoneNumber(phoneNumber: String): String {
         return try {
-//            val hashKey = KeyStoreCrypto.unwrapHashKey(context)
-            val hashKey = "KeyStoreCrypto.unwrapHashKey(context)"
+            val hashKey = KeyStoreCrypto.unwrapHashKey(context)
             HashUtils.generateXXHash64(phoneNumber, hashKey) ?: phoneNumber
         } catch (e: Exception) {
             phoneNumber

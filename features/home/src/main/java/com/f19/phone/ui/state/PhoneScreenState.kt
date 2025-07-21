@@ -4,6 +4,7 @@ import com.f19.call.model.BlockedNumber
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.call.model.contacts.Contact
+import com.f19.model.response.BlockedContact
 
 enum class Seg { ALL, BLOCKED, FAVORITE }
 
@@ -17,6 +18,7 @@ data class PhoneScreenState(
     var recentCalls : List<RecentCall> =  arrayListOf(),
     var recentCallsToBlock : List<RecentCall> =  arrayListOf(),
     var favoriteCalls : List<Contact> =  arrayListOf(),
-    var selectBlockedNumber : BlockedNumber?=null,
-    var blockContacts : List<BlockedNumber> =  arrayListOf(),
+    var selectBlockedNumber : BlockedContact?=null,
+//    var blockContacts : List<BlockedNumber> =  arrayListOf(),
+    var blockContactsVlo : List<BlockedContact> =  arrayListOf(),
 )

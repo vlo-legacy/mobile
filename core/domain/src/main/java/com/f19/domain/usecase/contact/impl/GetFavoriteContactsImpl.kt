@@ -1,20 +1,18 @@
-package com.f19.domain.usecase.call.impl
+package com.f19.domain.usecase.contact.impl
 
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.di.ErrorUtils
-import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
-import com.f19.domain.usecase.user.GetCountryUseCase
-import com.f19.model.response.GetCountryResponse
+import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
 import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.remote.call.CallRepository
-import com.f19.remote.user.UserRepository
+import com.f19.remote.repository.ContactVloRepository
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Status
 import retrofit2.HttpException
 import javax.inject.Inject
 
 class GetFavoriteContactsImpl @Inject constructor(
-    private val repo: CallRepository
+    private val repo: ContactVloRepository
 ) : GetFavoriteContactsUseCase {
     override suspend fun execute(): Result<GetFavoriteContactsResponse> {
         return try {
@@ -26,7 +24,7 @@ class GetFavoriteContactsImpl @Inject constructor(
             val status = Status(e.code(), errorMessage)
             Result.failure(ApiException(status))
         } catch (e: Exception) {
-            Result.failure(Exception(e.message ?:ErrorMessages.UNKNOWN_ERROR, e))
+            Result.failure(Exception(e.message ?: ErrorMessages.UNKNOWN_ERROR, e))
         }
     }
 }

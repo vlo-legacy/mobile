@@ -1,13 +1,15 @@
 package com.f19.domain.di
 
-import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
 import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.ViewProfileUseCase
-import com.f19.domain.usecase.call.impl.GetFavoriteContactsImpl
+import com.f19.domain.usecase.contact.impl.GetFavoriteContactsImpl
 import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
 import com.f19.domain.usecase.call.impl.GetSpamListImpl
 import com.f19.domain.usecase.call.impl.ViewProfileImpl
+import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsImpl
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
 import com.f19.domain.usecase.search.GetSearchHistoriesUseCase
@@ -72,6 +74,7 @@ import com.f19.domain.usecase.user.impl.UpdateProfileUseCaseImpl
 import com.f19.domain.usecase.user.impl.UpdateRegistrationFlowUseCaseImpl
 import com.f19.local.dao.UserSettingDAO
 import com.f19.local.repository.BlockContactRepository
+import com.f19.local.repository.ContactVloBlockRepository
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
 import com.f19.local.repository.UserSettingLocalRepository
@@ -80,6 +83,7 @@ import com.f19.remote.call.CallRepository
 import com.f19.remote.quote.QuoteRepository
 import com.f19.remote.search.SearchRepository
 import com.f19.remote.user.UserRepository
+import com.f19.remote.repository.ContactVloRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -184,9 +188,9 @@ object DomainModule {
     @Singleton
     @Provides
     fun provideGetFavoriteContactsUseCase(
-        callRepository: CallRepository,
+        contactVloRepository: ContactVloRepository,
     ): GetFavoriteContactsUseCase =
-        GetFavoriteContactsImpl(callRepository)
+        GetFavoriteContactsImpl(contactVloRepository)
 
     @Singleton
     @Provides
@@ -295,6 +299,14 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): SearchBankAccountUseCase =
         SearchBankAccountUseCaseImpl(searchRepository)
+    
+    @Singleton
+    @Provides
+    fun provideGetBlockedContactsUseCase(
+        contactVloRepository: ContactVloRepository,
+        contactVloBlockRepository: ContactVloBlockRepository
+    ): GetBlockedContactsUseCase =
+        GetBlockedContactsImpl(contactVloRepository, contactVloBlockRepository)
     
     @Singleton
     @Provides

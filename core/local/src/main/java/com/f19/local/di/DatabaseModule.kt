@@ -3,6 +3,7 @@ package com.f19.local.di
 import android.content.Context
 import androidx.room.Room
 import com.f19.local.dao.BlockContactDatabase
+import com.f19.local.dao.ContactVloBlockDatabase
 import com.f19.local.dao.QuoteDatabase
 import com.f19.local.dao.UserSettingDatabase
 import dagger.Module
@@ -48,5 +49,16 @@ object DatabaseModule {
             "block_contact_database.db"
         ).build()
     }
-
+    
+    @Provides
+    @Singleton
+    fun provideContactVloBlockDatabase(
+        @ApplicationContext context: Context
+    ): ContactVloBlockDatabase {
+        return Room.databaseBuilder(
+            context,
+            ContactVloBlockDatabase::class.java,
+            "contact_vlo_block_database.db"
+        ).build()
+    }
 }

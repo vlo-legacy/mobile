@@ -2,7 +2,7 @@ package com.f19.domain.usecase.call.impl
 
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.di.ErrorUtils
-import com.f19.domain.usecase.call.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.GetServerPublicKeyRequest

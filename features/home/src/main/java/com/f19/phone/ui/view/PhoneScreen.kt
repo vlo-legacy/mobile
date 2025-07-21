@@ -100,7 +100,7 @@ fun PhoneScreen(
 
     if (showUnBlocDialog) {
         UnBlockDialog(
-            title= state.selectBlockedNumber?.number.toString(),
+            title= state.selectBlockedNumber?.phone.toString(),
             onDismiss = { showUnBlocDialog = false },
             onConfirm = {
                 viewModel.unblockPhone()
@@ -536,7 +536,7 @@ fun PhoneScreen(
                     }
                 }
             } else if (state.selectedSegment == Seg.BLOCKED) {
-                if (state.blockContacts.isEmpty()) {
+                if (state.blockContactsVlo.isEmpty()) {
                     Spacer(modifier = Modifier.height(60.dp))
                     Image(
                         painter = painterResource(id = R.drawable.empty_bloc_call_list),
@@ -590,7 +590,7 @@ fun PhoneScreen(
                 } else {
                     LazyColumn(
                     ) {
-                        items(state.blockContacts, key = { it.id }) { log ->
+                        items(state.blockContactsVlo, key = { it.id }) { log ->
                             BlockContactCard(
                                 blockedNumber = log,
                                 actionClick ={
