@@ -21,7 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -60,8 +59,32 @@ import com.f19.designsystem.extensions.square
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
+import androidx.emoji2.text.EmojiCompat
+import androidx.emoji2.text.EmojiCompat.InitCallback
+import androidx.emoji2.text.FontRequestEmojiCompatConfig
+import androidx.core.provider.FontRequest
+import android.widget.EditText
+import android.view.View
+import android.view.ViewGroup
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Button
+import androidx.emoji2.emojipicker.EmojiPickerView
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.shape.RoundedCornerShape
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MessageScreen(
     navController: NavController, threadId: String, viewModel: MessageViewModel = hiltViewModel()
@@ -71,6 +94,7 @@ fun MessageScreen(
     val listState = rememberLazyListState()
     var showFab by remember { mutableStateOf(false) }
     var showDropdownMenu by remember { mutableStateOf(false) }
+    var showEmojiPicker by remember { mutableStateOf(false) }
 
     // Thu thập trạng thái messages từ ViewModel
     val messages by viewModel.messages.collectAsState()
@@ -664,7 +688,14 @@ fun MessageScreen(
 
                     OutlinedTextField(
                         value = messageText,
-                        onValueChange = { messageText = it },
+                        onValueChange = { newText ->
+                            // Process text with EmojiCompat to ensure proper emoji handling
+                            messageText = try {
+                                EmojiCompat.get().process(newText).toString()
+                            } catch (e: Exception) {
+                                newText
+                            }
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(51.dp)
@@ -797,11 +828,17 @@ fun MessageScreen(
                                     fontFamily = fzPoppins)
                             }
 
+                            // Emoji icon with state to toggle emoji picker
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_face),
-                                contentDescription = "Icon",
+                                contentDescription = "Emoji",
                                 tint = Color(0xFF9E9E9E),
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .clickable { 
+                                        // Toggle emoji picker visibility
+                                        showEmojiPicker = !showEmojiPicker 
+                                    }
                             )
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_tag),
@@ -849,7 +886,64 @@ fun MessageScreen(
                 }
             }
         }
+
+        if (showEmojiPicker) {
+            AlertDialog(
+                onDismissRequest = { showEmojiPicker = false },
+                title = { Text("Chọn Emoji") },
+                text = {
+                    AndroidView(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(300.dp),
+                        factory = { context ->
+                            EmojiPickerView(context).apply {
+                                layoutParams = ViewGroup.LayoutParams(
+                                    ViewGroup.LayoutParams.MATCH_PARENT,
+                                    ViewGroup.LayoutParams.MATCH_PARENT
+                                )
+                            }
+                        },
+                        update = { view ->
+                            view.setOnEmojiPickedListener { emoji ->
+                                // Use the mutable state variable directly
+                                messageText += emoji
+                                showEmojiPicker = false
+                            }
+                        }
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { showEmojiPicker = false }) {
+                        Text("Đóng")
+                    }
+                }
+            )
+        }
     })
+
+    LaunchedEffect(Unit) {
+        val fontRequest = FontRequest(
+            "com.google.android.gms.fonts",
+            "com.google.android.gms",
+            "Noto Color Emoji Compat",
+            com.f19.designsystem.R.array.com_google_android_gms_fonts_certs
+        )
+
+        val config = FontRequestEmojiCompatConfig(context, fontRequest)
+            .setReplaceAll(true)
+            .registerInitCallback(object : InitCallback() {
+                override fun onInitialized() {
+                    android.util.Log.d("EmojiCompat", "Emoji initialization successful")
+                }
+
+                override fun onFailed(throwable: Throwable?) {
+                    android.util.Log.e("EmojiCompat", "Emoji initialization failed", throwable)
+                }
+            })
+
+        EmojiCompat.init(config)
+    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
