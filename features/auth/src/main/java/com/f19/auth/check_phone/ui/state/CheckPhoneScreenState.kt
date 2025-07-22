@@ -11,7 +11,7 @@ import com.f19.model.response.SubmitLoginResponse
 data class CheckPhoneScreenState(
     val phoneNumber: String = "",
     val selectedCountryData: CountryData = CountryData(
-        imageUrl = "https://flagcdn.com/vn.svg", // Thay R.drawable.vn bằng URL mặc định
+        imageUrl = "https://flagcdn.com/vn.svg",
         name = "Việt Nam",
         code = "+84"
     ),
