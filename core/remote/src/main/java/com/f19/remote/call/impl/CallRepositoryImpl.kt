@@ -12,8 +12,8 @@ import javax.inject.Inject
 class CallRepositoryImpl @Inject constructor(
     private val callApi: CallApi
 ) : CallRepository {
-    override suspend fun getFavoriteContacts(): GetFavoriteContactsResponse =
-        callApi.getFavoriteContacts()
+//    override suspend fun getFavoriteContacts(): GetFavoriteContactsResponse =
+//        callApi.getFavoriteContacts()
 
 
     override suspend fun getServerPublicKey(request: GetServerPublicKeyRequest): GetServerPublicKeyResponse {

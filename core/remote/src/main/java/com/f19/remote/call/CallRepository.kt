@@ -7,7 +7,7 @@ import com.f19.model.response.GetSpamListResponse
 import com.f19.model.response.ViewProfileResponse
 
 interface CallRepository {
-    suspend fun getFavoriteContacts(): GetFavoriteContactsResponse
+//    suspend fun getFavoriteContacts(): GetFavoriteContactsResponse
 
     suspend fun getServerPublicKey(request: GetServerPublicKeyRequest): GetServerPublicKeyResponse
 

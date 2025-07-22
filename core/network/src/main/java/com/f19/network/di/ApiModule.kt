@@ -1,6 +1,7 @@
 package com.f19.network.di
 
 import com.f19.network.api.CallApi
+import com.f19.network.api.ContactVloApi
 import com.f19.network.api.QuoteApi
 import com.f19.network.api.SearchApi
 import com.f19.network.api.UserApi
@@ -37,5 +38,11 @@ object ApiModule {
     @Provides
     fun provideSearchApi(retrofit: Retrofit): SearchApi {
         return retrofit.create(SearchApi::class.java);
+    }
+
+    @Singleton
+    @Provides
+    fun provideContactVloApi(retrofit: Retrofit): ContactVloApi {
+        return retrofit.create(ContactVloApi::class.java);
     }
 }

@@ -14,10 +14,13 @@ import com.f19.call.model.contacts.ContactSource
 import com.f19.call.model.contacts.Organization
 import com.f19.local.dao.BlockContactDAO
 import com.f19.local.dao.BlockContactDatabase
+import com.f19.local.dao.ContactVloBlockDAO
+import com.f19.local.dao.ContactVloBlockDatabase
 
 val Context.contactsDB: ContactsDao get() = ContactsDatabase.getInstance(applicationContext).ContactsDao()
 val Context.groupsDB: GroupsDao get() = ContactsDatabase.getInstance(applicationContext).GroupsDao()
-val Context.blockContactDB:BlockContactDAO get() = BlockContactDatabase.getInstance(applicationContext).BlockContactDAO()
+val Context.blockContactDB: BlockContactDAO get() = BlockContactDatabase.getInstance(applicationContext).BlockContactDAO()
+val Context.contactVloBlockDB: ContactVloBlockDAO get() = ContactVloBlockDatabase.getInstance(applicationContext).contactVloBlockDAO()
 
 fun Context.getAllContactSources(): ArrayList<ContactSource> {
     val sources = ContactsHelper(this).getDeviceContactSources()

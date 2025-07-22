@@ -65,6 +65,7 @@ glideCompose = "1.0.0-beta01"
 reorderable = "2.5.1"
 libphoneNumberVersion= "9.0.8"
 cardViewVersion="1.0.0"
+netOpenhftVersion="0.27ea0"
 [libraries]
 androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayoutCompose" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -142,6 +143,7 @@ accompanist-systemuicontroller = { group = "com.google.accompanist", name = "acc
 eventbus = { module = "org.greenrobot:eventbus", version.ref = "eventbus" }
 googlecode-libphonenumber={ module = "com.googlecode.libphonenumber:libphonenumber", version.ref = "libphoneNumberVersion" }
 androidx-cardview={module = "androidx.cardview:cardview", version.ref = "cardViewVersion"}
+net-openhft={module = "net.openhft:zero-allocation-hashing", version.ref = "netOpenhftVersion"}
 
 #Glide
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }

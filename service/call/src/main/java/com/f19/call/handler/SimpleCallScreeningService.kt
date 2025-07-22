@@ -10,8 +10,9 @@ import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.isNumberBlocked
 import com.f19.call.extensions.normalizePhoneNumber
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.SimpleContactsHelper
-import com.google.i18n.phonenumbers.PhoneNumberUtil
+import com.f19.call.helpers.SpamHelper
 
 @RequiresApi(Build.VERSION_CODES.N)
 class SimpleCallScreeningService : CallScreeningService() {
@@ -23,61 +24,91 @@ class SimpleCallScreeningService : CallScreeningService() {
         return super.onStartCommand(intent, flags, startId)
     }
 
-    override fun onScreenCall(callDetails: Call.Details) {
+        override fun onScreenCall(callDetails: Call.Details) {
         val number = callDetails.handle?.schemeSpecificPart
-
-        val phoneUtil = PhoneNumberUtil.getInstance()
-
-        val parsedNumber = try {
-            if (number?.startsWith("+") == true) {
-                phoneUtil.parse(number, null)
-            } else {
-                phoneUtil.parse(number, "VN")
-            }
-        } catch (e: Exception) {
-            null
+        
+        // Early return nếu không có số
+        if (number.isNullOrEmpty()) {
+            handleHiddenNumber(callDetails)
+            return
         }
-
-        val regionCode = parsedNumber?.let { phoneUtil.getRegionCodeForNumber(it) }
-
-        val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
-        var isSpamCall = true
-//        SpamHelper(this).checkSpam(
-//            number.toString().phoneNumberStandardization(number.toString(), regionCode.toString())
-//                .toString()
-//        ) { isSpam ->
-//            if (isSpam) {
-//                isSpamCall = true
-//            } else {
-//                isSpamCall = false
-//            }
-//        }
-
+        
+        // Priority 1: Check blocked numbers (nhanh nhất)
+        if (isNumberBlocked(number.normalizePhoneNumber())) {
+            respondToCall(callDetails, isBlocked = true)
+            return
+        }
+        
+        // Parse và standardize số điện thoại (auto-detect country)
+        val standardizedNumber = number.toStandardPhoneNumber()
+        
+        // Priority 2: Check spam (sync - nhanh nhất)
+        val isSpamCall = SpamHelper(this).checkSpamSync(standardizedNumber)
+        
         when {
-            number != null && isNumberBlocked(number.normalizePhoneNumber()) -> {
+            // Nếu là spam -> Block ngay
+            isSpamCall -> {
+                val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
+                showDialog(callDetails, isScreenLocked, true)
                 respondToCall(callDetails, isBlocked = true)
             }
-
-            number != null && baseConfig.blockUnknownNumbers -> {
-                val simpleContactsHelper = SimpleContactsHelper(this)
-                val privateCursor =
-                    getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
-                simpleContactsHelper.exists(number, privateCursor) { exists ->
-                    respondToCall(callDetails, isBlocked = !exists)
+            
+            // Priority 3: Check unknown numbers (nếu enabled)
+            baseConfig.blockUnknownNumbers -> {
+                checkIsKnownContactFast(number) { isKnownContact ->
+                    if (!isKnownContact) {
+                        respondToCall(callDetails, isBlocked = true)
+                    } else {
+                        allowCall(callDetails, false)
+                    }
                 }
             }
-
-            number == null && baseConfig.blockHiddenNumbers -> {
-                showDialog(callDetails, isScreenLocked, isSpamCall)
-                respondToCall(callDetails, isBlocked = true)
-            }
-
+            
+            // Priority 4: Allow call
             else -> {
-                showDialog(callDetails, isScreenLocked, isSpamCall)
-                respondToCall(callDetails, isBlocked = false)
+                allowCall(callDetails, false)
             }
         }
     }
+    
+    
+    
+         /**
+      * Check nhanh xem số có phải contact đã biết không (với callback)
+      */
+     private fun checkIsKnownContactFast(number: String, callback: (Boolean) -> Unit) {
+         try {
+             val simpleContactsHelper = SimpleContactsHelper(this)
+             val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+             simpleContactsHelper.exists(number, privateCursor) { exists ->
+                 callback(exists)
+             }
+         } catch (e: Exception) {
+             callback(false) // Default allow nếu có lỗi
+         }
+     }
+    
+         /**
+      * Handle hidden number calls
+      */
+     private fun handleHiddenNumber(callDetails: Call.Details) {
+         if (baseConfig.blockHiddenNumbers) {
+             val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
+             showDialog(callDetails, isScreenLocked, false)
+             respondToCall(callDetails, isBlocked = true)
+         } else {
+             allowCall(callDetails, false)
+         }
+     }
+     
+     /**
+      * Allow call với minimal processing
+      */
+     private fun allowCall(callDetails: Call.Details, isSpamCall: Boolean) {
+         val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
+         showDialog(callDetails, isScreenLocked, isSpamCall)
+         respondToCall(callDetails, isBlocked = false)
+     }
 
 
     private fun showDialog(callDetails: Call.Details, isLockScreen: Boolean, isSpamCall: Boolean) {
