@@ -387,17 +387,6 @@ fun HomeContainerScreen(
                             item(
                                 selected = selected,
                                 onClick = {
-//                                    if (currentDestination != tab) {
-//                                        currentDestination = tab
-//                                        homeNavController.navigate(tab.route) {
-//                                            popUpTo(homeNavController.graph.startDestinationId) {
-//                                                saveState = true
-//                                            }
-//                                            launchSingleTop = true
-//                                            restoreState = true
-//                                        }
-//                                    }
-
                                     homeNavController.navigate(tab.route) {
                                         launchSingleTop = true
                                         restoreState = true
