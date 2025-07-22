@@ -81,4 +81,5 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object ListBlock : Destination(path = "list_block"){}
     data object ViewProfile : Destination(path = "view_profile"){}
     data object Search : Destination(path = "search"){}
+    data object BlockPhoneVlo : Destination(path = "block_phone_vlo"){}
 }

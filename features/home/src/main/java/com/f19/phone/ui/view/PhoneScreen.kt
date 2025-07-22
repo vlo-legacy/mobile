@@ -133,21 +133,61 @@ fun PhoneScreen(
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    showKeyBoard()
-                          },
-                shape = CircleShape,
-                containerColor = Color(0xff24A85D),
-                modifier = Modifier.size(51.dp),
-                elevation = FloatingActionButtonDefaults.elevation()
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_keyboard),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(width = 26.dp, height = 22.dp)
-                )
+            when (state.selectedSegment) {
+                Seg.ALL -> {
+                    FloatingActionButton(
+                        onClick = {
+                            showKeyBoard()
+                        },
+                        shape = CircleShape,
+                        containerColor = Color(0xff24A85D),
+                        modifier = Modifier.size(51.dp),
+                        elevation = FloatingActionButtonDefaults.elevation()
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_keyboard),
+                            contentDescription = "Dial Pad",
+                            modifier = Modifier
+                                .size(width = 26.dp, height = 22.dp)
+                        )
+                    }
+                }
+                Seg.BLOCKED -> {
+                    FloatingActionButton(
+                        onClick = {
+
+                        },
+                        shape = CircleShape,
+                        containerColor = Color(0xff24A85D),
+                        modifier = Modifier.size(51.dp),
+                        elevation = FloatingActionButtonDefaults.elevation()
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_add),
+                            contentDescription = "Add Blocked Contact",
+                            modifier = Modifier
+                                .size(width = 48.dp, height = 48.dp)
+                        )
+                    }
+                }
+                Seg.FAVORITE -> {
+                    FloatingActionButton(
+                        onClick = {
+
+                        },
+                        shape = CircleShape,
+                        containerColor = Color(0xff24A85D),
+                        modifier = Modifier.size(51.dp),
+                        elevation = FloatingActionButtonDefaults.elevation()
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_add),
+                            contentDescription = "Add Favorite Contact",
+                            modifier = Modifier
+                                .size(width = 48.dp, height = 48.dp)
+                        )
+                    }
+                }
             }
         }
     ) { padding ->
