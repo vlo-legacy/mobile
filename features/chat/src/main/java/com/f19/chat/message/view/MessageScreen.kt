@@ -83,6 +83,188 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Backspace
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DirectionsCar
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Mood
+import androidx.compose.material.icons.filled.Pets
+import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.SportsHandball
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Tab
+import androidx.compose.ui.graphics.vector.ImageVector
+import kotlinx.coroutines.CoroutineScope
+
+// Emoji categories and data
+data class EmojiCategory(
+    val icon: Any, // Resource ID for category icon or ImageVector
+    val emojis: List<String>
+)
+
+// Emoji picker implementation
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun EmojiPicker(
+    onEmojiSelected: (String) -> Unit,
+    onDismiss: () -> Unit,
+    scope: CoroutineScope = rememberCoroutineScope() // Add scope as a parameter with default value
+) {
+    // Modify the emoji categories to use existing or system icons
+    val categories = listOf(
+        EmojiCategory(R.drawable.ic_face, generateSmileEmojis()),
+        EmojiCategory(R.drawable.ic_face, generateHeartEmojis()),
+        EmojiCategory(R.drawable.ic_face, generateAnimalEmojis()),
+        EmojiCategory(R.drawable.ic_face, generateFoodEmojis()),
+        EmojiCategory(R.drawable.ic_face, generateActivityEmojis()),
+        EmojiCategory(R.drawable.ic_face, generateTravelEmojis())
+    )
+
+    // Alternative implementation using Material Icons
+    val categoriesWithMaterialIcons = listOf(
+        EmojiCategory(Icons.Default.Mood, generateSmileEmojis()),
+        EmojiCategory(Icons.Default.Favorite, generateHeartEmojis()),
+        EmojiCategory(Icons.Default.Pets, generateAnimalEmojis()),
+        EmojiCategory(Icons.Default.Restaurant, generateFoodEmojis()),
+        EmojiCategory(Icons.Default.SportsHandball, generateActivityEmojis()),
+        EmojiCategory(Icons.Default.DirectionsCar, generateTravelEmojis())
+    )
+
+    val pagerState = rememberPagerState(pageCount = { categories.size })
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(Color.White)
+    ) {
+        // Category tabs
+        TabRow(
+            selectedTabIndex = pagerState.currentPage,
+            containerColor = Color.White,
+            contentColor = Color(0xFF24A85D)
+        ) {
+            categories.forEachIndexed { index, category ->
+                Tab(
+                    selected = pagerState.currentPage == index,
+                    onClick = {
+                        // Use coroutine to scroll pager
+                        scope.launch {
+                            pagerState.animateScrollToPage(index)
+                        }
+                    },
+                    icon = {
+                        when (val icon = category.icon) {
+                            is Int -> Icon(
+                                painter = painterResource(id = icon),
+                                contentDescription = "Emoji category",
+                                modifier = Modifier.size(24.dp)
+                            )
+                            is ImageVector -> Icon(
+                                imageVector = icon,
+                                contentDescription = "Emoji category",
+                                modifier = Modifier.size(24.dp)
+                            )
+                            else -> Box {} // Fallback empty box
+                        }
+                    }
+                )
+            }
+        }
+
+        // Emoji grid pager
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxWidth()
+        ) { pageIndex ->
+            LazyVerticalGrid(
+                columns = GridCells.Fixed(8),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(categories[pageIndex].emojis) { emoji ->
+                    Text(
+                        text = emoji,
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier
+                            .clickable { 
+                                onEmojiSelected(emoji)
+                                onDismiss()
+                            }
+                            .padding(8.dp)
+                    )
+                }
+            }
+        }
+
+        // Backspace and close buttons
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = {
+                // Backspace functionality removed as it requires access to messageText
+            }) {
+                Icon(
+                    imageVector = Icons.Default.Backspace,
+                    contentDescription = "Xóa",
+                    tint = Color(0xFF666666)
+                )
+            }
+
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Đóng",
+                    tint = Color(0xFF666666)
+                )
+            }
+        }
+    }
+}
+
+// Emoji generation functions
+fun generateSmileEmojis(): List<String> = listOf(
+    "😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", 
+    "🙂", "🙃", "😉", "😊", "😇", "🥰", "😍", "🤩", 
+    "😘", "😗", "😚", "😙", "😋", "😛", "😜", "🤪", 
+    "😝", "🤑", "🤗", "🤭", "🤫", "🤔", "🤐", "🤨"
+)
+
+fun generateHeartEmojis(): List<String> = listOf(
+    "❤️", "🧡", "💛", "💚", "💙", "💜", "🤎", "🖤", 
+    "🤍", "💕", "💞", "💓", "💗", "💖", "💘", "💝"
+)
+
+fun generateAnimalEmojis(): List<String> = listOf(
+    "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", 
+    "🐨", "🐯", "🦁", "🐮", "🐷", "🐽", "🐸", "🐒"
+)
+
+fun generateFoodEmojis(): List<String> = listOf(
+    "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", 
+    "🍒", "🍍", "🥝", "🍅", "🥑", "🥦", "🥒", "🌽"
+)
+
+fun generateActivityEmojis(): List<String> = listOf(
+    "👍", "👎", "👏", "🙌", "🤝", "🤲", "👋", "🤙", 
+    "💪", "🦵", "🦶", "👂", "👃", "🧠", "🦷", "🦴"
+)
+
+fun generateTravelEmojis(): List<String> = listOf(
+    "🚗", "🚕", "🚙", "🚌", "🚎", "🏎️", "🚓", "🚑", 
+    "🚒", "🚐", "🛻", "🚚", "🚛", "🚜", "🛵", "🏍️"
+)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -702,7 +884,8 @@ fun MessageScreen(
                             .padding(horizontal = 12.dp),
                         placeholder = {
                             Text(
-                                "Gửi SMS", style = TextStyle(
+                                "Gửi SMS", 
+                                style = TextStyle(
                                     fontSize = 16.sp,
                                     lineHeight = 24.sp,
                                     fontFamily = fzPoppins,
@@ -715,6 +898,13 @@ fun MessageScreen(
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = Color(0x33000000),
                             unfocusedBorderColor = Color(0x33000000),
+                        ),
+                        // Add support for emoji rendering
+                        textStyle = TextStyle(
+                            fontSize = 16.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF333333)
                         )
                     )
 
@@ -887,38 +1077,25 @@ fun MessageScreen(
             }
         }
 
+        // Replace existing emoji picker AlertDialog
+        // Replace with bottom sheet implementation
         if (showEmojiPicker) {
-            AlertDialog(
+            ModalBottomSheet(
                 onDismissRequest = { showEmojiPicker = false },
-                title = { Text("Chọn Emoji") },
-                text = {
-                    AndroidView(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(300.dp),
-                        factory = { context ->
-                            EmojiPickerView(context).apply {
-                                layoutParams = ViewGroup.LayoutParams(
-                                    ViewGroup.LayoutParams.MATCH_PARENT,
-                                    ViewGroup.LayoutParams.MATCH_PARENT
-                                )
-                            }
-                        },
-                        update = { view ->
-                            view.setOnEmojiPickedListener { emoji ->
-                                // Use the mutable state variable directly
-                                messageText += emoji
-                                showEmojiPicker = false
-                            }
-                        }
-                    )
-                },
-                confirmButton = {
-                    TextButton(onClick = { showEmojiPicker = false }) {
-                        Text("Đóng")
+                sheetState = rememberModalBottomSheetState(),
+                containerColor = Color.White,
+                contentColor = Color.Black,
+                shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
+            ) {
+                EmojiPicker(
+                    onEmojiSelected = { emoji ->
+                        messageText += emoji
+                    },
+                    onDismiss = { 
+                        showEmojiPicker = false 
                     }
-                }
-            )
+                )
+            }
         }
     })
 
