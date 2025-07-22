@@ -155,7 +155,7 @@ fun PhoneScreen(
                 Seg.BLOCKED -> {
                     FloatingActionButton(
                         onClick = {
-
+                            navController.navigate(Destination.BlockPhoneVlo.path)
                         },
                         shape = CircleShape,
                         containerColor = Color(0xff24A85D),
@@ -403,41 +403,6 @@ fun PhoneScreen(
                     onSelectAll = { viewModel.selectAllOrClear() },
                 )
             } else {
-//                OutlinedTextField(
-//                    value = state.searchQuery,
-//                    onValueChange = {},
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                        .height(56.dp)
-//                        .square(100.dp)
-//                        .padding(horizontal = 15.dp),
-//                    placeholder = {
-//                        Text(
-//                            "Tìm kiếm số điện thoại", style = TextStyle(
-//                                fontSize = 16.sp,
-//                                lineHeight = 24.sp,
-//                                fontFamily = fzPoppins,
-//                                fontWeight = FontWeight(400),
-//                                color = Color(0xFFA1A1A1),
-//
-//                                )
-//                        )
-//                    },
-//                    leadingIcon = {
-//                        Image(
-//                            painter = painterResource(id = R.drawable.ic_search),
-//                            contentDescription = null,
-//                            modifier = Modifier
-//                                .size(17.dp)
-//                        )
-//                    },
-//                    shape = RoundedCornerShape(100.dp),
-//                    colors = OutlinedTextFieldDefaults.colors(
-//                        focusedBorderColor = Color(0xFF24A85D),
-//                        unfocusedBorderColor = Color(0x0A000000),
-//                    )
-//                )
-
                 AnimatedSearchField(
                     searchQuery   = state.searchQuery,
                     onClick       = {

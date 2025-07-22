@@ -4,12 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.block_phone_vlo.ui.view.BlockPhoneVloScreen
-import com.f19.contacts.ui.viewmodel.ContactsScreenViewModel
+import com.f19.block_phone_vlo.ui.viewmodel.BlockPhoneVloViewModel
 
 @Composable
 fun BlockPhoneVloRouter(
     navController: NavController,
-    viewModel: ContactsScreenViewModel = hiltViewModel(),
+    viewModel: BlockPhoneVloViewModel = hiltViewModel(),
 ) {
     BlockPhoneVloScreen(
         viewModel = viewModel,

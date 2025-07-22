@@ -1,5 +1,3 @@
-package com.f19.home_container.ui.view
-
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -22,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.navigation.compose.NavHost
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -73,6 +73,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
@@ -83,10 +84,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.DisposableEffect
 import androidx.lifecycle.Lifecycle
+
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.common.utils.requestDefaultSmsRole
+import com.f19.designsystem.components.textfield.AnimatedSearchField
 import com.f19.diler_screen.ui.view.DialerScreen
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.isGranted
@@ -157,7 +161,7 @@ fun HomeContainerScreen(
         }
     }
 
-    // Handle lifecycle events for update system
+
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -185,11 +189,11 @@ fun HomeContainerScreen(
         showKeyBoard = false
     }
 
+
     BackHandler(enabled = showFastCall) {
         showKeyBoard = false
         showFastCall = false
     }
-
 
     // Quyền cần thiết
     val permissionsState = rememberMultiplePermissionsState(
@@ -286,7 +290,8 @@ fun HomeContainerScreen(
         }
     }
 
-    // Xử lý sự kiện từ ViewModel
+
+// Xử lý sự kiện từ ViewModel
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collect { evt ->
             when (evt) {
@@ -332,7 +337,7 @@ fun HomeContainerScreen(
             )
         }
     ) {
-        if (allMandatoryGranted) { // Chỉ kiểm tra allMandatoryGranted, bỏ điều kiện isDefaultSms
+        if (allMandatoryGranted) {
             NavigationSuiteScaffold(
                 navigationSuiteColors = NavigationSuiteDefaults.colors(
                     navigationBarContainerColor = Color.White,
@@ -396,6 +401,8 @@ fun HomeContainerScreen(
                                         modifier = Modifier.size(24.dp),
                                         colorFilter = ColorFilter.tint(
                                             if (selected) Color(0xFF15603E) else Color(0xFF8E8E93)
+
+
                                         )
                                     )
                                 }
@@ -405,14 +412,21 @@ fun HomeContainerScreen(
                 },
                 layoutType = customNavSuiteType
             ) {
-                NavHost(
-                    navController = homeNavController,
-                    startDestination = HomeContainerDestinations.PHONE.route
-                ) {
-                    phone(navController = navController,snackbarViewModel=snackbarViewModel,showKeyBoard={showKeyBoard=!showKeyBoard})
-                    conversation(navController = navController)
-                    contacts(navController = navController)
-                    generalSetting(navController = navController)
+                Column(modifier = Modifier.fillMaxSize().background(color = Color.White)){
+
+                    NavHost(
+                        navController = homeNavController,
+                        startDestination = HomeContainerDestinations.PHONE.route,
+                        enterTransition = { EnterTransition.None },
+                        exitTransition = { ExitTransition.None },
+                        popEnterTransition = { EnterTransition.None },
+                        popExitTransition = { ExitTransition.None }
+                    ) {
+                        phone(navController = navController,snackbarViewModel=snackbarViewModel,showKeyBoard={showKeyBoard=!showKeyBoard})
+                        conversation(navController = navController)
+                        contacts(navController = navController)
+                        generalSetting(navController = navController)
+                    }
                 }
             }
         } else {
