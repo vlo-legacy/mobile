@@ -37,9 +37,11 @@ import com.f19.call.helpers.SpamHelper
 import com.f19.common.utils.HashUtils
 import com.f19.local.model.BlockContactEntity
 import com.f19.model.BlockContact
+import com.f19.phone.ui.state.PhoneScreenState
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
 @HiltViewModel
@@ -52,6 +54,9 @@ class HomeContainerViewModel @Inject constructor(
     private val userSettingRepository: UserSettingLocalRepository,
     private val checkTokenUseCase: CheckTokenUseCase
 ) : ViewModel(), DefaultLifecycleObserver {
+
+    private val _uiState = MutableStateFlow(PhoneScreenState())
+    val state = _uiState.asStateFlow()
 
     private val _appConfig = MutableStateFlow<AppConfig?>(null)
     val appConfig: StateFlow<AppConfig?> = _appConfig
