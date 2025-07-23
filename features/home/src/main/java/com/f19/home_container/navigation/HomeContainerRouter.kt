@@ -6,6 +6,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.home_container.ui.viewmodel.HomeContainerViewModel
 import com.f19.home_container.update.UpdateViewModel
@@ -13,7 +14,7 @@ import com.f19.home_container.update.UpdateViewModel
 @RequiresApi(Build.VERSION_CODES.Q)
 @Composable
 fun HomeContainerRouter(
-    navController: NavController,
+    navController: NavHostController,
     viewModel: HomeContainerViewModel = hiltViewModel(),
     snackbarViewModel: AppSnackbarViewModel,
     updateViewModel: UpdateViewModel = hiltViewModel()

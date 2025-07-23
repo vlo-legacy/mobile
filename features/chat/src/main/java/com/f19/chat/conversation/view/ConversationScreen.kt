@@ -70,7 +70,7 @@ object UIConstants {
 @Composable
 fun ConversationScreen(
     navController: NavController,
-    viewModel: ConversationViewModel = hiltViewModel()
+    viewModel: ConversationViewModel
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current

@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import androidx.window.core.layout.WindowWidthSizeClass
 import androidx.compose.foundation.Image
@@ -22,6 +23,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.navigation.compose.NavHost
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -38,7 +47,15 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.f19.chat.conversation.navigation.conversation
+import com.f19.chat.conversation.view.ConversationScreen
+import com.f19.chat.conversation.viewmodel.ConversationViewModel
+import com.f19.contacts.ui.view.ContactsScreen
+import com.f19.contacts.ui.viewmodel.ContactsScreenViewModel
 import com.f19.general_setting.setting.navigation.generalSetting
+import com.f19.general_setting.setting.ui.view.GeneralSettingScreen
+import com.f19.general_setting.setting.ui.viewmodel.GeneralSettingViewModel
+import com.f19.phone.ui.view.PhoneScreen
+import com.f19.phone.ui.viewmodel.PhoneScreenViewModel
 import com.f19.home_container.HomeContainerDestinations
 import com.f19.home_container.ui.viewmodel.HomeContainerViewModel
 import com.f19.home_container.ui.view.compose.PermissionBottomSheet
@@ -112,11 +129,11 @@ import com.google.accompanist.permissions.shouldShowRationale
 @Composable
 fun HomeContainerScreen(
     viewModel: HomeContainerViewModel,
-    navController: NavController,
+    navController: NavHostController,
     snackbarViewModel: AppSnackbarViewModel,
     updateViewModel: UpdateViewModel = hiltViewModel()
 ) {
-    val homeNavController = rememberNavController()
+//    val homeNavController = rememberNavController()
     val adaptiveInfo = currentWindowAdaptiveInfo()
     val customNavSuiteType = with(adaptiveInfo) {
         if (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED) {
@@ -134,8 +151,9 @@ fun HomeContainerScreen(
     var showFastCall by remember { mutableStateOf(false) }
 
     // Trang hiện tại
-//    var currentDestination by rememberSaveable { mutableStateOf(HomeContainerDestinations.PHONE) }
-    val currentRoute = homeNavController.currentBackStackEntryAsState().value?.destination?.route
+    var currentTab by rememberSaveable { mutableStateOf(HomeContainerDestinations.PHONE) }
+    
+
     // Cấu hình ứng dụng và trạng thái hiển thị bottom sheet
     val appConfig by viewModel.appConfig.collectAsState()
     val showSheet = appConfig?.isShowPermission ?: false
@@ -383,15 +401,12 @@ fun HomeContainerScreen(
                         navigationSuiteItemColors = navigationSuiteItemColors,
                     ).run({
                         HomeContainerDestinations.entries.forEach { tab ->
-                            val selected = (currentRoute == tab.route)
+                            val selected = (currentTab == tab)
                             item(
                                 selected = selected,
                                 onClick = {
-                                    homeNavController.navigate(tab.route) {
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                          },
+                                    currentTab = tab
+                                },
                                 icon = {
                                     Icon(
                                         painter = painterResource(id = tab.icon),
@@ -419,15 +434,61 @@ fun HomeContainerScreen(
                 modifier = Modifier,
             ) {
                 Column(modifier = Modifier.fillMaxSize().background(color = Color.White)){
-
-                    NavHost(
-                        navController = homeNavController,
-                        startDestination = HomeContainerDestinations.PHONE.route
-                    ) {
-                        phone(navController = navController,snackbarViewModel=snackbarViewModel,showKeyBoard={showKeyBoard=!showKeyBoard})
-                        conversation(navController = navController)
-                        contacts(navController = navController)
-                        generalSetting(navController = navController)
+                    AnimatedContent(
+                        targetState = currentTab,
+                        transitionSpec = {
+                            val direction = if (targetState.ordinal > initialState.ordinal) {
+                                // Chuyển sang tab bên phải
+                                1
+                            } else {
+                                // Chuyển sang tab bên trái
+                                -1
+                            }
+                            
+                            ContentTransform(
+                                targetContentEnter = slideInHorizontally(
+                                    animationSpec = tween(300),
+                                    initialOffsetX = { fullWidth -> fullWidth * direction }
+                                ) + fadeIn(animationSpec = tween(300)),
+                                initialContentExit = slideOutHorizontally(
+                                    animationSpec = tween(300),
+                                    targetOffsetX = { fullWidth -> -fullWidth * direction }
+                                ) + fadeOut(animationSpec = tween(300))
+                            )
+                        }
+                    ) { tab ->
+                        when (tab) {
+                            HomeContainerDestinations.PHONE -> {
+                                // Hiển thị PhoneScreen trực tiếp
+                                PhoneScreen(
+                                    navController = navController,
+                                    viewModel = hiltViewModel<PhoneScreenViewModel>(),
+                                    snackbarViewModel = snackbarViewModel,
+                                    showKeyBoard = { showKeyBoard = !showKeyBoard }
+                                )
+                            }
+                            HomeContainerDestinations.CONVERSATION -> {
+                                // Hiển thị ConversationScreen trực tiếp
+                                ConversationScreen(
+                                    viewModel = hiltViewModel<ConversationViewModel>(),
+                                    navController = navController
+                                )
+                            }
+                            HomeContainerDestinations.CONTACTS -> {
+                                // Hiển thị ContactsScreen trực tiếp
+                                ContactsScreen(
+                                    viewModel = hiltViewModel<ContactsScreenViewModel>(),
+                                    navController = navController
+                                )
+                            }
+                            HomeContainerDestinations.SETTING -> {
+                                // Hiển thị GeneralSettingScreen trực tiếp
+                                GeneralSettingScreen(
+                                    viewModel = hiltViewModel<GeneralSettingViewModel>(),
+                                    navController = navController
+                                )
+                            }
+                        }
                     }
                 }
             }
