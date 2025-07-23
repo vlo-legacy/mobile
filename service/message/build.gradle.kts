@@ -36,6 +36,8 @@ dependencies {
     implementation("org.greenrobot:eventbus:3.3.1")
     implementation(project(":features:chat"))
     implementation(project(":core:common"))
+    implementation(project(":service:call"))
+    implementation(project(":core:local"))
     implementation("com.google.dagger:hilt-android:2.48")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
