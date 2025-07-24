@@ -155,6 +155,8 @@ fun PhoneScreen(
                 Seg.BLOCKED -> {
                     FloatingActionButton(
                         onClick = {
+                            // Truyền blockContactsVlo qua savedStateHandle
+                            navController.currentBackStackEntry?.savedStateHandle?.set("blockContactsVlo", state.blockContactsVlo)
                             navController.navigate(Destination.BlockPhoneVlo.path)
                         },
                         shape = CircleShape,
@@ -529,7 +531,11 @@ fun PhoneScreen(
                                                 item
                                             )
                                             else {
-                                                navController.navigate(Destination.ViewProfile.path)
+                                                navController.navigate(
+                                                    Destination.ViewProfile.withArgs(
+                                                        item.phoneNumber,
+                                                    )
+                                                )
                                             }
                                         },
                                         isSelected = selected,
@@ -578,6 +584,10 @@ fun PhoneScreen(
                     Image(
                         painter = painterResource(id = R.drawable.ic_add),
                         contentDescription = null,
+                        modifier = Modifier.clickable{
+                            navController.currentBackStackEntry?.savedStateHandle?.set("blockContactsVlo", state.blockContactsVlo)
+                            navController.navigate(Destination.BlockPhoneVlo.path)
+                        }
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(

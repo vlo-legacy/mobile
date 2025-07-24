@@ -96,6 +96,7 @@ class DialerScreenViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     showSelectSim = true,
+                    phoneCall = number
                 )
             }
         } else {

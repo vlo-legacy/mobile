@@ -79,7 +79,9 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object ChangeLanguage : Destination(path = "change_language"){}
     data object BlockManage : Destination(path = "block_manage"){}
     data object ListBlock : Destination(path = "list_block"){}
-    data object ViewProfile : Destination(path = "view_profile"){}
+    data object ViewProfile : Destination(path = "view_profile") {
+        const val phoneNumber = "phoneNumber"
+    }
     data object Search : Destination(path = "search"){}
     data object BlockPhoneVlo : Destination(path = "block_phone_vlo"){}
 }

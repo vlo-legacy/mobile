@@ -10,6 +10,9 @@ data class GetSpamListResponse(
 data class DataGetSpamList(
     val data: List<Daum>,
     val totalCount: Long,
+    val page: Long,
+    val size: Long,
+    val totalPages: Long,
     val version: String,
     val timestamp: String,
     val userId: String,

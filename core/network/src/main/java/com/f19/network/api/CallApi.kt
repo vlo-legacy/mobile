@@ -9,6 +9,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface CallApi {
 //    @GET("v1/contacts/favorite?page=0&size=1000")
@@ -20,8 +21,12 @@ interface CallApi {
         @Body body: GetServerPublicKeyRequest
     ): GetServerPublicKeyResponse
 
-    @GET("v1/spam-list/hmac?version=1&appVersion=123")
+    @GET("v1/spam-list/hmac")
     suspend fun getSpamList(
+        @Query("version") version: String,
+        @Query("appVersion") appVersion: String,
+        @Query("page") page: Int,
+        @Query("size") size: Int
     ): GetSpamListResponse
 
     @GET("/v1/profiles/{phoneNumber}")

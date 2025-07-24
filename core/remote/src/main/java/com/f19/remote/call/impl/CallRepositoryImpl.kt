@@ -20,8 +20,18 @@ class CallRepositoryImpl @Inject constructor(
         return  callApi.getServerPublicKey(request)
     }
 
-    override suspend fun getSpamList(): GetSpamListResponse {
-        return  callApi.getSpamList()
+    override suspend fun getSpamList(
+        version: String,
+        appVersion: String,
+        page: Int,
+        size: Int
+    ): GetSpamListResponse {
+        return callApi.getSpamList(
+            version = version,
+            appVersion = appVersion,
+            page = page,
+            size = size
+        )
     }
 
     override suspend fun viewProfile(phoneNumber:String): ViewProfileResponse {

@@ -29,6 +29,7 @@ dependencies {
     implementation(libs.play.services.basement)
     kapt(libs.hilt.android.compiler)
 
+    implementation(project(":core:common"))
     implementation(project(":core:model"))
     implementation(project(":core:remote"))
     implementation(project(":core:local"))

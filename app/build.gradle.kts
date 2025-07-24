@@ -110,6 +110,8 @@ dependencies {
     // Splash
     implementation(libs.splash.screen)
 
+    implementation(libs.androidx.hilt.work)
+
     // Modules
     implementation(project(":core:designsystem"))
     implementation(project(":core:common"))

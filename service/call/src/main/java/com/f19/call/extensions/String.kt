@@ -399,3 +399,43 @@ fun formatDayCode(timestamp: Long): String {
         else -> inputDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
     }
 }
+/**
+ * Tiện ích xử lý số điện thoại
+ * - Bỏ số 0 đầu nếu có
+ * - Giữ lại 9 số
+ * - Thêm mã quốc gia ở đầu
+ */
+fun String.formatPhoneNumber(countryCode: String): String {
+    // Loại bỏ tất cả ký tự không phải số
+    val digitsOnly = this.replace(Regex("[^0-9]"), "")
+
+    // Bỏ số 0 đầu nếu có
+    val withoutLeadingZero = if (digitsOnly.startsWith("0")) {
+        digitsOnly.substring(1)
+    } else {
+        digitsOnly
+    }
+
+    // Giữ lại 9 số đầu tiên
+    val nineDigits = if (withoutLeadingZero.length > 9) {
+        withoutLeadingZero.substring(0, 9)
+    } else {
+        withoutLeadingZero
+    }
+
+    // Thêm mã quốc gia ở đầu
+    return "$countryCode$nineDigits"
+}
+
+/**
+ * Tiện ích kiểm tra số điện thoại hợp lệ
+ */
+fun String.isValidPhoneNumber(): Boolean {
+    val digitsOnly = this.replace(Regex("[^0-9]"), "")
+    val withoutLeadingZero = if (digitsOnly.startsWith("0")) {
+        digitsOnly.substring(1)
+    } else {
+        digitsOnly
+    }
+    return withoutLeadingZero.length >= 9 && withoutLeadingZero.length <= 10
+}

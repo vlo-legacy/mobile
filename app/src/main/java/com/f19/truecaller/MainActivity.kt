@@ -32,8 +32,6 @@ import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.rememberNavController
 import com.f19.common.BlockedNumbersManager
 import com.f19.common.logging.AppLogger
 import com.f19.common.snackbarhost.AppSnackbarMessage
@@ -55,10 +53,9 @@ class MainActivity : AppCompatActivity() {
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
         // Install splash screen
         splashScreen = installSplashScreen()
-        
+
         // Keep splash screen on until animation is done
         splashScreen?.setKeepOnScreenCondition { keepSplashOnScreen }
 
@@ -67,7 +64,7 @@ class MainActivity : AppCompatActivity() {
 
         BlockedNumbersManager.initializeDefaultBlockedNumbers(this)
         enableEdgeToEdge()
-        
+
         FirebaseMessaging.getInstance().token
             .addOnCompleteListener { task ->
                 if (!task.isSuccessful) {

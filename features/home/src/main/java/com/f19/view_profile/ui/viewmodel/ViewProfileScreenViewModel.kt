@@ -25,18 +25,44 @@ class ViewProfileScreenViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ViewProfileScreenState())
     val state = _uiState.asStateFlow()
 
-    init {
-        getProfile()
+    private var phoneNumber: String = ""
+
+    fun setPhoneNumber(phone: String) {
+        phoneNumber = phone
+        if (phone.isNotEmpty()) {
+            getProfile(phone)
+        } else {
+            // Nếu không có phone number, sử dụng default hoặc hiển thị lỗi
+            _uiState.update { it.copy(error = "Phone number is required") }
+        }
     }
 
-    private fun getProfile(){
+    init {
+        // Không gọi getProfile() trong init nữa, sẽ được gọi khi có phone number
+    }
+
+    private fun getProfile(phone: String){
         viewModelScope.launch {
-            getConfigUseCase.execute("11965175663")
+            _uiState.update { it.copy(isLoading = true, error = null) }
+            
+            getConfigUseCase.execute(phone)
                 .onSuccess { response ->
-                    _uiState.update { it.copy(dataViewProfile = response.data) }
+                    _uiState.update { 
+                        it.copy(
+                            dataViewProfile = response.data,
+                            isLoading = false,
+                            error = null
+                        ) 
+                    }
                 }
                 .onFailure { ex ->
-                    Log.e("KeyFetch", "Failed to fetch server public key, abort initSpamList", ex)
+                    Log.e("ViewProfile", "Failed to fetch profile for phone: $phone", ex)
+                    _uiState.update { 
+                        it.copy(
+                            isLoading = false,
+                            error = ex.message ?: "Failed to load profile"
+                        ) 
+                    }
                 }
         }
     }

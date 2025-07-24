@@ -9,6 +9,7 @@ import com.f19.call.model.contacts.Contact
 import com.f19.phone.ui.state.Seg
 
 data class DialerScreenState(
+    val phoneCall:String="",
     val simAccounts: List<SIMInfo> = emptyList(),
     val showSelectSim: Boolean? = false,
     val allContacts: ArrayList<Contact> = arrayListOf(),

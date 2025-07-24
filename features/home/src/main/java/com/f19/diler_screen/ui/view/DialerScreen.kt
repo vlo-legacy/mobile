@@ -217,11 +217,11 @@ fun DialerScreen(
         if (state.showSelectSim == true) {
             SimSelectionDialog(
                 simAccounts = state.simAccounts,
-                phoneNumber = searchPhoneNumber,
+                phoneNumber = state.phoneCall,
                 currentDefaultSim = 0,
                 onDismiss = { viewModel.onDialogDismiss() },
                 onConfirm = { sim, setDefault ->
-                    viewModel.onSimChosen(sim, setDefault, searchPhoneNumber)
+                    viewModel.onSimChosen(sim, setDefault, state.phoneCall)
                 }
             )
         }

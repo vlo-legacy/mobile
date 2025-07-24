@@ -99,7 +99,7 @@ fun NavGraph(
             homeContainer(navController = navHostController,snackbarViewModel=snackbarViewModel)
             viewProfile(navController = navHostController)
             search(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            blockPhoneVlo(navController = navHostController)
+            blockPhoneVlo(navController = navHostController,snackbarViewModel=snackbarViewModel)
 
         }
         navigation(

@@ -5,7 +5,12 @@ import com.f19.model.response.GetSpamListResponse
 import kotlinx.coroutines.flow.Flow
 
 interface GetSpamListUseCase {
-    suspend fun execute(): Result<GetSpamListResponse>
+    suspend fun execute(
+        version: String = "1.0",
+        appVersion: String = "1.0.0",
+        page: Int = 0,
+        size: Int = 100
+    ): Result<GetSpamListResponse>
     suspend fun saveSpamList(blockContacts: List<BlockContact>)
     suspend fun getSpamList():Result<List<BlockContact>>
 }

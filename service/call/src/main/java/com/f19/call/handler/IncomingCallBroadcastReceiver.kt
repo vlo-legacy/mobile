@@ -57,11 +57,13 @@ class IncomingCallBroadcastReceiver : BroadcastReceiver() {
                 }
             }
             when {
-                intent.needToCloseWindowForApiN -> context
-                    .applicationContext
-                    .startService(Intent(context, SimpleCallScreeningService::class.java))
+                intent.needToCloseWindowForApiN -> {
+                    // Không start CallScreeningService từ background receiver
+                    // CallScreeningService sẽ được hệ thống tự động gọi khi có cuộc gọi
+                    incomingCallAlert.closeWindow()
+                }
                 phoneNumber == null -> Unit
-                intent.needToShowWindow -> incomingCallAlert.showWindow(context, phoneNumber,isSpamCall)
+                intent.needToShowWindow -> incomingCallAlert.showWindow(context, phoneNumber, isSpamCall)
                 intent.needToCloseWindow -> incomingCallAlert.closeWindow()
             }
         }

@@ -251,19 +251,7 @@ class PhoneScreenViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
             getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
                 Log.d("fetchBlockedContactsVlo", "API call successful: ${response.data.content.size} contacts")
-                
-                // Hash phone numbers và lưu data vào database
-                if (response.data.content.isNotEmpty()) {
-                    val hashedContacts = response.data.content.map { contact ->
-                        val hashedPhone = hashPhoneNumber(contact.phone?: "")
-                        contact.copy(
-                            phone = hashedPhone,
-                            birthday = contact.birthday ?: ""
-                        )
-                    }
-                    getBlockedContactsUseCase.saveBlockedContacts(hashedContacts)
-                    Log.d("fetchBlockedContactsVlo", "Saved ${hashedContacts.size} blocked contacts with hashed phones to database")
-                }
+
 
                 _uiState.update { it.copy(isLoading = false, blockContactsVlo = response.data.content) }
             }.onFailure { ex ->

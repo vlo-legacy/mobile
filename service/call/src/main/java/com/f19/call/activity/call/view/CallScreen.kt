@@ -87,7 +87,7 @@ fun CallScreen(
                 Spacer(modifier = Modifier.height(52.dp))
                 RipplingIcon(
                     icon = painterResource(if(state.isSpamPhone)R.drawable.ava_spam_call else R.drawable.ic_call_test),
-                    enableRipples = state.callState == CallState.RINGING
+                    enableRipples = state.callState == CallState.RINGING ||state.callState == CallState.CONNECTING
                 )
                 Text(
                     text = state.contact?.name ?: "",
@@ -134,7 +134,7 @@ fun CallScreen(
                     )
                     Spacer(modifier = Modifier.height(38.dp))
                 }
-                if(state.callState == CallState.ACTIVE){
+                if(state.callState == CallState.ACTIVE||state.callState== CallState.CONNECTING){
                     Spacer(modifier = Modifier.height(53.dp))
                     GradientButton(
                         text = "Xem hồ sơ",

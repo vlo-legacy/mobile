@@ -128,24 +128,24 @@ fun CallLogItemCard(entry: RecentCall, actionLongClick: () -> Unit, onSelect: ()
 
                                 )
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Badge(
-                            containerColor = Color(0x1FE82B2E),
-                            contentColor = Color.White
-                        ) {
-                            Text(
-                                "Lừa đảo",
-                                modifier = Modifier.padding(horizontal = 7.dp),
-                                style = TextStyle(
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0xFFE23744),
-
-                                    )
-                            )
-                        }
+//                        Spacer(Modifier.width(8.dp))
+//                        Badge(
+//                            containerColor = Color(0x1FE82B2E),
+//                            contentColor = Color.White
+//                        ) {
+//                            Text(
+//                                "Lừa đảo",
+//                                modifier = Modifier.padding(horizontal = 7.dp),
+//                                style = TextStyle(
+//                                    fontSize = 12.sp,
+//                                    lineHeight = 16.sp,
+//                                    fontFamily = fzPoppins,
+//                                    fontWeight = FontWeight(400),
+//                                    color = Color(0xFFE23744),
+//
+//                                    )
+//                            )
+//                        }
 //                        if (entry.isFraud) {
 //                            Spacer(Modifier.width(8.dp))
 //                            Badge(
@@ -172,20 +172,20 @@ fun CallLogItemCard(entry: RecentCall, actionLongClick: () -> Unit, onSelect: ()
                         modifier = Modifier
                             .fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val icon = when (entry.specificType) {
-//                            CallType.INCOMING -> R.drawable.ic_incoming_call
-//                            CallType.OUTGOING -> R.drawable.ic_outgoing_call
-//                            CallType.MISSED -> R.drawable.ic_missed_call
-//                            CallType.BLOCKED -> R.drawable.ic_number_has_been_blocked
-                            entry.specificType -> R.drawable.ic_number_has_been_blocked
-                            else -> {R.drawable.ic_number_has_been_blocked}
-                        }
-                        Image(
-                            painter = painterResource(id = icon),
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Spacer(Modifier.width(7.dp))
+//                        val icon = when (entry.specificType) {
+////                            CallType.INCOMING -> R.drawable.ic_incoming_call
+////                            CallType.OUTGOING -> R.drawable.ic_outgoing_call
+////                            CallType.MISSED -> R.drawable.ic_missed_call
+////                            CallType.BLOCKED -> R.drawable.ic_number_has_been_blocked
+//                            entry.specificType -> R.drawable.ic_number_has_been_blocked
+//                            else -> {R.drawable.ic_number_has_been_blocked}
+//                        }
+//                        Image(
+//                            painter = painterResource(id = icon),
+//                            contentDescription = null,
+//                            modifier = Modifier.size(16.dp),
+//                        )
+//                        Spacer(Modifier.width(7.dp))
 //                        if (entry.isVloAcc) {
 //                            Text(
 //                                "Voice call", style = TextStyle(
@@ -232,22 +232,22 @@ fun CallLogItemCard(entry: RecentCall, actionLongClick: () -> Unit, onSelect: ()
                                 )
                         )
                         Spacer(Modifier.width(7.dp))
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_dot),
-                            contentDescription = null,
-                            modifier = Modifier.size(width = 4.dp, height = 4.dp),
-                        )
-                        Spacer(Modifier.width(3.dp))
-                        Text(
-                            entry.startTS.toString(), style = TextStyle(
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(400),
-                                color = Color(0xFF595959),
-
-                                )
-                        )
+//                        Image(
+//                            painter = painterResource(id = R.drawable.ic_dot),
+//                            contentDescription = null,
+//                            modifier = Modifier.size(width = 4.dp, height = 4.dp),
+//                        )
+//                        Spacer(Modifier.width(3.dp))
+//                        Text(
+//                            entry.startTS.toString(), style = TextStyle(
+//                                fontSize = 12.sp,
+//                                lineHeight = 16.sp,
+//                                fontFamily = fzPoppins,
+//                                fontWeight = FontWeight(400),
+//                                color = Color(0xFF595959),
+//
+//                                )
+//                        )
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }

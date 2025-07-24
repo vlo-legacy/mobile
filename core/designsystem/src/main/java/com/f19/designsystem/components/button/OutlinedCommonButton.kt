@@ -33,16 +33,36 @@ fun OutlinedCommonButton(
     contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp),
     buttonColor: Color = MaterialTheme.colorScheme.primary,
 ) {
+    // Tính toán màu sắc dựa trên trạng thái enabled
+    val finalBorderColor = if (enabled) {
+        borderColor
+    } else {
+        Color.Transparent
+    }
+    
+    val finalContentColor = if (enabled) {
+        contentColor
+    } else {
+        contentColor.copy(alpha = 0.6f)
+    }
+    
+    val finalButtonColor = if (enabled) {
+        buttonColor
+    } else {
+        buttonColor.copy(alpha = 0.1f)
+    }
+    
     M3OutlinedButton(
         onClick = onClick,
         modifier = modifier.height(height).widthIn(min = 64.dp),
-        enabled = enabled ,
+        enabled = enabled,
         shape = shape,
-        border = BorderStroke(1.dp, borderColor),
+        border = BorderStroke(1.dp, finalBorderColor),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = buttonColor,
-            contentColor = contentColor,
-            disabledContentColor = contentColor.copy(alpha = 0.6f),
+            containerColor = finalButtonColor,
+            contentColor = finalContentColor,
+            disabledContainerColor = finalButtonColor,
+            disabledContentColor = finalContentColor,
         ),
         contentPadding = contentPadding
     ) {
