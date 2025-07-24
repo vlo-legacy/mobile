@@ -97,11 +97,9 @@ class SpamImportWorker(
     /**
      * Tạo AES key mới từ server
      */
-    private suspend fun generateNewAESKey(): String? {
+    private suspend fun generateNewAESKey(): String {
         val getServerPublicKeyUseCase = getServerPublicKeyUseCase
             ?: throw Exception("GetServerPublicKeyUseCase not initialized")
-
-        var key: String? = null  // <-- Declare outside try block
 
         try {
             Log.d("SpamImportWorker", "Generating new AES key from server...")
@@ -119,7 +117,7 @@ class SpamImportWorker(
             // Gọi API lấy server public key
             val result = getServerPublicKeyUseCase.execute(request)
 
-            result.fold(
+            return result.fold(
                 onSuccess = { response ->
                     try {
                         // Tính toán shared secret
@@ -138,7 +136,7 @@ class SpamImportWorker(
                         Log.d("SpamImportWorker", "Successfully generated and stored new AES key")
 
                         // Trả về key dạng Base64
-                        key = Base64.encodeToString(aesKeyBytes, Base64.NO_WRAP)
+                        Base64.encodeToString(aesKeyBytes, Base64.NO_WRAP)
                     } catch (e: Exception) {
                         Log.e("SpamImportWorker", "Error processing server response", e)
                         throw Exception("Failed to process server response: ${e.message}")
@@ -153,8 +151,6 @@ class SpamImportWorker(
             Log.e("SpamImportWorker", "Error generating new AES key", e)
             throw Exception("Failed to generate new AES key: ${e.message}")
         }
-
-        return key
     }
 
 

@@ -18,7 +18,7 @@ object SpamSyncScheduler {
 
     fun initSpamListSync(context: Context) {
         scheduleInitialSpamImport(context)
-//        schedulePeriodicSpamUpdate(context)
+        schedulePeriodicSpamUpdate(context) // Bật lại periodic update
     }
 
     private fun scheduleInitialSpamImport(context: Context) {
@@ -84,5 +84,30 @@ object SpamSyncScheduler {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         prefs.edit().putBoolean(PREF_INITIAL_IMPORT_DONE, false).apply()
         Log.d("SpamSyncScheduler", "Reset spam import flag")
+    }
+    
+    /**
+     * Khởi động import ngay lập tức khi app đóng
+     */
+    fun startImmediateImport(context: Context) {
+        val constraints = Constraints.Builder()
+            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiresBatteryNotLow(false)
+            .setRequiresDeviceIdle(false)
+            .build()
+
+        val immediateImportRequest = OneTimeWorkRequestBuilder<SpamImportWorker>()
+            .addTag("SpamImportImmediate")
+            .setConstraints(constraints)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 5, TimeUnit.MINUTES)
+            .build()
+
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            "SpamImportImmediateJob",
+            ExistingWorkPolicy.REPLACE,
+            immediateImportRequest
+        )
+        
+        Log.d("SpamSyncScheduler", "Scheduled immediate spam import")
     }
 }

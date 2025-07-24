@@ -106,6 +106,18 @@ class SpamImportManager @Inject constructor(
             Log.e("SpamImportManager", "Error force starting spam import", e)
         }
     }
+    
+    /**
+     * Khởi động import ngay lập tức khi app đóng
+     */
+    fun startImmediateImport() {
+        try {
+            Log.d("SpamImportManager", "Starting immediate spam import...")
+            SpamSyncScheduler.startImmediateImport(context)
+        } catch (e: Exception) {
+            Log.e("SpamImportManager", "Error starting immediate spam import", e)
+        }
+    }
 }
 
 data class ImportStatus(

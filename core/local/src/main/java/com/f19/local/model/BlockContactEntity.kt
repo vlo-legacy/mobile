@@ -1,10 +1,14 @@
 package com.f19.local.model
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 
-@Entity(tableName = "blockContacts")
+@Entity(
+    tableName = "blockContacts",
+    indices = [Index(value = ["phone"])]
+)
 data class BlockContactEntity(
     @PrimaryKey
     val phone: String,
