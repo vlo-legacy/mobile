@@ -9,18 +9,17 @@ import android.provider.Telephony
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.extensions.blockContactDB
 import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.chat.conversation.state.ConversationState
-import com.f19.chat.message_setting.event.MessageSettingEvent
-import com.f19.common.BlockedNumbersManager
+import com.f19.common.SpamMemoryManager
 import com.f19.common.Events
 import com.f19.common.constants.Destination
 import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
@@ -41,6 +40,8 @@ class ConversationViewModel @Inject constructor(
 
     init {
         EventBus.getDefault().register(this)
+        // Khởi tạo SpamMemoryManager
+        SpamMemoryManager.initialize(context)
         viewModelScope.launch {
             val settings = userSettingRepository.getUserSetting().firstOrNull()
             // Giữ trạng thái isAuthenticated từ SessionManager2
@@ -71,13 +72,6 @@ class ConversationViewModel @Inject constructor(
                 android.util.Log.d("ConversationViewModel", "Received RefreshConversations event")
                 loadConversations()
             }
-//            is Events.MarkMessageAsRead -> {
-//                android.util.Log.d(
-//                    "ConversationViewModel",
-//                    "Received MarkMessageAsRead event for threadId: ${event.threadId}, sender: ${event.sender}"
-//                )
-//                markMessageAsRead(event.threadId, event.sender)
-//            }
         }
     }
     fun onEvent(event: ConversationEvent) {
@@ -254,6 +248,7 @@ class ConversationViewModel @Inject constructor(
                         null,
                         "${Telephony.Sms.DATE} DESC"
                     )
+                    var list =context.blockContactDB.getAll();
                     smsCursor?.use {
                         val messageIdIndex = it.getColumnIndex(Telephony.Sms._ID)
                         val threadIdIndex = it.getColumnIndex(Telephony.Sms.THREAD_ID)
@@ -261,7 +256,6 @@ class ConversationViewModel @Inject constructor(
                         val bodyIndex = it.getColumnIndex(Telephony.Sms.BODY)
                         val dateIndex = it.getColumnIndex(Telephony.Sms.DATE)
                         val readIndex = it.getColumnIndex(Telephony.Sms.READ)
-
                         while (it.moveToNext()) {
                             val messageId = it.getLong(messageIdIndex)
                             val threadId = it.getLong(threadIdIndex)
@@ -269,7 +263,7 @@ class ConversationViewModel @Inject constructor(
                             val body = it.getString(bodyIndex) ?: ""
                             val date = it.getLong(dateIndex)
                             val isRead = it.getInt(readIndex) == 1
-                            val isBlocked = BlockedNumbersManager.isNumberBlocked(context, address)
+                            val isBlocked = SpamMemoryManager.isSpamNumber(context, address)
 
                             var conversation = conversationMap[threadId]
                             if (conversation == null) {
@@ -320,7 +314,7 @@ class ConversationViewModel @Inject constructor(
                             val date = it.getLong(dateIndex) * 1000
                             val isRead = it.getInt(readIndex) == 1
                             val address = getMmsAddress(context, messageId) ?: "Unknown"
-                            val isBlocked = BlockedNumbersManager.isNumberBlocked(context, address)
+                            val isBlocked = SpamMemoryManager.isSpamNumber(context, address)
 
                             var conversation = conversationMap[threadId]
                             if (conversation == null) {

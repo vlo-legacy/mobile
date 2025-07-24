@@ -16,12 +16,9 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import com.f19.common.Events
-import com.f19.call.extensions.blockContactDB
-import com.f19.call.extensions.contactVloBlockDB
+import com.f19.common.SpamMemoryManager
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.SpamHelper
-import com.f19.local.security.KeyStoreCrypto
-import com.f19.common.utils.HashUtils
-import kotlinx.coroutines.runBlocking
 import org.greenrobot.eventbus.EventBus
 
 class SmsReceiver : BroadcastReceiver() {
@@ -85,12 +82,18 @@ class SmsReceiver : BroadcastReceiver() {
                 EventBus.getDefault().post(Events.RefreshConversations())
                 android.util.Log.d("SmsReceiver", "Posted RefreshConversations event")
 
-                // Chỉ hiển thị thông báo nếu số không bị chặn
-                if (!isNumberBlockedForSms(context, address)) {
-                    showNotification(context, threadId, address, body, messageId, read == 1)
+                // Kiểm tra số có phải spam không
+                val isSpam = SpamHelper(context).checkSpamSync(address.toStandardPhoneNumber())
+                
+                // Nếu là spam, lưu vào SpamMemoryManager
+                if (isSpam) {
+                    SpamMemoryManager.addSpamNumber(context, address)
+                    android.util.Log.d("SmsReceiver", "Spam number $address added to memory, no notification shown")
                 } else {
-                    android.util.Log.d("SmsReceiver", "Blocked number $address, no notification shown")
+                    // Chỉ hiển thị thông báo nếu số không phải spam
+                    showNotification(context, threadId, address, body, messageId, false)
                 }
+//                showNotification(context, threadId, address, body, messageId, read == 1)
             } catch (e: SecurityException) {
                 android.util.Log.e("SmsReceiver", "SecurityException: ${e.message}")
                 e.printStackTrace()
@@ -222,89 +225,6 @@ class SmsReceiver : BroadcastReceiver() {
             }
         } else {
             android.util.Log.d("SmsReceiver", "Missing POST_NOTIFICATIONS permission")
-        }
-    }
-
-    /**
-     * Kiểm tra số điện thoại có bị chặn không sử dụng cùng logic như call screening
-     * Priority: ContactVloBlockDB > BlockContactDB > SharedPreferences
-     */
-    private fun isNumberBlockedForSms(context: Context, phoneNumber: String): Boolean {
-        return try {
-            // Chuẩn hóa số điện thoại
-            val normalizedNumber = phoneNumber.replace(Regex("[^0-9]"), "")
-            
-            // Hash số điện thoại như trong SpamHelper
-            val hashedPhone = hashPhoneNumber(context, normalizedNumber)
-            
-            // Priority 1: Check trong ContactVloBlockDB với số đã hash (primary check)
-            val isBlockedInVlo = runBlocking {
-                context.contactVloBlockDB.isPhoneBlocked(hashedPhone)
-            }
-            if (isBlockedInVlo) {
-                android.util.Log.d("SmsReceiver", "Number $phoneNumber blocked in ContactVloBlockDB")
-                return true
-            }
-            
-            // Priority 2: Check trong BlockContactDB với số đã hash
-            val isBlockedInLegacy = context.blockContactDB.isPhoneBlocked(hashedPhone)
-            if (isBlockedInLegacy) {
-                android.util.Log.d("SmsReceiver", "Number $phoneNumber blocked in BlockContactDB")
-                return true
-            }
-            
-            // Priority 3: Fallback - check với số gốc nếu hash thất bại
-            try {
-                val isBlockedInVloOriginal = runBlocking {
-                    context.contactVloBlockDB.isPhoneBlocked(normalizedNumber)
-                }
-                if (isBlockedInVloOriginal) {
-                    android.util.Log.d("SmsReceiver", "Number $phoneNumber blocked in ContactVloBlockDB (original)")
-                    return true
-                }
-                
-                val isBlockedInLegacyOriginal = context.blockContactDB.isPhoneBlocked(normalizedNumber)
-                if (isBlockedInLegacyOriginal) {
-                    android.util.Log.d("SmsReceiver", "Number $phoneNumber blocked in BlockContactDB (original)")
-                    return true
-                }
-            } catch (e2: Exception) {
-                android.util.Log.e("SmsReceiver", "Error checking with original number", e2)
-            }
-            
-            // Priority 4: Fallback - check SharedPreferences (nếu vẫn còn dùng)
-            val blockedNumbers = context.getSharedPreferences("blocked_numbers_prefs", Context.MODE_PRIVATE)
-                .getStringSet("blocked_numbers", emptySet()) ?: emptySet()
-            
-            val isBlockedInPrefs = blockedNumbers.any { 
-                it.replace(Regex("[^0-9]"), "") == normalizedNumber 
-            }
-            
-            if (isBlockedInPrefs) {
-                android.util.Log.d("SmsReceiver", "Number $phoneNumber blocked in SharedPreferences")
-                return true
-            }
-            
-            // Không bị chặn
-            false
-            
-        } catch (e: Exception) {
-            android.util.Log.e("SmsReceiver", "Error checking blocked status for $phoneNumber", e)
-            // Fallback: return false để cho phép notification nếu có lỗi
-            false
-        }
-    }
-    
-    /**
-     * Hash số điện thoại sử dụng hash key từ server (giống như trong SpamHelper)
-     */
-    private fun hashPhoneNumber(context: Context, phoneNumber: String): String {
-        return try {
-            val hashKey = KeyStoreCrypto.unwrapHashKey(context)
-            HashUtils.generateXXHash64(phoneNumber, hashKey) ?: phoneNumber
-        } catch (e: Exception) {
-            android.util.Log.e("SmsReceiver", "Error hashing phone number", e)
-            phoneNumber
         }
     }
 }
