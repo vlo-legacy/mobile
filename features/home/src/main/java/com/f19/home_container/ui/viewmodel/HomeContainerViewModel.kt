@@ -111,7 +111,7 @@ class HomeContainerViewModel @Inject constructor(
         }
 
         // Chỉ init spam list nếu đã authenticated và chưa có cache
-        checkAuthenticationAndInitSpamList()
+        //checkAuthenticationAndInitSpamList()
         
         // Call notification API with device information
         initNotification()
@@ -120,72 +120,72 @@ class HomeContainerViewModel @Inject constructor(
     /**
      * Bắt đầu import spam trong background
      */
-    private fun startBackgroundSpamImport() {
-        viewModelScope.launch {
-            try {
-                Log.d("HomeContainerViewModel", "Starting background spam import...")
-                
-                // Kiểm tra xem có đang import không
-                if (!spamImportManager.isCurrentlyImporting()) {
-                    // Bắt đầu import ngầm
-                    spamImportManager.startImport()
-                    Log.d("HomeContainerViewModel", "Background spam import started successfully")
-                } else {
-                    Log.d("HomeContainerViewModel", "Spam import already in progress, skipping...")
-                }
-                
-                // Observe progress để log
-                spamImportManager.getProgressStateFlow().collect { progress ->
-                    if (progress.isImporting) {
-                        Log.d("HomeContainerViewModel", "Spam import progress: ${progress.progressPercentage}% - ${progress.importedRecords}/${progress.totalRecords} records")
-                    } else if (progress.progressPercentage >= 100) {
-                        Log.d("HomeContainerViewModel", "Spam import completed successfully!")
-                    }
-                }
-                
-            } catch (e: Exception) {
-                Log.e("HomeContainerViewModel", "Error starting background spam import", e)
-            }
-        }
-    }
-    
-    /**
-     * Force start import (cho admin/debug)
-     */
-    fun forceStartSpamImport() {
-        viewModelScope.launch {
-            try {
-                Log.d("HomeContainerViewModel", "Force starting spam import...")
-                spamImportManager.forceStartImport()
-            } catch (e: Exception) {
-                Log.e("HomeContainerViewModel", "Error force starting spam import", e)
-            }
-        }
-    }
-    
-    /**
-     * Stop import (cho admin/debug)
-     */
-    fun stopSpamImport() {
-        viewModelScope.launch {
-            try {
-                Log.d("HomeContainerViewModel", "Stopping spam import...")
-                spamImportManager.stopImport()
-            } catch (e: Exception) {
-                Log.e("HomeContainerViewModel", "Error stopping spam import", e)
-            }
-        }
-    }
-    
-    /**
-     * Lấy trạng thái import hiện tại
-     */
-    fun getSpamImportStatus() = spamImportManager.getImportStatus()
-    
-    /**
-     * Kiểm tra có đang import không
-     */
-    fun isSpamImporting() = spamImportManager.isCurrentlyImporting()
+//    private fun startBackgroundSpamImport() {
+//        viewModelScope.launch {
+//            try {
+//                Log.d("HomeContainerViewModel", "Starting background spam import...")
+//
+//                // Kiểm tra xem có đang import không
+//                if (!spamImportManager.isCurrentlyImporting()) {
+//                    // Bắt đầu import ngầm
+//                    spamImportManager.startImport()
+//                    Log.d("HomeContainerViewModel", "Background spam import started successfully")
+//                } else {
+//                    Log.d("HomeContainerViewModel", "Spam import already in progress, skipping...")
+//                }
+//
+//                // Observe progress để log
+//                spamImportManager.getProgressStateFlow().collect { progress ->
+//                    if (progress.isImporting) {
+//                        Log.d("HomeContainerViewModel", "Spam import progress: ${progress.progressPercentage}% - ${progress.importedRecords}/${progress.totalRecords} records")
+//                    } else if (progress.progressPercentage >= 100) {
+//                        Log.d("HomeContainerViewModel", "Spam import completed successfully!")
+//                    }
+//                }
+//
+//            } catch (e: Exception) {
+//                Log.e("HomeContainerViewModel", "Error starting background spam import", e)
+//            }
+//        }
+//    }
+//
+//    /**
+//     * Force start import (cho admin/debug)
+//     */
+//    fun forceStartSpamImport() {
+//        viewModelScope.launch {
+//            try {
+//                Log.d("HomeContainerViewModel", "Force starting spam import...")
+//                spamImportManager.forceStartImport()
+//            } catch (e: Exception) {
+//                Log.e("HomeContainerViewModel", "Error force starting spam import", e)
+//            }
+//        }
+//    }
+//
+//    /**
+//     * Stop import (cho admin/debug)
+//     */
+//    fun stopSpamImport() {
+//        viewModelScope.launch {
+//            try {
+//                Log.d("HomeContainerViewModel", "Stopping spam import...")
+//                spamImportManager.stopImport()
+//            } catch (e: Exception) {
+//                Log.e("HomeContainerViewModel", "Error stopping spam import", e)
+//            }
+//        }
+//    }
+//
+//    /**
+//     * Lấy trạng thái import hiện tại
+//     */
+//    fun getSpamImportStatus() = spamImportManager.getImportStatus()
+//
+//    /**
+//     * Kiểm tra có đang import không
+//     */
+//    fun isSpamImporting() = spamImportManager.isCurrentlyImporting()
 
     private suspend fun addTestPhone(){
         try {
@@ -263,81 +263,81 @@ class HomeContainerViewModel @Inject constructor(
 //        Log.d("HomeContainerViewModel", "Cleared spam list cache")
 //    }
 //
-//    private suspend fun checkAuthenticationStatus(): Boolean {
-//        return try {
-//            // Kiểm tra xem có token không
-//            val userSetting = userSettingRepository.getUserSetting().firstOrNull()
-//            val sessionToken = userSetting?.sessionToken
-//
-//            if (sessionToken.isNullOrEmpty()) {
-//                Log.d("HomeContainerViewModel", "No session token found")
-//                return false
-//            }
-//
-//            // Validate token bằng API checkToken
-//            val checkTokenParam = createCheckTokenParam()
-//            val result = checkTokenUseCase.execute(checkTokenParam)
-//
-//            result.fold(
-//                onSuccess = { response ->
-//                    Log.d("HomeContainerViewModel", "Token validation successful")
-//                    true
-//                },
-//                onFailure = { throwable ->
-//                    Log.e("HomeContainerViewModel", "Token validation failed: ${throwable.message}")
-//                    // Nếu token invalid, clear nó và clear cache
-//                    if (throwable.message?.contains("401") == true) {
-//                        clearInvalidToken()
+    private suspend fun checkAuthenticationStatus(): Boolean {
+        return try {
+            // Kiểm tra xem có token không
+            val userSetting = userSettingRepository.getUserSetting().firstOrNull()
+            val sessionToken = userSetting?.sessionToken
+
+            if (sessionToken.isNullOrEmpty()) {
+                Log.d("HomeContainerViewModel", "No session token found")
+                return false
+            }
+
+            // Validate token bằng API checkToken
+            val checkTokenParam = createCheckTokenParam()
+            val result = checkTokenUseCase.execute(checkTokenParam)
+
+            result.fold(
+                onSuccess = { response ->
+                    Log.d("HomeContainerViewModel", "Token validation successful")
+                    true
+                },
+                onFailure = { throwable ->
+                    Log.e("HomeContainerViewModel", "Token validation failed: ${throwable.message}")
+                    // Nếu token invalid, clear nó và clear cache
+                    if (throwable.message?.contains("401") == true) {
+                        clearInvalidToken()
 //                        clearSpamListCache()
-//                    }
-//                    false
-//                }
-//            )
-//        } catch (e: Exception) {
-//            Log.e("HomeContainerViewModel", "Error checking authentication status", e)
-//            false
-//        }
-//    }
+                    }
+                    false
+                }
+            )
+        } catch (e: Exception) {
+            Log.e("HomeContainerViewModel", "Error checking authentication status", e)
+            false
+        }
+    }
 //
-//    private fun createCheckTokenParam(): CheckTokenParam {
-//        return CheckTokenParam(
-//            actionType = 1,
-//            appVersion = getAppVersion(),
-//            deviceModel = Build.MODEL,
-//            osName = "Android",
-//            osVersion = Build.VERSION.RELEASE,
-//            language = null,
-//            timezone = null,
-//            networkType = null,
-//            carrier = null
-//        )
-//    }
+    private fun createCheckTokenParam(): CheckTokenParam {
+        return CheckTokenParam(
+            actionType = 1,
+            appVersion = getAppVersion(),
+            deviceModel = Build.MODEL,
+            osName = "Android",
+            osVersion = Build.VERSION.RELEASE,
+            language = null,
+            timezone = null,
+            networkType = null,
+            carrier = null
+        )
+    }
 //
-//    private fun getAppVersion(): String {
-//        return try {
-//            val packageManager = context.packageManager
-//            val packageName = context.packageName
-//            val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-//                packageManager.getPackageInfo(packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0))
-//            } else {
-//                packageManager.getPackageInfo(packageName, 0)
-//            }
-//            packageInfo.versionName ?: "1.0.0"
-//        } catch (e: Exception) {
-//            "1.0.0"
-//        }
-//    }
+    private fun getAppVersion(): String {
+        return try {
+            val packageManager = context.packageManager
+            val packageName = context.packageName
+            val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getPackageInfo(packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0))
+            } else {
+                packageManager.getPackageInfo(packageName, 0)
+            }
+            packageInfo.versionName ?: "1.0.0"
+        } catch (e: Exception) {
+            "1.0.0"
+        }
+    }
 //
-//    private fun clearInvalidToken() {
-//        viewModelScope.launch {
-//            try {
-//                userSettingRepository.clearUserSetting()
-//                Log.d("HomeContainerViewModel", "Cleared invalid token")
-//            } catch (e: Exception) {
-//                Log.e("HomeContainerViewModel", "Error clearing invalid token", e)
-//            }
-//        }
-//    }
+    private fun clearInvalidToken() {
+        viewModelScope.launch {
+            try {
+                userSettingRepository.clearUserSetting()
+                Log.d("HomeContainerViewModel", "Cleared invalid token")
+            } catch (e: Exception) {
+                Log.e("HomeContainerViewModel", "Error clearing invalid token", e)
+            }
+        }
+    }
 //
 //    fun initSpamList() {
 //        // Kiểm tra nếu đang loading hoặc đã thành công thì không làm gì
