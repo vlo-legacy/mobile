@@ -34,9 +34,11 @@ import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Status
 import retrofit2.HttpException
 import javax.inject.Inject
+import com.f19.domain.usecase.user.GetAboutUseCase
+
 import kotlin.Result
 
-class GetAboutUseCase @Inject constructor(
+class GetAboutUseCaseImpl @Inject constructor(
     private val repo: UserRepository
 ) : GetAboutUseCase {
 
