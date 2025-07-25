@@ -73,3 +73,8 @@ data class FCMParam(
     val fcmToken: String,         // FCM token dùng để gửi thông báo
     val platform: String          // Nền tảng thiết bị (ví dụ: "ios", "android")
 )
+enum class InputAbout {
+    PRIVACY_POLICY,
+    TOF,
+    USER_GUIDE,
+}

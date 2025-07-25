@@ -167,4 +167,6 @@ interface UserApi {
     suspend fun notification(
         @Body body: FCMParam
     ): FCMResponse
+    @GET("{section}")
+    suspend fun getAbout(@Path("section") section: String): String
 }

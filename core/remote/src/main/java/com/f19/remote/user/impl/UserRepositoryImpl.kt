@@ -25,6 +25,7 @@ import com.f19.model.response.FCMParam
 import com.f19.model.response.FCMResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetListBankResponse
+import com.f19.model.response.InputAbout
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SocialMediaResponse
@@ -161,4 +162,13 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun getNotification(fcmParam: FCMParam): FCMResponse =
         userApi.notification(fcmParam)
+
+    override suspend fun getAbout(inputAbout: InputAbout): String {
+        val section = when (inputAbout) {
+            InputAbout.PRIVACY_POLICY -> "v1/policy/webview/TERMS_OF_SERVICE"  // Adjust to match your actual endpoint, e.g., "privacy-policy" or "privacy_policy"
+            InputAbout.TOF -> "v1/policy/webview/PRIVACY_POLICY"
+            InputAbout.USER_GUIDE -> "v1/policy/webview/TERMS_OF_USE"
+        }
+        return userApi.getAbout(section)
+    }
 }
