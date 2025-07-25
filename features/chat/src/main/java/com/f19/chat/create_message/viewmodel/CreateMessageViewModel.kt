@@ -110,7 +110,7 @@ class CreateMessageViewModel @Inject constructor(
                     phone.value.replace(" ", "").replace("-", "").replace("(", "").replace(")", "").contains(cleanedQuery)
                 }
             }
-        }
+            }
         _state.update { it.copy(matchingContacts = matches) }
     }
 

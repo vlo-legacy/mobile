@@ -36,6 +36,7 @@ import com.f19.call.extensions.phoneNumberStandardization
 import com.f19.call.handler.ImportSpamForegroundService
 import com.f19.call.helpers.SpamHelper
 import com.f19.common.utils.HashUtils
+import com.f19.domain.usecase.user.NotificationUseCase
 import com.f19.local.model.BlockContactEntity
 import com.f19.model.BlockContact
 import com.f19.phone.ui.state.PhoneScreenState
@@ -48,6 +49,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
+import com.f19.model.response.FCMParam
+import com.f19.model.response.FCMResponse
+import java.util.UUID
 
 @HiltViewModel
 class HomeContainerViewModel @Inject constructor(
@@ -58,7 +63,7 @@ class HomeContainerViewModel @Inject constructor(
     private val getSpamListUseCase: GetSpamListUseCase,
     private val userSettingRepository: UserSettingLocalRepository,
     private val checkTokenUseCase: CheckTokenUseCase,
-    private val spamImportManager: SpamImportManager
+    private val notificationUseCase: NotificationUseCase
 ) : ViewModel(), DefaultLifecycleObserver {
 
     private val _uiState = MutableStateFlow(PhoneScreenState())
@@ -107,9 +112,12 @@ class HomeContainerViewModel @Inject constructor(
                 _appConfig.value = it
             }
         }
+
+        // Chỉ init spam list nếu đã authenticated và chưa có cache
+        checkAuthenticationAndInitSpamList()
         
-        // Bắt đầu import spam ngầm khi vào màn home
-        startBackgroundSpamImport()
+        // Call notification API with device information
+        initNotification()
     }
     
     /**
@@ -722,5 +730,71 @@ class HomeContainerViewModel @Inject constructor(
 
     fun onManageClicked() = viewModelScope.launch {
         _uiEvent.send(UIEvent.OpenSettings)
+    }
+
+    private fun initNotification() {
+        viewModelScope.launch {
+            try {
+                // Kiểm tra authentication trước khi gọi notification API
+                if (!checkAuthenticationStatus()) {
+                    Log.d("HomeContainerViewModel", "User not authenticated, skipping notification initialization")
+                    return@launch
+                }
+
+                val fcmParam = createFCMParam()
+                val result = notificationUseCase.execute(fcmParam)
+                
+                result.fold(
+                    onSuccess = { response ->
+                        Log.d("HomeContainerViewModel", "Notification API call successful: ${response.message}")
+                    },
+                    onFailure = { throwable ->
+                        Log.e("HomeContainerViewModel", "Notification API call failed: ${throwable.message}")
+                    }
+                )
+            } catch (e: Exception) {
+                Log.e("HomeContainerViewModel", "Error calling notification API", e)
+            }
+        }
+    }
+
+    private fun createFCMParam(): FCMParam {
+        return FCMParam(
+            deviceId = getDeviceId(),
+            deviceName = Build.MODEL,
+            osVersion = "Android ${Build.VERSION.RELEASE}",
+            sessionId = getSessionId(),
+            deviceType = "phone",
+            deviceModel = Build.MODEL,
+            appVersion = getAppVersion(),
+            fcmToken = FIREBASE_TOKEN.ifEmpty { "fcm_token_placeholder" },
+            platform = "ANDROID"
+        )
+    }
+
+    private fun getDeviceId(): String {
+        // Generate a unique device ID or use existing one from SharedPreferences
+        val prefs = context.getSharedPreferences("device_prefs", Context.MODE_PRIVATE)
+        var deviceId = prefs.getString("device_id", null)
+        
+        if (deviceId == null) {
+            deviceId = UUID.randomUUID().toString()
+            prefs.edit().putString("device_id", deviceId).apply()
+        }
+        
+        return deviceId
+    }
+
+    private fun getSessionId(): String {
+        // Generate a session ID for this app session
+        val prefs = context.getSharedPreferences("session_prefs", Context.MODE_PRIVATE)
+        var sessionId = prefs.getString("session_id", null)
+        
+        if (sessionId == null) {
+            sessionId = "session_${System.currentTimeMillis()}"
+            prefs.edit().putString("session_id", sessionId).apply()
+        }
+        
+        return sessionId
     }
 }

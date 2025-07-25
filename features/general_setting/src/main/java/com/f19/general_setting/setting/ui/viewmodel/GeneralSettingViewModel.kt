@@ -135,8 +135,8 @@ class GeneralSettingViewModel @Inject constructor(
             is GeneralSettingEvent.NotificationClicked -> {
                 navController?.navigate(Destination.SettingNotification.path)
             }
-            is GeneralSettingEvent.SupportClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến Liên hệ hỗ trợ") }
+            is GeneralSettingEvent.UserGuide -> {
+                navController?.navigate(Destination.UserGuide.path)
             }
             is GeneralSettingEvent.ShareClicked -> {
                 navController?.let { controller ->
@@ -154,14 +154,17 @@ class GeneralSettingViewModel @Inject constructor(
             is GeneralSettingEvent.SearchRegistrationClicked -> {
                 navController?.navigate(Destination.ViewedMe.path)
             }
+            is GeneralSettingEvent.SupportClicked -> {
+//                navController?.navigate(Destination.ViewedMe.path)
+            }
             is GeneralSettingEvent.ManageSTKClicked -> {
                 navController?.navigate(Destination.BlackList.path)
             }
-            is GeneralSettingEvent.EditFilterClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến Chỉnh sửa bộ lọc") }
+            is GeneralSettingEvent.PrivacyPolicy -> {
+                navController?.navigate(Destination.PrivacyPolicy.path)
             }
-            is GeneralSettingEvent.ShowVLOClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến cài đặt Hiển thị VLO") }
+            is GeneralSettingEvent.TermsOfService -> {
+                navController?.navigate(Destination.TermsOfService.path)
             }
             is GeneralSettingEvent.DeleteAccountClicked -> {
                 _state.update { it.copy(isLoading = true) }

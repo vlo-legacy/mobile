@@ -33,8 +33,8 @@ object RemoteModule {
 
     @Provides
     @Singleton
-    fun provideUserRepository(userApi: UserApi): UserRepository =
-        UserRepositoryImpl(userApi)
+    fun provideUserRepository(userApi: UserApi, baseUrl: String): UserRepository =
+        UserRepositoryImpl(userApi, baseUrl)
 
     @Provides
     @Singleton

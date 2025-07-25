@@ -88,4 +88,10 @@ dependencies {
     implementation("org.greenrobot:eventbus:3.3.1")
     implementation(libs.coil.kt.coil.compose)
     implementation(libs.coil)
+
+    // Emoji libraries
+    implementation("androidx.emoji2:emoji2:1.5.0")
+    implementation("androidx.emoji2:emoji2-views:1.5.0")
+    implementation("androidx.emoji2:emoji2-views-helper:1.5.0")
+    implementation("androidx.emoji2:emoji2-emojipicker:1.5.0")
 }

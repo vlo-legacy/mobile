@@ -27,6 +27,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.retrofit)
     implementation (libs.converter.gson)
+    implementation("com.squareup.retrofit2:converter-scalars:2.11.0")
     implementation(libs.hilt.android)
     kapt(libs.hilt.android.compiler)
     implementation (libs.squareup.okhttp3)

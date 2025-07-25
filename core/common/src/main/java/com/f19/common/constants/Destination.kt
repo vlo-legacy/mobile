@@ -57,6 +57,9 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object Setting : Destination(path = "setting"){}
     data object MyProfile : Destination(path = "my_profile"){}
     data object GeneralSetting : Destination(path = "general_setting"){}
+    data object TermsOfService : Destination(path = "terms_of_service"){}
+    data object UserGuide : Destination(path = "user_guide"){}
+    data object PrivacyPolicy : Destination(path = "privacy_policy"){}
     data object SettingNotification : Destination(path = "setting_notification"){}
     data object ViewedMe : Destination(path = "viewed_me"){}
     data object BlackList : Destination(path = "black_list"){}

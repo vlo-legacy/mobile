@@ -15,8 +15,10 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
-import com.f19.common.BlockedNumbersManager
 import com.f19.common.Events
+import com.f19.common.SpamMemoryManager
+import com.f19.call.extensions.toStandardPhoneNumber
+import com.f19.call.helpers.SpamHelper
 import org.greenrobot.eventbus.EventBus
 
 class SmsReceiver : BroadcastReceiver() {
@@ -76,16 +78,24 @@ class SmsReceiver : BroadcastReceiver() {
                 val messageId = uri?.lastPathSegment?.toLong() ?: 0L
                 android.util.Log.d("SmsReceiver", "Inserted SMS with messageId=$messageId")
 
-                // Gửi sự kiện EventBus để cập nhật hội thoại
-                EventBus.getDefault().post(Events.RefreshConversations())
-                android.util.Log.d("SmsReceiver", "Posted RefreshConversations event")
-
-                // Chỉ hiển thị thông báo nếu số không bị chặn
-                if (!BlockedNumbersManager.isNumberBlocked(context, address)) {
-                    showNotification(context, threadId, address, body, messageId, read == 1)
+                // Kiểm tra số có phải spam không
+                val isSpam = SpamHelper(context).checkSpamSync(address.toStandardPhoneNumber())
+                
+                // Nếu là spam, lưu vào SpamMemoryManager
+                if (isSpam) {
+                    SpamMemoryManager.addSpamNumber(context, address)
+                    android.util.Log.d("SmsReceiver", "Spam number $address added to memory, no notification shown")
                 } else {
-                    android.util.Log.d("SmsReceiver", "Blocked number $address, no notification shown")
+                    // Nếu không phải spam, đảm bảo rằng nó không còn trong danh sách spam memory
+                    SpamMemoryManager.removeSpamNumber(context, address)
+                    // Chỉ hiển thị thông báo nếu số không phải spam
+                    showNotification(context, threadId, address, body, messageId, false)
                 }
+
+                // Gửi sự kiện EventBus để cập nhật hội thoại (sau khi đã cập nhật SpamMemoryManager)
+                EventBus.getDefault().post(Events.RefreshConversations())
+                android.util.Log.d("SmsReceiver", "Posted RefreshConversations event after spam check")
+//                showNotification(context, threadId, address, body, messageId, read == 1)
             } catch (e: SecurityException) {
                 android.util.Log.e("SmsReceiver", "SecurityException: ${e.message}")
                 e.printStackTrace()
