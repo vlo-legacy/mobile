@@ -44,6 +44,7 @@ import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Url
 
 interface UserApi {
     @Headers(
@@ -167,6 +168,6 @@ interface UserApi {
     suspend fun notification(
         @Body body: FCMParam
     ): FCMResponse
-    @GET("{section}")
-    suspend fun getAbout(@Path("section") section: String): String
+    @GET
+    suspend fun getAbout(@Url url: String): String
 }

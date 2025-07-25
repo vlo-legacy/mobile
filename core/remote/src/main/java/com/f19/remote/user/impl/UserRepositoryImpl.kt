@@ -42,7 +42,8 @@ import javax.inject.Inject
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
 class UserRepositoryImpl @Inject constructor(
-    private val userApi: UserApi
+    private val userApi: UserApi,
+    @JvmSuppressWildcards private val baseUrl: String
 ) : UserRepository {
 //    override suspend fun register(request: RegisterRequest): RegisterResponse =
 //        userApi.registerUser(request)
@@ -165,10 +166,12 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun getAbout(inputAbout: InputAbout): String {
         val section = when (inputAbout) {
-            InputAbout.PRIVACY_POLICY -> "v1/policy/webview/TERMS_OF_SERVICE"  // Adjust to match your actual endpoint, e.g., "privacy-policy" or "privacy_policy"
-            InputAbout.TOF -> "v1/policy/webview/PRIVACY_POLICY"
-            InputAbout.USER_GUIDE -> "v1/policy/webview/TERMS_OF_USE"
+            InputAbout.PRIVACY_POLICY -> "cms/v1/policy/webview/PRIVACY_POLICY"
+            InputAbout.TOF -> "cms/v1/policy/webview/TERMS_OF_SERVICE"
+            InputAbout.USER_GUIDE -> "cms/v1/policy/webview/TERMS_OF_USE"
         }
-        return userApi.getAbout(section)
+        // Sử dụng base URL từ dependency injection
+        val fullUrl = "$baseUrl$section"
+        return userApi.getAbout(fullUrl)
     }
 }

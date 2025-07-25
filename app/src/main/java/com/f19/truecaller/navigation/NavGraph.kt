@@ -39,9 +39,12 @@ import com.f19.general_setting.change_language.navigation.changeLanguage
 import com.f19.general_setting.detail_black_list_account_number.navigation.detailBlackListAccountNumber
 import com.f19.general_setting.edit_black_list_account_number.navigation.editBlackListAccountNumber
 import com.f19.general_setting.list_block.navigation.listBlock
+import com.f19.general_setting.privacy_policy.navigation.privacyPolicy
 import com.f19.general_setting.profile.navigation.myProfile
 import com.f19.general_setting.setting.navigation.generalSetting
 import com.f19.general_setting.setting_notification.navigation.settingNotification
+import com.f19.general_setting.terms_of_service.navigation.termsOfService
+import com.f19.general_setting.user_guide.navigation.userGuide
 import com.f19.general_setting.viewed_me.navigation.viewedMe
 import com.f19.home_container.navigation.homeContainer
 import com.f19.search_screen.navigation.search
@@ -127,6 +130,9 @@ fun NavGraph(
             detailBlackListAccountNumber(navController = navHostController)
             editBlackListAccountNumber(navController = navHostController)
             changeLanguage(navController = navHostController)
+            privacyPolicy(navController = navHostController)
+            termsOfService(navController = navHostController)
+            userGuide(navController = navHostController)
         }
         navigation(
             startDestination = Destination.Message.path,

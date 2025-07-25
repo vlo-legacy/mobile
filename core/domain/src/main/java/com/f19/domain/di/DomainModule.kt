@@ -36,6 +36,7 @@ import com.f19.domain.usecase.user.CreateNameUseCase
 import com.f19.domain.usecase.user.DeleteAccountUseCase
 import com.f19.domain.usecase.user.DeleteItemBlackListUseCase
 import com.f19.domain.usecase.user.EditItemListBankUseCase
+import com.f19.domain.usecase.user.GetAboutUseCase
 import com.f19.domain.usecase.user.GetBlackListUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.domain.usecase.user.GetListBankUseCase
@@ -61,6 +62,7 @@ import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
 import com.f19.domain.usecase.user.impl.DeleteAccountUseCaseImpl
 import com.f19.domain.usecase.user.impl.DeleteItemBlackListUseCaseImpl
 import com.f19.domain.usecase.user.impl.EditItemListBankUseCaseImpl
+import com.f19.domain.usecase.user.impl.GetAboutUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetBlackListUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetCountryUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetListBankUseCaseImpl
@@ -349,4 +351,10 @@ object DomainModule {
         userRepository: UserRepository,
     ): NotificationUseCase =
         NotificationUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideGetAboutUseCase(
+        userRepository: UserRepository,
+    ): GetAboutUseCase =
+        GetAboutUseCaseImpl(userRepository)
 }
