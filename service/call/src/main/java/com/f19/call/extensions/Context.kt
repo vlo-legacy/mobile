@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.role.RoleManager
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.media.AudioManager
@@ -25,6 +26,8 @@ import android.telephony.SubscriptionManager
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.loader.content.CursorLoader
+//import com.f19.call.handler.INTENT_COMMAND
+import com.f19.call.handler.ImportSpamForegroundService
 import com.f19.call.helpers.BaseConfig
 import com.f19.call.helpers.Config
 import com.f19.call.helpers.MyContactsContentProvider
@@ -365,4 +368,21 @@ fun Context.getSimInfo(): List<SIMInfo> {
     }
 
     return simInfos
+}
+
+fun Context.foregroundStartService(command: String) {
+    val intent = Intent(this, ImportSpamForegroundService::class.java)
+    if (command == "Start") {
+//        intent.putExtra(INTENT_COMMAND, command)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent)
+        } else {
+            startService(intent)
+        }
+    } else if (command == "Exit") {
+//        intent.putExtra(INTENT_COMMAND, command)
+
+        stopService(intent)
+    }
 }

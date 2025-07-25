@@ -1,6 +1,7 @@
 package com.f19.home_container.ui.viewmodel
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -30,7 +31,9 @@ import android.util.Base64
 import android.os.Build
 import com.f19.call.db_auto.scheduler.SpamSyncScheduler
 import com.f19.call.extensions.blockContactDB
+import com.f19.call.extensions.foregroundStartService
 import com.f19.call.extensions.phoneNumberStandardization
+import com.f19.call.handler.ImportSpamForegroundService
 import com.f19.call.helpers.SpamHelper
 import com.f19.common.utils.HashUtils
 import com.f19.local.model.BlockContactEntity
@@ -96,7 +99,7 @@ class HomeContainerViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-//            addTestPhone()
+            addTestPhone()
         }
 
         viewModelScope.launch {
@@ -113,47 +116,53 @@ class HomeContainerViewModel @Inject constructor(
      * Bắt đầu import spam trong background
      */
     private fun startBackgroundSpamImport() {
-        viewModelScope.launch {
-            try {
-                Log.d("HomeContainerViewModel", "Starting background spam import...")
-                
-                // Kiểm tra xem có đang import không
-                if (!spamImportManager.isCurrentlyImporting()) {
-                    // Bắt đầu import ngầm
-                    spamImportManager.startImport()
-                    Log.d("HomeContainerViewModel", "Background spam import started successfully")
-                } else {
-                    Log.d("HomeContainerViewModel", "Spam import already in progress, skipping...")
-                }
-                
-                // Observe progress để log
-                spamImportManager.getProgressStateFlow().collect { progress ->
-                    if (progress.isImporting) {
-                        Log.d("HomeContainerViewModel", "Spam import progress: ${progress.progressPercentage}% - ${progress.importedRecords}/${progress.totalRecords} records")
-                    } else if (progress.progressPercentage >= 100) {
-                        Log.d("HomeContainerViewModel", "Spam import completed successfully!")
-                    }
-                }
-                
-            } catch (e: Exception) {
-                Log.e("HomeContainerViewModel", "Error starting background spam import", e)
-            }
-        }
+
+        context.foregroundStartService("Start")
+
+//        viewModelScope.launch {
+//            try {
+//                Log.d("HomeContainerViewModel", "Starting background spam import...")
+//
+//                // Kiểm tra xem có đang import không hoặc cần resume không
+//                val isCurrentlyImporting = spamImportManager.isCurrentlyImporting()
+//                val shouldResume = spamImportManager.shouldResumeImport()
+//
+//                if (!isCurrentlyImporting && shouldResume) {
+//                    // Resume import đã bị dừng
+//                    spamImportManager.startImport()
+//                    Log.d("HomeContainerViewModel", "Background spam import resumed successfully")
+//                } else {
+//                    spamImportManager.forceStartImport()
+//                }
+//
+//                // Observe progress để log
+//                spamImportManager.getProgressStateFlow().collect { progress ->
+//                    if (progress.isImporting) {
+//                        Log.d("HomeContainerViewModel", "Spam import progress: ${progress.progressPercentage}% - ${progress.importedRecords}/${progress.totalRecords} records")
+//                    } else if (progress.progressPercentage >= 100) {
+//                        Log.d("HomeContainerViewModel", "Spam import completed successfully!")
+//                    }
+//                }
+//
+//            } catch (e: Exception) {
+//                Log.e("HomeContainerViewModel", "Error starting background spam import", e)
+//            }
+//        }
     }
-    
+
     /**
      * Force start import (cho admin/debug)
      */
-    fun forceStartSpamImport() {
-        viewModelScope.launch {
-            try {
-                Log.d("HomeContainerViewModel", "Force starting spam import...")
-                spamImportManager.forceStartImport()
-            } catch (e: Exception) {
-                Log.e("HomeContainerViewModel", "Error force starting spam import", e)
-            }
-        }
-    }
+//    fun forceStartSpamImport() {
+//        viewModelScope.launch {
+//            try {
+//                Log.d("HomeContainerViewModel", "Force starting spam import...")
+//                spamImportManager.forceStartImport()
+//            } catch (e: Exception) {
+//                Log.e("HomeContainerViewModel", "Error force starting spam import", e)
+//            }
+//        }
+//    }
     
     /**
      * Stop import (cho admin/debug)

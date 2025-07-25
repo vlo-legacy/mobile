@@ -17,6 +17,7 @@ class SpamImportProgressTracker(private val context: Context) {
         private const val KEY_IMPORTED_RECORDS = "imported_records"
         private const val KEY_IS_IMPORTING = "is_importing"
         private const val KEY_LAST_UPDATE_TIME = "last_update_time"
+        private const val KEY_IMPORT_COMPLETED = "import_completed"
     }
     
     private val prefs: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -32,37 +33,24 @@ class SpamImportProgressTracker(private val context: Context) {
             .putLong(KEY_IMPORTED_RECORDS, 0)
             .putBoolean(KEY_IS_IMPORTING, true)
             .putLong(KEY_LAST_UPDATE_TIME, System.currentTimeMillis())
-            .apply()
+            .commit()
         
         updateProgressState()
-        Log.d("SpamImportProgress", "Started import: $totalPages pages, $totalRecords records")
+        Log.d("HomeContainerViewModel", "Started import: $totalPages pages, $totalRecords records")
     }
     
     fun updateProgress(currentPage: Int, importedRecords: Long) {
+        val validCurrentPage = if (currentPage >= 0) currentPage else 0
+        val validImportedRecords = if (importedRecords >= 0) importedRecords else 0
+        
         prefs.edit()
-            .putInt(KEY_CURRENT_PAGE, currentPage)
-            .putLong(KEY_IMPORTED_RECORDS, importedRecords)
+            .putInt(KEY_CURRENT_PAGE, validCurrentPage)
+            .putLong(KEY_IMPORTED_RECORDS, validImportedRecords)
             .putLong(KEY_LAST_UPDATE_TIME, System.currentTimeMillis())
-            .apply()
+            .commit()
         
         updateProgressState()
-        Log.d("SpamImportProgress", "Progress: $currentPage pages, $importedRecords records")
-    }
-    
-    fun completeImport() {
-        prefs.edit()
-            .putBoolean(KEY_IS_IMPORTING, false)
-            .putLong(KEY_LAST_UPDATE_TIME, System.currentTimeMillis())
-            .apply()
-        
-        updateProgressState()
-        Log.d("SpamImportProgress", "Import completed")
-    }
-    
-    fun resetProgress() {
-        prefs.edit().clear().apply()
-        updateProgressState()
-        Log.d("SpamImportProgress", "Progress reset")
+        Log.d("HomeContainerViewModel", "Progress updated: page $validCurrentPage, records $validImportedRecords")
     }
     
     private fun updateProgressState() {
@@ -91,7 +79,93 @@ class SpamImportProgressTracker(private val context: Context) {
     }
     
     fun isCurrentlyImporting(): Boolean {
-        return prefs.getBoolean(KEY_IS_IMPORTING, false)
+        val isImporting = prefs.getBoolean(KEY_IS_IMPORTING, false)
+        val isCompleted = prefs.getBoolean(KEY_IMPORT_COMPLETED, false)
+        
+        // Nếu đã hoàn thành thì không còn importing
+        if (isCompleted) return false
+        
+        // Nếu flag importing = true, kiểm tra thêm xem có progress gần đây không
+        if (isImporting) {
+            val lastUpdateTime = prefs.getLong(KEY_LAST_UPDATE_TIME, 0)
+            val currentTime = System.currentTimeMillis()
+            val timeDiff = currentTime - lastUpdateTime
+            
+            // Nếu không có update trong 30 phút, coi như đã dừng
+            if (timeDiff > 30 * 60 * 1000) {
+                Log.w("HomeContainerViewModel", "Import seems to be stuck (no update for ${timeDiff/1000/60} minutes), marking as not importing")
+                return false
+            }
+        }
+        
+        return isImporting
+    }
+    
+    fun isImportCompleted(): Boolean {
+        return prefs.getBoolean(KEY_IMPORT_COMPLETED, false)
+    }
+    
+    fun shouldResumeImport(): Boolean {
+        val isCompleted = isImportCompleted()
+        val currentPage = prefs.getInt(KEY_CURRENT_PAGE, 0)
+        val totalPages = prefs.getInt(KEY_TOTAL_PAGES, 0)
+        
+        // Nếu đã hoàn thành hoặc chưa có thông tin pagination thì không cần resume
+        if (isCompleted || totalPages == 0) {
+            return false
+        }
+        
+        // Nếu current page < total pages thì cần resume
+        val needsResume = currentPage < totalPages
+        
+        if (needsResume) {
+            Log.d("HomeContainerViewModel", "Should resume import: currentPage=$currentPage, totalPages=$totalPages")
+        }
+        
+        return needsResume
+    }
+    
+    fun getSavedPaginationInfo(): Triple<Long, Int, Int>? {
+        val totalRecords = prefs.getLong(KEY_TOTAL_RECORDS, 0)
+        val totalPages = prefs.getInt(KEY_TOTAL_PAGES, 0)
+        
+        if (totalPages == 0) return null
+        
+        return Triple(totalRecords, 10000, totalPages)
+    }
+    
+    fun getSavedCurrentPage(): Int {
+        return prefs.getInt(KEY_CURRENT_PAGE, 0)
+    }
+    
+    fun getSavedImportedRecords(): Long {
+        return prefs.getLong(KEY_IMPORTED_RECORDS, 0)
+    }
+    
+    fun markImportCompleted() {
+        prefs.edit()
+            .putBoolean(KEY_IMPORT_COMPLETED, true)
+            .putBoolean(KEY_IS_IMPORTING, false)
+            .putLong(KEY_LAST_UPDATE_TIME, System.currentTimeMillis())
+            .commit()
+        
+        updateProgressState()
+        Log.d("HomeContainerViewModel", "Import marked as completed")
+    }
+    
+    fun resetImportProgress() {
+        prefs.edit()
+            .remove(KEY_TOTAL_PAGES)
+            .remove(KEY_CURRENT_PAGE)
+            .remove(KEY_TOTAL_RECORDS)
+            .remove(KEY_IMPORTED_RECORDS)
+            .remove(KEY_IS_IMPORTING)
+            .remove(KEY_IMPORT_COMPLETED)
+            .remove(KEY_LAST_UPDATE_TIME)
+            .commit()
+        
+        updateProgressState()
+        Log.d("HomeContainerViewModel", "Import progress reset")
     }
 }
 

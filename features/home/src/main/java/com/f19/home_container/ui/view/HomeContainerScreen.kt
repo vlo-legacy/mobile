@@ -237,7 +237,8 @@ fun HomeContainerScreen(
             Manifest.permission.POST_NOTIFICATIONS,
             Manifest.permission.SYSTEM_ALERT_WINDOW,
             Manifest.permission.ANSWER_PHONE_CALLS,
-            Manifest.permission.SEND_SMS
+            Manifest.permission.SEND_SMS,
+            Manifest.permission.FOREGROUND_SERVICE_DATA_SYNC
         )
     )
 

@@ -18,68 +18,55 @@ class SpamImportManager @Inject constructor(
     private val workManager = WorkManager.getInstance(context)
     private val progressTracker = SpamImportProgressTracker(context)
     
-    /**
-     * Bắt đầu import 10 triệu số spam
-     */
     fun startImport() {
         try {
-            Log.d("SpamImportManager", "Starting spam import...")
+            Log.d("HomeContainerViewModel", "Starting spam import...")
             SpamSyncScheduler.initSpamListSync(context)
         } catch (e: Exception) {
-            Log.e("SpamImportManager", "Error starting spam import", e)
+            Log.e("HomeContainerViewModel", "Error starting spam import", e)
         }
     }
     
-    /**
-     * Dừng tất cả các task import đang chạy
-     */
     fun stopImport() {
         try {
-            Log.d("SpamImportManager", "Stopping spam import...")
+            Log.d("HomeContainerViewModel", "Stopping spam import...")
             SpamSyncScheduler.cancelAllSpamSync(context)
-            progressTracker.resetProgress()
+            progressTracker.resetImportProgress()
         } catch (e: Exception) {
-            Log.e("SpamImportManager", "Error stopping spam import", e)
+            Log.e("HomeContainerViewModel", "Error stopping spam import", e)
         }
     }
     
-    /**
-     * Reset import flag để có thể import lại
-     */
     fun resetImportFlag() {
         try {
-            Log.d("SpamImportManager", "Resetting import flag...")
+            Log.d("HomeContainerViewModel", "Resetting import flag...")
             SpamSyncScheduler.resetSpamImportFlag(context)
-            progressTracker.resetProgress()
+            progressTracker.resetImportProgress()
         } catch (e: Exception) {
-            Log.e("SpamImportManager", "Error resetting import flag", e)
+            Log.e("HomeContainerViewModel", "Error resetting import flag", e)
         }
     }
     
-    /**
-     * Lấy trạng thái progress hiện tại
-     */
     fun getCurrentProgress(): SpamImportProgress {
         return progressTracker.getCurrentProgress()
     }
     
-    /**
-     * Lấy StateFlow để observe progress
-     */
     fun getProgressStateFlow(): StateFlow<SpamImportProgress> {
         return progressTracker.progressState
     }
     
-    /**
-     * Kiểm tra xem có đang import không
-     */
     fun isCurrentlyImporting(): Boolean {
         return progressTracker.isCurrentlyImporting()
     }
     
-    /**
-     * Lấy thông tin chi tiết về tiến độ import
-     */
+    fun isImportCompleted(): Boolean {
+        return progressTracker.isImportCompleted()
+    }
+    
+    fun shouldResumeImport(): Boolean {
+        return progressTracker.shouldResumeImport()
+    }
+    
     fun getImportStatus(): ImportStatus {
         val progress = getCurrentProgress()
         return ImportStatus(
@@ -94,28 +81,13 @@ class SpamImportManager @Inject constructor(
         )
     }
     
-    /**
-     * Force start import (bỏ qua cache)
-     */
     fun forceStartImport() {
         try {
-            Log.d("SpamImportManager", "Force starting spam import...")
+            Log.d("HomeContainerViewModel", "Force starting spam import...")
             resetImportFlag()
             startImport()
         } catch (e: Exception) {
-            Log.e("SpamImportManager", "Error force starting spam import", e)
-        }
-    }
-    
-    /**
-     * Khởi động import ngay lập tức khi app đóng
-     */
-    fun startImmediateImport() {
-        try {
-            Log.d("SpamImportManager", "Starting immediate spam import...")
-            SpamSyncScheduler.startImmediateImport(context)
-        } catch (e: Exception) {
-            Log.e("SpamImportManager", "Error starting immediate spam import", e)
+            Log.e("HomeContainerViewModel", "Error force starting spam import", e)
         }
     }
 }

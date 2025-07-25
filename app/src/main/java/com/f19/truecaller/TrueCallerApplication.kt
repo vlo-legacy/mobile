@@ -32,20 +32,20 @@ class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Confi
         }
         
         // Khởi động import spam ngầm khi app khởi động
-        startBackgroundSpamImport()
+//        startBackgroundSpamImport()
     }
     
     /**
      * Khởi động import spam trong background khi app khởi động
      */
-    private fun startBackgroundSpamImport() {
-        try {
-            Log.d("TrueCallerApplication", "Starting background spam import on app startup...")
-            spamImportManager.startImport()
-        } catch (e: Exception) {
-            Log.e("TrueCallerApplication", "Error starting spam import on app startup", e)
-        }
-    }
+//    private fun startBackgroundSpamImport() {
+//        try {
+//            Log.d("TrueCallerApplication", "Starting background spam import on app startup...")
+//            spamImportManager.startImport()
+//        } catch (e: Exception) {
+//            Log.e("TrueCallerApplication", "Error starting spam import on app startup", e)
+//        }
+//    }
     
     /**
      * Khởi động import spam khi app đóng
@@ -54,7 +54,7 @@ class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Confi
         super.onTerminate()
         try {
             Log.d("TrueCallerApplication", "App terminating, ensuring spam import continues...")
-            spamImportManager.startImmediateImport()
+//            spamImportManager.startImmediateImport()
         } catch (e: Exception) {
             Log.e("TrueCallerApplication", "Error starting spam import on app terminate", e)
         }
