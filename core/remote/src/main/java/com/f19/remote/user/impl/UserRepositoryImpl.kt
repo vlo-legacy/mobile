@@ -21,6 +21,8 @@ import com.f19.model.response.DeleteAccountParam
 import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.EditItemListBankParam
 import com.f19.model.response.EditItemListBankRequest
+import com.f19.model.response.FCMParam
+import com.f19.model.response.FCMResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.SendOtpResponse
@@ -156,4 +158,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): DeleteTokenResponse =
         userApi.deleteAccount(deleteAccountParam.userId)
+
+    override suspend fun getNotification(fcmParam: FCMParam): FCMResponse =
+        userApi.notification(fcmParam)
 }

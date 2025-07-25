@@ -44,6 +44,7 @@ import com.f19.domain.usecase.user.GetSearchedUsersUseCase
 import com.f19.domain.usecase.user.impl.GetSearchedUsersUseCaseImpl
 import com.f19.domain.usecase.user.GetSocialMediaUseCase
 import com.f19.domain.usecase.user.GetViewedUsersUseCase
+import com.f19.domain.usecase.user.NotificationUseCase
 import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
 import com.f19.domain.usecase.user.UpdateAvatarUseCase
 import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
@@ -66,6 +67,7 @@ import com.f19.domain.usecase.user.impl.GetListBankUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetProfileUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetSocialMediaUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetViewedUsersUseCaseImpl
+import com.f19.domain.usecase.user.impl.NotificationUseCaseImpl
 import com.f19.domain.usecase.user.impl.SubmitLoginFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.UpdateAvatarUseCaseImpl
 import com.f19.domain.usecase.user.impl.UpdateBlockSettingUseCaseImpl
@@ -341,4 +343,10 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): SearchPersonalTaxUseCase =
         SearchPersonalTaxUseCaseImpl(searchRepository)
+    @Singleton
+    @Provides
+    fun provideNotificationUseCase(
+        userRepository: UserRepository,
+    ): NotificationUseCase =
+        NotificationUseCaseImpl(userRepository)
 }
