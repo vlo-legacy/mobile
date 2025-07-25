@@ -19,8 +19,11 @@ import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.DeleteAccountParam
 import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.EditItemListBankParam
+import com.f19.model.response.FCMParam
+import com.f19.model.response.FCMResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetListBankResponse
+import com.f19.model.response.InputAbout
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SocialMediaResponse
@@ -63,4 +66,6 @@ interface UserRepository {
     suspend fun editAddItemListBank(editItemListBankParam: EditItemListBankParam): AddItemListBankResponse
     suspend fun checkToken(checkTokenParam: CheckTokenParam): CheckTokenResponse
     suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): DeleteTokenResponse
+    suspend fun getNotification(fcmParam: FCMParam): FCMResponse
+    suspend fun getAbout(inputAbout: InputAbout): String
 }

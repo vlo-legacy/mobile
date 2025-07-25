@@ -36,6 +36,7 @@ import com.f19.domain.usecase.user.CreateNameUseCase
 import com.f19.domain.usecase.user.DeleteAccountUseCase
 import com.f19.domain.usecase.user.DeleteItemBlackListUseCase
 import com.f19.domain.usecase.user.EditItemListBankUseCase
+import com.f19.domain.usecase.user.GetAboutUseCase
 import com.f19.domain.usecase.user.GetBlackListUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.domain.usecase.user.GetListBankUseCase
@@ -44,6 +45,7 @@ import com.f19.domain.usecase.user.GetSearchedUsersUseCase
 import com.f19.domain.usecase.user.impl.GetSearchedUsersUseCaseImpl
 import com.f19.domain.usecase.user.GetSocialMediaUseCase
 import com.f19.domain.usecase.user.GetViewedUsersUseCase
+import com.f19.domain.usecase.user.NotificationUseCase
 import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
 import com.f19.domain.usecase.user.UpdateAvatarUseCase
 import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
@@ -60,12 +62,14 @@ import com.f19.domain.usecase.user.impl.CreateNameUseCaseImpl
 import com.f19.domain.usecase.user.impl.DeleteAccountUseCaseImpl
 import com.f19.domain.usecase.user.impl.DeleteItemBlackListUseCaseImpl
 import com.f19.domain.usecase.user.impl.EditItemListBankUseCaseImpl
+import com.f19.domain.usecase.user.impl.GetAboutUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetBlackListUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetCountryUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetListBankUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetProfileUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetSocialMediaUseCaseImpl
 import com.f19.domain.usecase.user.impl.GetViewedUsersUseCaseImpl
+import com.f19.domain.usecase.user.impl.NotificationUseCaseImpl
 import com.f19.domain.usecase.user.impl.SubmitLoginFlowUseCaseImpl
 import com.f19.domain.usecase.user.impl.UpdateAvatarUseCaseImpl
 import com.f19.domain.usecase.user.impl.UpdateBlockSettingUseCaseImpl
@@ -341,4 +345,16 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): SearchPersonalTaxUseCase =
         SearchPersonalTaxUseCaseImpl(searchRepository)
+    @Singleton
+    @Provides
+    fun provideNotificationUseCase(
+        userRepository: UserRepository,
+    ): NotificationUseCase =
+        NotificationUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideGetAboutUseCase(
+        userRepository: UserRepository,
+    ): GetAboutUseCase =
+        GetAboutUseCaseImpl(userRepository)
 }

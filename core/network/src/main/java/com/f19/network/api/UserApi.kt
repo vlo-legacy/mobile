@@ -19,6 +19,8 @@ import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.EditItemListBankParam
 import com.f19.model.response.EditItemListBankRequest
+import com.f19.model.response.FCMParam
+import com.f19.model.response.FCMResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.RegisterResponse
@@ -42,6 +44,7 @@ import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.Url
 
 interface UserApi {
     @Headers(
@@ -161,4 +164,10 @@ interface UserApi {
     suspend fun deleteAccount(
         @Path("userId") userId: String,
     ): DeleteTokenResponse
+    @POST("v1/notifications/subscribe")
+    suspend fun notification(
+        @Body body: FCMParam
+    ): FCMResponse
+    @GET
+    suspend fun getAbout(@Url url: String): String
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,9 +39,12 @@ import com.f19.general_setting.change_language.navigation.changeLanguage
 import com.f19.general_setting.detail_black_list_account_number.navigation.detailBlackListAccountNumber
 import com.f19.general_setting.edit_black_list_account_number.navigation.editBlackListAccountNumber
 import com.f19.general_setting.list_block.navigation.listBlock
+import com.f19.general_setting.privacy_policy.navigation.privacyPolicy
 import com.f19.general_setting.profile.navigation.myProfile
 import com.f19.general_setting.setting.navigation.generalSetting
 import com.f19.general_setting.setting_notification.navigation.settingNotification
+import com.f19.general_setting.terms_of_service.navigation.termsOfService
+import com.f19.general_setting.user_guide.navigation.userGuide
 import com.f19.general_setting.viewed_me.navigation.viewedMe
 import com.f19.home_container.navigation.homeContainer
 import com.f19.search_screen.navigation.search
@@ -58,8 +62,20 @@ fun NavGraph(
 ) {
 
     val authState = mainViewModel.authState.collectAsState().value
-    // Hiển thị loading khi đang kiểm tra token
-    if (authState == MainViewModel.AuthState.CHECKING) {
+    val shouldLogout = mainViewModel.shouldLogout.collectAsState().value
+    
+    // Handle force logout (khi API trả về 401)
+    LaunchedEffect(shouldLogout) {
+        if (shouldLogout) {
+            navHostController.navigate(NavRoute.AuthRoute.route) {
+                popUpTo(0) { inclusive = true }
+            }
+            mainViewModel.onLogoutHandled()
+        }
+    }
+
+    // Hiển thị loading chỉ khi chưa xác định được authState
+    if (authState == null) {
         Box(
             modifier = modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
@@ -73,7 +89,6 @@ fun NavGraph(
     val startDestination = when (authState) {
         MainViewModel.AuthState.AUTHENTICATED -> NavRoute.HomeRoute.route
         MainViewModel.AuthState.UNAUTHENTICATED -> NavRoute.AuthRoute.route
-        MainViewModel.AuthState.CHECKING -> NavRoute.AuthRoute.route // fallback
     }
     NavHost(
         navController = navHostController,
@@ -115,6 +130,9 @@ fun NavGraph(
             detailBlackListAccountNumber(navController = navHostController)
             editBlackListAccountNumber(navController = navHostController)
             changeLanguage(navController = navHostController)
+            privacyPolicy(navController = navHostController)
+            termsOfService(navController = navHostController)
+            userGuide(navController = navHostController)
         }
         navigation(
             startDestination = Destination.Message.path,

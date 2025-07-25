@@ -21,8 +21,11 @@ import com.f19.model.response.DeleteAccountParam
 import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.EditItemListBankParam
 import com.f19.model.response.EditItemListBankRequest
+import com.f19.model.response.FCMParam
+import com.f19.model.response.FCMResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetListBankResponse
+import com.f19.model.response.InputAbout
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SocialMediaResponse
@@ -39,7 +42,8 @@ import javax.inject.Inject
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
 class UserRepositoryImpl @Inject constructor(
-    private val userApi: UserApi
+    private val userApi: UserApi,
+    @JvmSuppressWildcards private val baseUrl: String
 ) : UserRepository {
 //    override suspend fun register(request: RegisterRequest): RegisterResponse =
 //        userApi.registerUser(request)
@@ -156,4 +160,18 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): DeleteTokenResponse =
         userApi.deleteAccount(deleteAccountParam.userId)
+
+    override suspend fun getNotification(fcmParam: FCMParam): FCMResponse =
+        userApi.notification(fcmParam)
+
+    override suspend fun getAbout(inputAbout: InputAbout): String {
+        val section = when (inputAbout) {
+            InputAbout.PRIVACY_POLICY -> "cms/v1/policy/webview/PRIVACY_POLICY"
+            InputAbout.TOF -> "cms/v1/policy/webview/TERMS_OF_SERVICE"
+            InputAbout.USER_GUIDE -> "cms/v1/policy/webview/TERMS_OF_USE"
+        }
+        // Sử dụng base URL từ dependency injection
+        val fullUrl = "$baseUrl$section"
+        return userApi.getAbout(fullUrl)
+    }
 }
