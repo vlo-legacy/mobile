@@ -9,10 +9,12 @@ import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
 @Composable
 fun ViewProfileRouter(
     navController: NavController,
+    phoneNumber: String = "",
     viewModel: ViewProfileScreenViewModel = hiltViewModel(),
 ) {
     ViewProfileScreen(
         viewModel = viewModel,
-        navController = navController
+        navController = navController,
+        phoneNumber = phoneNumber
     )
 }

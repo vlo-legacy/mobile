@@ -13,6 +13,8 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.TextView
+import android.widget.ImageView
+import android.animation.ValueAnimator
 import com.f19.designsystem.R
 
 class IncomingCallAlert {
@@ -43,8 +45,8 @@ class IncomingCallAlert {
     }
 
     private var x = 0f
-
     private var y = 0f
+    private var initialX = 0
 
     private val windowType: Int
         get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -72,11 +74,6 @@ class IncomingCallAlert {
         if (windowLayout == null) {
             windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             windowManager?.let { wm ->
-//                if(isSpamCall){
-//                    windowLayout = View.inflate(context, R.layout.incoming_call_spam_complete_card, null) as ViewGroup?
-//                }else{
-//                    windowLayout = View.inflate(context, R.layout.incoming_call_complete_card, null) as ViewGroup?
-//                }
                 windowLayout = View.inflate(context, R.layout.incoming_call_card, null) as ViewGroup?
                 windowLayout?.setPadding(
                     dpToPx(SIDE_PADDING_DP),
@@ -104,6 +101,22 @@ class IncomingCallAlert {
                 val numberTextView = windowLayout!!.findViewById<TextView>(R.id.number)
                 numberTextView.text = phone
 
+                // Setup close button
+                val closeButton = windowLayout!!.findViewById<ImageView>(R.id.btnClose)
+                closeButton.setOnClickListener {
+                    closeWindow()
+                }
+                
+                // Add ripple effect for close button
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    val rippleDrawable = android.graphics.drawable.RippleDrawable(
+                        android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#20000000")),
+                        null,
+                        null
+                    )
+                    closeButton.background = rippleDrawable
+                }
+
                 wm.addView(windowLayout, layoutParams)
                 setOnTouchListener()
             }
@@ -125,19 +138,35 @@ class IncomingCallAlert {
                 MotionEvent.ACTION_DOWN -> {
                     x = event.rawX
                     y = event.rawY
+                    initialX = params?.x ?: 0
                 }
-                MotionEvent.ACTION_MOVE -> updateWindowLayoutParams(event)
-//                MotionEvent.ACTION_UP -> view.performClick()
+                MotionEvent.ACTION_MOVE -> {
+                    // Chỉ cho phép kéo ngang
+                    val deltaX = event.rawX - x
+                    val newX = initialX + deltaX.toInt()
+                    
+                    // Giới hạn không cho kéo quá xa
+                    val maxDragDistance = (windowManager?.windowWidth ?: 0) / 2
+                    val clampedX = newX.coerceIn(-maxDragDistance, maxDragDistance)
+                    
+                    params?.x = clampedX
+                    windowManager?.updateViewLayout(windowLayout, params)
+                    
+                    // Thêm hiệu ứng opacity dựa trên khoảng cách kéo
+                    val progress = kotlin.math.abs(clampedX).toFloat() / maxDragDistance
+                    windowLayout?.alpha = 1f - (progress * 0.3f) // Giảm opacity tối đa 30%
+                }
                 MotionEvent.ACTION_UP -> {
                     if (shouldCloseWindow()) {
                         closeWindow()
                     } else {
-                        view.performClick()
+                        // Reset về vị trí ban đầu với animation
+                        resetToOriginalPosition()
                     }
                 }
                 else -> Unit
             }
-            false
+            true // Consume touch events
         }
     }
 
@@ -156,6 +185,23 @@ class IncomingCallAlert {
             return absX > wmWidth * CLOSE_THRESHOLD_RATIO
         }
         return false
+    }
+
+    private fun resetToOriginalPosition() {
+        params?.let { layoutParams ->
+            // Animation reset về vị trí ban đầu
+            val animator = ValueAnimator.ofInt(layoutParams.x, 0)
+            animator.duration = 300
+            animator.addUpdateListener { animation ->
+                layoutParams.x = animation.animatedValue as Int
+                windowManager?.updateViewLayout(windowLayout, layoutParams)
+                
+                // Reset opacity về 1.0
+                val progress = kotlin.math.abs(layoutParams.x).toFloat() / ((windowManager?.windowWidth ?: 0) / 2)
+                windowLayout?.alpha = 1f - (progress * 0.3f)
+            }
+            animator.start()
+        }
     }
 
     private fun dpToPx(dp: Int): Int {

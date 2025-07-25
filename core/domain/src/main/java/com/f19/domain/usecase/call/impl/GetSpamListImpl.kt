@@ -22,9 +22,14 @@ class GetSpamListImpl @Inject constructor(
     private val repo: CallRepository,
     private val blockRepo: BlockContactRepository
 ) : GetSpamListUseCase {
-    override suspend fun execute(): Result<GetSpamListResponse> {
+    override suspend fun execute(
+        version: String,
+        appVersion: String,
+        page: Int,
+        size: Int
+    ): Result<GetSpamListResponse> {
         return try {
-            val response = repo.getSpamList()
+            val response = repo.getSpamList(version, appVersion, page, size)
             if(response.success){
                 Result.success(response)
             }else{

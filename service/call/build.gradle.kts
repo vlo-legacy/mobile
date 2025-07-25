@@ -85,6 +85,10 @@ dependencies {
     api(libs.glide)
     ksp(libs.glide.compiler)
     implementation(libs.androidx.appcompat)
+
+    implementation(libs.androidx.work)
+    implementation(libs.androidx.hilt.work)
+
     // Internal core
     implementation(project(":core:domain"))
     implementation(project(":core:model"))

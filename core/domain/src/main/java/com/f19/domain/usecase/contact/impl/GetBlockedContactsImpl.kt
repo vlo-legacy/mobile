@@ -1,10 +1,13 @@
 package com.f19.domain.usecase.contact.impl
 
+import android.content.Context
 import android.util.Log
+import com.f19.common.utils.HashUtils
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.di.ErrorUtils
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.local.repository.ContactVloBlockRepository
+import com.f19.local.security.KeyStoreCrypto
 import com.f19.model.request.CreateBlockedContactRequest
 import com.f19.model.response.BlockedContact
 import com.f19.model.response.CreateBlockedContactResponse
@@ -18,9 +21,29 @@ import javax.inject.Inject
 import com.google.android.gms.common.api.Status
 
 class GetBlockedContactsImpl @Inject constructor(
+    private val context: Context,
     private val repo: ContactVloRepository,
     private val contactVloBlockRepo: ContactVloBlockRepository
 ) : GetBlockedContactsUseCase {
+    
+    private fun hashPhoneNumber(phoneNumber: String): String {
+        return try {
+            // Bỏ dấu + ở đầu nếu có
+            val cleanPhone = if (phoneNumber.startsWith("+")) {
+                phoneNumber.substring(1)
+            } else {
+                phoneNumber
+            }
+
+            // Hash với key từ keystore
+            val hashKey = KeyStoreCrypto.unwrapHashKey(context)
+            HashUtils.generateXXHash64(cleanPhone, hashKey) ?: cleanPhone
+        } catch (e: Exception) {
+            Log.e("GetBlockedContactsImpl", "Failed to hash phone number: $phoneNumber", e)
+            // Fallback về phone gốc nếu hash thất bại
+            phoneNumber
+        }
+    }
     
     override suspend fun execute(
         page: Int,
@@ -30,6 +53,23 @@ class GetBlockedContactsImpl @Inject constructor(
         return try {
             val response = repo.getBlockedContacts(page, size, sort)
             if (response.success) {
+                // Đồng bộ database local với dữ liệu từ server
+                try {
+                    if (response.data?.content?.isNotEmpty() == true) {
+                        // Hash phone numbers trước khi lưu vào database
+                        val hashedContacts = response.data.content.map { contact ->
+                            val hashedPhone = hashPhoneNumber(contact.phone ?: "")
+                            contact.copy(phone = hashedPhone)
+                        }
+                        
+                        // Xóa toàn bộ dữ liệu cũ và thêm dữ liệu mới từ server
+                        contactVloBlockRepo.deleteAllContacts()
+                        contactVloBlockRepo.insertAllContacts(hashedContacts)
+                        Log.d("GetBlockedContacts", "Synced ${hashedContacts.size} blocked contacts with hashed phones to local DB")
+                    }
+                } catch (e: Exception) {
+                    Log.e("GetBlockedContacts", "Failed to sync blocked contacts to local DB", e)
+                }
                 Result.success(response)
             } else {
                 Result.failure(Exception(response.message))
@@ -66,6 +106,27 @@ class GetBlockedContactsImpl @Inject constructor(
         return try {
             val response = repo.createBlockedContact(request)
             if (response.success) {
+                // Đồng bộ database local sau khi tạo thành công
+                try {
+                    val hashedPhone = hashPhoneNumber(request.phone.toString())
+                    val newContact = BlockedContact(
+                        id = response.data?.id ?: "",
+                        name = request.name,
+                        givenName = request.name,
+                        phone = hashedPhone,  // Lưu phone đã hash
+                        email = request.email,
+                        address = request.address,
+                        company = request.company,
+                        birthday = request.birthday,
+                        note = request.note,
+                        blocked = true,
+                        favorite = false
+                    )
+                    contactVloBlockRepo.insertContact(newContact)
+                    Log.d("GetBlockedContacts", "Added new blocked contact to local DB with hashed phone: $hashedPhone")
+                } catch (e: Exception) {
+                    Log.e("GetBlockedContacts", "Failed to sync new contact to local DB", e)
+                }
                 Result.success(response)
             } else {
                 Result.failure(Exception(response.message))
@@ -84,6 +145,14 @@ class GetBlockedContactsImpl @Inject constructor(
         return try {
             val response = repo.removeBlockedContact(phone)
             if (response.success) {
+                // Đồng bộ database local sau khi xóa thành công
+                try {
+                    val hashedPhone = hashPhoneNumber(phone)
+                    contactVloBlockRepo.deleteContactByPhone(hashedPhone)  // Xóa bằng phone đã hash
+                    Log.d("GetBlockedContacts", "Removed blocked contact from local DB with hashed phone: $hashedPhone")
+                } catch (e: Exception) {
+                    Log.e("GetBlockedContacts", "Failed to sync remove contact from local DB", e)
+                }
                 Result.success(response)
             } else {
                 Result.failure(Exception(response.message))

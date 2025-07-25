@@ -87,10 +87,12 @@ import com.f19.remote.call.CallRepository
 import com.f19.remote.quote.QuoteRepository
 import com.f19.remote.search.SearchRepository
 import com.f19.remote.user.UserRepository
+import android.content.Context
 import com.f19.remote.repository.ContactVloRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -307,10 +309,11 @@ object DomainModule {
     @Singleton
     @Provides
     fun provideGetBlockedContactsUseCase(
+        @ApplicationContext context: Context,
         contactVloRepository: ContactVloRepository,
         contactVloBlockRepository: ContactVloBlockRepository
     ): GetBlockedContactsUseCase =
-        GetBlockedContactsImpl(contactVloRepository, contactVloBlockRepository)
+        GetBlockedContactsImpl(context, contactVloRepository, contactVloBlockRepository)
     
     @Singleton
     @Provides

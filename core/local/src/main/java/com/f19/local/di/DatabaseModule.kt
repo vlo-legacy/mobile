@@ -49,7 +49,7 @@ object DatabaseModule {
             "block_contact_database.db"
         ).build()
     }
-    
+
     @Provides
     @Singleton
     fun provideContactVloBlockDatabase(

@@ -36,6 +36,10 @@
     <uses-permission android:name="android.permission.READ_SYNC_SETTINGS" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
+    <!-- WorkManager permissions -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <!-- tránh lint warning -->
     <uses-feature android:name="android.hardware.telephony" android:required="true"/>
     <application
@@ -51,6 +55,19 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.TrueCaller"
         tools:targetApi="31">
+
+        <!-- WorkManager Provider -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
         <activity
             android:name="com.f19.truecaller.MainActivity"
             android:exported="true"

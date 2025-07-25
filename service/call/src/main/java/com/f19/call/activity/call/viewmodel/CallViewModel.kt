@@ -87,13 +87,13 @@ class CallViewModel @Inject constructor(
     fun getCallBackgroundRes(): Int {
         return if (state.value.isSpamPhone) {
             when (state.value.callState) {
-                CallState.RINGING -> R.drawable.vlo_call_lock_spam_back_ground
+                CallState.RINGING -> R.drawable.outgoing_call_spam_background
                 CallState.ACTIVE  -> R.drawable.outgoing_call_spam_background
                 else              -> R.drawable.vlo_call_lock_spam_back_ground
             }
         } else {
             when (state.value.callState) {
-                CallState.RINGING -> R.drawable.vlo_call_lock_back_ground
+                CallState.RINGING -> R.drawable.outgoing_call_background
                 CallState.ACTIVE  -> R.drawable.outgoing_call_background
                 else              -> R.drawable.vlo_call_lock_back_ground
             }

@@ -19,14 +19,9 @@ class SimpleCallScreeningService : CallScreeningService() {
 
     private val incomingCallAlert = IncomingCallAlert()
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        incomingCallAlert.closeWindow()
-        return super.onStartCommand(intent, flags, startId)
-    }
-
-        override fun onScreenCall(callDetails: Call.Details) {
+    override fun onScreenCall(callDetails: Call.Details) {
         val number = callDetails.handle?.schemeSpecificPart
-        
+
         // Early return nếu không có số
         if (number.isNullOrEmpty()) {
             handleHiddenNumber(callDetails)
@@ -44,7 +39,7 @@ class SimpleCallScreeningService : CallScreeningService() {
         
         // Priority 2: Check spam (sync - nhanh nhất)
         val isSpamCall = SpamHelper(this).checkSpamSync(standardizedNumber)
-        
+
         when {
             // Nếu là spam -> Block ngay
             isSpamCall -> {
@@ -52,7 +47,7 @@ class SimpleCallScreeningService : CallScreeningService() {
                 showDialog(callDetails, isScreenLocked, true)
                 respondToCall(callDetails, isBlocked = true)
             }
-            
+
             // Priority 3: Check unknown numbers (nếu enabled)
             baseConfig.blockUnknownNumbers -> {
                 checkIsKnownContactFast(number) { isKnownContact ->
@@ -108,7 +103,7 @@ class SimpleCallScreeningService : CallScreeningService() {
          val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
          showDialog(callDetails, isScreenLocked, isSpamCall)
          respondToCall(callDetails, isBlocked = false)
-     }
+    }
 
 
     private fun showDialog(callDetails: Call.Details, isLockScreen: Boolean, isSpamCall: Boolean) {

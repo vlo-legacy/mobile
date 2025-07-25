@@ -55,9 +55,59 @@ import fzPoppins
 @Composable
 fun ViewProfileScreen(
     navController: NavController,
-    viewModel: ViewProfileScreenViewModel
+    viewModel: ViewProfileScreenViewModel,
+    phoneNumber: String = ""
 ) {
+    // Set phone number if provided
+    androidx.compose.runtime.LaunchedEffect(phoneNumber) {
+        if (phoneNumber.isNotEmpty()) {
+            viewModel.setPhoneNumber(phoneNumber)
+        }
+    }
+    
     val state by viewModel.state.collectAsState()
+    
+    // Show loading or error states
+    if (state.isLoading) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = androidx.compose.ui.Alignment.Center
+        ) {
+            androidx.compose.material3.CircularProgressIndicator()
+        }
+        return
+    }
+    
+    if (state.error != null) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = androidx.compose.ui.Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = state.error ?: "Unknown error",
+                    style = androidx.compose.ui.text.TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight(400),
+                        color = Color(0xFFE82B2E)
+                    )
+                )
+                androidx.compose.material3.Button(
+                    onClick = { 
+                        if (phoneNumber.isNotEmpty()) {
+                            viewModel.setPhoneNumber(phoneNumber)
+                        }
+                    }
+                ) {
+                    Text("Retry")
+                }
+            }
+        }
+        return
+    }
     val type = state.dataViewProfile?.typeCode()
 
     @DrawableRes val bgRes = when (type) {

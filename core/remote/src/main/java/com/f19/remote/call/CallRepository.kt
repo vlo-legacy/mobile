@@ -11,7 +11,12 @@ interface CallRepository {
 
     suspend fun getServerPublicKey(request: GetServerPublicKeyRequest): GetServerPublicKeyResponse
 
-    suspend fun getSpamList(): GetSpamListResponse
+    suspend fun getSpamList(
+        version: String,
+        appVersion: String,
+        page: Int,
+        size: Int
+    ): GetSpamListResponse
 
     suspend fun viewProfile(phoneNumber:String): ViewProfileResponse
 }

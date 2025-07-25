@@ -87,6 +87,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.kt.coil.compose)
     implementation(libs.coil)
+    implementation(libs.coil.compose.svg)
 
     //network
     implementation (libs.converter.gson)

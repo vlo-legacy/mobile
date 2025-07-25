@@ -4,6 +4,8 @@ import com.f19.model.response.DataViewProfile
 
 data class ViewProfileScreenState(
     val dataViewProfile: DataViewProfile? = null,
+    val isLoading: Boolean = false,
+    val error: String? = null,
 )
 
 enum class ProfileType(val code: Int) {

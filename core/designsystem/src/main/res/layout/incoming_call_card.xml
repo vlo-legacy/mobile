@@ -6,6 +6,22 @@
     android:layout_height="164dp"
     android:background="@drawable/window_background">
 
+    <!-- Close Button -->
+    <ImageView
+        android:id="@+id/btnClose"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="12dp"
+        android:background="@android:color/transparent"
+        android:clickable="true"
+        android:focusable="true"
+        android:padding="4dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/cross"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <!-- Avatar -->
     <ImageView
         android:id="@+id/avatar"
@@ -110,4 +126,49 @@
         app:layout_constraintBottom_toBottomOf="@+id/status"
         app:layout_constraintStart_toEndOf="@+id/status"
         app:layout_constraintTop_toTopOf="@+id/status" />
+
+    <!-- Button Container -->
+<!--    <LinearLayout-->
+<!--        android:id="@+id/buttonContainer"-->
+<!--        android:layout_width="0dp"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:layout_marginTop="16dp"-->
+<!--        android:layout_marginStart="20dp"-->
+<!--        android:layout_marginEnd="20dp"-->
+<!--        android:orientation="horizontal"-->
+<!--        android:weightSum="2"-->
+<!--        app:layout_constraintEnd_toEndOf="parent"-->
+<!--        app:layout_constraintStart_toStartOf="parent"-->
+<!--        app:layout_constraintTop_toBottomOf="@+id/status">-->
+
+<!--        &lt;!&ndash; Decline Call Button &ndash;&gt;-->
+<!--        <ImageView-->
+<!--            android:id="@+id/notification_decline_call"-->
+<!--            android:layout_width="0dp"-->
+<!--            android:layout_height="32dp"-->
+<!--            android:layout_weight="1"-->
+<!--            android:layout_marginEnd="8dp"-->
+<!--            android:background="@drawable/bg_button_red"-->
+<!--            android:padding="4dp"-->
+<!--            android:paddingStart="20dp"-->
+<!--            android:paddingEnd="20dp"-->
+<!--            android:scaleType="centerInside"-->
+<!--            android:src="@drawable/ic_refuse" />-->
+
+<!--        &lt;!&ndash; Accept Call Button &ndash;&gt;-->
+<!--        <ImageView-->
+<!--            android:id="@+id/notification_accept_call"-->
+<!--            android:layout_width="0dp"-->
+<!--            android:layout_height="32dp"-->
+<!--            android:layout_weight="1"-->
+<!--            android:layout_marginStart="8dp"-->
+<!--            android:background="@drawable/bg_button_green"-->
+<!--            android:padding="4dp"-->
+<!--            android:paddingStart="20dp"-->
+<!--            android:paddingEnd="20dp"-->
+<!--            android:scaleType="centerInside"-->
+<!--            android:src="@drawable/ic_reply" />-->
+
+<!--    </LinearLayout>-->
+
 </androidx.constraintlayout.widget.ConstraintLayout>
