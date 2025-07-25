@@ -50,18 +50,18 @@ class SearchMessageViewModel @Inject constructor(
     }
 
     private fun loadContacts() {
-        val privateCursor =
-            context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
-        ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
-            val allContacts = contacts
+            val privateCursor =
+                context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+            ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
+                val allContacts = contacts
 
-            if (SMT_PRIVATE !in context.baseConfig.ignoredContactSources) {
-                val privateContacts = MyContactsContentProvider.getContacts(context, privateCursor)
-                if (privateContacts.isNotEmpty()) {
-                    allContacts.addAll(privateContacts)
-                    allContacts.sort()
+                if (SMT_PRIVATE !in context.baseConfig.ignoredContactSources) {
+                    val privateContacts = MyContactsContentProvider.getContacts(context, privateCursor)
+                    if (privateContacts.isNotEmpty()) {
+                        allContacts.addAll(privateContacts)
+                        allContacts.sort()
+                    }
                 }
-            }
 
             _allContacts.value = allContacts
         }

@@ -284,17 +284,17 @@ fun GeneralSettingScreen(
                             }
                             item {
                                 SettingItem("Chính sách bảo mật", R.drawable.ic_sercurity) {
-                                    viewModel.onEvent(GeneralSettingEvent.EditFilterClicked, navController)
+                                    viewModel.onEvent(GeneralSettingEvent.PrivacyPolicy, navController)
                                 }
                             }
                             item {
                                 SettingItem("Điều khoản sử dụng", R.drawable.ic_book) {
-                                    viewModel.onEvent(GeneralSettingEvent.EditFilterClicked, navController)
+                                    viewModel.onEvent(GeneralSettingEvent.TermsOfService, navController)
                                 }
                             }
                             item {
                                 SettingItem("Hướng dẫn sử dụng VLO", R.drawable.ic_user_manual) {
-                                    viewModel.onEvent(GeneralSettingEvent.ShowVLOClicked, navController)
+                                    viewModel.onEvent(GeneralSettingEvent.UserGuide, navController)
                                 }
                             }
                             item {

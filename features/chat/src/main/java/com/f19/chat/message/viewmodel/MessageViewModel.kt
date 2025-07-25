@@ -96,6 +96,9 @@ class MessageViewModel @Inject constructor(
     private val _selectedMessages = MutableStateFlow<Set<String>>(emptySet())
     val selectedMessages: StateFlow<Set<String>> = _selectedMessages
 
+    private val _isDeleting = MutableStateFlow(false)
+    val isDeleting: StateFlow<Boolean> = _isDeleting
+
     init {
         loadContacts()
     }
@@ -265,36 +268,83 @@ class MessageViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
+            
             try {
+                // BƯỚC 1: Lấy số điện thoại từ threadId
                 val phoneNumber = getPhoneNumberFromThreadId(threadId)
                 if (phoneNumber == null) {
                     _error.value = "Không tìm thấy số điện thoại để gửi tin nhắn"
                     return@launch
                 }
                 
+                // BƯỚC 2: Tạo SMS Manager cho SIM được chọn
                 val smsManager = _selectedSim.value?.let {
                     SmsManager.getSmsManagerForSubscriptionId(it.subscriptionId)
                 } ?: SmsManager.getDefault()
-                smsManager.sendTextMessage(phoneNumber, null, text, null, null)
 
-                // Ghi tin nhắn đã gửi vào Content Provider
+                // BƯỚC 3: Chia tin nhắn dài thành nhiều phần (nếu cần)
+                val parts = smsManager.divideMessage(text)
+                var sendSuccess = false
+                
+                if (parts.size > 1) {
+                    // BƯỚC 4A: Gửi tin nhắn dài (multipart SMS)
+                    try {
+                        val sentIntents = ArrayList<android.app.PendingIntent>()
+                        val deliveredIntents = ArrayList<android.app.PendingIntent>()
+                        
+                        // Tạo PendingIntents cho từng phần
+                        for (i in parts.indices) {
+                            sentIntents.add(android.app.PendingIntent.getBroadcast(
+                                context, i, android.content.Intent("SMS_SENT"), 
+                                android.app.PendingIntent.FLAG_IMMUTABLE
+                            ))
+                            deliveredIntents.add(android.app.PendingIntent.getBroadcast(
+                                context, i, android.content.Intent("SMS_DELIVERED"), 
+                                android.app.PendingIntent.FLAG_IMMUTABLE
+                            ))
+                        }
+                        
+                        smsManager.sendMultipartTextMessage(
+                            phoneNumber, null, parts, sentIntents, deliveredIntents
+                        )
+                        sendSuccess = true
+                    } catch (e: Exception) {
+                        // BƯỚC 4B: Fallback - gửi từng phần riêng lẻ nếu multipart fail
+                        for (i in parts.indices) {
+                            try {
+                                smsManager.sendTextMessage(phoneNumber, null, parts[i], null, null)
+                                sendSuccess = true
+                            } catch (partException: Exception) {
+                                // Tiếp tục gửi các phần khác nếu 1 phần fail
+                            }
+                        }
+                    }
+                } else {
+                    // BƯỚC 4C: Gửi tin nhắn ngắn bình thường
+                    smsManager.sendTextMessage(phoneNumber, null, text, null, null)
+                    sendSuccess = true
+                }
+
+                if (!sendSuccess) {
+                    throw Exception("Failed to send SMS")
+                }
+
+                // BƯỚC 5: Lưu tin nhắn vào database
                 val values = ContentValues().apply {
                     put(Telephony.Sms.ADDRESS, phoneNumber)
                     put(Telephony.Sms.BODY, text)
                     put(Telephony.Sms.DATE, System.currentTimeMillis())
                     put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT)
                     put(Telephony.Sms.READ, 1)
-                    // Quan trọng: Lưu subscription ID để biết tin nhắn được gửi từ SIM nào
                     _selectedSim.value?.subscriptionId?.let { subscriptionId ->
                         put(Telephony.Sms.SUBSCRIPTION_ID, subscriptionId)
                     }
                 }
                 context.contentResolver.insert(Telephony.Sms.CONTENT_URI, values)
 
+                // BƯỚC 6: Cập nhật UI với tin nhắn mới
                 val timestamp = System.currentTimeMillis()
                 val messageId = "${timestamp}_${text.hashCode()}_true"
-                
-                // Get simSlot from selected SIM - sử dụng cùng logic như khi đọc từ database
                 val simSlot = _selectedSim.value?.let { sim ->
                     _simInfoList.value.indexOfFirst { it.subscriptionId == sim.subscriptionId }.let { index ->
                         if (index >= 0) index + 1 else 1
@@ -303,10 +353,13 @@ class MessageViewModel @Inject constructor(
                 
                 _messages.value = _messages.value + Message(messageId, text, timestamp, true, true, simSlot)
                 
-                // Cleanup NewConversationHelper sau khi gửi tin nhắn đầu tiên thành công
+                // BƯỚC 7: Cleanup và log thành công
                 NewConversationHelper.clearThread(threadId)
-                android.util.Log.d("MessageViewModel", "Cleared NewConversationHelper for threadId: $threadId")
+                android.util.Log.d("MessageViewModel", "✅ SMS sent successfully: ${text.length} chars, ${parts.size} parts")
+                
             } catch (e: Exception) {
+                // BƯỚC 8: Xử lý lỗi
+                android.util.Log.e("MessageViewModel", "❌ SMS send failed: ${e.message}")
                 _error.value = "Lỗi khi gửi tin nhắn: ${e.message}"
             } finally {
                 _isLoading.value = false
@@ -439,11 +492,45 @@ class MessageViewModel @Inject constructor(
     }
 
     fun deleteSelectedMessages() {
-        // TODO: Implement delete functionality
-        val selectedIds = _selectedMessages.value
-        _messages.value = _messages.value.filter { it.id !in selectedIds }
-        _selectedMessages.value = emptySet()
-        _selectionMode.value = false
+        viewModelScope.launch {
+            val selectedIds = _selectedMessages.value
+            if (selectedIds.isEmpty()) return@launch
+
+            // Kiểm tra permission
+
+            _isLoading.value = true
+            _error.value = null
+            _isDeleting.value = true
+
+            try {
+                // Xóa trong database
+                withContext(Dispatchers.IO) {
+                    selectedIds.forEach { messageId ->
+                        val realId = messageId.split("_").first()
+                        context.contentResolver.delete(
+                            Telephony.Sms.CONTENT_URI,
+                            "${Telephony.Sms._ID} = ? OR ${Telephony.Sms.DATE} = ?",
+                            arrayOf(realId, realId)
+                        )
+                    }
+                }
+
+                // Cập nhật UI
+                _messages.value = _messages.value.filter { it.id !in selectedIds }
+                _selectedMessages.value = emptySet()
+                _selectionMode.value = false
+
+                // Cập nhật danh sách hội tho
+                EventBus.getDefault().post(Events.RefreshConversations())
+
+            } catch (e: Exception) {
+                android.util.Log.e("MessageViewModel", "Lỗi khi xóa tin nhắn", e)
+                _error.value = "Lỗi khi xóa tin nhắn: ${e.message}"
+            } finally {
+                _isLoading.value = false
+                _isDeleting.value = false
+            }
+        }
     }
 
     fun copySelectedMessages(): String {

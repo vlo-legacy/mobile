@@ -38,21 +38,24 @@ class MainViewModel @Inject constructor(
 
     // Enum để quản lý trạng thái xác thực
     enum class AuthState {
-        CHECKING,       // Đang kiểm tra token
-        AUTHENTICATED,  // Token hợp lệ (API trả về 200)
-        UNAUTHENTICATED // Không có token hoặc token không hợp lệ (API trả về 401)
+        AUTHENTICATED,  // Có token local -> vào Home ngay
+        UNAUTHENTICATED // Không có token -> vào Auth
     }
 
-    private val _authState = MutableStateFlow(AuthState.CHECKING)
-    val authState: StateFlow<AuthState> = _authState
+    private val _authState = MutableStateFlow<AuthState?>(null)
+    val authState: StateFlow<AuthState?> = _authState
 
     // Giữ lại hasToken cho tương thích ngược
     private val _hasToken = MutableStateFlow(false)
     val hasToken: StateFlow<Boolean> = _hasToken
 
+    // Thêm flow để notify khi cần force logout (401)
+    private val _shouldLogout = MutableStateFlow(false)
+    val shouldLogout: StateFlow<Boolean> = _shouldLogout
+
     init {
         loadConfig()
-        validateTokenWithAPI()
+        checkInitialAuthState()
     }
 
     private fun loadConfig() {
@@ -64,11 +67,9 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    private fun validateTokenWithAPI() {
+    private fun checkInitialAuthState() {
         viewModelScope.launch {
-            _authState.value = AuthState.CHECKING
-
-            // Kiểm tra xem có token không
+            // Kiểm tra token local ngay lập tức
             val userSetting = try {
                 userSettingRepository.getUserSetting().firstOrNull()
             } catch (e: Exception) {
@@ -79,51 +80,70 @@ class MainViewModel @Inject constructor(
             _hasToken.value = !sessionToken.isNullOrEmpty()
 
             if (sessionToken.isNullOrEmpty()) {
-                // Không có token -> chuyển đến Auth
+                // Không có token -> vào Auth
                 _authState.value = AuthState.UNAUTHENTICATED
-                return@launch
+            } else {
+                // Có token -> vào Home ngay, validate token ở background
+                _authState.value = AuthState.AUTHENTICATED
+                validateTokenInBackground()
             }
+        }
+    }
 
-            // Có token -> validate bằng API checkToken
+    private fun validateTokenInBackground() {
+        viewModelScope.launch {
             try {
                 val checkTokenParam = createCheckTokenParam()
                 val result = checkTokenUseCase.execute(checkTokenParam)
 
                 result.fold(
                     onSuccess = { response ->
-                        // API thành công -> token hợp lệ -> vào Home
-                        _authState.value = AuthState.AUTHENTICATED
+                        // Token hợp lệ -> không làm gì
+                        // User vẫn ở Home bình thường
                     },
                     onFailure = { throwable ->
-                        // Kiểm tra xem có phải lỗi 401 không
+                        // Chỉ logout khi gặp 401
                         if (throwable.message?.contains("401") == true) {
-                            // Token hết hạn hoặc không hợp lệ -> vào Auth
-                            _authState.value = AuthState.UNAUTHENTICATED
-                            clearInvalidToken()
-                        } else {
-                            // Lỗi khác (network, v.v.) -> vẫn cho vào Home để không block user
-                            _authState.value = AuthState.AUTHENTICATED
+                            forceLogout()
                         }
+                        // Các lỗi khác (network, 500, etc.) -> bỏ qua
                     }
                 )
             } catch (e: Exception) {
-                // Exception -> Có thể là network error -> cho vào Home để không block user
-                _authState.value = AuthState.AUTHENTICATED
+                // Network error -> bỏ qua, không logout user
             }
         }
     }
 
+    private fun forceLogout() {
+        viewModelScope.launch {
+            try {
+                userSettingRepository.clearUserSetting()
+                _hasToken.value = false
+                _authState.value = AuthState.UNAUTHENTICATED
+                _shouldLogout.value = true
+            } catch (e: Exception) {
+                // Log error
+            }
+        }
+    }
+
+    // Method để reset logout flag sau khi đã navigate
+    fun onLogoutHandled() {
+        _shouldLogout.value = false
+    }
+
     private fun createCheckTokenParam(): CheckTokenParam {
         return CheckTokenParam(
-            actionType = 1, // Có thể cần adjust value này
+            actionType = 1,
             appVersion = getAppVersion(),
             deviceModel = Build.MODEL,
             osName = "Android",
             osVersion = Build.VERSION.RELEASE,
-            language = null, // hoặc lấy từ system locale
-            timezone = null, // hoặc lấy từ system
-            networkType = null, // có thể detect thực tế
-            carrier = null // có thể detect thực tế
+            language = null,
+            timezone = null,
+            networkType = null,
+            carrier = null
         )
     }
 
@@ -142,20 +162,11 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    private fun clearInvalidToken() {
-        viewModelScope.launch {
-            try {
-                userSettingRepository.clearUserSetting()
-                _hasToken.value = false
-            } catch (e: Exception) {
-                // Log error nhưng vẫn tiếp tục
-            }
-        }
-    }
-
     // Method để retry validation (có thể gọi từ UI nếu cần)
     fun retryTokenValidation() {
-        validateTokenWithAPI()
+        if (_authState.value == AuthState.AUTHENTICATED) {
+            validateTokenInBackground()
+        }
     }
 
     override fun onPause(owner: LifecycleOwner) {

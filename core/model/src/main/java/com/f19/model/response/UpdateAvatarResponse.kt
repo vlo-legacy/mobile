@@ -39,6 +39,7 @@ data class EditItemListBankRequest(
     val bankCode: String? = null, // Ví dụ: "TCB, VIB, ACB"
     val accountName: String? = null
 )
+
 data class CheckTokenParam(
     val actionType: Int,              // Bắt buộc
     val appVersion: String,           // Bắt buộc
@@ -53,3 +54,27 @@ data class CheckTokenParam(
 data class DeleteAccountParam(
     val userId: String,              // Bắt buộc
 )
+
+@Parcelize
+data class FCMResponse(
+    val code: Int,
+    val message: String,
+    val success: Boolean
+) : Parcelable
+
+data class FCMParam(
+    val deviceId: String,         // Bắt buộc: ID duy nhất của thiết bị
+    val deviceName: String,       // Tên hiển thị của thiết bị (ví dụ: "iPhone 15 Pro")
+    val osVersion: String,        // Phiên bản hệ điều hành (ví dụ: "iOS 17.0")
+    val sessionId: String,        // Phiên làm việc hiện tại của người dùng
+    val deviceType: String,       // Loại thiết bị (phone, tablet, etc.)
+    val deviceModel: String,      // Model thiết bị cụ thể (ví dụ: "iPhone 15 Pro")
+    val appVersion: String,       // Phiên bản ứng dụng đang chạy (ví dụ: "1.0.0")
+    val fcmToken: String,         // FCM token dùng để gửi thông báo
+    val platform: String          // Nền tảng thiết bị (ví dụ: "ios", "android")
+)
+enum class InputAbout {
+    PRIVACY_POLICY,
+    TOF,
+    USER_GUIDE,
+}
