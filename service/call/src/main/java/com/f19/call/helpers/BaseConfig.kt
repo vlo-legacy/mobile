@@ -59,4 +59,8 @@ open class BaseConfig(val context: Context) {
     var useMainSIM: String?
         get() = prefs.getString(USE_MAIN_SIM,  null)
         set(useMainSIM) = prefs.edit().putString(USE_MAIN_SIM, useMainSIM).apply()
+
+    var isImportDone: Boolean
+        get() = prefs.getBoolean(KEY_IMPORT_DONE, false)
+        set(isImportDone) = prefs.edit().putBoolean(KEY_IMPORT_DONE, isImportDone).apply()
 }

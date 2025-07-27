@@ -29,6 +29,7 @@ const val GROUP_SUBSEQUENT_CALLS = "group_subsequent_calls"
 const val BLOCK_UNKNOWN_NUMBERS = "block_unknown_numbers"
 const val BLOCK_HIDDEN_NUMBERS = "block_hidden_numbers"
 const val USE_MAIN_SIM = "use_main_sim"
+const val KEY_IMPORT_DONE = "import_done"
 
 // apps with special handling
 const val TELEGRAM_PACKAGE = "org.telegram.messenger"

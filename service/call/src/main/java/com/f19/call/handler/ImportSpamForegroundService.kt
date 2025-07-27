@@ -9,6 +9,7 @@ import android.os.IBinder
 import android.util.Base64
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import com.f19.call.extensions.baseConfig
 import com.f19.resource.R
 import com.f19.call.extensions.blockContactDB
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
@@ -35,6 +36,7 @@ class ImportSpamForegroundService : Service() {
         const val KEY_TOTAL_PAGES = "total_pages"
         const val KEY_TOTAL_RECORDS = "total_records"
         const val KEY_IMPORTED_RECORDS = "imported_records"
+//        const val KEY_IMPORT_DONE = "import_done"
         const val PAGE_SIZE = 10000
         const val BATCH_SIZE = 100 // Số page mỗi batch
     }
@@ -55,6 +57,14 @@ class ImportSpamForegroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+//        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+//        val isImportDone = prefs.getBoolean(KEY_IMPORT_DONE, false)
+//
+//        if (isImportDone) {
+//            Log.i("ImportSpamForegroundService", "Import has already completed previously. Skipping...")
+//            stopSelf()
+//            return START_NOT_STICKY
+//        }
         startForeground(NOTIF_ID, buildNotification(0, 0, 0))
         serviceScope.launch { doImportSpamData() }
         return START_STICKY
@@ -79,7 +89,7 @@ class ImportSpamForegroundService : Service() {
             val aesKey=generateNewAESKey()
 
             // --- 1. Lấy thông tin pagination từ API ---
-            val paginationInfo = getPaginationInfo()
+            val paginationInfo = getPaginationInfo(aesKey)
             if (paginationInfo == null) {
                 Log.e("ImportSpamForegroundService", "Failed to get pagination info")
                 return
@@ -179,6 +189,7 @@ class ImportSpamForegroundService : Service() {
             delay(3000) // Show completion notification for 3 seconds
             stopForeground(true)
             stopSelf()
+            baseConfig.isImportDone=true
             
         } catch (e: Exception) {
             Log.e("ImportSpamForegroundService", "Error during spam import", e)
@@ -188,17 +199,17 @@ class ImportSpamForegroundService : Service() {
         }
     }
 
-    private suspend fun getOrCreateAESKey(): String {
-        return try {
-            val aesKeyByte = KeyStoreCrypto.unwrapDH_AESKey(this)
-            val aesKeyBase64 = Base64.encodeToString(aesKeyByte, Base64.NO_WRAP)
-            Log.d("SpamListImporter", "AES key retrieved from KeyStore successfully")
-            aesKeyBase64
-        } catch (e: Exception) {
-            Log.w("SpamListImporter", "No AES key found in KeyStore, generating new key...", e)
-            generateNewAESKey()
-        }
-    }
+//    private suspend fun getOrCreateAESKey(): String {
+//        return try {
+//            val aesKeyByte = KeyStoreCrypto.unwrapDH_AESKey(this)
+//            val aesKeyBase64 = Base64.encodeToString(aesKeyByte, Base64.NO_WRAP)
+//            Log.d("SpamListImporter", "AES key retrieved from KeyStore successfully")
+//            aesKeyBase64
+//        } catch (e: Exception) {
+//            Log.w("SpamListImporter", "No AES key found in KeyStore, generating new key...", e)
+//            generateNewAESKey()
+//        }
+//    }
 
     private suspend fun generateNewAESKey(): String {
         try {
@@ -246,7 +257,7 @@ class ImportSpamForegroundService : Service() {
         }
     }
 
-    private suspend fun getPaginationInfo(): Triple<Long, Int, Int>? {
+    private suspend fun getPaginationInfo(aesKey:String): Triple<Long, Int, Int>? {
         return try {
             val result = getSpamListUseCase.execute(
                 version = "1.0",
@@ -260,6 +271,13 @@ class ImportSpamForegroundService : Service() {
                     val totalCount = response.data.totalCount
                     val pageSize = response.data.size.toInt()
                     val totalPages = response.data.totalPages.toInt()
+                    if (response.data.data.size > 1) {
+                        val decryptedHashKey = DHKeyExchangeUtils.decryptWithUserKey(
+                            response.data.data[1].encryptedData, aesKey
+                        )
+                        KeyStoreCrypto.wrapAndStoreHashKey(this, decryptedHashKey)
+                        Log.d("HashKey", "Successfully stored hash key in keystore")
+                    }
                     Triple(totalCount, pageSize, totalPages)
                 },
                 onFailure = {

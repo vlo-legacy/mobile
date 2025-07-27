@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.Flow
 interface BlockContactDAO {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insert(blockContactEntity: BlockContactEntity)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAll(blockContactEntities: List<BlockContactEntity>)
 
     @Query("SELECT * FROM blockContacts")
@@ -21,4 +24,7 @@ interface BlockContactDAO {
 
     @Query("SELECT EXISTS(SELECT * FROM blockContacts WHERE phone = :phone)")
     fun isPhoneBlocked(phone: String): Boolean
+
+    @Query("SELECT * FROM blockContacts WHERE phone IN (:phones)")
+    suspend fun getBlockedPhones(phones: List<String>): List<BlockContactEntity>
 }

@@ -30,6 +30,7 @@ import javax.inject.Inject
 import android.util.Base64
 import android.os.Build
 import com.f19.call.db_auto.scheduler.SpamSyncScheduler
+import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.blockContactDB
 import com.f19.call.extensions.foregroundStartService
 import com.f19.call.extensions.phoneNumberStandardization
@@ -37,6 +38,7 @@ import com.f19.call.handler.ImportSpamForegroundService
 import com.f19.call.helpers.SpamHelper
 import com.f19.common.utils.HashUtils
 import com.f19.local.model.BlockContactEntity
+import com.f19.local.repository.BlockContactRepository
 import com.f19.model.BlockContact
 import com.f19.phone.ui.state.PhoneScreenState
 //import com.f19.scheduler.SpamSyncScheduler
@@ -54,11 +56,8 @@ class HomeContainerViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val getConfigUseCase: GetConfigUseCase,
     private val setConfigUseCase: SetConfigUseCase,
-    private val getGetServerPublicKeyUseCase: GetServerPublicKeyUseCase,
-    private val getSpamListUseCase: GetSpamListUseCase,
-    private val userSettingRepository: UserSettingLocalRepository,
-    private val checkTokenUseCase: CheckTokenUseCase,
-    private val spamImportManager: SpamImportManager
+    private val getServerPublicKeyUseCase:GetServerPublicKeyUseCase,
+    private val blockContactRepository: BlockContactRepository
 ) : ViewModel(), DefaultLifecycleObserver {
 
     private val _uiState = MutableStateFlow(PhoneScreenState())
@@ -71,35 +70,10 @@ class HomeContainerViewModel @Inject constructor(
     private val _uiEvent = Channel<UIEvent>(Channel.BUFFERED)
     val uiEvent = _uiEvent.receiveAsFlow()
 
-    // SharedPreferences cho spam list cache
-//    private val spamPrefs: SharedPreferences by lazy {
-//        context.getSharedPreferences("spam_list_cache", Context.MODE_PRIVATE)
-//    }
-
-    // Cache constants
-//    private companion object {
-//        const val PREF_SPAM_LIST_LAST_FETCHED = "spam_list_last_fetched"
-//        const val PREF_SPAM_LIST_CACHED = "spam_list_cached"
-//        const val CACHE_DURATION_MS = 24 * 60 * 60 * 1000L // 24 giờ
-//    }
-
-    // Enum để quản lý trạng thái spam loading
-    private enum class SpamLoadingState {
-        IDLE,           // Chưa bắt đầu
-        LOADING,        // Đang tải
-        SUCCESS,        // Thành công
-        FAILED,         // Thất bại
-        RETRY_NEEDED,   // Cần retry (key invalid)
-        CACHED          // Đã có cache, không cần lấy
-    }
-
-    private val _spamLoadingState = MutableStateFlow(SpamLoadingState.IDLE)
-    private var keyRetryCount = 0
-    private val maxRetryCount = 2
-
     init {
         viewModelScope.launch {
             addTestPhone()
+            getTestPhone()
         }
 
         viewModelScope.launch {
@@ -108,96 +82,24 @@ class HomeContainerViewModel @Inject constructor(
             }
         }
 
-        // Bắt đầu import spam ngầm khi vào màn home
         startBackgroundSpamImport()
     }
 
-    /**
-     * Bắt đầu import spam trong background
-     */
     private fun startBackgroundSpamImport() {
-
-        context.foregroundStartService("Start")
-
-//        viewModelScope.launch {
-//            try {
-//                Log.d("HomeContainerViewModel", "Starting background spam import...")
-//
-//                // Kiểm tra xem có đang import không hoặc cần resume không
-//                val isCurrentlyImporting = spamImportManager.isCurrentlyImporting()
-//                val shouldResume = spamImportManager.shouldResumeImport()
-//
-//                if (!isCurrentlyImporting && shouldResume) {
-//                    // Resume import đã bị dừng
-//                    spamImportManager.startImport()
-//                    Log.d("HomeContainerViewModel", "Background spam import resumed successfully")
-//                } else {
-//                    spamImportManager.forceStartImport()
-//                }
-//
-//                // Observe progress để log
-//                spamImportManager.getProgressStateFlow().collect { progress ->
-//                    if (progress.isImporting) {
-//                        Log.d("HomeContainerViewModel", "Spam import progress: ${progress.progressPercentage}% - ${progress.importedRecords}/${progress.totalRecords} records")
-//                    } else if (progress.progressPercentage >= 100) {
-//                        Log.d("HomeContainerViewModel", "Spam import completed successfully!")
-//                    }
-//                }
-//
-//            } catch (e: Exception) {
-//                Log.e("HomeContainerViewModel", "Error starting background spam import", e)
-//            }
-//        }
-    }
-
-    /**
-     * Force start import (cho admin/debug)
-     */
-//    fun forceStartSpamImport() {
-//        viewModelScope.launch {
-//            try {
-//                Log.d("HomeContainerViewModel", "Force starting spam import...")
-//                spamImportManager.forceStartImport()
-//            } catch (e: Exception) {
-//                Log.e("HomeContainerViewModel", "Error force starting spam import", e)
-//            }
-//        }
-//    }
-
-    /**
-     * Stop import (cho admin/debug)
-     */
-    fun stopSpamImport() {
-        viewModelScope.launch {
-            try {
-                Log.d("HomeContainerViewModel", "Stopping spam import...")
-                spamImportManager.stopImport()
-            } catch (e: Exception) {
-                Log.e("HomeContainerViewModel", "Error stopping spam import", e)
-            }
+        if(!context.baseConfig.isImportDone){
+            context.foregroundStartService("Start")
         }
     }
 
-    /**
-     * Lấy trạng thái import hiện tại
-     */
-    fun getSpamImportStatus() = spamImportManager.getImportStatus()
-
-    /**
-     * Kiểm tra có đang import không
-     */
-    fun isSpamImporting() = spamImportManager.isCurrentlyImporting()
 
     private suspend fun addTestPhone(){
         try {
-            val hashKey = "KeyStoreCrypto.unwrapHashKey(context)"
-            val hashphone =HashUtils.generateXXHash64("84946177238", hashKey)
+            val hashKey = KeyStoreCrypto.unwrapHashKey(context)
+            val hashphone =HashUtils.generateXXHash64("84934597326", hashKey)
 
             withContext(Dispatchers.IO) {
 
-                val testPhoneList = listOf(BlockContactEntity(phone = hashphone.toString(),name="test Spam",spamType="WARNING",countryCode="VN"))
-
-                context.blockContactDB.insertAll(testPhoneList)
+                context.blockContactDB.insert(BlockContactEntity(phone = hashphone.toString(),name="test Spam",spamType="WARNING",countryCode="VN"))
             }
         } catch (e: Exception) {
             Log.e("SpamList", "Error parsing spam list", e)
@@ -205,506 +107,103 @@ class HomeContainerViewModel @Inject constructor(
         }
     }
 
-//    private fun checkAuthenticationAndInitSpamList() {
-//        viewModelScope.launch {
-//            val isAuthenticated = checkAuthenticationStatus()
-//            if (isAuthenticated) {
-//                if (shouldRefreshSpamList()) {
-//                    Log.d("HomeContainerViewModel", "Need to fetch spam list")
-//                    initSpamList()
-//                } else {
-//                    Log.d("HomeContainerViewModel", "Spam list already cached, skipping")
-//                    _spamLoadingState.value = SpamLoadingState.CACHED
-//                }
-//            } else {
-//                Log.d("HomeContainerViewModel", "User not authenticated, skipping spam list initialization")
-//                // Clear cache khi không authenticated
-//                clearSpamListCache()
-//            }
-//        }
-//    }
+    private suspend fun getTestPhone(){
+        try {
+            val phones = listOf(
+                "704e5a7bb8133609", "328174593", "984215307", "251830467", "182370495", "782415903", "218307459", "138247509", "583724019", "341879205",
+                "948327510", "581347209", "412985730", "791438205", "370249581", "925813740", "140237589", "913805472", "524981703", "850391274",
+                "238470915", "473829105", "701438295", "982374105", "152087493", "895237410", "473092185", "920174385", "873094251", "149283570",
+                "348172905", "701934825", "845092137", "938027415", "547209381", "274195083", "789253410", "109238475", "283479510", "847502391",
+                "527839410", "329748105", "401928573", "294817305", "103984572", "920458173", "579283401", "127983540", "583429710", "701928345",
+                "293470581", "194283750", "843027591", "239875410", "104287359", "834017259", "582749301", "302948175", "294870153", "803294571",
+                "432089157", "140295837", "523897410", "234789105", "487105329", "173948205", "294580173", "835297410", "392740185", "912438057",
+                "104329857", "209384751", "148209357", "473209581", "938471205", "472081395", "302984715", "294813750", "140238957", "894275103",
+                "103984527", "501238479", "294785301", "729384105", "139284057", "417239850", "394287510", "901238475", "294781035", "471920385",
+                "109237485", "348210957", "194820375", "702948315", "374918205", "820493715", "537821940", "103984752", "298374105", "148302957",
+                "249873105", "120984573", "942837510", "504182739", "328471059", "813274905", "847213590", "239485107", "123748950", "987502341",
+                "238495170", "849237501", "109237854", "329478510", "849013257", "203948715", "928430715", "148209735", "402983175", "374910285",
+                "104827395", "481320957", "290348175", "948572103", "572910348", "239871054", "230984715", "943217805", "374910258", "102984735",
+                "298347105", "140298537", "592803417", "903248751", "298347501", "492837105", "104239587", "132948705", "812394057", "293847015",
+                "102934875", "394820715", "129038475", "839127045", "392874105", "128397504", "498201357", "394820571", "102984375", "583047219",
+                "209348751", "104823975", "294083715", "139284750", "748290135", "193847502", "928473501", "402983715", "349728510", "109283457",
+                "109238745", "983241750", "472891305", "128347905", "403294815", "982347501", "283490751", "140298573", "832407915", "123847095",
+                "293847105", "128349750", "193847502", "478239510", "140298735", "392874501", "928347105", "847123905", "902834751", "183947205",
+                "482391570", "349208571", "294837501", "138472905", "823749510", "402981735", "902847315", "291840735", "104829735", "849230571",
+                "482391750", "839172450", "492837105", "128349057", "908472315", "109238475", "239487015", "839472105", "193847250", "948320715",
+                "483927105", "329481075", "104293875", "384921750", "298347501", "193840725", "234980715", "947120835", "183092475", "893740215",
+                "283947105", "932874501", "109238475", "483921057", "984723105", "394820751", "294830175", "478291305", "832094175", "984230751",
+                "947120385", "293840715", "184209375", "483920175", "832490715", "940283751", "293847105", "832407915", "984231075", "390248751",
+                "849237501", "103984275", "248391075", "392847105", "120398457", "934820715", "238947105", "128349570", "123984075", "893420715",
+                "120938475", "103984752", "402983175", "948723105", "129038745", "294783105", "384792105", "493827105", "123984075", "908472315",
+                "384920715", "294837501", "948320175", "123840975", "298347105", "294837105", "894372105", "183940275", "293840751", "478392105",
+                "832407915", "482391750", "948273105", "209384715", "394820175", "948327105", "832490175", "293847105", "948320751", "402983751",
+                "893472105", "203984715", "932840751", "284930175", "932847501", "483927105", "128349057", "390248175", "129038457", "483921075",
+                "947120385", "328471095", "103984572", "392847501", "183947205", "392874501", "103984275", "832407915", "294837501", "948320715",
+                "839127405", "390284715", "129083475", "384920751", "948327105", "903284751", "832490715", "294837105", "984231057", "293847105",
+                "928347105", "402983175", "948723105", "193840725", "294837501", "948327105", "128349057", "103984572", "839472105", "294837105",
+                "402983751", "129083475", "948723105", "948327501", "384792105", "294837501", "948320175", "103984752", "402983751", "948327501",
+                "384920715", "832490175", "103984752", "103984275", "948327105", "128349057", "948723105", "948320751", "294837105", "103984572",
+                "402983751", "932847105", "948327105", "832407915", "294837105", "948320715", "948320175", "948327105", "128349057", "103984572",
+                "948327105", "832407915", "948320751", "948327105", "948723105", "128349057", "948320175", "948320751", "294837501", "103984752",
+                "832407915", "948327105", "948320715", "948327105", "948723105", "103984752", "948320175", "948320751", "294837501", "103984752",
+                "948327105", "948327501", "948723105", "948320751", "948327105", "832407915", "948320751", "948327105", "948723105", "948320175",
+                "948320751", "948327105", "128349057", "103984572", "948327105", "832407915", "948320751", "948327105", "948723105", "948320175"
+            )
+            viewModelScope.launch {
+                val phone = blockContactRepository.getBlockStatusForPhones(phones)
+                Log.d("SpamList", phone.toString(),)
+            }
+        } catch (e: Exception) {
+            Log.e("SpamList", "Error parsing spam list", e)
+            throw e
+        }
+    }
 
-    // Kiểm tra có nên refresh spam list không
-//    private fun shouldRefreshSpamList(): Boolean {
-//        val isCached = spamPrefs.getBoolean(PREF_SPAM_LIST_CACHED, false)
-//        val lastFetched = spamPrefs.getLong(PREF_SPAM_LIST_LAST_FETCHED, 0)
-//        val currentTime = System.currentTimeMillis()
-//
-//        return when {
-//            !isCached -> {
-//                Log.d("HomeContainerViewModel", "Spam list not cached yet")
-//                true
-//            }
-//            (currentTime - lastFetched) > CACHE_DURATION_MS -> {
-//                Log.d("HomeContainerViewModel", "Spam list cache expired")
-//                true
-//            }
-//            else -> {
-//                Log.d("HomeContainerViewModel", "Spam list cache still valid")
-//                false
-//            }
-//        }
-//    }
+    private suspend fun generateNewAESKey(): String {
+        try {
+            Log.d("SpamListImporter", "Generating new AES key from server...")
 
-//    // Đánh dấu spam list đã được cache
-//    private fun markSpamListCached() {
-//        spamPrefs.edit()
-//            .putBoolean(PREF_SPAM_LIST_CACHED, true)
-//            .putLong(PREF_SPAM_LIST_LAST_FETCHED, System.currentTimeMillis())
-//            .apply()
-//        Log.d("HomeContainerViewModel", "Marked spam list as cached")
-//    }
-//
-//    // Xóa cache spam list
-//    private fun clearSpamListCache() {
-//        spamPrefs.edit()
-//            .remove(PREF_SPAM_LIST_CACHED)
-//            .remove(PREF_SPAM_LIST_LAST_FETCHED)
-//            .apply()
-//        Log.d("HomeContainerViewModel", "Cleared spam list cache")
-//    }
-//
-//    private suspend fun checkAuthenticationStatus(): Boolean {
-//        return try {
-//            // Kiểm tra xem có token không
-//            val userSetting = userSettingRepository.getUserSetting().firstOrNull()
-//            val sessionToken = userSetting?.sessionToken
-//
-//            if (sessionToken.isNullOrEmpty()) {
-//                Log.d("HomeContainerViewModel", "No session token found")
-//                return false
-//            }
-//
-//            // Validate token bằng API checkToken
-//            val checkTokenParam = createCheckTokenParam()
-//            val result = checkTokenUseCase.execute(checkTokenParam)
-//
-//            result.fold(
-//                onSuccess = { response ->
-//                    Log.d("HomeContainerViewModel", "Token validation successful")
-//                    true
-//                },
-//                onFailure = { throwable ->
-//                    Log.e("HomeContainerViewModel", "Token validation failed: ${throwable.message}")
-//                    // Nếu token invalid, clear nó và clear cache
-//                    if (throwable.message?.contains("401") == true) {
-//                        clearInvalidToken()
-//                        clearSpamListCache()
-//                    }
-//                    false
-//                }
-//            )
-//        } catch (e: Exception) {
-//            Log.e("HomeContainerViewModel", "Error checking authentication status", e)
-//            false
-//        }
-//    }
-//
-//    private fun createCheckTokenParam(): CheckTokenParam {
-//        return CheckTokenParam(
-//            actionType = 1,
-//            appVersion = getAppVersion(),
-//            deviceModel = Build.MODEL,
-//            osName = "Android",
-//            osVersion = Build.VERSION.RELEASE,
-//            language = null,
-//            timezone = null,
-//            networkType = null,
-//            carrier = null
-//        )
-//    }
-//
-//    private fun getAppVersion(): String {
-//        return try {
-//            val packageManager = context.packageManager
-//            val packageName = context.packageName
-//            val packageInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-//                packageManager.getPackageInfo(packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0))
-//            } else {
-//                packageManager.getPackageInfo(packageName, 0)
-//            }
-//            packageInfo.versionName ?: "1.0.0"
-//        } catch (e: Exception) {
-//            "1.0.0"
-//        }
-//    }
-//
-//    private fun clearInvalidToken() {
-//        viewModelScope.launch {
-//            try {
-//                userSettingRepository.clearUserSetting()
-//                Log.d("HomeContainerViewModel", "Cleared invalid token")
-//            } catch (e: Exception) {
-//                Log.e("HomeContainerViewModel", "Error clearing invalid token", e)
-//            }
-//        }
-//    }
-//
-//    fun initSpamList() {
-//        // Kiểm tra nếu đang loading hoặc đã thành công thì không làm gì
-//        if (_spamLoadingState.value == SpamLoadingState.LOADING ||
-//            _spamLoadingState.value == SpamLoadingState.SUCCESS) {
-//            return
-//        }
-//
-//        _spamLoadingState.value = SpamLoadingState.LOADING
-//
-//        viewModelScope.launch {
-//            try {
-//
-//                // Kiểm tra authentication trước khi tiếp tục
-//                if (!checkAuthenticationStatus()) {
-//                    Log.d("HomeContainerViewModel", "User not authenticated, aborting spam list initialization")
-//                    _spamLoadingState.value = SpamLoadingState.FAILED
-//                    return@launch
-//                }
-//
-//                // Thử unwrap key đã lưu
-//                val aesKeyByte = KeyStoreCrypto.unwrapDH_AESKey(context)
-//                val aesKeyBase64 = Base64.encodeToString(aesKeyByte, Base64.NO_WRAP)
-//                getSpamList(aesKeyBase64)
-//            } catch (e: Exception) {
-//                Log.e("KeyCheck", "Key unwrap failed", e)
-//
-//                // Nếu chưa retry quá giới hạn thì thử lấy key mới
-//                if (keyRetryCount < maxRetryCount) {
-//                    keyRetryCount++
-//                    _spamLoadingState.value = SpamLoadingState.RETRY_NEEDED
-//                    getKey()
-//                } else {
-//                    Log.e("SpamManager", "Max retry attempts reached, aborting spam list initialization")
-//                    _spamLoadingState.value = SpamLoadingState.FAILED
-//                }
-//            }
-//        }
-//    }
-//
-//    private fun getKey() {
-//        if (_spamLoadingState.value == SpamLoadingState.LOADING) return
-//
-//        _spamLoadingState.value = SpamLoadingState.LOADING
-//
-//        val keyLocalGen = DHKeyExchangeUtils.generateKeyPair()
-//        val request = GetServerPublicKeyRequest(
-//            appVersion   = "1.0.0",
-//            platform     = "ANDROID",
-//            clientPublicKey = keyLocalGen.publicKeyBase64.toString()
-//        )
-//
-//        viewModelScope.launch {
-//            getGetServerPublicKeyUseCase.execute(request)
-//                .onSuccess { response ->
-//                    try {
-//                        val serverPublicKey = DHKeyExchangeUtils.base64ToBigInteger(response.data.serverPublicKey)
-//                        val sharedSecretBytes = DHKeyExchangeUtils.computeSharedSecret(
-//                            keyLocalGen.privateKey, serverPublicKey
-//                        )
-//                        val aesKey = DHKeyExchangeUtils.generateAESKeyFromSharedSecret(sharedSecretBytes)
-//                        val aesKeyBytes = Base64.decode(aesKey, Base64.DEFAULT)
-//                        KeyStoreCrypto.wrapAndStoreDH_AESKey(context, aesKeyBytes)
-//
-//                        Log.d("SpamManager", "Successfully generated and stored new key")
-//
-//                        // Sau khi lấy thành công key mới, thử lại getSpamList
-//                        val aesKeyBase64 = Base64.encodeToString(aesKeyBytes, Base64.NO_WRAP)
-//                        getSpamList(aesKeyBase64)
-//                    } catch (e: Exception) {
-//                        Log.e("KeyGeneration", "Error generating new key", e)
-//                        _spamLoadingState.value = SpamLoadingState.FAILED
-//                    }
-//                }
-//                .onFailure { ex ->
-//                    Log.e("KeyFetch", "Failed to fetch server public key", ex)
-//                    _spamLoadingState.value = SpamLoadingState.FAILED
-//                }
-//        }
-//    }
-//
-//    private fun getSpamList(aesKey: String) {
-//        viewModelScope.launch {
-//            try {
-//                val startTime = System.currentTimeMillis()
-//                Log.d("SpamInit", "Start initSpamList at $startTime")
-//                _spamLoadingState.value = SpamLoadingState.LOADING
-//
-//                // Bước 1: Lấy thông tin pagination từ page đầu tiên
-//                val paginationInfo = getPaginationInfo()
-//                if (paginationInfo == null) {
-//                    _spamLoadingState.value = SpamLoadingState.FAILED
-//                    return@launch
-//                }
-//
-//                val (totalCount, pageSize, totalPages) = paginationInfo
-//                Log.d("SpamList", "Starting pagination: Total=$totalCount, PageSize=$pageSize, TotalPages=$totalPages")
-//
-//                // Bước 2: Fetch tất cả pages
-//                val allSpamData = fetchAllPagesWithProgress(aesKey, totalPages, pageSize)
-//                if (allSpamData.isEmpty()) {
-//                    _spamLoadingState.value = SpamLoadingState.FAILED
-//                    return@launch
-//                }
-//
-//                // Bước 3: Xử lý và lưu data
-//                processAndSaveSpamData(aesKey, allSpamData)
-//                val endTime = System.currentTimeMillis()
-//                val duration = endTime - startTime
-//                Log.d("SpamInit", "End initSpamList at $endTime (Duration: ${duration}ms)")
-//            } catch (e: Exception) {
-//                Log.e("SpamList", "Error in getSpamList", e)
-//                _spamLoadingState.value = SpamLoadingState.FAILED
-//            }
-//        }
-//    }
-//
-//    /**
-//     * Lấy thông tin pagination từ page đầu tiên
-//     */
-//    private suspend fun getPaginationInfo(): Triple<Long, Int, Int>? {
-//        return try {
-//            val result = getSpamListUseCase.execute(
-//                version = "1.0",
-//                appVersion = "1.0.0",
-//                page = 0,
-//                size = 10000
-//            )
-//
-//            result.fold(
-//                onSuccess = { response ->
-//                    val totalCount = response.data.totalCount
-//                    val pageSize = response.data.size.toInt()
-//                    val totalPages = response.data.totalPages.toInt()
-//
-//                    Log.d("SpamList", "Pagination info: Total=$totalCount, PageSize=$pageSize, TotalPages=$totalPages")
-//                    Triple(totalCount, pageSize, totalPages)
-//                },
-//                onFailure = { ex ->
-//                    Log.e("SpamList", "Failed to get pagination info", ex)
-//                    null
-//                }
-//            )
-//        } catch (e: Exception) {
-//            Log.e("SpamList", "Exception getting pagination info", e)
-//            null
-//        }
-//    }
-//
-//    /**
-//     * Fetch tất cả pages với progress tracking
-//     */
-//    private suspend fun fetchAllPagesWithProgress(aesKey: String, totalPages: Int, pageSize: Int): List<String> {
-//        val allDecryptedData = mutableListOf<String>()
-//        var currentPage = 0
-//        var successCount = 0
-//
-//        Log.d("SpamList", "Starting to fetch $totalPages pages with pageSize=$pageSize")
-//
-//        while (currentPage < totalPages) {
-//            try {
-//                Log.d("SpamList", "Fetching page $currentPage/$totalPages")
-//
-//                val result = getSpamListUseCase.execute(
-//                    version = "1.0",
-//                    appVersion = "1.0.0",
-//                    page = currentPage,
-//                    size = pageSize
-//                )
-//
-//                result.fold(
-//                    onSuccess = { response ->
-//                        val recordsCount = response.data.data.size
-//                        Log.d("SpamList", "Page $currentPage: received $recordsCount records")
-//
-//                        if (recordsCount > 0) {
-//                            // Decrypt data cho page hiện tại
-//                            val decryptedData = DHKeyExchangeUtils.decryptWithUserKey(
-//                                response.data.data[0].encryptedData, aesKey
-//                            )
-//                            allDecryptedData.add(decryptedData)
-//                            successCount++
-//                        }
-//
-//                        currentPage++
-//
-//                        // Update progress
-//                        val progress = (currentPage.toFloat() / totalPages * 100).toInt()
-//                        Log.d("SpamList", "Progress: $progress% ($currentPage/$totalPages)")
-//
-//                        // Thêm delay nhỏ giữa các request để tránh rate limiting
-//                        delay(50)
-//                    },
-//                    onFailure = { ex ->
-//                        Log.e("SpamList", "Failed to fetch page $currentPage", ex)
-//
-//                        // Retry logic
-//                        if (keyRetryCount < maxRetryCount) {
-//                            keyRetryCount++
-//                            Log.d("SpamList", "Retrying page $currentPage (attempt $keyRetryCount)")
-//                            _spamLoadingState.value = SpamLoadingState.RETRY_NEEDED
-//                            delay(1000) // Delay trước khi retry
-//                        } else {
-//                            Log.e("SpamList", "Max retry attempts reached for page $currentPage")
-//                            return emptyList()
-//                        }
-//                    }
-//                )
-//
-//            } catch (e: Exception) {
-//                Log.e("SpamList", "Exception on page $currentPage", e)
-//                return emptyList()
-//            }
-//        }
-//
-//        Log.d("SpamList", "Successfully fetched $successCount pages")
-//        return allDecryptedData
-//    }
-//
-//    /**
-//     * Xử lý và lưu spam data
-//     */
-//    private suspend fun processAndSaveSpamData(aesKey: String, allSpamData: List<String>) {
-//        try {
-//            Log.d("SpamList", "Processing ${allSpamData.size} pages of spam data")
-//
-//            // Merge tất cả data
-//            val mergedData = mergeAllSpamData(allSpamData)
-//
-//            // Parse và lưu spam list
-//            parseAndSaveSpamList(mergedData)
-//
-//            // Lưu hash key từ page đầu tiên
-//            saveHashKey(aesKey)
-//
-//            // Đánh dấu thành công
-//            _spamLoadingState.value = SpamLoadingState.SUCCESS
-//            keyRetryCount = 0
-//            markSpamListCached()
-//
-//            Log.d("SpamList", "Successfully processed and saved spam data")
-//
-//        } catch (e: Exception) {
-//            Log.e("SpamList", "Error processing spam data", e)
-//            _spamLoadingState.value = SpamLoadingState.FAILED
-//        }
-//    }
-//
-//    /**
-//     * Merge tất cả spam data từ các pages
-//     */
-//    private fun mergeAllSpamData(allSpamData: List<String>): String {
-//        return try {
-//            if (allSpamData.isEmpty()) return ""
-//            if (allSpamData.size == 1) return allSpamData[0]
-//
-//            Log.d("SpamList", "Merging ${allSpamData.size} pages of data")
-//
-//            val gson = Gson()
-//            val listType = object : TypeToken<List<BlockContact>>() {}.type
-//            val allContacts = mutableListOf<BlockContact>()
-//
-//            allSpamData.forEachIndexed { index, jsonData ->
-//                try {
-//                    val contacts: List<BlockContact> = gson.fromJson(jsonData, listType)
-//                    allContacts.addAll(contacts)
-//                    Log.d("SpamList", "Page $index: added ${contacts.size} contacts")
-//                } catch (e: Exception) {
-//                    Log.e("SpamList", "Error parsing page $index", e)
-//                }
-//            }
-//
-//            val mergedJson = gson.toJson(allContacts)
-//            Log.d("SpamList", "Successfully merged ${allContacts.size} total contacts")
-//            mergedJson
-//
-//        } catch (e: Exception) {
-//            Log.e("SpamList", "Error merging all spam data", e)
-//            ""
-//        }
-//    }
-//
-//    /**
-//     * Lưu hash key vào keystore
-//     */
-//    private suspend fun saveHashKey(aesKey: String) {
-//        try {
-//            val result = getSpamListUseCase.execute(
-//                version = "1.0",
-//                appVersion = "1.0.0",
-//                page = 0,
-//                size = 1
-//            )
-//
-//            result.fold(
-//                onSuccess = { response ->
-//                    if (response.data.data.size > 1) {
-//                        val decryptedHashKey = DHKeyExchangeUtils.decryptWithUserKey(
-//                            response.data.data[1].encryptedData, aesKey
-//                        )
-//                        KeyStoreCrypto.wrapAndStoreHashKey(context, decryptedHashKey)
-//                        Log.d("HashKey", "Successfully stored hash key in keystore")
-//                    }
-//                },
-//                onFailure = { ex ->
-//                    Log.e("HashKey", "Failed to get hash key", ex)
-//                }
-//            )
-//        } catch (e: Exception) {
-//            Log.e("HashKey", "Error saving hash key", e)
-//        }
-//    }
-//
-//    fun BlockContact.toEntity() = BlockContactEntity(
-//        phone = phone,
-//        name = name,
-//        spamType = spamType,
-//        countryCode = countryCode
-//    )
-//
-//    private suspend fun parseAndSaveSpamList(decrypted: String) {
-//        try {
-//            val gson = Gson()
-//            val listType = object : TypeToken<List<BlockContact>>() {}.type
-//            val blockContactList: List<BlockContact> = gson.fromJson(decrypted, listType)
-//
-//            // Chuyển sang background thread để lưu vào database
-//            withContext(Dispatchers.IO) {
-//                // map sang entity
-//                val blockContactEntities = blockContactList.map { it.toEntity() }
-//
-//                // lưu vào database
-//                context.blockContactDB.insertAll(blockContactEntities)
-//            }
-//
-//            Log.d("SpamList", "Successfully parsed and saved ${blockContactList.size} spam contacts")
-//        } catch (e: Exception) {
-//            Log.e("SpamList", "Error parsing spam list", e)
-//            throw e
-//        }
-//    }
+            val keyLocalGen = DHKeyExchangeUtils.generateKeyPair()
 
-//    // Public method để manual trigger từ UI nếu cần
-//    fun retrySpamListInitialization() {
-//        if (_spamLoadingState.value == SpamLoadingState.FAILED) {
-//            keyRetryCount = 0
-//            _spamLoadingState.value = SpamLoadingState.IDLE
-//            initSpamList()
-//        }
-//    }
-//
-//    // Public method để force refresh spam list (ignore cache)
-//    fun forceRefreshSpamList() {
-//        Log.d("HomeContainerViewModel", "Force refreshing spam list")
-//        clearSpamListCache()
-//        keyRetryCount = 0
-//        _spamLoadingState.value = SpamLoadingState.IDLE
-//        initSpamList()
-//    }
-//
-//    // Public method để clear cache khi logout
-//    fun onLogout() {
-//        Log.d("HomeContainerViewModel", "User logged out, clearing spam list cache")
-//        clearSpamListCache()
-//        _spamLoadingState.value = SpamLoadingState.IDLE
-//    }
+            val request = GetServerPublicKeyRequest(
+                appVersion = "1.0.0",
+                platform = "ANDROID",
+                clientPublicKey = keyLocalGen.publicKeyBase64.toString()
+            )
+
+            val result = getServerPublicKeyUseCase.execute(request)
+
+            return result.fold(
+                onSuccess = { response ->
+                    try {
+                        val serverPublicKey = DHKeyExchangeUtils.base64ToBigInteger(response.data.serverPublicKey)
+                        val sharedSecretBytes = DHKeyExchangeUtils.computeSharedSecret(
+                            keyLocalGen.privateKey, serverPublicKey
+                        )
+
+                        val aesKey = DHKeyExchangeUtils.generateAESKeyFromSharedSecret(sharedSecretBytes)
+                        val aesKeyBytes = Base64.decode(aesKey, Base64.DEFAULT)
+
+                        KeyStoreCrypto.wrapAndStoreDH_AESKey(context, aesKeyBytes)
+
+                        Log.d("SpamListImporter", "Successfully generated and stored new AES key")
+
+                        Base64.encodeToString(aesKeyBytes, Base64.NO_WRAP)
+                    } catch (e: Exception) {
+                        Log.e("SpamListImporter", "Error processing server response", e)
+                        throw Exception("Failed to process server response: ${e.message}")
+                    }
+                },
+                onFailure = { exception ->
+                    Log.e("SpamListImporter", "Failed to get server public key", exception)
+                    throw Exception("Failed to get server public key: ${exception.message}")
+                }
+            )
+        } catch (e: Exception) {
+            Log.e("SpamListImporter", "Error generating new AES key", e)
+            throw Exception("Failed to generate new AES key: ${e.message}")
+        }
+    }
 
     fun onAcceptClicked() = viewModelScope.launch {
         _uiEvent.send(UIEvent.RequestPermissions)
