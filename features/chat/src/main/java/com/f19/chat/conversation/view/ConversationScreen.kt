@@ -77,6 +77,9 @@ fun ConversationScreen(
     var showPermissionDialog by remember { mutableStateOf(!state.hasSmsPermission) }
     var showFilterMenu by remember { mutableStateOf(false) }
     var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
+    
+    // State để track trạng thái SMS mặc định
+    var isDefaultSms by remember { mutableStateOf(isDefaultSmsApp(context)) }
 
     // Launcher cho quyền và cài đặt
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
@@ -90,6 +93,8 @@ fun ConversationScreen(
         val isDefault = result.resultCode == Activity.RESULT_OK
         android.util.Log.d("ConversationScreen", "Trạng thái SMS mặc định: $isDefault")
         if (isDefault) {
+            // Cập nhật state local ngay lập tức
+            isDefaultSms = true
             android.util.Log.d("ConversationScreen", "Load tin nhắn")
             viewModel.onEvent(ConversationEvent.LoadConversations)
         }
@@ -202,13 +207,15 @@ fun ConversationScreen(
                             modifier = Modifier.padding(UIConstants.TextPadding)
                         )
                     }
-                    state.hasSmsPermission && !isDefaultSmsApp(context) -> {
-                        PermissionWarning(
-                            context = context,
-                            smsRoleLauncher = smsRoleLauncher
-                        )
-                    }
                     else -> {
+                        // Hiển thị cảnh báo nhẹ nếu chưa là SMS mặc định
+                        if (!isDefaultSms) {
+                            DefaultSmsWarning(
+                                context = context,
+                                smsRoleLauncher = smsRoleLauncher
+                            )
+                        }
+                        
                         ConversationList(
                             state = state,
                             navController = navController,
@@ -458,6 +465,73 @@ private fun PermissionWarning(
             }
         ) {
             Text("Đặt làm ứng dụng SMS mặc định", fontFamily = fzPoppins)
+        }
+    }
+}
+
+@Composable
+private fun DefaultSmsWarning(
+    context: Context,
+    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFFFF3CD) // Màu vàng nhạt
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_bell),
+                    contentDescription = "Warning",
+                    tint = Color(0xFF856404),
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Để gửi tin nhắn, hãy đặt làm SMS mặc định",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF856404)
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            
+            TextButton(
+                onClick = {
+                    requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
+                        android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
+                    }
+                },
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = UIConstants.PrimaryColor
+                )
+            ) {
+                Text(
+                    text = "Cài đặt",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500)
+                    )
+                )
+            }
         }
     }
 }
