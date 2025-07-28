@@ -7,7 +7,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,16 +30,13 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.f19.chat.create_password_mesage.viewmodel.CreatePasswordMessageViewModel
 import kotlinx.coroutines.delay
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.f19.chat.create_password_mesage.event.CreatePasswordMessageEvent
-import com.f19.chat.message_lock.event.MessageLockEvent
-import com.f19.chat.utils.canUseFingerprint
-import com.f19.chat.utils.showBiometricPrompt
+import com.f19.common.utils.canUseFingerprint
+import com.f19.common.utils.showBiometricPrompt
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
-import org.xmlpull.v1.sax2.Driver
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

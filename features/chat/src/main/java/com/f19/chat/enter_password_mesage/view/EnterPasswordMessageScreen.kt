@@ -34,8 +34,8 @@ import androidx.navigation.NavController
 import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.chat.conversation.viewmodel.ConversationSession
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
-import com.f19.chat.utils.canUseFingerprint
-import com.f19.chat.utils.showBiometricPrompt
+import com.f19.common.utils.canUseFingerprint
+import com.f19.common.utils.showBiometricPrompt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

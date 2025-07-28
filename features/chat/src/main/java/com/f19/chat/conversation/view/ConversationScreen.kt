@@ -44,27 +44,10 @@ import com.f19.chat.conversation.viewmodel.ConversationSession
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.common.constants.Destination
 import com.f19.common.utils.requestDefaultSmsRole
+import com.f19.common.utils.UIConstants
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.resource.R
 import fzPoppins
-
-// Định nghĩa UIConstants ở cấp độ package
-object UIConstants {
-    val PrimaryColor = Color(0xFF24A85D)
-    val SelectedChipColor = Color(0xFF6BC090)
-    val UnselectedChipColor = Color(0xFFBEBEBE)
-    val BackgroundColor = Color.White
-    val IconTint = Color(0xFF333333)
-    val ErrorColor = Color.Red
-    val FabSize = 51.dp
-    val IconSize = 20.dp
-    val SmallIconSize = 16.dp
-    val ChipSpacing = 3.dp
-    val ChipPadding = 4.dp
-    val TextPadding = 16.dp
-    val ButtonPadding = 8.dp
-    val DividerColor = Color(0x0A000000)
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
