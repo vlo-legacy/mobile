@@ -189,18 +189,12 @@ fun ConversationScreen(
                         )
                     }
                     else -> {
-                        // Hiển thị cảnh báo nhẹ nếu chưa là SMS mặc định
-                        if (!isDefaultSms) {
-                            DefaultSmsWarning(
-                                context = context,
-                                smsRoleLauncher = smsRoleLauncher
-                            )
-                        }
-                        
                         ConversationList(
                             state = state,
                             navController = navController,
-                            viewModel = viewModel
+                            viewModel = viewModel,
+                            isDefaultSms = isDefaultSms,
+                            smsRoleLauncher = smsRoleLauncher
                         )
                     }
                 }
@@ -270,22 +264,24 @@ private fun TopBar(
                                             color = if (isSelected) Color.White else Color.Black
                                         )
                                     )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Box(
-                                        modifier = Modifier
-                                            .background(
-                                                color = if (isSelected) UIConstants.SelectedChipColor else UIConstants.UnselectedChipColor,
-                                                shape = CircleShape
+                                    if (conversationCount > 0) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Box(
+                                            modifier = Modifier
+                                                .background(
+                                                    color = if (isSelected) UIConstants.SelectedChipColor else UIConstants.UnselectedChipColor,
+                                                    shape = CircleShape
+                                                )
+                                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                        ) {
+                                            Text(
+                                                text = conversationCount.toString(),
+                                                color = Color.White,
+                                                fontSize = 12.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight.SemiBold
                                             )
-                                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = conversationCount.toString(),
-                                            color = Color.White,
-                                            fontSize = 12.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
+                                        }
                                     }
                                 }
                             },
@@ -453,7 +449,7 @@ private fun DefaultSmsWarning(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Để gửi tin nhắn, hãy đặt làm SMS mặc định",
+                    text = "Để thực hiện một số chức năng tin nhắn, hãy đặt làm SMS mặc định",
                     style = TextStyle(
                         fontSize = 12.sp,
                         fontFamily = fzPoppins,
@@ -491,7 +487,9 @@ private fun DefaultSmsWarning(
 private fun ConversationList(
     state: ConversationState,
     navController: NavController,
-    viewModel: ConversationViewModel
+    viewModel: ConversationViewModel,
+    isDefaultSms: Boolean,
+    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
 ) {
     when {
         state.isLoading -> {
@@ -514,6 +512,16 @@ private fun ConversationList(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(1.dp)
             ) {
+                // Hiển thị cảnh báo SMS mặc định ở đầu danh sách nếu cần
+                if (!isDefaultSms) {
+                    item {
+                        DefaultSmsWarning(
+                            context = LocalContext.current,
+                            smsRoleLauncher = smsRoleLauncher
+                        )
+                    }
+                }
+                
                 items(state.conversations, key = { it.threadId }) { conversation ->
                     Column {
                         ConversationItem(
