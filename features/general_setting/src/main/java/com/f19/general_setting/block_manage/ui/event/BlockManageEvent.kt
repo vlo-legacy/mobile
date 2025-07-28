@@ -9,4 +9,5 @@ sealed class BlockManageEvent {
     data class BlockNonContactsClicked(val enabled: Boolean) : BlockManageEvent()
     data class BlockForeignNumbersClicked(val enabled: Boolean) : BlockManageEvent()
     data class BlockUnknownNumbersClicked(val enabled: Boolean) : BlockManageEvent()
+    data class ProtectionLevelChanged(val protectionLevel: String) : BlockManageEvent()
 }

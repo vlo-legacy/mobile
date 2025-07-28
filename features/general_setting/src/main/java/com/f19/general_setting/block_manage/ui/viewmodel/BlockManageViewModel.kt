@@ -7,6 +7,7 @@ import com.f19.common.constants.Destination
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.BlockSettingUseCase
 import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
+import com.f19.general_setting.advanced_blocking.ui.state.Page
 import com.f19.general_setting.block_manage.ui.event.BlockManageEvent
 import com.f19.general_setting.block_manage.ui.state.BlockManageState
 import com.f19.model.request.UpdateBlockSettingRequest
@@ -35,25 +36,40 @@ class BlockManageViewModel @Inject constructor(
                 _state.update { it.copy(successMessage = "Chuyển đến chặn theo nhóm số") }
             }
             is BlockManageEvent.BlockByKeywordClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến chặn theo từ khóa") }
+                navController?.navigate(
+                    Destination.AdvancedBlocking.withArgs(
+                        Page.BLOCK_BY_KEY_WORD.value
+                    )
+                )
             }
             is BlockManageEvent.BlockByCountryClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến chặn theo mã quốc gia") }
+                navController?.navigate(
+                    Destination.AdvancedBlocking.withArgs(
+                        Page.BLOCK_BY_COUNTRY.value
+                    )
+                )
             }
             is BlockManageEvent.BlockBySerialClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến chặn theo seri số") }
+                navController?.navigate(
+                    Destination.AdvancedBlocking.withArgs(
+                        Page.BLOCK_BY_SERIAL.value
+                    )
+                )
             }
             is BlockManageEvent.ManageBlockListClicked -> {
                 navController?.navigate(Destination.ListBlock.path)
             }
             is BlockManageEvent.BlockNonContactsClicked -> {
-                updateBlockSetting(blockNonContacts = event.enabled)
+                updateBlockSettingWithSwitchChange(blockNonContacts = event.enabled)
             }
             is BlockManageEvent.BlockForeignNumbersClicked -> {
-                updateBlockSetting(blockForeignNumbers = event.enabled)
+                updateBlockSettingWithSwitchChange(blockForeignNumbers = event.enabled)
             }
             is BlockManageEvent.BlockUnknownNumbersClicked -> {
-                updateBlockSetting(blockUnknownNumbers = event.enabled)
+                updateBlockSettingWithSwitchChange(blockUnknownNumbers = event.enabled)
+            }
+            is BlockManageEvent.ProtectionLevelChanged -> {
+                updateBlockSettingWithProtectionLevel(event.protectionLevel)
             }
         }
     }
@@ -93,10 +109,12 @@ class BlockManageViewModel @Inject constructor(
     private fun updateBlockSetting(
         blockNonContacts: Boolean? = null,
         blockForeignNumbers: Boolean? = null,
-        blockUnknownNumbers: Boolean? = null
+        blockUnknownNumbers: Boolean? = null,
+        protectionLevel: String? = null
     ) {
         val currentState = state.value.settingBlockResponse?.data
         val update = UpdateBlockSettingRequest(
+            protectionLevel = protectionLevel ?: currentState?.protectionLevel,
             blockNonContacts = blockNonContacts ?: currentState?.blockNonContacts ?: false,
             blockForeignNumbers = blockForeignNumbers ?: currentState?.blockForeignNumbers ?: false,
             blockUnknownNumbers = blockUnknownNumbers ?: currentState?.blockUnknownNumbers ?: false
@@ -105,7 +123,7 @@ class BlockManageViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             updateBlockSettingUseCase.execute(update).onSuccess { response ->
-                if (response.code == 200) {
+                if (response.success) {
                     _state.update {
                         it.copy(
                             isLoading = false,
@@ -132,5 +150,40 @@ class BlockManageViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+        private fun updateBlockSettingWithProtectionLevel(protectionLevel: String) {
+        val (blockNonContacts, blockUnknownNumbers, blockForeignNumbers) = when (protectionLevel) {
+            "OFF" -> Triple(false, false, false)
+            "BASIC" -> Triple(true, false, false)
+            "MAXIMUM" -> Triple(true, true, true)
+            else -> Triple(false, false, false)
+        }
+        
+        updateBlockSetting(
+            protectionLevel = protectionLevel,
+            blockNonContacts = blockNonContacts,
+            blockUnknownNumbers = blockUnknownNumbers,
+            blockForeignNumbers = blockForeignNumbers
+        )
+    }
+    
+    private fun updateBlockSettingWithSwitchChange(
+        blockNonContacts: Boolean? = null,
+        blockForeignNumbers: Boolean? = null,
+        blockUnknownNumbers: Boolean? = null
+    ) {
+        val currentState = state.value.settingBlockResponse?.data
+        val newBlockNonContacts = blockNonContacts ?: currentState?.blockNonContacts ?: false
+        val newBlockUnknownNumbers = blockUnknownNumbers ?: currentState?.blockUnknownNumbers ?: false
+        val newBlockForeignNumbers = blockForeignNumbers ?: currentState?.blockForeignNumbers ?: false
+
+        
+        updateBlockSetting(
+            protectionLevel = currentState?.protectionLevel,
+            blockNonContacts = newBlockNonContacts,
+            blockUnknownNumbers = newBlockUnknownNumbers,
+            blockForeignNumbers = newBlockForeignNumbers
+        )
     }
 }

@@ -100,4 +100,5 @@ dependencies {
     implementation("com.google.accompanist:accompanist-swiperefresh:0.30.1")
     implementation("io.coil-kt:coil-svg:2.4.0")
     implementation("io.coil-kt:coil-compose:2.4.0")
+    implementation(project(":service:call"))
 }

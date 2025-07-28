@@ -1,10 +1,14 @@
 package com.f19.domain.di
 
 import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.call.BlockBySerialPhoneNumberUseCase
+import com.f19.domain.usecase.call.BlockCountriesUseCase
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
 import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.GetFavoriteContactsImpl
+import com.f19.domain.usecase.call.impl.BlockBySerialPhoneNumberImpl
+import com.f19.domain.usecase.call.impl.BlockCountriesImpl
 import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
 import com.f19.domain.usecase.call.impl.GetSpamListImpl
 import com.f19.domain.usecase.call.impl.ViewProfileImpl
@@ -261,6 +265,20 @@ object DomainModule {
         callRepository: CallRepository,
     ): ViewProfileUseCase =
         ViewProfileImpl(callRepository)
+    
+    @Singleton
+    @Provides
+    fun provideBlockBySerialPhoneNumberUseCase(
+        callRepository: CallRepository,
+    ): BlockBySerialPhoneNumberUseCase =
+        BlockBySerialPhoneNumberImpl(callRepository)
+    
+    @Singleton
+    @Provides
+    fun provideBlockCountriesUseCase(
+        callRepository: CallRepository,
+    ): BlockCountriesUseCase =
+        BlockCountriesImpl(callRepository)
     @Singleton
     @Provides
     fun provideBlackListUseCase(

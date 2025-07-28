@@ -1,6 +1,10 @@
 package com.f19.network.api
 
+import com.f19.model.request.BlockBySerialPhoneNumberRequest
+import com.f19.model.request.BlockCountriesRequest
 import com.f19.model.request.GetServerPublicKeyRequest
+import com.f19.model.response.BlockBySerialPhoneNumberResponse
+import com.f19.model.response.BlockCountriesResponse
 import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.model.response.GetServerPublicKeyResponse
 import com.f19.model.response.GetSpamListResponse
@@ -33,4 +37,14 @@ interface CallApi {
     suspend fun viewProfile(
         @Path("phoneNumber") phoneNumber: String
     ): ViewProfileResponse
+
+    @POST("v1/block-by-serial-phone-number")
+    suspend fun blockBySerialPhoneNumber(
+        @Body request: BlockBySerialPhoneNumberRequest
+    ): BlockBySerialPhoneNumberResponse
+
+    @POST("v1/block-countries")
+    suspend fun blockCountries(
+        @Body request: BlockCountriesRequest
+    ): BlockCountriesResponse
 }

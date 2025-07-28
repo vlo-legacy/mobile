@@ -1,6 +1,9 @@
 package com.f19.remote.call
 
+import com.f19.model.SerialType
 import com.f19.model.request.GetServerPublicKeyRequest
+import com.f19.model.response.BlockBySerialPhoneNumberResponse
+import com.f19.model.response.BlockCountriesResponse
 import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.model.response.GetServerPublicKeyResponse
 import com.f19.model.response.GetSpamListResponse
@@ -19,4 +22,11 @@ interface CallRepository {
     ): GetSpamListResponse
 
     suspend fun viewProfile(phoneNumber:String): ViewProfileResponse
+
+    suspend fun blockBySerialPhoneNumber(
+        serialType: SerialType,
+        phoneNumberValid: String
+    ): BlockBySerialPhoneNumberResponse
+
+    suspend fun blockCountries(countryCode: String): BlockCountriesResponse
 }

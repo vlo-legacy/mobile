@@ -1,6 +1,11 @@
 package com.f19.remote.call.impl
 
+import com.f19.model.SerialType
+import com.f19.model.request.BlockBySerialPhoneNumberRequest
+import com.f19.model.request.BlockCountriesRequest
 import com.f19.model.request.GetServerPublicKeyRequest
+import com.f19.model.response.BlockBySerialPhoneNumberResponse
+import com.f19.model.response.BlockCountriesResponse
 import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.model.response.GetServerPublicKeyResponse
 import com.f19.model.response.GetSpamListResponse
@@ -36,6 +41,22 @@ class CallRepositoryImpl @Inject constructor(
 
     override suspend fun viewProfile(phoneNumber:String): ViewProfileResponse {
         return  callApi.viewProfile(phoneNumber = phoneNumber)
+    }
+
+    override suspend fun blockBySerialPhoneNumber(
+        serialType: SerialType,
+        phoneNumberValid: String
+    ): BlockBySerialPhoneNumberResponse {
+        val request = BlockBySerialPhoneNumberRequest(
+            serialType = serialType,
+            phoneNumberValid = phoneNumberValid
+        )
+        return callApi.blockBySerialPhoneNumber(request)
+    }
+
+    override suspend fun blockCountries(countryCode: String): BlockCountriesResponse {
+        val request = BlockCountriesRequest(countryCode = countryCode)
+        return callApi.blockCountries(request)
     }
 
 }
