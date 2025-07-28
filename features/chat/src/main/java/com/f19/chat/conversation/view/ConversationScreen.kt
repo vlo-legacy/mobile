@@ -57,7 +57,6 @@ fun ConversationScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
-    var showPermissionDialog by remember { mutableStateOf(!state.hasSmsPermission) }
     var showFilterMenu by remember { mutableStateOf(false) }
     var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
     
@@ -68,7 +67,6 @@ fun ConversationScreen(
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
         android.util.Log.d("ConversationScreen", "Kết quả quyền: $permissions")
         viewModel.onEvent(ConversationEvent.UpdatePermissionStatus)
-        showPermissionDialog = !permissions.all { it.value }
         if (permissions.all { it.value }) viewModel.onEvent(ConversationEvent.LoadConversations)
     }
 
@@ -422,36 +420,6 @@ private fun FilterMenuItems(
         )
     }
 }
-
-@Composable
-private fun PermissionWarning(
-    context: Context,
-    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(UIConstants.TextPadding),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = "Không có quyền SMS mặc định. Một số tính năng có thể bị hạn chế.",
-            fontFamily = fzPoppins,
-            color = UIConstants.ErrorColor,
-            modifier = Modifier.padding(bottom = UIConstants.ButtonPadding)
-        )
-        Button(
-            onClick = {
-                requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                    android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
-                }
-            }
-        ) {
-            Text("Đặt làm ứng dụng SMS mặc định", fontFamily = fzPoppins)
-        }
-    }
-}
-
 @Composable
 private fun DefaultSmsWarning(
     context: Context,
