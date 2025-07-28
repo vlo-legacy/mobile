@@ -88,6 +88,7 @@ import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 
+
 // Emoji categories and data
 data class EmojiCategory(
     val icon: Any, // Resource ID for category icon or ImageVector
@@ -316,6 +317,7 @@ fun MessageScreen(
                     )
                 }
             }, actions = {
+                val phoneNumber by viewModel.phoneNumber.collectAsState()
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -325,7 +327,28 @@ fun MessageScreen(
                             .padding(horizontal = 3.dp)
                             .size(24.dp),
                         onClick = {
-                            android.util.Log.d("MessageTopBar", "Video call clicked")
+                            if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
+                                val callIntent = Intent(Intent.ACTION_CALL).apply {
+                                    data = android.net.Uri.parse("tel:$phoneNumber")
+                                }
+                                try {
+                                    context.startActivity(callIntent)
+                                    android.util.Log.d("MessageTopBar", "Initiating call to: $phoneNumber")
+                                } catch (e: Exception) {
+                                    android.util.Log.e("MessageTopBar", "Error initiating call: ${e.message}")
+                                    Toast.makeText(
+                                        context,
+                                        "Không thể thực hiện cuộc gọi. Vui lòng thử lại!",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    "Không tìm thấy số điện thoại để gọi",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         }) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_call_message),
@@ -338,7 +361,28 @@ fun MessageScreen(
                             .padding(horizontal = 3.dp)
                             .size(24.dp),
                         onClick = {
-                            android.util.Log.d("MessageTopBar", "Voice call clicked")
+                            if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
+                                val callIntent = Intent(Intent.ACTION_CALL).apply {
+                                    data = android.net.Uri.parse("tel:$phoneNumber")
+                                }
+                                try {
+                                    context.startActivity(callIntent)
+                                    android.util.Log.d("MessageTopBar", "Initiating voice call to: $phoneNumber")
+                                } catch (e: Exception) {
+                                    android.util.Log.e("MessageTopBar", "Error initiating voice call: ${e.message}")
+                                    Toast.makeText(
+                                        context,
+                                        "Không thể thực hiện cuộc gọi. Vui lòng thử lại!",
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    "Không tìm thấy số điện thoại để gọi",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
                         }) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_message_song),
