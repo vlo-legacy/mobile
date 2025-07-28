@@ -27,11 +27,6 @@ import fzPoppins
 @Composable
 fun SettingItem(label: String, iconRes: Int, onClick: () -> Unit,) {
     Column {
-        Divider(
-            color = Color(0xFFF6F5F5),
-            thickness = 1.dp,
-            modifier = Modifier.padding(horizontal = 24.dp)
-        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -63,5 +58,10 @@ fun SettingItem(label: String, iconRes: Int, onClick: () -> Unit,) {
                 )
             )
         }
+        Divider(
+            color = Color(0xFFF6F5F5),
+            thickness = 1.dp,
+            modifier = Modifier.padding(horizontal = 24.dp)
+        )
     }
 }

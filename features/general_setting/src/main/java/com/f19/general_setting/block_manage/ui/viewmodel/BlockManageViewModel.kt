@@ -25,6 +25,10 @@ class BlockManageViewModel @Inject constructor(
     private val _state = MutableStateFlow(BlockManageState())
     val state = _state.asStateFlow()
 
+    init {
+        getBlockSetting()
+    }
+
     fun onEvent(event: BlockManageEvent, navController: androidx.navigation.NavController? = null) {
         when (event) {
             is BlockManageEvent.BlockByGroupClicked -> {
@@ -58,7 +62,7 @@ class BlockManageViewModel @Inject constructor(
         viewModelScope.launch {
             blockSettingUseCase.execute().onSuccess { response ->
                 Log.d("BlockManageViewModel", "API Response: $response")
-                if (response.code == 200) {
+                if (response.success) {
                     _state.update {
                         it.copy(
                             isLoading = false,
