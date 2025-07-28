@@ -90,6 +90,8 @@ class HomeContainerViewModel @Inject constructor(
         }
 
         startBackgroundSpamImport()
+
+        initNotification()
     }
 
     private fun startBackgroundSpamImport() {
