@@ -155,7 +155,21 @@ class GeneralSettingViewModel @Inject constructor(
                 navController?.navigate(Destination.ViewedMe.path)
             }
             is GeneralSettingEvent.SupportClicked -> {
-//                navController?.navigate(Destination.ViewedMe.path)
+                navController?.let { controller ->
+                    val phoneNumber = "0386113225"
+                    val callIntent = android.content.Intent(android.content.Intent.ACTION_DIAL).apply {
+                        data = android.net.Uri.parse("tel:$phoneNumber")
+                    }
+                    try {
+                        controller.context.startActivity(callIntent)
+                        Log.e("SupportCallError", "Error opening phone dialer: ")
+                    } catch (e: Exception) {
+                        Log.e("SupportCallError", "Error opening phone dialer: ${e.message}")
+                        _state.update { it.copy(error = "Không thể mở ứng dụng gọi điện: ${e.message}") }
+                    }
+                } ?: run {
+                    _state.update { it.copy(error = "Không thể mở ứng dụng gọi điện: navController null") }
+                }
             }
             is GeneralSettingEvent.ManageSTKClicked -> {
                 navController?.navigate(Destination.BlackList.path)

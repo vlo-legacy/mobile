@@ -210,8 +210,14 @@ fun MyProfileScreen(
                 // Avatar
                 Box(
                     modifier = Modifier
+                        .border(
+                            width = 1.dp,
+                            color = Color(0xFF24A85D),
+                            shape = CircleShape
+                        )
                         .size(80.dp)
-                        .align(Alignment.CenterHorizontally)
+                        .align(Alignment.CenterHorizontally),
+                    contentAlignment = Alignment.Center
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
@@ -223,9 +229,10 @@ fun MyProfileScreen(
                             .build(), // Loại bỏ SvgDecoder nếu không cần SVG
                         contentDescription = "Avatar",
                         contentScale = ContentScale.Crop,
+                        placeholder = painterResource(R.drawable.user_default),
+                        error = painterResource(R.drawable.user_default),
                         modifier = Modifier
-                            .size(80.dp) // Đặt kích thước cố định thay vì fillMaxSize
-                            .background(Color.Gray, CircleShape)
+                            .fillMaxSize()
                             .clip(CircleShape)
                     )
                     Box(
