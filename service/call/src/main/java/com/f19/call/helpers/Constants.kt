@@ -31,6 +31,12 @@ const val BLOCK_HIDDEN_NUMBERS = "block_hidden_numbers"
 const val USE_MAIN_SIM = "use_main_sim"
 const val KEY_IMPORT_DONE = "import_done"
 
+// Advanced blocking cache keys
+const val USER_COUNTRY_VLO = "user_country_vlo"
+const val BLOCK_STATUS_VLO = "block_status_vlo"
+const val BLOCK_UNKNOWN_NUMBERS_VLO = "block_unknown_numbers_vlo"
+const val BLOCK_FOREIGN_NUMBERS_VLO = "block_foreign_numbers_vlo"
+
 // apps with special handling
 const val TELEGRAM_PACKAGE = "org.telegram.messenger"
 const val SIGNAL_PACKAGE = "org.thoughtcrime.securesms"

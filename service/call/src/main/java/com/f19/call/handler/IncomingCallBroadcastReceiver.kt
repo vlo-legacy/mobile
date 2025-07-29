@@ -45,17 +45,8 @@ class IncomingCallBroadcastReceiver : BroadcastReceiver() {
 
             val regionCode = parsedNumber?.let { phoneUtil.getRegionCodeForNumber(it) }
 
-            var isSpamCall = false
-            SpamHelper(context).checkSpam(
-                phoneNumber.toString().phoneNumberStandardization(phoneNumber.toString(), regionCode.toString())
-                    .toString()
-            ) { isSpam ->
-                if (isSpam) {
-                    isSpamCall = true
-                } else {
-                    isSpamCall = false
-                }
-            }
+            val standardizedNumber = phoneNumber?.phoneNumberStandardization(phoneNumber, regionCode ?: "VN")
+
             when {
                 intent.needToCloseWindowForApiN -> {
                     // Không start CallScreeningService từ background receiver
@@ -63,7 +54,21 @@ class IncomingCallBroadcastReceiver : BroadcastReceiver() {
                     incomingCallAlert.closeWindow()
                 }
                 phoneNumber == null -> Unit
-                intent.needToShowWindow -> incomingCallAlert.showWindow(context, phoneNumber, isSpamCall)
+                intent.needToShowWindow -> {
+                    // Check spam với logic mới
+                    standardizedNumber?.let { number ->
+                        SpamHelper(context).checkSpam(number) { spamResult ->
+                            val isSpamCall = spamResult.isBlocked
+                            val blockContact = spamResult.blockContact
+                            
+                            // Hiển thị window với thông tin blockContact nếu có
+                            incomingCallAlert.showWindow(context, phoneNumber, isSpamCall, blockContact)
+                        }
+                    } ?: run {
+                        // Fallback nếu không standardize được số
+                        incomingCallAlert.showWindow(context, phoneNumber, false, null)
+                    }
+                }
                 intent.needToCloseWindow -> incomingCallAlert.closeWindow()
             }
         }

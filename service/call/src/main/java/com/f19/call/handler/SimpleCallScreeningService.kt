@@ -13,6 +13,7 @@ import com.f19.call.extensions.normalizePhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.SimpleContactsHelper
 import com.f19.call.helpers.SpamHelper
+import com.f19.model.BlockContact
 
 @RequiresApi(Build.VERSION_CODES.N)
 class SimpleCallScreeningService : CallScreeningService() {
@@ -38,14 +39,21 @@ class SimpleCallScreeningService : CallScreeningService() {
         val standardizedNumber = number.toStandardPhoneNumber()
         
         // Priority 2: Check spam (sync - nhanh nhất)
-        val isSpamCall = SpamHelper(this).checkSpamSync(standardizedNumber)
+        val spamResult = SpamHelper(this).checkSpamSync(standardizedNumber)
 
         when {
             // Nếu là spam -> Block ngay
-            isSpamCall -> {
+            spamResult.isBlocked -> {
                 val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
-                showDialog(callDetails, isScreenLocked, true)
+                showDialog(callDetails, isScreenLocked, true, spamResult.blockContact)
                 respondToCall(callDetails, isBlocked = true)
+            }
+
+            // Nếu có thông tin blockContact nhưng không bị chặn -> Hiển thị thông tin
+            spamResult.blockContact != null -> {
+                val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
+                showDialog(callDetails, isScreenLocked, false, spamResult.blockContact)
+                respondToCall(callDetails, isBlocked = false)
             }
 
             // Priority 3: Check unknown numbers (nếu enabled)
@@ -89,7 +97,7 @@ class SimpleCallScreeningService : CallScreeningService() {
      private fun handleHiddenNumber(callDetails: Call.Details) {
          if (baseConfig.blockHiddenNumbers) {
              val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
-             showDialog(callDetails, isScreenLocked, false)
+             showDialog(callDetails, isScreenLocked, false, null)
              respondToCall(callDetails, isBlocked = true)
          } else {
              allowCall(callDetails, false)
@@ -101,17 +109,17 @@ class SimpleCallScreeningService : CallScreeningService() {
       */
      private fun allowCall(callDetails: Call.Details, isSpamCall: Boolean) {
          val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
-         showDialog(callDetails, isScreenLocked, isSpamCall)
+         showDialog(callDetails, isScreenLocked, isSpamCall, null)
          respondToCall(callDetails, isBlocked = false)
     }
 
 
-    private fun showDialog(callDetails: Call.Details, isLockScreen: Boolean, isSpamCall: Boolean) {
+    private fun showDialog(callDetails: Call.Details, isLockScreen: Boolean, isSpamCall: Boolean, blockContact: BlockContact?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             if (callDetails.callDirection == Call.Details.DIRECTION_INCOMING && !isLockScreen) {
                 val phoneNumber = callDetails.handle.schemeSpecificPart
                 phoneNumber?.let {
-                    incomingCallAlert.showWindow(this, it, isSpamCall)
+                    incomingCallAlert.showWindow(this, it, isSpamCall, blockContact)
                 }
             }
         }

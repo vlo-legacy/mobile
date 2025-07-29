@@ -14,5 +14,6 @@ data class BlockContactEntity(
     val phone: String,
     val name: String?,
     val spamType: String,
-    val countryCode: String
+    val countryCode: String,
+    val score: Double
 )

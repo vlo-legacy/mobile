@@ -9,7 +9,6 @@ import android.provider.Telephony
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.call.extensions.blockContactDB
 import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
@@ -248,7 +247,7 @@ class ConversationViewModel @Inject constructor(
                         null,
                         "${Telephony.Sms.DATE} DESC"
                     )
-                    var list =context.blockContactDB.getAll();
+
                     smsCursor?.use {
                         val messageIdIndex = it.getColumnIndex(Telephony.Sms._ID)
                         val threadIdIndex = it.getColumnIndex(Telephony.Sms.THREAD_ID)

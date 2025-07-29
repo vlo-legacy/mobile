@@ -3,6 +3,8 @@ package com.f19.local.di
 import android.content.Context
 import androidx.room.Room
 import com.f19.local.dao.BlockContactDatabase
+import com.f19.local.dao.BlockByCountryDatabase
+import com.f19.local.dao.BlockBySerialDatabase
 import com.f19.local.dao.ContactVloBlockDatabase
 import com.f19.local.dao.QuoteDatabase
 import com.f19.local.dao.UserSettingDatabase
@@ -59,6 +61,30 @@ object DatabaseModule {
             context,
             ContactVloBlockDatabase::class.java,
             "contact_vlo_block_database.db"
+        ).build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideBlockBySerialDatabase(
+        @ApplicationContext context: Context
+    ): BlockBySerialDatabase {
+        return Room.databaseBuilder(
+            context,
+            BlockBySerialDatabase::class.java,
+            "block_by_serial_database.db"
+        ).build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideBlockByCountryDatabase(
+        @ApplicationContext context: Context
+    ): BlockByCountryDatabase {
+        return Room.databaseBuilder(
+            context,
+            BlockByCountryDatabase::class.java,
+            "block_by_country_database.db"
         ).build()
     }
 }

@@ -63,4 +63,20 @@ open class BaseConfig(val context: Context) {
     var isImportDone: Boolean
         get() = prefs.getBoolean(KEY_IMPORT_DONE, false)
         set(isImportDone) = prefs.edit().putBoolean(KEY_IMPORT_DONE, isImportDone).apply()
+
+    var userCountryVlo: String?
+        get() = prefs.getString(USER_COUNTRY_VLO,  null)
+        set(userCountryVlo) = prefs.edit().putString(USER_COUNTRY_VLO, userCountryVlo).apply()
+
+    var blockStatusVlo: String?
+        get() = prefs.getString(BLOCK_STATUS_VLO,  null)
+        set(blockStatusVlo) = prefs.edit().putString(BLOCK_STATUS_VLO, blockStatusVlo).apply()
+
+    var isBlockUnknownNumbersVlo: Boolean
+        get() = prefs.getBoolean(BLOCK_UNKNOWN_NUMBERS_VLO, false)
+        set(isBlockUnknownNumbersVlo) = prefs.edit().putBoolean(BLOCK_UNKNOWN_NUMBERS_VLO, isBlockUnknownNumbersVlo).apply()
+
+    var isBlockForeignNumbersVlo: Boolean
+        get() = prefs.getBoolean(BLOCK_FOREIGN_NUMBERS_VLO, false)
+        set(isBlockForeignNumbersVlo) = prefs.edit().putBoolean(BLOCK_FOREIGN_NUMBERS_VLO, isBlockForeignNumbersVlo).apply()
 }

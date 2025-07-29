@@ -27,4 +27,7 @@ interface BlockContactDAO {
 
     @Query("SELECT * FROM blockContacts WHERE phone IN (:phones)")
     suspend fun getBlockedPhones(phones: List<String>): List<BlockContactEntity>
+    
+    @Query("SELECT * FROM blockContacts WHERE phone = :phone")
+    suspend fun getByPhone(phone: String): BlockContactEntity?
 }

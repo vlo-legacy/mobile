@@ -16,6 +16,7 @@ import android.widget.TextView
 import android.widget.ImageView
 import android.animation.ValueAnimator
 import com.f19.designsystem.R
+import com.f19.model.BlockContact
 
 class IncomingCallAlert {
 
@@ -70,7 +71,7 @@ class IncomingCallAlert {
             }
         }
 
-    fun showWindow(context: Context, phone: String,isSpamCall: Boolean) {
+    fun showWindow(context: Context, phone: String, isSpamCall: Boolean, blockContact: BlockContact?) {
         if (windowLayout == null) {
             windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             windowManager?.let { wm ->
@@ -100,6 +101,45 @@ class IncomingCallAlert {
 
                 val numberTextView = windowLayout!!.findViewById<TextView>(R.id.number)
                 numberTextView.text = phone
+
+                // Hiển thị thông tin blockContact nếu có
+                blockContact?.let { contact ->
+                    // Hiển thị tên nếu có
+                    contact.name?.let { name ->
+                        val nameTextView = windowLayout!!.findViewById<TextView>(R.id.textVlo)
+                        nameTextView.text = name
+                    }
+                    
+                    // Hiển thị spam type với logic mới
+                    val typeLabel = windowLayout!!.findViewById<TextView>(R.id.type_label)
+                    val spamTypeText = contact.spamType ?: "UK"
+                    typeLabel.text = spamTypeText.uppercase()
+                    typeLabel.visibility = View.VISIBLE
+                    
+                    // Set background color dựa trên isSpamCall
+                    if (isSpamCall) {
+                        typeLabel.setBackgroundResource(R.drawable.bg_label_spam_red)
+                    } else {
+                        typeLabel.setBackgroundResource(R.drawable.bg_label_spam)
+                    }
+                    
+                    // Hiển thị score nếu có
+//                    val scoreTextView = windowLayout!!.findViewById<TextView>(R.id.status)
+//                    val scoreText = "Score: ${String.format("%.2f", contact.score)}"
+//                    scoreTextView.text = scoreText
+                }
+
+                val typeLabel = windowLayout!!.findViewById<TextView>(R.id.type_label)
+                val spamTypeText = "UK"
+                typeLabel.text = spamTypeText.uppercase()
+                typeLabel.visibility = View.VISIBLE
+
+                // Set background color dựa trên isSpamCall
+                if (isSpamCall) {
+                    typeLabel.setBackgroundResource(R.drawable.bg_label_spam_red)
+                } else {
+                    typeLabel.setBackgroundResource(R.drawable.bg_label_spam)
+                }
 
                 // Setup close button
                 val closeButton = windowLayout!!.findViewById<ImageView>(R.id.btnClose)

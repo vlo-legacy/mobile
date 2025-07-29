@@ -82,7 +82,7 @@ class SmsReceiver : BroadcastReceiver() {
                 val isSpam = SpamHelper(context).checkSpamSync(address.toStandardPhoneNumber())
                 
                 // Nếu là spam, lưu vào SpamMemoryManager
-                if (isSpam) {
+                if (isSpam.isBlocked) {
                     SpamMemoryManager.addSpamNumber(context, address)
                     android.util.Log.d("SmsReceiver", "Spam number $address added to memory, no notification shown")
                 } else {

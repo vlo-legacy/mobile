@@ -303,11 +303,13 @@ class ImportSpamForegroundService : Service() {
                         phone = it.phone,
                         name = it.name,
                         spamType = it.spamType,
-                        countryCode = it.countryCode
+                        countryCode = it.countryCode,
+                        score = it.score
                     )
                 }
                 blockContactDB.insertAll(blockContactEntities)
                 Log.d("SpamListImporter", "Saved ${blockContactEntities.size} spam records to database")
+                Log.d("SpamListImporter", "Saved ${decrypted} spam records to database")
                 blockContactEntities.size
             }
         } catch (e: Exception) {

@@ -1,8 +1,11 @@
 package com.f19.general_setting.setting.ui.viewmodel
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.getRegionAuto
 import com.f19.common.constants.Destination
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.DeleteAccountUseCase
@@ -20,6 +23,7 @@ import com.f19.model.response.UserProfileResponse
 import com.f19.network.api.ProfileManager
 import com.f19.network.api.UserProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -30,6 +34,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class GeneralSettingViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val userSettingRepository: UserSettingLocalRepository,
     private val getProfileUseCase: GetProfileUseCase,
     private val deleteAccountUseCase: DeleteAccountUseCase
@@ -282,6 +287,8 @@ class GeneralSettingViewModel @Inject constructor(
             getProfileUseCase.execute().onSuccess { response ->
                 Log.d("GeneralSettingViewModel", "API Response: $response")
                 if (response.success) {
+                    val country=context.getRegionAuto(response.data?.phoneNumber.toString())
+                    context.baseConfig.userCountryVlo=country
                     response.data?.let { data ->
                         val userProfile = UserProfile(
                             id = data.id ?: "",

@@ -1,8 +1,10 @@
 package com.f19.general_setting.block_manage.ui.viewmodel
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.extensions.baseConfig
 import com.f19.common.constants.Destination
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.BlockSettingUseCase
@@ -12,6 +14,7 @@ import com.f19.general_setting.block_manage.ui.event.BlockManageEvent
 import com.f19.general_setting.block_manage.ui.state.BlockManageState
 import com.f19.model.request.UpdateBlockSettingRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -20,6 +23,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class BlockManageViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val blockSettingUseCase: BlockSettingUseCase,
     private val updateBlockSettingUseCase: UpdateBlockSettingUseCase
 ) : ViewModel() {
@@ -79,6 +83,9 @@ class BlockManageViewModel @Inject constructor(
             blockSettingUseCase.execute().onSuccess { response ->
                 Log.d("BlockManageViewModel", "API Response: $response")
                 if (response.success) {
+                    context.baseConfig.blockStatusVlo= response.data?.protectionLevel
+                    context.baseConfig.isBlockUnknownNumbersVlo= response.data?.blockUnknownNumbers == true
+                    context.baseConfig.isBlockForeignNumbersVlo= response.data?.blockForeignNumbers == true
                     _state.update {
                         it.copy(
                             isLoading = false,
@@ -124,6 +131,9 @@ class BlockManageViewModel @Inject constructor(
             _state.update { it.copy(isLoading = true) }
             updateBlockSettingUseCase.execute(update).onSuccess { response ->
                 if (response.success) {
+                    context.baseConfig.blockStatusVlo= response.data?.protectionLevel
+                    context.baseConfig.isBlockUnknownNumbersVlo= response.data?.blockUnknownNumbers == true
+                    context.baseConfig.isBlockForeignNumbersVlo= response.data?.blockForeignNumbers == true
                     _state.update {
                         it.copy(
                             isLoading = false,

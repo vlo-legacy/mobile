@@ -17,6 +17,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.provider.BlockedNumberContract.BlockedNumbers
+import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds.BaseTypes
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.telecom.TelecomManager
@@ -61,6 +62,8 @@ import com.f19.call.helpers.isQPlus
 import com.f19.call.model.BlockedNumber
 import com.f19.call.model.SIMAccount
 import com.f19.call.model.SIMInfo
+import com.google.i18n.phonenumbers.NumberParseException
+import com.google.i18n.phonenumbers.PhoneNumberUtil
 import kotlin.compareTo
 import kotlin.toString
 
@@ -79,6 +82,17 @@ val Context.notificationManager: NotificationManager get() = getSystemService(Co
 val Context.telecomManager: TelecomManager get() = getSystemService(Context.TELECOM_SERVICE) as TelecomManager
 
 val Context.subManager: SubscriptionManager get() = getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
+
+fun Context.isPhoneInContacts(phoneNumber: String): Boolean {
+    val uri = Uri.withAppendedPath(
+        ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+        Uri.encode(phoneNumber)
+    )
+    val projection = arrayOf(ContactsContract.PhoneLookup._ID)
+    contentResolver.query(uri, projection, null, null, null).use { cursor ->
+        return cursor != null && cursor.moveToFirst()
+    }
+}
 
 fun Context.getMyContactsCursor(favoritesOnly: Boolean, withPhoneNumbersOnly: Boolean) = try {
     val getFavoritesOnly = if (favoritesOnly) "1" else "0"
@@ -368,6 +382,19 @@ fun Context.getSimInfo(): List<SIMInfo> {
     }
 
     return simInfos
+}
+
+fun Context.getRegionAuto(phone: String, defaultRegion: String = "VN"): String? {
+    val phoneUtil = PhoneNumberUtil.getInstance()
+    val trimmed = phone.trim().replace(" ", "")
+    return try {
+        // Nếu bắt đầu bằng + hoặc 00 (chuẩn quốc tế), để region "ZZ" cho libphonenumber tự bắt prefix
+        val region = if (trimmed.startsWith("+") || trimmed.startsWith("00")) "ZZ" else defaultRegion
+        val proto = phoneUtil.parse(trimmed, region)
+        phoneUtil.getRegionCodeForNumber(proto)
+    } catch (e: NumberParseException) {
+        null
+    }
 }
 
 fun Context.foregroundStartService(command: String) {

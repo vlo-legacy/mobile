@@ -10,14 +10,16 @@ fun BlockContactEntity.toModel() = BlockContact(
     phone = phone,
     name = name,
     spamType = spamType,
-    countryCode = countryCode
+    countryCode = countryCode,
+    score = score
 )
 
 fun BlockContact.toEntity() = BlockContactEntity(
     phone = phone,
     name = name,
     spamType = spamType,
-    countryCode = countryCode
+    countryCode = countryCode,
+    score = score
 )
 
 fun List<BlockContact>.toEntityList(): List<BlockContactEntity> {

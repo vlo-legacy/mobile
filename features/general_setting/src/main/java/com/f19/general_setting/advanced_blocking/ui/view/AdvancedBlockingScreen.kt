@@ -60,7 +60,6 @@ fun AdvancedBlockingScreen(
     }
 
     val state by viewModel.state.collectAsState()
-    var textValue by remember { mutableStateOf("") }
     val focusRequester = remember { FocusRequester() }
     var isFocused by remember { mutableStateOf(false) }
 

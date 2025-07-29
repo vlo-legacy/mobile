@@ -1,15 +1,11 @@
 package com.f19.home_container.ui.viewmodel
 
 import android.content.Context
-import android.content.Intent
-import android.content.SharedPreferences
 import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.call.db_auto.manager.SpamImportManager
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
-import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.user.CheckTokenUseCase
@@ -29,28 +25,17 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import android.util.Base64
 import android.os.Build
-import com.f19.call.db_auto.scheduler.SpamSyncScheduler
 import com.f19.call.extensions.baseConfig
-import com.f19.call.extensions.blockContactDB
 import com.f19.call.extensions.foregroundStartService
-import com.f19.call.extensions.phoneNumberStandardization
-import com.f19.call.handler.ImportSpamForegroundService
-import com.f19.call.helpers.SpamHelper
 import com.f19.common.utils.HashUtils
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.domain.usecase.user.NotificationUseCase
-import com.f19.local.model.BlockContactEntity
 import com.f19.local.repository.BlockContactRepository
-import com.f19.model.BlockContact
 import com.f19.model.response.FCMParam
 import com.f19.phone.ui.state.PhoneScreenState
-//import com.f19.scheduler.SpamSyncScheduler
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import java.util.UUID
@@ -108,7 +93,7 @@ class HomeContainerViewModel @Inject constructor(
 
             withContext(Dispatchers.IO) {
 
-                context.blockContactDB.insert(BlockContactEntity(phone = hashphone.toString(),name="test Spam",spamType="WARNING",countryCode="VN"))
+//                context.blockContactDB.insert(BlockContactEntity(phone = hashphone.toString(),name="test Spam",spamType="WARNING",countryCode="VN"))
             }
         } catch (e: Exception) {
             Log.e("SpamList", "Error parsing spam list", e)

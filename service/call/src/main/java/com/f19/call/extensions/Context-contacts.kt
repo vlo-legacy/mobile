@@ -14,13 +14,23 @@ import com.f19.call.model.contacts.ContactSource
 import com.f19.call.model.contacts.Organization
 import com.f19.local.dao.BlockContactDAO
 import com.f19.local.dao.BlockContactDatabase
+import com.f19.local.dao.BlockByCountryDAO
+import com.f19.local.dao.BlockByCountryDatabase
+import com.f19.local.dao.BlockBySerialDAO
+import com.f19.local.dao.BlockBySerialDatabase
 import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.ContactVloBlockDatabase
 
 val Context.contactsDB: ContactsDao get() = ContactsDatabase.getInstance(applicationContext).ContactsDao()
 val Context.groupsDB: GroupsDao get() = ContactsDatabase.getInstance(applicationContext).GroupsDao()
+//db danh sách số chặn của vlo
 val Context.blockContactDB: BlockContactDAO get() = BlockContactDatabase.getInstance(applicationContext).BlockContactDAO()
+//db số chặn user tự thêm
 val Context.contactVloBlockDB: ContactVloBlockDAO get() = ContactVloBlockDatabase.getInstance(applicationContext).contactVloBlockDAO()
+//db chặn theo seri vs chặn vs đầu số, đuôi số, có chứa kí tự
+val Context.blockBySerialDB: BlockBySerialDAO get() = BlockBySerialDatabase.getInstance(applicationContext).blockBySerialDAO()
+// db chặn quốc gia
+val Context.blockByCountryDB: BlockByCountryDAO get() = BlockByCountryDatabase.getInstance(applicationContext).blockByCountryDAO()
 
 fun Context.getAllContactSources(): ArrayList<ContactSource> {
     val sources = ContactsHelper(this).getDeviceContactSources()

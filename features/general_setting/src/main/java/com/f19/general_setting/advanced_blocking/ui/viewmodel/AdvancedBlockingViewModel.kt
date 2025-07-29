@@ -1,7 +1,10 @@
 package com.f19.general_setting.advanced_blocking.ui.viewmodel
 
+import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.extensions.formatPhoneNumber
 import com.f19.domain.usecase.call.BlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.BlockCountriesUseCase
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
@@ -16,10 +19,20 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.f19.call.extensions.toStandardPhoneNumber
+import com.f19.call.extensions.blockBySerialDB
+import com.f19.call.extensions.blockByCountryDB
+import com.f19.common.utils.HashUtils
+import com.f19.local.security.KeyStoreCrypto
+import com.f19.local.model.BlockBySerialEntity
+import com.f19.local.model.BlockByCountryEntity
+import com.f19.model.request.CreateBlockedContactRequest
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.UUID
 
 
 @HiltViewModel
 class AdvancedBlockingViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val blockBySerialPhoneNumberUseCase: BlockBySerialPhoneNumberUseCase,
     private val getBlockedContactsUseCase :GetBlockedContactsUseCase,
     private val getCountryUseCase: GetCountryUseCase,
@@ -89,6 +102,20 @@ class AdvancedBlockingViewModel @Inject constructor(
                     blockBySerialPhoneNumberUseCase.execute(serialType, currentState.blockValue)
                         .onSuccess { response ->
                             android.util.Log.d("AdvancedBlockingVM", "API call successful: $response")
+                            
+                            // Lưu vào database khi API call thành công
+                            try {
+                                val blockBySerialEntity = BlockBySerialEntity(
+                                    id = UUID.randomUUID().toString(),
+                                    blockValue = currentState.blockValue,
+                                    serialType = serialType.name
+                                )
+                                context.blockBySerialDB.insert(blockBySerialEntity)
+                                android.util.Log.d("AdvancedBlockingVM", "Saved blockBySerial to database: ${blockBySerialEntity.blockValue}")
+                            } catch (e: Exception) {
+                                android.util.Log.e("AdvancedBlockingVM", "Failed to save blockBySerial to database", e)
+                            }
+                            
                             _uiState.update { 
                                 it.copy(
                                     isLoading = false,
@@ -136,6 +163,24 @@ class AdvancedBlockingViewModel @Inject constructor(
                 blockCountriesUseCase.execute(currentState.selectedCountry!!.code)
                     .onSuccess { response ->
                         android.util.Log.d("AdvancedBlockingVM", "BlockCountries API call successful: $response")
+                        
+                        // Lưu vào database khi API call thành công
+                        try {
+                            // Bỏ dấu + ở đầu phoneCode nếu có
+                            val phoneCode = currentState.selectedCountry!!.phoneCode.removePrefix("+")
+                            
+                            val blockByCountryEntity = BlockByCountryEntity(
+                                id = UUID.randomUUID().toString(),
+                                phoneCode = phoneCode,
+                                countryName = currentState.selectedCountry!!.name,
+                                countryCode = currentState.selectedCountry!!.code
+                            )
+                            context.blockByCountryDB.insert(blockByCountryEntity)
+                            android.util.Log.d("AdvancedBlockingVM", "Saved blockByCountry to database: phoneCode=$phoneCode, country=${currentState.selectedCountry!!.name}")
+                        } catch (e: Exception) {
+                            android.util.Log.e("AdvancedBlockingVM", "Failed to save blockByCountry to database", e)
+                        }
+                        
                         _uiState.update { 
                             it.copy(
                                 isLoading = false,
@@ -165,43 +210,78 @@ class AdvancedBlockingViewModel @Inject constructor(
         if (currentState.blockValue.isNotEmpty()) {
             viewModelScope.launch {
                 _uiState.update { it.copy(isLoading = true, error = null, success = null) }
-                
-                // Log để debug
-                android.util.Log.d("AdvancedBlockingVM", "Calling createBlockedContact API with: phone=${currentState.blockValue}")
-                
-                val request = com.f19.model.request.CreateBlockedContactRequest(
-                    name = null,
-                    phone = "+${currentState.blockValue.toStandardPhoneNumber()}",
-                    address = null,
-                    company = null,
-                    birthday = null,
-                    email = null,
-                    note = "Blocked by keyword"
+
+                // Sử dụng tiện ích format số điện thoại
+                val phoneNumber = _uiState.value.blockValue.formatPhoneNumber("+84")
+
+                // Kiểm tra xem số điện thoại đã tồn tại chưa (so sánh với phone đã hash)
+                val hashedPhoneNumber = hashPhoneNumber(phoneNumber)
+                val isAlreadyBlocked = getBlockedContactsUseCase.getBlockedContacts().getOrNull()?.any {
+                    it.phone == hashedPhoneNumber
+                } ?: false
+
+                if (isAlreadyBlocked) {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = "Số điện thoại này đã có trong danh sách chặn"
+                        )
+                    }
+                    return@launch
+                }
+
+                val request = CreateBlockedContactRequest(
+                    name = "",
+                    phone = phoneNumber,
+                    address = "",
+                    company = "",
+                    birthday = "",
+                    email = "",
+                    note = ""
                 )
-                
+
                 getBlockedContactsUseCase.createBlockedContact(request)
                     .onSuccess { response ->
-                        android.util.Log.d("AdvancedBlockingVM", "CreateBlockedContact API call successful: $response")
-                        _uiState.update { 
+                        // Refresh danh sách blocked contacts
+                        _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                success = "Chặn thành công số điện thoại ${currentState.blockValue}",
-                                blockValue = "" // Clear input after success
-                            ) 
+                                success = "Đã thêm số điện thoại vào danh sách chặn thành công",
+                                error = null
+                            )
                         }
                     }
                     .onFailure { exception ->
-                        android.util.Log.e("AdvancedBlockingVM", "CreateBlockedContact API call failed", exception)
-                        _uiState.update { 
+                        _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                error = exception.message ?: "Có lỗi xảy ra"
-                            ) 
+                                error = exception.message ?: "Lỗi khi thêm số vào danh sách chặn",
+                                success = null
+                            )
                         }
                     }
             }
         } else {
             _uiState.update { it.copy(error = "Vui lòng nhập số điện thoại cần chặn") }
+        }
+    }
+
+    private fun hashPhoneNumber(phoneNumber: String): String {
+        return try {
+            // Bỏ dấu + ở đầu nếu có
+            val cleanPhone = if (phoneNumber.startsWith("+")) {
+                phoneNumber.substring(1)
+            } else {
+                phoneNumber
+            }
+
+            // Hash với key từ keystore
+            val hashKey = KeyStoreCrypto.unwrapHashKey(context)
+            HashUtils.generateXXHash64(cleanPhone, hashKey) ?: cleanPhone
+        } catch (e: Exception) {
+            Log.e("PhoneScreenViewModel", "Failed to hash phone number: $phoneNumber", e)
+            // Fallback về phone gốc nếu hash thất bại
+            phoneNumber
         }
     }
 }
