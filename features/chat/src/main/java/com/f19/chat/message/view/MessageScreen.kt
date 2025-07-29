@@ -801,6 +801,8 @@ fun MessageScreen(
                                         }
                                     })
                             }
+                            
+
                         }
                     }
                 }
@@ -1140,6 +1142,8 @@ fun MessageScreen(
                                         } else if (hasSendSmsPermission) {
                                             viewModel.sendMessage(threadIdLong, messageText)
                                             messageText = ""
+                                            // Clear messageToResend sau khi gửi
+                                            viewModel.clearMessageToResend()
                                         } else {
                                             showSendPermissionDialog = true
                                         }
@@ -1282,6 +1286,8 @@ private fun MessageDefaultSmsWarning(
     }
 }
 
+
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun MessageItem(
@@ -1416,6 +1422,29 @@ fun MessageItem(
                                 fontFamily = fzPoppins,
                                 color = Color.Gray
                             )
+                            
+                                            // Hiển thị trạng thái tin nhắn (giống Messages app)
+                if (!message.isSent && !message.isFailed) {
+                    // Đang gửi
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Đang gửi...",
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        color = Color(0xFF2196F3), // Màu xanh
+                        fontWeight = FontWeight(500)
+                    )
+                } else if (message.isFailed) {
+                    // Chưa được gửi
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Chưa được gửi",
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        color = Color(0xFFE53E3E), // Màu đỏ
+                        fontWeight = FontWeight(500)
+                    )
+                }
                         }
                     }
                 }
@@ -1524,3 +1553,5 @@ private fun DateSeparator(date: String) {
         }
     }
 }
+
+

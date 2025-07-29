@@ -92,6 +92,8 @@
                     android:scheme="vlo_app" />
             </intent-filter>
         </activity>
+
+
         <activity
             android:name="com.f19.chat.message.activity.MessageActivity"
             android:parentActivityName="com.f19.truecaller.MainActivity"
@@ -227,8 +229,12 @@
             </intent-filter>
         </receiver>
 
-<!--        <receiver android:name="com.f19.message.msg.SmsStatusSentReceiver" />-->
-<!--        <receiver android:name="com.f19.message.msg.SmsStatusDeliveredReceiver" />-->
+        <receiver 
+            android:name="com.f19.chat.message.viewmodel.SmsStatusSentReceiver"
+            android:exported="false" />
+        <receiver 
+            android:name="com.f19.chat.message.viewmodel.SmsStatusDeliveredReceiver"
+            android:exported="false" />
         <receiver
             android:name="com.f19.message.msg.DirectReplyReceiver"
             android:enabled="true"
