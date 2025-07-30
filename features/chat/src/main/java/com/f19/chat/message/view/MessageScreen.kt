@@ -36,8 +36,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.SpanStyle
+import java.util.regex.Pattern
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.chat.message.viewmodel.Message
@@ -70,6 +76,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.text.ClickableText
 import androidx.compose.material.icons.filled.Backspace
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -218,6 +225,48 @@ fun EmojiPicker(
             }
         }
     }
+}
+
+// Function để tạo AnnotatedString với link có thể click
+fun createClickableText(text: String, onLinkClick: (String) -> Unit): AnnotatedString {
+    val urlPattern = Pattern.compile(
+        "(https?://[\\w\\-._~:/?#\\[\\]@!\\$&'\\(\\)\\*\\+,;=.%]+)|" +
+        "(www\\.[\\w\\-._~:/?#\\[\\]@!\\$&'\\(\\)\\*\\+,;=.%]+)|" +
+        "([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})"
+    )
+    
+    val matcher = urlPattern.matcher(text)
+    val annotatedString = buildAnnotatedString {
+        var lastEnd = 0
+        
+        while (matcher.find()) {
+            val start = matcher.start()
+            val end = matcher.end()
+            val url = matcher.group()
+            
+            // Thêm text trước link
+            append(text.substring(lastEnd, start))
+            
+            // Thêm link với annotation
+            pushStringAnnotation("url", url ?: "")
+            withStyle(SpanStyle(
+                color = Color(0xFF2196F3), // Màu xanh cho link
+                textDecoration = TextDecoration.Underline
+            )) {
+                append(url ?: "")
+            }
+            pop()
+            
+            lastEnd = end
+        }
+        
+        // Thêm phần text còn lại
+        if (lastEnd < text.length) {
+            append(text.substring(lastEnd))
+        }
+    }
+    
+    return annotatedString
 }
 
 // Emoji generation functions
@@ -808,6 +857,15 @@ fun MessageScreen(
                                     onSetMessageToResend = { messageId ->
                                         // Set message to resend trong ViewModel
                                         viewModel.setMessageToResend(messageId)
+                                    },
+                                    onLinkClick = { url ->
+                                        // Mở link trong trình duyệt
+                                        try {
+                                            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                                            context.startActivity(intent)
+                                        } catch (e: Exception) {
+                                            Toast.makeText(context, "Không thể mở link: $url", Toast.LENGTH_SHORT).show()
+                                        }
                                     })
                             }
                             
@@ -1306,7 +1364,8 @@ fun MessageItem(
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
     onRetryMessage: (String) -> Unit = {},
-    onSetMessageToResend: (String) -> Unit = {}
+    onSetMessageToResend: (String) -> Unit = {},
+    onLinkClick: (String) -> Unit = {}
 ) {
     var isAnimating by remember { mutableStateOf(false) }
 
@@ -1407,11 +1466,22 @@ fun MessageItem(
                         })
                         .padding(12.dp)) {
                     Column {
-                        Text(
-                            text = message.text,
-                            fontSize = 16.sp,
-                            fontFamily = fzPoppins,
-                            color = if (message.isRead) Color.Black else Color.Gray
+                        ClickableText(
+                            text = createClickableText(message.text) { url ->
+                                onLinkClick(url)
+                            },
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                fontFamily = fzPoppins,
+                                color = if (message.isRead) Color.Black else Color.Gray
+                            ),
+                            onClick = { offset ->
+                                // Xử lý click vào link
+                                val annotatedString = createClickableText(message.text) { }
+                                annotatedString.getStringAnnotations("url", offset, offset).firstOrNull()?.let { annotation ->
+                                    onLinkClick(annotation.item)
+                                }
+                            }
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(
