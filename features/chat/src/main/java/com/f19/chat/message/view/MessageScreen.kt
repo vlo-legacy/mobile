@@ -1423,28 +1423,30 @@ fun MessageItem(
                                 color = Color.Gray
                             )
                             
-                                            // Hiển thị trạng thái tin nhắn (giống Messages app)
-                if (!message.isSent && !message.isFailed) {
-                    // Đang gửi
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "Đang gửi...",
-                        fontSize = 12.sp,
-                        fontFamily = fzPoppins,
-                        color = Color(0xFF2196F3), // Màu xanh
-                        fontWeight = FontWeight(500)
-                    )
-                } else if (message.isFailed) {
-                    // Chưa được gửi
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = "Chưa được gửi",
-                        fontSize = 12.sp,
-                        fontFamily = fzPoppins,
-                        color = Color(0xFFE53E3E), // Màu đỏ
-                        fontWeight = FontWeight(500)
-                    )
-                }
+                            // Hiển thị trạng thái tin nhắn chỉ cho tin nhắn gửi
+                            if (message.isSent) {
+                                if (!message.isFailed) {
+                                    // Đang gửi
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = "Đang gửi...",
+                                        fontSize = 12.sp,
+                                        fontFamily = fzPoppins,
+                                        color = Color(0xFF2196F3), // Màu xanh
+                                        fontWeight = FontWeight(500)
+                                    )
+                                } else {
+                                    // Chưa được gửi
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = "Chưa được gửi",
+                                        fontSize = 12.sp,
+                                        fontFamily = fzPoppins,
+                                        color = Color(0xFFE53E3E), // Màu đỏ
+                                        fontWeight = FontWeight(500)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
