@@ -36,6 +36,7 @@ import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.contacts.Contact
+import com.f19.common.BlockedNumbersManager
 import com.f19.common.utils.SmsUtils
 import org.greenrobot.eventbus.Subscribe
 
@@ -563,7 +564,7 @@ class MessageViewModel @Inject constructor(
     private val threadPhoneMap = mutableMapOf<Long, String>()
 
     @SuppressLint("Range")
-    private fun getPhoneNumberFromThreadId(threadId: Long): String? {
+    fun getPhoneNumberFromThreadId(threadId: Long): String? {
         // Trước tiên check NewConversationHelper cho cuộc trò chuyện mới
         NewConversationHelper.getPhoneNumberForThread(threadId)?.let { phoneNumber ->
             android.util.Log.d("MessageViewModel", "Found phoneNumber from NewConversationHelper: $phoneNumber")
@@ -836,4 +837,18 @@ class MessageViewModel @Inject constructor(
         super.onCleared()
         EventBus.getDefault().unregister(this)
     }
+    
+    // Function để kiểm tra số có bị chặn trong ObjectBox database không
+    suspend fun isNumberBlockedInSystem(number: String): Boolean {
+        return BlockedNumbersManager.isNumberBlocked(context, number)
+    }
+    
+    // Function để lấy threadId từ savedStateHandle
+    fun getThreadId(): Long? {
+        return savedStateHandle.get<String>("threadId")?.toLongOrNull()
+    }
+    
+
+    
+
 }

@@ -15,6 +15,7 @@ import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.chat.conversation.state.ConversationState
+import com.f19.common.BlockedNumbersManager
 import com.f19.common.SpamMemoryManager
 import com.f19.common.Events
 import com.f19.common.constants.Destination
@@ -65,6 +66,13 @@ class ConversationViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         EventBus.getDefault().unregister(this)
+    }
+    
+    // Function để kiểm tra số có bị chặn không (kết hợp ObjectBox và SpamMemoryManager)
+    private suspend fun isNumberBlocked(number: String): Boolean {
+        val isBlockedInObjectBox = BlockedNumbersManager.isNumberBlocked(context, number)
+        val isBlockedInSpam = SpamMemoryManager.isSpamNumber(context, number)
+        return isBlockedInObjectBox || isBlockedInSpam
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
@@ -244,7 +252,7 @@ class ConversationViewModel @Inject constructor(
                             val body = it.getString(bodyIndex) ?: ""
                             val date = it.getLong(dateIndex)
                             val isRead = it.getInt(readIndex) == 1
-                            val isBlocked = SpamMemoryManager.isSpamNumber(context, address)
+                            val isBlocked = isNumberBlocked(address)
 
                             var conversation = conversationMap[threadId]
                             if (conversation == null) {
@@ -295,7 +303,7 @@ class ConversationViewModel @Inject constructor(
                             val date = it.getLong(dateIndex) * 1000
                             val isRead = it.getInt(readIndex) == 1
                             val address = getMmsAddress(context, messageId) ?: "Unknown"
-                            val isBlocked = SpamMemoryManager.isSpamNumber(context, address)
+                            val isBlocked = isNumberBlocked(address)
 
                             var conversation = conversationMap[threadId]
                             if (conversation == null) {

@@ -62,7 +62,7 @@ class MainActivity : AppCompatActivity() {
         // Set up exit animation
         setupSplashScreenExitAnimation()
 
-        BlockedNumbersManager.initializeDefaultBlockedNumbers(this)
+
         enableEdgeToEdge()
 
         FirebaseMessaging.getInstance().token

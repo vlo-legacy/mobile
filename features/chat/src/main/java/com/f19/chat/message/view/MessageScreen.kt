@@ -92,6 +92,7 @@ import com.f19.common.utils.formatDateSeparator
 import com.f19.common.utils.formatTimestamp
 import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.common.Events
+import com.f19.common.BlockedNumbersManager
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
@@ -313,6 +314,9 @@ fun MessageScreen(
     var showFab by remember { mutableStateOf(false) }
     var showDropdownMenu by remember { mutableStateOf(false) }
     var showEmojiPicker by remember { mutableStateOf(false) }
+    var showBlockNumberDialog by remember { mutableStateOf(false) }
+    var showUnblockNumberDialog by remember { mutableStateOf(false) }
+    var isNumberBlocked by remember { mutableStateOf(false) }
     
     val context = LocalContext.current
     
@@ -463,7 +467,63 @@ fun MessageScreen(
                                 onItemClick = {
                                     showDropdownMenu = false
                                     android.util.Log.d("MessageTopBar", "Menu item clicked")
-                                })
+                                },
+                                onBlockNumber = {
+                                    android.util.Log.d("MessageScreen", "=== BLOCK NUMBER CLICKED ===")
+                                    showDropdownMenu = false
+                                    // Lấy số điện thoại từ ViewModel
+                                    val phoneNumber = viewModel.phoneNumber.value
+                                    android.util.Log.d("MessageScreen", "Block number clicked, phoneNumber: '$phoneNumber'")
+                                    
+                                    if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
+                                        // Hiển thị dialog xác nhận chặn số
+                                        android.util.Log.d("MessageScreen", "Setting showBlockNumberDialog = true")
+                                        showBlockNumberDialog = true
+                                        android.util.Log.d("MessageScreen", "Showing block dialog for: $phoneNumber")
+                                    } else {
+                                        android.util.Log.d("MessageScreen", "Phone number is null/empty, trying fallback...")
+                                        // Thử lấy số điện thoại từ threadId
+                                        val threadId = viewModel.getThreadId()
+                                        android.util.Log.d("MessageScreen", "ThreadId: $threadId")
+                                        
+                                        if (threadId != null) {
+                                            val phoneFromThread = viewModel.getPhoneNumberFromThreadId(threadId)
+                                            android.util.Log.d("MessageScreen", "Trying to get phone from threadId: $threadId, result: $phoneFromThread")
+                                            
+                                            if (!phoneFromThread.isNullOrEmpty()) {
+                                                // Cập nhật phoneNumber và hiển thị dialog
+                                                viewModel.setPhoneNumberForThread(threadId, phoneFromThread)
+                                                android.util.Log.d("MessageScreen", "Setting showBlockNumberDialog = true (fallback)")
+                                                showBlockNumberDialog = true
+                                                android.util.Log.d("MessageScreen", "Showing block dialog for: $phoneFromThread")
+                                            } else {
+                                                android.util.Log.d("MessageScreen", "Phone from thread is null/empty")
+                                                Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
+                                            }
+                                        } else {
+                                            android.util.Log.d("MessageScreen", "ThreadId is null")
+                                            Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                },
+                                onUnblockNumber = {
+                                    android.util.Log.d("MessageScreen", "=== UNBLOCK NUMBER CLICKED ===")
+                                    showDropdownMenu = false
+                                    // Lấy số điện thoại từ ViewModel
+                                    val phoneNumber = viewModel.phoneNumber.value
+                                    android.util.Log.d("MessageScreen", "Unblock number clicked, phoneNumber: '$phoneNumber'")
+                                    
+                                    if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
+                                        // Hiển thị dialog xác nhận bỏ chặn số
+                                        android.util.Log.d("MessageScreen", "Setting showUnblockNumberDialog = true")
+                                        showUnblockNumberDialog = true
+                                        android.util.Log.d("MessageScreen", "Showing unblock dialog for: $phoneNumber")
+                                    } else {
+                                        Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                isNumberBlocked = isNumberBlocked
+                            )
                         }
                     }
                     Spacer(modifier = Modifier.width(4.dp))
@@ -503,6 +563,12 @@ fun MessageScreen(
                 viewModel.loadSimInfo()
                 viewModel.loadMessages(threadIdLong)
                 viewModel.markMessagesAsRead(threadIdLong)
+                
+                // Kiểm tra trạng thái chặn của số điện thoại
+                val phoneNumber = viewModel.phoneNumber.value
+                if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
+                    isNumberBlocked = BlockedNumbersManager.isNumberBlocked(context, phoneNumber)
+                }
             } else {
                 navController.popBackStack()
             }
@@ -1260,6 +1326,177 @@ fun MessageScreen(
                 )
             }
         }
+        
+        // Dialog xác nhận chặn số
+        android.util.Log.d("MessageScreen", "=== DIALOG CHECK === showBlockNumberDialog: $showBlockNumberDialog")
+        if (showBlockNumberDialog) {
+            val phoneNumber = viewModel.phoneNumber.value ?: ""
+            AlertDialog(
+                onDismissRequest = { showBlockNumberDialog = false },
+                title = { 
+                    Text(
+                        text = "Chặn số điện thoại",
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(600),
+                            color = Color(0xFF333333)
+                        )
+                    )
+                },
+                text = { 
+                    Text(
+                        text = "Bạn có chắc chắn muốn chặn số $phoneNumber? Số này sẽ bị chặn trong ứng dụng.",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF666666)
+                        )
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            // Chặn số trong SharedPreferences database
+                            scope.launch {
+                                val success = BlockedNumbersManager.addBlockedNumber(context, phoneNumber, "Chặn từ MessageScreen")
+                                
+                                if (success) {
+                                    Toast.makeText(context, "Đã chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                                    // Cập nhật trạng thái local
+                                    isNumberBlocked = true
+                                } else {
+                                    Toast.makeText(context, "Lỗi khi chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                                }
+                                
+                                // Gửi event để refresh conversation list
+                                EventBus.getDefault().post(Events.RefreshConversations())
+                                
+                                // Quay lại conversation list
+                                navController.popBackStack()
+                            }
+                            showBlockNumberDialog = false
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFE53E3E)
+                        )
+                    ) {
+                        Text(
+                            text = "Chặn số",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color.White
+                            )
+                        )
+                    }
+                },
+                dismissButton = {
+                    Button(
+                        onClick = { showBlockNumberDialog = false },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Transparent
+                        )
+                    ) {
+                        Text(
+                            text = "Hủy",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color(0xFF666666)
+                            )
+                        )
+                    }
+                }
+            )
+        }
+        
+        // Dialog xác nhận bỏ chặn số
+        android.util.Log.d("MessageScreen", "=== UNBLOCK DIALOG CHECK === showUnblockNumberDialog: $showUnblockNumberDialog")
+        if (showUnblockNumberDialog) {
+            val phoneNumber = viewModel.phoneNumber.value ?: ""
+            AlertDialog(
+                onDismissRequest = { showUnblockNumberDialog = false },
+                title = { 
+                    Text(
+                        text = "Bỏ chặn số điện thoại",
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(600),
+                            color = Color(0xFF333333)
+                        )
+                    )
+                },
+                text = { 
+                    Text(
+                        text = "Bạn có chắc chắn muốn bỏ chặn số $phoneNumber? Số này sẽ có thể gửi tin nhắn lại.",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF666666)
+                        )
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            // Bỏ chặn số trong SharedPreferences database
+                            scope.launch {
+                                val success = BlockedNumbersManager.removeBlockedNumber(context, phoneNumber)
+                                
+                                if (success) {
+                                    Toast.makeText(context, "Đã bỏ chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                                    // Cập nhật trạng thái local
+                                    isNumberBlocked = false
+                                } else {
+                                    Toast.makeText(context, "Lỗi khi bỏ chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                                }
+                                
+                                // Gửi event để refresh conversation list
+                                EventBus.getDefault().post(Events.RefreshConversations())
+                            }
+                            showUnblockNumberDialog = false
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF24A85D)
+                        )
+                    ) {
+                        Text(
+                            text = "Bỏ chặn",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color.White
+                            )
+                        )
+                    }
+                },
+                dismissButton = {
+                    Button(
+                        onClick = { showUnblockNumberDialog = false },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Transparent
+                        )
+                    ) {
+                        Text(
+                            text = "Hủy",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color(0xFF666666)
+                            )
+                        )
+                    }
+                }
+            )
+        }
     })
 
     LaunchedEffect(Unit) {
@@ -1593,13 +1830,20 @@ private fun SelectionActionItem(
 
 @Composable
 private fun MessageDropdownMenuItems(
-    onItemClick: () -> Unit
+    onItemClick: () -> Unit,
+    onBlockNumber: () -> Unit = {},
+    onUnblockNumber: () -> Unit = {},
+    isNumberBlocked: Boolean = false
 ) {
     val menuItems = listOf(
         Triple("Thêm liên hệ", R.drawable.ic_add_account, {}),
         Triple("Xem hồ sơ", R.drawable.ic_view_profile, {}),
         Triple("Xóa tin nhắn", R.drawable.ic_remove_2, {}),
-        Triple("Chặn số này", R.drawable.ic_spam, {}),
+        Triple(
+            if (isNumberBlocked) "Bỏ chặn số này" else "Chặn số này", 
+            R.drawable.ic_spam, 
+            if (isNumberBlocked) onUnblockNumber else onBlockNumber
+        ),
     )
 
     menuItems.forEach { (title, icon, action) ->
@@ -1621,7 +1865,17 @@ private fun MessageDropdownMenuItems(
             )
         }, onClick = {
             android.util.Log.d("MessageDropdown", "$title clicked")
-            onItemClick()
+            when (title) {
+                "Chặn số này" -> {
+                    android.util.Log.d("MessageDropdown", "Calling onBlockNumber")
+                    onBlockNumber()
+                }
+                "Bỏ chặn số này" -> {
+                    android.util.Log.d("MessageDropdown", "Calling onUnblockNumber")
+                    onUnblockNumber()
+                }
+                else -> onItemClick()
+            }
         })
     }
 }
