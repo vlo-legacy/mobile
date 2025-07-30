@@ -25,11 +25,12 @@ class GetSpamListImpl @Inject constructor(
     override suspend fun execute(
         version: String,
         appVersion: String,
+        protectionLevel: String,
         page: Int,
         size: Int
     ): Result<GetSpamListResponse> {
         return try {
-            val response = repo.getSpamList(version, appVersion, page, size)
+            val response = repo.getSpamList(version, appVersion,protectionLevel, page, size)
             if(response.success){
                 Result.success(response)
             }else{

@@ -29,6 +29,7 @@ interface CallApi {
     suspend fun getSpamList(
         @Query("version") version: String,
         @Query("appVersion") appVersion: String,
+        @Query("protectionLevel") protectionLevel: String,
         @Query("page") page: Int,
         @Query("size") size: Int
     ): GetSpamListResponse

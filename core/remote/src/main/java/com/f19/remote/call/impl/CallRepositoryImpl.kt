@@ -28,12 +28,14 @@ class CallRepositoryImpl @Inject constructor(
     override suspend fun getSpamList(
         version: String,
         appVersion: String,
+        protectionLevel: String,
         page: Int,
         size: Int
     ): GetSpamListResponse {
         return callApi.getSpamList(
             version = version,
             appVersion = appVersion,
+            protectionLevel = protectionLevel,
             page = page,
             size = size
         )

@@ -8,6 +8,7 @@ interface GetSpamListUseCase {
     suspend fun execute(
         version: String = "1.0",
         appVersion: String = "1.0.0",
+        protectionLevel:String,
         page: Int = 0,
         size: Int = 100
     ): Result<GetSpamListResponse>
