@@ -1,8 +1,5 @@
 package com.f19.chat.message.view
 
-import android.app.Activity
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.widget.Toast
@@ -21,11 +18,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -33,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -46,16 +39,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.f19.chat.conversation.event.ConversationEvent
-import com.f19.chat.conversation.view.UIConstants
 import com.f19.chat.message.viewmodel.Message
 import com.f19.chat.message.viewmodel.MessageViewModel
-import com.f19.chat.message.viewmodel.SimInfo
 import com.f19.chat.message.view.widget.MessageMultiSelectTopBar
+import com.f19.chat.conversation.view.widget.isDefaultSmsApp
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
-import com.f19.designsystem.extensions.square
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
@@ -63,33 +53,22 @@ import androidx.emoji2.text.EmojiCompat
 import androidx.emoji2.text.EmojiCompat.InitCallback
 import androidx.emoji2.text.FontRequestEmojiCompatConfig
 import androidx.core.provider.FontRequest
-import android.widget.EditText
-import android.view.View
-import android.view.ViewGroup
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Button
-import androidx.emoji2.emojipicker.EmojiPickerView
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.pager.PagerState
-import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Backspace
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DirectionsCar
@@ -101,7 +80,13 @@ import androidx.compose.material.icons.filled.SportsHandball
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Tab
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.f19.common.utils.formatDateSeparator
+import com.f19.common.utils.formatTimestamp
+import com.f19.common.utils.requestDefaultSmsRole
+import com.f19.common.Events
 import kotlinx.coroutines.CoroutineScope
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
 
 // Emoji categories and data
 data class EmojiCategory(
@@ -277,12 +262,16 @@ fun MessageScreen(
     var showFab by remember { mutableStateOf(false) }
     var showDropdownMenu by remember { mutableStateOf(false) }
     var showEmojiPicker by remember { mutableStateOf(false) }
+    
+    val context = LocalContext.current
+    
+    // State để track trạng thái SMS mặc định
+    var isDefaultSms by remember { mutableStateOf(isDefaultSmsApp(context)) }
 
     // Thu thập trạng thái messages từ ViewModel
     val messages by viewModel.messages.collectAsState()
     val selectionMode by viewModel.selectionMode.collectAsState()
     val selectedMessages by viewModel.selectedMessages.collectAsState()
-    val context = LocalContext.current
     // Theo dõi trạng thái cuộn để hiển thị FAB
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo }.collect { layoutInfo ->
@@ -456,13 +445,22 @@ fun MessageScreen(
             }
         }
 
-        val requestPhoneStatePermissionLauncher = rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.RequestPermission()
-        ) { isGranted ->
-            viewModel.updatePhoneStatePermissionStatus()
-            showPhoneStatePermissionDialog = !isGranted
-            if (isGranted) viewModel.loadSimInfo()
+            val requestPhoneStatePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        viewModel.updatePhoneStatePermissionStatus()
+        showPhoneStatePermissionDialog = !isGranted
+        if (isGranted) viewModel.loadSimInfo()
+    }
+
+    val smsRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val isDefault = result.resultCode == android.app.Activity.RESULT_OK
+        android.util.Log.d("MessageScreen", "Trạng thái SMS mặc định: $isDefault")
+        if (isDefault) {
+            // Cập nhật state local ngay lập tức
+            isDefaultSms = true
         }
+    }
 
         LaunchedEffect(hasSmsPermission) {
             if (hasSmsPermission) {
@@ -470,15 +468,38 @@ fun MessageScreen(
             }
         }
 
-        LaunchedEffect(hasPhoneStatePermission) {
-            if (hasPhoneStatePermission) {
-                viewModel.loadSimInfo()
-                // Reload messages sau khi có SIM info để mapping đúng
+            LaunchedEffect(hasPhoneStatePermission) {
+        if (hasPhoneStatePermission) {
+            viewModel.loadSimInfo()
+            // Reload messages sau khi có SIM info để mapping đúng
+            if (threadIdLong != 0L) {
+                viewModel.loadMessages(threadIdLong)
+            }
+        }
+    }
+
+    // Lắng nghe event cập nhật tin nhắn mới
+    LaunchedEffect(Unit) {
+        EventBus.getDefault().register(object : Any() {
+            @Subscribe
+            fun onRefreshConversations(event: Events.RefreshConversations) {
+                android.util.Log.d("MessageScreen", "Received RefreshConversations event, reloading messages")
                 if (threadIdLong != 0L) {
                     viewModel.loadMessages(threadIdLong)
                 }
             }
+        })
+    }
+
+    // Polling để kiểm tra tin nhắn mới định kỳ (backup mechanism)
+    LaunchedEffect(Unit) {
+        while (true) {
+            kotlinx.coroutines.delay(5000) // Kiểm tra mỗi 5 giây
+            if (threadIdLong != 0L && hasSmsPermission) {
+                viewModel.loadMessages(threadIdLong)
+            }
         }
+    }
 
         if (showReadPermissionDialog && !hasSmsPermission) {
             AlertDialog(
@@ -533,11 +554,23 @@ fun MessageScreen(
 
         val sheetState = rememberModalBottomSheetState()
 
-        LaunchedEffect(messages, messageText) {
-            if (messages.isNotEmpty()) {
+            LaunchedEffect(messages, messageText) {
+        if (messages.isNotEmpty()) {
+            listState.animateScrollToItem(messages.size - 1)
+        }
+    }
+
+    // Tự động cuộn xuống tin nhắn mới nhất khi có tin nhắn mới
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) {
+            // Chỉ cuộn tự động nếu đang ở cuối danh sách
+            val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()
+            val isAtBottom = lastVisibleItem?.index == messages.size - 1
+            if (isAtBottom) {
                 listState.animateScrollToItem(messages.size - 1)
             }
         }
+    }
 
         // Delete confirmation dialog
         if (showDeleteConfirmationDialog) {
@@ -559,6 +592,14 @@ fun MessageScreen(
             isLoading = viewModel.isLoading.collectAsState().value, title = "Đang tải..."
         ) {
             var showSheet by remember { mutableStateOf(false) }
+            
+            // Hiển thị cảnh báo SMS mặc định nếu chưa được đặt
+            if (!isDefaultSms) {
+                MessageDefaultSmsWarning(
+                    context = context,
+                    smsRoleLauncher = smsRoleLauncher
+                )
+            }
 
             if (showSheet) {
                 ModalBottomSheet(
@@ -1045,7 +1086,14 @@ fun MessageScreen(
                             IconButton(
                                 onClick = {
                                     if (messageText.isNotBlank()) {
-                                        if (hasSendSmsPermission) {
+                                        if (!isDefaultSms) {
+                                            // Hiển thị thông báo yêu cầu đặt làm SMS mặc định
+                                            Toast.makeText(
+                                                context,
+                                                "Vui lòng đặt làm SMS mặc định để gửi tin nhắn",
+                                                Toast.LENGTH_LONG
+                                            ).show()
+                                        } else if (hasSendSmsPermission) {
                                             viewModel.sendMessage(threadIdLong, messageText)
                                             messageText = ""
                                         } else {
@@ -1120,6 +1168,73 @@ fun MessageScreen(
             })
 
         EmojiCompat.init(config)
+    }
+}
+
+@Composable
+private fun MessageDefaultSmsWarning(
+    context: Context,
+    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFFFF3CD) // Màu vàng nhạt
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_bell),
+                    contentDescription = "Warning",
+                    tint = Color(0xFF856404),
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Để gửi và nhận tin nhắn, hãy đặt làm SMS mặc định",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF856404)
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            
+            TextButton(
+                onClick = {
+                    requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
+                        android.util.Log.d("MessageScreen", "SMS default request result: $granted")
+                    }
+                },
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = Color(0xFF24A85D)
+                )
+            ) {
+                Text(
+                    text = "Cài đặt",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500)
+                    )
+                )
+            }
+        }
     }
 }
 
@@ -1364,35 +1479,4 @@ private fun DateSeparator(date: String) {
             )
         }
     }
-}
-
-fun formatDateSeparator(timestamp: Long): String {
-    val messageDate = java.util.Calendar.getInstance().apply {
-        timeInMillis = timestamp
-    }
-    val today = java.util.Calendar.getInstance()
-    val yesterday = java.util.Calendar.getInstance().apply {
-        add(java.util.Calendar.DAY_OF_YEAR, -1)
-    }
-
-    return when {
-        messageDate.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR) && messageDate.get(
-            java.util.Calendar.DAY_OF_YEAR
-        ) == today.get(java.util.Calendar.DAY_OF_YEAR) -> "Hôm nay"
-
-        messageDate.get(java.util.Calendar.YEAR) == yesterday.get(java.util.Calendar.YEAR) && messageDate.get(
-            java.util.Calendar.DAY_OF_YEAR
-        ) == yesterday.get(java.util.Calendar.DAY_OF_YEAR) -> "Hôm qua"
-
-        else -> {
-            val formatter = java.text.SimpleDateFormat("d/M/yyyy", java.util.Locale.getDefault())
-            formatter.format(messageDate.time)
-        }
-    }
-}
-
-fun formatTimestamp(timestamp: Long): String {
-    val date = java.util.Date(timestamp)
-    val formatter = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
-    return formatter.format(date)
 }

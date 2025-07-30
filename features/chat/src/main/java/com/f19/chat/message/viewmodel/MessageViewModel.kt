@@ -32,6 +32,7 @@ import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.contacts.Contact
+import com.f19.common.utils.SmsUtils
 
 data class Message(
     val id: String, // Unique identifier for each message
@@ -419,30 +420,8 @@ class MessageViewModel @Inject constructor(
         viewModelScope.launch {
             if (hasPermission()) {
                 try {
-                    withContext(Dispatchers.IO) {
-                        val values = ContentValues().apply {
-                            put(Telephony.Sms.READ, 1)
-                        }
-                        val rowsUpdated = context.contentResolver.update(
-                            Telephony.Sms.CONTENT_URI,
-                            values,
-                            "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.READ} = 0",
-                            arrayOf(threadId.toString())
-                        )
-                        android.util.Log.d("MessageViewModel", "Đánh dấu ${rowsUpdated} tin nhắn SMS là đã đọc")
-
-                        // Cập nhật trạng thái đọc MMS
-                        val mmsValues = ContentValues().apply {
-                            put(Telephony.Mms.READ, 1)
-                        }
-                        val mmsRowsUpdated = context.contentResolver.update(
-                            Telephony.Mms.CONTENT_URI,
-                            mmsValues,
-                            "${Telephony.Mms.THREAD_ID} = ? AND ${Telephony.Mms.READ} = 0",
-                            arrayOf(threadId.toString())
-                        )
-                        android.util.Log.d("MessageViewModel", "Đánh dấu ${mmsRowsUpdated} tin nhắn MMS là đã đọc")
-
+                    val success = SmsUtils.markMessagesAsRead(context, threadId)
+                    if (success) {
                         // Hủy thông báo
                         val notificationId = threadId.hashCode()
                         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -453,6 +432,8 @@ class MessageViewModel @Inject constructor(
                         } else {
                             android.util.Log.d("MessageViewModel", "Missing POST_NOTIFICATIONS permission")
                         }
+                    } else {
+                        android.util.Log.d("MessageViewModel", "Không thể đánh dấu tin nhắn đã đọc (có thể do không phải SMS mặc định)")
                     }
                 } catch (e: Exception) {
                     _error.value = "Lỗi khi đánh dấu tin nhắn là đã đọc: ${e.message}"

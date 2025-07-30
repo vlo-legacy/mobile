@@ -44,27 +44,10 @@ import com.f19.chat.conversation.viewmodel.ConversationSession
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.common.constants.Destination
 import com.f19.common.utils.requestDefaultSmsRole
+import com.f19.common.utils.UIConstants
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.resource.R
 import fzPoppins
-
-// Định nghĩa UIConstants ở cấp độ package
-object UIConstants {
-    val PrimaryColor = Color(0xFF24A85D)
-    val SelectedChipColor = Color(0xFF6BC090)
-    val UnselectedChipColor = Color(0xFFBEBEBE)
-    val BackgroundColor = Color.White
-    val IconTint = Color(0xFF333333)
-    val ErrorColor = Color.Red
-    val FabSize = 51.dp
-    val IconSize = 20.dp
-    val SmallIconSize = 16.dp
-    val ChipSpacing = 3.dp
-    val ChipPadding = 4.dp
-    val TextPadding = 16.dp
-    val ButtonPadding = 8.dp
-    val DividerColor = Color(0x0A000000)
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,15 +57,16 @@ fun ConversationScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
-    var showPermissionDialog by remember { mutableStateOf(!state.hasSmsPermission) }
     var showFilterMenu by remember { mutableStateOf(false) }
     var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
+    
+    // State để track trạng thái SMS mặc định
+    var isDefaultSms by remember { mutableStateOf(isDefaultSmsApp(context)) }
 
     // Launcher cho quyền và cài đặt
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
         android.util.Log.d("ConversationScreen", "Kết quả quyền: $permissions")
         viewModel.onEvent(ConversationEvent.UpdatePermissionStatus)
-        showPermissionDialog = !permissions.all { it.value }
         if (permissions.all { it.value }) viewModel.onEvent(ConversationEvent.LoadConversations)
     }
 
@@ -90,6 +74,8 @@ fun ConversationScreen(
         val isDefault = result.resultCode == Activity.RESULT_OK
         android.util.Log.d("ConversationScreen", "Trạng thái SMS mặc định: $isDefault")
         if (isDefault) {
+            // Cập nhật state local ngay lập tức
+            isDefaultSms = true
             android.util.Log.d("ConversationScreen", "Load tin nhắn")
             viewModel.onEvent(ConversationEvent.LoadConversations)
         }
@@ -202,17 +188,13 @@ fun ConversationScreen(
                             modifier = Modifier.padding(UIConstants.TextPadding)
                         )
                     }
-                    state.hasSmsPermission && !isDefaultSmsApp(context) -> {
-                        PermissionWarning(
-                            context = context,
-                            smsRoleLauncher = smsRoleLauncher
-                        )
-                    }
                     else -> {
                         ConversationList(
                             state = state,
                             navController = navController,
-                            viewModel = viewModel
+                            viewModel = viewModel,
+                            isDefaultSms = isDefaultSms,
+                            smsRoleLauncher = smsRoleLauncher
                         )
                     }
                 }
@@ -282,22 +264,24 @@ private fun TopBar(
                                             color = if (isSelected) Color.White else Color.Black
                                         )
                                     )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Box(
-                                        modifier = Modifier
-                                            .background(
-                                                color = if (isSelected) UIConstants.SelectedChipColor else UIConstants.UnselectedChipColor,
-                                                shape = CircleShape
+                                    if (conversationCount > 0) {
+                                        Spacer(modifier = Modifier.width(6.dp))
+                                        Box(
+                                            modifier = Modifier
+                                                .background(
+                                                    color = if (isSelected) UIConstants.SelectedChipColor else UIConstants.UnselectedChipColor,
+                                                    shape = CircleShape
+                                                )
+                                                .padding(horizontal = 8.dp, vertical = 2.dp)
+                                        ) {
+                                            Text(
+                                                text = conversationCount.toString(),
+                                                color = Color.White,
+                                                fontSize = 12.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight.SemiBold
                                             )
-                                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                                    ) {
-                                        Text(
-                                            text = conversationCount.toString(),
-                                            color = Color.White,
-                                            fontSize = 12.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
+                                        }
                                     }
                                 }
                             },
@@ -432,32 +416,69 @@ private fun FilterMenuItems(
         )
     }
 }
-
 @Composable
-private fun PermissionWarning(
+private fun DefaultSmsWarning(
     context: Context,
     smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
 ) {
-    Column(
+    Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(UIConstants.TextPadding),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFFFF3CD) // Màu vàng nhạt
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Text(
-            text = "Không có quyền SMS mặc định. Một số tính năng có thể bị hạn chế.",
-            fontFamily = fzPoppins,
-            color = UIConstants.ErrorColor,
-            modifier = Modifier.padding(bottom = UIConstants.ButtonPadding)
-        )
-        Button(
-            onClick = {
-                requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                    android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
-                }
-            }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("Đặt làm ứng dụng SMS mặc định", fontFamily = fzPoppins)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_bell),
+                    contentDescription = "Warning",
+                    tint = Color(0xFF856404),
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Để thực hiện một số chức năng tin nhắn, hãy đặt làm SMS mặc định",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF856404)
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            
+            TextButton(
+                onClick = {
+                    requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
+                        android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
+                    }
+                },
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = UIConstants.PrimaryColor
+                )
+            ) {
+                Text(
+                    text = "Cài đặt",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500)
+                    )
+                )
+            }
         }
     }
 }
@@ -466,7 +487,9 @@ private fun PermissionWarning(
 private fun ConversationList(
     state: ConversationState,
     navController: NavController,
-    viewModel: ConversationViewModel
+    viewModel: ConversationViewModel,
+    isDefaultSms: Boolean,
+    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
 ) {
     when {
         state.isLoading -> {
@@ -489,6 +512,16 @@ private fun ConversationList(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(1.dp)
             ) {
+                // Hiển thị cảnh báo SMS mặc định ở đầu danh sách nếu cần
+                if (!isDefaultSms) {
+                    item {
+                        DefaultSmsWarning(
+                            context = LocalContext.current,
+                            smsRoleLauncher = smsRoleLauncher
+                        )
+                    }
+                }
+                
                 items(state.conversations, key = { it.threadId }) { conversation ->
                     Column {
                         ConversationItem(

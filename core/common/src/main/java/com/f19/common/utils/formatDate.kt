@@ -31,3 +31,33 @@ fun formatDateTime(input: String): String {
         }
     }
 }
+fun formatDateSeparator(timestamp: Long): String {
+    val messageDate = java.util.Calendar.getInstance().apply {
+        timeInMillis = timestamp
+    }
+    val today = java.util.Calendar.getInstance()
+    val yesterday = java.util.Calendar.getInstance().apply {
+        add(java.util.Calendar.DAY_OF_YEAR, -1)
+    }
+
+    return when {
+        messageDate.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR) && messageDate.get(
+            java.util.Calendar.DAY_OF_YEAR
+        ) == today.get(java.util.Calendar.DAY_OF_YEAR) -> "Hôm nay"
+
+        messageDate.get(java.util.Calendar.YEAR) == yesterday.get(java.util.Calendar.YEAR) && messageDate.get(
+            java.util.Calendar.DAY_OF_YEAR
+        ) == yesterday.get(java.util.Calendar.DAY_OF_YEAR) -> "Hôm qua"
+
+        else -> {
+            val formatter = java.text.SimpleDateFormat("d/M/yyyy", java.util.Locale.getDefault())
+            formatter.format(messageDate.time)
+        }
+    }
+}
+
+fun formatTimestamp(timestamp: Long): String {
+    val date = java.util.Date(timestamp)
+    val formatter = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+    return formatter.format(date)
+}

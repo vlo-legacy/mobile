@@ -1,6 +1,10 @@
 package com.f19.general_setting.setting.ui.viewmodel
 
 import android.content.Context
+import android.content.*
+import android.content.Intent
+import android.media.RingtoneManager
+import android.provider.Settings
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -111,8 +115,8 @@ class GeneralSettingViewModel @Inject constructor(
             }
             is GeneralSettingEvent.RingtoneClicked -> {
                 navController?.let { controller ->
-                    val ringtoneIntent = android.content.Intent(android.provider.Settings.ACTION_SOUND_SETTINGS).apply {
-                        putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_RINGTONE)
+                    val ringtoneIntent = Intent(Settings.ACTION_SOUND_SETTINGS).apply {
+                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE)
                     }
                     try {
                         controller.context.startActivity(ringtoneIntent)
@@ -126,7 +130,7 @@ class GeneralSettingViewModel @Inject constructor(
             }
             is GeneralSettingEvent.VolumeClicked -> {
                 navController?.let { controller ->
-                    val volumeIntent = android.content.Intent(android.provider.Settings.ACTION_SOUND_SETTINGS)
+                    val volumeIntent = Intent(Settings.ACTION_SOUND_SETTINGS)
                     try {
                         controller.context.startActivity(volumeIntent)
                     } catch (e: Exception) {
@@ -145,12 +149,12 @@ class GeneralSettingViewModel @Inject constructor(
             }
             is GeneralSettingEvent.ShareClicked -> {
                 navController?.let { controller ->
-                    val shareIntent = android.content.Intent().apply {
-                        action = android.content.Intent.ACTION_SEND
-                        putExtra(android.content.Intent.EXTRA_TEXT, "Hãy thử ứng dụng tuyệt vời này: https://play.google.com/store/apps/details?id=com.longavtl.vocabulary")
+                    val shareIntent = Intent().apply {
+                        action = Intent.ACTION_SEND
+                        putExtra(Intent.EXTRA_TEXT, "Hãy thử ứng dụng tuyệt vời này: https://play.google.com/store/apps/details?id=com.longavtl.vocabulary")
                         type = "text/plain"
                     }
-                    val chooser = android.content.Intent.createChooser(shareIntent, "Chia sẻ ứng dụng qua")
+                    val chooser = Intent.createChooser(shareIntent, "Chia sẻ ứng dụng qua")
                     controller.context.startActivity(chooser)
                 } ?: run {
                     _state.update { it.copy(error = "Không thể chia sẻ: navController null") }
@@ -159,9 +163,7 @@ class GeneralSettingViewModel @Inject constructor(
             is GeneralSettingEvent.SearchRegistrationClicked -> {
                 navController?.navigate(Destination.ViewedMe.path)
             }
-            is GeneralSettingEvent.SupportClicked -> {
-//                navController?.navigate(Destination.ViewedMe.path)
-            }
+
             is GeneralSettingEvent.ManageSTKClicked -> {
                 navController?.navigate(Destination.BlackList.path)
             }
@@ -278,6 +280,23 @@ class GeneralSettingViewModel @Inject constructor(
                 }
             }
 
+            is GeneralSettingEvent.SupportClicked -> {
+                navController?.let { controller ->
+                    val phoneNumber = "0386113225"
+                    val callIntent = Intent(Intent.ACTION_CALL).apply {
+                        data = android.net.Uri.parse("tel:$phoneNumber")
+                    }
+                    try {
+                        controller.context.startActivity(callIntent)
+                        Log.d("SupportCall", "Initiating call to: $phoneNumber")
+                    } catch (e: Exception) {
+                        Log.e("SupportCallError", "Error initiating call: ${e.message}")
+                        _state.update { it.copy(error = "Không thể thực hiện cuộc gọi. Vui lòng thử lại!") }
+                    }
+                } ?: run {
+                    _state.update { it.copy(error = "Không thể thực hiện cuộc gọi: navController null") }
+                }
+            }
         }
     }
 

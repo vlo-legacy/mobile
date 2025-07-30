@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Telephony
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
@@ -16,6 +17,7 @@ import com.f19.chat.conversation.state.ConversationState
 import com.f19.common.SpamMemoryManager
 import com.f19.common.Events
 import com.f19.common.constants.Destination
+import com.f19.common.utils.SmsUtils
 import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -133,41 +135,20 @@ class ConversationViewModel @Inject constructor(
             val selectedThreadIds = _state.value.selectedItems
             android.util.Log.d("ConversationViewModel", "Marking conversations as read with threadIds: $selectedThreadIds")
             try {
-                // Đánh dấu tin nhắn SMS là đã đọc
-                selectedThreadIds.forEach { threadId ->
-                    val values = ContentValues().apply {
-                        put(Telephony.Sms.READ, 1)
-                    }
-                    context.contentResolver.update(
-                        Telephony.Sms.CONTENT_URI,
-                        values,
-                        "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.READ} = 0",
-                        arrayOf(threadId.toString())
+                val success = SmsUtils.markMultipleThreadsAsRead(context, selectedThreadIds.toList())
+                if (success) {
+                    // Tải lại danh sách hội thoại từ ContentResolver
+                    loadConversations()
+
+                    // Đặt lại chế độ chọn
+                    _state.value = _state.value.copy(
+                        selectedItems = emptySet(),
+                        selectionMode = false
                     )
+                    android.util.Log.d("ConversationViewModel", "Conversations marked as read successfully")
+                } else {
+                    android.util.Log.d("ConversationViewModel", "Không thể đánh dấu tin nhắn đã đọc (có thể do không phải SMS mặc định)")
                 }
-
-                // Đánh dấu tin nhắn MMS là đã đọc
-                selectedThreadIds.forEach { threadId ->
-                    val values = ContentValues().apply {
-                        put(Telephony.Mms.READ, 1)
-                    }
-                    context.contentResolver.update(
-                        Telephony.Mms.CONTENT_URI,
-                        values,
-                        "${Telephony.Mms.THREAD_ID} = ? AND ${Telephony.Mms.READ} = 0",
-                        arrayOf(threadId.toString())
-                    )
-                }
-
-                // Tải lại danh sách hội thoại từ ContentResolver
-                loadConversations()
-
-                // Đặt lại chế độ chọn
-                _state.value = _state.value.copy(
-                    selectedItems = emptySet(),
-                    selectionMode = false
-                )
-                android.util.Log.d("ConversationViewModel", "Conversations marked as read successfully")
             } catch (e: Exception) {
                 _state.value = _state.value.copy(error = "Không thể đánh dấu đã đọc: ${e.message}")
                 e.printStackTrace()

@@ -167,11 +167,10 @@ fun GeneralSettingScreen(
                                         Box(
                                             modifier = Modifier
                                                 .border(
-                                                    width = 2.dp,
+                                                    width = 1.dp,
                                                     color = Color(0xFF24A85D),
                                                     shape = CircleShape
                                                 )
-                                                .padding(2.dp)
                                                 .size(56.dp),
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -179,6 +178,8 @@ fun GeneralSettingScreen(
                                                 model = "https://api6-vlo.osdev.cloud${state.userProfileResponse?.data?.avatarUrl}" ?:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
                                                 contentDescription = "Avatar",
                                                 contentScale = ContentScale.Fit,
+                                                placeholder = painterResource(R.drawable.user_default),
+                                                error = painterResource(R.drawable.user_default),
                                                 modifier = Modifier
                                                     .fillMaxSize()
                                                     .clip(CircleShape)

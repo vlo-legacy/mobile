@@ -18,6 +18,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import com.f19.common.Events
+import com.f19.common.utils.SmsUtils
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 
 class DirectReplyReceiver : BroadcastReceiver() {
@@ -52,16 +56,14 @@ class DirectReplyReceiver : BroadcastReceiver() {
                 smsManager.sendTextMessage(address, null, replyText, null, null)
 
                 // Lưu tin nhắn vào cơ sở dữ liệu hệ thống
-                val values = android.content.ContentValues().apply {
-                    put(Telephony.Sms.ADDRESS, address)
-                    put(Telephony.Sms.BODY, replyText)
-                    put(Telephony.Sms.DATE, System.currentTimeMillis())
-                    put(Telephony.Sms.READ, 1)
-                    put(Telephony.Sms.THREAD_ID, threadId)
-                    put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT)
+                CoroutineScope(Dispatchers.IO).launch {
+                    val success = SmsUtils.saveSentSms(context, address, replyText, threadId)
+                    if (success) {
+                        android.util.Log.d("DirectReplyReceiver", "Inserted sent SMS")
+                    } else {
+                        android.util.Log.d("DirectReplyReceiver", "Không thể lưu tin nhắn đã gửi (có thể do không phải SMS mặc định)")
+                    }
                 }
-                context.contentResolver.insert(Telephony.Sms.Sent.CONTENT_URI, values)
-                android.util.Log.d("DirectReplyReceiver", "Inserted sent SMS")
 
                 // Gửi sự kiện EventBus để cập nhật hội thoại
                 EventBus.getDefault().post(Events.RefreshConversations())
