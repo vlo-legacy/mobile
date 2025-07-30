@@ -46,7 +46,8 @@ data class Message(
     val isSent: Boolean,
     var isRead: Boolean = false,
     val simSlot: Int = 1, // SIM slot của tin nhắn (1 hoặc 2)
-    val isFailed: Boolean = false // Trạng thái thất bại
+    val isFailed: Boolean = false, // Trạng thái thất bại
+    val type: Int = 0 // Loại tin nhắn: OUTBOX=4, SENT=2, FAILED=5, INBOX=1
 )
 
 data class SimInfo(
@@ -356,7 +357,7 @@ class MessageViewModel @Inject constructor(
                                 if (subscriptionId > 0) 1 else 1 // Tạm thời set = 1, sẽ đúng khi reload
                             }
                             
-                            messages.add(Message(messageId, body, date, isSent, isRead, simSlot, isFailed))
+                            messages.add(Message(messageId, body, date, isSent, isRead, simSlot, isFailed, type))
                         }
                     }
                     _messages.value = messages

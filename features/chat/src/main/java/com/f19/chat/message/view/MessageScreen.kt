@@ -2,6 +2,7 @@ package com.f19.chat.message.view
 
 import android.content.Context
 import android.content.Intent
+import android.provider.Telephony
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -799,6 +800,14 @@ fun MessageScreen(
                                             viewModel.toggleSelectionMode()
                                             viewModel.toggleMessageSelection(message.id)
                                         }
+                                    },
+                                    onRetryMessage = { retryText ->
+                                        // Cập nhật input field với nội dung tin nhắn thất bại
+                                        messageText = retryText
+                                    },
+                                    onSetMessageToResend = { messageId ->
+                                        // Set message to resend trong ViewModel
+                                        viewModel.setMessageToResend(messageId)
                                     })
                             }
                             
@@ -1295,7 +1304,9 @@ fun MessageItem(
     selectionMode: Boolean = false,
     isSelected: Boolean = false,
     onClick: () -> Unit = {},
-    onLongClick: () -> Unit = {}
+    onLongClick: () -> Unit = {},
+    onRetryMessage: (String) -> Unit = {},
+    onSetMessageToResend: (String) -> Unit = {}
 ) {
     var isAnimating by remember { mutableStateOf(false) }
 
@@ -1349,7 +1360,7 @@ fun MessageItem(
         }
 
         // Nội dung với cách sắp xếp phù hợp cho tin nhắn gửi/nhận
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .then(
@@ -1366,87 +1377,105 @@ fun MessageItem(
                         Modifier
                     }
                 ),
-            horizontalArrangement = if (message.isSent) Arrangement.End else Arrangement.Start,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalAlignment = if (message.isSent) Alignment.End else Alignment.Start
         ) {
-            Box(
-                modifier = Modifier
-                    .then(
-                        if (message.isSent) {
-                            Modifier.widthIn(max = 250.dp) // Giới hạn chiều rộng tối đa cho tin nhắn gửi
-                        } else {
-                            Modifier.fillMaxWidth(messageWidthFraction)
-                        }
-                    )
-                    .background(
-                        color = backgroundColor, shape = bubbleShape
-                    )
-                    .combinedClickable(onClick = {
-                        if (selectionMode) {
-                            onClick()
-                        }
-                    }, onLongClick = {
-                        if (!selectionMode && !isAnimating) {
-                            isAnimating = true
-                        }
-                    })
-                    .padding(12.dp)) {
-                Column {
-                    Text(
-                        text = message.text,
-                        fontSize = 16.sp,
-                        fontFamily = fzPoppins,
-                        color = if (message.isRead) Color.Black else Color.Gray
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(
-                                id = when (message.simSlot) {
-                                    1 -> R.drawable.ic_simcard_1
-                                    2 -> R.drawable.ic_simcard_2
-                                    else -> R.drawable.ic_simcard_1 // Fallback
-                                }
-                            ),
-                            contentDescription = "SIM ${message.simSlot}",
-                            tint = Color(0xFF9E9E9E),
-                            modifier = Modifier.size(12.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = if (message.isSent) Arrangement.End else Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .then(
+                            if (message.isSent) {
+                                Modifier.widthIn(max = 250.dp) // Giới hạn chiều rộng tối đa cho tin nhắn gửi
+                            } else {
+                                Modifier.fillMaxWidth(messageWidthFraction)
+                            }
                         )
-                        Row {
+                        .background(
+                            color = backgroundColor, shape = bubbleShape
+                        )
+                        .combinedClickable(onClick = {
+                            if (selectionMode) {
+                                onClick()
+                            }
+                        }, onLongClick = {
+                            if (!selectionMode && !isAnimating) {
+                                isAnimating = true
+                            }
+                        })
+                        .padding(12.dp)) {
+                    Column {
+                        Text(
+                            text = message.text,
+                            fontSize = 16.sp,
+                            fontFamily = fzPoppins,
+                            color = if (message.isRead) Color.Black else Color.Gray
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    id = when (message.simSlot) {
+                                        1 -> R.drawable.ic_simcard_1
+                                        2 -> R.drawable.ic_simcard_2
+                                        else -> R.drawable.ic_simcard_1 // Fallback
+                                    }
+                                ),
+                                contentDescription = "SIM ${message.simSlot}",
+                                tint = Color(0xFF9E9E9E),
+                                modifier = Modifier.size(12.dp)
+                            )
                             Text(
                                 text = formatTimestamp(message.timestamp),
                                 fontSize = 12.sp,
                                 fontFamily = fzPoppins,
                                 color = Color.Gray
                             )
-                            
-                            // Hiển thị trạng thái tin nhắn chỉ cho tin nhắn gửi
-                            if (message.isSent) {
-                                if (!message.isFailed) {
-                                    // Đang gửi
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = "Đang gửi...",
-                                        fontSize = 12.sp,
-                                        fontFamily = fzPoppins,
-                                        color = Color(0xFF2196F3), // Màu xanh
-                                        fontWeight = FontWeight(500)
-                                    )
-                                } else {
-                                    // Chưa được gửi
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                    Text(
-                                        text = "Chưa được gửi",
-                                        fontSize = 12.sp,
-                                        fontFamily = fzPoppins,
-                                        color = Color(0xFFE53E3E), // Màu đỏ
-                                        fontWeight = FontWeight(500)
-                                    )
+                        }
+                    }
+                }
+            }
+            
+            // Hiển thị trạng thái tin nhắn bên dưới với khoảng cách 4dp
+            if (message.isSent) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = if (message.isSent) Arrangement.End else Arrangement.Start
+                ) {
+                    when (message.type) {
+                        Telephony.Sms.MESSAGE_TYPE_OUTBOX -> {
+                            // Đang gửi
+                            Text(
+                                text = "Đang gửi...",
+                                fontSize = 12.sp,
+                                fontFamily = fzPoppins,
+                                color = Color(0xFF2196F3), // Màu xanh
+                                fontWeight = FontWeight(500)
+                            )
+                        }
+                        Telephony.Sms.MESSAGE_TYPE_FAILED -> {
+                            // Chưa được gửi - có thể click để gửi lại
+                            Text(
+                                text = "Chưa được gửi - Nhấn để thử lại",
+                                fontSize = 10.sp,
+                                fontFamily = fzPoppins,
+                                color = Color(0xFFE53E3E), // Màu đỏ
+                                fontWeight = FontWeight(500),
+                                modifier = Modifier.clickable {
+                                    // Đặt tin nhắn vào input field để gửi lại
+                                    onSetMessageToResend(message.id)
+                                    onRetryMessage(message.text)
                                 }
-                            }
+                            )
+                        }
+                        Telephony.Sms.MESSAGE_TYPE_SENT -> {
+                            // Đã gửi thành công - không hiển thị gì thêm
                         }
                     }
                 }
