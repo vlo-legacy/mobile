@@ -21,8 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.f19.chat.conversation.event.ConversationEvent
-import com.f19.chat.conversation.view.UIConstants
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
+import com.f19.common.utils.UIConstants
 import fzPoppins
 
 @Composable

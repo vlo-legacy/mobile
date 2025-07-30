@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f19.chat.conversation.data_class.ConversationData
+import com.f19.common.utils.UIConstants
 import com.f19.resource.R
 import fzPoppins
 import java.text.SimpleDateFormat
@@ -56,7 +57,7 @@ fun ConversationItem(
                 onLongClick = onLongClick
             )
             .background(
-                color = if (selectionMode && isSelected) Color(0xFFE7E6E6) else Color.Transparent
+                color = if (selectionMode && isSelected) UIConstants.colorSelected else Color.Transparent
             )
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically

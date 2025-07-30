@@ -1,4 +1,4 @@
-package com.f19.chat.utils
+package com.f19.common.utils
 
 import android.content.Context
 import androidx.biometric.BiometricManager

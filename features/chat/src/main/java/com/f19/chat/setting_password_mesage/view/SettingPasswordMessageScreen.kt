@@ -1,7 +1,6 @@
 package com.f19.chat.setting_password_mesage.view
 
 import android.util.Log
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,8 +21,8 @@ import androidx.fragment.app.FragmentActivity
 import androidx.navigation.NavController
 import com.f19.chat.setting_password_mesage.event.SettingPasswordMessageEvent
 import com.f19.chat.setting_password_mesage.viewmodel.SettingPasswordMessageViewModel
-import com.f19.chat.utils.canUseFingerprint
-import com.f19.chat.utils.showBiometricPrompt
+import com.f19.common.utils.canUseFingerprint
+import com.f19.common.utils.showBiometricPrompt
 import com.f19.designsystem.components.switch.CustomIOSSwitch
 
 @OptIn(ExperimentalMaterial3Api::class)

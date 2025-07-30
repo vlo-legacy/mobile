@@ -10,6 +10,7 @@ import android.provider.Telephony
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.f19.common.Events
+import com.f19.common.utils.SmsUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -35,31 +36,14 @@ class MarkAsReadReceiver : BroadcastReceiver() {
             try {
                 val threadId = intent.getLongExtra("THREAD_ID", 0L)
                 CoroutineScope(Dispatchers.IO).launch {
-                    // Cập nhật trạng thái đọc SMS
-                    val smsValues = android.content.ContentValues().apply {
-                        put(Telephony.Sms.READ, 1)
+                    val success = SmsUtils.markMessagesAsRead(context, threadId)
+                    if (success) {
+                        // Gửi sự kiện EventBus để cập nhật hội thoại
+                        EventBus.getDefault().post(Events.RefreshConversations())
+                        android.util.Log.d("MarkAsReadReceiver", "Posted RefreshConversations event")
+                    } else {
+                        android.util.Log.d("MarkAsReadReceiver", "Không thể đánh dấu tin nhắn đã đọc (có thể do không phải SMS mặc định)")
                     }
-                    context.contentResolver.update(
-                        Telephony.Sms.CONTENT_URI,
-                        smsValues,
-                        "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.READ} = ?",
-                        arrayOf(threadId.toString(), "0")
-                    )
-
-                    // Cập nhật trạng thái đọc MMS
-                    val mmsValues = android.content.ContentValues().apply {
-                        put(Telephony.Mms.READ, 1)
-                    }
-                    context.contentResolver.update(
-                        Telephony.Mms.CONTENT_URI,
-                        mmsValues,
-                        "${Telephony.Mms.THREAD_ID} = ? AND ${Telephony.Mms.READ} = ?",
-                        arrayOf(threadId.toString(), "0")
-                    )
-
-                    // Gửi sự kiện EventBus để cập nhật hội thoại
-                    EventBus.getDefault().post(Events.RefreshConversations())
-                    android.util.Log.d("MarkAsReadReceiver", "Posted RefreshConversations event")
                 }
 
                 // Hủy thông báo
