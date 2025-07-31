@@ -17,6 +17,7 @@ import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import com.f19.common.Events
 import com.f19.common.SpamMemoryManager
+import com.f19.common.BlockedNumbersManager
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.SpamHelper
 import org.greenrobot.eventbus.EventBus
@@ -81,6 +82,13 @@ class SmsReceiver : BroadcastReceiver() {
                 // Kiểm tra số có phải spam không
                 val isSpam = SpamHelper(context).checkSpamSync(address.toStandardPhoneNumber())
                 
+                // Kiểm tra số có bị chặn không (sử dụng coroutine để gọi suspend function)
+                val isBlocked = kotlinx.coroutines.runBlocking {
+                    BlockedNumbersManager.isNumberBlocked(context, address)
+                }
+                
+                android.util.Log.d("SmsReceiver", "SMS check: address=$address, isSpam=$isSpam, isBlocked=$isBlocked")
+                
                 // Nếu là spam, lưu vào SpamMemoryManager
                 if (isSpam) {
                     SpamMemoryManager.addSpamNumber(context, address)
@@ -88,8 +96,14 @@ class SmsReceiver : BroadcastReceiver() {
                 } else {
                     // Nếu không phải spam, đảm bảo rằng nó không còn trong danh sách spam memory
                     SpamMemoryManager.removeSpamNumber(context, address)
-                    // Chỉ hiển thị thông báo nếu số không phải spam
+                }
+                
+                // Chỉ hiển thị thông báo nếu số không phải spam VÀ không bị chặn
+                if (!isSpam && !isBlocked) {
                     showNotification(context, threadId, address, body, messageId, false)
+                    android.util.Log.d("SmsReceiver", "Showing notification for non-spam, non-blocked number: $address")
+                } else {
+                    android.util.Log.d("SmsReceiver", "No notification shown for $address (spam=$isSpam, blocked=$isBlocked)")
                 }
 
                 // Gửi sự kiện EventBus để cập nhật hội thoại (sau khi đã cập nhật SpamMemoryManager)
