@@ -24,7 +24,7 @@ import com.f19.local.dao.ContactVloBlockDatabase
 val Context.contactsDB: ContactsDao get() = ContactsDatabase.getInstance(applicationContext).ContactsDao()
 val Context.groupsDB: GroupsDao get() = ContactsDatabase.getInstance(applicationContext).GroupsDao()
 //db danh sách số chặn của vlo
-val Context.blockContactDB: BlockContactDAO get() = BlockContactDatabase.getInstance(applicationContext).BlockContactDAO()
+val Context.blockContactDB: BlockContactDAO get() = BlockContactDatabase.getInstance(applicationContext, baseConfig.blockStatusVlo ?: "OFF").BlockContactDAO()
 //db số chặn user tự thêm
 val Context.contactVloBlockDB: ContactVloBlockDAO get() = ContactVloBlockDatabase.getInstance(applicationContext).contactVloBlockDAO()
 //db chặn theo seri vs chặn vs đầu số, đuôi số, có chứa kí tự

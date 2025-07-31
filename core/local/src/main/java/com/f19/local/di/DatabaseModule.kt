@@ -45,11 +45,9 @@ object DatabaseModule {
     fun provideBlockContactDatabase(
         @ApplicationContext context: Context
     ): BlockContactDatabase {
-        return Room.databaseBuilder(
-            context,
-            BlockContactDatabase::class.java,
-            "block_contact_database.db"
-        ).build()
+        // For DI, we'll use the OFF protection level as default
+        // The actual protection level will be determined at runtime through the extension property
+        return BlockContactDatabase.getInstance(context, "OFF")
     }
 
     @Provides

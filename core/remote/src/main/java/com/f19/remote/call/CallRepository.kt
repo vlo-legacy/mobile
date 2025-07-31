@@ -17,6 +17,7 @@ interface CallRepository {
     suspend fun getSpamList(
         version: String,
         appVersion: String,
+        protectionLevel: String,
         page: Int,
         size: Int
     ): GetSpamListResponse
