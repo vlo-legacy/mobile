@@ -1,8 +1,6 @@
 package com.f19.chat.message.view
 
-import android.content.Context
 import android.content.Intent
-import android.provider.Telephony
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -10,10 +8,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,7 +20,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -46,9 +40,13 @@ import androidx.compose.ui.text.SpanStyle
 import java.util.regex.Pattern
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.f19.chat.message.viewmodel.Message
 import com.f19.chat.message.viewmodel.MessageViewModel
 import com.f19.chat.message.view.widget.MessageMultiSelectTopBar
+import com.f19.chat.message.view.widget.DateSeparator
+import com.f19.chat.message.view.widget.MessageDropdownMenuItems
+import com.f19.chat.message.view.widget.SelectionActionItem
+import com.f19.chat.message.view.widget.MessageItem
+import com.f19.chat.message.view.widget.MessageDefaultSmsWarning
 import com.f19.chat.conversation.view.widget.isDefaultSmsApp
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
@@ -76,8 +74,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.text.ClickableText
-import androidx.compose.material.icons.filled.Backspace
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Favorite
@@ -89,8 +85,6 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Tab
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.f19.common.utils.formatDateSeparator
-import com.f19.common.utils.formatTimestamp
-import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.common.utils.ShortCodeUtils
 import com.f19.common.Events
 import com.f19.common.BlockedNumbersManager
@@ -99,32 +93,15 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 
 
-// Emoji categories and data
-data class EmojiCategory(
-    val icon: Any, // Resource ID for category icon or ImageVector
-    val emojis: List<String>
-)
-
 // Emoji picker implementation
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun EmojiPicker(
     onEmojiSelected: (String) -> Unit,
     onDismiss: () -> Unit,
-    scope: CoroutineScope = rememberCoroutineScope() // Add scope as a parameter with default value
+    scope: CoroutineScope = rememberCoroutineScope()
 ) {
-    // Modify the emoji categories to use existing or system icons
     val categories = listOf(
-        EmojiCategory(R.drawable.ic_face, generateSmileEmojis()),
-        EmojiCategory(R.drawable.ic_face, generateHeartEmojis()),
-        EmojiCategory(R.drawable.ic_face, generateAnimalEmojis()),
-        EmojiCategory(R.drawable.ic_face, generateFoodEmojis()),
-        EmojiCategory(R.drawable.ic_face, generateActivityEmojis()),
-        EmojiCategory(R.drawable.ic_face, generateTravelEmojis())
-    )
-
-    // Alternative implementation using Material Icons
-    val categoriesWithMaterialIcons = listOf(
         EmojiCategory(Icons.Default.Mood, generateSmileEmojis()),
         EmojiCategory(Icons.Default.Favorite, generateHeartEmojis()),
         EmojiCategory(Icons.Default.Pets, generateAnimalEmojis()),
@@ -150,25 +127,16 @@ fun EmojiPicker(
                 Tab(
                     selected = pagerState.currentPage == index,
                     onClick = {
-                        // Use coroutine to scroll pager
                         scope.launch {
                             pagerState.animateScrollToPage(index)
                         }
                     },
                     icon = {
-                        when (val icon = category.icon) {
-                            is Int -> Icon(
-                                painter = painterResource(id = icon),
-                                contentDescription = "Emoji category",
-                                modifier = Modifier.size(24.dp)
-                            )
-                            is ImageVector -> Icon(
-                                imageVector = icon,
-                                contentDescription = "Emoji category",
-                                modifier = Modifier.size(24.dp)
-                            )
-                            else -> Box {} // Fallback empty box
-                        }
+                        Icon(
+                            imageVector = category.icon as ImageVector,
+                            contentDescription = "Emoji category",
+                            modifier = Modifier.size(24.dp)
+                        )
                     }
                 )
             }
@@ -200,24 +168,13 @@ fun EmojiPicker(
             }
         }
 
-        // Backspace and close buttons
+        // Close button
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            horizontalArrangement = Arrangement.End
         ) {
-            IconButton(onClick = {
-                // Backspace functionality removed as it requires access to messageText
-            }) {
-                Icon(
-                    imageVector = Icons.Default.Backspace,
-                    contentDescription = "Xóa",
-                    tint = Color(0xFF666666)
-                )
-            }
-
             IconButton(onClick = onDismiss) {
                 Icon(
                     imageVector = Icons.Default.Close,
@@ -228,6 +185,12 @@ fun EmojiPicker(
         }
     }
 }
+
+// Emoji categories and data
+data class EmojiCategory(
+    val icon: ImageVector,
+    val emojis: List<String>
+)
 
 // Function để tạo AnnotatedString với link có thể click
 fun createClickableText(text: String, onLinkClick: (String) -> Unit): AnnotatedString {
@@ -272,34 +235,34 @@ fun createClickableText(text: String, onLinkClick: (String) -> Unit): AnnotatedS
 }
 
 // Emoji generation functions
-fun generateSmileEmojis(): List<String> = listOf(
+private fun generateSmileEmojis() = listOf(
     "😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", 
     "🙂", "🙃", "😉", "😊", "😇", "🥰", "😍", "🤩", 
     "😘", "😗", "😚", "😙", "😋", "😛", "😜", "🤪", 
     "😝", "🤑", "🤗", "🤭", "🤫", "🤔", "🤐", "🤨"
 )
 
-fun generateHeartEmojis(): List<String> = listOf(
+private fun generateHeartEmojis() = listOf(
     "❤️", "🧡", "💛", "💚", "💙", "💜", "🤎", "🖤", 
     "🤍", "💕", "💞", "💓", "💗", "💖", "💘", "💝"
 )
 
-fun generateAnimalEmojis(): List<String> = listOf(
+private fun generateAnimalEmojis() = listOf(
     "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", 
     "🐨", "🐯", "🦁", "🐮", "🐷", "🐽", "🐸", "🐒"
 )
 
-fun generateFoodEmojis(): List<String> = listOf(
+private fun generateFoodEmojis() = listOf(
     "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", 
     "🍒", "🍍", "🥝", "🍅", "🥑", "🥦", "🥒", "🌽"
 )
 
-fun generateActivityEmojis(): List<String> = listOf(
+private fun generateActivityEmojis() = listOf(
     "👍", "👎", "👏", "🙌", "🤝", "🤲", "👋", "🤙", 
     "💪", "🦵", "🦶", "👂", "👃", "🧠", "🦷", "🦴"
 )
 
-fun generateTravelEmojis(): List<String> = listOf(
+private fun generateTravelEmojis() = listOf(
     "🚗", "🚕", "🚙", "🚌", "🚎", "🏎️", "🚓", "🚑", 
     "🚒", "🚐", "🛻", "🚚", "🚛", "🚜", "🛵", "🏍️"
 )
@@ -377,9 +340,15 @@ fun MessageScreen(
                 
                 // Kiểm tra nếu là short code không thể trả lời
                 val isNonReplyableShortCode = phoneNumber?.let { number ->
-                    number != "Đang tải..." && 
-                    shortCodeMessage != null && 
-                    !ShortCodeUtils.canReplyToShortCode(number)
+                    if (number != "Đang tải...") {
+                        // Đảm bảo shortCodeMessage được set
+                        if (shortCodeMessage == null) {
+                            shortCodeMessage = ShortCodeUtils.getShortCodeMessage(number)
+                        }
+                        shortCodeMessage != null && !ShortCodeUtils.canReplyToShortCode(number)
+                    } else {
+                        false
+                    }
                 } ?: false
                 
                 Row(
@@ -482,55 +451,32 @@ fun MessageScreen(
                                     android.util.Log.d("MessageTopBar", "Menu item clicked")
                                 },
                                 onBlockNumber = {
-                                    android.util.Log.d("MessageScreen", "=== BLOCK NUMBER CLICKED ===")
                                     showDropdownMenu = false
-                                    // Lấy số điện thoại từ ViewModel
                                     val phoneNumber = viewModel.phoneNumber.value
-                                    android.util.Log.d("MessageScreen", "Block number clicked, phoneNumber: '$phoneNumber'")
                                     
                                     if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
-                                        // Hiển thị dialog xác nhận chặn số
-                                        android.util.Log.d("MessageScreen", "Setting showBlockNumberDialog = true")
                                         showBlockNumberDialog = true
-                                        android.util.Log.d("MessageScreen", "Showing block dialog for: $phoneNumber")
                                     } else {
-                                        android.util.Log.d("MessageScreen", "Phone number is null/empty, trying fallback...")
-                                        // Thử lấy số điện thoại từ threadId
                                         val threadId = viewModel.getThreadId()
-                                        android.util.Log.d("MessageScreen", "ThreadId: $threadId")
-                                        
                                         if (threadId != null) {
                                             val phoneFromThread = viewModel.getPhoneNumberFromThreadId(threadId)
-                                            android.util.Log.d("MessageScreen", "Trying to get phone from threadId: $threadId, result: $phoneFromThread")
-                                            
                                             if (!phoneFromThread.isNullOrEmpty()) {
-                                                // Cập nhật phoneNumber và hiển thị dialog
                                                 viewModel.setPhoneNumberForThread(threadId, phoneFromThread)
-                                                android.util.Log.d("MessageScreen", "Setting showBlockNumberDialog = true (fallback)")
                                                 showBlockNumberDialog = true
-                                                android.util.Log.d("MessageScreen", "Showing block dialog for: $phoneFromThread")
                                             } else {
-                                                android.util.Log.d("MessageScreen", "Phone from thread is null/empty")
                                                 Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
                                             }
                                         } else {
-                                            android.util.Log.d("MessageScreen", "ThreadId is null")
                                             Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
                                         }
                                     }
                                 },
                                 onUnblockNumber = {
-                                    android.util.Log.d("MessageScreen", "=== UNBLOCK NUMBER CLICKED ===")
                                     showDropdownMenu = false
-                                    // Lấy số điện thoại từ ViewModel
                                     val phoneNumber = viewModel.phoneNumber.value
-                                    android.util.Log.d("MessageScreen", "Unblock number clicked, phoneNumber: '$phoneNumber'")
                                     
                                     if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
-                                        // Hiển thị dialog xác nhận bỏ chặn số
-                                        android.util.Log.d("MessageScreen", "Setting showUnblockNumberDialog = true")
                                         showUnblockNumberDialog = true
-                                        android.util.Log.d("MessageScreen", "Showing unblock dialog for: $phoneNumber")
                                     } else {
                                         Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
                                     }
@@ -583,7 +529,7 @@ fun MessageScreen(
                     isNumberBlocked = BlockedNumbersManager.isNumberBlocked(context, phoneNumber)
                     
                     // Kiểm tra short code
-                    shortCodeMessage = ShortCodeUtils.getShortCodeMessage(phoneNumber)
+                    shortCodeMessage = ShortCodeUtils.getShortCodeMessage(phoneNumber ?: "")
                 }
             } else {
                 navController.popBackStack()
@@ -659,7 +605,6 @@ fun MessageScreen(
         EventBus.getDefault().register(object : Any() {
             @Subscribe
             fun onRefreshConversations(event: Events.RefreshConversations) {
-                android.util.Log.d("MessageScreen", "Received RefreshConversations event, reloading messages")
                 if (threadIdLong != 0L) {
                     viewModel.loadMessages(threadIdLong)
                 }
@@ -668,17 +613,19 @@ fun MessageScreen(
     }
     
     // Theo dõi thay đổi phoneNumber để cập nhật short code message
-    LaunchedEffect(viewModel.phoneNumber.value) {
-        val phoneNumber = viewModel.phoneNumber.value
-        if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
-            shortCodeMessage = ShortCodeUtils.getShortCodeMessage(phoneNumber)
+    LaunchedEffect(Unit) {
+        viewModel.phoneNumber.collect { phoneNumber ->
+            if (phoneNumber != null && phoneNumber != "Đang tải...") {
+                shortCodeMessage = ShortCodeUtils.getShortCodeMessage(phoneNumber)
+                android.util.Log.d("MessageScreen", "PhoneNumber changed: $phoneNumber, shortCodeMessage: $shortCodeMessage")
+            }
         }
     }
 
-    // Polling để kiểm tra tin nhắn mới định kỳ (backup mechanism)
+    // Polling để kiểm tra tin nhắn mới định kỳ
     LaunchedEffect(Unit) {
         while (true) {
-            kotlinx.coroutines.delay(5000) // Kiểm tra mỗi 5 giây
+            kotlinx.coroutines.delay(5000)
             if (threadIdLong != 0L && hasSmsPermission) {
                 viewModel.loadMessages(threadIdLong)
             }
@@ -1115,9 +1062,15 @@ fun MessageScreen(
                     // Kiểm tra nếu là short code không thể trả lời
                     val phoneNumber = viewModel.phoneNumber.value
                     val isNonReplyableShortCode = phoneNumber?.let { number ->
-                        number != "Đang tải..." && 
-                        shortCodeMessage != null && 
-                        !ShortCodeUtils.canReplyToShortCode(number)
+                        if (number != "Đang tải...") {
+                            // Đảm bảo shortCodeMessage được set
+                            if (shortCodeMessage == null) {
+                                shortCodeMessage = ShortCodeUtils.getShortCodeMessage(number)
+                            }
+                            shortCodeMessage != null && !ShortCodeUtils.canReplyToShortCode(number)
+                        } else {
+                            false
+                        }
                     } ?: false
 
                     if (isNonReplyableShortCode) {
@@ -1459,7 +1412,6 @@ fun MessageScreen(
         }
         
         // Dialog xác nhận chặn số
-        android.util.Log.d("MessageScreen", "=== DIALOG CHECK === showBlockNumberDialog: $showBlockNumberDialog")
         if (showBlockNumberDialog) {
             val phoneNumber = viewModel.phoneNumber.value ?: ""
             AlertDialog(
@@ -1546,7 +1498,6 @@ fun MessageScreen(
         }
         
         // Dialog xác nhận bỏ chặn số
-        android.util.Log.d("MessageScreen", "=== UNBLOCK DIALOG CHECK === showUnblockNumberDialog: $showUnblockNumberDialog")
         if (showUnblockNumberDialog) {
             val phoneNumber = viewModel.phoneNumber.value ?: ""
             AlertDialog(
@@ -1654,390 +1605,16 @@ fun MessageScreen(
     }
 }
 
-@Composable
-private fun MessageDefaultSmsWarning(
-    context: Context,
-    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFFFF3CD) // Màu vàng nhạt
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_bell),
-                    contentDescription = "Warning",
-                    tint = Color(0xFF856404),
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Để gửi và nhận tin nhắn, hãy đặt làm SMS mặc định",
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF856404)
-                    ),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            
-            TextButton(
-                onClick = {
-                    requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                        android.util.Log.d("MessageScreen", "SMS default request result: $granted")
-                    }
-                },
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = Color(0xFF24A85D)
-                )
-            ) {
-                Text(
-                    text = "Cài đặt",
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(500)
-                    )
-                )
-            }
-        }
-    }
-}
 
 
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun MessageItem(
-    message: Message,
-    selectionMode: Boolean = false,
-    isSelected: Boolean = false,
-    onClick: () -> Unit = {},
-    onLongClick: () -> Unit = {},
-    onRetryMessage: (String) -> Unit = {},
-    onSetMessageToResend: (String) -> Unit = {},
-    onLinkClick: (String) -> Unit = {}
-) {
-    var isAnimating by remember { mutableStateOf(false) }
 
-    // Animation states
-    val animationProgress by animateFloatAsState(
-        targetValue = if (isAnimating || selectionMode) 1f else 0f,
-        animationSpec = tween(durationMillis = 300),
-        finishedListener = {
-            if (isAnimating && it == 1f) {
-                onLongClick() // Kích hoạt chế độ chọn sau khi animation hoàn tất
-                isAnimating = false
-            }
-        })
 
-    // Khác biệt cho tin nhắn gửi và nhận
-    val messageOffset = if (message.isSent) {
-        (-25 * animationProgress).dp // Tin nhắn gửi đi dịch sang trái
-    } else {
-        0.dp // Tin nhắn nhận giữ nguyên vị trí
-    }
 
-    val messageWidthFraction = 0.64f // Giữ nguyên chiều rộng
-    val iconAlpha = animationProgress
 
-    // Reset animation khi chế độ chọn bị tắt
-    LaunchedEffect(selectionMode) {
-        if (!selectionMode) {
-            isAnimating = false
-        }
-    }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = if (selectionMode && isSelected) Color(0xFFE7E6E6) else Color.Transparent
-            )
-            .padding(vertical = 4.dp, horizontal = 16.dp)
-    ) {
-        // Giữ màu bong bóng tin nhắn gốc
-        val backgroundColor = if (message.isSent) Color(0xFFDCF8C6) else Color(0xFFF4F4F4)
 
-        val bubbleShape = if (message.isSent) {
-            RoundedCornerShape(
-                topStart = 20.dp, topEnd = 0.dp, bottomEnd = 20.dp, bottomStart = 20.dp
-            )
-        } else {
-            RoundedCornerShape(
-                topStart = 0.dp, topEnd = 20.dp, bottomEnd = 20.dp, bottomStart = 20.dp
-            )
-        }
 
-        // Nội dung với cách sắp xếp phù hợp cho tin nhắn gửi/nhận
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (message.isSent) {
-                        Modifier.offset(x = messageOffset)
-                    } else {
-                        Modifier
-                    }
-                )
-                .then(
-                    if (message.isSent && (selectionMode || isAnimating)) {
-                        Modifier.padding(end = 4.dp) // Giảm khoảng cách còn 4.dp
-                    } else {
-                        Modifier
-                    }
-                ),
-            horizontalAlignment = if (message.isSent) Alignment.End else Alignment.Start
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = if (message.isSent) Arrangement.End else Arrangement.Start,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .then(
-                            if (message.isSent) {
-                                Modifier.widthIn(max = 250.dp) // Giới hạn chiều rộng tối đa cho tin nhắn gửi
-                            } else {
-                                Modifier.fillMaxWidth(messageWidthFraction)
-                            }
-                        )
-                        .background(
-                            color = backgroundColor, shape = bubbleShape
-                        )
-                        .combinedClickable(onClick = {
-                            if (selectionMode) {
-                                onClick()
-                            }
-                        }, onLongClick = {
-                            if (!selectionMode && !isAnimating) {
-                                isAnimating = true
-                            }
-                        })
-                        .padding(12.dp)) {
-                    Column {
-                        ClickableText(
-                            text = createClickableText(message.text) { url ->
-                                onLinkClick(url)
-                            },
-                            style = TextStyle(
-                                fontSize = 16.sp,
-                                fontFamily = fzPoppins,
-                                color = if (message.isRead) Color.Black else Color.Gray
-                            ),
-                            onClick = { offset ->
-                                // Xử lý click vào link
-                                val annotatedString = createClickableText(message.text) { }
-                                annotatedString.getStringAnnotations("url", offset, offset).firstOrNull()?.let { annotation ->
-                                    onLinkClick(annotation.item)
-                                }
-                            }
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                painter = painterResource(
-                                    id = when (message.simSlot) {
-                                        1 -> R.drawable.ic_simcard_1
-                                        2 -> R.drawable.ic_simcard_2
-                                        else -> R.drawable.ic_simcard_1 // Fallback
-                                    }
-                                ),
-                                contentDescription = "SIM ${message.simSlot}",
-                                tint = Color(0xFF9E9E9E),
-                                modifier = Modifier.size(12.dp)
-                            )
-                            Text(
-                                text = formatTimestamp(message.timestamp),
-                                fontSize = 12.sp,
-                                fontFamily = fzPoppins,
-                                color = Color.Gray
-                            )
-                        }
-                    }
-                }
-            }
-            
-            // Hiển thị trạng thái tin nhắn bên dưới với khoảng cách 4dp
-            if (message.isSent) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = if (message.isSent) Arrangement.End else Arrangement.Start
-                ) {
-                    when (message.type) {
-                        Telephony.Sms.MESSAGE_TYPE_OUTBOX -> {
-                            // Đang gửi
-                            Text(
-                                text = "Đang gửi...",
-                                fontSize = 12.sp,
-                                fontFamily = fzPoppins,
-                                color = Color(0xFF2196F3), // Màu xanh
-                                fontWeight = FontWeight(500)
-                            )
-                        }
-                        Telephony.Sms.MESSAGE_TYPE_FAILED -> {
-                            // Chưa được gửi - có thể click để gửi lại
-                            Text(
-                                text = "Chưa được gửi - Nhấn để thử lại",
-                                fontSize = 10.sp,
-                                fontFamily = fzPoppins,
-                                color = Color(0xFFE53E3E), // Màu đỏ
-                                fontWeight = FontWeight(500),
-                                modifier = Modifier.clickable {
-                                    // Đặt tin nhắn vào input field để gửi lại
-                                    onSetMessageToResend(message.id)
-                                    onRetryMessage(message.text)
-                                }
-                            )
-                        }
-                        Telephony.Sms.MESSAGE_TYPE_SENT -> {
-                            // Đã gửi thành công - không hiển thị gì thêm
-                        }
-                    }
-                }
-            }
-        }
 
-        // Biểu tượng chọn ở vị trí cố định cho cả 2 loại tin nhắn
-        if (selectionMode || isAnimating) {
-            Image(
-                painter = painterResource(id = if (isSelected) R.drawable.ic_select else R.drawable.ic_deselect),
-                contentDescription = if (isSelected) "Đã chọn" else "Chưa chọn",
-                modifier = Modifier
-                    .size(17.dp)
-                    .alpha(iconAlpha)
-                    .align(Alignment.CenterEnd)
-                    .clickable { onClick() })
-        }
-    }
-}
-
-@Composable
-private fun SelectionActionItem(
-    icon: Int, label: String, modifier: Modifier = Modifier, onClick: () -> Unit
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.clickable { onClick() }) {
-        Icon(
-            painter = painterResource(id = icon),
-            contentDescription = label,
-            tint = Color(0xFF333333),
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = label, style = TextStyle(
-                fontSize = 10.sp,
-                fontFamily = fzPoppins,
-                fontWeight = FontWeight(400),
-                color = Color(0xFF333333)
-            )
-        )
-    }
-}
-
-@Composable
-private fun MessageDropdownMenuItems(
-    onItemClick: () -> Unit,
-    onBlockNumber: () -> Unit = {},
-    onUnblockNumber: () -> Unit = {},
-    isNumberBlocked: Boolean = false
-) {
-    val menuItems = listOf(
-        Triple("Thêm liên hệ", R.drawable.ic_add_account, {}),
-        Triple("Xem hồ sơ", R.drawable.ic_view_profile, {}),
-        Triple("Xóa tin nhắn", R.drawable.ic_remove_2, {}),
-        Triple(
-            if (isNumberBlocked) "Bỏ chặn số này" else "Chặn số này", 
-            R.drawable.ic_spam, 
-            if (isNumberBlocked) onUnblockNumber else onBlockNumber
-        ),
-    )
-
-    menuItems.forEach { (title, icon, action) ->
-        DropdownMenuItem(text = {
-            Text(
-                text = title, style = TextStyle(
-                    fontSize = 12.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF333333)
-                )
-            )
-        }, leadingIcon = {
-            Icon(
-                painter = painterResource(id = icon),
-                contentDescription = title,
-                modifier = Modifier.size(16.dp),
-                tint = Color(0xFF333333)
-            )
-        }, onClick = {
-            android.util.Log.d("MessageDropdown", "$title clicked")
-            when (title) {
-                "Chặn số này" -> {
-                    android.util.Log.d("MessageDropdown", "Calling onBlockNumber")
-                    onBlockNumber()
-                }
-                "Bỏ chặn số này" -> {
-                    android.util.Log.d("MessageDropdown", "Calling onUnblockNumber")
-                    onUnblockNumber()
-                }
-                else -> onItemClick()
-            }
-        })
-    }
-}
-
-@Composable
-private fun DateSeparator(date: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .background(
-                    color = Color(0xFFE3E3E3), shape = RoundedCornerShape(size = 100.dp)
-                )
-                .padding(start = 20.dp, top = 4.dp, end = 20.dp, bottom = 4.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = date, style = TextStyle(
-                    fontSize = 10.sp,
-                    lineHeight = 16.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF606060),
-                )
-            )
-        }
-    }
-}
 
 
