@@ -40,6 +40,10 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Location permissions for Google Maps -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <!-- tránh lint warning -->
     <uses-feature android:name="android.hardware.telephony" android:required="true"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
@@ -299,6 +303,17 @@
                 <action android:name="android.intent.action.PHONE_STATE" />
             </intent-filter>
         </receiver>
+        
+        <!-- Google Maps API Key -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyDTBpN6GF2yCrwMs6DfVPcY7R6YpOEN6Vg" />
+            
+        <!-- Location Activity -->
+        <activity
+            android:name="com.f19.chat.message.activity.LocationActivity"
+            android:exported="false"
+            android:theme="@style/Theme.TrueCaller" />
     </application>
 
 </manifest>

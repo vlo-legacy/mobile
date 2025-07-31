@@ -2,6 +2,7 @@ package com.f19.chat.message.view
 
 import android.content.Intent
 import android.widget.Toast
+import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -53,6 +54,7 @@ import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
+import com.f19.chat.R as ChatR
 import fzPoppins
 import kotlinx.coroutines.launch
 import androidx.emoji2.text.EmojiCompat
@@ -81,6 +83,7 @@ import androidx.compose.material.icons.filled.Mood
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.SportsHandball
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Tab
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -91,6 +94,7 @@ import com.f19.common.BlockedNumbersManager
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
+import com.f19.chat.message.activity.LocationActivity
 
 
 // Emoji picker implementation
@@ -565,6 +569,17 @@ fun MessageScreen(
         viewModel.updatePhoneStatePermissionStatus()
         showPhoneStatePermissionDialog = !isGranted
         if (isGranted) viewModel.loadSimInfo()
+    }
+
+    val locationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val locationUrl = result.data?.getStringExtra("location_url")
+            if (!locationUrl.isNullOrEmpty()) {
+                messageText = locationUrl
+            }
+        }
     }
 
     val smsRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -1295,6 +1310,19 @@ fun MessageScreen(
                                     contentDescription = "Microphone",
                                     tint = Color(0xFF9E9E9E),
                                     modifier = Modifier.size(20.dp)
+                                )
+                                
+                                // Location icon
+                                Icon(
+                                    painter = painterResource(id = ChatR.drawable.ic_location),
+                                    contentDescription = "Vị trí",
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .clickable {
+                                            // Launch LocationActivity for result
+                                            val intent = Intent(context, LocationActivity::class.java)
+                                            locationLauncher.launch(intent)
+                                        }
                                 )
                                 IconButton(
                                     onClick = {

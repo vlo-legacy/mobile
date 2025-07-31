@@ -7,6 +7,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.*
@@ -36,6 +37,7 @@ import com.f19.common.utils.formatTimestamp
 import com.f19.resource.R
 import fzPoppins
 import java.util.regex.Pattern
+import java.util.regex.Matcher
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -88,7 +90,13 @@ fun MessageItem(
             )
             .padding(vertical = 4.dp, horizontal = 16.dp)
     ) {
-        val backgroundColor = if (message.isSent) Color(0xFFDCF8C6) else Color(0xFFF4F4F4)
+        // Check if message contains Google Maps location link
+        val locationData = extractLocationFromGoogleMapsLink(message.text)
+        val backgroundColor = if (locationData != null) {
+            Color.Transparent // No background for location messages
+        } else {
+            if (message.isSent) Color(0xFFDCF8C6) else Color(0xFFF4F4F4)
+        }
 
         val bubbleShape = if (message.isSent) {
             RoundedCornerShape(
@@ -133,6 +141,18 @@ fun MessageItem(
                                 Modifier.fillMaxWidth(messageWidthFraction)
                             }
                         )
+                        .then(
+                            if (locationData != null) {
+                                // Add border with same color as sent message for location messages
+                                Modifier.border(
+                                    width = 2.dp,
+                                    color = Color(0xFFDCF8C6),
+                                    shape = bubbleShape
+                                )
+                            } else {
+                                Modifier
+                            }
+                        )
                         .background(
                             color = backgroundColor, 
                             shape = bubbleShape
@@ -152,6 +172,40 @@ fun MessageItem(
                         .padding(12.dp)
                 ) {
                     Column {
+                        // Check if message contains Google Maps location link
+                        val locationData = extractLocationFromGoogleMapsLink(message.text)
+                        
+                        if (locationData != null) {
+                            // Show both link and LocationPreview for Google Maps links
+                            Column {
+                                // Show the Google Maps link
+                                ClickableText(
+                                    text = createClickableText(message.text) { url ->
+                                        onLinkClick(url)
+                                    },
+                                    style = TextStyle(
+                                        fontSize = 16.sp,
+                                        fontFamily = fzPoppins,
+                                        color = Color(0xFF1976D2), // Blue color for link
+                                        textDecoration = TextDecoration.Underline
+                                    ),
+                                    onClick = { offset ->
+                                        val annotatedString = createClickableText(message.text) { }
+                                        annotatedString.getStringAnnotations("url", offset, offset).firstOrNull()?.let { annotation ->
+                                            onLinkClick(annotation.item)
+                                        }
+                                    }
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                // Show LocationPreview
+                                LocationPreview(
+                                    latitude = locationData.first,
+                                    longitude = locationData.second,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        } else {
+                            // Show normal text for other messages
                         ClickableText(
                             text = createClickableText(message.text) { url ->
                                 onLinkClick(url)
@@ -168,6 +222,7 @@ fun MessageItem(
                                 }
                             }
                         )
+                        }
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -247,4 +302,26 @@ fun MessageItem(
             )
         }
     }
+} 
+
+// Function to extract latitude and longitude from Google Maps link
+private fun extractLocationFromGoogleMapsLink(text: String): Pair<Double, Double>? {
+    // Pattern for Google Maps links like: https://www.google.com/maps?q=37.4219983,-122.084
+    val pattern = Pattern.compile("https://www\\.google\\.com/maps\\?q=([\\d.-]+),([\\d.-]+)")
+    val matcher = pattern.matcher(text)
+    
+    if (matcher.find()) {
+        try {
+            val latitude = matcher.group(1)?.toDouble()
+            val longitude = matcher.group(2)?.toDouble()
+            
+            if (latitude != null && longitude != null) {
+                return Pair(latitude, longitude)
+            }
+        } catch (e: NumberFormatException) {
+            // Invalid coordinates
+        }
+    }
+    
+    return null
 } 
