@@ -47,6 +47,7 @@ import com.f19.chat.message.view.widget.MessageDropdownMenuItems
 import com.f19.chat.message.view.widget.SelectionActionItem
 import com.f19.chat.message.view.widget.MessageItem
 import com.f19.chat.message.view.widget.MessageDefaultSmsWarning
+import com.f19.chat.message.view.widget.EmptyMessageState
 import com.f19.chat.conversation.view.widget.isDefaultSmsApp
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
@@ -810,45 +811,8 @@ fun MessageScreen(
                     )
                 } else if (messages.isEmpty()) {
                     // Empty state khi không có tin nhắn nào
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_empty_message),
-                                contentDescription = "No messages",
-                                modifier = Modifier.height(187.dp).width(234.dp)
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = "Chưa có tin nhắn SMS nào",
-                                style = TextStyle(
-                                    fontSize = 18.75.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(600),
-                                    color = Color(0xFF4A4A4A),
-                                    textAlign = TextAlign.Center,
-                                )
-                            )
-                            val contactDisplayName by viewModel.contactDisplayName.collectAsState()
-                            Text(
-                                text = "Bắt đầu viết tin nhắn với ${contactDisplayName ?: "Null"}",
-                                style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0xFF9E9E9E),
-                                    textAlign = TextAlign.Center
-                                ),
-                                modifier = Modifier.padding(horizontal = 32.dp)
-                            )
-                        }
-                    }
+                    val contactDisplayName by viewModel.contactDisplayName.collectAsState()
+                    EmptyMessageState(contactDisplayName = contactDisplayName)
                 } else {
                     LazyColumn(
                         state = listState,
