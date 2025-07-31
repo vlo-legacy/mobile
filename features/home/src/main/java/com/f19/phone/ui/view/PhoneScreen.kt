@@ -534,6 +534,7 @@ fun PhoneScreen(
                                                 navController.navigate(
                                                     Destination.ViewProfile.withArgs(
                                                         item.phoneNumber,
+                                                        "false"
                                                     )
                                                 )
                                             }

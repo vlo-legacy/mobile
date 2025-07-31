@@ -181,7 +181,7 @@
                         android:fontFamily="@font/fz_poppins_medium"
                         android:textStyle="normal"
                         android:background="@drawable/bg_button_red"
-                        android:textColor="#EF5350" />
+                        android:textColor="#FFFFFFFF" />
                 </LinearLayout>
 
             </LinearLayout>

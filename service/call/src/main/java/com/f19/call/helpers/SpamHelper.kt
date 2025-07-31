@@ -8,6 +8,8 @@ import com.f19.call.extensions.blockByCountryDB
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.getRegionAuto
 import com.f19.local.security.KeyStoreCrypto
+import com.f19.local.dao.BlockContactDatabase
+import com.f19.local.model.BlockContactEntity
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -18,6 +20,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.runBlocking
 import com.f19.model.BlockContact
 import com.f19.call.helpers.ensureBackgroundThread
+import com.f19.call.model.SpamResult
 
 class SpamHelper(val context: Context) {
     
@@ -68,6 +71,7 @@ class SpamHelper(val context: Context) {
                     Log.d("SpamHelper", "Blocked at Tier 2: ${tier2Result.reason}")
                     return@withContext SpamResult(
                         isBlocked = true,
+                        isSpam = false,
                         reason = tier2Result.reason,
                         blockContact = null
                     )
@@ -79,6 +83,7 @@ class SpamHelper(val context: Context) {
                     Log.d("SpamHelper", "Blocked at Tier 3: ${tier3Result.reason}")
                     return@withContext SpamResult(
                         isBlocked = true,
+                        isSpam = tier3Result.isSpam,
                         reason = tier3Result.reason,
                         blockContact = tier3Result.blockContact
                     )
@@ -87,6 +92,7 @@ class SpamHelper(val context: Context) {
                     Log.d("SpamHelper", "Not blocked but has block info: ${tier3Result.reason}")
                     return@withContext SpamResult(
                         isBlocked = false,
+                        isSpam = tier3Result.isSpam,
                         reason = tier3Result.reason,
                         blockContact = tier3Result.blockContact
                     )
@@ -97,6 +103,7 @@ class SpamHelper(val context: Context) {
                 
                 SpamResult(
                     isBlocked = false,
+                    isSpam = false,
                     reason = "Pass all tiers",
                     blockContact = null
                 )
@@ -104,6 +111,7 @@ class SpamHelper(val context: Context) {
                 Log.e("SpamHelper", "Error checking spam", e)
                 SpamResult(
                     isBlocked = false,
+                    isSpam = false,
                     reason = "Error: ${e.message}",
                     blockContact = null
                 )
@@ -119,7 +127,7 @@ class SpamHelper(val context: Context) {
         if (context.baseConfig.isBlockUnknownNumbersVlo) {
             val isInContacts = context.isPhoneInContacts(originalPhone)
             if (!isInContacts) {
-                return TierResult(true, "Số không có trong danh bạ", null)
+                return TierResult(true, false,"Số không có trong danh bạ", null)
             }
         }
         
@@ -129,14 +137,14 @@ class SpamHelper(val context: Context) {
             val phoneCountry = context.getRegionAuto(originalPhone)
             
             if (userCountry != null && phoneCountry != null && userCountry != phoneCountry) {
-                return TierResult(true, "Số từ quốc gia khác: $phoneCountry", null)
+                return TierResult(true,false, "Số từ quốc gia khác: $phoneCountry", null)
             }
         }
         
         // 2.3: Kiểm tra trong contactVloBlockDB
         val isBlockedInVlo = context.contactVloBlockDB.isPhoneBlocked(hashedPhone)
         if (isBlockedInVlo) {
-            return TierResult(true, "Số trong danh sách chặn VLO", null)
+            return TierResult(true, false,"Số trong danh sách chặn VLO", null)
         }
         
         // 2.4: Kiểm tra quốc gia có bị chặn không
@@ -144,77 +152,82 @@ class SpamHelper(val context: Context) {
         if (phoneCountry != null) {
             val isCountryBlocked = context.blockByCountryDB.isPhoneCodeExists(phoneCountry)
             if (isCountryBlocked) {
-                return TierResult(true, "Quốc gia bị chặn: $phoneCountry", null)
+                return TierResult(true, false,"Quốc gia bị chặn: $phoneCountry", null)
             }
         }
         
         // 2.5: Kiểm tra số có chứa ký tự bị cấm không
         val isSerialBlocked = context.blockBySerialDB.isBlockValueExists(originalPhone)
         if (isSerialBlocked) {
-            return TierResult(true, "Số chứa ký tự bị cấm", null)
+            return TierResult(true, false,"Số chứa ký tự bị cấm", null)
         }
         
-        return TierResult(false, "Pass Tier 2", null)
+        return TierResult(false, false,"Pass Tier 2", null)
     }
     
     /**
      * TẦNG 3: Kiểm tra theo status và score
      */
     private suspend fun checkTier3Conditions(blockStatus: String, hashedPhone: String, originalPhone: String): TierResult {
+        // Kiểm tra cả 3 database
+        val offDB = BlockContactDatabase.getInstance(context, "OFF")
+        val basicDB = BlockContactDatabase.getInstance(context, "BASIC")
+        val maximumDB = BlockContactDatabase.getInstance(context, "MAXIMUM")
+        
+        val offEntity = offDB.BlockContactDAO().getByPhone(hashedPhone)
+        val basicEntity = basicDB.BlockContactDAO().getByPhone(hashedPhone)
+        val maximumEntity = maximumDB.BlockContactDAO().getByPhone(hashedPhone)
+        
+        // Helper function để tạo BlockContact từ entity
+        fun createBlockContact(entity: BlockContactEntity): BlockContact {
+            return BlockContact(
+                phone = originalPhone, // Sử dụng số chưa hash
+                name = entity.name,
+                spamType = entity.spamType,
+                countryCode = entity.countryCode,
+                score = entity.score
+            )
+        }
+        
         when (blockStatus) {
             "OFF" -> {
-                // Chỉ trả về status, không chặn
-                val blockContactEntity = context.blockContactDB.getByPhone(hashedPhone)
-                if (blockContactEntity != null) {
-                    val blockContact = BlockContact(
-                        phone = originalPhone, // Sử dụng số chưa hash
-                        name = blockContactEntity.name,
-                        spamType = blockContactEntity.spamType,
-                        countryCode = blockContactEntity.countryCode,
-                        score = blockContactEntity.score
-                    )
-                    return TierResult(false, "OFF mode - số có trong DB nhưng không chặn", blockContact)
+                if (offEntity != null) {
+                    val blockContact = createBlockContact(offEntity)
+                    return TierResult(false, false, "OFF mode - số có trong DB nhưng không chặn", blockContact)
+                } else if (basicEntity != null || maximumEntity != null) {
+                    val blockContact = if (basicEntity != null) createBlockContact(basicEntity) else createBlockContact(maximumEntity!!)
+                    return TierResult(false, true, "OFF mode - số có trong DB nhưng không chặn", blockContact)
                 }
             }
             
             "BASIC" -> {
-                val blockContactEntity = context.blockContactDB.getByPhone(hashedPhone)
-                if (blockContactEntity != null) {
-                    val blockContact = BlockContact(
-                        phone = originalPhone, // Sử dụng số chưa hash
-                        name = blockContactEntity.name,
-                        spamType = blockContactEntity.spamType,
-                        countryCode = blockContactEntity.countryCode,
-                        score = blockContactEntity.score
-                    )
-                    if (blockContactEntity.score > 0.8) {
-                        return TierResult(true, "BASIC mode - score > 0.8: ${blockContactEntity.score}", blockContact)
-                    } else {
-                        return TierResult(false, "BASIC mode - score <= 0.8: ${blockContactEntity.score}", blockContact)
-                    }
+                if (offEntity != null) {
+                    val blockContact = createBlockContact(offEntity)
+                    return TierResult(false, false, "BASIC mode - số có trong DB OFF nhưng không chặn", blockContact)
+                } else if (basicEntity != null) {
+                    val blockContact = createBlockContact(basicEntity)
+                    return TierResult(true, true, "BASIC mode - số có trong DB", blockContact)
+                } else if (maximumEntity != null) {
+                    val blockContact = createBlockContact(maximumEntity)
+                    return TierResult(false, true, "BASIC mode - số có trong DB MAXIMUM nhưng không chặn", blockContact)
                 }
             }
             
             "MAXIMUM" -> {
-                val blockContactEntity = context.blockContactDB.getByPhone(hashedPhone)
-                if (blockContactEntity != null) {
-                    val blockContact = BlockContact(
-                        phone = originalPhone, // Sử dụng số chưa hash
-                        name = blockContactEntity.name,
-                        spamType = blockContactEntity.spamType,
-                        countryCode = blockContactEntity.countryCode,
-                        score = blockContactEntity.score
-                    )
-                    if (blockContactEntity.score > 0.6) {
-                        return TierResult(true, "MAXIMUM mode - score > 0.6: ${blockContactEntity.score}", blockContact)
-                    } else {
-                        return TierResult(false, "MAXIMUM mode - score <= 0.6: ${blockContactEntity.score}", blockContact)
-                    }
+                if (offEntity != null) {
+                    val blockContact = createBlockContact(offEntity)
+                    return TierResult(false, false, "MAXIMUM mode - số có trong DB nhưng không chặn", blockContact)
+                } else if (basicEntity != null) {
+                    val blockContact = createBlockContact(basicEntity)
+                    return TierResult(true, true, "MAXIMUM mode - số có trong DB", blockContact)
+                } else if (maximumEntity != null) {
+                    val blockContact = createBlockContact(maximumEntity)
+                    return TierResult(true, true, "MAXIMUM mode - số có trong DB", blockContact)
                 }
             }
         }
         
-        return TierResult(false, "Pass Tier 3", null)
+        return TierResult(false, false, "Pass Tier 3", null)
     }
     
     /**
@@ -234,15 +247,7 @@ class SpamHelper(val context: Context) {
      */
     private data class TierResult(
         val isBlocked: Boolean,
-        val reason: String,
-        val blockContact: BlockContact?
-    )
-    
-    /**
-     * Data class để trả về kết quả cuối cùng
-     */
-    data class SpamResult(
-        val isBlocked: Boolean,
+        val isSpam: Boolean,
         val reason: String,
         val blockContact: BlockContact?
     )

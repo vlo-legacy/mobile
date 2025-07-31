@@ -179,6 +179,7 @@
         <activity
             android:name="com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity"
             android:exported="true"
+            android:label=""
             android:theme="@style/Theme.AppCompat.Dialog.Alert" />
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

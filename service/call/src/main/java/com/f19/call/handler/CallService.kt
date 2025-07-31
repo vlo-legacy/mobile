@@ -8,11 +8,14 @@ import android.telecom.InCallService
 import android.util.Log
 import com.f19.call.activity.call.CallActivity
 import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
+import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
 import com.f19.call.extensions.config
 import com.f19.call.extensions.isOutgoing
 import com.f19.call.extensions.powerManager
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.NoCall
+import com.f19.call.helpers.SpamHelper
 import com.f19.call.model.Events
 import org.greenrobot.eventbus.EventBus
 
@@ -63,7 +66,14 @@ class CallService : InCallService() {
                 .handle
                 .schemeSpecificPart
                 .orEmpty()
-            startActivity(PostCallDialogActivity.getStartIntent(this,number))
+            val standardizedNumber = number.toStandardPhoneNumber()
+
+            val spamResult = SpamHelper(this).checkSpamSync(standardizedNumber)
+            if(spamResult.isSpam){
+                startActivity(SpamCallDialogActivity.getStartIntent(this,spamResult))
+            }else{
+                startActivity(PostCallDialogActivity.getStartIntent(this,number))
+            }
         } else {
             callNotificationManager.setupNotification()
             if (wasPrimaryCall) {

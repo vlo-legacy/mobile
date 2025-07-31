@@ -120,7 +120,7 @@ fun BlockManageScreen(
         }
     }
 
-    val tabTitles = listOf("Tối thiểu", "Cơ bản", "Tối đa")
+    val tabTitles = listOf("Tắt", "Cơ bản", "Tối đa")
     val config = LocalConfiguration.current
     val tabWidth = remember(config.screenWidthDp) {
         (config.screenWidthDp.dp - 36.dp * 2) / tabTitles.size

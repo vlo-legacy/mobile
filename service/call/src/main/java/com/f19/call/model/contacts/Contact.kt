@@ -12,6 +12,7 @@ import com.f19.call.helpers.SORT_BY_MIDDLE_NAME
 import com.f19.call.helpers.SORT_BY_SURNAME
 import com.f19.call.helpers.SORT_DESCENDING
 import com.f19.call.model.PhoneNumber
+import com.google.gson.Gson
 import kotlinx.serialization.Contextual
 import kotlinx.serialization.Serializable
 import java.util.Locale
@@ -281,3 +282,4 @@ data class Contact(
         return primaryNumber?.normalizedNumber ?: phoneNumbers.firstOrNull()?.normalizedNumber
     }
 }
+fun Contact.toJson(): String = Gson().toJson(this.copy(photo = null))

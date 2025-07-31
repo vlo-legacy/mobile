@@ -26,10 +26,13 @@ import javax.inject.Inject
 import android.util.Base64
 import android.os.Build
 import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.blockContactDB
 import com.f19.call.extensions.foregroundStartService
+import com.f19.call.handler.ImportSpamForegroundService
 import com.f19.common.utils.HashUtils
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.domain.usecase.user.NotificationUseCase
+import com.f19.local.model.BlockContactEntity
 import com.f19.local.repository.BlockContactRepository
 import com.f19.model.response.FCMParam
 import com.f19.phone.ui.state.PhoneScreenState
@@ -89,11 +92,10 @@ class HomeContainerViewModel @Inject constructor(
     private suspend fun addTestPhone(){
         try {
             val hashKey = KeyStoreCrypto.unwrapHashKey(context)
-            val hashphone =HashUtils.generateXXHash64("84934597326", hashKey)
+            val hashphone =HashUtils.generateXXHash64("84934598143", hashKey)
 
             withContext(Dispatchers.IO) {
-
-//                context.blockContactDB.insert(BlockContactEntity(phone = hashphone.toString(),name="test Spam",spamType="WARNING",countryCode="VN"))
+                context.blockContactDB.insert(BlockContactEntity(phone = hashphone.toString(),name="test Spam",spamType="WARNING",countryCode="VN", score = 0.0))
             }
         } catch (e: Exception) {
             Log.e("SpamList", "Error parsing spam list", e)

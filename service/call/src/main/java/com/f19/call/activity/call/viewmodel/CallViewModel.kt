@@ -15,9 +15,11 @@ import com.f19.call.extensions.audioManager
 import com.f19.call.extensions.getCallDuration
 import com.f19.call.extensions.getStateCompat
 import com.f19.call.extensions.isConference
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.CallManagerListener
 import com.f19.call.helpers.SingleCall
+import com.f19.call.helpers.SpamHelper
 import com.f19.call.helpers.TwoCalls
 import com.f19.call.helpers.getCallContact
 import com.f19.call.model.AudioRoute
@@ -112,7 +114,7 @@ class CallViewModel @Inject constructor(
             }
         }
 
-        _state.value = _state.value.copy(callState = callState, isSpamPhone = false)
+        _state.value = _state.value.copy(callState = callState,)
 
         if (callState == CallState.DISCONNECTED) {
             viewModelScope.launch {
@@ -142,10 +144,13 @@ class CallViewModel @Inject constructor(
                 return@getCallContact
             }
             val callContact = contact
+            val standardizedNumber = contact.number.toStandardPhoneNumber()
+
+            val spamResult = SpamHelper(context).checkSpamSync(standardizedNumber)
 //            val avatar = if (!call.isConference()) contact.photoUri else null
 
-            _state.update { it.copy(contact = callContact) }
-
+            _state.update { it.copy(contact = callContact, isSpamPhone = spamResult.isSpam) }
+            Log.d("isSpamPhone", spamResult.isBlocked.toString())
 //            runOnUiThread {
 //                updateOtherPersonsInfo(avatar)
 //                checkCalledSIMCard()

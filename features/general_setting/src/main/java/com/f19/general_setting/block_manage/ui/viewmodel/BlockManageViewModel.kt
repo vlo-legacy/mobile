@@ -39,6 +39,7 @@ class BlockManageViewModel @Inject constructor(
             is BlockManageEvent.BlockByGroupClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến chặn theo nhóm số") }
             }
+
             is BlockManageEvent.BlockByKeywordClicked -> {
                 navController?.navigate(
                     Destination.AdvancedBlocking.withArgs(
@@ -46,6 +47,7 @@ class BlockManageViewModel @Inject constructor(
                     )
                 )
             }
+
             is BlockManageEvent.BlockByCountryClicked -> {
                 navController?.navigate(
                     Destination.AdvancedBlocking.withArgs(
@@ -53,6 +55,7 @@ class BlockManageViewModel @Inject constructor(
                     )
                 )
             }
+
             is BlockManageEvent.BlockBySerialClicked -> {
                 navController?.navigate(
                     Destination.AdvancedBlocking.withArgs(
@@ -60,18 +63,23 @@ class BlockManageViewModel @Inject constructor(
                     )
                 )
             }
+
             is BlockManageEvent.ManageBlockListClicked -> {
                 navController?.navigate(Destination.ListBlock.path)
             }
+
             is BlockManageEvent.BlockNonContactsClicked -> {
                 updateBlockSettingWithSwitchChange(blockNonContacts = event.enabled)
             }
+
             is BlockManageEvent.BlockForeignNumbersClicked -> {
                 updateBlockSettingWithSwitchChange(blockForeignNumbers = event.enabled)
             }
+
             is BlockManageEvent.BlockUnknownNumbersClicked -> {
                 updateBlockSettingWithSwitchChange(blockUnknownNumbers = event.enabled)
             }
+
             is BlockManageEvent.ProtectionLevelChanged -> {
                 updateBlockSettingWithProtectionLevel(event.protectionLevel)
             }
@@ -83,16 +91,21 @@ class BlockManageViewModel @Inject constructor(
             blockSettingUseCase.execute().onSuccess { response ->
                 Log.d("BlockManageViewModel", "API Response: $response")
                 if (response.success) {
-                    context.baseConfig.blockStatusVlo= response.data?.protectionLevel
-                    context.baseConfig.isBlockUnknownNumbersVlo= response.data?.blockUnknownNumbers == true
-                    context.baseConfig.isBlockForeignNumbersVlo= response.data?.blockForeignNumbers == true
+                    context.baseConfig.blockStatusVlo = response.data?.protectionLevel
+                    context.baseConfig.isBlockUnknownNumbersVlo =
+                        response.data?.blockUnknownNumbers == true
+                    context.baseConfig.isBlockForeignNumbersVlo =
+                        response.data?.blockForeignNumbers == true
                     _state.update {
                         it.copy(
                             isLoading = false,
                             settingBlockResponse = response
                         )
                     }
-                    Log.d("BlockManageViewModel", "Updated state: ${state.value.settingBlockResponse?.data}")
+                    Log.d(
+                        "BlockManageViewModel",
+                        "Updated state: ${state.value.settingBlockResponse?.data}"
+                    )
                 } else {
                     _state.update {
                         it.copy(
@@ -131,9 +144,11 @@ class BlockManageViewModel @Inject constructor(
             _state.update { it.copy(isLoading = true) }
             updateBlockSettingUseCase.execute(update).onSuccess { response ->
                 if (response.success) {
-                    context.baseConfig.blockStatusVlo= response.data?.protectionLevel
-                    context.baseConfig.isBlockUnknownNumbersVlo= response.data?.blockUnknownNumbers == true
-                    context.baseConfig.isBlockForeignNumbersVlo= response.data?.blockForeignNumbers == true
+                    context.baseConfig.blockStatusVlo = response.data?.protectionLevel
+                    context.baseConfig.isBlockUnknownNumbersVlo =
+                        response.data?.blockUnknownNumbers == true
+                    context.baseConfig.isBlockForeignNumbersVlo =
+                        response.data?.blockForeignNumbers == true
                     _state.update {
                         it.copy(
                             isLoading = false,
@@ -162,22 +177,19 @@ class BlockManageViewModel @Inject constructor(
         }
     }
 
-        private fun updateBlockSettingWithProtectionLevel(protectionLevel: String) {
-        val (blockNonContacts, blockUnknownNumbers, blockForeignNumbers) = when (protectionLevel) {
-            "OFF" -> Triple(false, false, false)
-            "BASIC" -> Triple(true, false, false)
-            "MAXIMUM" -> Triple(true, true, true)
-            else -> Triple(false, false, false)
-        }
-        
+    private fun updateBlockSettingWithProtectionLevel(protectionLevel: String) {
+//        val (blockNonContacts, blockUnknownNumbers, blockForeignNumbers) = when (protectionLevel) {
+//            "OFF" -> Triple(false, false, false)
+//            "BASIC" -> Triple(true, false, false)
+//            "MAXIMUM" -> Triple(true, true, true)
+//            else -> Triple(false, false, false)
+//        }
+
         updateBlockSetting(
             protectionLevel = protectionLevel,
-            blockNonContacts = blockNonContacts,
-            blockUnknownNumbers = blockUnknownNumbers,
-            blockForeignNumbers = blockForeignNumbers
         )
     }
-    
+
     private fun updateBlockSettingWithSwitchChange(
         blockNonContacts: Boolean? = null,
         blockForeignNumbers: Boolean? = null,
@@ -185,10 +197,12 @@ class BlockManageViewModel @Inject constructor(
     ) {
         val currentState = state.value.settingBlockResponse?.data
         val newBlockNonContacts = blockNonContacts ?: currentState?.blockNonContacts ?: false
-        val newBlockUnknownNumbers = blockUnknownNumbers ?: currentState?.blockUnknownNumbers ?: false
-        val newBlockForeignNumbers = blockForeignNumbers ?: currentState?.blockForeignNumbers ?: false
+        val newBlockUnknownNumbers =
+            blockUnknownNumbers ?: currentState?.blockUnknownNumbers ?: false
+        val newBlockForeignNumbers =
+            blockForeignNumbers ?: currentState?.blockForeignNumbers ?: false
 
-        
+
         updateBlockSetting(
             protectionLevel = currentState?.protectionLevel,
             blockNonContacts = newBlockNonContacts,

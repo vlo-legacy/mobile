@@ -8,6 +8,9 @@ import androidx.activity.compose.LocalActivity
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -23,17 +26,37 @@ fun AdaptiveApp(
 //    navController:NavHostController
 ) {
     val navController = rememberNavController()
+    val activity = LocalActivity.current
+
+    val isNavControllerReady by remember {
+        derivedStateOf {
+            navController.currentBackStackEntry != null
+        }
+    }
 
     SessionExpiredHandler(
         navHostController = navController,
         mainViewModel = viewModel
     )
-    val activity = LocalActivity.current
 
-    LaunchedEffect(activity?.intent) {
-        activity?.intent
-            ?.takeIf { it.action == Intent.ACTION_VIEW }
-            ?.also { navController.handleDeepLink(it) }
+//    LaunchedEffect(activity?.intent) {
+//        activity?.intent
+//            ?.takeIf { it.action == Intent.ACTION_VIEW }
+//            ?.also { navController.handleDeepLink(it) }
+//    }
+
+    LaunchedEffect(isNavControllerReady) {
+        if (isNavControllerReady) {
+            activity?.intent
+                ?.takeIf { it.action == Intent.ACTION_VIEW }
+                ?.also { intent ->
+                    try {
+                        navController.handleDeepLink(intent)
+                    } catch (e: Exception) {
+                        Log.e("AdaptiveApp", "Error handling deep link: ${e.message}")
+                    }
+                }
+        }
     }
 
     NavGraph(

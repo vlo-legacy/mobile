@@ -10,11 +10,13 @@ import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
 fun ViewProfileRouter(
     navController: NavController,
     phoneNumber: String = "",
+    fromDialog: Boolean = false,
     viewModel: ViewProfileScreenViewModel = hiltViewModel(),
 ) {
     ViewProfileScreen(
         viewModel = viewModel,
         navController = navController,
-        phoneNumber = phoneNumber
+        phoneNumber = phoneNumber,
+        fromDialog = fromDialog
     )
 }

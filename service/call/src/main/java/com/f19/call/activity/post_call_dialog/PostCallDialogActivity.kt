@@ -44,8 +44,8 @@ class PostCallDialogActivity : AppCompatActivity() {
 
         val number = intent.getStringExtra("callee_number").orEmpty()
         binding.tvPhoneNumber.text = number
-        binding.tvName.text = "Khách hàng"
-        binding.tvCountry.text = "Việt Nam"
+        binding.tvName.text = "UK"
+        binding.tvCountry.text = "UK"
         binding.tvSim.text = "Viettel"
         binding.btnClose.setOnClickListener {
             finish()

@@ -46,8 +46,6 @@ fun CallScreen(
     viewModel: CallViewModel,
 ) {
     val state by viewModel.state.collectAsState()
-    Log.d("khoadevtest", "CallScreen viewModel.state: ${state.callState}")
-    val scope = rememberCoroutineScope()
     val uiController = rememberSystemUiController()
 
     SideEffect {

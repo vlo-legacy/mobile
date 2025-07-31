@@ -4,6 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     app:cardCornerRadius="8.74074dp"
+    app:cardBackgroundColor="@android:color/white"
     app:cardElevation="6dp">
 
     <LinearLayout
@@ -80,6 +81,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="+849762236563"
+                    android:textColor="#FF333333"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -147,7 +149,7 @@
                         android:fontFamily="@font/fz_poppins_medium"
                         android:textStyle="normal"
                         android:background="@drawable/bg_button_red"
-                        android:textColor="#EF5350" />
+                        android:textColor="#FFFFFFFF" />
                 </LinearLayout>
 
             </LinearLayout>
