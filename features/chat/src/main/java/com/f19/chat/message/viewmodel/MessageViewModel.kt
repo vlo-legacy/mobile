@@ -3,8 +3,12 @@ package com.f19.chat.message.viewmodel
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Telephony
@@ -32,7 +36,9 @@ import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.contacts.Contact
+import com.f19.common.BlockedNumbersManager
 import com.f19.common.utils.SmsUtils
+import org.greenrobot.eventbus.Subscribe
 
 data class Message(
     val id: String, // Unique identifier for each message
@@ -40,13 +46,87 @@ data class Message(
     val timestamp: Long,
     val isSent: Boolean,
     var isRead: Boolean = false,
-    val simSlot: Int = 1 // SIM slot của tin nhắn (1 hoặc 2)
+    val simSlot: Int = 1, // SIM slot của tin nhắn (1 hoặc 2)
+    val isFailed: Boolean = false, // Trạng thái thất bại
+    val type: Int = 0 // Loại tin nhắn: OUTBOX=4, SENT=2, FAILED=5, INBOX=1
 )
 
 data class SimInfo(
     val subscriptionId: Int,
     val displayName: String
 )
+
+// BroadcastReceiver để xử lý SMS sent status
+class SmsStatusSentReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context?, intent: Intent?) {
+        if (context == null || intent == null) return
+        
+        val resultCode = resultCode
+        val messageUri = intent.data
+        
+        if (messageUri != null) {
+            val messageId = messageUri.lastPathSegment
+            if (messageId != null) {
+                val type = if (resultCode == android.app.Activity.RESULT_OK) {
+                    android.provider.Telephony.Sms.MESSAGE_TYPE_SENT
+                } else {
+                    android.provider.Telephony.Sms.MESSAGE_TYPE_FAILED
+                }
+                
+                try {
+                    val values = android.content.ContentValues().apply {
+                        put(android.provider.Telephony.Sms.TYPE, type)
+                    }
+                    context.contentResolver.update(messageUri, values, null, null)
+                    EventBus.getDefault().post(RefreshMessagesEvent)
+                } catch (e: Exception) {
+                    android.util.Log.e("MessageViewModel", "SMS error updating database: ${e.message}")
+                }
+            }
+        }
+    }
+}
+
+// BroadcastReceiver để xử lý SMS delivered status
+class SmsStatusDeliveredReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context?, intent: Intent?) {
+        if (context == null || intent == null) return
+        
+        val resultCode = resultCode
+        val messageUri = intent.data
+        
+        if (messageUri != null) {
+            val messageId = messageUri.lastPathSegment
+            if (messageId != null) {
+                val type = if (resultCode == android.app.Activity.RESULT_OK) {
+                    android.provider.Telephony.Sms.MESSAGE_TYPE_SENT
+                } else {
+                    android.provider.Telephony.Sms.MESSAGE_TYPE_FAILED
+                }
+                
+                try {
+                    val values = android.content.ContentValues().apply {
+                        put(android.provider.Telephony.Sms.TYPE, type)
+                    }
+                    context.contentResolver.update(messageUri, values, null, null)
+                    EventBus.getDefault().post(RefreshMessagesEvent)
+                } catch (e: Exception) {
+                    android.util.Log.e("MessageViewModel", "SMS error updating database: ${e.message}")
+                }
+            }
+        }
+    }
+}
+
+// Event để refresh messages (giống Messages app)
+object RefreshMessagesEvent
+
+// Constants cho SMS delivery (giống Messages app)
+object SendStatusReceiver {
+    const val SMS_SENT_ACTION = "org.fossify.messages.SMS_SENT"
+    const val SMS_DELIVERED_ACTION = "org.fossify.messages.SMS_DELIVERED"
+    const val EXTRA_SUB_ID = "subId"
+}
 
 @HiltViewModel
 class MessageViewModel @Inject constructor(
@@ -100,8 +180,13 @@ class MessageViewModel @Inject constructor(
     private val _isDeleting = MutableStateFlow(false)
     val isDeleting: StateFlow<Boolean> = _isDeleting
 
+    // Trạng thái để track tin nhắn cần gửi lại
+    private val _messageToResend = MutableStateFlow<String?>(null)
+    val messageToResend: StateFlow<String?> = _messageToResend
+
     init {
         loadContacts()
+        EventBus.getDefault().register(this)
     }
 
     private fun loadContacts() {
@@ -188,6 +273,7 @@ class MessageViewModel @Inject constructor(
                     val cursor = context.contentResolver.query(
                         Telephony.Sms.CONTENT_URI,
                         arrayOf(
+                            Telephony.Sms._ID,
                             Telephony.Sms.ADDRESS,
                             Telephony.Sms.BODY,
                             Telephony.Sms.DATE,
@@ -201,6 +287,7 @@ class MessageViewModel @Inject constructor(
                     )
                     val messages = mutableListOf<Message>()
                     cursor?.use {
+                        val idIndex = it.getColumnIndex(Telephony.Sms._ID)
                         val bodyIndex = it.getColumnIndex(Telephony.Sms.BODY)
                         val dateIndex = it.getColumnIndex(Telephony.Sms.DATE)
                         val typeIndex = it.getColumnIndex(Telephony.Sms.TYPE)
@@ -208,11 +295,13 @@ class MessageViewModel @Inject constructor(
                         val subscriptionIdIndex = it.getColumnIndex(Telephony.Sms.SUBSCRIPTION_ID)
 
                         while (it.moveToNext()) {
+                            val messageId = it.getLong(idIndex).toString()
                             val body = it.getString(bodyIndex) ?: ""
                             val date = it.getLong(dateIndex)
                             val type = it.getInt(typeIndex)
                             val isRead = it.getInt(readIndex) == 1
-                            val isSent = type == Telephony.Sms.MESSAGE_TYPE_SENT
+                            val isFailed = type == Telephony.Sms.MESSAGE_TYPE_FAILED
+                            val isSent = type == Telephony.Sms.MESSAGE_TYPE_SENT || isFailed // Tin nhắn thất bại vẫn là tin nhắn gửi đi
                             val subscriptionId = if (subscriptionIdIndex >= 0) it.getInt(subscriptionIdIndex) else -1
 
                             // Convert subscriptionId to simSlot (1 or 2)
@@ -224,10 +313,8 @@ class MessageViewModel @Inject constructor(
                                 // Fallback đơn giản khi simInfoList chưa được load
                                 if (subscriptionId > 0) 1 else 1 // Tạm thời set = 1, sẽ đúng khi reload
                             }
-
-                            // Create unique ID using timestamp and content hash
-                            val messageId = "${date}_${body.hashCode()}_${isSent}"
-                            messages.add(Message(messageId, body, date, isSent, isRead, simSlot))
+                            
+                            messages.add(Message(messageId, body, date, isSent, isRead, simSlot, isFailed, type))
                         }
                     }
                     _messages.value = messages
@@ -270,97 +357,110 @@ class MessageViewModel @Inject constructor(
             _isLoading.value = true
             _error.value = null
             
+            // Xóa tin nhắn thất bại cũ nếu gửi lại
+            val resendMessageId = _messageToResend.value
+            if (resendMessageId != null) {
+                _messages.value = _messages.value.filter { it.id != resendMessageId }
+                _messageToResend.value = null
+            }
+            
             try {
-                // BƯỚC 1: Lấy số điện thoại từ threadId
                 val phoneNumber = getPhoneNumberFromThreadId(threadId)
                 if (phoneNumber == null) {
                     _error.value = "Không tìm thấy số điện thoại để gửi tin nhắn"
                     return@launch
                 }
                 
-                // BƯỚC 2: Tạo SMS Manager cho SIM được chọn
                 val smsManager = _selectedSim.value?.let {
                     SmsManager.getSmsManagerForSubscriptionId(it.subscriptionId)
                 } ?: SmsManager.getDefault()
 
-                // BƯỚC 3: Chia tin nhắn dài thành nhiều phần (nếu cần)
                 val parts = smsManager.divideMessage(text)
-                var sendSuccess = false
                 
-                if (parts.size > 1) {
-                    // BƯỚC 4A: Gửi tin nhắn dài (multipart SMS)
-                    try {
-                        val sentIntents = ArrayList<android.app.PendingIntent>()
-                        val deliveredIntents = ArrayList<android.app.PendingIntent>()
-                        
-                        // Tạo PendingIntents cho từng phần
-                        for (i in parts.indices) {
-                            sentIntents.add(android.app.PendingIntent.getBroadcast(
-                                context, i, android.content.Intent("SMS_SENT"), 
-                                android.app.PendingIntent.FLAG_IMMUTABLE
-                            ))
-                            deliveredIntents.add(android.app.PendingIntent.getBroadcast(
-                                context, i, android.content.Intent("SMS_DELIVERED"), 
-                                android.app.PendingIntent.FLAG_IMMUTABLE
-                            ))
+                // Tạo message trong database
+                val messageUri = insertSmsMessage(
+                    phoneNumber = phoneNumber,
+                    text = text,
+                    timestamp = System.currentTimeMillis(),
+                    threadId = threadId,
+                    subscriptionId = _selectedSim.value?.subscriptionId
+                )
+                
+                val messageId = messageUri.lastPathSegment ?: "${System.currentTimeMillis()}_${text.hashCode()}_pending"
+                _messages.value = _messages.value + Message(
+                    messageId, text, System.currentTimeMillis(), true, true,
+                    _selectedSim.value?.let { sim ->
+                        _simInfoList.value.indexOfFirst { it.subscriptionId == sim.subscriptionId }.let { index ->
+                            if (index >= 0) index + 1 else 1
                         }
+                    } ?: 1, false
+                )
+
+                if (parts.size > 1) {
+                    // Gửi tin nhắn dài (multipart SMS)
+                    try {
+                        val sentIntents = ArrayList<PendingIntent>()
+                        val deliveredIntents = ArrayList<PendingIntent?>()
                         
-                        smsManager.sendMultipartTextMessage(
-                            phoneNumber, null, parts, sentIntents, deliveredIntents
-                        )
-                        sendSuccess = true
-                    } catch (e: Exception) {
-                        // BƯỚC 4B: Fallback - gửi từng phần riêng lẻ nếu multipart fail
                         for (i in parts.indices) {
-                            try {
-                                smsManager.sendTextMessage(phoneNumber, null, parts[i], null, null)
-                                sendSuccess = true
-                            } catch (partException: Exception) {
-                                // Tiếp tục gửi các phần khác nếu 1 phần fail
+                            val sentIntent = Intent(SendStatusReceiver.SMS_SENT_ACTION, messageUri, context, SmsStatusSentReceiver::class.java).apply {
+                                putExtra(SendStatusReceiver.EXTRA_SUB_ID, _selectedSim.value?.subscriptionId ?: 0)
+                            }
+                            
+                            var flags = PendingIntent.FLAG_UPDATE_CURRENT
+                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                                flags = flags or PendingIntent.FLAG_MUTABLE
+                            }
+                            
+                            sentIntents.add(PendingIntent.getBroadcast(context, i, sentIntent, flags))
+                            
+                            if (i == parts.size - 1) {
+                                val deliveredIntent = Intent(SendStatusReceiver.SMS_DELIVERED_ACTION, messageUri, context, SmsStatusDeliveredReceiver::class.java).apply {
+                                    putExtra(SendStatusReceiver.EXTRA_SUB_ID, _selectedSim.value?.subscriptionId ?: 0)
+                                }
+                                deliveredIntents.add(PendingIntent.getBroadcast(context, i, deliveredIntent, flags))
+                            } else {
+                                deliveredIntents.add(null)
                             }
                         }
+                        
+                        smsManager.sendMultipartTextMessage(phoneNumber, null, parts, sentIntents, deliveredIntents)
+                        
+                    } catch (e: Exception) {
+                        _messages.value = _messages.value.map { 
+                            if (it.id == messageId) it.copy(isFailed = true) else it 
+                        }
+                        throw e
                     }
                 } else {
-                    // BƯỚC 4C: Gửi tin nhắn ngắn bình thường
-                    smsManager.sendTextMessage(phoneNumber, null, text, null, null)
-                    sendSuccess = true
-                }
-
-                if (!sendSuccess) {
-                    throw Exception("Failed to send SMS")
-                }
-
-                // BƯỚC 5: Lưu tin nhắn vào database
-                val values = ContentValues().apply {
-                    put(Telephony.Sms.ADDRESS, phoneNumber)
-                    put(Telephony.Sms.BODY, text)
-                    put(Telephony.Sms.DATE, System.currentTimeMillis())
-                    put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT)
-                    put(Telephony.Sms.READ, 1)
-                    _selectedSim.value?.subscriptionId?.let { subscriptionId ->
-                        put(Telephony.Sms.SUBSCRIPTION_ID, subscriptionId)
+                    // Gửi tin nhắn ngắn
+                    try {
+                        val sentIntent = Intent(SendStatusReceiver.SMS_SENT_ACTION, messageUri, context, SmsStatusSentReceiver::class.java).apply {
+                            putExtra(SendStatusReceiver.EXTRA_SUB_ID, _selectedSim.value?.subscriptionId ?: 0)
+                        }
+                        val deliveredIntent = Intent(SendStatusReceiver.SMS_DELIVERED_ACTION, messageUri, context, SmsStatusDeliveredReceiver::class.java).apply {
+                            putExtra(SendStatusReceiver.EXTRA_SUB_ID, _selectedSim.value?.subscriptionId ?: 0)
+                        }
+                        
+                        var flags = PendingIntent.FLAG_UPDATE_CURRENT
+                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                            flags = flags or PendingIntent.FLAG_MUTABLE
+                        }
+                        
+                        val sentPendingIntent = PendingIntent.getBroadcast(context, 0, sentIntent, flags)
+                        val deliveredPendingIntent = PendingIntent.getBroadcast(context, 0, deliveredIntent, flags)
+                        
+                        smsManager.sendTextMessage(phoneNumber, null, text, sentPendingIntent, deliveredPendingIntent)
+                        
+                    } catch (e: Exception) {
+                        _messages.value = _messages.value.map { 
+                            if (it.id == messageId) it.copy(isFailed = true) else it 
+                        }
+                        throw e
                     }
                 }
-                context.contentResolver.insert(Telephony.Sms.CONTENT_URI, values)
-
-                // BƯỚC 6: Cập nhật UI với tin nhắn mới
-                val timestamp = System.currentTimeMillis()
-                val messageId = "${timestamp}_${text.hashCode()}_true"
-                val simSlot = _selectedSim.value?.let { sim ->
-                    _simInfoList.value.indexOfFirst { it.subscriptionId == sim.subscriptionId }.let { index ->
-                        if (index >= 0) index + 1 else 1
-                    }
-                } ?: 1
-                
-                _messages.value = _messages.value + Message(messageId, text, timestamp, true, true, simSlot)
-                
-                // BƯỚC 7: Cleanup và log thành công
-                NewConversationHelper.clearThread(threadId)
-                android.util.Log.d("MessageViewModel", "✅ SMS sent successfully: ${text.length} chars, ${parts.size} parts")
                 
             } catch (e: Exception) {
-                // BƯỚC 8: Xử lý lỗi
-                android.util.Log.e("MessageViewModel", "❌ SMS send failed: ${e.message}")
                 _error.value = "Lỗi khi gửi tin nhắn: ${e.message}"
             } finally {
                 _isLoading.value = false
@@ -372,15 +472,14 @@ class MessageViewModel @Inject constructor(
     private val threadPhoneMap = mutableMapOf<Long, String>()
 
     @SuppressLint("Range")
-    private fun getPhoneNumberFromThreadId(threadId: Long): String? {
-        // Trước tiên check NewConversationHelper cho cuộc trò chuyện mới
+    fun getPhoneNumberFromThreadId(threadId: Long): String? {
+        // Check NewConversationHelper cho cuộc trò chuyện mới
         NewConversationHelper.getPhoneNumberForThread(threadId)?.let { phoneNumber ->
-            android.util.Log.d("MessageViewModel", "Found phoneNumber from NewConversationHelper: $phoneNumber")
             threadPhoneMap[threadId] = phoneNumber
             return phoneNumber
         }
         
-        // Sau đó check local cache
+        // Check local cache
         threadPhoneMap[threadId]?.let { return it }
         
         var phoneNumber: String? = null
@@ -402,16 +501,13 @@ class MessageViewModel @Inject constructor(
         }
         
         if (phoneNumber != null) {
-            // Cache phoneNumber nếu tìm thấy
             threadPhoneMap[threadId] = phoneNumber!!
         }
         
         return phoneNumber
     }
 
-    // Method để set phoneNumber cho threadId mới (sẽ được gọi từ bên ngoài)
     fun setPhoneNumberForThread(threadId: Long, phoneNumber: String) {
-        android.util.Log.d("MessageViewModel", "Setting phoneNumber $phoneNumber for threadId $threadId")
         threadPhoneMap[threadId] = phoneNumber
         _phoneNumber.value = phoneNumber
     }
@@ -527,5 +623,87 @@ class MessageViewModel @Inject constructor(
         // TODO: Implement forward functionality
         _selectedMessages.value = emptySet()
         _selectionMode.value = false
+    }
+
+    // Function để gửi lại tin nhắn thất bại
+    fun retryFailedMessage(messageId: String) {
+        viewModelScope.launch {
+            val failedMessage = _messages.value.find { it.id == messageId && it.isFailed }
+            if (failedMessage == null) {
+                android.util.Log.e("MessageViewModel", "Không tìm thấy tin nhắn thất bại với ID: $messageId")
+                return@launch
+            }
+
+            // Lấy threadId từ savedStateHandle
+            val threadId = savedStateHandle.get<String>("threadId")?.toLongOrNull() ?: 0L
+            if (threadId == 0L) {
+                android.util.Log.e("MessageViewModel", "Không tìm thấy threadId")
+                return@launch
+            }
+
+            android.util.Log.d("MessageViewModel", "Đang gửi lại tin nhắn thất bại: ${failedMessage.text}")
+
+            // Xóa tin nhắn thất bại cũ
+            _messages.value = _messages.value.filter { it.id != messageId }
+
+            // Gửi lại tin nhắn
+            sendMessage(threadId, failedMessage.text)
+        }
+    }
+
+    // Function để set tin nhắn cần gửi lại (theo cách của Messages app)
+    fun setMessageToResend(messageId: String) {
+        _messageToResend.value = messageId
+    }
+
+    // Function để clear tin nhắn cần gửi lại
+    fun clearMessageToResend() {
+        _messageToResend.value = null
+    }
+
+    private fun insertSmsMessage(
+        phoneNumber: String,
+        text: String,
+        timestamp: Long,
+        threadId: Long,
+        subscriptionId: Int?
+    ): android.net.Uri {
+        val values = ContentValues().apply {
+            put(Telephony.Sms.ADDRESS, phoneNumber)
+            put(Telephony.Sms.DATE, timestamp)
+            put(Telephony.Sms.READ, 1)
+            put(Telephony.Sms.SEEN, 1)
+            put(Telephony.Sms.BODY, text)
+            put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_OUTBOX)
+            put(Telephony.Sms.THREAD_ID, threadId)
+            
+            subscriptionId?.let { subId ->
+                put(Telephony.Sms.SUBSCRIPTION_ID, subId)
+            }
+        }
+
+        val response = context.contentResolver.insert(Telephony.Sms.CONTENT_URI, values)
+        return response ?: throw Exception("Failed to insert SMS message")
+    }
+
+    @Subscribe
+    fun onRefreshMessagesEvent(event: RefreshMessagesEvent) {
+        val currentThreadId = savedStateHandle.get<String>("threadId")?.toLongOrNull()
+        if (currentThreadId != null) {
+            loadMessages(currentThreadId)
+        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        EventBus.getDefault().unregister(this)
+    }
+    
+    suspend fun isNumberBlockedInSystem(number: String): Boolean {
+        return BlockedNumbersManager.isNumberBlocked(context, number)
+    }
+    
+    fun getThreadId(): Long? {
+        return savedStateHandle.get<String>("threadId")?.toLongOrNull()
     }
 }

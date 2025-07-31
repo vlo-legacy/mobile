@@ -1,18 +1,15 @@
 package com.f19.chat.message.view
 
-import android.content.Context
 import android.content.Intent
 import android.widget.Toast
+import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -24,7 +21,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -35,18 +31,30 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.SpanStyle
+import java.util.regex.Pattern
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
-import com.f19.chat.message.viewmodel.Message
 import com.f19.chat.message.viewmodel.MessageViewModel
 import com.f19.chat.message.view.widget.MessageMultiSelectTopBar
+import com.f19.chat.message.view.widget.DateSeparator
+import com.f19.chat.message.view.widget.MessageDropdownMenuItems
+import com.f19.chat.message.view.widget.SelectionActionItem
+import com.f19.chat.message.view.widget.MessageItem
+import com.f19.chat.message.view.widget.MessageDefaultSmsWarning
+import com.f19.chat.message.view.widget.EmptyMessageState
 import com.f19.chat.conversation.view.widget.isDefaultSmsApp
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
+import com.f19.chat.R as ChatR
 import fzPoppins
 import kotlinx.coroutines.launch
 import androidx.emoji2.text.EmojiCompat
@@ -58,8 +66,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
@@ -69,30 +76,26 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.filled.Backspace
-import androidx.compose.material.icons.filled.Close
+
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Mood
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.SportsHandball
+import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Tab
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.f19.common.utils.formatDateSeparator
-import com.f19.common.utils.formatTimestamp
-import com.f19.common.utils.requestDefaultSmsRole
+import com.f19.common.utils.ShortCodeUtils
 import com.f19.common.Events
+import com.f19.common.BlockedNumbersManager
 import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
+import com.f19.chat.message.activity.LocationActivity
 
-// Emoji categories and data
-data class EmojiCategory(
-    val icon: Any, // Resource ID for category icon or ImageVector
-    val emojis: List<String>
-)
 
 // Emoji picker implementation
 @OptIn(ExperimentalFoundationApi::class)
@@ -100,20 +103,9 @@ data class EmojiCategory(
 fun EmojiPicker(
     onEmojiSelected: (String) -> Unit,
     onDismiss: () -> Unit,
-    scope: CoroutineScope = rememberCoroutineScope() // Add scope as a parameter with default value
+    scope: CoroutineScope = rememberCoroutineScope()
 ) {
-    // Modify the emoji categories to use existing or system icons
     val categories = listOf(
-        EmojiCategory(R.drawable.ic_face, generateSmileEmojis()),
-        EmojiCategory(R.drawable.ic_face, generateHeartEmojis()),
-        EmojiCategory(R.drawable.ic_face, generateAnimalEmojis()),
-        EmojiCategory(R.drawable.ic_face, generateFoodEmojis()),
-        EmojiCategory(R.drawable.ic_face, generateActivityEmojis()),
-        EmojiCategory(R.drawable.ic_face, generateTravelEmojis())
-    )
-
-    // Alternative implementation using Material Icons
-    val categoriesWithMaterialIcons = listOf(
         EmojiCategory(Icons.Default.Mood, generateSmileEmojis()),
         EmojiCategory(Icons.Default.Favorite, generateHeartEmojis()),
         EmojiCategory(Icons.Default.Pets, generateAnimalEmojis()),
@@ -127,6 +119,7 @@ fun EmojiPicker(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .height(300.dp)
             .background(Color.White)
     ) {
         // Category tabs
@@ -139,25 +132,16 @@ fun EmojiPicker(
                 Tab(
                     selected = pagerState.currentPage == index,
                     onClick = {
-                        // Use coroutine to scroll pager
                         scope.launch {
                             pagerState.animateScrollToPage(index)
                         }
                     },
                     icon = {
-                        when (val icon = category.icon) {
-                            is Int -> Icon(
-                                painter = painterResource(id = icon),
-                                contentDescription = "Emoji category",
-                                modifier = Modifier.size(24.dp)
-                            )
-                            is ImageVector -> Icon(
-                                imageVector = icon,
-                                contentDescription = "Emoji category",
-                                modifier = Modifier.size(24.dp)
-                            )
-                            else -> Box {} // Fallback empty box
-                        }
+                        Icon(
+                            imageVector = category.icon as ImageVector,
+                            contentDescription = "Emoji category",
+                            modifier = Modifier.size(24.dp)
+                        )
                     }
                 )
             }
@@ -166,7 +150,9 @@ fun EmojiPicker(
         // Emoji grid pager
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
         ) { pageIndex ->
             LazyVerticalGrid(
                 columns = GridCells.Fixed(8),
@@ -177,76 +163,102 @@ fun EmojiPicker(
                 items(categories[pageIndex].emojis) { emoji ->
                     Text(
                         text = emoji,
-                        style = MaterialTheme.typography.headlineMedium,
+                        style = TextStyle(
+                            fontSize = 20.sp,
+                            fontFamily = fzPoppins
+                        ),
                         modifier = Modifier
                             .clickable { 
                                 onEmojiSelected(emoji)
                                 onDismiss()
                             }
-                            .padding(8.dp)
+                            .padding(4.dp)
                     )
                 }
             }
         }
 
-        // Backspace and close buttons
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = {
-                // Backspace functionality removed as it requires access to messageText
-            }) {
-                Icon(
-                    imageVector = Icons.Default.Backspace,
-                    contentDescription = "Xóa",
-                    tint = Color(0xFF666666)
-                )
-            }
 
-            IconButton(onClick = onDismiss) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = "Đóng",
-                    tint = Color(0xFF666666)
-                )
-            }
-        }
     }
 }
 
+// Emoji categories and data
+data class EmojiCategory(
+    val icon: ImageVector,
+    val emojis: List<String>
+)
+
+// Function để tạo AnnotatedString với link có thể click
+fun createClickableText(text: String, onLinkClick: (String) -> Unit): AnnotatedString {
+    val urlPattern = Pattern.compile(
+        "(https?://[\\w\\-._~:/?#\\[\\]@!\\$&'\\(\\)\\*\\+,;=.%]+)|" +
+        "(www\\.[\\w\\-._~:/?#\\[\\]@!\\$&'\\(\\)\\*\\+,;=.%]+)|" +
+        "([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})"
+    )
+    
+    val matcher = urlPattern.matcher(text)
+    val annotatedString = buildAnnotatedString {
+        var lastEnd = 0
+        
+        while (matcher.find()) {
+            val start = matcher.start()
+            val end = matcher.end()
+            val url = matcher.group()
+            
+            // Thêm text trước link
+            append(text.substring(lastEnd, start))
+            
+            // Thêm link với annotation
+            pushStringAnnotation("url", url ?: "")
+            withStyle(SpanStyle(
+                color = Color(0xFF2196F3), // Màu xanh cho link
+                textDecoration = TextDecoration.Underline
+            )) {
+                append(url ?: "")
+            }
+            pop()
+            
+            lastEnd = end
+        }
+        
+        // Thêm phần text còn lại
+        if (lastEnd < text.length) {
+            append(text.substring(lastEnd))
+        }
+    }
+    
+    return annotatedString
+}
+
 // Emoji generation functions
-fun generateSmileEmojis(): List<String> = listOf(
+private fun generateSmileEmojis() = listOf(
     "😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", 
     "🙂", "🙃", "😉", "😊", "😇", "🥰", "😍", "🤩", 
     "😘", "😗", "😚", "😙", "😋", "😛", "😜", "🤪", 
     "😝", "🤑", "🤗", "🤭", "🤫", "🤔", "🤐", "🤨"
 )
 
-fun generateHeartEmojis(): List<String> = listOf(
+private fun generateHeartEmojis() = listOf(
     "❤️", "🧡", "💛", "💚", "💙", "💜", "🤎", "🖤", 
     "🤍", "💕", "💞", "💓", "💗", "💖", "💘", "💝"
 )
 
-fun generateAnimalEmojis(): List<String> = listOf(
+private fun generateAnimalEmojis() = listOf(
     "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", 
     "🐨", "🐯", "🦁", "🐮", "🐷", "🐽", "🐸", "🐒"
 )
 
-fun generateFoodEmojis(): List<String> = listOf(
+private fun generateFoodEmojis() = listOf(
     "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", 
     "🍒", "🍍", "🥝", "🍅", "🥑", "🥦", "🥒", "🌽"
 )
 
-fun generateActivityEmojis(): List<String> = listOf(
+private fun generateActivityEmojis() = listOf(
     "👍", "👎", "👏", "🙌", "🤝", "🤲", "👋", "🤙", 
     "💪", "🦵", "🦶", "👂", "👃", "🧠", "🦷", "🦴"
 )
 
-fun generateTravelEmojis(): List<String> = listOf(
+private fun generateTravelEmojis() = listOf(
     "🚗", "🚕", "🚙", "🚌", "🚎", "🏎️", "🚓", "🚑", 
     "🚒", "🚐", "🛻", "🚚", "🚛", "🚜", "🛵", "🏍️"
 )
@@ -261,7 +273,11 @@ fun MessageScreen(
     val listState = rememberLazyListState()
     var showFab by remember { mutableStateOf(false) }
     var showDropdownMenu by remember { mutableStateOf(false) }
-    var showEmojiPicker by remember { mutableStateOf(false) }
+            var showEmojiPicker by remember { mutableStateOf(false) }
+        var showBlockNumberDialog by remember { mutableStateOf(false) }
+        var showUnblockNumberDialog by remember { mutableStateOf(false) }
+        var isNumberBlocked by remember { mutableStateOf(false) }
+        var shortCodeMessage by remember { mutableStateOf<String?>(null) }
     
     val context = LocalContext.current
     
@@ -316,35 +332,95 @@ fun MessageScreen(
                     )
                 }
             }, actions = {
+                val phoneNumber by viewModel.phoneNumber.collectAsState()
+                
+                // Kiểm tra nếu là short code không thể trả lời
+                val isNonReplyableShortCode = phoneNumber?.let { number ->
+                    if (number != "Đang tải...") {
+                        // Đảm bảo shortCodeMessage được set
+                        if (shortCodeMessage == null) {
+                            shortCodeMessage = ShortCodeUtils.getShortCodeMessage(number)
+                        }
+                        shortCodeMessage != null && !ShortCodeUtils.canReplyToShortCode(number)
+                    } else {
+                        false
+                    }
+                } ?: false
+                
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(
-                        modifier = Modifier
-                            .padding(horizontal = 3.dp)
-                            .size(24.dp),
-                        onClick = {
-                            android.util.Log.d("MessageTopBar", "Video call clicked")
-                        }) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_call_message),
-                            contentDescription = "Video call",
-                            tint = Color.Black
-                        )
-                    }
-                    IconButton(
-                        modifier = Modifier
-                            .padding(horizontal = 3.dp)
-                            .size(24.dp),
-                        onClick = {
-                            android.util.Log.d("MessageTopBar", "Voice call clicked")
-                        }) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_message_song),
-                            contentDescription = "Voice call",
-                            tint = Color.Black
-                        )
+                    // Chỉ hiển thị nút gọi điện nếu không phải short code không thể trả lời
+                    if (!isNonReplyableShortCode) {
+                        IconButton(
+                            modifier = Modifier
+                                .padding(horizontal = 3.dp)
+                                .size(24.dp),
+                            onClick = {
+                                if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
+                                    val callIntent = Intent(Intent.ACTION_CALL).apply {
+                                        data = android.net.Uri.parse("tel:$phoneNumber")
+                                    }
+                                    try {
+                                        context.startActivity(callIntent)
+                                        android.util.Log.d("MessageTopBar", "Initiating call to: $phoneNumber")
+                                    } catch (e: Exception) {
+                                        android.util.Log.e("MessageTopBar", "Error initiating call: ${e.message}")
+                                        Toast.makeText(
+                                            context,
+                                            "Không thể thực hiện cuộc gọi. Vui lòng thử lại!",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        "Không tìm thấy số điện thoại để gọi",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_call_message),
+                                contentDescription = "Video call",
+                                tint = Color.Black
+                            )
+                        }
+                        IconButton(
+                            modifier = Modifier
+                                .padding(horizontal = 3.dp)
+                                .size(24.dp),
+                            onClick = {
+                                if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
+                                    val callIntent = Intent(Intent.ACTION_CALL).apply {
+                                        data = android.net.Uri.parse("tel:$phoneNumber")
+                                    }
+                                    try {
+                                        context.startActivity(callIntent)
+                                        android.util.Log.d("MessageTopBar", "Initiating voice call to: $phoneNumber")
+                                    } catch (e: Exception) {
+                                        android.util.Log.e("MessageTopBar", "Error initiating voice call: ${e.message}")
+                                        Toast.makeText(
+                                            context,
+                                            "Không thể thực hiện cuộc gọi. Vui lòng thử lại!",
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        "Không tìm thấy số điện thoại để gọi",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_message_song),
+                                contentDescription = "Voice call",
+                                tint = Color.Black
+                            )
+                        }
                     }
                     Box {
                         IconButton(
@@ -369,7 +445,40 @@ fun MessageScreen(
                                 onItemClick = {
                                     showDropdownMenu = false
                                     android.util.Log.d("MessageTopBar", "Menu item clicked")
-                                })
+                                },
+                                onBlockNumber = {
+                                    showDropdownMenu = false
+                                    val phoneNumber = viewModel.phoneNumber.value
+                                    
+                                    if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
+                                        showBlockNumberDialog = true
+                                    } else {
+                                        val threadId = viewModel.getThreadId()
+                                        if (threadId != null) {
+                                            val phoneFromThread = viewModel.getPhoneNumberFromThreadId(threadId)
+                                            if (!phoneFromThread.isNullOrEmpty()) {
+                                                viewModel.setPhoneNumberForThread(threadId, phoneFromThread)
+                                                showBlockNumberDialog = true
+                                            } else {
+                                                Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
+                                            }
+                                        } else {
+                                            Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                },
+                                onUnblockNumber = {
+                                    showDropdownMenu = false
+                                    val phoneNumber = viewModel.phoneNumber.value
+                                    
+                                    if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
+                                        showUnblockNumberDialog = true
+                                    } else {
+                                        Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                isNumberBlocked = isNumberBlocked
+                            )
                         }
                     }
                     Spacer(modifier = Modifier.width(4.dp))
@@ -409,6 +518,15 @@ fun MessageScreen(
                 viewModel.loadSimInfo()
                 viewModel.loadMessages(threadIdLong)
                 viewModel.markMessagesAsRead(threadIdLong)
+                
+                // Kiểm tra trạng thái chặn của số điện thoại
+                val phoneNumber = viewModel.phoneNumber.value
+                if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
+                    isNumberBlocked = BlockedNumbersManager.isNumberBlocked(context, phoneNumber)
+                    
+                    // Kiểm tra short code
+                    shortCodeMessage = ShortCodeUtils.getShortCodeMessage(phoneNumber ?: "")
+                }
             } else {
                 navController.popBackStack()
             }
@@ -453,6 +571,17 @@ fun MessageScreen(
         if (isGranted) viewModel.loadSimInfo()
     }
 
+    val locationLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val locationUrl = result.data?.getStringExtra("location_url")
+            if (!locationUrl.isNullOrEmpty()) {
+                messageText = locationUrl
+            }
+        }
+    }
+
     val smsRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val isDefault = result.resultCode == android.app.Activity.RESULT_OK
         android.util.Log.d("MessageScreen", "Trạng thái SMS mặc định: $isDefault")
@@ -483,18 +612,27 @@ fun MessageScreen(
         EventBus.getDefault().register(object : Any() {
             @Subscribe
             fun onRefreshConversations(event: Events.RefreshConversations) {
-                android.util.Log.d("MessageScreen", "Received RefreshConversations event, reloading messages")
                 if (threadIdLong != 0L) {
                     viewModel.loadMessages(threadIdLong)
                 }
             }
         })
     }
+    
+    // Theo dõi thay đổi phoneNumber để cập nhật short code message
+    LaunchedEffect(Unit) {
+        viewModel.phoneNumber.collect { phoneNumber ->
+            if (phoneNumber != null && phoneNumber != "Đang tải...") {
+                shortCodeMessage = ShortCodeUtils.getShortCodeMessage(phoneNumber)
+                android.util.Log.d("MessageScreen", "PhoneNumber changed: $phoneNumber, shortCodeMessage: $shortCodeMessage")
+            }
+        }
+    }
 
-    // Polling để kiểm tra tin nhắn mới định kỳ (backup mechanism)
+    // Polling để kiểm tra tin nhắn mới định kỳ
     LaunchedEffect(Unit) {
         while (true) {
-            kotlinx.coroutines.delay(5000) // Kiểm tra mỗi 5 giây
+            kotlinx.coroutines.delay(5000)
             if (threadIdLong != 0L && hasSmsPermission) {
                 viewModel.loadMessages(threadIdLong)
             }
@@ -679,45 +817,8 @@ fun MessageScreen(
                     )
                 } else if (messages.isEmpty()) {
                     // Empty state khi không có tin nhắn nào
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_empty_message),
-                                contentDescription = "No messages",
-                                modifier = Modifier.height(187.dp).width(234.dp)
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = "Chưa có tin nhắn SMS nào",
-                                style = TextStyle(
-                                    fontSize = 18.75.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(600),
-                                    color = Color(0xFF4A4A4A),
-                                    textAlign = TextAlign.Center,
-                                )
-                            )
-                            val contactDisplayName by viewModel.contactDisplayName.collectAsState()
-                            Text(
-                                text = "Bắt đầu viết tin nhắn với ${contactDisplayName ?: "Null"}",
-                                style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0xFF9E9E9E),
-                                    textAlign = TextAlign.Center
-                                ),
-                                modifier = Modifier.padding(horizontal = 32.dp)
-                            )
-                        }
-                    }
+                    val contactDisplayName by viewModel.contactDisplayName.collectAsState()
+                    EmptyMessageState(contactDisplayName = contactDisplayName)
                 } else {
                     LazyColumn(
                         state = listState,
@@ -755,8 +856,27 @@ fun MessageScreen(
                                             viewModel.toggleSelectionMode()
                                             viewModel.toggleMessageSelection(message.id)
                                         }
+                                    },
+                                    onRetryMessage = { retryText ->
+                                        // Cập nhật input field với nội dung tin nhắn thất bại
+                                        messageText = retryText
+                                    },
+                                    onSetMessageToResend = { messageId ->
+                                        // Set message to resend trong ViewModel
+                                        viewModel.setMessageToResend(messageId)
+                                    },
+                                    onLinkClick = { url ->
+                                        // Mở link trong trình duyệt
+                                        try {
+                                            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                                            context.startActivity(intent)
+                                        } catch (e: Exception) {
+                                            Toast.makeText(context, "Không thể mở link: $url", Toast.LENGTH_SHORT).show()
+                                        }
                                     })
                             }
+                            
+
                         }
                     }
                 }
@@ -909,241 +1029,530 @@ fun MessageScreen(
                     }
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    OutlinedTextField(
-                        value = messageText,
-                        onValueChange = { newText ->
-                            // Process text with EmojiCompat to ensure proper emoji handling
-                            messageText = try {
-                                EmojiCompat.get().process(newText).toString()
-                            } catch (e: Exception) {
-                                newText
+                    // Kiểm tra nếu là short code không thể trả lời
+                    val phoneNumber = viewModel.phoneNumber.value
+                    val isNonReplyableShortCode = phoneNumber?.let { number ->
+                        if (number != "Đang tải...") {
+                            // Đảm bảo shortCodeMessage được set
+                            if (shortCodeMessage == null) {
+                                shortCodeMessage = ShortCodeUtils.getShortCodeMessage(number)
                             }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(51.dp)
-                            .padding(horizontal = 12.dp),
-                        placeholder = {
-                            Text(
-                                "Gửi SMS", 
-                                style = TextStyle(
-                                    fontSize = 16.sp,
-                                    lineHeight = 24.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0xFFA1A1A1),
-                                )
-                            )
-                        },
-                        shape = RoundedCornerShape(100.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color(0x33000000),
-                            unfocusedBorderColor = Color(0x33000000),
-                        ),
-                        // Add support for emoji rendering
-                        textStyle = TextStyle(
-                            fontSize = 16.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = Color(0xFF333333)
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier.size(20.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_sms),
-                                    contentDescription = "SMS",
-                                    tint = Color(0xFF24A85D),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = "SMS", style = TextStyle(
-                                        fontSize = 5.25.sp,
-                                        fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(600),
-                                        color = Color(0xFFFFFFFF),
-                                    )
-                                )
-                            }
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .clickable(onClick = {
-                                        Toast.makeText(
-                                            context, "Chức năng đang xây dựng", Toast.LENGTH_SHORT
-                                        ).show()
-                                    }), contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_chat),
-                                    contentDescription = "Chat",
-                                    tint = Color(0xFFEDEDED),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(
-                                    text = "Chat", style = TextStyle(
-                                        fontSize = 5.25.sp,
-                                        fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(600),
-                                        color = Color(0xFF8E8E93),
-                                    )
-                                )
-                            }
+                            shortCodeMessage != null && !ShortCodeUtils.canReplyToShortCode(number)
+                        } else {
+                            false
                         }
+                    } ?: false
 
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(20.dp)
+                    if (isNonReplyableShortCode) {
+                        // UI cho short code không thể trả lời
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .clickable {
-                                        // Toggle giữa các SIM có sẵn
-                                        if (simInfoList.size > 1) {
-                                            val currentIndex = simInfoList.indexOf(selectedSim)
-                                            val nextIndex =
-                                                if (currentIndex >= 0 && currentIndex < simInfoList.size - 1) {
-                                                    currentIndex + 1
-                                                } else {
-                                                    0
-                                                }
-                                            val nextSim = simInfoList[nextIndex]
-                                            viewModel.selectSim(nextSim)
-
-                                            // Hiển thị Toast thông báo đã chuyển SIM
-                                            val simNumber = nextIndex + 1
-                                            val simName = nextSim.displayName
-                                            Toast.makeText(
-                                                context,
-                                                "SIM$simNumber - $simName",
-                                                Toast.LENGTH_SHORT
-                                            ).show()
-                                        }
-                                    }, contentAlignment = Alignment.Center
+                            // Row chứa các nút hành động
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_sim_app),
-                                    contentDescription = "SIM",
-                                    tint = Color(0xFF9E9E9E),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Text(text = selectedSim?.let { sim ->
-                                    // Hiển thị số SIM dựa trên vị trí trong danh sách (1, 2, 3...)
-                                    val simIndex = simInfoList.indexOf(sim)
-                                    if (simIndex >= 0) {
-                                        (simIndex + 1).toString()
-                                    } else {
-                                        "1"
-                                    }
-                                } ?: "1",
-                                    color = Color(0xFF9E9E9E),
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    fontFamily = fzPoppins)
-                            }
-
-                            // Emoji icon with state to toggle emoji picker
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_face),
-                                contentDescription = "Emoji",
-                                tint = Color(0xFF9E9E9E),
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .clickable { 
-                                        // Toggle emoji picker visibility
-                                        showEmojiPicker = !showEmojiPicker 
-                                    }
-                            )
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_tag),
-                                contentDescription = "Đính kèm",
-                                tint = Color(0xFF9E9E9E),
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_micro),
-                                contentDescription = "Microphone",
-                                tint = Color(0xFF9E9E9E),
-                                modifier = Modifier.size(20.dp)
-                            )
-                            IconButton(
-                                onClick = {
-                                    if (messageText.isNotBlank()) {
-                                        if (!isDefaultSms) {
-                                            // Hiển thị thông báo yêu cầu đặt làm SMS mặc định
-                                            Toast.makeText(
-                                                context,
-                                                "Vui lòng đặt làm SMS mặc định để gửi tin nhắn",
-                                                Toast.LENGTH_LONG
-                                            ).show()
-                                        } else if (hasSendSmsPermission) {
-                                            viewModel.sendMessage(threadIdLong, messageText)
-                                            messageText = ""
-                                        } else {
-                                            showSendPermissionDialog = true
-                                        }
-                                    }
-                                }, enabled = messageText.isNotBlank()
-                            ) {
-                                Box(
+                                // Nút "Báo cáo"
+                                Row(
                                     modifier = Modifier
-                                        .size(38.dp)
-                                        .background(
-                                            color = if (messageText.isNotBlank()) Color(
-                                                0xFF24A85D
-                                            ) else Color.Gray, shape = CircleShape
-                                        ), contentAlignment = Alignment.Center
+                                        .weight(1f)
+                                        .clickable {
+                                            Toast.makeText(context, "Chức năng báo cáo đang xây dựng", Toast.LENGTH_SHORT).show()
+                                        }
+                                        .padding(vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
                                 ) {
                                     Icon(
-                                        painter = painterResource(id = R.drawable.ic_send_mess),
-                                        contentDescription = "Micro",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(18.dp)
+                                        painter = painterResource(id = R.drawable.ic_spam),
+                                        contentDescription = "Báo cáo",
+                                        tint = Color(0xFFE53E3E),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Báo cáo",
+                                        style = TextStyle(
+                                            fontSize = 14.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(500),
+                                            color = Color(0xFFE53E3E)
+                                        )
+                                    )
+                                }
+                                
+                                // Nút "Xem hồ sơ"
+                                Row(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clickable {
+                                            Toast.makeText(context, "Chức năng xem hồ sơ đang xây dựng", Toast.LENGTH_SHORT).show()
+                                        }
+                                        .padding(vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_view_profile),
+                                        contentDescription = "Xem hồ sơ",
+                                        tint = Color(0xFF2196F3),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Xem hồ sơ",
+                                        style = TextStyle(
+                                            fontSize = 14.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(500),
+                                            color = Color(0xFF2196F3)
+                                        )
                                     )
                                 }
                             }
+                            
+                            Spacer(modifier = Modifier.height(16.dp))
+                            
+                            // Thông báo "Không hỗ trợ tính năng trả lời"
+                            Text(
+                                text = "Không hỗ trợ tính năng trả lời cho người gửi này",
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF9E9E9E),
+                                    textAlign = TextAlign.Center
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    } else {
+                        // UI bình thường cho việc gửi tin nhắn
+                        Column {
+                            // Không hiển thị thông báo cho short code có thể trả lời
+                            
+                            OutlinedTextField(
+                                value = messageText,
+                                onValueChange = { newText ->
+                                    // Process text with EmojiCompat to ensure proper emoji handling
+                                    messageText = try {
+                                        EmojiCompat.get().process(newText).toString()
+                                    } catch (e: Exception) {
+                                        newText
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(51.dp)
+                                    .padding(horizontal = 12.dp),
+                                placeholder = {
+                                    Text(
+                                        "Gửi SMS", 
+                                        style = TextStyle(
+                                            fontSize = 16.sp,
+                                            lineHeight = 24.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(400),
+                                            color = Color(0xFFA1A1A1),
+                                        )
+                                    )
+                                },
+                                shape = RoundedCornerShape(100.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = Color(0x33000000),
+                                    unfocusedBorderColor = Color(0x33000000),
+                                ),
+                                // Add support for emoji rendering
+                                textStyle = TextStyle(
+                                    fontSize = 16.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF333333)
+                                )
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+
+                        // Emoji keyboard hiển thị inline
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier.size(20.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_sms),
+                                        contentDescription = "SMS",
+                                        tint = Color(0xFF24A85D),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Text(
+                                        text = "SMS", style = TextStyle(
+                                            fontSize = 5.25.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(600),
+                                            color = Color(0xFFFFFFFF),
+                                        )
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .clickable(onClick = {
+                                            Toast.makeText(
+                                                context, "Chức năng đang xây dựng", Toast.LENGTH_SHORT
+                                            ).show()
+                                        }), contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_chat),
+                                        contentDescription = "Chat",
+                                        tint = Color(0xFFEDEDED),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Text(
+                                        text = "Chat", style = TextStyle(
+                                            fontSize = 5.25.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(600),
+                                            color = Color(0xFF8E8E93),
+                                        )
+                                    )
+                                }
+                            }
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(20.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .clickable {
+                                            // Toggle giữa các SIM có sẵn
+                                            if (simInfoList.size > 1) {
+                                                val currentIndex = simInfoList.indexOf(selectedSim)
+                                                val nextIndex =
+                                                    if (currentIndex >= 0 && currentIndex < simInfoList.size - 1) {
+                                                        currentIndex + 1
+                                                    } else {
+                                                        0
+                                                    }
+                                                val nextSim = simInfoList[nextIndex]
+                                                viewModel.selectSim(nextSim)
+
+                                                // Hiển thị Toast thông báo đã chuyển SIM
+                                                val simNumber = nextIndex + 1
+                                                val simName = nextSim.displayName
+                                                Toast.makeText(
+                                                    context,
+                                                    "SIM$simNumber - $simName",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                        }, contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_sim_app),
+                                        contentDescription = "SIM",
+                                        tint = Color(0xFF9E9E9E),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Text(text = selectedSim?.let { sim ->
+                                        // Hiển thị số SIM dựa trên vị trí trong danh sách (1, 2, 3...)
+                                        val simIndex = simInfoList.indexOf(sim)
+                                        if (simIndex >= 0) {
+                                            (simIndex + 1).toString()
+                                        } else {
+                                            "1"
+                                        }
+                                    } ?: "1",
+                                        color = Color(0xFF9E9E9E),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = fzPoppins)
+                                }
+
+                                // Emoji icon with state to toggle emoji picker
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_face),
+                                    contentDescription = "Emoji",
+                                    tint = Color(0xFF9E9E9E),
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .clickable { 
+                                            // Toggle emoji picker visibility
+                                            showEmojiPicker = !showEmojiPicker 
+                                        }
+                                )
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_tag),
+                                    contentDescription = "Đính kèm",
+                                    tint = Color(0xFF9E9E9E),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_micro),
+                                    contentDescription = "Microphone",
+                                    tint = Color(0xFF9E9E9E),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                
+                                // Location icon
+                                Icon(
+                                    painter = painterResource(id = ChatR.drawable.ic_location),
+                                    contentDescription = "Vị trí",
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .clickable {
+                                            // Launch LocationActivity for result
+                                            val intent = Intent(context, LocationActivity::class.java)
+                                            locationLauncher.launch(intent)
+                                        }
+                                )
+                                IconButton(
+                                    onClick = {
+                                        if (messageText.isNotBlank()) {
+                                            if (!isDefaultSms) {
+                                                // Hiển thị thông báo yêu cầu đặt làm SMS mặc định
+                                                Toast.makeText(
+                                                    context,
+                                                    "Vui lòng đặt làm SMS mặc định để gửi tin nhắn",
+                                                    Toast.LENGTH_LONG
+                                                ).show()
+                                            } else if (hasSendSmsPermission) {
+                                                viewModel.sendMessage(threadIdLong, messageText)
+                                                messageText = ""
+                                                // Clear messageToResend sau khi gửi
+                                                viewModel.clearMessageToResend()
+                                            } else {
+                                                showSendPermissionDialog = true
+                                            }
+                                        }
+                                    }, 
+                                                                    enabled = messageText.isNotBlank() && 
+                                         (shortCodeMessage == null || viewModel.phoneNumber.value?.let { ShortCodeUtils.canReplyToShortCode(it) } ?: true)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .background(
+                                                                                            color = when {
+                                                !messageText.isNotBlank() -> Color.Gray
+                                                shortCodeMessage != null && viewModel.phoneNumber.value?.let { !ShortCodeUtils.canReplyToShortCode(it) } == true -> Color(0xFFE53E3E) // Màu đỏ cho short code không thể trả lời
+                                                else -> Color(0xFF24A85D) // Màu xanh bình thường
+                                            }, 
+                                                shape = CircleShape
+                                            ), 
+                                            contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(id = R.drawable.ic_send_mess),
+                                            contentDescription = "Micro",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            }
+
+                        }
+                        if (showEmojiPicker) {
+                            EmojiPicker(
+                                onEmojiSelected = { emoji ->
+                                    messageText += emoji
+                                },
+                                onDismiss = {
+                                    showEmojiPicker = false
+                                }
+                            )
                         }
                     }
                 }
             }
         }
 
-        // Replace existing emoji picker AlertDialog
-        // Replace with bottom sheet implementation
-        if (showEmojiPicker) {
-            ModalBottomSheet(
-                onDismissRequest = { showEmojiPicker = false },
-                sheetState = rememberModalBottomSheetState(),
-                containerColor = Color.White,
-                contentColor = Color.Black,
-                shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-            ) {
-                EmojiPicker(
-                    onEmojiSelected = { emoji ->
-                        messageText += emoji
-                    },
-                    onDismiss = { 
-                        showEmojiPicker = false 
+        // Dialog xác nhận chặn số
+        if (showBlockNumberDialog) {
+            val phoneNumber = viewModel.phoneNumber.value ?: ""
+            AlertDialog(
+                onDismissRequest = { showBlockNumberDialog = false },
+                title = { 
+                    Text(
+                        text = "Chặn số điện thoại",
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(600),
+                            color = Color(0xFF333333)
+                        )
+                    )
+                },
+                text = { 
+                    Text(
+                        text = "Bạn có chắc chắn muốn chặn số $phoneNumber? Số này sẽ bị chặn trong ứng dụng.",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF666666)
+                        )
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            // Chặn số trong SharedPreferences database
+                            scope.launch {
+                                val success = BlockedNumbersManager.addBlockedNumber(context, phoneNumber, "Chặn từ MessageScreen")
+                                
+                                if (success) {
+                                    Toast.makeText(context, "Đã chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                                    // Cập nhật trạng thái local
+                                    isNumberBlocked = true
+                                } else {
+                                    Toast.makeText(context, "Lỗi khi chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                                }
+                                
+                                // Gửi event để refresh conversation list
+                                EventBus.getDefault().post(Events.RefreshConversations())
+                                
+                                // Quay lại conversation list
+                                navController.popBackStack()
+                            }
+                            showBlockNumberDialog = false
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFFE53E3E)
+                        )
+                    ) {
+                        Text(
+                            text = "Chặn số",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color.White
+                            )
+                        )
                     }
-                )
-            }
+                },
+                dismissButton = {
+                    Button(
+                        onClick = { showBlockNumberDialog = false },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Transparent
+                        )
+                    ) {
+                        Text(
+                            text = "Hủy",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color(0xFF666666)
+                            )
+                        )
+                    }
+                }
+            )
+        }
+        
+        // Dialog xác nhận bỏ chặn số
+        if (showUnblockNumberDialog) {
+            val phoneNumber = viewModel.phoneNumber.value ?: ""
+            AlertDialog(
+                onDismissRequest = { showUnblockNumberDialog = false },
+                title = { 
+                    Text(
+                        text = "Bỏ chặn số điện thoại",
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(600),
+                            color = Color(0xFF333333)
+                        )
+                    )
+                },
+                text = { 
+                    Text(
+                        text = "Bạn có chắc chắn muốn bỏ chặn số $phoneNumber? Số này sẽ có thể gửi tin nhắn lại.",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF666666)
+                        )
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            // Bỏ chặn số trong SharedPreferences database
+                            scope.launch {
+                                val success = BlockedNumbersManager.removeBlockedNumber(context, phoneNumber)
+                                
+                                if (success) {
+                                    Toast.makeText(context, "Đã bỏ chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                                    // Cập nhật trạng thái local
+                                    isNumberBlocked = false
+                                } else {
+                                    Toast.makeText(context, "Lỗi khi bỏ chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                                }
+                                
+                                // Gửi event để refresh conversation list
+                                EventBus.getDefault().post(Events.RefreshConversations())
+                            }
+                            showUnblockNumberDialog = false
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color(0xFF24A85D)
+                        )
+                    ) {
+                        Text(
+                            text = "Bỏ chặn",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color.White
+                            )
+                        )
+                    }
+                },
+                dismissButton = {
+                    Button(
+                        onClick = { showUnblockNumberDialog = false },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Color.Transparent
+                        )
+                    ) {
+                        Text(
+                            text = "Hủy",
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color(0xFF666666)
+                            )
+                        )
+                    }
+                }
+            )
         }
     })
 
@@ -1171,312 +1580,16 @@ fun MessageScreen(
     }
 }
 
-@Composable
-private fun MessageDefaultSmsWarning(
-    context: Context,
-    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFFFF3CD) // Màu vàng nhạt
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_bell),
-                    contentDescription = "Warning",
-                    tint = Color(0xFF856404),
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Để gửi và nhận tin nhắn, hãy đặt làm SMS mặc định",
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF856404)
-                    ),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            
-            TextButton(
-                onClick = {
-                    requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                        android.util.Log.d("MessageScreen", "SMS default request result: $granted")
-                    }
-                },
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = Color(0xFF24A85D)
-                )
-            ) {
-                Text(
-                    text = "Cài đặt",
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(500)
-                    )
-                )
-            }
-        }
-    }
-}
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun MessageItem(
-    message: Message,
-    selectionMode: Boolean = false,
-    isSelected: Boolean = false,
-    onClick: () -> Unit = {},
-    onLongClick: () -> Unit = {}
-) {
-    var isAnimating by remember { mutableStateOf(false) }
 
-    // Animation states
-    val animationProgress by animateFloatAsState(
-        targetValue = if (isAnimating || selectionMode) 1f else 0f,
-        animationSpec = tween(durationMillis = 300),
-        finishedListener = {
-            if (isAnimating && it == 1f) {
-                onLongClick() // Kích hoạt chế độ chọn sau khi animation hoàn tất
-                isAnimating = false
-            }
-        })
 
-    // Khác biệt cho tin nhắn gửi và nhận
-    val messageOffset = if (message.isSent) {
-        (-25 * animationProgress).dp // Tin nhắn gửi đi dịch sang trái
-    } else {
-        0.dp // Tin nhắn nhận giữ nguyên vị trí
-    }
 
-    val messageWidthFraction = 0.64f // Giữ nguyên chiều rộng
-    val iconAlpha = animationProgress
 
-    // Reset animation khi chế độ chọn bị tắt
-    LaunchedEffect(selectionMode) {
-        if (!selectionMode) {
-            isAnimating = false
-        }
-    }
 
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(
-                color = if (selectionMode && isSelected) Color(0xFFE7E6E6) else Color.Transparent
-            )
-            .padding(vertical = 4.dp, horizontal = 16.dp)
-    ) {
-        // Giữ màu bong bóng tin nhắn gốc
-        val backgroundColor = if (message.isSent) Color(0xFFDCF8C6) else Color(0xFFF4F4F4)
 
-        val bubbleShape = if (message.isSent) {
-            RoundedCornerShape(
-                topStart = 20.dp, topEnd = 0.dp, bottomEnd = 20.dp, bottomStart = 20.dp
-            )
-        } else {
-            RoundedCornerShape(
-                topStart = 0.dp, topEnd = 20.dp, bottomEnd = 20.dp, bottomStart = 20.dp
-            )
-        }
 
-        // Nội dung với cách sắp xếp phù hợp cho tin nhắn gửi/nhận
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .then(
-                    if (message.isSent) {
-                        Modifier.offset(x = messageOffset)
-                    } else {
-                        Modifier
-                    }
-                )
-                .then(
-                    if (message.isSent && (selectionMode || isAnimating)) {
-                        Modifier.padding(end = 4.dp) // Giảm khoảng cách còn 4.dp
-                    } else {
-                        Modifier
-                    }
-                ),
-            horizontalArrangement = if (message.isSent) Arrangement.End else Arrangement.Start,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .then(
-                        if (message.isSent) {
-                            Modifier.widthIn(max = 250.dp) // Giới hạn chiều rộng tối đa cho tin nhắn gửi
-                        } else {
-                            Modifier.fillMaxWidth(messageWidthFraction)
-                        }
-                    )
-                    .background(
-                        color = backgroundColor, shape = bubbleShape
-                    )
-                    .combinedClickable(onClick = {
-                        if (selectionMode) {
-                            onClick()
-                        }
-                    }, onLongClick = {
-                        if (!selectionMode && !isAnimating) {
-                            isAnimating = true
-                        }
-                    })
-                    .padding(12.dp)) {
-                Column {
-                    Text(
-                        text = message.text,
-                        fontSize = 16.sp,
-                        fontFamily = fzPoppins,
-                        color = if (message.isRead) Color.Black else Color.Gray
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            painter = painterResource(
-                                id = when (message.simSlot) {
-                                    1 -> R.drawable.ic_simcard_1
-                                    2 -> R.drawable.ic_simcard_2
-                                    else -> R.drawable.ic_simcard_1 // Fallback
-                                }
-                            ),
-                            contentDescription = "SIM ${message.simSlot}",
-                            tint = Color(0xFF9E9E9E),
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Row {
-                            Text(
-                                text = formatTimestamp(message.timestamp),
-                                fontSize = 12.sp,
-                                fontFamily = fzPoppins,
-                                color = Color.Gray
-                            )
-                        }
-                    }
-                }
-            }
-        }
 
-        // Biểu tượng chọn ở vị trí cố định cho cả 2 loại tin nhắn
-        if (selectionMode || isAnimating) {
-            Image(
-                painter = painterResource(id = if (isSelected) R.drawable.ic_select else R.drawable.ic_deselect),
-                contentDescription = if (isSelected) "Đã chọn" else "Chưa chọn",
-                modifier = Modifier
-                    .size(17.dp)
-                    .alpha(iconAlpha)
-                    .align(Alignment.CenterEnd)
-                    .clickable { onClick() })
-        }
-    }
-}
 
-@Composable
-private fun SelectionActionItem(
-    icon: Int, label: String, modifier: Modifier = Modifier, onClick: () -> Unit
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier.clickable { onClick() }) {
-        Icon(
-            painter = painterResource(id = icon),
-            contentDescription = label,
-            tint = Color(0xFF333333),
-            modifier = Modifier.size(24.dp)
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = label, style = TextStyle(
-                fontSize = 10.sp,
-                fontFamily = fzPoppins,
-                fontWeight = FontWeight(400),
-                color = Color(0xFF333333)
-            )
-        )
-    }
-}
 
-@Composable
-private fun MessageDropdownMenuItems(
-    onItemClick: () -> Unit
-) {
-    val menuItems = listOf(
-        Triple("Thêm liên hệ", R.drawable.ic_add_account, {}),
-        Triple("Xem hồ sơ", R.drawable.ic_view_profile, {}),
-        Triple("Xóa tin nhắn", R.drawable.ic_remove_2, {}),
-        Triple("Chặn số này", R.drawable.ic_spam, {}),
-    )
 
-    menuItems.forEach { (title, icon, action) ->
-        DropdownMenuItem(text = {
-            Text(
-                text = title, style = TextStyle(
-                    fontSize = 12.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF333333)
-                )
-            )
-        }, leadingIcon = {
-            Icon(
-                painter = painterResource(id = icon),
-                contentDescription = title,
-                modifier = Modifier.size(16.dp),
-                tint = Color(0xFF333333)
-            )
-        }, onClick = {
-            android.util.Log.d("MessageDropdown", "$title clicked")
-            onItemClick()
-        })
-    }
-}
 
-@Composable
-private fun DateSeparator(date: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Box(
-            modifier = Modifier
-                .background(
-                    color = Color(0xFFE3E3E3), shape = RoundedCornerShape(size = 100.dp)
-                )
-                .padding(start = 20.dp, top = 4.dp, end = 20.dp, bottom = 4.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = date, style = TextStyle(
-                    fontSize = 10.sp,
-                    lineHeight = 16.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF606060),
-                )
-            )
-        }
-    }
-}
