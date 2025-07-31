@@ -64,8 +64,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
@@ -75,7 +74,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.filled.Close
+
 import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Mood
@@ -116,6 +115,7 @@ fun EmojiPicker(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .height(300.dp)
             .background(Color.White)
     ) {
         // Category tabs
@@ -146,7 +146,9 @@ fun EmojiPicker(
         // Emoji grid pager
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
         ) { pageIndex ->
             LazyVerticalGrid(
                 columns = GridCells.Fixed(8),
@@ -157,33 +159,22 @@ fun EmojiPicker(
                 items(categories[pageIndex].emojis) { emoji ->
                     Text(
                         text = emoji,
-                        style = MaterialTheme.typography.headlineMedium,
+                        style = TextStyle(
+                            fontSize = 20.sp,
+                            fontFamily = fzPoppins
+                        ),
                         modifier = Modifier
                             .clickable { 
                                 onEmojiSelected(emoji)
                                 onDismiss()
                             }
-                            .padding(8.dp)
+                            .padding(4.dp)
                     )
                 }
             }
         }
 
-        // Close button
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.End
-        ) {
-            IconButton(onClick = onDismiss) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = "Đóng",
-                    tint = Color(0xFF666666)
-                )
-            }
-        }
+
     }
 }
 
@@ -1171,6 +1162,8 @@ fun MessageScreen(
 
                         Spacer(modifier = Modifier.height(6.dp))
 
+                        // Emoji keyboard hiển thị inline
+
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1348,33 +1341,23 @@ fun MessageScreen(
                                     }
                                 }
                             }
+
+                        }
+                        if (showEmojiPicker) {
+                            EmojiPicker(
+                                onEmojiSelected = { emoji ->
+                                    messageText += emoji
+                                },
+                                onDismiss = {
+                                    showEmojiPicker = false
+                                }
+                            )
                         }
                     }
                 }
             }
         }
 
-        // Replace existing emoji picker AlertDialog
-        // Replace with bottom sheet implementation
-        if (showEmojiPicker) {
-            ModalBottomSheet(
-                onDismissRequest = { showEmojiPicker = false },
-                sheetState = rememberModalBottomSheetState(),
-                containerColor = Color.White,
-                contentColor = Color.Black,
-                shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-            ) {
-                EmojiPicker(
-                    onEmojiSelected = { emoji ->
-                        messageText += emoji
-                    },
-                    onDismiss = { 
-                        showEmojiPicker = false 
-                    }
-                )
-            }
-        }
-        
         // Dialog xác nhận chặn số
         if (showBlockNumberDialog) {
             val phoneNumber = viewModel.phoneNumber.value ?: ""
