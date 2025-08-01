@@ -31,8 +31,13 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import com.f19.chat.message.view.createClickableText
 import com.f19.chat.message.viewmodel.Message
+import com.f19.chat.message.view.widget.MmsPreview
 import com.f19.common.utils.formatTimestamp
 import com.f19.resource.R
 import fzPoppins
@@ -92,8 +97,8 @@ fun MessageItem(
     ) {
         // Check if message contains Google Maps location link
         val locationData = extractLocationFromGoogleMapsLink(message.text)
-        val backgroundColor = if (locationData != null) {
-            Color.Transparent // No background for location messages
+        val backgroundColor = if (locationData != null || (message.isMMS && message.attachment != null)) {
+            Color.Transparent // No background for location and MMS messages
         } else {
             if (message.isSent) Color(0xFFDCF8C6) else Color(0xFFF4F4F4)
         }
@@ -128,7 +133,11 @@ fun MessageItem(
             horizontalAlignment = if (message.isSent) Alignment.End else Alignment.Start
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = if (message.isMMS && message.attachment != null) {
+                    Modifier.wrapContentSize()
+                } else {
+                    Modifier.fillMaxWidth()
+                },
                 horizontalArrangement = if (message.isSent) Arrangement.End else Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -137,13 +146,15 @@ fun MessageItem(
                         .then(
                             if (message.isSent) {
                                 Modifier.widthIn(max = 250.dp)
+                            } else if (message.isMMS && message.attachment != null) {
+                                Modifier.wrapContentSize()
                             } else {
                                 Modifier.fillMaxWidth(messageWidthFraction)
                             }
                         )
                         .then(
-                            if (locationData != null) {
-                                // Add border with same color as sent message for location messages
+                            if (locationData != null || (message.isMMS && message.attachment != null)) {
+                                // Add border with same color as sent message for location and MMS messages
                                 Modifier.border(
                                     width = 2.dp,
                                     color = Color(0xFFDCF8C6),
@@ -205,23 +216,31 @@ fun MessageItem(
                                 )
                             }
                         } else {
-                            // Show normal text for other messages
-                        ClickableText(
-                            text = createClickableText(message.text) { url ->
-                                onLinkClick(url)
-                            },
-                            style = TextStyle(
-                                fontSize = 16.sp,
-                                fontFamily = fzPoppins,
-                                color = if (message.isRead) Color.Black else Color.Gray
-                            ),
-                            onClick = { offset ->
-                                val annotatedString = createClickableText(message.text) { }
-                                annotatedString.getStringAnnotations("url", offset, offset).firstOrNull()?.let { annotation ->
-                                    onLinkClick(annotation.item)
-                                }
+                            // Show MMS as card preview (like LocationPreview)
+                            if (message.isMMS && message.attachment != null) {
+                                MmsPreview(
+                                    attachment = message.attachment,
+                                    modifier = Modifier.wrapContentSize()
+                                )
+                            } else {
+                                // Show normal text for SMS messages
+                                ClickableText(
+                                    text = createClickableText(message.text) { url ->
+                                        onLinkClick(url)
+                                    },
+                                    style = TextStyle(
+                                        fontSize = 16.sp,
+                                        fontFamily = fzPoppins,
+                                        color = if (message.isRead) Color.Black else Color.Gray
+                                    ),
+                                    onClick = { offset ->
+                                        val annotatedString = createClickableText(message.text) { }
+                                        annotatedString.getStringAnnotations("url", offset, offset).firstOrNull()?.let { annotation ->
+                                            onLinkClick(annotation.item)
+                                        }
+                                    }
+                                )
                             }
-                        )
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Row(

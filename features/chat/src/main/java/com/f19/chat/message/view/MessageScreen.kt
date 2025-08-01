@@ -580,6 +580,7 @@ fun MessageScreen(
         val hasSmsPermission by viewModel.hasSmsPermission.collectAsState()
         val hasSendSmsPermission by viewModel.hasSendSmsPermission.collectAsState()
         val hasPhoneStatePermission by viewModel.hasPhoneStatePermission.collectAsState()
+        val hasMmsPermission by viewModel.hasMmsPermission.collectAsState()
         val simInfoList by viewModel.simInfoList.collectAsState()
         val selectedSim by viewModel.selectedSim.collectAsState()
 

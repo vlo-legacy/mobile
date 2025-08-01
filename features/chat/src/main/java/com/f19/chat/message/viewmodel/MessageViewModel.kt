@@ -50,8 +50,28 @@ data class Message(
     var isRead: Boolean = false,
     val simSlot: Int = 1, // SIM slot của tin nhắn (1 hoặc 2)
     val isFailed: Boolean = false, // Trạng thái thất bại
-    val type: Int = 0 // Loại tin nhắn: OUTBOX=4, SENT=2, FAILED=5, INBOX=1
+    val type: Int = 0, // Loại tin nhắn: OUTBOX=4, SENT=2, FAILED=5, INBOX=1
+    val isMMS: Boolean = false, // Có phải MMS không
+    val attachment: MessageAttachment? = null // Attachment cho MMS
 )
+
+data class MessageAttachment(
+    val id: Long,
+    var text: String,
+    var attachments: List<Attachment>
+)
+
+data class Attachment(
+    val id: Long?,
+    val messageId: Long,
+    val uriString: String,
+    val mimetype: String,
+    val width: Int = 0,
+    val height: Int = 0,
+    val filename: String = ""
+) {
+    fun getUri() = android.net.Uri.parse(uriString)
+}
 
 data class SimInfo(
     val subscriptionId: Int,
@@ -149,6 +169,9 @@ class MessageViewModel @Inject constructor(
 
     private val _hasPhoneStatePermission = MutableStateFlow(hasPhoneStatePermission())
     val hasPhoneStatePermission: StateFlow<Boolean> = _hasPhoneStatePermission
+
+    private val _hasMmsPermission = MutableStateFlow(hasMmsPermission())
+    val hasMmsPermission: StateFlow<Boolean> = _hasMmsPermission
 
     private val _messages = MutableStateFlow<List<Message>>(emptyList())
     val messages: StateFlow<List<Message>> = _messages
@@ -276,6 +299,12 @@ class MessageViewModel @Inject constructor(
         ) == PackageManager.PERMISSION_GRANTED
     }
 
+    private fun hasMmsPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            context, "android.permission.READ_MMS"
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
     fun loadMessages(threadId: Long) {
         viewModelScope.launch {
             _isLoading.value = true
@@ -290,7 +319,8 @@ class MessageViewModel @Inject constructor(
                         // Cập nhật display name (tên contact hoặc số điện thoại)
                         updateDisplayName(phoneNumber)
 
-                        val cursor = context.contentResolver.query(
+                        // Load SMS messages
+                        val smsCursor = context.contentResolver.query(
                             Telephony.Sms.CONTENT_URI,
                             arrayOf(
                                 Telephony.Sms._ID,
@@ -307,7 +337,7 @@ class MessageViewModel @Inject constructor(
                         )
                         
                         val messages = mutableListOf<Message>()
-                        cursor?.use {
+                        smsCursor?.use {
                             val idIndex = it.getColumnIndex(Telephony.Sms._ID)
                             val bodyIndex = it.getColumnIndex(Telephony.Sms.BODY)
                             val dateIndex = it.getColumnIndex(Telephony.Sms.DATE)
@@ -338,6 +368,10 @@ class MessageViewModel @Inject constructor(
                             }
                         }
                         
+                        // Load MMS messages
+                        val mmsMessages = loadMMSMessages(threadId)
+                        messages.addAll(mmsMessages)
+                        
                         // Giới hạn số lượng tin nhắn như project Messages gốc
                         if (messages.size > MessageConstants.MESSAGES_LIMIT) {
                             _messages.value = messages.takeLast(MessageConstants.MESSAGES_LIMIT)
@@ -357,6 +391,151 @@ class MessageViewModel @Inject constructor(
     }
 
 
+
+    // Load MMS messages
+    private suspend fun loadMMSMessages(threadId: Long): List<Message> {
+        return withContext(Dispatchers.IO) {
+            try {
+                val mmsUri = Telephony.Mms.CONTENT_URI
+                val projection = arrayOf(
+                    Telephony.Mms._ID,
+                    Telephony.Mms.DATE,
+                    Telephony.Mms.READ,
+                    Telephony.Mms.MESSAGE_BOX,
+                    Telephony.Mms.THREAD_ID,
+                    Telephony.Mms.SUBSCRIPTION_ID,
+                    Telephony.Mms.STATUS
+                )
+                
+                val selection = "${Telephony.Mms.THREAD_ID} = ?"
+                val selectionArgs = arrayOf(threadId.toString())
+                val sortOrder = "${Telephony.Mms.DATE} ASC"
+                
+                val mmsMessages = mutableListOf<Message>()
+                val cursor = context.contentResolver.query(
+                    mmsUri, projection, selection, selectionArgs, sortOrder, null
+                )
+                
+                cursor?.use {
+                    val idIndex = it.getColumnIndex(Telephony.Mms._ID)
+                    val dateIndex = it.getColumnIndex(Telephony.Mms.DATE)
+                    val readIndex = it.getColumnIndex(Telephony.Mms.READ)
+                    val typeIndex = it.getColumnIndex(Telephony.Mms.MESSAGE_BOX)
+                    val subscriptionIdIndex = it.getColumnIndex(Telephony.Mms.SUBSCRIPTION_ID)
+                    val statusIndex = it.getColumnIndex(Telephony.Mms.STATUS)
+                    
+                    while (it.moveToNext()) {
+                        val mmsId = it.getLong(idIndex)
+                        val date = it.getLong(dateIndex)
+                        val isRead = it.getInt(readIndex) == 1
+                        val type = it.getInt(typeIndex)
+                        val subscriptionId = if (subscriptionIdIndex >= 0) it.getInt(subscriptionIdIndex) else -1
+                        val status = if (statusIndex >= 0) it.getInt(statusIndex) else 0
+                        
+                        val isSent = type == Telephony.Mms.MESSAGE_BOX_SENT
+                        val isFailed = type == Telephony.Mms.MESSAGE_BOX_FAILED
+                        
+                        // Load MMS attachment
+                        val attachment = loadMmsAttachment(mmsId)
+                        
+                        // Convert subscriptionId to simSlot
+                        val simSlot = if (_simInfoList.value.isNotEmpty()) {
+                            _simInfoList.value.indexOfFirst { sim -> sim.subscriptionId == subscriptionId }.let { index ->
+                                if (index >= 0) index + 1 else 1
+                            }
+                        } else {
+                            if (subscriptionId > 0) 1 else 1
+                        }
+                        
+                        mmsMessages.add(Message(
+                            id = mmsId.toString(),
+                            text = attachment.text,
+                            timestamp = date,
+                            isSent = isSent,
+                            isRead = isRead,
+                            simSlot = simSlot,
+                            isFailed = isFailed,
+                            type = type,
+                            isMMS = true,
+                            attachment = attachment
+                        ))
+                    }
+                }
+                
+                mmsMessages
+            } catch (e: Exception) {
+                Log.e("MessageViewModel", "Error loading MMS messages", e)
+                emptyList()
+            }
+        }
+    }
+    
+    // Load MMS attachment
+    private suspend fun loadMmsAttachment(mmsId: Long): MessageAttachment {
+        return withContext(Dispatchers.IO) {
+            try {
+                val uri = Telephony.Mms.Part.CONTENT_URI
+                val projection = arrayOf(
+                    Telephony.Mms.Part._ID,
+                    Telephony.Mms.Part.CONTENT_TYPE,
+                    Telephony.Mms.Part.TEXT
+                )
+                val selection = "${Telephony.Mms.Part.MSG_ID} = ?"
+                val selectionArgs = arrayOf(mmsId.toString())
+                
+                val attachments = mutableListOf<Attachment>()
+                val attachment = MessageAttachment(mmsId, "", attachments)
+                val cursor = context.contentResolver.query(uri, projection, selection, selectionArgs, null)
+                
+                cursor?.use {
+                    val idIndex = it.getColumnIndex(Telephony.Mms.Part._ID)
+                    val contentTypeIndex = it.getColumnIndex(Telephony.Mms.Part.CONTENT_TYPE)
+                    val textIndex = it.getColumnIndex(Telephony.Mms.Part.TEXT)
+                    
+                    while (it.moveToNext()) {
+                        val partId = it.getLong(idIndex)
+                        val contentType = it.getString(contentTypeIndex) ?: ""
+                        val text = it.getString(textIndex) ?: ""
+                        
+                        when {
+                            contentType == "text/plain" -> {
+                                attachment.text = text
+                            }
+                            contentType.startsWith("image/") || contentType.startsWith("video/") -> {
+                                val fileUri = Uri.withAppendedPath(uri, partId.toString())
+                                attachments.add(Attachment(
+                                    id = partId,
+                                    messageId = mmsId,
+                                    uriString = fileUri.toString(),
+                                    mimetype = contentType,
+                                    width = 0,
+                                    height = 0,
+                                    filename = ""
+                                ))
+                            }
+                            contentType != "application/smil" -> {
+                                val fileUri = Uri.withAppendedPath(uri, partId.toString())
+                                attachments.add(Attachment(
+                                    id = partId,
+                                    messageId = mmsId,
+                                    uriString = fileUri.toString(),
+                                    mimetype = contentType,
+                                    width = 0,
+                                    height = 0,
+                                    filename = ""
+                                ))
+                            }
+                        }
+                    }
+                }
+                
+                attachment
+            } catch (e: Exception) {
+                Log.e("MessageViewModel", "Error loading MMS attachment", e)
+                MessageAttachment(mmsId, "", emptyList())
+            }
+        }
+    }
 
     fun loadSimInfo() {
         viewModelScope.launch {
