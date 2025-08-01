@@ -150,7 +150,6 @@ androidx-cardview={module = "androidx.cardview:cardview", version.ref = "cardVie
 net-openhft={module = "net.openhft:zero-allocation-hashing", version.ref = "netOpenhftVersion"}
 androidx-work={module = "androidx.work:work-runtime-ktx", version.ref = "androidxWorkVersion"}
 androidx-hilt-work={module = "androidx.hilt:hilt-work", version.ref = "androidxHiltWorkVersion"}
-
 #Glide
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 glide-compose = { module = "com.github.bumptech.glide:compose", version.ref = "glideCompose" }

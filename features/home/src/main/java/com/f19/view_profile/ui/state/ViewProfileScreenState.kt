@@ -1,9 +1,11 @@
 package com.f19.view_profile.ui.state
 
+import com.f19.local.model.CallLogEntry
 import com.f19.model.response.DataViewProfile
 
 data class ViewProfileScreenState(
     val dataViewProfile: DataViewProfile? = null,
+    val callHistory: List<CallLogEntry> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
 )

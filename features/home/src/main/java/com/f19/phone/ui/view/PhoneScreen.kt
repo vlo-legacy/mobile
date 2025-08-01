@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.f19.call.extensions.formatDayCode
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
+import com.f19.call.model.Events
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.action_bar.ContextualActionBar
@@ -64,6 +65,8 @@ import com.f19.phone.ui.view.component.call_log.CallLogItemCard
 import com.f19.phone.ui.view.component.favorite_contacts.FavoriteContacts
 import com.f19.resource.R
 import fzPoppins
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
 
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -87,6 +90,16 @@ fun PhoneScreen(
     }
     var showConfirmDialog by remember { mutableStateOf(false) }
     var showUnBlocDialog by remember { mutableStateOf(false) }
+
+    // Lắng nghe sự kiện RefreshCallLog từ EventBus
+    LaunchedEffect(Unit) {
+        EventBus.getDefault().register(object : Any() {
+            @Subscribe
+            fun onRefreshCallLog(event: Events.RefreshCallLog) {
+                viewModel.refreshCallLog()
+            }
+        })
+    }
 
     if (showConfirmDialog) {
         ConfirmBlockDialog(

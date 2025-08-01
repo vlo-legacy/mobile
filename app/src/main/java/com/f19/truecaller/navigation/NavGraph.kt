@@ -18,6 +18,7 @@ import com.f19.auth.check_phone.navigation.checkPhone
 import com.f19.auth.create_name_screen.navigation.createName
 import com.f19.auth.send_message_screen.navigation.sendMessage
 import com.f19.block_phone_vlo.navigation.blockPhoneVlo
+import com.f19.call_log_all.navigation.callLogAll
 import com.f19.chat.enter_password_mesage.navigation.enterPasswordMessage
 import com.f19.chat.create_message.navigation.createMessage
 import com.f19.chat.create_password_mesage.navigation.createPasswordMessage
@@ -116,7 +117,7 @@ fun NavGraph(
             viewProfile(navController = navHostController)
             search(navController = navHostController,snackbarViewModel=snackbarViewModel)
             blockPhoneVlo(navController = navHostController,snackbarViewModel=snackbarViewModel)
-
+            callLogAll(navController = navHostController)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,

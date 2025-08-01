@@ -4,6 +4,8 @@ import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,9 +47,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.typeCode
+import com.f19.view_profile.ui.view.components.CallHistorySection
 import com.f19.view_profile.ui.view.components.DetailItem
 import com.f19.view_profile.ui.view.components.ProfileActionButton
 import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
@@ -117,12 +121,12 @@ fun ViewProfileScreen(
 //                    }
                     IconButton(onClick = {
                         if (fromDialog) {
-                            Log.d("HIASS AEM",fromDialog.toString())
+                            Log.d("HIASS AEM", fromDialog.toString())
                             navController.navigate(NavRoute.HomeRoute.route) {
                                 popUpTo(0) { inclusive = true }
                             }
                         } else {
-                            Log.d("HIASS AEM popBackStack",fromDialog.toString())
+                            Log.d("HIASS AEM popBackStack", fromDialog.toString())
                             // Nếu không, back bình thường
                             navController.popBackStack()
                         }
@@ -172,12 +176,14 @@ fun ViewProfileScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding( bottom = 16.dp)
+                                .padding(bottom = 16.dp)
                         ) {
-                            Spacer(modifier = Modifier.height((90/ 2 + 8).dp,))
+                            Spacer(modifier = Modifier.height((90 / 2 + 8).dp))
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.verticalScroll(rememberScrollState()).fillMaxWidth()
+                                modifier = Modifier
+                                    .verticalScroll(rememberScrollState())
+                                    .fillMaxWidth()
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically
@@ -315,30 +321,59 @@ fun ViewProfileScreen(
                                     )
                                 }
 
-                                Spacer(Modifier.height(24.dp))
-                                Card(
+//                                Spacer(Modifier.height(24.dp))
+                                Box(
                                     modifier = Modifier
+                                        .padding(horizontal = 20.dp)
                                         .fillMaxWidth()
-                                        .padding(horizontal = 16.dp),
-                                    shape = RoundedCornerShape(12.dp),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .border(
+                                            width = 1.dp,
+                                            color = Color(0x1A000000),
+                                            shape = RoundedCornerShape(20.dp)
+                                        )
+                                        .background(Color.White)
                                 ) {
-                                    Column(modifier = Modifier.padding(16.dp)) {
+                                    Column(modifier = Modifier.padding(20.dp)) {
                                         Text(
                                             "Lịch sử cuộc gọi",
-                                            style = MaterialTheme.typography.titleMedium
+                                            style = TextStyle(
+                                                fontSize = 14.sp,
+                                                lineHeight = 36.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(400),
+                                                color = Color(0x99333333),
+
+                                                textAlign = TextAlign.Center,
+                                            )
                                         )
                                         Spacer(Modifier.height(8.dp))
-//                            profile.callHistory.take(4).forEach { record ->
-//                                CallHistoryRow(record)
-//                                Divider(modifier = Modifier.padding(vertical = 8.dp))
-//                            }
-//                            TextButton(
-//                                onClick = onViewAllCalls,
-//                                modifier = Modifier.align(Alignment.CenterHorizontally)
-//                            ) {
-//                                Text("Xem toàn bộ")
-//                            }
+                                        CallHistorySection(
+                                            callLogs = state.callHistory,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
+                                        Spacer(Modifier.height(12.dp))
+                                        Text(
+                                            text = "Xem toàn bộ",
+                                            modifier = Modifier
+                                                .align(Alignment.CenterHorizontally)
+                                                .clickable {
+                                                    navController.navigate(
+                                                        Destination.CallLogAll.withArgs(
+                                                            phoneNumber,
+                                                        )
+                                                    )
+                                                },
+                                            style = TextStyle(
+                                                fontSize = 14.sp,
+                                                lineHeight = 20.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(500),
+                                                color = Color(0xFF24A85D),
+
+                                                textAlign = TextAlign.Center,
+                                            )
+                                        )
                                     }
                                 }
 

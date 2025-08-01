@@ -5,6 +5,7 @@ import com.f19.local.dao.BlockContactDAO
 import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.QuoteDAO
 import com.f19.local.repository.BlockContactRepository
+import com.f19.local.repository.CallLogRepository
 import com.f19.local.repository.ContactVloBlockRepository
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
@@ -45,5 +46,11 @@ object LocalRepoModule {
     @Singleton
     fun provideContactVloBlockRepository(contactVloBlockDAO: ContactVloBlockDAO): ContactVloBlockRepository {
         return ContactVloBlockRepositoryImpl(contactVloBlockDAO)
+    }
+
+    @Provides
+    @Singleton
+    fun provideCallLogRepository(@ApplicationContext context: Context): CallLogRepository {
+        return CallLogRepository(context.applicationContext as android.app.Application)
     }
 }

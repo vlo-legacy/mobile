@@ -92,6 +92,8 @@ dependencies {
     //network
     implementation (libs.converter.gson)
 
+    implementation(libs.eventbus)
+
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:32.7.0"))
     implementation("com.google.firebase:firebase-config-ktx")
