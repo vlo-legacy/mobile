@@ -510,7 +510,7 @@ fun MessageScreen(
                     )
                 })
         }
-    }, content = { padding ->
+    }, content = { paddingValues ->
         val threadIdLong = threadId.toLongOrNull() ?: 0L
         LaunchedEffect(threadIdLong) {
             if (threadIdLong != 0L) {
@@ -563,33 +563,33 @@ fun MessageScreen(
             }
         }
 
-            val requestPhoneStatePermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        viewModel.updatePhoneStatePermissionStatus()
-        showPhoneStatePermissionDialog = !isGranted
-        if (isGranted) viewModel.loadSimInfo()
-    }
+        val requestPhoneStatePermissionLauncher = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission()
+        ) { isGranted ->
+            viewModel.updatePhoneStatePermissionStatus()
+            showPhoneStatePermissionDialog = !isGranted
+            if (isGranted) viewModel.loadSimInfo()
+        }
 
-    val locationLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        if (result.resultCode == android.app.Activity.RESULT_OK) {
-            val locationUrl = result.data?.getStringExtra("location_url")
-            if (!locationUrl.isNullOrEmpty()) {
-                messageText = locationUrl
+        val locationLauncher = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            if (result.resultCode == android.app.Activity.RESULT_OK) {
+                val locationUrl = result.data?.getStringExtra("location_url")
+                if (!locationUrl.isNullOrEmpty()) {
+                    messageText = locationUrl
+                }
             }
         }
-    }
 
-    val smsRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val isDefault = result.resultCode == android.app.Activity.RESULT_OK
-        android.util.Log.d("MessageScreen", "Trạng thái SMS mặc định: $isDefault")
-        if (isDefault) {
-            // Cập nhật state local ngay lập tức
-            isDefaultSms = true
+        val smsRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val isDefault = result.resultCode == android.app.Activity.RESULT_OK
+            android.util.Log.d("MessageScreen", "Trạng thái SMS mặc định: $isDefault")
+            if (isDefault) {
+                // Cập nhật state local ngay lập tức
+                isDefaultSms = true
+            }
         }
-    }
 
         LaunchedEffect(hasSmsPermission) {
             if (hasSmsPermission) {
@@ -597,47 +597,47 @@ fun MessageScreen(
             }
         }
 
-            LaunchedEffect(hasPhoneStatePermission) {
-        if (hasPhoneStatePermission) {
-            viewModel.loadSimInfo()
-            // Reload messages sau khi có SIM info để mapping đúng
-            if (threadIdLong != 0L) {
-                viewModel.loadMessages(threadIdLong)
-            }
-        }
-    }
-
-    // Lắng nghe event cập nhật tin nhắn mới
-    LaunchedEffect(Unit) {
-        EventBus.getDefault().register(object : Any() {
-            @Subscribe
-            fun onRefreshConversations(event: Events.RefreshConversations) {
+        LaunchedEffect(hasPhoneStatePermission) {
+            if (hasPhoneStatePermission) {
+                viewModel.loadSimInfo()
+                // Reload messages sau khi có SIM info để mapping đúng
                 if (threadIdLong != 0L) {
                     viewModel.loadMessages(threadIdLong)
                 }
             }
-        })
-    }
-    
-    // Theo dõi thay đổi phoneNumber để cập nhật short code message
-    LaunchedEffect(Unit) {
-        viewModel.phoneNumber.collect { phoneNumber ->
-            if (phoneNumber != null && phoneNumber != "Đang tải...") {
-                shortCodeMessage = ShortCodeUtils.getShortCodeMessage(phoneNumber)
-                android.util.Log.d("MessageScreen", "PhoneNumber changed: $phoneNumber, shortCodeMessage: $shortCodeMessage")
-            }
         }
-    }
 
-    // Polling để kiểm tra tin nhắn mới định kỳ
-    LaunchedEffect(Unit) {
-        while (true) {
-            kotlinx.coroutines.delay(5000)
-            if (threadIdLong != 0L && hasSmsPermission) {
-                viewModel.loadMessages(threadIdLong)
+        // Lắng nghe event cập nhật tin nhắn mới
+        LaunchedEffect(Unit) {
+            EventBus.getDefault().register(object : Any() {
+                @Subscribe
+                fun onRefreshConversations(event: Events.RefreshConversations) {
+                    if (threadIdLong != 0L) {
+                        viewModel.loadMessages(threadIdLong)
+                    }
+                }
+            })
+        }
+        
+        // Theo dõi thay đổi phoneNumber để cập nhật short code message
+        LaunchedEffect(Unit) {
+            viewModel.phoneNumber.collect { phoneNumber ->
+                if (phoneNumber != null && phoneNumber != "Đang tải...") {
+                    shortCodeMessage = ShortCodeUtils.getShortCodeMessage(phoneNumber)
+                    android.util.Log.d("MessageScreen", "PhoneNumber changed: $phoneNumber, shortCodeMessage: $shortCodeMessage")
+                }
             }
         }
-    }
+
+        // Polling để kiểm tra tin nhắn mới định kỳ
+        LaunchedEffect(Unit) {
+            while (true) {
+                kotlinx.coroutines.delay(5000)
+                if (threadIdLong != 0L && hasSmsPermission) {
+                    viewModel.loadMessages(threadIdLong)
+                }
+            }
+        }
 
         if (showReadPermissionDialog && !hasSmsPermission) {
             AlertDialog(
@@ -692,23 +692,23 @@ fun MessageScreen(
 
         val sheetState = rememberModalBottomSheetState()
 
-            LaunchedEffect(messages, messageText) {
-        if (messages.isNotEmpty()) {
-            listState.animateScrollToItem(messages.size - 1)
-        }
-    }
-
-    // Tự động cuộn xuống tin nhắn mới nhất khi có tin nhắn mới
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) {
-            // Chỉ cuộn tự động nếu đang ở cuối danh sách
-            val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()
-            val isAtBottom = lastVisibleItem?.index == messages.size - 1
-            if (isAtBottom) {
+        LaunchedEffect(messages, messageText) {
+            if (messages.isNotEmpty()) {
                 listState.animateScrollToItem(messages.size - 1)
             }
         }
-    }
+
+        // Tự động cuộn xuống tin nhắn mới nhất khi có tin nhắn mới
+        LaunchedEffect(messages.size) {
+            if (messages.isNotEmpty()) {
+                // Chỉ cuộn tự động nếu đang ở cuối danh sách
+                val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()
+                val isAtBottom = lastVisibleItem?.index == messages.size - 1
+                if (isAtBottom) {
+                    listState.animateScrollToItem(messages.size - 1)
+                }
+            }
+        }
 
         // Delete confirmation dialog
         if (showDeleteConfirmationDialog) {
@@ -788,98 +788,97 @@ fun MessageScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding)
-                    .imePadding()
-                    .pointerInput(Unit) {
-                        detectTapGestures(onTap = {
-                            focusManager.clearFocus()
-                        })
-                    }) {
-                // Thêm shadow ở phía trên của LazyColumn
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(0.3.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
-                        .shadow(
-                            elevation = 0.3.dp, shape = RoundedCornerShape(
-                                topStart = 0.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 0.dp
-                            ), clip = false // Cho phép bóng lan ra phía trên
-                        )
-                ) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                }
-
-                val error by viewModel.error.collectAsState()
-
-                if (error != null) {
-                    Text(
-                        text = error!!, modifier = Modifier.padding(16.dp), color = Color.Red
-                    )
-                } else if (messages.isEmpty()) {
-                    // Empty state khi không có tin nhắn nào
-                    val contactDisplayName by viewModel.contactDisplayName.collectAsState()
-                    EmptyMessageState(contactDisplayName = contactDisplayName)
-                } else {
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    .padding(paddingValues),
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                // PHẦN 1: Danh sách tin nhắn hoặc EmptyMessageState
+                Box(modifier = Modifier.weight(1f)) {
+                    // Thêm shadow ở phía trên của LazyColumn
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(0.3.dp) // Chiều cao nhỏ để chỉ tạo bóng phía trên
+                            .shadow(
+                                elevation = 0.3.dp, shape = RoundedCornerShape(
+                                    topStart = 0.dp, topEnd = 0.dp, bottomEnd = 0.dp, bottomStart = 0.dp
+                                ), clip = false // Cho phép bóng lan ra phía trên
+                            )
                     ) {
-                        // Group messages by date
-                        val groupedMessages = messages.groupBy { message ->
-                            val calendar = java.util.Calendar.getInstance().apply {
-                                timeInMillis = message.timestamp
-                            }
-                            "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
-                        }
+                        Spacer(modifier = Modifier.height(2.dp))
+                    }
 
-                        groupedMessages.forEach { (dateKey, messagesInDay) ->
-                            // Add date separator
-                            item(key = "date_$dateKey") {
-                                DateSeparator(formatDateSeparator(messagesInDay.first().timestamp))
+                    val error by viewModel.error.collectAsState()
+
+                    if (error != null) {
+                        Text(
+                            text = error!!, modifier = Modifier.padding(16.dp), color = Color.Red
+                        )
+                    } else if (messages.isEmpty()) {
+                        // Empty state khi không có tin nhắn nào
+                        val contactDisplayName by viewModel.contactDisplayName.collectAsState()
+                        EmptyMessageState(contactDisplayName = contactDisplayName)
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            // Group messages by date
+                            val groupedMessages = messages.groupBy { message ->
+                                val calendar = java.util.Calendar.getInstance().apply {
+                                    timeInMillis = message.timestamp
+                                }
+                                "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
                             }
 
-                            // Add messages for this day
-                            items(messagesInDay, key = { it.id }) { message ->
-                                MessageItem(
-                                    message = message,
-                                    selectionMode = selectionMode,
-                                    isSelected = message.id in selectedMessages,
-                                    onClick = {
-                                        if (selectionMode) {
-                                            viewModel.toggleMessageSelection(message.id)
-                                        }
-                                    },
-                                    onLongClick = {
-                                        // This will be called after animation completes
-                                        if (!selectionMode) {
-                                            viewModel.toggleSelectionMode()
-                                            viewModel.toggleMessageSelection(message.id)
-                                        }
-                                    },
-                                    onRetryMessage = { retryText ->
-                                        // Cập nhật input field với nội dung tin nhắn thất bại
-                                        messageText = retryText
-                                    },
-                                    onSetMessageToResend = { messageId ->
-                                        // Set message to resend trong ViewModel
-                                        viewModel.setMessageToResend(messageId)
-                                    },
-                                    onLinkClick = { url ->
-                                        // Mở link trong trình duyệt
-                                        try {
-                                            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
-                                            context.startActivity(intent)
-                                        } catch (e: Exception) {
-                                            Toast.makeText(context, "Không thể mở link: $url", Toast.LENGTH_SHORT).show()
-                                        }
-                                    })
-                            }
-                            
+                            groupedMessages.forEach { (dateKey, messagesInDay) ->
+                                // Add date separator
+                                item(key = "date_$dateKey") {
+                                    DateSeparator(formatDateSeparator(messagesInDay.first().timestamp))
+                                }
 
+                                // Add messages for this day
+                                items(messagesInDay, key = { it.id }) { message ->
+                                    MessageItem(
+                                        message = message,
+                                        selectionMode = selectionMode,
+                                        isSelected = message.id in selectedMessages,
+                                        onClick = {
+                                            if (selectionMode) {
+                                                viewModel.toggleMessageSelection(message.id)
+                                            }
+                                        },
+                                        onLongClick = {
+                                            // This will be called after animation completes
+                                            if (!selectionMode) {
+                                                viewModel.toggleSelectionMode()
+                                                viewModel.toggleMessageSelection(message.id)
+                                            }
+                                        },
+                                        onRetryMessage = { retryText ->
+                                            // Cập nhật input field với nội dung tin nhắn thất bại
+                                            messageText = retryText
+                                        },
+                                        onSetMessageToResend = { messageId ->
+                                            // Set message to resend trong ViewModel
+                                            viewModel.setMessageToResend(messageId)
+                                        },
+                                        onLinkClick = { url ->
+                                            // Mở link trong trình duyệt
+                                            try {
+                                                val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                                                context.startActivity(intent)
+                                            } catch (e: Exception) {
+                                                Toast.makeText(context, "Không thể mở link: $url", Toast.LENGTH_SHORT).show()
+                                            }
+                                        })
+                                }
+                            }
                         }
                     }
                 }
+
+                // PHẦN 2: Input field (luôn luôn hiển thị)
                 // Hiển thị UI khác nhau tùy vào chế độ selection
                 if (selectionMode) {
                     // UI cho chế độ selection
@@ -1031,19 +1030,26 @@ fun MessageScreen(
 
                     // Kiểm tra nếu là short code không thể trả lời
                     val phoneNumber = viewModel.phoneNumber.value
+                    android.util.Log.d("MessageScreen", "DEBUG: phoneNumber = $phoneNumber")
+                    
                     val isNonReplyableShortCode = phoneNumber?.let { number ->
                         if (number != "Đang tải...") {
                             // Đảm bảo shortCodeMessage được set
                             if (shortCodeMessage == null) {
                                 shortCodeMessage = ShortCodeUtils.getShortCodeMessage(number)
+                                android.util.Log.d("MessageScreen", "DEBUG: Set shortCodeMessage = $shortCodeMessage")
                             }
-                            shortCodeMessage != null && !ShortCodeUtils.canReplyToShortCode(number)
+                            val result = shortCodeMessage != null && !ShortCodeUtils.canReplyToShortCode(number)
+                            android.util.Log.d("MessageScreen", "DEBUG: isNonReplyableShortCode = $result")
+                            result
                         } else {
+                            android.util.Log.d("MessageScreen", "DEBUG: phoneNumber is loading")
                             false
                         }
                     } ?: false
 
                     if (isNonReplyableShortCode) {
+                        android.util.Log.d("MessageScreen", "DEBUG: Showing short code UI")
                         // UI cho short code không thể trả lời
                         Column(
                             modifier = Modifier
@@ -1130,50 +1136,49 @@ fun MessageScreen(
                             )
                         }
                     } else {
+                        android.util.Log.d("MessageScreen", "DEBUG: Showing normal UI")
                         // UI bình thường cho việc gửi tin nhắn
-                        Column {
-                            // Không hiển thị thông báo cho short code có thể trả lời
-                            
-                            OutlinedTextField(
-                                value = messageText,
-                                onValueChange = { newText ->
-                                    // Process text with EmojiCompat to ensure proper emoji handling
-                                    messageText = try {
-                                        EmojiCompat.get().process(newText).toString()
-                                    } catch (e: Exception) {
-                                        newText
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(51.dp)
-                                    .padding(horizontal = 12.dp),
-                                placeholder = {
-                                    Text(
-                                        "Gửi SMS", 
-                                        style = TextStyle(
-                                            fontSize = 16.sp,
-                                            lineHeight = 24.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0xFFA1A1A1),
-                                        )
+                        
+                        // Luôn hiển thị input field bình thường
+                        OutlinedTextField(
+                            value = messageText,
+                            onValueChange = { newText ->
+                                // Process text with EmojiCompat to ensure proper emoji handling
+                                messageText = try {
+                                    EmojiCompat.get().process(newText).toString()
+                                } catch (e: Exception) {
+                                    newText
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(51.dp)
+                                .padding(horizontal = 12.dp),
+                            placeholder = {
+                                Text(
+                                    "Gửi SMS", 
+                                    style = TextStyle(
+                                        fontSize = 16.sp,
+                                        lineHeight = 24.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xFFA1A1A1),
                                     )
-                                },
-                                shape = RoundedCornerShape(100.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedBorderColor = Color(0x33000000),
-                                    unfocusedBorderColor = Color(0x33000000),
-                                ),
-                                // Add support for emoji rendering
-                                textStyle = TextStyle(
-                                    fontSize = 16.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0xFF333333)
                                 )
+                            },
+                            shape = RoundedCornerShape(100.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Color(0x33000000),
+                                unfocusedBorderColor = Color(0x33000000),
+                            ),
+                            // Add support for emoji rendering
+                            textStyle = TextStyle(
+                                fontSize = 16.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF333333)
                             )
-                        }
+                        )
 
                         Spacer(modifier = Modifier.height(6.dp))
 
@@ -1344,21 +1349,21 @@ fun MessageScreen(
                                             }
                                         }
                                     }, 
-                                                                    enabled = messageText.isNotBlank() && 
-                                         (shortCodeMessage == null || viewModel.phoneNumber.value?.let { ShortCodeUtils.canReplyToShortCode(it) } ?: true)
+                                    enabled = messageText.isNotBlank() && 
+                                        (shortCodeMessage == null || viewModel.phoneNumber.value?.let { ShortCodeUtils.canReplyToShortCode(it) } ?: true)
                                 ) {
                                     Box(
                                         modifier = Modifier
                                             .size(38.dp)
                                             .background(
-                                                                                            color = when {
-                                                !messageText.isNotBlank() -> Color.Gray
-                                                shortCodeMessage != null && viewModel.phoneNumber.value?.let { !ShortCodeUtils.canReplyToShortCode(it) } == true -> Color(0xFFE53E3E) // Màu đỏ cho short code không thể trả lời
-                                                else -> Color(0xFF24A85D) // Màu xanh bình thường
-                                            }, 
+                                                color = when {
+                                                    !messageText.isNotBlank() -> Color.Gray
+                                                    shortCodeMessage != null && viewModel.phoneNumber.value?.let { !ShortCodeUtils.canReplyToShortCode(it) } == true -> Color(0xFFE53E3E) // Màu đỏ cho short code không thể trả lời
+                                                    else -> Color(0xFF24A85D) // Màu xanh bình thường
+                                                }, 
                                                 shape = CircleShape
                                             ), 
-                                            contentAlignment = Alignment.Center
+                                        contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_send_mess),
