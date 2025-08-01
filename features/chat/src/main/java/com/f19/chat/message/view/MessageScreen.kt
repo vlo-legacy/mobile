@@ -95,7 +95,38 @@ import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import com.f19.chat.message.activity.LocationActivity
+import android.provider.ContactsContract.PhoneLookup
+import android.net.Uri
 
+
+// Function để lấy tên danh bạ từ số điện thoại
+@Composable
+fun getContactNameFromPhoneNumber(phoneNumber: String): String? {
+    val context = LocalContext.current
+    return remember(phoneNumber) {
+        try {
+            val uri = Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(phoneNumber))
+            val projection = arrayOf(PhoneLookup.DISPLAY_NAME)
+            
+            context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val nameIndex = cursor.getColumnIndex(PhoneLookup.DISPLAY_NAME)
+                    if (nameIndex >= 0) {
+                        val name = cursor.getString(nameIndex)
+                        // Chỉ trả về tên nếu khác với số điện thoại
+                        if (name != null && name != phoneNumber) {
+                            return@remember name
+                        }
+                    }
+                }
+            }
+            null
+        } catch (e: Exception) {
+            android.util.Log.e("MessageScreen", "Error getting contact name: ${e.message}")
+            null
+        }
+    }
+}
 
 // Emoji picker implementation
 @OptIn(ExperimentalFoundationApi::class)
@@ -309,9 +340,17 @@ fun MessageScreen(
             TopAppBar(
                 title = {
                 val contactDisplayName by viewModel.contactDisplayName.collectAsState()
+                val phoneNumber by viewModel.phoneNumber.collectAsState()
+                
+                // Lấy tên danh bạ từ số điện thoại
+                val contactName = phoneNumber?.let { number ->
+                    if (number != "Đang tải..." && number.isNotEmpty()) {
+                        getContactNameFromPhoneNumber(number)
+                    } else null
+                }
+                
                 Text(
-                    text = contactDisplayName
-                        ?: "Đang tải...", // Hiển thị tên contact hoặc số điện thoại
+                    text = contactName ?: contactDisplayName ?: phoneNumber ?: "Đang tải...",
                     style = TextStyle(
                         fontSize = 18.sp,
                         fontFamily = fzPoppins,

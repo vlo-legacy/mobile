@@ -522,7 +522,10 @@ private fun ConversationList(
                     }
                 }
                 
-                items(state.conversations, key = { it.threadId }) { conversation ->
+                items(
+                    items = state.conversations,
+                    key = { it.threadId }
+                ) { conversation ->
                     Column {
                         ConversationItem(
                             conversation = conversation,
