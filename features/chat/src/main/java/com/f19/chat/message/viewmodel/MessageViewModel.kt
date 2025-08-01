@@ -11,10 +11,12 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.os.Build
+import android.net.Uri
 import android.provider.Telephony
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
 import android.telephony.SmsManager
+import android.util.Log
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.SavedStateHandle
@@ -128,6 +130,11 @@ object SendStatusReceiver {
     const val EXTRA_SUB_ID = "subId"
 }
 
+// Constants cho giới hạn tin nhắn
+object MessageConstants {
+    const val MESSAGES_LIMIT = 30 // Giới hạn tin nhắn như project Messages gốc
+}
+
 @HiltViewModel
 class MessageViewModel @Inject constructor(
     private val context: Context,
@@ -184,6 +191,9 @@ class MessageViewModel @Inject constructor(
     private val _messageToResend = MutableStateFlow<String?>(null)
     val messageToResend: StateFlow<String?> = _messageToResend
 
+    // Cache cho contact names để tăng tốc độ
+    private val contactNameCache = mutableMapOf<String, String>()
+
     init {
         loadContacts()
         EventBus.getDefault().register(this)
@@ -220,8 +230,17 @@ class MessageViewModel @Inject constructor(
 
     private fun updateDisplayName(phoneNumber: String?) {
         if (phoneNumber != null) {
+            // Kiểm tra cache trước
+            contactNameCache[phoneNumber]?.let { cachedName ->
+                _contactDisplayName.value = cachedName
+                return
+            }
+            
             val contactName = findContactNameByPhoneNumber(phoneNumber)
-            _contactDisplayName.value = contactName ?: phoneNumber
+            val displayName = contactName ?: phoneNumber
+            // Cache kết quả
+            contactNameCache[phoneNumber] = displayName
+            _contactDisplayName.value = displayName
         } else {
             _contactDisplayName.value = "Đang tải..."
         }
@@ -263,86 +282,108 @@ class MessageViewModel @Inject constructor(
             _error.value = null
             if (hasPermission()) {
                 try {
-                    // Lấy số điện thoại trước (có thể null cho threadId mới)
-                    val phoneNumber = getPhoneNumberFromThreadId(threadId)
-                    _phoneNumber.value = phoneNumber ?: "Đang tải..."
-                    
-                    // Cập nhật display name (tên contact hoặc số điện thoại)
-                    updateDisplayName(phoneNumber)
+                    withContext(Dispatchers.IO) {
+                        // Lấy số điện thoại trước (có thể null cho threadId mới)
+                        val phoneNumber = getPhoneNumberFromThreadId(threadId)
+                        _phoneNumber.value = phoneNumber ?: "Đang tải..."
+                        
+                        // Cập nhật display name (tên contact hoặc số điện thoại)
+                        updateDisplayName(phoneNumber)
 
-                    val cursor = context.contentResolver.query(
-                        Telephony.Sms.CONTENT_URI,
-                        arrayOf(
-                            Telephony.Sms._ID,
-                            Telephony.Sms.ADDRESS,
-                            Telephony.Sms.BODY,
-                            Telephony.Sms.DATE,
-                            Telephony.Sms.TYPE,
-                            Telephony.Sms.READ,
-                            Telephony.Sms.SUBSCRIPTION_ID
-                        ),
-                        "${Telephony.Sms.THREAD_ID} = ?",
-                        arrayOf(threadId.toString()),
-                        "${Telephony.Sms.DATE} ASC"
-                    )
-                    val messages = mutableListOf<Message>()
-                    cursor?.use {
-                        val idIndex = it.getColumnIndex(Telephony.Sms._ID)
-                        val bodyIndex = it.getColumnIndex(Telephony.Sms.BODY)
-                        val dateIndex = it.getColumnIndex(Telephony.Sms.DATE)
-                        val typeIndex = it.getColumnIndex(Telephony.Sms.TYPE)
-                        val readIndex = it.getColumnIndex(Telephony.Sms.READ)
-                        val subscriptionIdIndex = it.getColumnIndex(Telephony.Sms.SUBSCRIPTION_ID)
+                        val cursor = context.contentResolver.query(
+                            Telephony.Sms.CONTENT_URI,
+                            arrayOf(
+                                Telephony.Sms._ID,
+                                Telephony.Sms.ADDRESS,
+                                Telephony.Sms.BODY,
+                                Telephony.Sms.DATE,
+                                Telephony.Sms.TYPE,
+                                Telephony.Sms.READ,
+                                Telephony.Sms.SUBSCRIPTION_ID
+                            ),
+                            "${Telephony.Sms.THREAD_ID} = ?",
+                            arrayOf(threadId.toString()),
+                            "${Telephony.Sms.DATE} ASC"
+                        )
+                        
+                        val messages = mutableListOf<Message>()
+                        cursor?.use {
+                            val idIndex = it.getColumnIndex(Telephony.Sms._ID)
+                            val bodyIndex = it.getColumnIndex(Telephony.Sms.BODY)
+                            val dateIndex = it.getColumnIndex(Telephony.Sms.DATE)
+                            val typeIndex = it.getColumnIndex(Telephony.Sms.TYPE)
+                            val readIndex = it.getColumnIndex(Telephony.Sms.READ)
+                            val subscriptionIdIndex = it.getColumnIndex(Telephony.Sms.SUBSCRIPTION_ID)
 
-                        while (it.moveToNext()) {
-                            val messageId = it.getLong(idIndex).toString()
-                            val body = it.getString(bodyIndex) ?: ""
-                            val date = it.getLong(dateIndex)
-                            val type = it.getInt(typeIndex)
-                            val isRead = it.getInt(readIndex) == 1
-                            val isFailed = type == Telephony.Sms.MESSAGE_TYPE_FAILED
-                            val isSent = type == Telephony.Sms.MESSAGE_TYPE_SENT || isFailed // Tin nhắn thất bại vẫn là tin nhắn gửi đi
-                            val subscriptionId = if (subscriptionIdIndex >= 0) it.getInt(subscriptionIdIndex) else -1
+                            while (it.moveToNext()) {
+                                val messageId = it.getLong(idIndex).toString()
+                                val body = it.getString(bodyIndex) ?: ""
+                                val date = it.getLong(dateIndex)
+                                val type = it.getInt(typeIndex)
+                                val isRead = it.getInt(readIndex) == 1
+                                val isFailed = type == Telephony.Sms.MESSAGE_TYPE_FAILED
+                                val isSent = type == Telephony.Sms.MESSAGE_TYPE_SENT || isFailed
+                                val subscriptionId = if (subscriptionIdIndex >= 0) it.getInt(subscriptionIdIndex) else -1
 
-                            // Convert subscriptionId to simSlot (1 or 2)
-                            val simSlot = if (_simInfoList.value.isNotEmpty()) {
-                                _simInfoList.value.indexOfFirst { sim -> sim.subscriptionId == subscriptionId }.let { index ->
-                                    if (index >= 0) index + 1 else 1
+                                // Convert subscriptionId to simSlot (1 or 2)
+                                val simSlot = if (_simInfoList.value.isNotEmpty()) {
+                                    _simInfoList.value.indexOfFirst { sim -> sim.subscriptionId == subscriptionId }.let { index ->
+                                        if (index >= 0) index + 1 else 1
+                                    }
+                                } else {
+                                    if (subscriptionId > 0) 1 else 1
                                 }
-                            } else {
-                                // Fallback đơn giản khi simInfoList chưa được load
-                                if (subscriptionId > 0) 1 else 1 // Tạm thời set = 1, sẽ đúng khi reload
+                                
+                                messages.add(Message(messageId, body, date, isSent, isRead, simSlot, isFailed, type))
                             }
-                            
-                            messages.add(Message(messageId, body, date, isSent, isRead, simSlot, isFailed, type))
                         }
+                        
+                        // Giới hạn số lượng tin nhắn như project Messages gốc
+                        if (messages.size > MessageConstants.MESSAGES_LIMIT) {
+                            _messages.value = messages.takeLast(MessageConstants.MESSAGES_LIMIT)
+                        } else {
+                            _messages.value = messages
+                        }
+                        
+                        Log.d("MessageViewModel", "Loaded ${messages.size} messages for thread $threadId")
                     }
-                    _messages.value = messages
                 } catch (e: Exception) {
                     _error.value = "Lỗi khi tải tin nhắn: ${e.message}"
+                    Log.e("MessageViewModel", "Error loading messages", e)
                 }
             }
             _isLoading.value = false
         }
     }
 
+
+
     fun loadSimInfo() {
         viewModelScope.launch {
             if (hasPhoneStatePermission()) {
                 try {
-                    val subscriptionManager = SubscriptionManager.from(context)
-                    val sims = subscriptionManager.activeSubscriptionInfoList?.map {
-                        SimInfo(
-                            subscriptionId = it.subscriptionId,
-                            displayName = it.displayName?.toString() ?: "SIM ${it.simSlotIndex + 1}"
-                        )
-                    } ?: emptyList()
-                    _simInfoList.value = sims
-                    if (sims.isNotEmpty() && _selectedSim.value == null) {
-                        _selectedSim.value = sims.first()
+                    withContext(Dispatchers.IO) {
+                        val subscriptionManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            context.getSystemService(SubscriptionManager::class.java)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            SubscriptionManager.from(context)
+                        }
+                        val sims = subscriptionManager.activeSubscriptionInfoList?.map {
+                            SimInfo(
+                                subscriptionId = it.subscriptionId,
+                                displayName = it.displayName?.toString() ?: "SIM ${it.simSlotIndex + 1}"
+                            )
+                        } ?: emptyList()
+                        _simInfoList.value = sims
+                        if (sims.isNotEmpty() && _selectedSim.value == null) {
+                            _selectedSim.value = sims.first()
+                        }
+                        Log.d("MessageViewModel", "Loaded ${sims.size} SIM cards")
                     }
                 } catch (e: Exception) {
                     _error.value = "Lỗi khi tải thông tin SIM: ${e.message}"
+                    Log.e("MessageViewModel", "Error loading SIM info", e)
                 }
             }
         }
@@ -364,6 +405,9 @@ class MessageViewModel @Inject constructor(
                 _messageToResend.value = null
             }
             
+            // Gửi RefreshMessages event để cập nhật tin nhắn
+            EventBus.getDefault().post(Events.RefreshMessages())
+            
             try {
                 val phoneNumber = getPhoneNumberFromThreadId(threadId)
                 if (phoneNumber == null) {
@@ -372,8 +416,17 @@ class MessageViewModel @Inject constructor(
                 }
                 
                 val smsManager = _selectedSim.value?.let {
-                    SmsManager.getSmsManagerForSubscriptionId(it.subscriptionId)
-                } ?: SmsManager.getDefault()
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        @Suppress("DEPRECATION")
+                        SmsManager.getSmsManagerForSubscriptionId(it.subscriptionId)
+                    } else {
+                        @Suppress("DEPRECATION")
+                        SmsManager.getDefault()
+                    }
+                } ?: run {
+                    @Suppress("DEPRECATION")
+                    SmsManager.getDefault()
+                }
 
                 val parts = smsManager.divideMessage(text)
                 

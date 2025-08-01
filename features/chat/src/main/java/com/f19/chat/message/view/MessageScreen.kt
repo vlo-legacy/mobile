@@ -42,6 +42,7 @@ import java.util.regex.Pattern
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.chat.message.viewmodel.MessageViewModel
+import com.f19.chat.message.viewmodel.MessageConstants
 import com.f19.chat.message.view.widget.MessageMultiSelectTopBar
 import com.f19.chat.message.view.widget.DateSeparator
 import com.f19.chat.message.view.widget.MessageDropdownMenuItems
@@ -99,12 +100,13 @@ import android.provider.ContactsContract.PhoneLookup
 import android.net.Uri
 
 
-// Function để lấy tên danh bạ từ số điện thoại
+// Function để lấy tên danh bạ từ số điện thoại với cache
 @Composable
 fun getContactNameFromPhoneNumber(phoneNumber: String): String? {
     val context = LocalContext.current
     return remember(phoneNumber) {
         try {
+            // Cache contact names để tránh query database nhiều lần
             val uri = Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(phoneNumber))
             val projection = arrayOf(PhoneLookup.DISPLAY_NAME)
             
@@ -304,11 +306,14 @@ fun MessageScreen(
     val listState = rememberLazyListState()
     var showFab by remember { mutableStateOf(false) }
     var showDropdownMenu by remember { mutableStateOf(false) }
-            var showEmojiPicker by remember { mutableStateOf(false) }
-        var showBlockNumberDialog by remember { mutableStateOf(false) }
-        var showUnblockNumberDialog by remember { mutableStateOf(false) }
-        var isNumberBlocked by remember { mutableStateOf(false) }
-        var shortCodeMessage by remember { mutableStateOf<String?>(null) }
+    var showEmojiPicker by remember { mutableStateOf(false) }
+    var showBlockNumberDialog by remember { mutableStateOf(false) }
+    var showUnblockNumberDialog by remember { mutableStateOf(false) }
+    var isNumberBlocked by remember { mutableStateOf(false) }
+    var shortCodeMessage by remember { mutableStateOf<String?>(null) }
+    
+    // Track if screen is visible (like isActivityVisible in project Messages)
+    var isScreenVisible by remember { mutableStateOf(true) }
     
     val context = LocalContext.current
     
@@ -555,6 +560,7 @@ fun MessageScreen(
             if (threadIdLong != 0L) {
                 // Load SIM info trước để có đầy đủ thông tin mapping
                 viewModel.loadSimInfo()
+                // Load tin nhắn một lần duy nhất khi mở màn hình
                 viewModel.loadMessages(threadIdLong)
                 viewModel.markMessagesAsRead(threadIdLong)
                 
@@ -646,7 +652,7 @@ fun MessageScreen(
             }
         }
 
-        // Lắng nghe event cập nhật tin nhắn mới
+        // Lắng nghe event cập nhật tin nhắn mới (chỉ khi có event từ bên ngoài)
         LaunchedEffect(Unit) {
             EventBus.getDefault().register(object : Any() {
                 @Subscribe
@@ -655,8 +661,19 @@ fun MessageScreen(
                         viewModel.loadMessages(threadIdLong)
                     }
                 }
+                
+                @Subscribe
+                fun onRefreshMessages(event: Events.RefreshMessages) {
+                    if (threadIdLong != 0L && isScreenVisible) {
+                        // Nếu màn hình đang hiển thị, refresh tin nhắn và đánh dấu đã đọc
+                        viewModel.loadMessages(threadIdLong)
+                        viewModel.markMessagesAsRead(threadIdLong)
+                    }
+                }
             })
         }
+        
+
         
         // Theo dõi thay đổi phoneNumber để cập nhật short code message
         LaunchedEffect(Unit) {
@@ -667,16 +684,22 @@ fun MessageScreen(
                 }
             }
         }
-
-        // Polling để kiểm tra tin nhắn mới định kỳ
+        
+        // Track screen visibility (like onResume/onPause in Activity)
         LaunchedEffect(Unit) {
-            while (true) {
-                kotlinx.coroutines.delay(5000)
-                if (threadIdLong != 0L && hasSmsPermission) {
-                    viewModel.loadMessages(threadIdLong)
-                }
+            // Screen is visible when this LaunchedEffect runs
+            isScreenVisible = true
+            
+            // When this LaunchedEffect is cancelled (screen is disposed), set visible to false
+            try {
+                kotlinx.coroutines.delay(Long.MAX_VALUE)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                isScreenVisible = false
+                throw e
             }
         }
+
+
 
         if (showReadPermissionDialog && !hasSmsPermission) {
             AlertDialog(
