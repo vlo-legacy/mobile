@@ -755,21 +755,10 @@ fun MessageScreen(
 
         val sheetState = rememberModalBottomSheetState()
 
-        LaunchedEffect(messages, messageText) {
-            if (messages.isNotEmpty()) {
-                listState.animateScrollToItem(messages.size - 1)
-            }
-        }
-
-        // Tự động cuộn xuống tin nhắn mới nhất khi có tin nhắn mới
+        // Luôn scroll xuống cuối khi có tin nhắn
         LaunchedEffect(messages.size) {
             if (messages.isNotEmpty()) {
-                // Chỉ cuộn tự động nếu đang ở cuối danh sách
-                val lastVisibleItem = listState.layoutInfo.visibleItemsInfo.lastOrNull()
-                val isAtBottom = lastVisibleItem?.index == messages.size - 1
-                if (isAtBottom) {
-                    listState.animateScrollToItem(messages.size - 1)
-                }
+                listState.animateScrollToItem(messages.size - 1)
             }
         }
 
