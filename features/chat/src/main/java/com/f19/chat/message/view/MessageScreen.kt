@@ -788,7 +788,8 @@ fun MessageScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues),
+                    .padding(paddingValues)
+                    .imePadding(), // Thêm imePadding để tránh bị che bởi bàn phím
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 // PHẦN 1: Danh sách tin nhắn hoặc EmptyMessageState
@@ -1584,17 +1585,3 @@ fun MessageScreen(
         EmojiCompat.init(config)
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
