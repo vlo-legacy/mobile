@@ -3,6 +3,7 @@ package com.f19.chat.message.view
 import android.content.Intent
 import android.widget.Toast
 import android.content.Context
+import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -50,6 +51,8 @@ import com.f19.chat.message.view.widget.SelectionActionItem
 import com.f19.chat.message.view.widget.MessageItem
 import com.f19.chat.message.view.widget.MessageDefaultSmsWarning
 import com.f19.chat.message.view.widget.EmptyMessageState
+import com.f19.chat.message.view.widget.AttachmentPicker
+import com.f19.chat.message.view.widget.AudioRecordingOptions
 import com.f19.chat.conversation.view.widget.isDefaultSmsApp
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
@@ -307,6 +310,8 @@ fun MessageScreen(
     var showFab by remember { mutableStateOf(false) }
     var showDropdownMenu by remember { mutableStateOf(false) }
     var showEmojiPicker by remember { mutableStateOf(false) }
+    var showAttachmentPicker by remember { mutableStateOf(false) }
+    var showAudioRecordingOptions by remember { mutableStateOf(false) }
     var showBlockNumberDialog by remember { mutableStateOf(false) }
     var showUnblockNumberDialog by remember { mutableStateOf(false) }
     var isNumberBlocked by remember { mutableStateOf(false) }
@@ -1361,7 +1366,11 @@ fun MessageScreen(
                                     painter = painterResource(id = R.drawable.ic_tag),
                                     contentDescription = "Đính kèm",
                                     tint = Color(0xFF9E9E9E),
-                                    modifier = Modifier.size(20.dp)
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .clickable {
+                                            showAttachmentPicker = true
+                                        }
                                 )
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_micro),
@@ -1436,6 +1445,63 @@ fun MessageScreen(
                                 },
                                 onDismiss = {
                                     showEmojiPicker = false
+                                }
+                            )
+                        }
+                        
+                        if (showAttachmentPicker) {
+                            AttachmentPicker(
+                                onDismiss = { showAttachmentPicker = false },
+                                onImageSelected = { uri ->
+                                    // Handle image selection - add to message text
+                                    messageText += "\n[Đã chọn hình ảnh: ${uri.lastPathSegment}]"
+                                    Toast.makeText(context, "Đã chọn hình ảnh", Toast.LENGTH_SHORT).show()
+                                },
+                                onVideoSelected = { uri ->
+                                    // Handle video selection - add to message text
+                                    messageText += "\n[Đã chọn video: ${uri.lastPathSegment}]"
+                                    Toast.makeText(context, "Đã chọn video", Toast.LENGTH_SHORT).show()
+                                },
+                                onAudioSelected = { uri ->
+                                    // Handle audio selection - add to message text
+                                    messageText += "\n[Đã chọn file âm thanh: ${uri.lastPathSegment}]"
+                                    Toast.makeText(context, "Đã chọn file âm thanh", Toast.LENGTH_SHORT).show()
+                                },
+                                onFileSelected = { uri ->
+                                    // Handle file selection - add to message text
+                                    messageText += "\n[Đã chọn file: ${uri.lastPathSegment}]"
+                                    Toast.makeText(context, "Đã chọn file", Toast.LENGTH_SHORT).show()
+                                },
+                                onCameraClick = {
+                                    // Launch camera intent
+                                    val cameraIntent = Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                                    try {
+                                        context.startActivity(cameraIntent)
+                                    } catch (e: Exception) {
+                                        Toast.makeText(context, "Không thể mở camera", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                onVideoRecordClick = {
+                                    // Launch video recording intent
+                                    val videoIntent = Intent(MediaStore.ACTION_VIDEO_CAPTURE)
+                                    try {
+                                        context.startActivity(videoIntent)
+                                    } catch (e: Exception) {
+                                        Toast.makeText(context, "Không thể mở camera quay video", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                onAudioRecordClick = {
+                                    // Show audio recording options dialog
+                                    showAudioRecordingOptions = true
+                                },
+                                onContactSelected = {
+                                    // Launch contact picker
+                                    val contactIntent = Intent(Intent.ACTION_PICK, android.provider.ContactsContract.Contacts.CONTENT_URI)
+                                    try {
+                                        context.startActivity(contactIntent)
+                                    } catch (e: Exception) {
+                                        Toast.makeText(context, "Không thể mở danh bạ", Toast.LENGTH_SHORT).show()
+                                    }
                                 }
                             )
                         }
@@ -1608,6 +1674,33 @@ fun MessageScreen(
                                 color = Color(0xFF666666)
                             )
                         )
+                    }
+                }
+            )
+        }
+        
+        // Audio Recording Options Dialog
+        if (showAudioRecordingOptions) {
+            AudioRecordingOptions(
+                onDismiss = { showAudioRecordingOptions = false },
+                onVoiceRecord = {
+                    // Launch voice recording intent
+                    val voiceIntent = Intent(MediaStore.Audio.Media.RECORD_SOUND_ACTION)
+                    try {
+                        context.startActivity(voiceIntent)
+                    } catch (e: Exception) {
+                        Toast.makeText(context, "Không thể mở ghi âm", Toast.LENGTH_SHORT).show()
+                    }
+                },
+                onAudioFile = {
+                    // Launch audio file picker
+                    val audioIntent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                        type = "audio/*"
+                    }
+                    try {
+                        context.startActivity(audioIntent)
+                    } catch (e: Exception) {
+                        Toast.makeText(context, "Không thể mở chọn file âm thanh", Toast.LENGTH_SHORT).show()
                     }
                 }
             )
