@@ -26,21 +26,95 @@ class MessageActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val threadId = intent.getStringExtra("THREAD_ID") ?: ""
-        Log.d("MessageActivity", "onCreate: threadId=$threadId")
+        val threadId = getThreadIdFromIntent(intent)
+        val phoneNumber = getPhoneNumberFromIntent(intent)
+        Log.d("MessageActivity", "onCreate: threadId=$threadId, phoneNumber=$phoneNumber")
         setContent {
             TrueCallerAppTheme {
                 navController = rememberNavController()
                 val viewModel: MessageViewModel = hiltViewModel()
+                
+                // Nếu có phoneNumber từ intent, set ngay lập tức
+                if (!phoneNumber.isNullOrEmpty()) {
+                    viewModel.setPhoneNumberForThread(threadId.toLongOrNull() ?: 0L, phoneNumber)
+                }
+                
                 MessageNavHost(navController = navController, viewModel = viewModel, threadId = threadId)
             }
+        }
+    }
+    
+    private fun getPhoneNumberFromIntent(intent: Intent): String? {
+        val data = intent.data
+        if (data != null) {
+            val scheme = data.scheme
+            if (scheme == "sms" || scheme == "smsto") {
+                return data.schemeSpecificPart
+            }
+            if (scheme == "tel") {
+                return data.schemeSpecificPart
+            }
+        }
+        return null
+    }
+    
+    private fun getThreadIdFromIntent(intent: Intent): String {
+        // Thử lấy từ extras trước (cho internal navigation)
+        val threadIdFromExtra = intent.getStringExtra("THREAD_ID")
+        if (!threadIdFromExtra.isNullOrEmpty()) {
+            return threadIdFromExtra
+        }
+        
+        // Thử lấy từ URI data (cho SMS intent từ app khác)
+        val data = intent.data
+        if (data != null) {
+            Log.d("MessageActivity", "Intent data: $data")
+            val scheme = data.scheme
+            val host = data.host
+            val path = data.path
+            
+            // Xử lý SMS URI: sms:+84123456789 hoặc smsto:+84123456789
+            if (scheme == "sms" || scheme == "smsto") {
+                val phoneNumber = data.schemeSpecificPart
+                if (!phoneNumber.isNullOrEmpty()) {
+                    Log.d("MessageActivity", "Phone number from SMS intent: $phoneNumber")
+                    // Tạo threadId từ số điện thoại (hoặc tìm threadId hiện có)
+                    return createOrGetThreadId(phoneNumber)
+                }
+            }
+            
+            // Xử lý tel URI: tel:+84123456789
+            if (scheme == "tel") {
+                val phoneNumber = data.schemeSpecificPart
+                if (!phoneNumber.isNullOrEmpty()) {
+                    Log.d("MessageActivity", "Phone number from TEL intent: $phoneNumber")
+                    return createOrGetThreadId(phoneNumber)
+                }
+            }
+        }
+        
+        return ""
+    }
+    
+    private fun createOrGetThreadId(phoneNumber: String): String {
+        Log.d("MessageActivity", "Creating/getting threadId for: $phoneNumber")
+        
+        try {
+            // Sử dụng Android's Threads API để lấy hoặc tạo threadId
+            val threadId = android.provider.Telephony.Threads.getOrCreateThreadId(this, setOf(phoneNumber))
+            Log.d("MessageActivity", "Got threadId: $threadId for phone: $phoneNumber")
+            return threadId.toString()
+        } catch (e: Exception) {
+            Log.e("MessageActivity", "Error getting threadId for $phoneNumber", e)
+            // Fallback: tạo threadId từ phoneNumber
+            return phoneNumber
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val threadId = intent.getStringExtra("THREAD_ID") ?: ""
+        val threadId = getThreadIdFromIntent(intent)
         Log.d("MessageActivity", "onNewIntent: threadId=$threadId")
         if (threadId.isNotEmpty()) {
             // Điều hướng đến MessageScreen với threadId mới
