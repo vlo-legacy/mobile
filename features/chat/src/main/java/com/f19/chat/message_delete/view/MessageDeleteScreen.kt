@@ -14,7 +14,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.compose.ui.platform.LocalContext
+import com.f19.chat.message_delete.util.MessageDeleteUtil
 import com.f19.chat.message_delete.viewmodel.MessageDeleteViewModel
+import android.content.Context
+import android.util.Log
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,8 +27,9 @@ fun MessageDeleteScreen(
     viewModel: MessageDeleteViewModel
 ) {
     val state by viewModel.state.collectAsState()
-    val otpOptions = listOf("1 ngày", "7 ngày", "15 ngày", "Không bao giờ")
-    val spamOptions = listOf("1 ngày", "7 ngày", "15 ngày", "Không bao giờ")
+    val context = LocalContext.current
+    val otpOptions = listOf("1 phút", "1 ngày", "7 ngày", "15 ngày", "Không bao giờ")
+    val spamOptions = listOf("1 phút", "1 ngày", "7 ngày", "15 ngày", "Không bao giờ")
 
     Scaffold(
         topBar = {
@@ -139,6 +144,44 @@ fun MessageDeleteScreen(
                     )
                 }
             }
+            
+            Spacer(modifier = Modifier.height(20.dp))
+            
+            // Test button - Tạo tin nhắn test trực tiếp
+            Button(
+                onClick = { 
+                    // Test trực tiếp trên màn hình này
+                    testAutoDelete(context, state.otpDeleteOption, state.spamDeleteOption)
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2196F3))
+            ) {
+                Text("🧪 Test Auto Delete (1 phút)")
+            }
         }
     }
+}
+
+// Function test tự động xóa
+private fun testAutoDelete(context: Context, otpOption: String, spamOption: String) {
+    Log.d("TestAutoDelete", "=== TEST AUTO DELETE ===")
+    Log.d("TestAutoDelete", "OTP Option: '$otpOption'")
+    Log.d("TestAutoDelete", "Spam Option: '$spamOption'")
+    
+    // Tạo tin nhắn OTP test
+    val otpMessageId = "test_otp_${System.currentTimeMillis()}"
+    MessageDeleteUtil.scheduleMessageDelete(context, otpMessageId, "OTP", otpOption)
+    Log.d("TestAutoDelete", "✅ Created OTP test message: $otpMessageId, will delete in: $otpOption")
+    
+    // Tạo tin nhắn Spam test
+    val spamMessageId = "test_spam_${System.currentTimeMillis()}"
+    MessageDeleteUtil.scheduleMessageDelete(context, spamMessageId, "SPAM", spamOption)
+    Log.d("TestAutoDelete", "✅ Created SPAM test message: $spamMessageId, will delete in: $spamOption")
+    
+    // Hiển thị thông báo
+    android.widget.Toast.makeText(
+        context,
+        "Đã tạo tin nhắn test!\nOTP: $otpOption\nSpam: $spamOption\nKiểm tra log để theo dõi",
+        android.widget.Toast.LENGTH_LONG
+    ).show()
 }
