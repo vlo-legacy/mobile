@@ -71,6 +71,7 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.play.services.location)
     implementation(libs.play.services.maps)
+    implementation(libs.androidx.compose.foundation)
     kapt(libs.hilt.android.compiler)
 
     // Navigation

@@ -25,6 +25,7 @@ import com.f19.auth.check_otp_screen.ui.viewmodel.OtpCheckViewModel
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.common.utils.formatTimeFromSeconds
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.otpview.OtpInputField
 import com.f19.resource.R
@@ -44,7 +45,7 @@ fun OtpCheckScreen(
     val focusRequesters = remember { List(5) { FocusRequester() } }
     val focusManager = LocalFocusManager.current
     val keyboardManager = LocalSoftwareKeyboardController.current
-    var resendTimer by remember { mutableStateOf(20) }
+    var resendTimer by remember { mutableStateOf(180) }
     var isTimerActive by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         Log.d("OtpCheckScreen", "phoneNumber: $phoneNumber")
@@ -248,19 +249,34 @@ fun OtpCheckScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     if (isTimerActive) {
-                        Text(
-                            text = "Bạn có thể yêu cầu gửi lại sau: ${
-                                resendTimer.toString().padStart(2, '0')
-                            } s",
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                lineHeight = 20.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(400),
-                                color = Color(0xFF595959),
-                                textAlign = TextAlign.Center
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = "Bạn có thể yêu cầu gửi lại sau: ",
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF595959),
+                                    textAlign = TextAlign.Center
+                                )
                             )
-                        )
+                            Text(
+                                text = "${formatTimeFromSeconds(resendTimer)}s",
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF24A85D),
+                                    textAlign = TextAlign.Center
+                                )
+                            )
+                        }
                     } else {
                         Text(
                             "Chưa nhận được mã OTP?",

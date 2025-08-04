@@ -70,6 +70,7 @@ androidxWorkVersion="2.10.2"
 androidxHiltWorkVersion="1.1.0"
 playServicesLocationVersion = "21.3.0"
 playServicesMapsVersion = "19.2.0"
+foundationVersion = "1.8.3"
 [libraries]
 androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayoutCompose" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -158,6 +159,7 @@ glide-compiler = { module = "com.github.bumptech.glide:compiler", version.ref = 
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocationVersion" }
 play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMapsVersion" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation", version.ref = "foundationVersion" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
