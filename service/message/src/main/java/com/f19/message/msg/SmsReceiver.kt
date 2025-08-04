@@ -80,7 +80,7 @@ class SmsReceiver : BroadcastReceiver() {
                 android.util.Log.d("SmsReceiver", "Inserted SMS with messageId=$messageId")
 
                 // Kiểm tra số có phải spam không
-                val isSpam = SpamHelper(context).checkSpamSync(address.toStandardPhoneNumber())
+                val isSpam = SpamHelper(context).checkSpamSync(address.toStandardPhoneNumber()).isBlocked
                 
                 // Kiểm tra số có bị chặn không (sử dụng coroutine để gọi suspend function)
                 val isBlocked = kotlinx.coroutines.runBlocking {
@@ -90,7 +90,7 @@ class SmsReceiver : BroadcastReceiver() {
                 android.util.Log.d("SmsReceiver", "SMS check: address=$address, isSpam=$isSpam, isBlocked=$isBlocked")
                 
                 // Nếu là spam, lưu vào SpamMemoryManager
-                if (isSpam.isBlocked) {
+                if (isSpam) {
                     SpamMemoryManager.addSpamNumber(context, address)
                     android.util.Log.d("SmsReceiver", "Spam number $address added to memory, no notification shown")
                 } else {
