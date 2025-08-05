@@ -69,10 +69,6 @@ setup-android-sdk:
     - echo "y" | sdkmanager --licenses
     - sdkmanager "platform-tools" "platforms;android-$ANDROID_COMPILE_SDK" "build-tools;$ANDROID_BUILD_TOOLS"
     - echo "Android SDK setup completed"
-  artifacts:
-    paths:
-      - android-sdk/
-    expire_in: 1 hour
 
 # Build debug APK (for testing)
 build-debug:
@@ -89,10 +85,6 @@ build-debug:
     - export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
     - ./gradlew assembleDebug --stacktrace
     - echo "Debug build completed"
-  artifacts:
-    paths:
-      - app/build/outputs/apk/debug/app-debug.apk
-    expire_in: 1 week
 
 # Build release APK
 build-release:
@@ -111,10 +103,6 @@ build-release:
     - if [ -n "$KEYSTORE_BASE64" ]; then echo "Using keystore from environment variable..."; echo "$KEYSTORE_BASE64" | base64 -d > app/keystore.jks; export KEYSTORE_PATH="app/keystore.jks"; else echo "No keystore provided, building unsigned APK..."; export KEYSTORE_PATH=""; fi
     - ./gradlew assembleRelease --stacktrace
     - echo "Release build completed"
-  artifacts:
-    paths:
-      - app/build/outputs/apk/release/app-release.apk
-    expire_in: 1 week
 
 
 # Package and prepare for distribution
@@ -132,10 +120,6 @@ package-release:
     - mkdir -p dist/
     - cp app/build/outputs/apk/release/app-release.apk "dist/app-release-${CI_COMMIT_SHORT_SHA}.apk"
     - echo "Release packaged successfully"
-  artifacts:
-    paths:
-      - dist/
-    expire_in: 30 days
 
 # Upload release to MinIO
 upload-to-minio:
