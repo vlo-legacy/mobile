@@ -1,12 +1,10 @@
 package com.f19.chat.conversation.viewmodel
 
 import android.annotation.SuppressLint
-import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.net.Uri.withAppendedPath
-import android.os.Build
 import android.provider.ContactsContract.PhoneLookup
 import android.provider.Telephony
 import androidx.core.content.ContextCompat
@@ -15,6 +13,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
+import com.f19.chat.conversation.session.ConversationSession
 import com.f19.chat.conversation.state.ConversationState
 import com.f19.common.BlockedNumbersManager
 import com.f19.common.SpamMemoryManager
@@ -635,16 +634,4 @@ class ConversationViewModel @Inject constructor(
         _state.value = _state.value.copy(selectedItems = emptySet())
     }
 
-}
-object ConversationSession {
-    var isAuthenticatedInSession: Boolean = false
-        private set
-
-    fun setAuthenticated(authenticated: Boolean) {
-        isAuthenticatedInSession = authenticated
-    }
-
-    fun reset() {
-        isAuthenticatedInSession = false
-    }
 }

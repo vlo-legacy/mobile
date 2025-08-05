@@ -1,9 +1,6 @@
 package com.f19.chat.conversation.view.widget
 
-import android.app.role.RoleManager
-import android.content.Context
-import android.os.Build
-import android.provider.Telephony
+import com.f19.common.utils.formatTime
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -41,10 +38,6 @@ import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.common.utils.UIConstants
 import com.f19.resource.R
 import fzPoppins
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -62,37 +55,37 @@ fun ConversationItem(
             conversation.contactName ?: conversation.phoneNumber
         }
     }
-    
+
     val avatarText by remember(displayName) {
         derivedStateOf {
             displayName.take(2).uppercase()
         }
     }
-    
+
     val formattedTime by remember(conversation.timestamp) {
         derivedStateOf {
             formatTime(conversation.timestamp)
         }
     }
-    
+
     val hasUnread by remember(conversation.unreadCount) {
         derivedStateOf {
             conversation.unreadCount > 0
         }
     }
-    
+
     val textColor by remember(hasUnread) {
         derivedStateOf {
             if (hasUnread) Color.Black else Color.Gray
         }
     }
-    
+
     val titleColor by remember(hasUnread) {
         derivedStateOf {
             if (hasUnread) Color.Black else Color.Gray
         }
     }
-    
+
     val timeColor by remember(hasUnread) {
         derivedStateOf {
             if (hasUnread) Color.Black else Color.Gray
@@ -208,78 +201,4 @@ fun ConversationItem(
     }
 }
 
-// Helper function để format time với performance optimization
-private fun formatTime(timestamp: Long): String {
-    val date = Date(timestamp)
-    val now = Date()
-    val diff = now.time - date.time
-    
-    return when {
-        diff < 60 * 1000 -> "Vừa xong"
-        diff < 60 * 60 * 1000 -> "${diff / (60 * 1000)} phút"
-        diff < 24 * 60 * 60 * 1000 -> "${diff / (60 * 60 * 1000)} giờ"
-        else -> SimpleDateFormat("dd/MM", Locale.getDefault()).format(date)
-    }
-}
-
-fun formatTimestamp(timestamp: Long): String {
-    val currentDate = Calendar.getInstance().time
-    val messageDate = Date(timestamp)
-    val calendar = Calendar.getInstance().apply { time = messageDate }
-    val today = Calendar.getInstance().apply {
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    val yesterday = Calendar.getInstance().apply {
-        add(Calendar.DAY_OF_YEAR, -1)
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    val oneWeekAgo = Calendar.getInstance().apply {
-        add(Calendar.DAY_OF_YEAR, -7)
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-
-    return when {
-        calendar.timeInMillis >= today.timeInMillis -> {
-            val formatter = SimpleDateFormat("HH:mm", Locale.getDefault())
-            formatter.format(messageDate)
-        }
-        calendar.timeInMillis >= yesterday.timeInMillis -> "Hôm qua"
-        calendar.timeInMillis >= oneWeekAgo.timeInMillis -> {
-            val dayOfWeek = when (calendar.get(Calendar.DAY_OF_WEEK)) {
-                Calendar.MONDAY -> "Th 2"
-                Calendar.TUESDAY -> "Th 3"
-                Calendar.WEDNESDAY -> "Th 4"
-                Calendar.THURSDAY -> "Th 5"
-                Calendar.FRIDAY -> "Th 6"
-                Calendar.SATURDAY -> "Th 7"
-                Calendar.SUNDAY -> "CN"
-                else -> ""
-            }
-            dayOfWeek
-        }
-        else -> {
-            val formatter = SimpleDateFormat("dd 'thg' M", Locale.getDefault())
-            formatter.format(messageDate)
-        }
-    }
-}
-
-fun isDefaultSmsApp(context: Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        val roleManager = context.getSystemService(RoleManager::class.java)!!
-        roleManager.isRoleHeld(RoleManager.ROLE_SMS)
-    } else {
-        val defaultSmsPackage = Telephony.Sms.getDefaultSmsPackage(context)
-        defaultSmsPackage == context.packageName
-    }
-}
 
