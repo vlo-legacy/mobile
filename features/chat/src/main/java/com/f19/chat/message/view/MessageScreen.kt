@@ -53,11 +53,11 @@ import com.f19.chat.message.view.widget.MessageDefaultSmsWarning
 import com.f19.chat.message.view.widget.EmptyMessageState
 import com.f19.chat.message.view.widget.AttachmentPicker
 import com.f19.chat.message.view.widget.AudioRecordingOptions
-import com.f19.chat.conversation.view.widget.isDefaultSmsApp
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
+import com.f19.common.utils.isDefaultSmsApp
 import com.f19.chat.R as ChatR
 import fzPoppins
 import kotlinx.coroutines.launch
@@ -70,7 +70,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
@@ -103,7 +102,6 @@ import android.provider.ContactsContract.PhoneLookup
 import android.net.Uri
 
 
-// Function để lấy tên danh bạ từ số điện thoại với cache
 @Composable
 fun getContactNameFromPhoneNumber(phoneNumber: String): String? {
     val context = LocalContext.current
@@ -112,7 +110,7 @@ fun getContactNameFromPhoneNumber(phoneNumber: String): String? {
             // Cache contact names để tránh query database nhiều lần
             val uri = Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(phoneNumber))
             val projection = arrayOf(PhoneLookup.DISPLAY_NAME)
-            
+
             context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
                 if (cursor.moveToFirst()) {
                     val nameIndex = cursor.getColumnIndex(PhoneLookup.DISPLAY_NAME)

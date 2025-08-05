@@ -4,11 +4,6 @@ import android.app.role.RoleManager
 import android.content.Context
 import android.os.Build
 import android.provider.Telephony
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-
 
 
 fun isDefaultSmsApp(context: Context): Boolean {
