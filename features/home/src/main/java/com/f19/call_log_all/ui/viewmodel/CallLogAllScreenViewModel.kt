@@ -58,8 +58,8 @@ class CallLogAllScreenViewModel @Inject constructor(
                 // Filter theo SIM nếu cần
                 val filteredCallLogs = when (_uiState.value.selectedFilter) {
                     CallFilter.ALL -> allCallLogs
-                    CallFilter.SIM1 -> allCallLogs.filter { it.simSlot == 1 }
-                    CallFilter.SIM2 -> allCallLogs.filter { it.simSlot == 2 }
+                    CallFilter.SIM1 -> allCallLogs.filter { it.simSlot == 0 }
+                    CallFilter.SIM2 -> allCallLogs.filter { it.simSlot == 1 }
                 }
                 
                 val groupedCallLogs = groupCallLogsByDate(filteredCallLogs)

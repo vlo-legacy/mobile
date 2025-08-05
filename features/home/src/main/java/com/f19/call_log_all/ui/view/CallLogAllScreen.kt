@@ -1,5 +1,6 @@
 package com.f19.call_log_all.ui.view
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -8,6 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+//import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Phone
@@ -30,6 +32,7 @@ import com.f19.call_log_all.utils.DateFormatter
 import com.f19.resource.R
 import com.f19.local.model.CallType
 import java.util.*
+import androidx.compose.material3.Icon
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,7 +42,7 @@ fun CallLogAllScreen(
     phoneNumber: String = "",
 ) {
     val state by viewModel.state.collectAsState()
-    
+
     LaunchedEffect(phoneNumber) {
         if (phoneNumber.isNotEmpty()) {
             viewModel.onEvent(CallLogAllScreenEvent.LoadCallLogs(phoneNumber))
@@ -47,6 +50,7 @@ fun CallLogAllScreen(
     }
 
     Scaffold(
+//        containerColor = Color.White,
         topBar = {
             CallLogHeader(
                 contactName = state.contactName,
@@ -59,7 +63,6 @@ fun CallLogAllScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black)
                 .padding(paddingValues)
         ) {
             // Filter buttons
@@ -69,7 +72,7 @@ fun CallLogAllScreen(
                     viewModel.onEvent(CallLogAllScreenEvent.FilterChanged(filter))
                 }
             )
-            
+
             // Call log list
             if (state.isLoading) {
                 Box(
@@ -100,41 +103,43 @@ private fun CallLogHeader(
     onBackClick: () -> Unit,
     onMenuClick: () -> Unit
 ) {
-    Surface(
+    Box(
         modifier = Modifier.fillMaxWidth(),
-        color = Color.Black
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(16.dp),
+                .statusBarsPadding(),
+//                .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Back button
             IconButton(onClick = onBackClick) {
                 Icon(
-                    imageVector = Icons.Default.ArrowBack,
+                    painter = painterResource(R.drawable.ic_back),
                     contentDescription = "Back",
-                    tint = Color.White
+                    tint = Color.Black
                 )
             }
-            
+
+            Spacer(modifier = Modifier.size(20.dp))
+
             // Contact avatar
             Box(
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF2196F3)),
+                    .background(Color.Gray.copy(alpha = 0.7f)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = contactInitial,
-                    color = Color.White,
+                    color = Color.Black,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
-            
+
             // Contact info
             Column(
                 modifier = Modifier
@@ -143,23 +148,23 @@ private fun CallLogHeader(
             ) {
                 Text(
                     text = contactName,
-                    color = Color.White,
+                    color = Color.Black,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = "Lịch sử Cuộc gọi",
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = Color.Black.copy(alpha = 0.7f),
                     fontSize = 14.sp
                 )
             }
-            
+
             // Menu button
             IconButton(onClick = onMenuClick) {
                 Icon(
                     imageVector = Icons.Default.MoreVert,
                     contentDescription = "Menu",
-                    tint = Color.White
+                    tint = Color.Black
                 )
             }
         }
@@ -202,25 +207,30 @@ private fun FilterButton(
     onClick: () -> Unit
 ) {
     Surface(
-        modifier = Modifier
-//            .weight(1f)
+        modifier = Modifier.height(32.dp)
             .clickable { onClick() },
-        shape = RoundedCornerShape(20.dp),
-        color = if (isSelected) Color(0xFF2196F3) else Color.Transparent,
-        border = if (!isSelected) {
-            androidx.compose.foundation.BorderStroke(1.dp, Color.Gray.copy(alpha = 0.3f))
-        } else null
+        shape = RoundedCornerShape(100.dp),
+        color =
+        if (isSelected)
+            Color(0xFF24A85D)
+        else Color.Transparent,
+        border = BorderStroke(
+            1.dp,
+            if (isSelected) Color.Transparent else Color(0xFF24A85D)
+        ),
     ) {
         Row(
             modifier = Modifier
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
-                imageVector = Icons.Default.Phone,
+                painter = painterResource(R.drawable.call),
                 contentDescription = null,
-                tint = if (isSelected) Color.White else Color.Gray,
+                tint = if (isSelected) Color(0xffffffff) else Color(
+                    0xff24A85D
+                ),
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
@@ -239,19 +249,24 @@ private fun CallLogGroupItem(callLogGroup: com.f19.call_log_all.ui.state.CallLog
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
-        color = Color(0xFF1E1E1E)
+        border = BorderStroke(
+            1.dp,
+            color = Color(0x1A000000),
+//            shape = RoundedCornerShape(20.dp)
+        ),
+        color = Color.White
     ) {
         Column(
             modifier = Modifier.padding(16.dp)
         ) {
             Text(
                 text = callLogGroup.dateLabel,
-                color = Color.White.copy(alpha = 0.7f),
+                color = Color.Black.copy(alpha = 0.7f),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
-            
+
             callLogGroup.calls.forEach { callLog ->
                 CallLogItem(callLog = callLog)
                 if (callLog != callLogGroup.calls.last()) {
@@ -294,14 +309,14 @@ private fun CallLogItem(callLog: com.f19.local.model.CallLogEntry) {
             CallType.BLOCKED -> R.drawable.ic_call_blocked to Color(0xff6B7280)
             CallType.REJECTED -> R.drawable.ic_call_missed to Color(0xffE23744)
         }
-        
+
         Icon(
             painter = painterResource(id = iconRes),
             contentDescription = null,
             tint = iconColor,
             modifier = Modifier.size(20.dp)
         )
-        
+
         // Call details
         Column(
             modifier = Modifier
@@ -310,48 +325,55 @@ private fun CallLogItem(callLog: com.f19.local.model.CallLogEntry) {
         ) {
             Text(
                 text = getCallTypeText(callLog.type, callLog.count),
-                color = Color.White,
+                color = Color.Black,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium
             )
-            Text(
-                text = callLog.number,
-                color = Color.White.copy(alpha = 0.7f),
-                fontSize = 12.sp
-            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Row (verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,){
+                val simIconRes = when (callLog.simSlot) {
+                    0 -> R.drawable.ic_simcard_1
+                    1 -> R.drawable.ic_simcard_2
+                    else -> R.drawable.ic_simcard_1
+                }
+                Icon(
+                    painter = painterResource(id = simIconRes),
+                    contentDescription = "SIM ${callLog.simSlot}",
+                    tint = Color.Black.copy(alpha = 0.6f),
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.size(4.dp))
+                Text(
+                    text = callLog.number,
+                    color = Color.Black.copy(alpha = 0.7f),
+                    fontSize = 12.sp
+                )
+            }
         }
-        
+
         // Time, duration and SIM icon
         Column(
             horizontalAlignment = Alignment.End
         ) {
             Text(
                 text = DateFormatter.formatTime(callLog.timestamp, Locale.getDefault()),
-                color = Color.White.copy(alpha = 0.7f),
+                color = Color.Black.copy(alpha = 0.7f),
                 fontSize = 12.sp
             )
             // Hiển thị duration nếu cuộc gọi có thời lượng và không phải missed/blocked
-            if (callLog.duration > 0 && callLog.type !in listOf(CallType.MISSED, CallType.BLOCKED, CallType.REJECTED)) {
+            if (callLog.duration > 0 && callLog.type !in listOf(
+                    CallType.MISSED,
+                    CallType.BLOCKED,
+                    CallType.REJECTED
+                )
+            ) {
                 Text(
                     text = formatDuration(callLog.duration),
-                    color = Color.White.copy(alpha = 0.7f),
+                    color = Color.Black.copy(alpha = 0.7f),
                     fontSize = 12.sp
                 )
             }
         }
-        
-        // SIM icon
-        Spacer(modifier = Modifier.width(8.dp))
-        val simIconRes = when (callLog.simSlot) {
-            1 -> R.drawable.ic_simcard_1
-            2 -> R.drawable.ic_simcard_2
-            else -> R.drawable.ic_simcard_1
-        }
-        Icon(
-            painter = painterResource(id = simIconRes),
-            contentDescription = "SIM ${callLog.simSlot}",
-            tint = Color.White.copy(alpha = 0.6f),
-            modifier = Modifier.size(16.dp)
-        )
+
     }
 }

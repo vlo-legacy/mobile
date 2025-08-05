@@ -1,9 +1,13 @@
 package com.f19.local.repository
 
 import android.app.Application
+import android.content.Context
 import android.provider.CallLog
 import android.net.Uri
 import android.provider.ContactsContract
+import android.telecom.PhoneAccount
+import android.telecom.PhoneAccountHandle
+import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 
 import com.f19.local.model.CallLogEntry
@@ -130,7 +134,9 @@ class CallLogRepository(private val app: Application) {
             CallLog.Calls.DATE,
             CallLog.Calls.CACHED_NAME,
             CallLog.Calls.CACHED_PHOTO_URI,
-            CallLog.Calls.DURATION
+            CallLog.Calls.DURATION,
+            "subscription_id",
+            CallLog.Calls.PHONE_ACCOUNT_ID
         )
 
         // Tìm kiếm theo số điện thoại (có thể có các format khác nhau)
@@ -157,6 +163,8 @@ class CallLogRepository(private val app: Application) {
             val idxName  = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_NAME)
             val idxPhoto = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_PHOTO_URI)
             val idxDuration = c.getColumnIndexOrThrow(CallLog.Calls.DURATION)
+            val idxSubscriptionId = c.getColumnIndex("subscription_id")
+            val idxPhoneAccountId = c.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_ID)
 
             var count = 0
             while (c.moveToNext() && count < limit) {
@@ -166,6 +174,9 @@ class CallLogRepository(private val app: Application) {
                 val dateMs   = c.getLong(idxDate)
                 val duration = c.getInt(idxDuration)
                 val rawName  = c.getString(idxName)
+
+                val subscriptionId = if (idxSubscriptionId != -1) c.getInt(idxSubscriptionId) else null
+                val phoneAccountId = if (idxPhoneAccountId != -1) c.getString(idxPhoneAccountId) else null
                 
                 // Logic tương tự RecentsHelper để lấy tên
                 var name = if (!rawName.isNullOrEmpty() && rawName != "-1") {
@@ -201,8 +212,13 @@ class CallLogRepository(private val app: Application) {
                 }
 
                 // Xác định SIM slot (mặc định là 1)
-                val simSlot = getSimSlotFromCallId(id)
-
+//                val simSlot = getSimSlotFromCallId(id)
+                val simSlot = when {
+                    subscriptionId != null -> getSimSlotBySubId(app, subscriptionId) ?: 1
+                    phoneAccountId?.contains("1") == true -> 1
+                    phoneAccountId?.contains("2") == true -> 2
+                    else -> 1
+                }
                 // Random data
                 val isVloAccRandom = Random.nextInt(0, 10) < 3
                 val isFraudRandom  = Random.nextInt(0, 10) < 1
@@ -255,7 +271,9 @@ class CallLogRepository(private val app: Application) {
             CallLog.Calls.DATE,
             CallLog.Calls.CACHED_NAME,
             CallLog.Calls.CACHED_PHOTO_URI,
-            CallLog.Calls.DURATION
+            CallLog.Calls.DURATION,
+            "subscription_id",
+            CallLog.Calls.PHONE_ACCOUNT_ID
         )
 
         // Tìm kiếm theo số điện thoại (có thể có các format khác nhau)
@@ -283,6 +301,8 @@ class CallLogRepository(private val app: Application) {
             val idxName  = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_NAME)
             val idxPhoto = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_PHOTO_URI)
             val idxDuration = c.getColumnIndexOrThrow(CallLog.Calls.DURATION)
+            val idxSubscriptionId = c.getColumnIndex("subscription_id")
+            val idxPhoneAccountId = c.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_ID)
 
             while (c.moveToNext()) {
                 val id       = c.getString(idxId)
@@ -294,6 +314,9 @@ class CallLogRepository(private val app: Application) {
                 val name     = if (!rawName.isNullOrBlank()) rawName else lookupContactName(resolver, number)
                 val rawPhoto = c.getString(idxPhoto)
 
+                val subscriptionId = if (idxSubscriptionId != -1) c.getInt(idxSubscriptionId) else null
+                val phoneAccountId = if (idxPhoneAccountId != -1) c.getString(idxPhoneAccountId) else null
+
                 val type = when (typeInt) {
                     CallLog.Calls.OUTGOING_TYPE -> CallType.OUTGOING
                     CallLog.Calls.INCOMING_TYPE -> CallType.INCOMING
@@ -304,7 +327,13 @@ class CallLogRepository(private val app: Application) {
                 }
 
                 // Xác định SIM slot (mặc định là 1)
-                val simSlot = getSimSlotFromCallId(id)
+//                val simSlot = getSimSlotFromCallId(id)
+                val simSlot = when {
+                    subscriptionId != null -> getSimSlotBySubId(app, subscriptionId) ?: 1
+                    phoneAccountId?.contains("1") == true -> 1
+                    phoneAccountId?.contains("2") == true -> 2
+                    else -> 1
+                }
 
                 // Random data
                 val isVloAccRandom = Random.nextInt(0, 10) < 3
@@ -340,6 +369,18 @@ class CallLogRepository(private val app: Application) {
             }
         }
         result
+    }
+
+    fun getSimSlotBySubId(context: Context, subId: Int): Int? {
+        return try {
+            val subscriptionManager = context.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE)
+                    as android.telephony.SubscriptionManager
+            subscriptionManager.activeSubscriptionInfoList?.find {
+                it.subscriptionId == subId
+            }?.simSlotIndex
+        } catch (e: Exception) {
+            null
+        }
     }
 
 
