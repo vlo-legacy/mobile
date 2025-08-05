@@ -74,6 +74,7 @@ fun ViewProfileScreen(
 
     val state by viewModel.state.collectAsState()
 
+    // Không cần SideEffect nữa vì đã điều hướng trực tiếp trong callback
 
     val type = state.dataViewProfile?.typeCode()
 
@@ -256,7 +257,20 @@ fun ViewProfileScreen(
                                     ProfileActionButton(
                                         R.drawable.ic_messages,
                                         "Tin Nhắn",
-                                        {},
+                                        {
+                                            val currentPhoneNumber = state.dataViewProfile?.phoneNumber ?: phoneNumber
+                                            // Sử dụng callback pattern để điều hướng
+                                            viewModel.navigateToConversationWithCallback(
+                                                phoneNumber = currentPhoneNumber,
+                                                onSuccess = { threadId ->
+                                                    navController.navigate("message/$threadId")
+                                                },
+                                                onError = { errorMessage ->
+                                                    // TODO: Hiển thị toast hoặc snackbar với error message
+                                                    android.util.Log.e("ViewProfileScreen", "Navigation error: $errorMessage")
+                                                }
+                                            )
+                                        },
                                         type != null && type > 1
                                     )
                                     ProfileActionButton(

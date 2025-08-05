@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.key
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -40,10 +41,10 @@ import coil.compose.AsyncImage
 import com.f19.phone.ui.viewmodel.PhoneScreenViewModel
 import com.f19.resource.R
 import fzPoppins
-import org.burnoutcrew.reorderable.ReorderableItem
-import org.burnoutcrew.reorderable.detectReorderAfterLongPress
-import org.burnoutcrew.reorderable.rememberReorderableLazyGridState
-import org.burnoutcrew.reorderable.reorderable
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyGridState
+//import sh.calvin.reorderable.reorderable
+import sh.calvin.reorderable.rememberReorderableLazyGridState
 
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -52,69 +53,78 @@ fun FavoriteContacts(
     vm: PhoneScreenViewModel,
     modifier: Modifier = Modifier,
 ) {
-    val state = rememberReorderableLazyGridState(onMove = vm::moveFavorite, canDragOver = vm::isFavoriteDragEnabled)
-    var selectedItem by remember { mutableStateOf<ItemData?>(null) }
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(3),
-        state = state.gridState,
-        contentPadding = PaddingValues(horizontal = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = modifier
-            .fillMaxSize()
-            .reorderable(state)
-    ) {
-        items(vm.dragFavoriteList, { it.key }) { item ->
-            if(item.isLocked){
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .aspectRatio(1f)
-                            .background(Color(0xFFF0F0F0), shape = CircleShape)
-                            .clip(CircleShape)
-                            .clickable { /* TODO: open add screen */ }
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_add),
-                            modifier= Modifier.fillMaxSize(),
-                            contentDescription = null,
-                        )
-                    }
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text(
-                        text = "Thêm",
-                        textAlign = TextAlign.Center,
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = Color(0xff374151),
-                        )
-                    )
-                }
-            }else{
-                ReorderableItem(state, item.key) { isDragging ->
-                    DraggableContactItem(
-                        item=item,
-                        onClick = {
-                            selectedItem = item
-                        },
-                        state=state
-                    )
-                }
-            }
-        }
-    }
-
-    selectedItem?.let { item ->
-        ContactOptionsDialog(
-            contact = item,
-            onDismiss = { selectedItem = null },
-            onRemove = {
-                vm.removeFavoriteItem(item)
-                selectedItem = null
-            }
-        )
-    }
+//    val state = rememberReorderableLazyGridState(
+//        onMove = { fromIndex, toIndex ->
+//            vm.moveFavorite(fromIndex, toIndex)
+//        }
+//    )
+//    var selectedItem by remember { mutableStateOf<ItemData?>(null) }
+//
+//    LazyVerticalGrid(
+//        columns = GridCells.Fixed(3),
+//        state = state.gridState,
+//        contentPadding = PaddingValues(horizontal = 12.dp),
+//        verticalArrangement = Arrangement.spacedBy(12.dp),
+//        horizontalArrangement = Arrangement.spacedBy(12.dp),
+//        modifier = modifier
+//            .fillMaxSize()
+//            .reorderable(state)
+//    ) {
+//        items(vm.dragFavoriteList, { it.key }) { item ->
+//            if(item.isLocked){
+//                key(item.key) {
+//                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+//                        Box(
+//                            contentAlignment = Alignment.Center,
+//                            modifier = Modifier
+//                                .aspectRatio(1f)
+//                                .background(Color(0xFFF0F0F0), shape = CircleShape)
+//                                .clip(CircleShape)
+//                                .clickable { /* TODO: open add screen */ }
+//                        ) {
+//                            Image(
+//                                painter = painterResource(id = R.drawable.ic_add),
+//                                modifier= Modifier.fillMaxSize(),
+//                                contentDescription = null,
+//                            )
+//                        }
+//                        Spacer(modifier = Modifier.size(8.dp))
+//                        Text(
+//                            text = "Thêm",
+//                            textAlign = TextAlign.Center,
+//                            style = TextStyle(
+//                                fontSize = 14.sp,
+//                                fontFamily = fzPoppins,
+//                                fontWeight = FontWeight(400),
+//                                color = Color(0xff374151),
+//                            )
+//                        )
+//                    }
+//                }
+//            }else{
+//                key(item.key) {
+//                    ReorderableItem(state, item.key) { isDragging ->
+//                        DraggableContactItem(
+//                            item=item,
+//                            onClick = {
+//                                selectedItem = item
+//                            },
+//                            state=state
+//                        )
+//                    }
+//                }
+//            }
+//        }
+//    }
+//
+//    selectedItem?.let { item ->
+//        ContactOptionsDialog(
+//            contact = item,
+//            onDismiss = { selectedItem = null },
+//            onRemove = {
+//                vm.removeFavoriteItem(item)
+//                selectedItem = null
+//            }
+//        )
+//    }
 }

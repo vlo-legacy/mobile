@@ -25,12 +25,12 @@ import com.f19.resource.R
 fun ProfileActionButton(icon: Int, label: String, onClick: () -> Unit,isSpam: Boolean) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.clickable(onClick = onClick)
+        modifier = Modifier
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(56.dp)
+                .size(56.dp).clickable(onClick = onClick)
                 .background(if(isSpam) Color(0x0D000000) else Color.White, shape = CircleShape)
                 .border(2.dp, Color(0x0D000000), shape = CircleShape)
                 .clip(CircleShape)

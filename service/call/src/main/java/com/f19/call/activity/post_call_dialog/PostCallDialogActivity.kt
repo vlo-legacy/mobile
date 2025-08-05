@@ -10,6 +10,9 @@ import android.view.Window
 import android.graphics.drawable.ColorDrawable
 import android.graphics.Color
 import android.view.ViewGroup
+import androidx.core.net.toUri
+import com.f19.common.constants.Destination
+
 @AndroidEntryPoint
 class PostCallDialogActivity : AppCompatActivity() {
 
@@ -50,8 +53,15 @@ class PostCallDialogActivity : AppCompatActivity() {
         binding.btnClose.setOnClickListener {
             finish()
         }
+        val fromDialog=true
         binding.btnViewProfile.setOnClickListener {
-            // TODO: Xử lý Xem hồ sơ
+            if (number.isNotBlank()) {
+                val deepLinkUri = "vlo_app://${Destination.ViewProfile.path}/$number/$fromDialog"
+                val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
+                intent.setPackage(packageName)
+                startActivity(intent)
+                finish() // Đóng dialog nếu cần
+            }
         }
         binding.btnBlock.setOnClickListener {
             // TODO: Xử lý Chặn

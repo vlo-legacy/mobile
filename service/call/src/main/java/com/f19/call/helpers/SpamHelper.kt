@@ -99,14 +99,14 @@ class SpamHelper(val context: Context) {
                 }
                 
                 // TẦNG 4: Call API để lấy thông tin (chưa implement)
-                // TODO: Implement API call để lấy thông tin cuộc gọi đến
-                
+
                 SpamResult(
                     isBlocked = false,
                     isSpam = false,
                     reason = "Pass all tiers",
                     blockContact = null
                 )
+
             } catch (e: Exception) {
                 Log.e("SpamHelper", "Error checking spam", e)
                 SpamResult(
@@ -127,6 +127,7 @@ class SpamHelper(val context: Context) {
         if (context.baseConfig.isBlockUnknownNumbersVlo) {
             val isInContacts = context.isPhoneInContacts(originalPhone)
             if (!isInContacts) {
+                Log.d("SpamHelper", "Số không có trong danh bạ")
                 return TierResult(true, false,"Số không có trong danh bạ", null)
             }
         }
@@ -137,6 +138,7 @@ class SpamHelper(val context: Context) {
             val phoneCountry = context.getRegionAuto(originalPhone)
             
             if (userCountry != null && phoneCountry != null && userCountry != phoneCountry) {
+                Log.d("SpamHelper", "Số từ quốc gia khác")
                 return TierResult(true,false, "Số từ quốc gia khác: $phoneCountry", null)
             }
         }
@@ -144,6 +146,7 @@ class SpamHelper(val context: Context) {
         // 2.3: Kiểm tra trong contactVloBlockDB
         val isBlockedInVlo = context.contactVloBlockDB.isPhoneBlocked(hashedPhone)
         if (isBlockedInVlo) {
+            Log.d("SpamHelper", "Số trong danh sách chặn VLO")
             return TierResult(true, false,"Số trong danh sách chặn VLO", null)
         }
         
@@ -152,6 +155,7 @@ class SpamHelper(val context: Context) {
         if (phoneCountry != null) {
             val isCountryBlocked = context.blockByCountryDB.isPhoneCodeExists(phoneCountry)
             if (isCountryBlocked) {
+                Log.d("SpamHelper", "Quốc gia bị chặn")
                 return TierResult(true, false,"Quốc gia bị chặn: $phoneCountry", null)
             }
         }
@@ -159,6 +163,7 @@ class SpamHelper(val context: Context) {
         // 2.5: Kiểm tra số có chứa ký tự bị cấm không
         val isSerialBlocked = context.blockBySerialDB.isBlockValueExists(originalPhone)
         if (isSerialBlocked) {
+            Log.d("SpamHelper", "Số chứa ký tự bị cấm")
             return TierResult(true, false,"Số chứa ký tự bị cấm", null)
         }
         

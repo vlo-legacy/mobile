@@ -44,7 +44,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import org.burnoutcrew.reorderable.ItemPosition
+//import org.burnoutcrew.reorderable.ItemPosition
 import javax.inject.Inject
 import kotlin.collections.firstOrNull
 import kotlin.collections.map
@@ -313,17 +313,17 @@ class PhoneScreenViewModel @Inject constructor(
 //    }
 
 
-    fun moveFavorite(from: ItemPosition, to: ItemPosition) {
-        dragFavoriteList = dragFavoriteList.toMutableList().apply {
-            add(to.index, removeAt(from.index))
-        }
-    }
-
-    fun removeFavoriteItem(item: ItemData) {
-        dragFavoriteList = dragFavoriteList.filterNot { it.key == item.key }
-    }
-
-    fun isFavoriteDragEnabled(draggedOver: ItemPosition, dragging: ItemPosition) = dragFavoriteList.getOrNull(draggedOver.index)?.isLocked != true
+//    fun moveFavorite(from: ItemPosition, to: ItemPosition) {
+//        dragFavoriteList = dragFavoriteList.toMutableList().apply {
+//            add(to.index, removeAt(from.index))
+//        }
+//    }
+//
+//    fun removeFavoriteItem(item: ItemData) {
+//        dragFavoriteList = dragFavoriteList.filterNot { it.key == item.key }
+//    }
+//
+//    fun isFavoriteDragEnabled(draggedOver: ItemPosition, dragging: ItemPosition) = dragFavoriteList.getOrNull(draggedOver.index)?.isLocked != true
 
     fun listContactToItemData(): List<ItemData>{
         return _uiState.value.favoriteCalls.mapIndexed { index, contact ->

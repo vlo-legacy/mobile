@@ -29,60 +29,59 @@ import coil.compose.AsyncImage
 import com.f19.call.model.contacts.Contact
 import com.f19.resource.R
 import fzPoppins
-import org.burnoutcrew.reorderable.ReorderableLazyGridState
-import org.burnoutcrew.reorderable.detectReorderAfterLongPress
+import sh.calvin.reorderable.ReorderableLazyGridState
+//import sh.calvin.reorderable.draggableHandle
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun DraggableContactItem(
-    item: ItemData,
-    onClick: () -> Unit,
-    state:ReorderableLazyGridState
-) {
-
-    Column (
-        horizontalAlignment = Alignment.CenterHorizontally
-    ){
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .detectReorderAfterLongPress(state)
-//                            .shadow(elevation.value)
-                .aspectRatio(1f)
-                .background(Color(0xFF1E2B4C), shape = CircleShape)
-                .clip(CircleShape)
-                .combinedClickable(
-                    onClick = onClick,
-                ),
-        ) {
-            if(item.photoUri.isEmpty()){
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_call_test),
-                    contentDescription = null,
-                    modifier= Modifier.fillMaxSize(),
-                    tint = Color.Gray,
-                )
-            }else{
-                AsyncImage(
-                    model = item.photoUri,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .fillMaxSize()
-                )
-            }
-        }
-        Spacer(modifier= Modifier.size(8.dp))
-        Text(
-            text = item.title,
-            textAlign = TextAlign.Center,
-            style = TextStyle(
-                fontSize = 14.sp,
-                fontFamily = fzPoppins,
-                fontWeight = FontWeight(400),
-                color = Color(0xff374151),
-            )
-        )
-    }
-}
+//@OptIn(ExperimentalFoundationApi::class)
+//@Composable
+//fun DraggableContactItem(
+//    item: ItemData,
+//    onClick: () -> Unit,
+//    state: ReorderableLazyGridState
+//) {
+//
+//    Column (
+//        horizontalAlignment = Alignment.CenterHorizontally
+//    ){
+//        Box(
+//            contentAlignment = Alignment.Center,
+//            modifier = Modifier
+//                .draggableHandle(state)
+//                .aspectRatio(1f)
+//                .background(Color(0xFF1E2B4C), shape = CircleShape)
+//                .clip(CircleShape)
+//                .combinedClickable(
+//                    onClick = onClick,
+//                ),
+//        ) {
+//            if(item.photoUri.isEmpty()){
+//                Icon(
+//                    painter = painterResource(id = R.drawable.ic_call_test),
+//                    contentDescription = null,
+//                    modifier= Modifier.fillMaxSize(),
+//                    tint = Color.Gray,
+//                )
+//            }else{
+//                AsyncImage(
+//                    model = item.photoUri,
+//                    contentDescription = null,
+//                    contentScale = ContentScale.Crop,
+//                    modifier = Modifier
+//                        .clip(CircleShape)
+//                        .fillMaxSize()
+//                )
+//            }
+//        }
+//        Spacer(modifier= Modifier.size(8.dp))
+//        Text(
+//            text = item.title,
+//            textAlign = TextAlign.Center,
+//            style = TextStyle(
+//                fontSize = 14.sp,
+//                fontFamily = fzPoppins,
+//                fontWeight = FontWeight(400),
+//                color = Color(0xff374151),
+//            )
+//        )
+//    }
+//}

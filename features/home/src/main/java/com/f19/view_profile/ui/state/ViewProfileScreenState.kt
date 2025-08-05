@@ -9,6 +9,7 @@ data class ViewProfileScreenState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val isInContacts: Boolean = false,
+    val navigationThreadId: Long? = null,
 )
 
 enum class ProfileType(val code: Int) {
