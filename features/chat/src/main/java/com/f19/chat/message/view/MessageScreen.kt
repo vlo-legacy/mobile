@@ -500,14 +500,25 @@ fun MessageScreen(
                                     val phoneNumber = viewModel.phoneNumber.value
                                     
                                     if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
-                                        showBlockNumberDialog = true
+                                        // Kiểm tra xem số đã bị chặn chưa
+                                        if (isNumberBlocked) {
+                                            // Nếu đã chặn thì hiển thị dialog bỏ chặn
+                                            showUnblockNumberDialog = true
+                                        } else {
+                                            // Nếu chưa chặn thì hiển thị dialog chặn
+                                            showBlockNumberDialog = true
+                                        }
                                     } else {
                                         val threadId = viewModel.getThreadId()
                                         if (threadId != null) {
                                             val phoneFromThread = viewModel.getPhoneNumberFromThreadId(threadId)
                                             if (!phoneFromThread.isNullOrEmpty()) {
                                                 viewModel.setPhoneNumberForThread(threadId, phoneFromThread)
-                                                showBlockNumberDialog = true
+                                                if (isNumberBlocked) {
+                                                    showUnblockNumberDialog = true
+                                                } else {
+                                                    showBlockNumberDialog = true
+                                                }
                                             } else {
                                                 Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
                                             }
@@ -685,8 +696,10 @@ fun MessageScreen(
         LaunchedEffect(Unit) {
             viewModel.phoneNumber.collect { phoneNumber ->
                 if (phoneNumber != null && phoneNumber != "Đang tải...") {
+                    // Cập nhật trạng thái chặn khi phoneNumber thay đổi
+                    isNumberBlocked = BlockedNumbersManager.isNumberBlocked(context, phoneNumber)
                     shortCodeMessage = ShortCodeUtils.getShortCodeMessage(phoneNumber)
-                    android.util.Log.d("MessageScreen", "PhoneNumber changed: $phoneNumber, shortCodeMessage: $shortCodeMessage")
+                    android.util.Log.d("MessageScreen", "PhoneNumber changed: $phoneNumber, isBlocked: $isNumberBlocked, shortCodeMessage: $shortCodeMessage")
                 }
             }
         }
@@ -1634,12 +1647,15 @@ fun MessageScreen(
                                     Toast.makeText(context, "Đã bỏ chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
                                     // Cập nhật trạng thái local
                                     isNumberBlocked = false
+                                    
+                                    // Force refresh conversation list ngay lập tức
+                                    EventBus.getDefault().post(Events.RefreshConversations())
+                                    
+                                    // Quay lại conversation list ngay lập tức
+                                    navController.popBackStack()
                                 } else {
                                     Toast.makeText(context, "Lỗi khi bỏ chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
                                 }
-                                
-                                // Gửi event để refresh conversation list
-                                EventBus.getDefault().post(Events.RefreshConversations())
                             }
                             showUnblockNumberDialog = false
                         },

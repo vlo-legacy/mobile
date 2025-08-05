@@ -7,6 +7,8 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -497,7 +499,10 @@ private fun ConversationList(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(48.dp)
+                )
             }
         }
         state.error != null -> {
@@ -510,7 +515,8 @@ private fun ConversationList(
         else -> {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(1.dp)
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+                contentPadding = PaddingValues(vertical = 8.dp)
             ) {
                 // Hiển thị cảnh báo SMS mặc định ở đầu danh sách nếu cần
                 if (!isDefaultSms) {
@@ -526,6 +532,7 @@ private fun ConversationList(
                     items = state.conversations,
                     key = { it.threadId }
                 ) { conversation ->
+                    // Smooth animation cho item với animateContentSize
                     Column {
                         ConversationItem(
                             conversation = conversation,
@@ -541,7 +548,10 @@ private fun ConversationList(
                                 viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
                             },
                             selectionMode = state.selectionMode,
-                            isSelected = conversation.threadId in state.selectedItems
+                            isSelected = conversation.threadId in state.selectedItems,
+                            modifier = Modifier.animateContentSize(
+                                animationSpec = tween(durationMillis = 300)
+                            )
                         )
                         Divider(
                             color = UIConstants.DividerColor,
