@@ -56,6 +56,10 @@ before_script:
 setup-android-sdk:
   image: openjdk:11
   stage: build
+  tags:
+    - android
+    - java
+    - docker
   script:
     - echo "Installing Android SDK..."
     - apt-get update -qq && apt-get install -y -qq wget unzip curl
@@ -76,6 +80,10 @@ setup-android-sdk:
 build-debug:
   image: openjdk:11
   stage: build
+  tags:
+    - android
+    - java
+    - docker
   dependencies:
     - setup-android-sdk
   script:
@@ -92,6 +100,10 @@ build-debug:
 build-release:
   image: openjdk:11
   stage: package
+  tags:
+    - android
+    - java
+    - docker
   dependencies:
     - setup-android-sdk
   script:
@@ -111,6 +123,10 @@ build-release:
 package-release:
   image: openjdk:11
   stage: package
+  tags:
+    - android
+    - java
+    - docker
   dependencies:
     - build-release
   script:
@@ -127,6 +143,10 @@ package-release:
 upload-to-minio:
   image: alpine:latest
   stage: upload
+  tags:
+    - android
+    - java
+    - docker
   dependencies:
     - package-release
   variables:
