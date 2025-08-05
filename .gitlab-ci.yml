@@ -51,7 +51,7 @@ before_script:
 
 # Setup Android SDK job
 setup-android-sdk:
-  image: openjdk:17-jdk-slim
+  image: gradle:8.11.1-jdk17
   stage: build
   tags:
     - android
@@ -70,25 +70,9 @@ setup-android-sdk:
     - sdkmanager "platform-tools" "platforms;android-$ANDROID_COMPILE_SDK" "build-tools;$ANDROID_BUILD_TOOLS"
     - echo "Android SDK setup completed"
 
-# Build debug APK (for testing)
-build-debug:
-  image: openjdk:17-jdk-slim
-  stage: build
-  tags:
-    - android
-    - java
-    - docker
-  dependencies:
-    - setup-android-sdk
-  script:
-    - echo "Building debug APK..."
-    - export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
-    - ./gradlew assembleDebug --stacktrace
-    - echo "Debug build completed"
-
 # Build release APK
 build-release:
-  image: openjdk:17-jdk-slim
+  image: gradle:8.11.1-jdk17
   stage: package
   tags:
     - android
@@ -107,7 +91,7 @@ build-release:
 
 # Package and prepare for distribution
 package-release:
-  image: openjdk:17-jdk-slim
+  image: gradle:8.11.1-jdk17
   stage: package
   tags:
     - android
