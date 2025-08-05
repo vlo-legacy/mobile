@@ -20,6 +20,22 @@ variables:
   
   # Cache configuration
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  
+  # Environment configuration
+  BACKEND_URL: "https://api-vlo-test.osdev.cloud/"
+  BACKEND_URL_DEV: "https://api6-vlo.osdev.cloud"
+  BACKEND_URL_STAGING: "https://api6-vlo.osdev.cloud"
+  BACKEND_URL_PROD: "https://api-vlo-test.osdev.cloud"
+  API_TIMEOUT: "30000"
+  API_RETRY_COUNT: "3"
+  DEBUG_MODE: "true"
+  ENABLE_DEBUG_LOGGING: "true"
+  ENABLE_NETWORK_LOGGING: "true"
+  ENABLE_CRASH_REPORTING: "true"
+  ENABLE_ANALYTICS: "true"
+  ENABLE_CERTIFICATE_PINNING: "true"
+  ENABLE_BIOMETRIC_AUTH: "true"
+  ENABLE_IMAGE_CACHING: "true"
 
 # Global before_script for all jobs
 before_script:

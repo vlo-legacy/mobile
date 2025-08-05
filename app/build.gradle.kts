@@ -23,24 +23,20 @@ android {
     }
     signingConfigs {
         create("release") {
-            val keystorePath = System.getenv("KEYSTORE_PATH")
-            val keystorePassword = System.getenv("KEYSTORE_PASSWORD") ?: "vlo"
-            val keyAliasValue = System.getenv("KEY_ALIAS") ?: "upload"
-            val keyPasswordValue = System.getenv("KEY_PASSWORD") ?: "vlo"
-            if (keystorePath != null && keystorePath.isNotEmpty()) {
-                storeFile = file(keystorePath)
-                storePassword = keystorePassword
-                keyAlias = keyAliasValue
-                keyPassword = keyPasswordValue
-            }
+            val keystorePath = System.getenv("KEYSTORE_PATH") ?: "../app/keystore.jks"
+            val keystorePassword = System.getenv("KEYSTORE_PASSWORD") ?: "vlo2025"
+            val keyAliasValue = System.getenv("KEY_ALIAS") ?: "vlo"
+            val keyPasswordValue = System.getenv("KEY_PASSWORD") ?: "vlo2025"
+            
+            storeFile = file(keystorePath)
+            storePassword = keystorePassword
+            keyAlias = keyAliasValue
+            keyPassword = keyPasswordValue
         }
     }
     buildTypes {
         getByName("release") {
-            val keystorePath = System.getenv("KEYSTORE_PATH")
-            if (keystorePath != null && keystorePath.isNotEmpty()) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
