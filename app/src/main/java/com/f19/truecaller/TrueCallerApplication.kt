@@ -1,6 +1,8 @@
 package com.f19.truecaller
 
 import android.app.Application
+import androidx.work.Configuration
+import androidx.work.WorkManager
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -8,7 +10,7 @@ import coil3.request.crossfade
 import com.f19.local.security.KeyStoreCrypto
 import dagger.hilt.android.HiltAndroidApp
 @HiltAndroidApp
-class TrueCallerApplication : Application(), SingletonImageLoader.Factory {
+class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Configuration.Provider {
 
 
     override fun onCreate() {
@@ -18,7 +20,15 @@ class TrueCallerApplication : Application(), SingletonImageLoader.Factory {
         if (!prefs.contains("encrypted_aes_key")) {
             KeyStoreCrypto.generateAndStoreAesKey(this)
         }
+        
+        // Initialize WorkManager
+        WorkManager.initialize(this, workManagerConfiguration)
     }
+    
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setMinimumLoggingLevel(android.util.Log.INFO)
+            .build()
 
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         return ImageLoader.Builder(context)

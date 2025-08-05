@@ -144,10 +144,10 @@ class OtpCheckViewModel @Inject constructor(
                                     checkOtpResponse = response,
                                     error = when {
                                         response.code == 200 -> null
-                                        response.id == 400135.0 -> response.message
+                                        response.id == 4040003.0 -> response.message
                                         else -> ErrorMessages.UNKNOWN_ERROR// Hoặc null nếu muốn
                                     },
-                                    successMessage = "Thânh công"
+                                    successMessage = if (response.id == 400135.0)  "Thành công" else null
                                 )
                             }
                             if (response.code == 200) {
@@ -192,7 +192,7 @@ class OtpCheckViewModel @Inject constructor(
                             )
                             submitLoginFlowUseCase.execute(submitLoginRequest)
                 .onSuccess { resp ->
-                    if (resp.code==200) {
+                    if (resp.id ==1010014.0) {
                         _state.update {
                             it.copy(
                                 isLoading = false,
@@ -246,7 +246,7 @@ class OtpCheckViewModel @Inject constructor(
                     )
                     updateRegistrationFlowUseCase.execute(updateRegistrationFlowRequest)
                         .onSuccess { resp ->
-                            if (resp.code==200) {
+                            if (resp.id==1040005.0) {
                                 _state.update {
                                     it.copy(
                                         isLoading = false,

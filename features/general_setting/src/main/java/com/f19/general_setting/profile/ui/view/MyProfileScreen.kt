@@ -14,17 +14,24 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.ModalBottomSheetLayout
+import androidx.compose.material.ModalBottomSheetValue
+import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarToday
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,13 +41,17 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -59,10 +70,13 @@ import com.f19.general_setting.profile.ui.viewmodel.MyProfileViewModel
 import com.f19.model.response.SocialMediaItem
 import com.f19.model.response.SocialNetwork
 import com.f19.resource.R
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import fzPoppins
+import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,8 +87,49 @@ fun MyProfileScreen(
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     var showDatePickerDialog by remember { mutableStateOf(false) }
-    var showSocialMediaDialog by remember { mutableStateOf(false) }
+    var selectedSocialMediaList by remember { mutableStateOf<List<Pair<SocialMediaItem, String>>>(emptyList()) }
+    var currentEditingIndex by remember { mutableStateOf<Int?>(null) }
+    
+    // Initialize selectedSocialMediaList from API data when state changes
+    LaunchedEffect(state.userProfile?.socialNetworks, state.socialMediaItems) {
+        Log.d("MyProfileScreen", "LaunchedEffect triggered - socialNetworks: ${state.userProfile?.socialNetworks?.size}, socialMediaItems: ${state.socialMediaItems.size}")
+        
+        val existingSocialMedia = state.userProfile?.socialNetworks?.mapNotNull { socialNetwork ->
+            Log.d("MyProfileScreen", "Processing socialNetwork: ${socialNetwork.socialMediaLinkCode} - ${socialNetwork.socialMediaLinkName}")
+            
+            // Find the corresponding SocialMediaItem from state.socialMediaItems
+            val socialMediaItem = state.socialMediaItems.find { it.code == socialNetwork.socialMediaLinkCode }
+            
+            if (socialMediaItem != null) {
+                Log.d("MyProfileScreen", "Found matching socialMediaItem: ${socialMediaItem.name}")
+                // Handle null link by providing empty string
+                Pair(socialMediaItem, socialNetwork.link ?: "")
+            } else {
+                Log.d("MyProfileScreen", "No matching socialMediaItem found for code: ${socialNetwork.socialMediaLinkCode}")
+                null
+            }
+        } ?: emptyList()
+        
+        Log.d("MyProfileScreen", "existingSocialMedia size: ${existingSocialMedia.size}")
+        
+        if (existingSocialMedia.isNotEmpty() && selectedSocialMediaList.isEmpty()) {
+            selectedSocialMediaList = existingSocialMedia
+            Log.d("MyProfileScreen", "Updated selectedSocialMediaList with ${existingSocialMedia.size} items")
+        }
+    }
     val scope = rememberCoroutineScope()
+    
+    // ModalBottomSheet setup
+    val configuration = LocalConfiguration.current
+    val screenHeightDp = configuration.screenHeightDp
+    val twoThirdsHeight = with(LocalDensity.current) {
+        (screenHeightDp.dp * 5f / 6f)
+    }
+    var skipHalfExpanded by remember { mutableStateOf(true) }
+    val sheetState = rememberModalBottomSheetState(
+        initialValue = ModalBottomSheetValue.Hidden,
+        skipHalfExpanded = skipHalfExpanded
+    )
 
     // Launcher để chọn ảnh từ thiết bị
     val imagePickerLauncher = rememberLauncherForActivityResult(
@@ -142,61 +197,74 @@ fun MyProfileScreen(
         }
     }
 
-    // Dialog để thêm mạng xã hội
-    if (showSocialMediaDialog) {
-        SocialMediaDialog(
-            socialMediaItems = state.socialMediaItems,
-            onDismiss = { showSocialMediaDialog = false },
-            onConfirm = { selectedItem, link ->
-                viewModel.onEvent(
-                    MyProfileEvent.AddSocialMedia(
-                        SocialNetwork(
-                            id = UUID.randomUUID().toString(),
-                            link = link,
-                            socialMediaLinkCode = selectedItem.code,
-                            socialMediaLinkName = selectedItem.name
-                        )
-                    )
-                )
-                showSocialMediaDialog = false
-            }
-        )
-    }
+    // ImageLoader for social media icons
+    val imageLoader = ImageLoader.Builder(LocalContext.current)
+        .components { add(SvgDecoder.Factory()) }
+        .crossfade(true)
+        .build()
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "Hồ sơ của tôi",
-                        style = TextStyle(
-                            fontSize = 18.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(500),
-                            color = Color(0xFF333333),
-                            letterSpacing = 0.25.sp
-                        )
-                    )
-                },
-                navigationIcon = {
-                    IconButton(
-                        onClick = { navController.popBackStack() }
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color(0xFF333333)
-                        )
+    ModalBottomSheetLayout(
+        sheetState = sheetState,
+        sheetBackgroundColor = Color(0xffF2F3F5),
+        sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+        sheetContent = {
+                    SocialMediaSheetContent(
+            socialMediaItems = state.socialMediaItems,
+            onDismiss = { scope.launch { sheetState.hide() } },
+            onSocialMediaSelected = { selectedItem ->
+                if (currentEditingIndex != null) {
+                    // Replace existing social media at currentEditingIndex
+                    selectedSocialMediaList = selectedSocialMediaList.toMutableList().apply {
+                        set(currentEditingIndex!!, Pair(selectedItem, ""))
+                    }
+                    currentEditingIndex = null
+                } else {
+                    // Add new social media to the list
+                    selectedSocialMediaList = selectedSocialMediaList + Pair(selectedItem, "")
                 }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    titleContentColor = Color(0xFF333333)
+                scope.launch { sheetState.hide() }
+            },
+            sheetHeight = twoThirdsHeight,
+            imageLoader = imageLoader,
+            selectedSocialMediaList = selectedSocialMediaList,
+            currentEditingIndex = currentEditingIndex
+        )
+        }
+    ) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = "Hồ sơ của tôi",
+                            style = TextStyle(
+                                fontSize = 18.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color(0xFF333333),
+                                letterSpacing = 0.25.sp
+                            )
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(
+                            onClick = { navController.popBackStack() }
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back",
+                                tint = Color(0xFF333333)
+                            )
+                    }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.White,
+                        titleContentColor = Color(0xFF333333)
+                    )
                 )
-            )
-        },
-        containerColor = Color.White
-    ) { paddingValues ->
+            },
+            containerColor = Color.White
+        ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier
@@ -717,12 +785,13 @@ fun MyProfileScreen(
                         style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
                     )
                     Spacer(modifier = Modifier.weight(1f))
-                    IconButton(
-                        onClick = {
-                            showSocialMediaDialog = true
-                            Log.d("MyProfileScreen", "Add social media clicked")
-                        }
-                    ) {
+                                    IconButton(
+                    onClick = {
+                        currentEditingIndex = null // Reset editing index when adding new
+                        scope.launch { sheetState.show() }
+                        Log.d("MyProfileScreen", "Add social media clicked")
+                    }
+                ) {
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = "Thêm mạng xã hội",
@@ -731,67 +800,111 @@ fun MyProfileScreen(
                         )
                     }
                 }
-                state.userProfile?.socialNetworks?.forEach { sm ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Hình ảnh mạng xã hội và biểu tượng xóa
+
+                // Show input fields for all selected social media
+                if (selectedSocialMediaList.isNotEmpty()) {
+                    
+                    // Display all selected social media inputs
+                    selectedSocialMediaList.forEachIndexed { index, (socialMedia, url) ->
+                        // Combined social media selector and URL input
                         Box(
                             modifier = Modifier
-                                .size(40.dp)
+                                .fillMaxWidth()
+                                .height(56.dp)
+                                .background(Color(0xFFF2F3F5), RoundedCornerShape(12.dp))
+                                .border(1.dp, Color(0xFFE0E0E0), RoundedCornerShape(12.dp))
+                                .clickable {
+                                    // Store current index for replacement
+                                    currentEditingIndex = index
+                                    scope.launch { sheetState.show() }
+                                    Log.d("MyProfileScreen", "Social media selector clicked for index: $index")
+                                }
                         ) {
-                            AsyncImage(
-                                model = ImageRequest.Builder(context)
-                                    .data(sm.link) // Giả sử có trường iconUrl trong SocialNetwork
-                                    .crossfade(true)
-                                    .build(),
-                                imageLoader = ImageLoader.Builder(context)
-                                    .components { add(SvgDecoder.Factory()) }
-                                    .crossfade(true)
-                                    .build(),
-                                contentDescription = sm.socialMediaLinkName,
-                                contentScale = ContentScale.Fit,
-                                placeholder = painterResource(R.drawable.ic_security),
-                                error = painterResource(R.drawable.ic_security),
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .border(width = 1.dp, color = Color(0xFF24A85D), shape = CircleShape)
-                                    .background(Color(0xFFF2F3F5))
-                            )
-                            // Biểu tượng xóa
-                            Box(
-                                modifier = Modifier
-                                    .size(16.dp)
-                                    .align(Alignment.TopEnd)
-                                    .offset(x = 2.dp, y = (-2).dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .clickable {
-                                        viewModel.onEvent(MyProfileEvent.RemoveSocialMedia(sm))
-                                        Log.d("MyProfileScreen", "Remove social media: ${sm.socialMediaLinkName}")
-                                    },
-                                contentAlignment = Alignment.Center
+                            Row(
+                                modifier = Modifier.fillMaxSize(),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Xóa mạng xã hội",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(12.dp)
+                                // Left section - Social media selector
+                                Row(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(horizontal = 16.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    AsyncImage(
+                                        model = ImageRequest.Builder(context)
+                                            .data("${BackEndUrl}${socialMedia.iconUrl}")
+                                            .crossfade(true)
+                                            .build(),
+                                        imageLoader = imageLoader,
+                                        contentDescription = "Icon của ${socialMedia.name}",
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .clip(RoundedCornerShape(4.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        text = socialMedia.name,
+                                        style = TextStyle(
+                                            fontSize = 16.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(400),
+                                            color = Color(0xFF333333)
+                                        )
+                                    )
+                                    Spacer(Modifier.width(4.dp))
+                                    Icon(
+                                        imageVector = Icons.Default.ArrowDropDown,
+                                        contentDescription = "Dropdown",
+                                        tint = Color(0xFF595959),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                                
+                                // Divider
+                                Box(
+                                    modifier = Modifier
+                                        .width(1.dp)
+                                        .height(32.dp)
+                                        .background(Color(0xFFE0E0E0))
+                                )
+                                
+                                // Right section - URL input
+                                OutlinedTextField(
+                                    value = url,
+                                    onValueChange = { newUrl ->
+                                        selectedSocialMediaList = selectedSocialMediaList.toMutableList().apply {
+                                            set(index, Pair(socialMedia, newUrl))
+                                        }
+                                    },
+                                    placeholder = { Text("URL") },
+                                    singleLine = true,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(horizontal = 8.dp),
+                                    textStyle = TextStyle(
+                                        fontSize = 16.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xFF333333)
+                                    ),
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        focusedContainerColor = Color.Transparent,
+                                        unfocusedContainerColor = Color.Transparent,
+                                        focusedBorderColor = Color.Transparent,
+                                        unfocusedBorderColor = Color.Transparent,
+                                        cursorColor = Color(0xFF333333),
+                                        focusedTextColor = Color(0xFF333333),
+                                        unfocusedTextColor = Color(0xFF333333)
+                                    )
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        // Liên kết mạng xã hội
-                        Text(
-                            text = "${sm.socialMediaLinkName}: ${sm.link}",
-                            fontSize = 14.sp,
-                            style = TextStyle(fontFamily = fzPoppins),
-                            color = Color(0xFF333333),
-                            modifier = Modifier.weight(1f)
-                        )
+                        
+                        if (index < selectedSocialMediaList.size - 1) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                        }
                     }
                 }
 
@@ -827,7 +940,30 @@ fun MyProfileScreen(
                     gradient = Brush.horizontalGradient(
                         listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                     ),
-                    onClick = { viewModel.onEvent(MyProfileEvent.SaveProfile) },
+                    onClick = { 
+                        // First, remove all existing social media
+                        state.userProfile?.socialNetworks?.forEach { existingSocialMedia ->
+                            viewModel.onEvent(MyProfileEvent.RemoveSocialMedia(existingSocialMedia))
+                        }
+                        
+                        // Then add all selected social media from the UI
+                        selectedSocialMediaList.forEach { (socialMedia, url) ->
+                            if (url.isNotBlank()) {
+                                viewModel.onEvent(
+                                    MyProfileEvent.AddSocialMedia(
+                                        SocialNetwork(
+                                            id = UUID.randomUUID().toString(),
+                                            link = url,
+                                            socialMediaLinkCode = socialMedia.code,
+                                            socialMediaLinkName = socialMedia.name
+                                        )
+                                    )
+                                )
+                            }
+                        }
+                        // Save the profile
+                        viewModel.onEvent(MyProfileEvent.SaveProfile) 
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
@@ -851,6 +987,7 @@ fun MyProfileScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))
+            }
         }
 
         // Hiển thị loading nếu đang gửi file
@@ -872,139 +1009,200 @@ fun MyProfileScreen(
 }
 
 @Composable
-fun SocialMediaDialog(
+fun SocialMediaSheetContent(
     socialMediaItems: List<SocialMediaItem>,
     onDismiss: () -> Unit,
-    onConfirm: (SocialMediaItem, String) -> Unit
+    onSocialMediaSelected: (SocialMediaItem) -> Unit,
+    sheetHeight: Dp,
+    imageLoader: ImageLoader,
+    selectedSocialMediaList: List<Pair<SocialMediaItem, String>>,
+    currentEditingIndex: Int?
 ) {
-    var selectedPlatform by remember { mutableStateOf(socialMediaItems.firstOrNull()) }
-    var link by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf("") }
     val context = LocalContext.current
-    val imageLoader = ImageLoader.Builder(context)
-        .components { add(SvgDecoder.Factory()) }
-        .crossfade(true)
-        .build()
+    val scrollState = rememberScrollState()
 
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = Color.White,
-            tonalElevation = 8.dp,
+    // Filter out already selected social media, but include the one being edited
+    val availableItems = socialMediaItems.filter { socialMedia ->
+        if (currentEditingIndex != null && currentEditingIndex < selectedSocialMediaList.size) {
+            // When editing, show all items except the ones not being edited
+            !selectedSocialMediaList.withIndex().any { (index, item) ->
+                index != currentEditingIndex && item.first.code == socialMedia.code
+            }
+        } else {
+            // When adding new, filter out all selected
+            !selectedSocialMediaList.any { it.first.code == socialMedia.code }
+        }
+    }
+
+    // Filter social media items based on search query
+    val filteredItems = if (searchQuery.isEmpty()) {
+        availableItems
+    } else {
+        availableItems.filter { 
+            it.name.contains(searchQuery, ignoreCase = true) 
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(sheetHeight)
+            .verticalScroll(scrollState)
+            .padding(horizontal = 20.dp)
+    ) {
+        Spacer(Modifier.height(24.dp))
+
+        // Nút đóng
+        Image(
+            painter = painterResource(R.drawable.ic_close),
+            contentDescription = "Đóng",
             modifier = Modifier
-                .padding()
-                .height(300.dp)
-                .fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 20.dp, vertical = 20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = "Thêm mạng xã hội",
-                    style = TextStyle(
-                        fontSize = 20.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(600),
-                        color = Color(0xFF333333)
-                    )
-                )
-                Spacer(Modifier.height(16.dp))
+                .size(12.dp)
+                .align(Alignment.End)
+                .clickable { onDismiss() }
+        )
 
-                if (socialMediaItems.isEmpty()) {
-                    Text(
-                        text = "Không có mạng xã hội nào để hiển thị",
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = fzPoppins,
-                            color = Color.Red
-                        )
-                    )
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        socialMediaItems.forEach { item ->
-                            IconButton(
-                                onClick = {
-                                    selectedPlatform = item
-                                    Log.d("SocialMediaDialog", "Selected platform: ${item.name}, code: ${item.code}")
-                                },
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .background(
-                                        color = if (selectedPlatform?.id == item.id) Color(0xFFE0E0E0) else Color.Transparent,
-                                        shape = CircleShape
-                                    )
-                            ) {
-                                AsyncImage(
-                                    model = ImageRequest.Builder(context)
-                                        .data(item.iconUrl)
-                                        .crossfade(true)
-                                        .build(),
-                                    imageLoader = imageLoader,
-                                    contentDescription = item.name,
-                                    modifier = Modifier.size(32.dp),
-                                    contentScale = ContentScale.Fit,
-                                    placeholder = painterResource(R.drawable.ic_security),
-                                    error = painterResource(R.drawable.ic_security)
-                                )
-                            }
-                        }
+        Spacer(Modifier.height(24.dp))
+
+        // Search field
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { searchQuery = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp),
+            placeholder = { Text("Tìm kiếm mạng xã hội", color = Color(0xFF8E8E93)) },
+            trailingIcon = {
+                if (searchQuery.isNotEmpty()) {
+                    IconButton(onClick = { searchQuery = "" }) {
+                        Icon(Icons.Default.Close, contentDescription = "Xóa")
                     }
                 }
+            },
+            leadingIcon = {
+                Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF595959))
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(100.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = Color.White,
+                unfocusedContainerColor = Color.White,
+                cursorColor = Color.Black,
+                focusedTextColor = Color.Black,
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent
+            )
+        )
 
-                Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(24.dp))
 
-                TextField(
-                    value = link,
-                    onValueChange = { link = it },
-                    placeholder = { Text("Nhập link ${selectedPlatform?.name ?: "mạng xã hội"}") },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color(0xFFF2F3F5),
-                        unfocusedContainerColor = Color(0xFFF2F3F5)
-                    )
-                )
+        // Section header
+        Text(
+            "Danh sách mạng xã hội",
+            style = TextStyle(
+                fontSize = 14.sp,
+                lineHeight = 20.sp,
+                fontFamily = fzPoppins,
+                fontWeight = FontWeight.Normal,
+                color = Color(0xFF595959)
+            ),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
 
-                Spacer(Modifier.height(24.dp))
-
-                Button(
-                    onClick = {
-                        if (link.isNotBlank() && selectedPlatform != null) {
-                            onConfirm(selectedPlatform!!, link)
-                            Log.d("SocialMediaDialog", "Confirmed: ${selectedPlatform!!.name}, code: ${selectedPlatform!!.code}, link: $link")
-                        }
-                    },
-                    shape = RoundedCornerShape(100),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF24A85D),
-                        contentColor = Color.White
-                    ),
-                    modifier = Modifier
-                        .width(145.dp)
-                        .height(56.dp)
-                ) {
-                    Text(text = "Xác nhận", style = MaterialTheme.typography.titleMedium)
+        // Social media list
+        if (filteredItems.isEmpty()) {
+            Text(
+                text = "Không tìm thấy mạng xã hội nào",
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    fontFamily = fzPoppins,
+                    color = Color.Red
+                ),
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color.White)
+            ) {
+                Column {
+                    filteredItems.forEach { item ->
+                        SocialMediaOption(
+                            imageUrl = "${BackEndUrl}${item.iconUrl}",
+                            socialMediaName = item.name,
+                            isSelected = false,
+                            onClick = {
+                                onSocialMediaSelected(item)
+                                Log.d("SocialMediaSheetContent", "Selected platform: ${item.name}, code: ${item.code}")
+                            },
+                            imageLoader = imageLoader
+                        )
+                    }
                 }
+            }
+        }
 
-                Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(24.dp))
 
-                Text(
-                    text = "Hủy",
-                    style = TextStyle(
-                        fontSize = 16.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(600),
-                        color = Color.Black
-                    ),
-                    modifier = Modifier
-                        .clickable {
-                            onDismiss()
-                            Log.d("SocialMediaDialog", "Dialog dismissed")
-                        }
-                        .padding(8.dp)
+
+
+        Spacer(Modifier.height(48.dp))
+    }
+}
+
+@Composable
+fun SocialMediaOption(
+    imageUrl: String,
+    socialMediaName: String,
+    onClick: () -> Unit,
+    isSelected: Boolean,
+    imageLoader: ImageLoader
+) {
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .padding(vertical = 16.dp, horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AsyncImage(
+                model = ImageRequest.Builder(LocalContext.current)
+                    .data(imageUrl)
+                    .crossfade(true)
+                    .build(),
+                imageLoader = imageLoader,
+                contentDescription = "Icon của $socialMediaName",
+                modifier = Modifier
+                    .size(width = 28.dp, height = 28.dp)
+                    .clip(RoundedCornerShape(4.dp)),
+                contentScale = ContentScale.Crop
+            )
+            Spacer(Modifier.width(12.dp))
+
+            Text(
+                text = socialMediaName,
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xFF131313),
+                    textAlign = TextAlign.Start,
+                ),
+                modifier = Modifier.weight(1f)
+            )
+
+            if (isSelected) {
+                Icon(
+                    painter = painterResource(id = R.drawable.check),
+                    contentDescription = "Đã chọn",
+                    modifier = Modifier.size(20.dp),
+                    tint = Color(0xFF24A85D)
                 )
             }
         }
