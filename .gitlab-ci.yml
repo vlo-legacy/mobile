@@ -52,17 +52,6 @@ before_script:
   - mkdir -p "$ANDROID_SDK_ROOT"
   - echo "Setting up Android SDK..."
 
-# Cache configuration for faster builds
-cache:
-  key:
-    files:
-      - gradle/wrapper/gradle-wrapper.properties
-      - app/build.gradle.kts
-  paths:
-    - .gradle/
-    - android-sdk/
-  policy: pull-push
-
 # Setup Android SDK job
 setup-android-sdk:
   image: openjdk:11
