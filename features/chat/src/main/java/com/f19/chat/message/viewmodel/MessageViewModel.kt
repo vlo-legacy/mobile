@@ -42,7 +42,6 @@ import com.f19.chat.message.data.MessageAttachment
 import com.f19.chat.message.data.SimInfo
 import com.f19.common.BlockedNumbersManager
 import com.f19.common.utils.SmsUtils
-import org.greenrobot.eventbus.Subscribe
 
 
 // BroadcastReceiver để xử lý SMS sent status
@@ -186,7 +185,7 @@ class MessageViewModel @Inject constructor(
 
     init {
         loadContacts()
-        EventBus.getDefault().register(this)
+        // Xóa EventBus.getDefault().register(this) vì không có method @Subscribe
     }
 
     private fun loadContacts() {
@@ -860,7 +859,7 @@ class MessageViewModel @Inject constructor(
 
     override fun onCleared() {
         super.onCleared()
-        EventBus.getDefault().unregister(this)
+        // Xóa EventBus.getDefault().unregister(this) vì không còn đăng ký
     }
 
     fun getThreadId(): Long? {

@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.f19.chat.message.data.Message
-import com.f19.chat.message.view.createClickableText
+import com.f19.common.utils.createClickableText
 import com.f19.common.utils.formatTimestamp
 import com.f19.resource.R
 import fzPoppins
