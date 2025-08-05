@@ -94,7 +94,6 @@ build-release:
     - echo "Building release APK..."
     - export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
     - echo "Setting up keystore for signing..."
-    - if [ -n "$KEYSTORE_BASE64" ]; then echo "Using keystore from environment variable..."; echo "$KEYSTORE_BASE64" | base64 -d > app/keystore.jks; export KEYSTORE_PATH="app/keystore.jks"; else echo "No keystore provided, building unsigned APK..."; export KEYSTORE_PATH=""; fi
     - gradle assembleRelease --stacktrace
     - echo "Release build completed"
 
