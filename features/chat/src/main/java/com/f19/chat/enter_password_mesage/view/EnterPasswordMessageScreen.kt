@@ -1,4 +1,4 @@
-package com.f19.chat.conversation.view
+package com.f19.chat.enter_password_mesage.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,7 +32,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.chat.conversation.event.ConversationEvent
-import com.f19.chat.conversation.viewmodel.ConversationSession
+import com.f19.chat.conversation.session.ConversationSession
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.common.utils.canUseFingerprint
 import com.f19.common.utils.showBiometricPrompt

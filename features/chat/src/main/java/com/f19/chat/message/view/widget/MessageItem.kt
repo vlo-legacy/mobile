@@ -1,8 +1,6 @@
 package com.f19.chat.message.view.widget
 
-import android.content.Intent
 import android.provider.Telephony
-import android.widget.Toast
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -25,24 +23,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.ui.layout.ContentScale
-import coil.compose.AsyncImage
-import com.f19.chat.message.view.createClickableText
-import com.f19.chat.message.viewmodel.Message
-import com.f19.chat.message.view.widget.MmsPreview
+import com.f19.chat.message.data.Message
+import com.f19.common.utils.createClickableText
 import com.f19.common.utils.formatTimestamp
 import com.f19.resource.R
 import fzPoppins
 import java.util.regex.Pattern
-import java.util.regex.Matcher
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

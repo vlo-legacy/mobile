@@ -37,12 +37,12 @@ import androidx.navigation.NavController
 import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
+import com.f19.chat.conversation.session.ConversationSession
 import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.view.widget.ConversationItem
 import com.f19.chat.conversation.view.widget.LockedScreen
 import com.f19.chat.conversation.view.widget.MultiSelectTopBar
 import com.f19.chat.conversation.view.widget.TopBar
-import com.f19.chat.conversation.viewmodel.ConversationSession
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.common.constants.Destination
 import com.f19.common.utils.requestDefaultSmsRole
