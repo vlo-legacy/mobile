@@ -1,9 +1,12 @@
 package com.f19.common.utils
 
+import java.text.SimpleDateFormat
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Date
+import java.util.Locale
 
 fun formatDateTime(input: String): String {
     val formatter = DateTimeFormatter.ISO_DATE_TIME
@@ -74,5 +77,17 @@ fun formatTimeFromSeconds(seconds: Int): String {
         "${minutes}:${remainingSeconds.toString().padStart(2, '0')}"
     } else {
         "${seconds}"
+    }
+}
+ fun formatTime(timestamp: Long): String {
+    val date = Date(timestamp)
+    val now = Date()
+    val diff = now.time - date.time
+
+    return when {
+        diff < 60 * 1000 -> "Vừa xong"
+        diff < 60 * 60 * 1000 -> "${diff / (60 * 1000)} phút"
+        diff < 24 * 60 * 60 * 1000 -> "${diff / (60 * 60 * 1000)} giờ"
+        else -> SimpleDateFormat("dd/MM", Locale.getDefault()).format(date)
     }
 }
