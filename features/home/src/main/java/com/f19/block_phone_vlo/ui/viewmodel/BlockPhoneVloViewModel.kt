@@ -202,13 +202,8 @@ class BlockPhoneVloViewModel @Inject constructor(
             }
             
             val request = CreateBlockedContactRequest(
-                name = if(_uiState.value.contactName.isEmpty()) phoneNumber else _uiState.value.contactName,
-                phone = phoneNumber,
-                address = "",
-                company = "",
-                birthday = "",
-                email = "",
-                note = ""
+                nickname = if(_uiState.value.contactName.isEmpty()) phoneNumber else _uiState.value.contactName,
+                primaryPhone = phoneNumber,
             )
             
             // Gọi API để thêm số vào danh sách chặn

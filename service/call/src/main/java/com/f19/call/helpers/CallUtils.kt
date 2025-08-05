@@ -1,0 +1,121 @@
+package com.f19.call.helpers
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.telecom.PhoneAccountHandle
+import android.telecom.TelecomManager
+import com.f19.call.extensions.areMultipleSIMsAvailable
+import com.f19.call.extensions.getAvailableSIMCardLabels
+import com.f19.call.extensions.getSimInfo
+import com.f19.call.extensions.isDefaultDialer
+//import com.f19.call.model.SIMInfo
+import com.f19.model.SIMInfo
+import kotlin.collections.sortedBy
+
+/**
+ * Tiện ích chung cho việc xử lý cuộc gọi với nhiều SIM
+ */
+object CallUtils {
+
+    /**
+     * Xử lý cuộc gọi với logic chọn SIM tự động
+     * @param context Context của ứng dụng
+     * @param number Số điện thoại cần gọi
+     * @param onShowSimSelection Callback khi cần hiển thị dialog chọn SIM
+     * @param defaultSimIndex Index của SIM mặc định (0: SIM1, 1: SIM2)
+     */
+    fun handleCall(
+        context: Context,
+        number: String,
+        onShowSimSelection: (simAccounts: List<SIMInfo>, phoneNumber: String) -> Unit,
+        defaultSimIndex: String? = null
+    ) {
+        if (number.isBlank()) return
+
+        if (context.areMultipleSIMsAvailable()) {
+            // Nếu đã có SIM default lưu trong prefs
+            defaultSimIndex?.let { simString ->
+                val simIndex = simString.toIntOrNull() ?: 0
+                // simIndex == 0 -> gọi SIM1; ==1 -> gọi SIM2
+                callContactWithSim(context, number, simIndex == 0)
+                return
+            }
+
+            // Hiển thị dialog chọn SIM
+            val simAccounts = context.getSimInfo().sortedBy { it.id }
+            onShowSimSelection(simAccounts, number)
+        } else {
+            // Chỉ 1 SIM: gọi ngay SIM mặc định (giả sử là SIM1)
+            callContactWithSim(context, number, true)
+        }
+    }
+
+    /**
+     * Thực hiện cuộc gọi với SIM được chỉ định
+     * @param context Context của ứng dụng
+     * @param number Số điện thoại cần gọi
+     * @param useMainSIM true: sử dụng SIM1, false: sử dụng SIM2
+     */
+    fun callContactWithSim(context: Context, number: String, useMainSIM: Boolean) {
+        val wantedSimIndex = if (useMainSIM) 0 else 1
+        val handle = context.getAvailableSIMCardLabels()
+            .sortedBy { it.id }
+            .getOrNull(wantedSimIndex)?.handle
+        launchCallIntent(context, number, handle)
+    }
+
+    /**
+     * Thực hiện cuộc gọi với handle cụ thể
+     * @param context Context của ứng dụng
+     * @param number Số điện thoại cần gọi
+     * @param handle PhoneAccountHandle của SIM (có thể null)
+     */
+    fun launchCallIntent(context: Context, number: String, handle: PhoneAccountHandle? = null) {
+        val action = Intent.ACTION_CALL
+        val intent = Intent(action).apply {
+            data = Uri.fromParts("tel", number, null)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+            if (handle != null) {
+                putExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE, handle)
+            }
+
+            if (context.isDefaultDialer()) {
+                val packageName = "com.f19.truecaller"
+                val className = "com.f19.call.activity.dialer.DialerActivity"
+                setClassName(packageName, className)
+            }
+        }
+        context.startActivity(intent)
+    }
+
+    /**
+     * Xử lý khi người dùng chọn SIM từ dialog
+     * @param context Context của ứng dụng
+     * @param simIndex Index của SIM được chọn (0: SIM1, 1: SIM2)
+     * @param setDefault Có đặt làm mặc định không
+     * @param pendingNumber Số điện thoại cần gọi
+     * @param onSaveDefault Callback để lưu SIM mặc định
+     * @param onDismiss Callback để ẩn dialog
+     */
+    fun onSimChosen(
+        context: Context,
+        simIndex: Int,
+        setDefault: Boolean,
+        pendingNumber: String,
+        onSaveDefault: (String) -> Unit,
+        onDismiss: () -> Unit
+    ) {
+        // 1. Thực hiện cuộc gọi
+        callContactWithSim(context, pendingNumber, simIndex == 0)
+
+        // 2. Nếu chọn đặt làm default, lưu prefs
+        if (setDefault) {
+            onSaveDefault(simIndex.toString())
+        }
+
+        // 3. Ẩn dialog
+        onDismiss()
+    }
+}

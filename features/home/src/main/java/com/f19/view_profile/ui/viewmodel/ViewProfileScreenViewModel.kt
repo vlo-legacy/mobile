@@ -8,6 +8,7 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.extensions.isPhoneInContacts
 import com.f19.domain.usecase.call.ViewProfileUseCase
 import com.f19.local.model.CallLogEntry
 import com.f19.local.repository.CallLogRepository
@@ -38,6 +39,8 @@ class ViewProfileScreenViewModel @Inject constructor(
 
     fun setPhoneNumber(phone: String) {
         phoneNumber = phone
+        val isInContacts = context.isPhoneInContacts(phoneNumber)
+        _uiState.update { it.copy(isInContacts = isInContacts) }
         if (phone.isNotEmpty()) {
             getProfile(phone)
             if (hasCallLogPermission()) {
@@ -61,6 +64,7 @@ class ViewProfileScreenViewModel @Inject constructor(
     }
 
     private fun getProfile(phone: String){
+//        val isInContacts = context.isPhoneInContacts(phone)
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
             

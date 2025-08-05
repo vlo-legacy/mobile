@@ -1,9 +1,13 @@
 package com.f19.contacts.ui.state
 
 import com.f19.call.model.contacts.Contact
+import com.f19.model.response.BlockedContact
 
 enum class Seg { MY_CONTACT, BLOCK_CONTACT }
 
 data class ContactsScreenState(
-    val allContacts:ArrayList<Contact> =  arrayListOf()
+    val allContacts:ArrayList<Contact> =  arrayListOf(),
+    val isLoading: Boolean = false,
+    var blockContactsVlo : List<BlockedContact> =  arrayListOf(),
+    val segFilter: Seg = Seg.MY_CONTACT,
 )

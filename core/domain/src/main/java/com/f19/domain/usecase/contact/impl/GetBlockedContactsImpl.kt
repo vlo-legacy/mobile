@@ -108,17 +108,17 @@ class GetBlockedContactsImpl @Inject constructor(
             if (response.success) {
                 // Đồng bộ database local sau khi tạo thành công
                 try {
-                    val hashedPhone = hashPhoneNumber(request.phone.toString())
+                    val hashedPhone = hashPhoneNumber(request.phoneNumbers?.get(0)?.number.toString())
                     val newContact = BlockedContact(
                         id = response.data?.id ?: "",
-                        name = request.name,
-                        givenName = request.name,
+                        name = request.nickname,
+                        givenName = "",
                         phone = hashedPhone,  // Lưu phone đã hash
-                        email = request.email,
-                        address = request.address,
+                        email = request.emails?.get(0)?.value,
+                        address = request.addresses?.get(0)?.detail,
                         company = request.company,
                         birthday = request.birthday,
-                        note = request.note,
+                        note = request.notes,
                         blocked = true,
                         favorite = false
                     )

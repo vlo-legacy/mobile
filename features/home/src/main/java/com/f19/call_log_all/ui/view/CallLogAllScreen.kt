@@ -55,7 +55,7 @@ fun CallLogAllScreen(
             CallLogHeader(
                 contactName = state.contactName,
                 contactInitial = state.contactInitial,
-                onBackClick = { viewModel.onEvent(CallLogAllScreenEvent.NavigateBack) },
+                onBackClick = { navController.popBackStack() },
                 onMenuClick = { viewModel.onEvent(CallLogAllScreenEvent.OpenMenu) }
             )
         }

@@ -231,13 +231,7 @@ class AdvancedBlockingViewModel @Inject constructor(
                 }
 
                 val request = CreateBlockedContactRequest(
-                    name = "",
-                    phone = phoneNumber,
-                    address = "",
-                    company = "",
-                    birthday = "",
-                    email = "",
-                    note = ""
+                    primaryPhone = phoneNumber,
                 )
 
                 getBlockedContactsUseCase.createBlockedContact(request)

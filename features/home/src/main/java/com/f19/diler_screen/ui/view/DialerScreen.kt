@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -90,6 +91,7 @@ fun DialerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
+//                    .align(Alignment.BottomCenter)
                     .navigationBarsPadding(),
                 verticalArrangement = Arrangement.Top
             ) {
@@ -126,6 +128,15 @@ fun DialerScreen(
                     .background(Color.Black.copy(alpha = 0.4f))
                     .pointerInput(Unit) {
                         detectTapGestures { {} }
+                    }
+                    .clickable(
+//                        indication = null,
+//                        interactionSource = remember { MutableInteractionSource() }
+                    ) {
+                        showKeyBoard()
+//                        scope.launch {
+//                            scaffoldState.bottomSheetState.collapse()
+//                        }
                     }
             )
         } else {
@@ -187,7 +198,10 @@ fun DialerScreen(
                                     viewModel.callHandle(log.phoneNumbers[0].value)
                                 },
                                 onSelect = {
-                                    navController.navigate(Destination.ViewProfile.path)
+                                    navController.navigate(Destination.ViewProfile.withArgs(
+                                        log.phoneNumbers[0].value,
+                                        "false"
+                                    ))
                                 }
                             )
                         }

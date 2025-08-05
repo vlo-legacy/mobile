@@ -2,6 +2,7 @@ package com.f19.contacts.ui.view
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -34,11 +36,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.f19.common.constants.Destination
 import com.f19.contacts.ui.state.Seg
 import com.f19.contacts.ui.view.components.AlphabetSidebar
+import com.f19.contacts.ui.view.components.BlockedContactCard
 import com.f19.contacts.ui.view.components.ContactCard
 import com.f19.contacts.ui.viewmodel.ContactsScreenViewModel
 import com.f19.designsystem.components.badge.NumberBadge
@@ -52,8 +57,8 @@ fun ContactsScreen(
     navController: NavController,
     viewModel: ContactsScreenViewModel
 ) {
-    val selectedSeg by viewModel.segFilter.collectAsState(initial = Seg.MY_CONTACT)
     val state by viewModel.state.collectAsState()
+    val selectedSeg = state.segFilter
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
     Scaffold(
@@ -85,7 +90,7 @@ fun ContactsScreen(
                 ) {
                     listOf(
                         Seg.MY_CONTACT to Pair(state.allContacts.size, "Liên hệ đã lưu"),
-                        Seg.BLOCK_CONTACT to Pair(12, "Danh sách đen"),
+                        Seg.BLOCK_CONTACT to Pair(state.blockContactsVlo.size, "Danh sách đen"),
                     ).forEach { (seg, pair) ->
                         val (number, label) = pair
                         val isSelected = seg == selectedSeg
@@ -131,25 +136,110 @@ fun ContactsScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(20.dp))
-                LazyColumn(
-                    state = listState,
-//                verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(state.allContacts, key = { it.id }) { log ->
-                        ContactCard(
-                            log,
-                        )
+                when (selectedSeg) {
+                    Seg.BLOCK_CONTACT -> {
+                        if(state.blockContactsVlo.isNotEmpty()){
+                            LazyColumn(
+                                state = listState,
+                            ) {
+                                items(state.blockContactsVlo, key = { it.id }) { blockedContact ->
+                                    BlockedContactCard(
+                                        blockedContact = blockedContact,
+                                        onClick = {
+                                            // TODO: Xử lý khi click vào blocked contact
+                                        }
+                                    )
+                                }
+                            }
+                        }else{
+                            Column (horizontalAlignment = Alignment.CenterHorizontally){
+                                Spacer(modifier = Modifier.height(60.dp))
+                                Image(
+                                    painter = painterResource(id = R.drawable.empty_bloc_call_list),
+                                    contentDescription = null,
+                                )
+                                Spacer(modifier = Modifier.height(40.dp))
+                                Text(
+                                    text = "Bạn chưa chặn số điện thoại nào",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 24.dp),
+                                    style = TextStyle(
+                                        fontSize = 18.75.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(600),
+                                        color = Color(0xFF4A4A4A),
+                                        textAlign = TextAlign.Center,
+                                    )
+                                )
+                                Text(
+                                    text = "Bắt đầu trải nghiệm chặn ai đó trên VLO",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 24.dp),
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xFF9E9E9E),
+                                        textAlign = TextAlign.Center,
+                                    )
+                                )
+                                Spacer(modifier = Modifier.weight(1f))
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_add),
+                                    contentDescription = null,
+                                    modifier = Modifier.clickable{
+                                        navController.currentBackStackEntry?.savedStateHandle?.set("blockContactsVlo", state.blockContactsVlo)
+                                        navController.navigate(Destination.BlockPhoneVlo.path)
+                                    }
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "Thêm vào mục chặn",
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xFF374151),
+
+                                        textAlign = TextAlign.Center,
+                                    )
+                                )
+                                Spacer(modifier = Modifier.height(54.dp))
+                            }
+                        }
+                    }
+                    Seg.MY_CONTACT -> {
+                        LazyColumn(
+                            state = listState,
+                        ) {
+                            items(state.allContacts, key = { it.id }) { log ->
+                                ContactCard(
+                                    log,
+                                    {
+                                        navController.navigate(Destination.ViewProfile.withArgs(
+                                            log.phoneNumbers[0].value,
+                                            "false"
+                                        ))
+                                    }
+                                )
+                            }
+                        }
                     }
                 }
             }
-            AlphabetSidebar(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 8.dp)
-            ) { selectedLetter ->
-                viewModel.sectionMap[selectedLetter]?.let { index ->
-                    coroutineScope.launch {
-                        listState.animateScrollToItem(index)
+            // Chỉ hiển thị AlphabetSidebar khi ở tab MY_CONTACT
+            if (selectedSeg == Seg.MY_CONTACT) {
+                AlphabetSidebar(
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 8.dp)
+                ) { selectedLetter ->
+                    viewModel.sectionMap[selectedLetter]?.let { index ->
+                        coroutineScope.launch {
+                            listState.animateScrollToItem(index)
+                        }
                     }
                 }
             }

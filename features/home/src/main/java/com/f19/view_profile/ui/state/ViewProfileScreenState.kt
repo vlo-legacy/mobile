@@ -8,6 +8,7 @@ data class ViewProfileScreenState(
     val callHistory: List<CallLogEntry> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
+    val isInContacts: Boolean = false,
 )
 
 enum class ProfileType(val code: Int) {

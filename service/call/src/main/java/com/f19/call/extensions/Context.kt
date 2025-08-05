@@ -61,7 +61,8 @@ import com.f19.call.helpers.isNougatPlus
 import com.f19.call.helpers.isQPlus
 import com.f19.call.model.BlockedNumber
 import com.f19.call.model.SIMAccount
-import com.f19.call.model.SIMInfo
+//import com.f19.call.model.SIMInfo
+import com.f19.model.SIMInfo
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
 import kotlin.compareTo

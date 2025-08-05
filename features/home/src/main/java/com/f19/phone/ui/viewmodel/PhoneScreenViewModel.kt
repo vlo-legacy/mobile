@@ -340,26 +340,22 @@ class PhoneScreenViewModel @Inject constructor(
      * Tạo blocked contact mới
      */
     fun createBlockedVloContact(
-        name: String,
-        phone: String,
-        address: String = "",
-        company: String = "",
+        name: String? = null,
+        phone: String? = null,
+        address: String? = null,
+        company: String? = null,
         birthday: String? = null,
-        email: String = "",
-        note: String = ""
+        email: String? = null,
+        note: String? = null,
     ) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             
             try {
                 val request = CreateBlockedContactRequest(
-                    name = name,
-                    phone = phone,
-                    address = address,
-                    company = company,
-                    birthday = birthday,
-                    email = email,
-                    note = note
+                    primaryPhone = phone,
+                    notes = note,
+                    nickname = name
                 )
                 
                 getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->

@@ -3,6 +3,7 @@ package com.f19.contacts.ui.view.components
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,8 +28,8 @@ import fzPoppins
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ContactCard(contact: Contact) {
-    Column (){
+fun ContactCard(contact: Contact,onDetail:() -> Unit) {
+    Column (modifier = Modifier.clickable{onDetail()}){
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Spacer(Modifier.width(20.dp))
             Icon(

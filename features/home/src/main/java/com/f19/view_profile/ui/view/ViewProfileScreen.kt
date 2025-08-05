@@ -229,7 +229,7 @@ fun ViewProfileScreen(
                                         modifier = Modifier.size(width = 16.dp, height = 16.dp),
                                     )
                                     Text(
-                                        text = "Không có trong danh bạ",
+                                        text = if (state.isInContacts) "Trong danh bạ" else "Không có trong danh bạ",
                                         style = TextStyle(
                                             fontSize = 14.sp,
                                             lineHeight = 36.sp,
