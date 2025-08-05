@@ -4,6 +4,8 @@ import android.app.role.RoleManager
 import android.content.Context
 import android.os.Build
 import android.provider.Telephony
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -20,9 +22,13 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -47,10 +53,54 @@ fun ConversationItem(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     selectionMode: Boolean,
-    isSelected: Boolean
+    isSelected: Boolean,
+    modifier: Modifier = Modifier
 ) {
+    // Performance optimizations với remember và derivedStateOf
+    val displayName by remember(conversation.contactName, conversation.phoneNumber) {
+        derivedStateOf {
+            conversation.contactName ?: conversation.phoneNumber
+        }
+    }
+    
+    val avatarText by remember(displayName) {
+        derivedStateOf {
+            displayName.take(2).uppercase()
+        }
+    }
+    
+    val formattedTime by remember(conversation.timestamp) {
+        derivedStateOf {
+            formatTime(conversation.timestamp)
+        }
+    }
+    
+    val hasUnread by remember(conversation.unreadCount) {
+        derivedStateOf {
+            conversation.unreadCount > 0
+        }
+    }
+    
+    val textColor by remember(hasUnread) {
+        derivedStateOf {
+            if (hasUnread) Color.Black else Color.Gray
+        }
+    }
+    
+    val titleColor by remember(hasUnread) {
+        derivedStateOf {
+            if (hasUnread) Color.Black else Color.Gray
+        }
+    }
+    
+    val timeColor by remember(hasUnread) {
+        derivedStateOf {
+            if (hasUnread) Color.Black else Color.Gray
+        }
+    }
+
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .combinedClickable(
                 onClick = onClick,
@@ -59,7 +109,10 @@ fun ConversationItem(
             .background(
                 color = if (selectionMode && isSelected) UIConstants.colorSelected else Color.Transparent
             )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .animateContentSize(
+                animationSpec = tween(durationMillis = 300)
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
@@ -73,17 +126,13 @@ fun ConversationItem(
             ) {
                 Text(
                     fontFamily = fzPoppins,
-                    text = if (conversation.contactName != null) {
-                        conversation.contactName.take(2).uppercase()
-                    } else {
-                        conversation.phoneNumber.take(2)
-                    },
+                    text = avatarText,
                     color = Color.White,
                     fontSize = 22.sp,
                 )
             }
 
-            if (conversation.unreadCount > 0) {
+            if (hasUnread) {
                 Box(
                     modifier = Modifier
                         .size(20.dp)
@@ -102,7 +151,7 @@ fun ConversationItem(
             }
         }
 
-        Spacer(modifier = Modifier.width(16.dp))
+        Spacer(modifier = Modifier.width(12.dp))
 
         Column(
             modifier = Modifier.weight(1f)
@@ -114,28 +163,34 @@ fun ConversationItem(
             ) {
                 Text(
                     fontFamily = fzPoppins,
-                    text = conversation.contactName ?: conversation.phoneNumber,
+                    text = displayName,
+                    color = titleColor,
                     fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontWeight = FontWeight(600),
-                    color = if (conversation.unreadCount > 0) Color(0xFF131313) else Color(0xFF131313)
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
                 )
+
                 Text(
                     fontFamily = fzPoppins,
-                    text = formatTimestamp(conversation.timestamp),
-                    fontSize = 14.sp,
-                    color = if (conversation.unreadCount > 0) Color.Black else Color.Gray
+                    text = formattedTime,
+                    color = timeColor,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Normal
                 )
             }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
             Text(
+                fontFamily = fzPoppins,
                 text = conversation.lastMessage,
+                color = textColor,
                 fontSize = 14.sp,
-                lineHeight = 16.sp,
-                fontWeight = FontWeight(400),
-                color = if (conversation.unreadCount > 0) Color(0xFF131313) else Color(0xFF595959),
+                fontWeight = FontWeight.Normal,
                 maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth()
+                overflow = TextOverflow.Ellipsis
             )
         }
 
@@ -150,6 +205,20 @@ fun ConversationItem(
                     .clickable { onClick() }
             )
         }
+    }
+}
+
+// Helper function để format time với performance optimization
+private fun formatTime(timestamp: Long): String {
+    val date = Date(timestamp)
+    val now = Date()
+    val diff = now.time - date.time
+    
+    return when {
+        diff < 60 * 1000 -> "Vừa xong"
+        diff < 60 * 60 * 1000 -> "${diff / (60 * 1000)} phút"
+        diff < 24 * 60 * 60 * 1000 -> "${diff / (60 * 60 * 1000)} giờ"
+        else -> SimpleDateFormat("dd/MM", Locale.getDefault()).format(date)
     }
 }
 
