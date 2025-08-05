@@ -23,16 +23,24 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = file("/Users/vuluan/Documents/source_project/mobile/app/upload-keystore.jks")
-  //          storeFile = file("/Volumes/SDCARD/Flutter/upload-keystore-contrast.jks") // Đường dẫn keystore
-            storePassword = "contrast24h" // Mật khẩu keystore của bạn
-            keyAlias = "upload" // Alias của key
-            keyPassword = "contrast24h"
+            val keystorePath = System.getenv("KEYSTORE_PATH")
+            val keystorePassword = System.getenv("KEYSTORE_PASSWORD") ?: "vlo"
+            val keyAliasValue = System.getenv("KEY_ALIAS") ?: "upload"
+            val keyPasswordValue = System.getenv("KEY_PASSWORD") ?: "vlo"
+            if (keystorePath != null && keystorePath.isNotEmpty()) {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                keyAlias = keyAliasValue
+                keyPassword = keyPasswordValue
+            }
         }
     }
     buildTypes {
         getByName("release") {
-            signingConfig = signingConfigs.getByName("release") // Liên kết signing config với bản release
+            val keystorePath = System.getenv("KEYSTORE_PATH")
+            if (keystorePath != null && keystorePath.isNotEmpty()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
