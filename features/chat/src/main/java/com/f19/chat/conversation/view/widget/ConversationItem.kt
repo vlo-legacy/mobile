@@ -73,7 +73,11 @@ fun ConversationItem(
             ) {
                 Text(
                     fontFamily = fzPoppins,
-                    text = conversation.phoneNumber.take(2),
+                    text = if (conversation.contactName != null) {
+                        conversation.contactName.take(2).uppercase()
+                    } else {
+                        conversation.phoneNumber.take(2)
+                    },
                     color = Color.White,
                     fontSize = 22.sp,
                 )
