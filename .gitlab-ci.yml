@@ -144,10 +144,10 @@ upload-to-minio:
   dependencies:
     - package-release
   variables:
-    MINIO_ENDPOINT: $MINIO_ENDPOINT
-    MINIO_ACCESS_KEY: $MINIO_ACCESS_KEY
-    MINIO_SECRET_KEY: $MINIO_SECRET_KEY
-    MINIO_BUCKET: $MINIO_BUCKET
+    MINIO_ENDPOINT: http://192.168.24.101:9000
+    MINIO_ACCESS_KEY: 600cMQlpE1fE98Ffrzik
+    MINIO_SECRET_KEY: Adt3yLmaSgww76PCUVit1tIwKXRhfsMl8ct3sjGS
+    MINIO_BUCKET: vlo
   before_script:
     - echo "Installing MinIO client..."
     - apk add --no-cache curl jq
@@ -164,9 +164,6 @@ upload-to-minio:
     - mc cp release-metadata.json "minio/$MINIO_BUCKET/android-releases/app-release-${CI_COMMIT_SHORT_SHA}.json"
     - echo "🏷️ Creating latest symlink..."
     - mc cp "dist/app-release-${CI_COMMIT_SHORT_SHA}.apk" "minio/$MINIO_BUCKET/android-releases/latest.apk"
-  rules:
-    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
-    - if: '$CI_COMMIT_TAG'
   environment:
     name: production
     url: $MINIO_ENDPOINT
