@@ -43,6 +43,15 @@ class ConversationViewModel @Inject constructor(
     private val _state = MutableStateFlow(ConversationState())
     val state = _state.asStateFlow()
 
+    // Cache system giống project Messages với real-time updates
+    private var cachedConversations = mutableListOf<ConversationData>()
+    private var lastLoadTime = 0L
+    private val CACHE_DURATION = 30000L // 30 giây
+    
+    // Smart cache để track changes
+    private var lastConversationCount = 0
+    private var lastUnreadCount = 0
+    
     // Function để lấy tên danh bạ từ số điện thoại
     // Cache để tránh query lại cùng một số điện thoại
     private val contactNameCache = mutableMapOf<String, String?>()
@@ -78,6 +87,273 @@ class ConversationViewModel @Inject constructor(
             null
         }
     }
+    
+    // Function để kiểm tra số có bị chặn không (kết hợp ObjectBox và SpamMemoryManager)
+    private suspend fun isNumberBlocked(number: String): Boolean {
+        val isBlockedInObjectBox = BlockedNumbersManager.isNumberBlocked(context, number)
+        val isBlockedInSpam = SpamMemoryManager.isSpamNumber(context, number)
+        return isBlockedInObjectBox || isBlockedInSpam
+    }
+    
+    // Smart load conversations với real-time updates
+    private fun loadConversations() {
+        viewModelScope.launch {
+            android.util.Log.d("ConversationViewModel", "Loading conversations")
+            
+            if (hasPermission()) {
+                withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    try {
+                        val currentTime = System.currentTimeMillis()
+                        
+                        // 1. Smart cache check - chỉ reload nếu thực sự cần
+                        if (currentTime - lastLoadTime < CACHE_DURATION && cachedConversations.isNotEmpty()) {
+                            // Kiểm tra xem có tin nhắn mới không
+                            val hasNewMessages = checkForNewMessages()
+                            if (!hasNewMessages) {
+                                android.util.Log.d("ConversationViewModel", "Using cached conversations: ${cachedConversations.size}")
+                                _state.update { it.copy(allConversations = cachedConversations) }
+                                _state.update { it.copy(conversations = filterConversations(it.selectedSeg)) }
+                                return@withContext
+                            } else {
+                                android.util.Log.d("ConversationViewModel", "New messages detected, updating cache")
+                            }
+                        }
+                        
+                        // 2. Query SMS và MMS như logic cũ (đáng tin cậy hơn)
+                        val conversationMap = mutableMapOf<Long, ConversationData>()
+
+                        val smsCursor = context.contentResolver.query(
+                            Telephony.Sms.CONTENT_URI,
+                            arrayOf(
+                                Telephony.Sms._ID,
+                                Telephony.Sms.THREAD_ID,
+                                Telephony.Sms.ADDRESS,
+                                Telephony.Sms.BODY,
+                                Telephony.Sms.DATE,
+                                Telephony.Sms.READ
+                            ),
+                            null,
+                            null,
+                            "${Telephony.Sms.DATE} DESC"
+                        )
+
+                        smsCursor?.use {
+                            val messageIdIndex = it.getColumnIndex(Telephony.Sms._ID)
+                            val threadIdIndex = it.getColumnIndex(Telephony.Sms.THREAD_ID)
+                            val addressIndex = it.getColumnIndex(Telephony.Sms.ADDRESS)
+                            val bodyIndex = it.getColumnIndex(Telephony.Sms.BODY)
+                            val dateIndex = it.getColumnIndex(Telephony.Sms.DATE)
+                            val readIndex = it.getColumnIndex(Telephony.Sms.READ)
+                            while (it.moveToNext()) {
+                                val messageId = it.getLong(messageIdIndex)
+                                val threadId = it.getLong(threadIdIndex)
+                                val address = it.getString(addressIndex) ?: "Unknown"
+                                val body = it.getString(bodyIndex) ?: ""
+                                val date = it.getLong(dateIndex)
+                                val isRead = it.getInt(readIndex) == 1
+                                val isBlocked = isNumberBlocked(address)
+                                val contactName = getContactNameFromPhoneNumber(address)
+
+                                var conversation = conversationMap[threadId]
+                                if (conversation == null) {
+                                    conversation = ConversationData(
+                                        threadId = threadId,
+                                        phoneNumber = address,
+                                        contactName = contactName,
+                                        lastMessage = body,
+                                        timestamp = date,
+                                        unreadCount = if (!isRead) 1 else 0,
+                                        isBlocked = isBlocked,
+                                        messageId = messageId,
+                                        isMms = false
+                                    )
+                                    conversationMap[threadId] = conversation
+                                } else {
+                                    if (date > conversation.timestamp) {
+                                        conversation.lastMessage = body
+                                        conversation.timestamp = date
+                                        conversation.unreadCount = if (!isRead) 1 else 0
+                                    }
+                                    if (!isRead) conversation.unreadCount++
+                                }
+                            }
+                        }
+
+                        val mmsCursor = context.contentResolver.query(
+                            Telephony.Mms.CONTENT_URI,
+                            arrayOf(
+                                Telephony.Mms._ID,
+                                Telephony.Mms.THREAD_ID,
+                                Telephony.Mms.DATE,
+                                Telephony.Mms.READ
+                            ),
+                            null,
+                            null,
+                            "${Telephony.Mms.DATE} DESC"
+                        )
+                        mmsCursor?.use {
+                            val messageIdIndex = it.getColumnIndex(Telephony.Mms._ID)
+                            val threadIdIndex = it.getColumnIndex(Telephony.Mms.THREAD_ID)
+                            val dateIndex = it.getColumnIndex(Telephony.Mms.DATE)
+                            val readIndex = it.getColumnIndex(Telephony.Mms.READ)
+
+                            while (it.moveToNext()) {
+                                val messageId = it.getLong(messageIdIndex)
+                                val threadId = it.getLong(threadIdIndex)
+                                val date = it.getLong(dateIndex) * 1000
+                                val isRead = it.getInt(readIndex) == 1
+                                val address = getMmsAddress(context, messageId) ?: "Unknown"
+                                val isBlocked = isNumberBlocked(address)
+                                val contactName = getContactNameFromPhoneNumber(address)
+
+                                var conversation = conversationMap[threadId]
+                                if (conversation == null) {
+                                    val body = getMmsBody(context, messageId) ?: "MMS Content"
+                                    conversation = ConversationData(
+                                        threadId = threadId,
+                                        phoneNumber = address,
+                                        contactName = contactName,
+                                        lastMessage = body,
+                                        timestamp = date,
+                                        unreadCount = if (!isRead) 1 else 0,
+                                        isBlocked = isBlocked,
+                                        messageId = messageId,
+                                        isMms = true
+                                    )
+                                    conversationMap[threadId] = conversation
+                                } else {
+                                    if (date > conversation.timestamp) {
+                                        val body = getMmsBody(context, messageId) ?: "MMS Content"
+                                        conversation.lastMessage = body
+                                        conversation.timestamp = date
+                                        conversation.unreadCount = if (!isRead) 1 else 0
+                                    }
+                                    if (!isRead) conversation.unreadCount++
+                                }
+                            }
+                        }
+
+                        val conversations = conversationMap.values.map { it.copy() }
+                            .sortedByDescending { it.timestamp }
+                        
+                        // 3. Smart cache update - chỉ update nếu có thay đổi
+                        val hasChanges = hasConversationChanges(conversations)
+                        if (hasChanges) {
+                            cachedConversations = conversations.toMutableList()
+                            lastLoadTime = currentTime
+                            lastConversationCount = conversations.size
+                            lastUnreadCount = conversations.sumOf { it.unreadCount }
+                            
+                            android.util.Log.d(
+                                "ConversationViewModel",
+                                "Updated cache with ${conversations.size} conversations"
+                            )
+                        } else {
+                            android.util.Log.d(
+                                "ConversationViewModel",
+                                "No changes detected, keeping existing cache"
+                            )
+                        }
+                        
+                        _state.update { it.copy(allConversations = conversations) }
+                        _state.update { it.copy(conversations = filterConversations(it.selectedSeg)) }
+                        
+                    } catch (e: Exception) {
+                        _state.value = _state.value.copy(error = "Không thể tải hội thoại: ${e.message}")
+                        e.printStackTrace()
+                    }
+                }
+            }
+            _state.value = _state.value.copy(isLoading = false)
+        }
+    }
+    
+    // Smart check cho tin nhắn mới
+    private fun checkForNewMessages(): Boolean {
+        return try {
+            val cursor = context.contentResolver.query(
+                Telephony.Sms.CONTENT_URI,
+                arrayOf(Telephony.Sms.DATE),
+                null,
+                null,
+                "${Telephony.Sms.DATE} DESC"
+            )
+            
+            cursor?.use {
+                if (it.moveToFirst()) {
+                    val dateIndex = it.getColumnIndex(Telephony.Sms.DATE)
+                    val latestDate = it.getLong(dateIndex)
+                    val currentTime = System.currentTimeMillis()
+                    
+                    // Nếu tin nhắn mới nhất trong 5 phút qua
+                    return (currentTime - latestDate) < 5 * 60 * 1000
+                }
+            }
+            false
+        } catch (e: Exception) {
+            false
+        }
+    }
+    
+    // Smart check cho thay đổi conversations
+    private fun hasConversationChanges(newConversations: List<ConversationData>): Boolean {
+        if (cachedConversations.size != newConversations.size) return true
+        
+        val newUnreadCount = newConversations.sumOf { it.unreadCount }
+        if (lastUnreadCount != newUnreadCount) return true
+        
+        // Check từng conversation
+        for (i in newConversations.indices) {
+            if (i >= cachedConversations.size) return true
+            
+            val newConv = newConversations[i]
+            val cachedConv = cachedConversations[i]
+            
+            if (newConv.threadId != cachedConv.threadId ||
+                newConv.lastMessage != cachedConv.lastMessage ||
+                newConv.timestamp != cachedConv.timestamp ||
+                newConv.unreadCount != cachedConv.unreadCount) {
+                return true
+            }
+        }
+        
+        return false
+    }
+    
+    // Helper functions cho MMS (giữ nguyên logic cũ)
+    @SuppressLint("Range")
+    private fun getMmsAddress(context: Context, messageId: Long): String? {
+        val cursor = context.contentResolver.query(
+            Uri.parse("content://mms/$messageId/addr"),
+            arrayOf(Telephony.Mms.Addr.ADDRESS),
+            "${Telephony.Mms.Addr.TYPE} = 137",
+            null,
+            null
+        )
+        cursor?.use {
+            if (it.moveToFirst()) {
+                return it.getString(it.getColumnIndex(Telephony.Mms.Addr.ADDRESS))
+            }
+        }
+        return null
+    }
+
+    @SuppressLint("Range")
+    private fun getMmsBody(context: Context, messageId: Long): String? {
+        val cursor = context.contentResolver.query(
+            Uri.parse("content://mms/$messageId/part"),
+            arrayOf(Telephony.Mms.Part.TEXT),
+            "ct = 'text/plain'",
+            null,
+            null
+        )
+        cursor?.use {
+            if (it.moveToFirst()) {
+                return it.getString(it.getColumnIndex(Telephony.Mms.Part.TEXT))
+            }
+        }
+        return null
+    }
 
     init {
         EventBus.getDefault().register(this)
@@ -106,19 +382,22 @@ class ConversationViewModel @Inject constructor(
         EventBus.getDefault().unregister(this)
     }
     
-    // Function để kiểm tra số có bị chặn không (kết hợp ObjectBox và SpamMemoryManager)
-    private suspend fun isNumberBlocked(number: String): Boolean {
-        val isBlockedInObjectBox = BlockedNumbersManager.isNumberBlocked(context, number)
-        val isBlockedInSpam = SpamMemoryManager.isSpamNumber(context, number)
-        return isBlockedInObjectBox || isBlockedInSpam
-    }
-
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onEventBus(event: Any) {
         when (event) {
             is Events.RefreshConversations -> {
                 android.util.Log.d("ConversationViewModel", "Received RefreshConversations event")
-                loadConversations()
+                // Force refresh để cập nhật trạng thái chặn/bỏ chặn
+                viewModelScope.launch {
+                    withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        // Clear cache để force reload (giống project Messages)
+                        cachedConversations.clear()
+                        lastLoadTime = 0L
+                        
+                        android.util.Log.d("ConversationViewModel", "Force refreshing conversations after block/unblock")
+                        loadConversations()
+                    }
+                }
             }
         }
     }
@@ -177,6 +456,51 @@ class ConversationViewModel @Inject constructor(
     private fun resetNavigation(){
         _state.update { it.copy(navigateToSettingMore = false) }
     }
+    private fun deleteSelectedConversations() {
+        viewModelScope.launch {
+            val selectedThreadIds = _state.value.selectedItems
+            android.util.Log.d("ConversationViewModel", "Deleting conversations with threadIds: $selectedThreadIds")
+            try {
+                // Xóa tin nhắn SMS
+                selectedThreadIds.forEach { threadId ->
+                    context.contentResolver.delete(
+                        Telephony.Sms.CONTENT_URI,
+                        "${Telephony.Sms.THREAD_ID} = ?",
+                        arrayOf(threadId.toString())
+                    )
+                }
+
+                // Xóa tin nhắn MMS
+                selectedThreadIds.forEach { threadId ->
+                    context.contentResolver.delete(
+                        Telephony.Mms.CONTENT_URI,
+                        "${Telephony.Mms.THREAD_ID} = ?",
+                        arrayOf(threadId.toString())
+                    )
+                }
+
+                // Clear cache để force reload (giống project Messages)
+                cachedConversations.clear()
+                lastLoadTime = 0L
+                
+                // Tải lại danh sách hội thoại
+                loadConversations()
+
+                // Cập nhật trạng thái để thoát chế độ chọn
+                _state.update { currentState ->
+                    currentState.copy(
+                        selectedItems = emptySet(),
+                        selectionMode = false
+                    )
+                }
+                android.util.Log.d("ConversationViewModel", "Conversations deleted successfully")
+            } catch (e: Exception) {
+                _state.update { it.copy(error = "Không thể xóa hội thoại: ${e.message}") }
+                e.printStackTrace()
+            }
+        }
+    }
+
     private fun markSelectedConversationsAsRead() {
         viewModelScope.launch {
             val selectedThreadIds = _state.value.selectedItems
@@ -184,7 +508,11 @@ class ConversationViewModel @Inject constructor(
             try {
                 val success = SmsUtils.markMultipleThreadsAsRead(context, selectedThreadIds.toList())
                 if (success) {
-                    // Tải lại danh sách hội thoại từ ContentResolver
+                    // Clear cache để force reload (giống project Messages)
+                    cachedConversations.clear()
+                    lastLoadTime = 0L
+                    
+                    // Tải lại danh sách hội thoại
                     loadConversations()
 
                     // Đặt lại chế độ chọn
@@ -202,6 +530,7 @@ class ConversationViewModel @Inject constructor(
             }
         }
     }
+
     private fun enableMessageLock(passcode: String) {
         viewModelScope.launch {
             userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = true, passcode = passcode)
@@ -240,6 +569,11 @@ class ConversationViewModel @Inject constructor(
 
     private fun updatePermissionStatus() {
         _state.value = _state.value.copy(hasSmsPermission = hasPermission())
+        
+        // Load conversations nếu có quyền (giống project Messages)
+        if (hasPermission()) {
+            loadConversations()
+        }
     }
 
     private fun hasPermission(): Boolean {
@@ -251,190 +585,6 @@ class ConversationViewModel @Inject constructor(
                     context,
                     android.Manifest.permission.RECEIVE_MMS
                 ) == PackageManager.PERMISSION_GRANTED
-    }
-
-    private fun loadConversations() {
-        viewModelScope.launch {
-            android.util.Log.d("ConversationViewModel", "Loading conversations")
-            _state.value = _state.value.copy(isLoading = true, error = null)
-            if (hasPermission()) {
-                // Load trong background thread để tránh block UI
-                withContext(kotlinx.coroutines.Dispatchers.IO) {
-                try {
-                    val conversationMap = mutableMapOf<Long, ConversationData>()
-
-                    val smsCursor = context.contentResolver.query(
-                        Telephony.Sms.CONTENT_URI,
-                        arrayOf(
-                            Telephony.Sms._ID,
-                            Telephony.Sms.THREAD_ID,
-                            Telephony.Sms.ADDRESS,
-                            Telephony.Sms.BODY,
-                            Telephony.Sms.DATE,
-                            Telephony.Sms.READ
-                        ),
-                        null,
-                        null,
-                        "${Telephony.Sms.DATE} DESC"
-                    )
-
-                    smsCursor?.use {
-                        val messageIdIndex = it.getColumnIndex(Telephony.Sms._ID)
-                        val threadIdIndex = it.getColumnIndex(Telephony.Sms.THREAD_ID)
-                        val addressIndex = it.getColumnIndex(Telephony.Sms.ADDRESS)
-                        val bodyIndex = it.getColumnIndex(Telephony.Sms.BODY)
-                        val dateIndex = it.getColumnIndex(Telephony.Sms.DATE)
-                        val readIndex = it.getColumnIndex(Telephony.Sms.READ)
-                        while (it.moveToNext()) {
-                            val messageId = it.getLong(messageIdIndex)
-                            val threadId = it.getLong(threadIdIndex)
-                            val address = it.getString(addressIndex) ?: "Unknown"
-                            val body = it.getString(bodyIndex) ?: ""
-                            val date = it.getLong(dateIndex)
-                            val isRead = it.getInt(readIndex) == 1
-                            val isBlocked = isNumberBlocked(address)
-                            val contactName = getContactNameFromPhoneNumber(address)
-
-                            var conversation = conversationMap[threadId]
-                            if (conversation == null) {
-                                conversation = ConversationData(
-                                    threadId = threadId,
-                                    phoneNumber = address,
-                                    contactName = contactName,
-                                    lastMessage = body,
-                                    timestamp = date,
-                                    unreadCount = if (!isRead) 1 else 0,
-                                    isBlocked = isBlocked,
-                                    messageId = messageId,
-                                    isMms = false
-                                )
-                                conversationMap[threadId] = conversation
-                            } else {
-                                if (date > conversation.timestamp) {
-                                    conversation.lastMessage = body
-                                    conversation.timestamp = date
-                                    conversation.unreadCount = if (!isRead) 1 else 0
-                                }
-                                if (!isRead) conversation.unreadCount++
-                            }
-                        }
-                    }
-
-                    val mmsCursor = context.contentResolver.query(
-                        Telephony.Mms.CONTENT_URI,
-                        arrayOf(
-                            Telephony.Mms._ID,
-                            Telephony.Mms.THREAD_ID,
-                            Telephony.Mms.DATE,
-                            Telephony.Mms.READ
-                        ),
-                        null,
-                        null,
-                        "${Telephony.Mms.DATE} DESC"
-                    )
-                    mmsCursor?.use {
-                        val messageIdIndex = it.getColumnIndex(Telephony.Mms._ID)
-                        val threadIdIndex = it.getColumnIndex(Telephony.Mms.THREAD_ID)
-                        val dateIndex = it.getColumnIndex(Telephony.Mms.DATE)
-                        val readIndex = it.getColumnIndex(Telephony.Mms.READ)
-
-                        while (it.moveToNext()) {
-                            val messageId = it.getLong(messageIdIndex)
-                            val threadId = it.getLong(threadIdIndex)
-                            val date = it.getLong(dateIndex) * 1000
-                            val isRead = it.getInt(readIndex) == 1
-                            val address = getMmsAddress(context, messageId) ?: "Unknown"
-                            val isBlocked = isNumberBlocked(address)
-                            val contactName = getContactNameFromPhoneNumber(address)
-
-                            var conversation = conversationMap[threadId]
-                            if (conversation == null) {
-                                val body = getMmsBody(context, messageId) ?: "MMS Content"
-                                conversation = ConversationData(
-                                    threadId = threadId,
-                                    phoneNumber = address,
-                                    contactName = contactName,
-                                    lastMessage = body,
-                                    timestamp = date,
-                                    unreadCount = if (!isRead) 1 else 0,
-                                    isBlocked = isBlocked,
-                                    messageId = messageId,
-                                    isMms = true
-                                )
-                                conversationMap[threadId] = conversation
-                            } else {
-                                if (date > conversation.timestamp) {
-                                    val body = getMmsBody(context, messageId) ?: "MMS Content"
-                                    conversation.lastMessage = body
-                                    conversation.timestamp = date
-                                    conversation.unreadCount = if (!isRead) 1 else 0
-                                }
-                                if (!isRead) conversation.unreadCount++
-                            }
-                        }
-                    }
-
-                    val conversations = conversationMap.values.map { it.copy() }
-                        .sortedByDescending { it.timestamp }
-                    android.util.Log.d(
-                        "ConversationViewModel",
-                        "Loaded ${conversations.size} conversations with unread counts: ${conversations.map { it.threadId to it.unreadCount }} and blocked: ${conversations.map { it.threadId to it.isBlocked }}"
-                    )
-//                    _state.value = _state.value.copy(
-//                        allConversations = conversations,
-//                        conversations = filterConversations(_state.value.selectedSeg)
-//                    )
-                    _state.update { it.copy(allConversations = conversations) }
-                    _state.update { it.copy(conversations = filterConversations(it.selectedSeg)) }
-                } catch (e: Exception) {
-                    _state.value = _state.value.copy(error = "Không thể tải hội thoại: ${e.message}")
-                    e.printStackTrace()
-                }
-            }
-            _state.value = _state.value.copy(isLoading = false)
-        }
-        }
-    }
-
-    private fun deleteSelectedConversations() {
-        viewModelScope.launch {
-            val selectedThreadIds = _state.value.selectedItems
-            android.util.Log.d("ConversationViewModel", "Deleting conversations with threadIds: $selectedThreadIds")
-            try {
-                // Xóa tin nhắn SMS
-                selectedThreadIds.forEach { threadId ->
-                    context.contentResolver.delete(
-                        Telephony.Sms.CONTENT_URI,
-                        "${Telephony.Sms.THREAD_ID} = ?",
-                        arrayOf(threadId.toString())
-                    )
-                }
-
-                // Xóa tin nhắn MMS
-                selectedThreadIds.forEach { threadId ->
-                    context.contentResolver.delete(
-                        Telephony.Mms.CONTENT_URI,
-                        "${Telephony.Mms.THREAD_ID} = ?",
-                        arrayOf(threadId.toString())
-                    )
-                }
-
-                // Tải lại danh sách hội thoại từ ContentResolver
-                loadConversations()
-
-                // Cập nhật trạng thái để thoát chế độ chọn
-                _state.update { currentState ->
-                    currentState.copy(
-                        selectedItems = emptySet(),
-                        selectionMode = false
-                    )
-                }
-                android.util.Log.d("ConversationViewModel", "Conversations deleted successfully")
-            } catch (e: Exception) {
-                _state.update { it.copy(error = "Không thể xóa hội thoại: ${e.message}") }
-                e.printStackTrace()
-            }
-        }
     }
 
     private fun onSegmentChange(seg: Seg) {
@@ -483,40 +633,6 @@ class ConversationViewModel @Inject constructor(
 
     private fun deselectAllItems() {
         _state.value = _state.value.copy(selectedItems = emptySet())
-    }
-
-    @SuppressLint("Range")
-    private fun getMmsAddress(context: Context, messageId: Long): String? {
-        val cursor = context.contentResolver.query(
-            Uri.parse("content://mms/$messageId/addr"),
-            arrayOf(Telephony.Mms.Addr.ADDRESS),
-            "${Telephony.Mms.Addr.TYPE} = 137",
-            null,
-            null
-        )
-        cursor?.use {
-            if (it.moveToFirst()) {
-                return it.getString(it.getColumnIndex(Telephony.Mms.Addr.ADDRESS))
-            }
-        }
-        return null
-    }
-
-    @SuppressLint("Range")
-    private fun getMmsBody(context: Context, messageId: Long): String? {
-        val cursor = context.contentResolver.query(
-            Uri.parse("content://mms/$messageId/part"),
-            arrayOf(Telephony.Mms.Part.TEXT),
-            "ct = 'text/plain'",
-            null,
-            null
-        )
-        cursor?.use {
-            if (it.moveToFirst()) {
-                return it.getString(it.getColumnIndex(Telephony.Mms.Part.TEXT))
-            }
-        }
-        return null
     }
 
 }
