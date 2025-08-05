@@ -93,9 +93,13 @@ build-release:
   script:
     - echo "Building release APK..."
     - export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+    - echo "Accepting licenses and installing required SDK packages..."
+    - yes | sdkmanager --licenses
+    - sdkmanager "build-tools;35.0.0" "platforms;android-35"
     - echo "Setting up keystore for signing..."
     - gradle assembleRelease --stacktrace
     - echo "Release build completed"
+
 
 
 # Package and prepare for distribution
