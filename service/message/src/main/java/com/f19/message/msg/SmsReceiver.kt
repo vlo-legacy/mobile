@@ -99,7 +99,7 @@ class SmsReceiver : BroadcastReceiver() {
                 }
                 
                 // Chỉ hiển thị thông báo nếu số không phải spam VÀ không bị chặn
-                if (!isSpam && !isBlocked) {
+                if (!isBlocked) {
                     showNotification(context, threadId, address, body, messageId, false)
                     android.util.Log.d("SmsReceiver", "Showing notification for non-spam, non-blocked number: $address")
                 } else {

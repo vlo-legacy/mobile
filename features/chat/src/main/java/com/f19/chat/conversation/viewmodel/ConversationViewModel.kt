@@ -5,7 +5,9 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.net.Uri.withAppendedPath
 import android.os.Build
+import android.provider.ContactsContract.PhoneLookup
 import android.provider.Telephony
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -39,6 +42,42 @@ class ConversationViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(ConversationState())
     val state = _state.asStateFlow()
+
+    // Function để lấy tên danh bạ từ số điện thoại
+    // Cache để tránh query lại cùng một số điện thoại
+    private val contactNameCache = mutableMapOf<String, String?>()
+    
+    private fun getContactNameFromPhoneNumber(phoneNumber: String): String? {
+        // Kiểm tra cache trước
+        if (contactNameCache.containsKey(phoneNumber)) {
+            return contactNameCache[phoneNumber]
+        }
+        
+        return try {
+            val uri = withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(phoneNumber))
+            val projection = arrayOf(PhoneLookup.DISPLAY_NAME)
+            
+            context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val nameIndex = cursor.getColumnIndex(PhoneLookup.DISPLAY_NAME)
+                    if (nameIndex >= 0) {
+                        val name = cursor.getString(nameIndex)
+                        // Chỉ trả về tên nếu khác với số điện thoại
+                        if (name != null && name != phoneNumber) {
+                            contactNameCache[phoneNumber] = name
+                            return name
+                        }
+                    }
+                }
+            }
+            contactNameCache[phoneNumber] = null
+            null
+        } catch (e: Exception) {
+            android.util.Log.e("ConversationViewModel", "Error getting contact name: ${e.message}")
+            contactNameCache[phoneNumber] = null
+            null
+        }
+    }
 
     init {
         EventBus.getDefault().register(this)
@@ -219,6 +258,8 @@ class ConversationViewModel @Inject constructor(
             android.util.Log.d("ConversationViewModel", "Loading conversations")
             _state.value = _state.value.copy(isLoading = true, error = null)
             if (hasPermission()) {
+                // Load trong background thread để tránh block UI
+                withContext(kotlinx.coroutines.Dispatchers.IO) {
                 try {
                     val conversationMap = mutableMapOf<Long, ConversationData>()
 
@@ -252,13 +293,14 @@ class ConversationViewModel @Inject constructor(
                             val date = it.getLong(dateIndex)
                             val isRead = it.getInt(readIndex) == 1
                             val isBlocked = isNumberBlocked(address)
+                            val contactName = getContactNameFromPhoneNumber(address)
 
                             var conversation = conversationMap[threadId]
                             if (conversation == null) {
                                 conversation = ConversationData(
                                     threadId = threadId,
                                     phoneNumber = address,
-                                    contactName = null,
+                                    contactName = contactName,
                                     lastMessage = body,
                                     timestamp = date,
                                     unreadCount = if (!isRead) 1 else 0,
@@ -303,6 +345,7 @@ class ConversationViewModel @Inject constructor(
                             val isRead = it.getInt(readIndex) == 1
                             val address = getMmsAddress(context, messageId) ?: "Unknown"
                             val isBlocked = isNumberBlocked(address)
+                            val contactName = getContactNameFromPhoneNumber(address)
 
                             var conversation = conversationMap[threadId]
                             if (conversation == null) {
@@ -310,7 +353,7 @@ class ConversationViewModel @Inject constructor(
                                 conversation = ConversationData(
                                     threadId = threadId,
                                     phoneNumber = address,
-                                    contactName = null,
+                                    contactName = contactName,
                                     lastMessage = body,
                                     timestamp = date,
                                     unreadCount = if (!isRead) 1 else 0,
@@ -341,14 +384,15 @@ class ConversationViewModel @Inject constructor(
 //                        allConversations = conversations,
 //                        conversations = filterConversations(_state.value.selectedSeg)
 //                    )
-                    _state.update { it.copy(allConversations = conversations, )}
-                    _state.update { it.copy(conversations = filterConversations(it.selectedSeg))}
+                    _state.update { it.copy(allConversations = conversations) }
+                    _state.update { it.copy(conversations = filterConversations(it.selectedSeg)) }
                 } catch (e: Exception) {
                     _state.value = _state.value.copy(error = "Không thể tải hội thoại: ${e.message}")
                     e.printStackTrace()
                 }
             }
             _state.value = _state.value.copy(isLoading = false)
+        }
         }
     }
 

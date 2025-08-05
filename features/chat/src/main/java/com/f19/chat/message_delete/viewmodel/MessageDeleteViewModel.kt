@@ -1,8 +1,11 @@
 package com.f19.chat.message_delete.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.chat.message_delete.data.MessageDeletePreferences
 import com.f19.chat.message_delete.state.MessageDeleteState
+import com.f19.chat.message_delete.util.MessageDeleteUtil
 import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,7 +16,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MessageDeleteViewModel @Inject constructor(
-    private val userSettingRepository: UserSettingLocalRepository
+    private val userSettingRepository: UserSettingLocalRepository,
+    private val context: Context,
+    private val messageDeletePreferences: MessageDeletePreferences
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(MessageDeleteState())
@@ -26,31 +31,73 @@ class MessageDeleteViewModel @Inject constructor(
     fun setOtpDeleteOption(value: String) {
         _state.update { it.copy(otpDeleteOption = value) }
         saveOtpDeleteOption(value)
+        
+        // Cập nhật lịch xóa cho tất cả tin nhắn OTP hiện tại
+        updateOtpMessagesSchedule(value)
     }
 
     fun setSpamDeleteOption(value: String) {
         _state.update { it.copy(spamDeleteOption = value) }
         saveSpamDeleteOption(value)
+        
+        // Cập nhật lịch xóa cho tất cả tin nhắn Spam hiện tại
+        updateSpamMessagesSchedule(value)
+    }
+    
+    /**
+     * Cập nhật lịch xóa cho tất cả tin nhắn OTP
+     */
+    private fun updateOtpMessagesSchedule(newOption: String) {
+        viewModelScope.launch {
+            // TODO: Lấy danh sách tin nhắn OTP từ database
+            // val otpMessages = messageRepository.getOtpMessages()
+            // otpMessages.forEach { message ->
+            //     MessageDeleteUtil.updateMessageDeleteSchedule(
+            //         context, message.id, "OTP", newOption
+            //     )
+            // }
+        }
+    }
+    
+    /**
+     * Cập nhật lịch xóa cho tất cả tin nhắn Spam
+     */
+    private fun updateSpamMessagesSchedule(newOption: String) {
+        viewModelScope.launch {
+            // TODO: Lấy danh sách tin nhắn Spam từ database
+            // val spamMessages = messageRepository.getSpamMessages()
+            // spamMessages.forEach { message ->
+            //     MessageDeleteUtil.updateMessageDeleteSchedule(
+            //         context, message.id, "SPAM", newOption
+            //     )
+            // }
+        }
     }
 
     private fun saveOtpDeleteOption(value: String) {
         viewModelScope.launch {
-            // userSettingRepository.saveOtpDeleteOption(value)
+            messageDeletePreferences.saveOtpDeleteOption(value)
         }
     }
 
     private fun saveSpamDeleteOption(value: String) {
         viewModelScope.launch {
-            // userSettingRepository.saveSpamDeleteOption(value)
+            messageDeletePreferences.saveSpamDeleteOption(value)
         }
     }
 
     fun loadDeleteOptions() {
         viewModelScope.launch {
-            // Giả sử repository trả về giá trị, nếu không thì dùng mặc định
-//            val otp = userSettingRepository.getOtpDeleteOption() ?: "1 ngày"
-//            val spam = userSettingRepository.getSpamDeleteOption() ?: "1 ngày"
-//            _state.update { it.copy(otpDeleteOption = otp, spamDeleteOption = spam) }
+            // Load từ SharedPreferences
+            messageDeletePreferences.getOtpDeleteOption().collect { otpOption ->
+                _state.update { it.copy(otpDeleteOption = otpOption) }
+            }
+        }
+        
+        viewModelScope.launch {
+            messageDeletePreferences.getSpamDeleteOption().collect { spamOption ->
+                _state.update { it.copy(spamDeleteOption = spamOption) }
+            }
         }
     }
 }

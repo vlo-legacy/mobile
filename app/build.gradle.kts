@@ -102,11 +102,6 @@ dependencies {
     // Google Play Core - App Update
     implementation("com.google.android.play:app-update:2.1.0")
     implementation("com.google.android.play:app-update-ktx:2.1.0")
-    
-    // Google Maps
-    implementation("com.google.android.gms:play-services-maps:18.2.0")
-    implementation("com.google.android.gms:play-services-location:21.1.0")
-    implementation("com.google.android.gms:play-services-places:17.0.0")
 
     // Navigation
     implementation(libs.androidx.navigation.compose)

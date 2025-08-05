@@ -61,3 +61,18 @@ fun formatTimestamp(timestamp: Long): String {
     val formatter = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
     return formatter.format(date)
 }
+
+/**
+ * Chuyển đổi số giây thành định dạng thời gian phút:giây hoặc giây
+ * @param seconds Số giây cần chuyển đổi
+ * @return Chuỗi thời gian theo định dạng "phút:giây" hoặc "giây"
+ */
+fun formatTimeFromSeconds(seconds: Int): String {
+    return if (seconds >= 60) {
+        val minutes = seconds / 60
+        val remainingSeconds = seconds % 60
+        "${minutes}:${remainingSeconds.toString().padStart(2, '0')}"
+    } else {
+        "${seconds}"
+    }
+}
