@@ -62,7 +62,6 @@ dependencies {
     implementation(libs.accompanist.permissions)
     implementation(libs.androidx.foundation.layout.android)
     implementation(libs.reorderable)
-//    implementation("org.burnoutcrew.composereorderable:reorderable:0.9.6")
 
     // Support Auto Store Locale for android 12 and lower
     implementation(libs.androidx.appcompat)
@@ -95,13 +94,13 @@ dependencies {
     implementation(libs.eventbus)
 
     // Firebase
-    implementation(platform("com.google.firebase:firebase-bom:32.7.0"))
-    implementation("com.google.firebase:firebase-config-ktx")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.7.3")
-
+    implementation(platform(libs.firebase.bom.v3270))
+    implementation(libs.firebase.analytics)
+    implementation(libs.kotlinx.coroutines.play.services)
+    implementation(libs.firebase.config.ktx)
     // Google Play Core - App Update
-    implementation("com.google.android.play:app-update:2.1.0")
-    implementation("com.google.android.play:app-update-ktx:2.1.0")
+    implementation(libs.app.update)
+    implementation(libs.app.update.ktx)
 
     // Internal core
     implementation(project(":core:local"))

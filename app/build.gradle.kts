@@ -68,7 +68,7 @@ android {
 }
 
 dependencies {
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3") // Cập nhật lên 2.1.3
+    coreLibraryDesugaring(libs.desugar.jdk.libs) // Cập nhật lên 2.1.3
 
     // Common
     implementation(libs.androidx.core.ktx)
@@ -92,12 +92,13 @@ dependencies {
     kapt(libs.hilt.android.compiler)
 
     // Firebase
-    implementation(platform(libs.firebase.bom))
-    implementation("com.google.firebase:firebase-config-ktx")
+    implementation(platform(libs.firebase.bom.v3270))
+    implementation(libs.firebase.analytics)
+    implementation(libs.firebase.config.ktx)
 
     // Google Play Core - App Update
-    implementation("com.google.android.play:app-update:2.1.0")
-    implementation("com.google.android.play:app-update-ktx:2.1.0")
+    implementation(libs.app.update)
+    implementation(libs.app.update.ktx)
 
     // Navigation
     implementation(libs.androidx.navigation.compose)
@@ -126,14 +127,14 @@ dependencies {
     implementation(project(":features:chat"))
     implementation(project(":features:auth"))
     implementation(project(":features:general_setting"))
-    implementation(project(":features:quotes"))
-    implementation(project(":features:quotedetail"))
+//    implementation(project(":features:quotes"))
+//    implementation(project(":features:quotedetail"))
     implementation(project(":features:favorite"))
     implementation(project(":features:profile"))
 //    implementation(project(":features:callscreening"))
     implementation(project(":service:message"))
     implementation(project(":service:call"))
-    implementation("com.google.firebase:firebase-messaging:24.1.1")
+    implementation(libs.firebase.messaging)
 //    implementation(project(":dynamicfeature:df1"))
 }
 
