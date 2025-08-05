@@ -51,7 +51,7 @@ before_script:
 
 # Setup Android SDK job
 setup-android-sdk:
-  image: openjdk:11
+  image: openjdk:17-jdk-slim
   stage: build
   tags:
     - android
@@ -72,7 +72,7 @@ setup-android-sdk:
 
 # Build debug APK (for testing)
 build-debug:
-  image: openjdk:11
+  image: openjdk:17-jdk-slim
   stage: build
   tags:
     - android
@@ -88,7 +88,7 @@ build-debug:
 
 # Build release APK
 build-release:
-  image: openjdk:11
+  image: openjdk:17-jdk-slim
   stage: package
   tags:
     - android
@@ -107,7 +107,7 @@ build-release:
 
 # Package and prepare for distribution
 package-release:
-  image: openjdk:11
+  image: openjdk:17-jdk-slim
   stage: package
   tags:
     - android
