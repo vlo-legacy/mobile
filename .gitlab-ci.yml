@@ -38,10 +38,10 @@ variables:
   ENABLE_IMAGE_CACHING: "true"
 
 # Cache configuration for better performance with shared runners
-cache:
-  key: android-sdk-cache
-  paths:
-    - android-sdk
+# cache:
+#   key: android-sdk-cache
+#   paths:
+#     - android-sdk
 
 # Global before_script for all jobs
 before_script:
