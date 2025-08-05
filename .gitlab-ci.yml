@@ -37,6 +37,15 @@ variables:
   ENABLE_BIOMETRIC_AUTH: "true"
   ENABLE_IMAGE_CACHING: "true"
 
+# Cache configuration for better performance with shared runners
+cache:
+  key: "$CI_COMMIT_REF_SLUG"
+  paths:
+    - .gradle/
+    - build/
+    - app/build/
+    - android-sdk/
+
 # Global before_script for all jobs
 before_script:
   - export GRADLE_USER_HOME="$GRADLE_USER_HOME"
@@ -73,9 +82,6 @@ setup-android-sdk:
     paths:
       - android-sdk/
     expire_in: 1 hour
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 # Build debug APK (for testing)
 build-debug:
@@ -92,9 +98,6 @@ build-debug:
     paths:
       - app/build/outputs/apk/debug/app-debug.apk
     expire_in: 1 week
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
 # Build release APK
 build-release:
@@ -113,9 +116,6 @@ build-release:
     paths:
       - app/build/outputs/apk/release/app-release.apk
     expire_in: 1 week
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_TAG
 
 
 # Package and prepare for distribution
@@ -133,9 +133,6 @@ package-release:
     paths:
       - dist/
     expire_in: 30 days
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-    - if: $CI_COMMIT_TAG
 
 # Upload release to MinIO
 upload-to-minio:
