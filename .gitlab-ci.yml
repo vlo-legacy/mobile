@@ -39,12 +39,9 @@ variables:
 
 # Cache configuration for better performance with shared runners
 cache:
-  key: "$CI_COMMIT_REF_SLUG"
+  key: android-sdk-cache
   paths:
-    - .gradle/
-    - build/
-    - app/build/
-    - android-sdk/
+    - android-sdk
 
 # Global before_script for all jobs
 before_script:
