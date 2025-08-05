@@ -20,6 +20,8 @@ variables:
   
   # Cache configuration
   GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+
+  DEBUG_MODE: "false"
   
   # Environment configuration
   BACKEND_URL: "https://api-vlo-test.osdev.cloud/"
@@ -28,7 +30,7 @@ variables:
   BACKEND_URL_PROD: "https://api-vlo-test.osdev.cloud"
   API_TIMEOUT: "30000"
   API_RETRY_COUNT: "3"
-  DEBUG_MODE: "true"
+
   ENABLE_DEBUG_LOGGING: "true"
   ENABLE_NETWORK_LOGGING: "true"
   ENABLE_CRASH_REPORTING: "true"
@@ -36,6 +38,14 @@ variables:
   ENABLE_CERTIFICATE_PINNING: "true"
   ENABLE_BIOMETRIC_AUTH: "true"
   ENABLE_IMAGE_CACHING: "true"
+
+  APP_VERSION: 1.0.0
+  BUILD_NUMBER: 1 
+
+  KEYSTORE_PATH: app/keystore.jks
+  KEYSTORE_PASSWORD: vlo2025
+  KEY_ALIAS: vlo
+  KEY_PASSWORD: vlo2025
 
 # Cache configuration for better performance with shared runners
 # cache:
