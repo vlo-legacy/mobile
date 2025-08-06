@@ -28,7 +28,9 @@ class MessageActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val threadId = getThreadIdFromIntent(intent)
         val phoneNumber = getPhoneNumberFromIntent(intent)
-        Log.d("MessageActivity", "onCreate: threadId=$threadId, phoneNumber=$phoneNumber")
+        val isFromDeepLink = isFromDeepLink(intent)
+        val isFromNotification = isFromNotification(intent)
+        Log.d("MessageActivity", "onCreate: threadId=$threadId, phoneNumber=$phoneNumber, isFromDeepLink=$isFromDeepLink, isFromNotification=$isFromNotification")
         setContent {
             TrueCallerAppTheme {
                 navController = rememberNavController()
@@ -39,9 +41,22 @@ class MessageActivity : ComponentActivity() {
                     viewModel.setPhoneNumberForThread(threadId.toLongOrNull() ?: 0L, phoneNumber)
                 }
                 
-                MessageNavHost(navController = navController, viewModel = viewModel, threadId = threadId)
+                MessageNavHost(navController = navController, viewModel = viewModel, threadId = threadId, isFromDeepLink = isFromDeepLink, isFromNotification = isFromNotification)
             }
         }
+    }
+    
+    private fun isFromDeepLink(intent: Intent): Boolean {
+        val data = intent.data
+        return data != null && (data.scheme == "sms" || data.scheme == "smsto" || data.scheme == "tel")
+    }
+    
+    private fun isFromNotification(intent: Intent): Boolean {
+        // Kiểm tra xem có phải mở từ notification không
+        // Khi mở từ notification, intent sẽ có THREAD_ID extra và có thể có FLAG_ACTIVITY_CLEAR_TOP
+        return intent.hasExtra("THREAD_ID") && 
+               (intent.flags and Intent.FLAG_ACTIVITY_CLEAR_TOP != 0 || 
+                intent.flags and Intent.FLAG_ACTIVITY_SINGLE_TOP != 0)
     }
     
     private fun getPhoneNumberFromIntent(intent: Intent): String? {
@@ -130,7 +145,7 @@ class MessageActivity : ComponentActivity() {
 }
 
 @Composable
-fun MessageNavHost(navController: NavHostController, viewModel: MessageViewModel, threadId: String) {
+fun MessageNavHost(navController: NavHostController, viewModel: MessageViewModel, threadId: String, isFromDeepLink: Boolean, isFromNotification: Boolean) {
     NavHost(navController, startDestination = "entry") {
         composable("entry") {
             if (threadId.isNotEmpty()) {
@@ -154,7 +169,7 @@ fun MessageNavHost(navController: NavHostController, viewModel: MessageViewModel
         ) { backStackEntry ->
             val threadIdArg = backStackEntry.arguments?.getString(Destination.Message.threadId) ?: ""
             if (threadIdArg.isNotEmpty()) {
-                MessageRouter(navController = navController, threadId = threadIdArg, viewModel = viewModel)
+                MessageRouter(navController = navController, threadId = threadIdArg, viewModel = viewModel, isFromDeepLink = isFromDeepLink, isFromNotification = isFromNotification)
             } else {
                 Log.e("MessageNavHost", "threadId không hợp lệ, quay lại")
                 navController.popBackStack()

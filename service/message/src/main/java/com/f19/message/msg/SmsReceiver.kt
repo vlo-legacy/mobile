@@ -156,7 +156,7 @@ class SmsReceiver : BroadcastReceiver() {
         )
 
         val inboxStyle = NotificationCompat.InboxStyle()
-            .setBigContentTitle("Tin nhắn từ $address")
+            .setBigContentTitle("$address")
             .setSummaryText("1 tin nhắn mới")
             .addLine(if (isRead) "[Đã đọc] $body" else body)
 

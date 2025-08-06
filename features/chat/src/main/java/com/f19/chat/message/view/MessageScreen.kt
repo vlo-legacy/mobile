@@ -17,7 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -68,6 +68,7 @@ import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.ArrowBack
 import com.f19.common.utils.formatDateSeparator
 import com.f19.common.utils.ShortCodeUtils
 import com.f19.common.utils.getContactNameFromPhoneNumber
@@ -84,7 +85,7 @@ import androidx.core.net.toUri
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MessageScreen(
-    navController: NavController, threadId: String, viewModel: MessageViewModel = hiltViewModel()
+    navController: NavController, threadId: String, viewModel: MessageViewModel = hiltViewModel(), isFromDeepLink: Boolean = false, isFromNotification: Boolean = false
 ) {
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
@@ -101,6 +102,7 @@ fun MessageScreen(
     val context = LocalContext.current
     var isDefaultSms by remember { mutableStateOf(isDefaultSmsApp(context)) }
     val focusManager = LocalFocusManager.current
+    val activity = remember { context as? androidx.activity.ComponentActivity }
     val messages by viewModel.messages.collectAsState()
     val selectionMode by viewModel.selectionMode.collectAsState()
     val selectedMessages by viewModel.selectedMessages.collectAsState()
@@ -142,12 +144,17 @@ fun MessageScreen(
                 )
             }, navigationIcon = {
                 IconButton(onClick = {
-                    if (navController.previousBackStackEntry != null) {
+                    if (isFromDeepLink || isFromNotification) {
+                        // Khi mở từ deep link (SMS) hoặc notification, đóng Activity
+                        // Vì đây là standalone activity, không có back stack
+                        android.util.Log.d("MessageScreen", "Closing activity from deep link/notification")
+                        activity?.finish()
+                    } else if (navController.previousBackStackEntry != null) {
                         navController.popBackStack()
                     }
                 }) {
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Quay lại"
                     )
                 }

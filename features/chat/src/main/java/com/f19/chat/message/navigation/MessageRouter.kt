@@ -11,10 +11,14 @@ fun MessageRouter(
     navController: NavController,
     threadId: String,
     viewModel: MessageViewModel = hiltViewModel(),
+    isFromDeepLink: Boolean = false,
+    isFromNotification: Boolean = false,
 ) {
     MessageScreen(
         viewModel = viewModel,
         navController = navController,
-        threadId = threadId
+        threadId = threadId,
+        isFromDeepLink = isFromDeepLink,
+        isFromNotification = isFromNotification
     )
 }
