@@ -66,7 +66,8 @@ build-release:
     - export PATH=$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH
     - sdkmanager "platforms;android-35" "build-tools;35.0.0"
     - yes | sdkmanager --licenses
-    - ./gradlew assembleRelease --stacktrace
+    - /opt/android/gradle-8.14.3/bin/gradle assembleRelease --stacktrace --info
+
 
 # Upload release to MinIO
 upload-to-minio:
