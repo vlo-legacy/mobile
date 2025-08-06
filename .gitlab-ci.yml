@@ -82,7 +82,7 @@ before_script:
 
 # Build release APK
 build-release:
-  image: cirrusci/android-sdk:30-jdk17
+  image: cirrusci/android-sdk:33
   stage: package
   tags:
     - android
@@ -99,7 +99,7 @@ build-release:
 
 # Package and prepare for distribution
 package-release:
-  image: ghcr.io/android/sdks:latest
+  image: cirrusci/android-sdk:33
   stage: package
   tags:
     - android
