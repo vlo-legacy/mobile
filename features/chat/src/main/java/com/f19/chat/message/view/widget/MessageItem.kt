@@ -82,6 +82,18 @@ fun MessageItem(
                 color = if (selectionMode && isSelected) Color(0xFFE7E6E6) else Color.Transparent
             )
             .padding(vertical = 4.dp, horizontal = 16.dp)
+            .combinedClickable(
+                onClick = {
+                    if (selectionMode) {
+                        onClick()
+                    }
+                },
+                onLongClick = {
+                    if (!selectionMode && !isAnimating) {
+                        isAnimating = true
+                    }
+                }
+            )
     ) {
         // Check if message contains Google Maps location link
         val locationData = extractLocationFromGoogleMapsLink(message.text)
@@ -155,18 +167,6 @@ fun MessageItem(
                         .background(
                             color = backgroundColor, 
                             shape = bubbleShape
-                        )
-                        .combinedClickable(
-                            onClick = {
-                                if (selectionMode) {
-                                    onClick()
-                                }
-                            }, 
-                            onLongClick = {
-                                if (!selectionMode && !isAnimating) {
-                                    isAnimating = true
-                                }
-                            }
                         )
                         .padding(12.dp)
                 ) {
