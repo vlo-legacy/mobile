@@ -82,7 +82,7 @@ before_script:
 
 # Build release APK
 build-release:
-  image: ghcr.io/android/sdks:latest
+  image: cirrusci/android-sdk:30-jdk17
   stage: package
   tags:
     - android
