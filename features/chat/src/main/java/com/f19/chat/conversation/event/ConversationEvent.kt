@@ -25,6 +25,7 @@ sealed class ConversationEvent {
     data class VerifyPasscode(val passcode: String) : ConversationEvent()
     object DeleteSelectedConversations : ConversationEvent()
     object MarkSelectedConversationsAsRead : ConversationEvent()
+    data class NavigateToListMessageSpam(val navController: NavController) : ConversationEvent()
     object SettingMore : ConversationEvent()
     object ResetNavigation : ConversationEvent() // Thêm sự kiện để reset
 

@@ -447,6 +447,9 @@ class ConversationViewModel @Inject constructor(
                     event.navController.navigate(Destination.SettingPasswordMessage.path)
                 }
             }
+            is ConversationEvent.NavigateToListMessageSpam -> {
+                event.navController.navigate(Destination.ListMessageSpam.path)
+            }
         }
     }
     private fun settingMore(){

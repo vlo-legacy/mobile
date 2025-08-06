@@ -30,7 +30,7 @@ import fzPoppins
     context: Context
 ) {
     val menuItems = listOf(
-        Triple("Danh sách chặn (sđt)", R.drawable.ic_spam, null),
+        Triple("Danh sách chặn (sđt)", R.drawable.ic_spam, ConversationEvent.NavigateToListMessageSpam(navController)),
         Triple("Xoá inbox", R.drawable.ic_mesage_inbox, ConversationEvent.MessageDelete(navController)),
         Triple("Tin nhắn đánh dấu sao", R.drawable.ic_mesage_star, ConversationEvent.MessageStar(navController)),
         Triple("Đổi app nhắn tin mặc định", R.drawable.ic_refresh_circle, null),
