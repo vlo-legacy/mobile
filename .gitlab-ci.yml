@@ -55,7 +55,7 @@ variables:
 
 # Build release APK
 build-release:
-  image: android-sdk-35-jdk17
+  image: nexus.osdev.cloud/repository/docker_registry/android-sdk-35-jdk17:latest
   stage: package
   tags:
     - android
@@ -67,7 +67,7 @@ build-release:
 
 # Package and prepare for distribution
 package-release:
-  image: android-sdk-35-jdk17
+  image: nexus.osdev.cloud/repository/docker_registry/android-sdk-35-jdk17:latest
   stage: package
   tags:
     - android
