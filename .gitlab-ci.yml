@@ -55,31 +55,23 @@ variables:
 
 # Build release APK
 build-release:
-  image: nexus.osdev.cloud/repository/docker_registry/android-sdk-35-jdk17:latest
+  image: docker:latest
+  services:
+    - docker:dind
   stage: package
   tags:
     - android
     - java
     - docker
-  script:
-    - ./gradlew assembleRelease --stacktrace
+  variables:
+    image_tag: $CI_COMMIT_SHA
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
 
-
-# Package and prepare for distribution
-package-release:
-  image: nexus.osdev.cloud/repository/docker_registry/android-sdk-35-jdk17:latest
-  stage: package
-  tags:
-    - android
-    - java
-    - docker
-  dependencies:
-    - build-release
   script:
-    - echo "Packaging release APK..."
-    - mkdir -p dist/
-    - cp app/build/outputs/apk/release/app-release.apk "dist/app-release-${CI_COMMIT_SHORT_SHA}.apk"
-    - echo "Release packaged successfully"
+    - docker login nexus.osdev.cloud -u "admin" -p "Haha123"
+    - docker pull nexus.osdev.cloud/repository/docker_registry/android-sdk-35-jdk17:latest
+    - docker run --rm -v $CI_PROJECT_DIR:/project -w /project nexus.osdev.cloud/repository/docker_registry/android-sdk-35-jdk17:latest ./gradlew assembleRelease
 
 # Upload release to MinIO
 upload-to-minio:
@@ -90,7 +82,7 @@ upload-to-minio:
     - java
     - docker
   dependencies:
-    - package-release
+    - build-release
   variables:
     MINIO_ENDPOINT: http://192.168.24.101:9000
     MINIO_ACCESS_KEY: 600cMQlpE1fE98Ffrzik
