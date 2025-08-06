@@ -63,7 +63,7 @@ build-release:
     - export ANDROID_SDK_ROOT=/opt/android
     - export PATH=$PATH:/opt/android/gradle-8.14.3/bin
     - export PATH=$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/platform-tools:$JAVA_HOME/bin:$PATH
-    - ./gradlew assembleRelease --stacktrace
+    - /opt/android/gradle-8.14.3/bin/gradle assembleRelease --stacktrace
 
 # Upload release to MinIO
 upload-to-minio:
