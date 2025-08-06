@@ -59,8 +59,10 @@ build-release:
   tags:
     - android
   script:
-    - echo "Using Java at $JAVA_HOME"
-    - echo "Using Android SDK at $ANDROID_SDK_ROOT"
+    - export JAVA_HOME=/opt/android/jdk-17.0.12
+    - export ANDROID_SDK_ROOT=/opt/android
+    - export PATH=$PATH:/opt/android/gradle-8.14.3/bin
+    - export PATH=$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/platform-tools:$JAVA_HOME/bin:$PATH
     - ./gradlew assembleRelease --stacktrace
 
 # Upload release to MinIO
