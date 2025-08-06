@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.f19.chat.message.data.Message
+import com.f19.common.utils.UIConstants
 import com.f19.common.utils.createClickableText
 import com.f19.common.utils.formatTimestamp
 import com.f19.resource.R
@@ -79,7 +80,7 @@ fun MessageItem(
         modifier = Modifier
             .fillMaxWidth()
             .background(
-                color = if (selectionMode && isSelected) Color(0xFFE7E6E6) else Color.Transparent
+                color = if (selectionMode && isSelected) UIConstants.colorSelected else Color.Transparent
             )
             .padding(vertical = 4.dp, horizontal = 16.dp)
             .combinedClickable(

@@ -618,7 +618,7 @@ fun MessageScreen(
                         LazyColumn(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             // Group messages by date
                             val groupedMessages = messages.groupBy { message ->
