@@ -55,15 +55,12 @@ variables:
 
 # Build release APK
 build-release:
-  image: nexus.osdev.cloud/repository/docker_registry/android-sdk-35-jdk17:latest
   stage: package
   tags:
     - android
-    - java
-    - docker
-  before_script:
-    - docker login nexus.osdev.cloud -u "admin" -p "Haha123"
   script:
+    - echo "Using Java at $JAVA_HOME"
+    - echo "Using Android SDK at $ANDROID_SDK_ROOT"
     - ./gradlew assembleRelease --stacktrace
 
 # Upload release to MinIO
