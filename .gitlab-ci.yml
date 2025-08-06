@@ -55,9 +55,9 @@ variables:
 
 # Global before_script for all jobs
 before_script:
-  - export GRADLE_USER_HOME="$GRADLE_USER_HOME"
-  - mkdir -p "$ANDROID_SDK_ROOT"
-  - echo "Setting up Android SDK..."
+  - yes | sdkmanager --licenses || true
+  - sdkmanager --update
+  - chmod +x gradlew
 
 # # Setup Android SDK job
 # setup-android-sdk:
@@ -82,21 +82,19 @@ before_script:
 
 # Build release APK
 build-release:
-  image: cirrusci/android-sdk:33
+  image: ghcr.io/android/sdks:latest
   stage: package
   tags:
     - android
     - java
     - docker
   script:
-    - yes | sdkmanager --licenses
-    - sdkmanager "platforms;android-35" "build-tools;35.0.0"
     - ./gradlew assembleRelease --stacktrace
 
 
 # Package and prepare for distribution
 package-release:
-  image: cirrusci/android-sdk:33
+  image: ghcr.io/android/sdks:latest
   stage: package
   tags:
     - android
