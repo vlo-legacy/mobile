@@ -82,7 +82,7 @@ fun ConversationItem(
 
     val titleColor by remember(hasUnread) {
         derivedStateOf {
-            if (hasUnread) Color.Black else Color.Gray
+            if (hasUnread) Color.Black.copy(alpha = 0.8f) else Color.Black.copy(alpha = 0.8f)
         }
     }
 
