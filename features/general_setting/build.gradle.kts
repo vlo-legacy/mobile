@@ -101,4 +101,7 @@ dependencies {
     implementation("io.coil-kt:coil-svg:2.4.0")
     implementation("io.coil-kt:coil-compose:2.4.0")
     implementation(project(":service:call"))
+    
+    // Google AdMob
+    implementation("com.google.android.gms:play-services-ads:22.6.0")
 }

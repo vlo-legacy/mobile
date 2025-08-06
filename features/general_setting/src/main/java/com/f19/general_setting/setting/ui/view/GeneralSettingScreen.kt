@@ -31,6 +31,7 @@ import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
 import com.f19.general_setting.setting.ui.view.widget.SettingItem
+import com.f19.general_setting.setting.ui.view.widget.AdMobBannerWrapper
 import com.f19.general_setting.setting.ui.viewmodel.GeneralSettingViewModel
 import com.f19.resource.R
 import fzPoppins
@@ -227,7 +228,15 @@ fun GeneralSettingScreen(
                                 }
                             }
 
-                            item { Spacer(modifier = Modifier.height(24.dp)) }
+                            // AdMob Banner
+                            item {
+                                Spacer(modifier = Modifier.height(16.dp))
+                                AdMobBannerWrapper(
+                                    modifier = Modifier.padding(horizontal = 24.dp),
+                                    showAd = true
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+                            }
                             item {
                                 SettingItem("Cuộc gọi", R.drawable.ic_call) {
                                     viewModel.onEvent(GeneralSettingEvent.CallClicked, navController)
@@ -298,6 +307,8 @@ fun GeneralSettingScreen(
                                     viewModel.onEvent(GeneralSettingEvent.UserGuide, navController)
                                 }
                             }
+
+
                             item {
                                 SettingItem("Xóa tài khoản", R.drawable.ic_delete_user) {
                                     scope.launch { deleteAccountSheetState.show() }
