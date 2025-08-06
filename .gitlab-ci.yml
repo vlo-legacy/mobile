@@ -63,6 +63,7 @@ build-release:
     - export ANDROID_SDK_ROOT=/opt/android
     - export PATH=$PATH:/opt/android/gradle-8.14.3/bin
     - export PATH=$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/platform-tools:$JAVA_HOME/bin:$PATH
+    - export PATH=$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH
     - sdkmanager "platforms;android-35" "build-tools;35.0.0"
     - yes | sdkmanager --licenses
     - /opt/android/gradle-8.14.3/bin/gradle assembleRelease --stacktrace
