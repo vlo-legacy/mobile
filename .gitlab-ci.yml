@@ -59,30 +59,30 @@ before_script:
   - mkdir -p "$ANDROID_SDK_ROOT"
   - echo "Setting up Android SDK..."
 
-# Setup Android SDK job
-setup-android-sdk:
-  image: gradle:8.11.1-jdk17
-  stage: build
-  tags:
-    - android
-    - java
-    - docker
-  script:
-    - echo "Installing Android SDK..."
-    - apt-get update -qq && apt-get install -y -qq wget unzip curl
-    - wget -q https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline-tools.zip
-    - unzip -q cmdline-tools.zip -d "$ANDROID_SDK_ROOT/tmp"
-    - mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools/latest"
-    - mv "$ANDROID_SDK_ROOT/tmp/cmdline-tools"/* "$ANDROID_SDK_ROOT/cmdline-tools/latest/"
-    - rm -rf "$ANDROID_SDK_ROOT/tmp"
-    - export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
-    - echo "y" | sdkmanager --licenses
-    - sdkmanager "platform-tools" "platforms;android-$ANDROID_COMPILE_SDK" "build-tools;$ANDROID_BUILD_TOOLS"
-    - echo "Android SDK setup completed"
+# # Setup Android SDK job
+# setup-android-sdk:
+#   image: gradle:8.11.1-jdk17
+#   stage: build
+#   tags:
+#     - android
+#     - java
+#     - docker
+#   script:
+#     - echo "Installing Android SDK..."
+#     - apt-get update -qq && apt-get install -y -qq wget unzip curl
+#     - wget -q https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline-tools.zip
+#     - unzip -q cmdline-tools.zip -d "$ANDROID_SDK_ROOT/tmp"
+#     - mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools/latest"
+#     - mv "$ANDROID_SDK_ROOT/tmp/cmdline-tools"/* "$ANDROID_SDK_ROOT/cmdline-tools/latest/"
+#     - rm -rf "$ANDROID_SDK_ROOT/tmp"
+#     - export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
+#     - echo "y" | sdkmanager --licenses
+#     - sdkmanager "platform-tools" "platforms;android-$ANDROID_COMPILE_SDK" "build-tools;$ANDROID_BUILD_TOOLS"
+#     - echo "Android SDK setup completed"
 
 # Build release APK
 build-release:
-  image: gradle:8.11.1-jdk17
+  image: ghcr.io/android/sdks:latest
   stage: package
   tags:
     - android
@@ -91,20 +91,17 @@ build-release:
   dependencies:
     - setup-android-sdk
   script:
-    - echo "Building release APK..."
-    - export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$ANDROID_SDK_ROOT/platform-tools:$PATH"
     - echo "Accepting licenses and installing required SDK packages..."
     - yes | sdkmanager --licenses
-    - sdkmanager "build-tools;35.0.0" "platforms;android-35"
+    - sdkmanager "platforms;android-35" "build-tools;35.0.0"
     - echo "Setting up keystore for signing..."
-    - gradle assembleRelease --stacktrace
+    - gradlew assembleRelease --stacktrace
     - echo "Release build completed"
-
 
 
 # Package and prepare for distribution
 package-release:
-  image: gradle:8.11.1-jdk17
+  image: ghcr.io/android/sdks:latest
   stage: package
   tags:
     - android
