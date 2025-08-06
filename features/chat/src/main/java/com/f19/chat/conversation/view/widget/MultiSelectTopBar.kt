@@ -24,6 +24,7 @@ import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.resource.R
 import fzPoppins
+import com.f19.chat.message.view.widget.BlockNumberDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,7 +32,10 @@ fun MultiSelectTopBar(
     state: ConversationState,
     viewModel: ConversationViewModel,
     onDeleteClick: () -> Unit,
-    onMarkAsReadClick: () -> Unit
+    onMarkAsReadClick: () -> Unit,
+    onBlockNumbers: () -> Unit,
+    onUnblockNumbers: () -> Unit,
+    isInBlockedTab: Boolean = false
 ) {
     val allSelected = state.selectedItems.size == state.conversations.size
     TopAppBar(
@@ -100,12 +104,17 @@ fun MultiSelectTopBar(
                         .padding(horizontal = 3.dp)
                         .size(24.dp),
                     onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Xóa clicked")
+                        android.util.Log.d("MultiSelectTopBar", "Chặn/Bỏ chặn clicked")
+                        if (isInBlockedTab) {
+                            onUnblockNumbers()
+                        } else {
+                            onBlockNumbers()
+                        }
                     }
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_spam),
-                        contentDescription = "Xóa",
+                        contentDescription = if (isInBlockedTab) "Bỏ chặn" else "Chặn",
                         tint = Color.Black
                     )
                 }

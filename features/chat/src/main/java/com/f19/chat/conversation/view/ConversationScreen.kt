@@ -51,6 +51,13 @@ import com.f19.common.utils.isDefaultSmsApp
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.resource.R
 import fzPoppins
+import com.f19.chat.message.view.widget.BlockNumberDialog
+import com.f19.common.BlockedNumbersManager
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CoroutineScope
+import com.f19.common.Events
+import org.greenrobot.eventbus.EventBus
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,8 +67,11 @@ fun ConversationScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var showFilterMenu by remember { mutableStateOf(false) }
     var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
+    var showBlockNumbersDialog by remember { mutableStateOf(false) }
+    var showUnblockNumbersDialog by remember { mutableStateOf(false) }
     
     // State để track trạng thái SMS mặc định
     var isDefaultSms by remember { mutableStateOf(isDefaultSmsApp(context)) }
@@ -169,7 +179,10 @@ fun ConversationScreen(
                         state = state,
                         viewModel = viewModel,
                         onDeleteClick = { showDeleteConfirmationDialog = true },
-                        onMarkAsReadClick = { viewModel.onEvent(ConversationEvent.MarkSelectedConversationsAsRead) }
+                        onMarkAsReadClick = { viewModel.onEvent(ConversationEvent.MarkSelectedConversationsAsRead) },
+                        onBlockNumbers = { showBlockNumbersDialog = true },
+                        onUnblockNumbers = { showUnblockNumbersDialog = true },
+                        isInBlockedTab = state.selectedSeg == com.f19.chat.conversation.data_class.Seg.BLOCKED
                     )
                 } else {
                     TopBar(
@@ -205,6 +218,108 @@ fun ConversationScreen(
         }
     } else {
         LockedScreen(viewModel, navController)
+    }
+    
+    // Dialog xác nhận chặn số
+    if (showBlockNumbersDialog) {
+        val selectedPhoneNumbers = state.selectedItems.mapNotNull { threadId ->
+            state.conversations.find { it.threadId == threadId }?.phoneNumber
+        }.filter { it.isNotEmpty() }
+        
+        if (selectedPhoneNumbers.isNotEmpty()) {
+            val phoneNumbersText = selectedPhoneNumbers.joinToString(", ")
+            BlockNumberDialog(
+                isBlocking = true,
+                phoneNumber = phoneNumbersText,
+                onDismiss = { showBlockNumbersDialog = false },
+                onConfirm = {
+                    scope.launch {
+                        var successCount = 0
+                        selectedPhoneNumbers.forEach { phoneNumber ->
+                            val success = BlockedNumbersManager.addBlockedNumber(
+                                context, 
+                                phoneNumber, 
+                                "Chặn từ ConversationScreen"
+                            )
+                            if (success) successCount++
+                        }
+                        
+                        if (successCount > 0) {
+                            android.widget.Toast.makeText(
+                                context, 
+                                "Đã chặn $successCount số điện thoại", 
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                            
+                            // Gửi event để refresh conversation list ngay lập tức
+                            EventBus.getDefault().post(Events.RefreshConversations())
+                            
+                            // Refresh conversation list
+                            viewModel.onEvent(ConversationEvent.LoadConversations)
+                            
+                            // Exit selection mode
+                            viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
+                        } else {
+                            android.widget.Toast.makeText(
+                                context, 
+                                "Lỗi khi chặn số điện thoại", 
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                    showBlockNumbersDialog = false
+                }
+            )
+        }
+    }
+    
+    // Dialog xác nhận bỏ chặn số
+    if (showUnblockNumbersDialog) {
+        val selectedPhoneNumbers = state.selectedItems.mapNotNull { threadId ->
+            state.conversations.find { it.threadId == threadId }?.phoneNumber
+        }.filter { it.isNotEmpty() }
+        
+        if (selectedPhoneNumbers.isNotEmpty()) {
+            val phoneNumbersText = selectedPhoneNumbers.joinToString(", ")
+            BlockNumberDialog(
+                isBlocking = false,
+                phoneNumber = phoneNumbersText,
+                onDismiss = { showUnblockNumbersDialog = false },
+                onConfirm = {
+                    scope.launch {
+                        var successCount = 0
+                        selectedPhoneNumbers.forEach { phoneNumber ->
+                            val success = BlockedNumbersManager.removeBlockedNumber(context, phoneNumber)
+                            if (success) successCount++
+                        }
+                        
+                        if (successCount > 0) {
+                            android.widget.Toast.makeText(
+                                context, 
+                                "Đã bỏ chặn $successCount số điện thoại", 
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                            
+                            // Gửi event để refresh conversation list ngay lập tức
+                            EventBus.getDefault().post(Events.RefreshConversations())
+                            
+                            // Refresh conversation list
+                            viewModel.onEvent(ConversationEvent.LoadConversations)
+                            
+                            // Exit selection mode
+                            viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
+                        } else {
+                            android.widget.Toast.makeText(
+                                context, 
+                                "Lỗi khi bỏ chặn số điện thoại", 
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                    showUnblockNumbersDialog = false
+                }
+            )
+        }
     }
 }
 
