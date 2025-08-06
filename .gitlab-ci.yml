@@ -89,12 +89,9 @@ build-release:
     - java
     - docker
   script:
-    - echo "Accepting licenses and installing required SDK packages..."
     - yes | sdkmanager --licenses
     - sdkmanager "platforms;android-35" "build-tools;35.0.0"
-    - echo "Setting up keystore for signing..."
-    - gradlew assembleRelease --stacktrace
-    - echo "Release build completed"
+    - ./gradlew assembleRelease --stacktrace
 
 
 # Package and prepare for distribution
