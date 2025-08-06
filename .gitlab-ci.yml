@@ -88,8 +88,6 @@ build-release:
     - android
     - java
     - docker
-  dependencies:
-    - setup-android-sdk
   script:
     - echo "Accepting licenses and installing required SDK packages..."
     - yes | sdkmanager --licenses
