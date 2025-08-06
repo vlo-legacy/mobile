@@ -73,8 +73,6 @@ upload-to-minio:
   stage: upload
   tags:
     - android
-    - java
-    - docker
   dependencies:
     - build-release
   variables:
@@ -98,6 +96,3 @@ upload-to-minio:
     - mc cp release-metadata.json "minio/$MINIO_BUCKET/android-releases/app-release-${CI_COMMIT_SHORT_SHA}.json"
     - echo "🏷️ Creating latest symlink..."
     - mc cp "dist/app-release-${CI_COMMIT_SHORT_SHA}.apk" "minio/$MINIO_BUCKET/android-releases/latest.apk"
-  environment:
-    name: production
-    url: $MINIO_ENDPOINT
