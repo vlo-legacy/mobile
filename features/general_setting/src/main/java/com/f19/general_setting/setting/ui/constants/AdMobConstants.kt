@@ -2,16 +2,27 @@ package com.f19.general_setting.setting.ui.constants
 
 object AdMobConstants {
     // Single AdMob IDs for both debug and production
-    const val APP_ID = "ca-app-pub-3332165456551481~6280609916"
-    const val BANNER_ID = "ca-app-pub-3332165456551481/3217422753"
+    const val APP_ID = "ca-app-pub-3332165456551481~5802184458"
+    const val BANNER_ID = "ca-app-pub-3332165456551481/8268565698"
+    const val INTERSTITIAL_ID = "ca-app-pub-3332165456551481/4778764867"
     
-    // Get banner ID (same for debug and production)
+    // Test Ad IDs (for development)
+    const val TEST_APP_ID = "ca-app-pub-3332165456551481~5802184458"
+    const val TEST_BANNER_ID = "ca-app-pub-3332165456551481/8268565698"
+    const val TEST_INTERSTITIAL_ID = "ca-app-pub-3332165456551481/4778764867"
+    
+    // Get banner ID (use test ID for debug builds)
     fun getBannerId(): String {
-        return BANNER_ID
+        return TEST_BANNER_ID // Use test ID for now
     }
     
-    // Get app ID (same for debug and production)
+    // Get app ID (use test ID for debug builds)
     fun getAppId(): String {
-        return APP_ID
+        return TEST_APP_ID // Use test ID for now
+    }
+    
+    // Get interstitial ID (use test ID for debug builds)
+    fun getInterstitialId(): String {
+        return "ca-app-pub-3332165456551481/4778764867" // Use your specific interstitial ID
     }
 } 

@@ -59,51 +59,39 @@ fun AdMobBannerWithFallback(
         return
     }
 
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(60.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 2.dp
-        )
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+    // Chỉ hiển thị khi thực sự có ads
+    if (adLoaded) {
+        Card(
+            modifier = modifier
+                .fillMaxWidth()
+                .height(60.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color.White
+            ),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 2.dp
+            )
         ) {
-            when {
-                adError -> {
-                    // Fallback content when ad fails to load
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "Advertisement",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = Color.Gray
-                        )
-                    }
-                }
-                !adLoaded -> {
-                    // Loading indicator
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = Color.Gray
-                    )
-                }
-                else -> {
-                    // Ad content
-                    AdMobBanner(
-                        modifier = Modifier.fillMaxSize(),
-                        bannerId = AdMobConstants.getBannerId()
-                    )
-                }
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                AdMobBanner(
+                    modifier = Modifier.fillMaxSize(),
+                    bannerId = AdMobConstants.getBannerId(),
+                    onAdLoaded = { adLoaded = true },
+                    onAdFailed = { adError = true }
+                )
             }
         }
+    } else {
+        // Không hiển thị gì khi chưa load hoặc load fail
+        // Nhưng vẫn gọi AdMobBanner để load ads
+        AdMobBanner(
+            modifier = Modifier.size(0.dp), // Invisible
+            bannerId = AdMobConstants.getBannerId(),
+            onAdLoaded = { adLoaded = true },
+            onAdFailed = { adError = true }
+        )
     }
 } 
