@@ -145,9 +145,20 @@ fun MessageScreen(
             }, navigationIcon = {
                 IconButton(onClick = {
                     if (isFromDeepLink || isFromNotification) {
-                        // Khi mở từ deep link (SMS) hoặc notification, đóng Activity
-                        // Vì đây là standalone activity, không có back stack
-                        android.util.Log.d("MessageScreen", "Closing activity from deep link/notification")
+                        // Khi mở từ deep link (SMS) hoặc notification, điều hướng về MainActivity
+                        android.util.Log.d("MessageScreen", "Navigating to MainActivity from deep link/notification")
+                        try {
+                            val intent = Intent(context, Class.forName("com.f19.truecaller.MainActivity"))
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(intent)
+                        } catch (e: ClassNotFoundException) {
+                            // Fallback: sử dụng Intent với action MAIN
+                            val intent = Intent(Intent.ACTION_MAIN)
+                            intent.addCategory(Intent.CATEGORY_LAUNCHER)
+                            intent.setPackage(context.packageName)
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(intent)
+                        }
                         activity?.finish()
                     } else if (navController.previousBackStackEntry != null) {
                         navController.popBackStack()
