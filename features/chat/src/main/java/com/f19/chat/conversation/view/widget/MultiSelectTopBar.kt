@@ -72,10 +72,11 @@ fun MultiSelectTopBar(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Kiểm tra xem có cuộc trò chuyện nào đã được ghim trong số đã chọn không
-                val hasPinnedSelected = state.selectedItems.any { threadId ->
-                    state.conversations.find { it.threadId == threadId }?.isPinned == true
-                }
+                // Kiểm tra xem tất cả cuộc trò chuyện được chọn có đều đã ghim không
+                val allSelectedArePinned = state.selectedItems.isNotEmpty() && 
+                    state.selectedItems.all { threadId ->
+                        state.conversations.find { it.threadId == threadId }?.isPinned == true
+                    }
                 
                 IconButton(
                     modifier = Modifier
@@ -83,7 +84,7 @@ fun MultiSelectTopBar(
                         .size(24.dp),
                     onClick = {
                         android.util.Log.d("MultiSelectTopBar", "Ghim/Bỏ ghim clicked")
-                        if (hasPinnedSelected) {
+                        if (allSelectedArePinned) {
                             onUnpinConversations()
                         } else {
                             onPinConversations()
@@ -92,8 +93,8 @@ fun MultiSelectTopBar(
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_pin),
-                        contentDescription = if (hasPinnedSelected) "Bỏ ghim" else "Ghim",
-                        tint = if (hasPinnedSelected) Color(0xFF1976D2) else Color.Black
+                        contentDescription = if (allSelectedArePinned) "Bỏ ghim" else "Ghim",
+                        tint = if (allSelectedArePinned) Color(0xFF1976D2) else Color.Black
                     )
                 }
                 IconButton(
@@ -150,10 +151,10 @@ fun MultiSelectTopBar(
                         .padding(horizontal = 3.dp)
                         .size(24.dp),
                     onClick = {
-                        if (allSelected) {
-                            viewModel.onEvent(ConversationEvent.DeselectAllItems)
-                        } else {
+                        if (!allSelected) {
                             viewModel.onEvent(ConversationEvent.SelectAllItems)
+                        } else {
+                            viewModel.onEvent(ConversationEvent.DeselectAllItems)
                         }
                     }
                 ) {
