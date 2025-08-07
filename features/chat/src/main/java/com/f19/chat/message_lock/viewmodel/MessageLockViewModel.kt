@@ -11,6 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -28,7 +29,24 @@ class MessageLockViewModel @Inject constructor(
     fun onEvent(event: MessageLockEvent) {
         when (event) {
             is MessageLockEvent.CreatePasswordMessage -> {
-                event.navController.navigate(Destination.CreatePasswordMessage.path)
+                viewModelScope.launch {
+                    try {
+                        val settings = userSettingRepository.getUserSetting().firstOrNull()
+                        val hasPassword = !settings?.passcode.isNullOrEmpty()
+                        val isMessageLockEnabled = settings?.isMessageLockEnabled ?: false
+                        
+                        if (hasPassword && isMessageLockEnabled) {
+                            // Nếu đã có mật khẩu VÀ đã bật khóa, chuyển đến màn hình cài đặt
+                            event.navController.navigate(Destination.SettingPasswordMessage.path)
+                        } else {
+                            // Nếu chưa có mật khẩu HOẶC đã tắt khóa, chuyển đến màn hình tạo mật khẩu
+                            event.navController.navigate(Destination.CreatePasswordMessage.path)
+                        }
+                    } catch (e: Exception) {
+                        // Nếu có lỗi, mặc định chuyển đến màn hình tạo mật khẩu
+                        event.navController.navigate(Destination.CreatePasswordMessage.path)
+                    }
+                }
             }
         }
     }

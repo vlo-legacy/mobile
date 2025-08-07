@@ -47,6 +47,7 @@ fun CreatePasswordMessageScreen(
     val state by viewModel.state.collectAsState()
     var textFieldValue by remember { mutableStateOf("") }
     var showBottomSheet by remember { mutableStateOf(false) }
+    var isConfirmStep by remember { mutableStateOf(false) } // Bước xác nhận
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState()
 
@@ -57,9 +58,19 @@ fun CreatePasswordMessageScreen(
         focusRequester.requestFocus()
     }
 
-    // Show bottom sheet when password is set
+    // Chuyển sang bước xác nhận khi tạo xong mật khẩu
     LaunchedEffect(state.isPasswordSet) {
-        if (state.isPasswordSet) {
+        if (state.isPasswordSet && !isConfirmStep) {
+            isConfirmStep = true
+            textFieldValue = ""
+            delay(100)
+            focusRequester.requestFocus()
+        }
+    }
+
+    // Hiển thị bottom sheet khi xác nhận thành công
+    LaunchedEffect(state.isPasswordConfirmed) {
+        if (state.isPasswordConfirmed) {
             showBottomSheet = true
         }
     }
@@ -69,14 +80,22 @@ fun CreatePasswordMessageScreen(
             TopAppBar(
                 title = {
                     Text(
-                        "Tạo mật khẩu mới",
+                        if (isConfirmStep) "Xác nhận mật khẩu" else "Tạo mật khẩu mới",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
                         color = Color(0xFF333333)
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { 
+                        if (isConfirmStep) {
+                            isConfirmStep = false
+                            textFieldValue = ""
+                            viewModel.onEvent(CreatePasswordMessageEvent.ResetPassword)
+                        } else {
+                            navController.popBackStack()
+                        }
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
@@ -93,7 +112,7 @@ fun CreatePasswordMessageScreen(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Nhập mật khẩu mới",
+                text = if (isConfirmStep) "Nhập lại mật khẩu để xác nhận" else "Nhập mật khẩu mới",
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight(400),
@@ -111,7 +130,8 @@ fun CreatePasswordMessageScreen(
                         modifier = Modifier
                             .size(12.dp)
                             .background(
-                                color = if (index < state.password.length) Color(0xFF4CAF50) else Color(0xFFE0E0E0),
+                                color = if (index < (if (isConfirmStep) state.confirmPassword.length else state.password.length)) 
+                                    Color(0xFF4CAF50) else Color(0xFFE0E0E0),
                                 shape = CircleShape
                             )
                     )
@@ -125,7 +145,11 @@ fun CreatePasswordMessageScreen(
                 value = textFieldValue,
                 onValueChange = { newValue ->
                     textFieldValue = newValue
-                    viewModel.onEvent(CreatePasswordMessageEvent.OnKeyPressed(newValue))
+                    if (isConfirmStep) {
+                        viewModel.onEvent(CreatePasswordMessageEvent.OnConfirmKeyPressed(newValue))
+                    } else {
+                        viewModel.onEvent(CreatePasswordMessageEvent.OnKeyPressed(newValue))
+                    }
                 },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -133,7 +157,11 @@ fun CreatePasswordMessageScreen(
                     .focusRequester(focusRequester)
                     .onKeyEvent { event ->
                         if (event.key == Key.Backspace && textFieldValue.isNotEmpty()) {
-                            viewModel.onEvent(CreatePasswordMessageEvent.OnBackspace)
+                            if (isConfirmStep) {
+                                viewModel.onEvent(CreatePasswordMessageEvent.OnConfirmBackspace)
+                            } else {
+                                viewModel.onEvent(CreatePasswordMessageEvent.OnBackspace)
+                            }
                             textFieldValue = textFieldValue.dropLast(1)
                             true
                         } else {
@@ -162,13 +190,13 @@ fun CreatePasswordMessageScreen(
             }
         }
 
-        // Bottom Sheet when password is set
+        // Bottom Sheet when password is confirmed
         if (showBottomSheet) {
             ModalBottomSheet(
                 onDismissRequest = {
                     showBottomSheet = false
                     textFieldValue = ""
-                    viewModel.onEvent(CreatePasswordMessageEvent.ResetPassword)
+                    viewModel.onEvent(CreatePasswordMessageEvent.ResetConfirmPassword)
                     navController.popBackStack()
                 },
                 sheetState = sheetState,
@@ -183,7 +211,7 @@ fun CreatePasswordMessageScreen(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_tick_password),
-                        contentDescription = "Password Created",
+                        contentDescription = "Password Confirmed",
                         modifier = Modifier
                             .size(width = 72.dp, height = 72.dp)
                             .clip(CircleShape)
@@ -224,7 +252,7 @@ fun CreatePasswordMessageScreen(
                                         viewModel.onEvent(CreatePasswordMessageEvent.EnableFingerprint(true))
                                         showBottomSheet = false
                                         textFieldValue = ""
-                                        viewModel.onEvent(CreatePasswordMessageEvent.ResetPassword)
+                                        viewModel.onEvent(CreatePasswordMessageEvent.ResetConfirmPassword)
                                         navController.popBackStack()
                                     },
                                     onFailure = { error ->
@@ -232,7 +260,7 @@ fun CreatePasswordMessageScreen(
                                     }
                                 )
                             } else {
-//                                _state.update { it.copy(error = "Thiết bị không hỗ trợ vân tay hoặc chưa đăng ký vân tay") }
+                                viewModel.onEvent(CreatePasswordMessageEvent.SetError("Thiết bị không hỗ trợ vân tay hoặc chưa đăng ký vân tay"))
                             }
                         },
                         modifier = Modifier
