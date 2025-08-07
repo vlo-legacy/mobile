@@ -9,5 +9,6 @@ data class ConversationData(
     var unreadCount: Int = 0,
     var isBlocked: Boolean = false,
     val messageId: Long = 0L,
-    val isMms: Boolean = false
+    val isMms: Boolean = false,
+    var isPinned: Boolean = false
 )

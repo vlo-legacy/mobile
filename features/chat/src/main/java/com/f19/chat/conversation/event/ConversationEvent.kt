@@ -28,5 +28,6 @@ sealed class ConversationEvent {
     data class NavigateToListMessageSpam(val navController: NavController) : ConversationEvent()
     object SettingMore : ConversationEvent()
     object ResetNavigation : ConversationEvent() // Thêm sự kiện để reset
-
+    object PinSelectedConversations : ConversationEvent() // Thêm event ghim cuộc trò chuyện
+    object UnpinSelectedConversations : ConversationEvent() // Thêm event bỏ ghim cuộc trò chuyện
 }

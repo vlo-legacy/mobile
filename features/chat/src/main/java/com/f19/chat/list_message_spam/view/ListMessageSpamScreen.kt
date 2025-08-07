@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.chat.conversation.view.widget.ConversationItem
 import com.f19.chat.list_message_spam.event.ListMessageSpamEvent
 import com.f19.chat.list_message_spam.state.ListMessageSpamState
@@ -60,7 +61,7 @@ fun ListMessageSpamScreen(
     val scope = rememberCoroutineScope()
     
     var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
-    var showUnblockNumbersDialog by remember { mutableStateOf(false) }
+    var showUnblockSingleDialog by remember { mutableStateOf<ConversationData?>(null) }
 
     // Launcher cho quyền
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -89,80 +90,102 @@ fun ListMessageSpamScreen(
         }
     }
 
-    // Dialog xác nhận xóa
+    // Dialog xác nhận bỏ chặn (thay thế cho xóa)
     if (showDeleteConfirmationDialog) {
+        val phoneNumbersToUnblock = if (state.selectionMode) {
+            state.selectedItems.mapNotNull { threadId ->
+                state.blockedConversations.find { it.threadId.toString() == threadId }?.phoneNumber
+            }
+        } else {
+            state.blockedConversations.map { it.phoneNumber }
+        }
+        
+        val count = phoneNumbersToUnblock.size
         LDialog(
-            titleText = "Xác nhận xóa",
+            titleText = "Bỏ chặn số",
             descriptionText = if (state.selectionMode) {
-                "Bạn có chắc chắn muốn xóa ${state.selectedItems.size} số đã chặn khỏi danh sách?"
+                "Bạn có muốn bỏ chặn $count số đã chọn không?"
             } else {
-                "Bạn có chắc chắn muốn xóa tất cả ${state.blockedConversations.size} số đã chặn khỏi danh sách?"
+                "Bạn có muốn bỏ chặn tất cả $count số đã chặn không?"
             },
-            confirmText = "Xác nhận",
+            confirmText = "Bỏ chặn",
             dismissText = "Hủy",
             onDismiss = { showDeleteConfirmationDialog = false },
             onConfirm = {
-                if (state.selectionMode) {
-                    viewModel.onEvent(ListMessageSpamEvent.DeleteSelectedConversations)
-                } else {
-                    viewModel.onEvent(ListMessageSpamEvent.DeleteAllBlockedNumbers)
+                scope.launch {
+                    var successCount = 0
+                    phoneNumbersToUnblock.forEach { phoneNumber ->
+                        val success = BlockedNumbersManager.removeBlockedNumber(context, phoneNumber)
+                        if (success) successCount++
+                    }
+                    
+                    if (successCount > 0) {
+                        android.widget.Toast.makeText(
+                            context,
+                            "Đã bỏ chặn $successCount số điện thoại",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                        
+                        // Gửi event để refresh conversation list
+                        EventBus.getDefault().post(Events.RefreshConversations())
+                        
+                        // Reload danh sách
+                        viewModel.onEvent(ListMessageSpamEvent.LoadBlockedConversations)
+                        
+                        // Exit selection mode nếu đang trong selection mode
+                        if (state.selectionMode) {
+                            viewModel.onEvent(ListMessageSpamEvent.ToggleSelectionMode)
+                        }
+                    } else {
+                        android.widget.Toast.makeText(
+                            context,
+                            "Lỗi khi bỏ chặn số điện thoại",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
+                    }
                 }
                 showDeleteConfirmationDialog = false
             }
         )
     }
 
-    // Dialog xác nhận bỏ chặn
-    if (showUnblockNumbersDialog) {
-        val phoneNumbersToUnblock = if (state.selectionMode) {
-            state.selectedItems.toList()
-        } else {
-            state.blockedConversations.map { it.phoneNumber }
-        }
-        
-        if (phoneNumbersToUnblock.isNotEmpty()) {
-            val phoneNumbersText = phoneNumbersToUnblock.joinToString(", ")
-            BlockNumberDialog(
-                isBlocking = false,
-                phoneNumber = phoneNumbersText,
-                onDismiss = { showUnblockNumbersDialog = false },
-                onConfirm = {
-                    scope.launch {
-                        var successCount = 0
-                        phoneNumbersToUnblock.forEach { phoneNumber ->
-                            val success = BlockedNumbersManager.removeBlockedNumber(context, phoneNumber)
-                            if (success) successCount++
-                        }
+
+
+    // Dialog xác nhận bỏ chặn một số
+    showUnblockSingleDialog?.let { conversation ->
+        val contactName = conversation.contactName ?: conversation.phoneNumber
+        LDialog(
+            titleText = "Bỏ chặn số",
+            descriptionText = "Bạn có muốn bỏ chặn số $contactName không?",
+            confirmText = "Bỏ chặn",
+            dismissText = "Hủy",
+            onDismiss = { showUnblockSingleDialog = null },
+            onConfirm = {
+                scope.launch {
+                    val success = BlockedNumbersManager.removeBlockedNumber(context, conversation.phoneNumber)
+                    if (success) {
+                        android.widget.Toast.makeText(
+                            context,
+                            "Đã bỏ chặn $contactName",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
                         
-                        if (successCount > 0) {
-                            android.widget.Toast.makeText(
-                                context,
-                                "Đã bỏ chặn $successCount số điện thoại",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                            
-                            // Gửi event để refresh conversation list
-                            EventBus.getDefault().post(Events.RefreshConversations())
-                            
-                            // Reload danh sách
-                            viewModel.onEvent(ListMessageSpamEvent.LoadBlockedConversations)
-                            
-                            // Exit selection mode nếu đang trong selection mode
-                            if (state.selectionMode) {
-                                viewModel.onEvent(ListMessageSpamEvent.ToggleSelectionMode)
-                            }
-                        } else {
-                            android.widget.Toast.makeText(
-                                context,
-                                "Lỗi khi bỏ chặn số điện thoại",
-                                android.widget.Toast.LENGTH_SHORT
-                            ).show()
-                        }
+                        // Gửi event để refresh conversation list
+                        EventBus.getDefault().post(Events.RefreshConversations())
+                        
+                        // Reload danh sách
+                        viewModel.onEvent(ListMessageSpamEvent.LoadBlockedConversations)
+                    } else {
+                        android.widget.Toast.makeText(
+                            context,
+                            "Lỗi khi bỏ chặn",
+                            android.widget.Toast.LENGTH_SHORT
+                        ).show()
                     }
-                    showUnblockNumbersDialog = false
                 }
-            )
-        }
+                showUnblockSingleDialog = null
+            }
+        )
     }
 
     Scaffold(
@@ -189,7 +212,7 @@ fun ListMessageSpamScreen(
                 actions = {
                     Row {
                         if (state.selectionMode) {
-                            // Nút xóa (chỉ hiển thị trong selection mode)
+                            // Nút bỏ chặn (chỉ hiển thị trong selection mode)
                             IconButton(
                                 onClick = { 
                                     if (state.selectedItems.isNotEmpty()) {
@@ -198,9 +221,8 @@ fun ListMessageSpamScreen(
                                 }
                             ) {
                                 Icon(
-                                    painter = painterResource(id = R.drawable.ic_delete),
-                                    contentDescription = "Xóa đã chọn",
-                                    tint = Color.Black
+                                    painter = painterResource(id = R.drawable.ic_spam),
+                                    contentDescription = "Bỏ chặn đã chọn",
                                 )
                             }
                         } else {
@@ -208,14 +230,13 @@ fun ListMessageSpamScreen(
                             IconButton(
                                 onClick = { 
                                     if (state.blockedConversations.isNotEmpty()) {
-                                        showUnblockNumbersDialog = true
+                                        showDeleteConfirmationDialog = true
                                     }
                                 }
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_spam),
                                     contentDescription = "Bỏ chặn tất cả",
-                                    tint = Color.Black
                                 )
                             }
                         }
@@ -237,24 +258,20 @@ fun ListMessageSpamScreen(
                                 }
                             }
                         ) {
+                            val allSelected = state.selectedItems.size == state.blockedConversations.size && state.blockedConversations.isNotEmpty()
                             Icon(
                                 painter = painterResource(
-                                    id = R.drawable.ic_select_all
+                                    id = if (allSelected) R.drawable.ic_select else R.drawable.ic_deselect
                                 ),
                                 contentDescription = if (state.selectionMode && state.selectedItems.size == state.blockedConversations.size) {
                                     "Bỏ chọn tất cả"
                                 } else {
                                     "Chọn tất cả"
                                 },
-                                tint = Color.Black
                             )
                         }
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                    titleContentColor = Color.Black
-                )
             )
         }
     ) { paddingValues ->
@@ -340,29 +357,8 @@ fun ListMessageSpamScreen(
                                     conversation = conversation,
                                     onClick = {
                                         if (!state.selectionMode) {
-                                            // Ấn vào item để bỏ chặn ngay lập tức
-                                            scope.launch {
-                                                val success = BlockedNumbersManager.removeBlockedNumber(context, conversation.phoneNumber)
-                                                if (success) {
-                                                    android.widget.Toast.makeText(
-                                                        context,
-                                                        "Đã bỏ chặn ${conversation.contactName ?: conversation.phoneNumber}",
-                                                        android.widget.Toast.LENGTH_SHORT
-                                                    ).show()
-                                                    
-                                                    // Gửi event để refresh conversation list
-                                                    EventBus.getDefault().post(Events.RefreshConversations())
-                                                    
-                                                    // Reload danh sách
-                                                    viewModel.onEvent(ListMessageSpamEvent.LoadBlockedConversations)
-                                                } else {
-                                                    android.widget.Toast.makeText(
-                                                        context,
-                                                        "Lỗi khi bỏ chặn",
-                                                        android.widget.Toast.LENGTH_SHORT
-                                                    ).show()
-                                                }
-                                            }
+                                            // Hiển thị dialog xác nhận bỏ chặn
+                                            showUnblockSingleDialog = conversation
                                         } else {
                                             viewModel.onEvent(ListMessageSpamEvent.SelectItem(conversation.threadId.toString()))
                                         }

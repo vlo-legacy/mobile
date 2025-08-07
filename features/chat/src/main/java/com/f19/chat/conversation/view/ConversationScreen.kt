@@ -182,6 +182,8 @@ fun ConversationScreen(
                         onMarkAsReadClick = { viewModel.onEvent(ConversationEvent.MarkSelectedConversationsAsRead) },
                         onBlockNumbers = { showBlockNumbersDialog = true },
                         onUnblockNumbers = { showUnblockNumbersDialog = true },
+                        onPinConversations = { viewModel.onEvent(ConversationEvent.PinSelectedConversations) },
+                        onUnpinConversations = { viewModel.onEvent(ConversationEvent.UnpinSelectedConversations) },
                         isInBlockedTab = state.selectedSeg == com.f19.chat.conversation.data_class.Seg.BLOCKED
                     )
                 } else {
