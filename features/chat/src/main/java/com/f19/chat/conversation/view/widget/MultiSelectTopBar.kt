@@ -24,6 +24,7 @@ import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.resource.R
 import fzPoppins
+import com.f19.chat.message.view.widget.BlockNumberDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,7 +32,12 @@ fun MultiSelectTopBar(
     state: ConversationState,
     viewModel: ConversationViewModel,
     onDeleteClick: () -> Unit,
-    onMarkAsReadClick: () -> Unit
+    onMarkAsReadClick: () -> Unit,
+    onBlockNumbers: () -> Unit,
+    onUnblockNumbers: () -> Unit,
+    onPinConversations: () -> Unit,
+    onUnpinConversations: () -> Unit,
+    isInBlockedTab: Boolean = false
 ) {
     val allSelected = state.selectedItems.size == state.conversations.size
     TopAppBar(
@@ -66,18 +72,29 @@ fun MultiSelectTopBar(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Kiểm tra xem tất cả cuộc trò chuyện được chọn có đều đã ghim không
+                val allSelectedArePinned = state.selectedItems.isNotEmpty() && 
+                    state.selectedItems.all { threadId ->
+                        state.conversations.find { it.threadId == threadId }?.isPinned == true
+                    }
+                
                 IconButton(
                     modifier = Modifier
                         .padding(horizontal = 3.dp)
                         .size(24.dp),
                     onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Icon mới clicked")
+                        android.util.Log.d("MultiSelectTopBar", "Ghim/Bỏ ghim clicked")
+                        if (allSelectedArePinned) {
+                            onUnpinConversations()
+                        } else {
+                            onPinConversations()
+                        }
                     }
                 ) {
                     Icon(
-                        painter = painterResource(id = R.drawable.ic_contacts),
-                        contentDescription = "Mới",
-                        tint = Color.Black
+                        painter = painterResource(id = R.drawable.ic_pin),
+                        contentDescription = if (allSelectedArePinned) "Bỏ ghim" else "Ghim",
+                        tint = if (allSelectedArePinned) Color(0xFF1976D2) else Color.Black
                     )
                 }
                 IconButton(
@@ -100,12 +117,17 @@ fun MultiSelectTopBar(
                         .padding(horizontal = 3.dp)
                         .size(24.dp),
                     onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Xóa clicked")
+                        android.util.Log.d("MultiSelectTopBar", "Chặn/Bỏ chặn clicked")
+                        if (isInBlockedTab) {
+                            onUnblockNumbers()
+                        } else {
+                            onBlockNumbers()
+                        }
                     }
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_spam),
-                        contentDescription = "Xóa",
+                        contentDescription = if (isInBlockedTab) "Bỏ chặn" else "Chặn",
                         tint = Color.Black
                     )
                 }
@@ -129,10 +151,10 @@ fun MultiSelectTopBar(
                         .padding(horizontal = 3.dp)
                         .size(24.dp),
                     onClick = {
-                        if (allSelected) {
-                            viewModel.onEvent(ConversationEvent.DeselectAllItems)
-                        } else {
+                        if (!allSelected) {
                             viewModel.onEvent(ConversationEvent.SelectAllItems)
+                        } else {
+                            viewModel.onEvent(ConversationEvent.DeselectAllItems)
                         }
                     }
                 ) {

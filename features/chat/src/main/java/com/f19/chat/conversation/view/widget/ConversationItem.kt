@@ -154,16 +154,32 @@ fun ConversationItem(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    fontFamily = fzPoppins,
-                    text = displayName,
-                    color = titleColor,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
-                )
+                ) {
+                    Text(
+                        fontFamily = fzPoppins,
+                        text = displayName,
+                        color = titleColor,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    
+                    // Hiển thị icon pin nếu cuộc trò chuyện được ghim
+                    if (conversation.isPinned) {
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_pin),
+                            contentDescription = "Đã ghim",
+                            modifier = Modifier.size(16.dp),
+                            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF1976D2))
+                        )
+                    }
+                }
 
                 Text(
                     fontFamily = fzPoppins,

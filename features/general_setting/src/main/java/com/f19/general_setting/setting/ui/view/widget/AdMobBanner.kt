@@ -23,11 +23,15 @@ import com.google.android.gms.ads.AdListener
 @Composable
 fun AdMobBanner(
     modifier: Modifier = Modifier,
-    bannerId: String = AdMobConstants.getBannerId()
+    bannerId: String = AdMobConstants.getBannerId(),
+    onAdLoaded: (() -> Unit)? = null,
+    onAdFailed: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var isAdLoaded by remember { mutableStateOf(false) }
     var adError by remember { mutableStateOf<String?>(null) }
+    var retryCount by remember { mutableStateOf(0) }
+    val maxRetries = 3
 
     // Use the banner ID from constants
     val finalBannerId = AdMobConstants.BANNER_ID
@@ -76,12 +80,43 @@ fun AdMobBanner(
                                 super.onAdLoaded()
                                 isAdLoaded = true
                                 Log.d("AdMobBanner", "Ad loaded successfully with ID: $finalBannerId")
+                                onAdLoaded?.invoke()
                             }
 
                             override fun onAdFailedToLoad(loadAdError: LoadAdError) {
                                 super.onAdFailedToLoad(loadAdError)
                                 adError = loadAdError.message
                                 Log.e("AdMobBanner", "Ad failed to load: ${loadAdError.message}")
+                                Log.e("AdMobBanner", "Error code: ${loadAdError.code}")
+                                Log.e("AdMobBanner", "Error domain: ${loadAdError.domain}")
+                                
+                                // Handle different error types
+                                when (loadAdError.code) {
+                                    0 -> {
+                                        Log.d("AdMobBanner", "Internal error - will retry automatically")
+                                        if (retryCount < maxRetries) {
+                                            retryCount++
+                                            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                                                Log.d("AdMobBanner", "Retrying banner ad (attempt $retryCount)")
+                                                this@apply.loadAd(AdRequest.Builder().build())
+                                            }, 5000)
+                                        } else {
+                                            onAdFailed?.invoke()
+                                        }
+                                    }
+                                    1 -> {
+                                        Log.d("AdMobBanner", "Invalid request - check ad unit ID")
+                                        onAdFailed?.invoke()
+                                    }
+                                    3 -> {
+                                        Log.d("AdMobBanner", "No fill - no ads available, this is normal during testing")
+                                        onAdFailed?.invoke()
+                                    }
+                                    else -> {
+                                        Log.d("AdMobBanner", "Other error: ${loadAdError.code}")
+                                        onAdFailed?.invoke()
+                                    }
+                                }
                             }
                         }
                     }

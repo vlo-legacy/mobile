@@ -19,6 +19,7 @@ import androidx.navigation.NavController
 import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.common.utils.UIConstants
 import com.f19.common.utils.requestDefaultSmsRole
+import com.f19.common.utils.isDefaultSmsApp
 import com.f19.resource.R
 import fzPoppins
 
@@ -29,15 +30,25 @@ import fzPoppins
     smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>,
     context: Context
 ) {
-    val menuItems = listOf(
-        Triple("Danh sách chặn (sđt)", R.drawable.ic_spam, null),
-        Triple("Xoá inbox", R.drawable.ic_mesage_inbox, ConversationEvent.MessageDelete(navController)),
-        Triple("Tin nhắn đánh dấu sao", R.drawable.ic_mesage_star, ConversationEvent.MessageStar(navController)),
-        Triple("Đổi app nhắn tin mặc định", R.drawable.ic_refresh_circle, null),
-        Triple("Cuộc trò chuyện lưu trữ", R.drawable.ic_mesage_archive, ConversationEvent.MessageArchive(navController)),
-        Triple("Cài đặt khóa trang nhắn tin", R.drawable.ic_lock_2, ConversationEvent.CreatePasswordMessage(navController)),
-        Triple("Cài đặt thêm", R.drawable.ic_setting_2, ConversationEvent.SettingMore)
-    )
+    // Kiểm tra xem app có phải là SMS mặc định không
+    val isDefaultSms = isDefaultSmsApp(context)
+    
+    val menuItems = mutableListOf<Triple<String, Int, ConversationEvent?>>()
+    
+    // Thêm các menu items cơ bản
+    menuItems.add(Triple("Danh sách chặn (sđt)", R.drawable.ic_spam, ConversationEvent.NavigateToListMessageSpam(navController)))
+    menuItems.add(Triple("Xoá inbox", R.drawable.ic_mesage_inbox, ConversationEvent.MessageDelete(navController)))
+    menuItems.add(Triple("Tin nhắn đánh dấu sao", R.drawable.ic_mesage_star, ConversationEvent.MessageStar(navController)))
+    
+    // Chỉ thêm menu "Đổi app nhắn tin mặc định" nếu app chưa phải là SMS mặc định
+    if (!isDefaultSms) {
+        menuItems.add(Triple("Đổi app nhắn tin mặc định", R.drawable.ic_refresh_circle, null))
+    }
+    
+    // Thêm các menu items còn lại
+    menuItems.add(Triple("Cuộc trò chuyện lưu trữ", R.drawable.ic_mesage_archive, ConversationEvent.MessageArchive(navController)))
+    menuItems.add(Triple("Cài đặt khóa trang nhắn tin", R.drawable.ic_lock_2, ConversationEvent.CreatePasswordMessage(navController)))
+    menuItems.add(Triple("Cài đặt thêm", R.drawable.ic_setting_2, ConversationEvent.SettingMore))
 
     menuItems.forEach { (title, icon, event) ->
         DropdownMenuItem(

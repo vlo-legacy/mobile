@@ -46,6 +46,7 @@ fun EnterPasswordMessageScreen(
     val state by viewModel.state.collectAsState()
     var textFieldValue by remember { mutableStateOf("") }
     var passcodeError by remember { mutableStateOf<String?>(null) }
+    var hasEnteredFullPasscode by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -70,6 +71,26 @@ fun EnterPasswordMessageScreen(
         if (state.isAuthenticated) {
             ConversationSession.setAuthenticated(true)
             navController.popBackStack()
+        }
+    }
+
+    // Xử lý kết quả xác thực mật khẩu
+    LaunchedEffect(state.isAuthenticated, hasEnteredFullPasscode) {
+        if (hasEnteredFullPasscode) {
+            // Đợi một chút để đảm bảo state đã được cập nhật
+            kotlinx.coroutines.delay(100)
+            
+            if (state.isAuthenticated) {
+                // Mật khẩu đúng - không hiển thị lỗi, chỉ reset textField
+                passcodeError = null
+                textFieldValue = ""
+                hasEnteredFullPasscode = false
+            } else {
+                // Mật khẩu sai - hiển thị lỗi và reset textField
+                passcodeError = "Mật khẩu không đúng"
+                textFieldValue = ""
+                hasEnteredFullPasscode = false
+            }
         }
     }
 
@@ -161,14 +182,8 @@ fun EnterPasswordMessageScreen(
                         if (newValue.all { it.isDigit() }) {
                             textFieldValue = newValue
                             if (newValue.length == 4) {
+                                hasEnteredFullPasscode = true
                                 viewModel.onEvent(ConversationEvent.VerifyPasscode(newValue))
-                                if (!state.isAuthenticated) {
-                                    passcodeError = "Mật khẩu không đúng"
-                                    textFieldValue = "" // Xóa giá trị nếu sai
-                                } else {
-                                    passcodeError = null
-                                    textFieldValue = ""
-                                }
                             }
                         } else {
                             passcodeError = "Vui lòng chỉ nhập số"
@@ -184,6 +199,7 @@ fun EnterPasswordMessageScreen(
                         if (event.key == Key.Backspace && textFieldValue.isNotEmpty()) {
                             textFieldValue = textFieldValue.dropLast(1)
                             passcodeError = null // Xóa lỗi khi xóa ký tự
+                            hasEnteredFullPasscode = false // Reset flag khi xóa ký tự
                             true
                         } else {
                             false

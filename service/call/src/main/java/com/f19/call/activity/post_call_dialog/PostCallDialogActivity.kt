@@ -12,6 +12,12 @@ import android.graphics.Color
 import android.view.ViewGroup
 import androidx.core.net.toUri
 import com.f19.common.constants.Destination
+import android.view.MotionEvent
+import android.view.View
+import android.animation.ValueAnimator
+import android.annotation.SuppressLint
+import android.util.Log
+import androidx.core.animation.doOnEnd
 
 @AndroidEntryPoint
 class PostCallDialogActivity : AppCompatActivity() {
@@ -28,6 +34,13 @@ class PostCallDialogActivity : AppCompatActivity() {
     }
 
     private lateinit var binding: IncomingCallCompleteCardBinding
+    
+    // Biến để xử lý swipe
+    private var initialX = 0f
+    private var initialY = 0f
+    private var dX = 0f
+    private var dY = 0f
+    private val CLOSE_THRESHOLD_RATIO = 0.3f // 30% màn hình để đóng
 
     override fun onCreate(savedInstanceState: Bundle?) {
 
@@ -66,5 +79,102 @@ class PostCallDialogActivity : AppCompatActivity() {
         binding.btnBlock.setOnClickListener {
             // TODO: Xử lý Chặn
         }
+        
+        // Thêm swipe gesture để đóng dialog
+        setupSwipeToDismiss()
+    }
+    
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupSwipeToDismiss() {
+        binding.root.setOnTouchListener { view, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    initialX = event.rawX
+                    initialY = event.rawY
+                    dX = view.x - initialX
+                    dY = view.y - initialY
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    // Chỉ cho phép swipe ngang với giới hạn
+                    val newX = event.rawX + dX
+                    val screenWidth = resources.displayMetrics.widthPixels
+                    val maxDragDistance = screenWidth * 0.4f // Giới hạn kéo tối đa 40% màn hình
+                    
+                    // Giới hạn không cho kéo quá xa
+                    val clampedX = newX.coerceIn(-maxDragDistance, maxDragDistance)
+                    view.x = clampedX
+                    
+                    // Thêm hiệu ứng opacity và scale dựa trên khoảng cách swipe
+                    val progress = kotlin.math.abs(clampedX) / maxDragDistance
+                    view.alpha = 1f - (progress * 0.3f) // Giảm opacity tối đa 30%
+                    
+                    // Thêm hiệu ứng scale nhẹ
+                    val scale = 1f - (progress * 0.05f) // Giảm scale tối đa 5%
+                    view.scaleX = scale
+                    view.scaleY = scale
+                }
+                MotionEvent.ACTION_UP -> {
+                    val screenWidth = resources.displayMetrics.widthPixels
+                    val threshold = screenWidth * CLOSE_THRESHOLD_RATIO
+                    
+                    if (kotlin.math.abs(view.x) > threshold) {
+                        // Swipe đủ xa để đóng với animation đẹp
+                        animateAndClose(view)
+                    } else {
+                        // Swipe chưa đủ, reset về vị trí ban đầu
+                        resetToOriginalPosition(view)
+                    }
+                }
+                else -> false
+            }
+            true // Consume touch events
+        }
+    }
+    
+    private fun animateAndClose(view: View) {
+        val screenWidth = resources.displayMetrics.widthPixels
+        val direction = if (view.x > 0) 1 else -1 // 1 = phải, -1 = trái
+        
+        // Animation đóng với hiệu ứng đẹp
+        val animator = ValueAnimator.ofFloat(view.x, direction * screenWidth * 1.5f)
+        animator.duration = 300
+        animator.addUpdateListener { animation ->
+            val currentX = animation.animatedValue as Float
+            view.x = currentX
+            
+            // Tăng opacity và scale khi đóng
+            val progress = kotlin.math.abs(currentX) / (screenWidth * 1.5f)
+            view.alpha = 1f - (progress * 0.8f) // Giảm opacity tối đa 80%
+            
+            val scale = 1f - (progress * 0.2f) // Giảm scale tối đa 20%
+            view.scaleX = scale
+            view.scaleY = scale
+        }
+        animator.start()
+        
+        // Đóng activity sau khi animation hoàn thành
+        animator.doOnEnd {
+            finish()
+        }
+    }
+    
+    private fun resetToOriginalPosition(view: View) {
+        val animator = ValueAnimator.ofFloat(view.x, 0f)
+        animator.duration = 300
+        animator.addUpdateListener { animation ->
+            val currentX = animation.animatedValue as Float
+            view.x = currentX
+            
+            // Reset opacity và scale về 1.0 với hiệu ứng mượt mà
+            val screenWidth = resources.displayMetrics.widthPixels
+            val maxDragDistance = screenWidth * 0.4f
+            val progress = kotlin.math.abs(currentX) / maxDragDistance
+            view.alpha = 1f - (progress * 0.3f)
+            
+            val scale = 1f - (progress * 0.05f)
+            view.scaleX = scale
+            view.scaleY = scale
+        }
+        animator.start()
     }
 }

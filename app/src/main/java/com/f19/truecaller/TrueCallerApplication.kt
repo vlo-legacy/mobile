@@ -34,6 +34,10 @@ class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Confi
         // Initialize Firebase Crashlytics
         FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true)
         android.util.Log.d("Crashlytics", "Firebase Crashlytics initialized")
+        
+        // Register app lifecycle callbacks for interstitial ads
+        registerActivityLifecycleCallbacks(AppLifecycleManager.getInstance())
+        android.util.Log.d("AppLifecycle", "App lifecycle manager registered")
     }
     
     override val workManagerConfiguration: Configuration

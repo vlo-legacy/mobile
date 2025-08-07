@@ -21,6 +21,7 @@ import com.f19.common.Events
 import com.f19.common.constants.Destination
 import com.f19.common.utils.SmsUtils
 import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.chat.conversation.manager.PinnedConversationManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,7 +37,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ConversationViewModel @Inject constructor(
     private val context: Context,
-    private val userSettingRepository: UserSettingLocalRepository
+    private val userSettingRepository: UserSettingLocalRepository,
+    private val pinnedConversationManager: PinnedConversationManager
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ConversationState())
@@ -235,17 +237,26 @@ class ConversationViewModel @Inject constructor(
                         val conversations = conversationMap.values.map { it.copy() }
                             .sortedByDescending { it.timestamp }
                         
-                        // 3. Smart cache update - chỉ update nếu có thay đổi
-                        val hasChanges = hasConversationChanges(conversations)
+                        // 3. Cập nhật trạng thái isPinned cho tất cả cuộc trò chuyện
+                        val pinnedThreadIds = pinnedConversationManager.getPinnedThreadIds()
+                        conversations.forEach { conversation ->
+                            conversation.isPinned = pinnedThreadIds.contains(conversation.threadId)
+                        }
+                        
+                        // 4. Sắp xếp cuộc trò chuyện: ghim lên đầu, sau đó theo thời gian
+                        val sortedConversations = sortConversations(conversations)
+                        
+                        // 5. Smart cache update - chỉ update nếu có thay đổi
+                        val hasChanges = hasConversationChanges(sortedConversations)
                         if (hasChanges) {
-                            cachedConversations = conversations.toMutableList()
+                            cachedConversations = sortedConversations.toMutableList()
                             lastLoadTime = currentTime
-                            lastConversationCount = conversations.size
-                            lastUnreadCount = conversations.sumOf { it.unreadCount }
+                            lastConversationCount = sortedConversations.size
+                            lastUnreadCount = sortedConversations.sumOf { it.unreadCount }
                             
                             android.util.Log.d(
                                 "ConversationViewModel",
-                                "Updated cache with ${conversations.size} conversations"
+                                "Updated cache with ${sortedConversations.size} conversations"
                             )
                         } else {
                             android.util.Log.d(
@@ -254,7 +265,7 @@ class ConversationViewModel @Inject constructor(
                             )
                         }
                         
-                        _state.update { it.copy(allConversations = conversations) }
+                        _state.update { it.copy(allConversations = sortedConversations) }
                         _state.update { it.copy(conversations = filterConversations(it.selectedSeg)) }
                         
                     } catch (e: Exception) {
@@ -447,6 +458,15 @@ class ConversationViewModel @Inject constructor(
                     event.navController.navigate(Destination.SettingPasswordMessage.path)
                 }
             }
+            is ConversationEvent.NavigateToListMessageSpam -> {
+                event.navController.navigate(Destination.ListMessageSpam.path)
+            }
+            is ConversationEvent.PinSelectedConversations -> {
+                pinSelectedConversations()
+            }
+            is ConversationEvent.UnpinSelectedConversations -> {
+                unpinSelectedConversations()
+            }
         }
     }
     private fun settingMore(){
@@ -622,16 +642,114 @@ class ConversationViewModel @Inject constructor(
 
     private fun filterConversations(seg: Seg): List<ConversationData> {
         val allConversations = _state.value.allConversations
-        return when (seg) {
+        val filteredConversations = when (seg) {
             Seg.INBOX -> allConversations.filter { !it.isBlocked }
             Seg.UNREAD -> allConversations.filter { it.unreadCount > 0 && !it.isBlocked }
             Seg.OTP -> allConversations.filter { it.lastMessage.contains("OTP", ignoreCase = true) && !it.isBlocked }
             Seg.BLOCKED -> allConversations.filter { it.isBlocked }
         }
+        
+        // Sắp xếp lại sau khi filter để đảm bảo ghim vẫn ở đầu
+        return sortConversations(filteredConversations)
     }
 
     private fun deselectAllItems() {
         _state.value = _state.value.copy(selectedItems = emptySet())
     }
 
+    /**
+     * Ghim các cuộc trò chuyện đã chọn
+     */
+    private fun pinSelectedConversations() {
+        viewModelScope.launch {
+            val selectedThreadIds = _state.value.selectedItems.toList()
+            android.util.Log.d("ConversationViewModel", "Pinning conversations with threadIds: $selectedThreadIds")
+            
+            try {
+                // Ghim các cuộc trò chuyện đã chọn
+                pinnedConversationManager.pinConversations(selectedThreadIds)
+                
+                // Cập nhật trạng thái isPinned cho các cuộc trò chuyện
+                updateConversationsPinStatus()
+                
+                // Tải lại danh sách hội thoại để sắp xếp lại
+                loadConversations()
+                
+                // Cập nhật trạng thái để thoát chế độ chọn
+                _state.update { currentState ->
+                    currentState.copy(
+                        selectedItems = emptySet(),
+                        selectionMode = false
+                    )
+                }
+                
+                android.util.Log.d("ConversationViewModel", "Successfully pinned ${selectedThreadIds.size} conversations")
+            } catch (e: Exception) {
+                android.util.Log.e("ConversationViewModel", "Error pinning conversations: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Bỏ ghim các cuộc trò chuyện đã chọn
+     */
+    private fun unpinSelectedConversations() {
+        viewModelScope.launch {
+            val selectedThreadIds = _state.value.selectedItems.toList()
+            android.util.Log.d("ConversationViewModel", "Unpinning conversations with threadIds: $selectedThreadIds")
+            
+            try {
+                // Bỏ ghim các cuộc trò chuyện đã chọn
+                pinnedConversationManager.unpinConversations(selectedThreadIds)
+                
+                // Cập nhật trạng thái isPinned cho các cuộc trò chuyện
+                updateConversationsPinStatus()
+                
+                // Tải lại danh sách hội thoại để sắp xếp lại
+                loadConversations()
+                
+                // Cập nhật trạng thái để thoát chế độ chọn
+                _state.update { currentState ->
+                    currentState.copy(
+                        selectedItems = emptySet(),
+                        selectionMode = false
+                    )
+                }
+                
+                android.util.Log.d("ConversationViewModel", "Successfully unpinned ${selectedThreadIds.size} conversations")
+            } catch (e: Exception) {
+                android.util.Log.e("ConversationViewModel", "Error unpinning conversations: ${e.message}")
+            }
+        }
+    }
+
+    /**
+     * Cập nhật trạng thái isPinned cho tất cả cuộc trò chuyện
+     */
+    private fun updateConversationsPinStatus() {
+        val pinnedThreadIds = pinnedConversationManager.getPinnedThreadIds()
+        
+        // Cập nhật trạng thái isPinned cho cached conversations
+        cachedConversations.forEach { conversation ->
+            conversation.isPinned = pinnedThreadIds.contains(conversation.threadId)
+        }
+        
+        // Cập nhật state
+        _state.update { currentState ->
+            currentState.copy(
+                allConversations = cachedConversations,
+                conversations = filterConversations(currentState.selectedSeg)
+            )
+        }
+    }
+
+    /**
+     * Sắp xếp cuộc trò chuyện: ghim lên đầu, sau đó theo thời gian
+     */
+    private fun sortConversations(conversations: List<ConversationData>): List<ConversationData> {
+        return conversations.sortedWith(
+            compareByDescending<ConversationData> { it.isPinned }
+                .thenByDescending { it.timestamp }
+        )
+    }
 }

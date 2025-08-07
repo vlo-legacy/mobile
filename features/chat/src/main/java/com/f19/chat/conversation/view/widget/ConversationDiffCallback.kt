@@ -16,6 +16,7 @@ class ConversationDiffCallback : DiffUtil.ItemCallback<ConversationData>() {
                 oldItem.timestamp == newItem.timestamp &&
                 oldItem.unreadCount == newItem.unreadCount &&
                 oldItem.isBlocked == newItem.isBlocked &&
-                oldItem.isMms == newItem.isMms
+                oldItem.isMms == newItem.isMms &&
+                oldItem.isPinned == newItem.isPinned
     }
 } 

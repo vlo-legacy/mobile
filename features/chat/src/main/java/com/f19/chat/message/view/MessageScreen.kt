@@ -17,7 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -32,6 +32,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.chat.message.viewmodel.MessageViewModel
@@ -65,6 +68,7 @@ import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.ArrowBack
 import com.f19.common.utils.formatDateSeparator
 import com.f19.common.utils.ShortCodeUtils
 import com.f19.common.utils.getContactNameFromPhoneNumber
@@ -81,7 +85,7 @@ import androidx.core.net.toUri
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MessageScreen(
-    navController: NavController, threadId: String, viewModel: MessageViewModel = hiltViewModel()
+    navController: NavController, threadId: String, viewModel: MessageViewModel = hiltViewModel(), isFromDeepLink: Boolean = false, isFromNotification: Boolean = false
 ) {
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
@@ -97,6 +101,8 @@ fun MessageScreen(
     var isScreenVisible by remember { mutableStateOf(true) }
     val context = LocalContext.current
     var isDefaultSms by remember { mutableStateOf(isDefaultSmsApp(context)) }
+    val focusManager = LocalFocusManager.current
+    val activity = remember { context as? androidx.activity.ComponentActivity }
     val messages by viewModel.messages.collectAsState()
     val selectionMode by viewModel.selectionMode.collectAsState()
     val selectedMessages by viewModel.selectedMessages.collectAsState()
@@ -138,12 +144,28 @@ fun MessageScreen(
                 )
             }, navigationIcon = {
                 IconButton(onClick = {
-                    if (navController.previousBackStackEntry != null) {
+                    if (isFromDeepLink || isFromNotification) {
+                        // Khi mở từ deep link (SMS) hoặc notification, điều hướng về MainActivity
+                        android.util.Log.d("MessageScreen", "Navigating to MainActivity from deep link/notification")
+                        try {
+                            val intent = Intent(context, Class.forName("com.f19.truecaller.MainActivity"))
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(intent)
+                        } catch (e: ClassNotFoundException) {
+                            // Fallback: sử dụng Intent với action MAIN
+                            val intent = Intent(Intent.ACTION_MAIN)
+                            intent.addCategory(Intent.CATEGORY_LAUNCHER)
+                            intent.setPackage(context.packageName)
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(intent)
+                        }
+                        activity?.finish()
+                    } else if (navController.previousBackStackEntry != null) {
                         navController.popBackStack()
                     }
                 }) {
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Quay lại"
                     )
                 }
@@ -172,7 +194,7 @@ fun MessageScreen(
                             onClick = {
                                 if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
                                     val callIntent = Intent(Intent.ACTION_CALL).apply {
-                                        data = android.net.Uri.parse("tel:$phoneNumber")
+                                        data = "tel:$phoneNumber".toUri()
                                     }
                                     try {
                                         context.startActivity(callIntent)
@@ -206,7 +228,7 @@ fun MessageScreen(
                             onClick = {
                                 if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
                                     val callIntent = Intent(Intent.ACTION_CALL).apply {
-                                        data = android.net.Uri.parse("tel:$phoneNumber")
+                                        data = "tel:$phoneNumber".toUri()
                                     }
                                     try {
                                         context.startActivity(callIntent)
@@ -546,13 +568,26 @@ fun MessageScreen(
                 )
             }
 
-            Column(
+            // Thêm Box với pointerInput để detect tap outside
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
-                    .imePadding(), // Thêm imePadding để tránh bị che bởi bàn phím
-                verticalArrangement = Arrangement.SpaceBetween
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onTap = {
+                                // Mất focus khi ấn ra ngoài TextField
+                                focusManager.clearFocus()
+                            }
+                        )
+                    }
             ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .imePadding(), // Thêm imePadding để tránh bị che bởi bàn phím
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
                 // PHẦN 1: Danh sách tin nhắn hoặc EmptyMessageState
                 Box(modifier = Modifier.weight(1f)) {
                     // Thêm shadow ở phía trên của LazyColumn
@@ -583,7 +618,7 @@ fun MessageScreen(
                         LazyColumn(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             // Group messages by date
                             val groupedMessages = messages.groupBy { message ->
@@ -1008,6 +1043,7 @@ fun MessageScreen(
                                                 // Hiển thị Toast thông báo đã chuyển SIM
                                                 val simNumber = nextIndex + 1
                                                 val simName = nextSim.displayName
+
                                                 Toast.makeText(
                                                     context,
                                                     "SIM$simNumber - $simName",
@@ -1081,6 +1117,9 @@ fun MessageScreen(
                                                     Toast.LENGTH_LONG
                                                 ).show()
                                             } else if (hasSendSmsPermission) {
+                                                // Log thông tin SIM trước khi gửi
+                                                val currentSim = selectedSim
+                                                android.util.Log.d("MessageScreen", "Sending message with SIM: ${currentSim?.displayName} (ID: ${currentSim?.subscriptionId})")
                                                 viewModel.sendMessage(threadIdLong, messageText)
                                                 messageText = ""
                                                 // Clear messageToResend sau khi gửi
@@ -1188,6 +1227,7 @@ fun MessageScreen(
                 }
             }
         }
+    }
 
         // Dialog xác nhận chặn/bỏ chặn số
         if (showBlockNumberDialog) {

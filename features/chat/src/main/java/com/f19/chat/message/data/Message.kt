@@ -11,5 +11,6 @@ data class Message(
     val isFailed: Boolean = false, // Trạng thái thất bại
     val type: Int = 0, // Loại tin nhắn: OUTBOX=4, SENT=2, FAILED=5, INBOX=1
     val isMMS: Boolean = false, // Có phải MMS không
-    val attachment: MessageAttachment? = null // Attachment cho MMS
+    val attachment: MessageAttachment? = null, // Attachment cho MMS
+    val status: Int = 0 // Trạng thái gửi: STATUS_COMPLETE=2, STATUS_PENDING=32, STATUS_FAILED=64
 )
