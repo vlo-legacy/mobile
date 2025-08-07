@@ -40,6 +40,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object MessageLock : Destination(path = "messages_lock"){}
     data object CreatePasswordMessage : Destination(path = "create_password_message"){}
     data object SettingPasswordMessage : Destination(path = "setting_password_message"){}
+    data object ListMessageSpam : Destination(path = "list_message_spam"){}
     data object EnterPasswordMessage : Destination(path = "enter_password_message"){}
     data object CreateMessage : Destination(path = "create_message"){}
     data object SearchMessage : Destination(path = "search_message"){}

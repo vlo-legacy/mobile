@@ -8,6 +8,8 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.request.crossfade
 import com.f19.local.security.KeyStoreCrypto
+import com.google.android.gms.ads.MobileAds
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.HiltAndroidApp
 @HiltAndroidApp
 class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Configuration.Provider {
@@ -23,6 +25,19 @@ class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Confi
         
         // Initialize WorkManager
         WorkManager.initialize(this, workManagerConfiguration)
+        
+        // Initialize Google AdMob
+        MobileAds.initialize(this) { initializationStatus ->
+            android.util.Log.d("AdMob", "AdMob initialization completed")
+        }
+        
+        // Initialize Firebase Crashlytics
+        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true)
+        android.util.Log.d("Crashlytics", "Firebase Crashlytics initialized")
+        
+        // Register app lifecycle callbacks for interstitial ads
+        registerActivityLifecycleCallbacks(AppLifecycleManager.getInstance())
+        android.util.Log.d("AppLifecycle", "App lifecycle manager registered")
     }
     
     override val workManagerConfiguration: Configuration

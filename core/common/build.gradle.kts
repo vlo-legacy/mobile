@@ -55,4 +55,11 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.android)
     //
     implementation(libs.net.openhft)
+    
+    // Firebase Crashlytics
+    implementation(platform(libs.firebase.bom))
+    implementation("com.google.firebase:firebase-crashlytics-ktx")
+    
+    // AdMob
+    implementation("com.google.android.gms:play-services-ads:22.6.0")
 }

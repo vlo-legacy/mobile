@@ -23,7 +23,7 @@ class IncomingCallAlert {
     companion object {
         private const val WINDOW_WIDTH_RATIO = 1f
         private const val SIDE_PADDING_DP = 10
-        private const val CLOSE_THRESHOLD_RATIO = 0.5f
+        private const val CLOSE_THRESHOLD_RATIO = 0.3f // Giảm từ 0.5f xuống 0.3f để dễ đóng hơn
 
         private var windowManager: WindowManager? = null
 
@@ -181,7 +181,7 @@ class IncomingCallAlert {
                     initialX = params?.x ?: 0
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    // Chỉ cho phép kéo ngang
+                    // Cho phép kéo ngang từ cả 2 hướng
                     val deltaX = event.rawX - x
                     val newX = initialX + deltaX.toInt()
                     
@@ -194,7 +194,7 @@ class IncomingCallAlert {
                     
                     // Thêm hiệu ứng opacity dựa trên khoảng cách kéo
                     val progress = kotlin.math.abs(clampedX).toFloat() / maxDragDistance
-                    windowLayout?.alpha = 1f - (progress * 0.3f) // Giảm opacity tối đa 30%
+                    windowLayout?.alpha = 1f - (progress * 0.5f) // Tăng hiệu ứng opacity lên 50%
                 }
                 MotionEvent.ACTION_UP -> {
                     if (shouldCloseWindow()) {
@@ -229,16 +229,16 @@ class IncomingCallAlert {
 
     private fun resetToOriginalPosition() {
         params?.let { layoutParams ->
-            // Animation reset về vị trí ban đầu
+            // Animation reset về vị trí ban đầu với hiệu ứng mượt mà hơn
             val animator = ValueAnimator.ofInt(layoutParams.x, 0)
-            animator.duration = 300
+            animator.duration = 250 // Giảm thời gian animation
             animator.addUpdateListener { animation ->
                 layoutParams.x = animation.animatedValue as Int
                 windowManager?.updateViewLayout(windowLayout, layoutParams)
                 
-                // Reset opacity về 1.0
+                // Reset opacity về 1.0 với hiệu ứng mượt mà
                 val progress = kotlin.math.abs(layoutParams.x).toFloat() / ((windowManager?.windowWidth ?: 0) / 2)
-                windowLayout?.alpha = 1f - (progress * 0.3f)
+                windowLayout?.alpha = 1f - (progress * 0.5f)
             }
             animator.start()
         }

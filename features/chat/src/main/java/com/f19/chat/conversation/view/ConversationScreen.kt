@@ -9,6 +9,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -37,19 +48,27 @@ import androidx.navigation.NavController
 import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.chat.conversation.data_class.Seg
 import com.f19.chat.conversation.event.ConversationEvent
+import com.f19.chat.conversation.session.ConversationSession
 import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.view.widget.ConversationItem
 import com.f19.chat.conversation.view.widget.LockedScreen
 import com.f19.chat.conversation.view.widget.MultiSelectTopBar
-import com.f19.chat.conversation.view.widget.isDefaultSmsApp
-import com.f19.chat.conversation.viewmodel.ConversationSession
+import com.f19.chat.conversation.view.widget.TopBar
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.common.constants.Destination
 import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.common.utils.UIConstants
+import com.f19.common.utils.isDefaultSmsApp
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.resource.R
 import fzPoppins
+import com.f19.chat.message.view.widget.BlockNumberDialog
+import com.f19.common.BlockedNumbersManager
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.CoroutineScope
+import com.f19.common.Events
+import org.greenrobot.eventbus.EventBus
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,8 +78,11 @@ fun ConversationScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var showFilterMenu by remember { mutableStateOf(false) }
     var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
+    var showBlockNumbersDialog by remember { mutableStateOf(false) }
+    var showUnblockNumbersDialog by remember { mutableStateOf(false) }
     
     // State để track trạng thái SMS mặc định
     var isDefaultSms by remember { mutableStateOf(isDefaultSmsApp(context)) }
@@ -92,7 +114,7 @@ fun ConversationScreen(
             )
         }
     }
-
+    // Routter đến cài đặt thêm
     LaunchedEffect(state.navigateToSettingMore) {
         if (state.navigateToSettingMore) {
             navController.navigate(Destination.MessageSetting.path) { launchSingleTop = true }
@@ -168,7 +190,12 @@ fun ConversationScreen(
                         state = state,
                         viewModel = viewModel,
                         onDeleteClick = { showDeleteConfirmationDialog = true },
-                        onMarkAsReadClick = { viewModel.onEvent(ConversationEvent.MarkSelectedConversationsAsRead) }
+                        onMarkAsReadClick = { viewModel.onEvent(ConversationEvent.MarkSelectedConversationsAsRead) },
+                        onBlockNumbers = { showBlockNumbersDialog = true },
+                        onUnblockNumbers = { showUnblockNumbersDialog = true },
+                        onPinConversations = { viewModel.onEvent(ConversationEvent.PinSelectedConversations) },
+                        onUnpinConversations = { viewModel.onEvent(ConversationEvent.UnpinSelectedConversations) },
+                        isInBlockedTab = state.selectedSeg == com.f19.chat.conversation.data_class.Seg.BLOCKED
                     )
                 } else {
                     TopBar(
@@ -191,13 +218,37 @@ fun ConversationScreen(
                         )
                     }
                     else -> {
-                        ConversationList(
-                            state = state,
-                            navController = navController,
-                            viewModel = viewModel,
-                            isDefaultSms = isDefaultSms,
-                            smsRoleLauncher = smsRoleLauncher
-                        )
+                        AnimatedContent(
+                            targetState = state.selectedSeg,
+                            transitionSpec = {
+                                // Hiệu ứng slide từ trái sang phải với fade
+                                slideInHorizontally(
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        stiffness = Spring.StiffnessLow
+                                    ),
+                                    initialOffsetX = { fullWidth -> fullWidth }
+                                ) + fadeIn(
+                                    animationSpec = tween(durationMillis = 400)
+                                ) togetherWith slideOutHorizontally(
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        stiffness = Spring.StiffnessLow
+                                    ),
+                                    targetOffsetX = { fullWidth -> -fullWidth }
+                                ) + fadeOut(
+                                    animationSpec = tween(durationMillis = 300)
+                                )
+                            }
+                        ) { selectedSeg ->
+                            ConversationList(
+                                state = state,
+                                navController = navController,
+                                viewModel = viewModel,
+                                isDefaultSms = isDefaultSms,
+                                smsRoleLauncher = smsRoleLauncher
+                            )
+                        }
                     }
                 }
             }
@@ -205,219 +256,110 @@ fun ConversationScreen(
     } else {
         LockedScreen(viewModel, navController)
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TopBar(
-    state: ConversationState,
-    viewModel: ConversationViewModel,
-    showFilterMenu: Boolean,
-    onShowFilterMenu: (Boolean) -> Unit,
-    navController: NavController,
-    context: Context,
-    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
-) {
-    Box(modifier = Modifier.fillMaxWidth()) {
-        TopAppBar(
-            modifier = Modifier.fillMaxWidth(),
-            title = {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(UIConstants.ChipSpacing),
-                    modifier = Modifier
-                        .padding(top = 10.dp)
-                        .horizontalScroll(rememberScrollState())
-                        .background(Color.White, RoundedCornerShape(8.dp))
-                ) {
-                    val segments = listOf(
-                        Seg.INBOX to "Hộp thư đến",
-                        Seg.UNREAD to "Chưa đọc",
-                        Seg.OTP to "OTP",
-                        Seg.BLOCKED to "Chặn"
-                    )
-                    segments.forEach { (seg, label) ->
-                        val isSelected = seg == state.selectedSeg
-                        val conversationCount by remember(state.allConversations, state.selectedSeg) {
-                            derivedStateOf {
-                                when (seg) {
-                                    Seg.INBOX -> state.allConversations.count { !it.isBlocked }
-                                    Seg.UNREAD -> state.allConversations.count { it.unreadCount > 0 && !it.isBlocked }
-                                    Seg.OTP -> state.allConversations.count {
-                                        it.lastMessage.contains("OTP", ignoreCase = true) && !it.isBlocked
-                                    }
-                                    Seg.BLOCKED -> state.allConversations.count { it.isBlocked }
-                                    else -> 0
-                                }
-                            }
+    
+    // Dialog xác nhận chặn số
+    if (showBlockNumbersDialog) {
+        val selectedPhoneNumbers = state.selectedItems.mapNotNull { threadId ->
+            state.conversations.find { it.threadId == threadId }?.phoneNumber
+        }.filter { it.isNotEmpty() }
+        
+        if (selectedPhoneNumbers.isNotEmpty()) {
+            val phoneNumbersText = selectedPhoneNumbers.joinToString(", ")
+            BlockNumberDialog(
+                isBlocking = true,
+                phoneNumber = phoneNumbersText,
+                onDismiss = { showBlockNumbersDialog = false },
+                onConfirm = {
+                    scope.launch {
+                        var successCount = 0
+                        selectedPhoneNumbers.forEach { phoneNumber ->
+                            val success = BlockedNumbersManager.addBlockedNumber(
+                                context, 
+                                phoneNumber, 
+                                "Chặn từ ConversationScreen"
+                            )
+                            if (success) successCount++
                         }
-
-                        FilterChip(
-                            border = null,
-                            selected = isSelected,
-                            onClick = { viewModel.onEvent(ConversationEvent.SegmentChanged(seg)) },
-                            label = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = label,
-                                        style = TextStyle(
-                                            fontFamily = fzPoppins,
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight(400),
-                                            color = if (isSelected) Color.White else Color.Black
-                                        )
-                                    )
-                                    if (conversationCount > 0) {
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Box(
-                                            modifier = Modifier
-                                                .background(
-                                                    color = if (isSelected) UIConstants.SelectedChipColor else UIConstants.UnselectedChipColor,
-                                                    shape = CircleShape
-                                                )
-                                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                                        ) {
-                                            Text(
-                                                text = conversationCount.toString(),
-                                                color = Color.White,
-                                                fontSize = 12.sp,
-                                                fontFamily = fzPoppins,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-                                        }
-                                    }
-                                }
-                            },
-                            shape = RoundedCornerShape(50.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = UIConstants.PrimaryColor,
-                                containerColor = Color(0xFFEFEFEF)
-                            ),
-                            modifier = Modifier
-                                .padding(vertical = UIConstants.ChipPadding)
-                                .then(if (isSelected) Modifier.animateContentSize() else Modifier)
-                        )
+                        
+                        if (successCount > 0) {
+                            android.widget.Toast.makeText(
+                                context, 
+                                "Đã chặn $successCount số điện thoại", 
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                            
+                            // Gửi event để refresh conversation list ngay lập tức
+                            EventBus.getDefault().post(Events.RefreshConversations())
+                            
+                            // Refresh conversation list
+                            viewModel.onEvent(ConversationEvent.LoadConversations)
+                            
+                            // Exit selection mode
+                            viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
+                        } else {
+                            android.widget.Toast.makeText(
+                                context, 
+                                "Lỗi khi chặn số điện thoại", 
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     }
+                    showBlockNumbersDialog = false
                 }
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                titleContentColor = Color.Black
             )
-        )
-
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 12.dp, end = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(25.dp)
-                    .clickable {
-                        viewModel.onEvent(ConversationEvent.MessageSearch(navController))
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_search),
-                    contentDescription = "Search",
-                    modifier = Modifier.size(UIConstants.SmallIconSize),
-                    tint = UIConstants.IconTint
-                )
-            }
-
-            Spacer(modifier = Modifier.width(10.dp))
-
-            Box {
-                Box(
-                    modifier = Modifier
-                        .size(25.dp)
-                        .clickable { onShowFilterMenu(true) },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_setting),
-                        contentDescription = "Settings",
-                        modifier = Modifier.size(UIConstants.SmallIconSize),
-                        tint = UIConstants.IconTint
-                    )
+        }
+    }
+    
+    // Dialog xác nhận bỏ chặn số
+    if (showUnblockNumbersDialog) {
+        val selectedPhoneNumbers = state.selectedItems.mapNotNull { threadId ->
+            state.conversations.find { it.threadId == threadId }?.phoneNumber
+        }.filter { it.isNotEmpty() }
+        
+        if (selectedPhoneNumbers.isNotEmpty()) {
+            val phoneNumbersText = selectedPhoneNumbers.joinToString(", ")
+            BlockNumberDialog(
+                isBlocking = false,
+                phoneNumber = phoneNumbersText,
+                onDismiss = { showUnblockNumbersDialog = false },
+                onConfirm = {
+                    scope.launch {
+                        var successCount = 0
+                        selectedPhoneNumbers.forEach { phoneNumber ->
+                            val success = BlockedNumbersManager.removeBlockedNumber(context, phoneNumber)
+                            if (success) successCount++
+                        }
+                        
+                        if (successCount > 0) {
+                            android.widget.Toast.makeText(
+                                context, 
+                                "Đã bỏ chặn $successCount số điện thoại", 
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                            
+                            // Gửi event để refresh conversation list ngay lập tức
+                            EventBus.getDefault().post(Events.RefreshConversations())
+                            
+                            // Refresh conversation list
+                            viewModel.onEvent(ConversationEvent.LoadConversations)
+                            
+                            // Exit selection mode
+                            viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
+                        } else {
+                            android.widget.Toast.makeText(
+                                context, 
+                                "Lỗi khi bỏ chặn số điện thoại", 
+                                android.widget.Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                    showUnblockNumbersDialog = false
                 }
-                DropdownMenu(
-                    expanded = showFilterMenu,
-                    onDismissRequest = { onShowFilterMenu(false) },
-                    containerColor = Color.White
-                ) {
-                    FilterMenuItems(
-                        onItemClick = { event ->
-                            onShowFilterMenu(false)
-                            if (event != null) viewModel.onEvent(event)
-                            else requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                                android.util.Log.d("ConversationScreen", "SMS default request result: $granted")
-                            }
-                        },
-                        navController = navController,
-                        smsRoleLauncher = smsRoleLauncher,
-                        context= LocalContext.current
-                    )
-                }
-            }
+            )
         }
     }
 }
 
-@Composable
-private fun FilterMenuItems(
-    onItemClick: (ConversationEvent?) -> Unit,
-    navController: NavController,
-    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>,
-    context: Context
-) {
-    val menuItems = listOf(
-        Triple("Danh sách chặn (sđt)", R.drawable.ic_spam, null),
-        Triple("Xoá inbox", R.drawable.ic_mesage_inbox, ConversationEvent.MessageDelete(navController)),
-        Triple("Tin nhắn đánh dấu sao", R.drawable.ic_mesage_star, ConversationEvent.MessageStar(navController)),
-        Triple("Đổi app nhắn tin mặc định", R.drawable.ic_refresh_circle, null),
-        Triple("Cuộc trò chuyện lưu trữ", R.drawable.ic_mesage_archive, ConversationEvent.MessageArchive(navController)),
-        Triple("Cài đặt khóa trang nhắn tin", R.drawable.ic_lock_2, ConversationEvent.CreatePasswordMessage(navController)),
-        Triple("Cài đặt thêm", R.drawable.ic_setting_2, ConversationEvent.SettingMore)
-    )
-
-    menuItems.forEach { (title, icon, event) ->
-        DropdownMenuItem(
-            text = {
-                Text(
-                    text = title,
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = UIConstants.IconTint
-                    )
-                )
-            },
-            leadingIcon = {
-                Image(
-                    painter = painterResource(id = icon),
-                    contentDescription = title,
-                    modifier = Modifier
-                        .size(width = 20.dp, height = 14.dp)
-                        .clip(CircleShape)
-                )
-            },
-            onClick = {
-                if (title == "Đổi app nhắn tin mặc định") {
-                    android.util.Log.d("ConversationScreen", "Đã nhấn 'Đổi app nhắn tin mặc định', mở hộp thoại chọn SMS mặc định")
-                    requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                        android.util.Log.d("ConversationScreen", "Kết quả chọn SMS mặc định: $granted")
-                    }
-                } else {
-                    onItemClick(event)
-                }
-            }
-        )
-    }
-}
 @Composable
 private fun DefaultSmsWarning(
     context: Context,

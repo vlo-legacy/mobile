@@ -2,9 +2,7 @@ package com.f19.chat.create_message.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.chat.create_message.state.ContactModel
 import com.f19.chat.create_message.state.CreateMessageState
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -22,7 +20,6 @@ import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
-import com.f19.call.model.contacts.Contact
 
 // Helper object để share data giữa CreateMessageViewModel và MessageViewModel
 object NewConversationHelper {
@@ -113,10 +110,6 @@ class CreateMessageViewModel @Inject constructor(
             }
         _state.update { it.copy(matchingContacts = matches) }
     }
-
-
-
-    // Method để tạo hoặc tìm threadId cho số điện thoại
     suspend fun getOrCreateThreadId(phoneNumber: String): Long {
         return withContext(Dispatchers.IO) {
             try {

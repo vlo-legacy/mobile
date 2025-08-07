@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.kapt)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.google.services)
+    id("com.google.firebase.crashlytics")
 }
 
 android {
@@ -38,6 +39,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Enable Crashlytics for release builds
+            firebaseCrashlytics {
+                mappingFileUploadEnabled = true
+            }
         }
         debug {
             isMinifyEnabled = false
@@ -45,6 +50,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Enable Crashlytics for debug builds
+            firebaseCrashlytics {
+                mappingFileUploadEnabled = false
+            }
         }
     }
     compileOptions {
@@ -95,10 +104,14 @@ dependencies {
     implementation(platform(libs.firebase.bom.v3270))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.config.ktx)
+    implementation("com.google.firebase:firebase-crashlytics-ktx")
 
     // Google Play Core - App Update
     implementation(libs.app.update)
     implementation(libs.app.update.ktx)
+
+    // Google AdMob
+    implementation("com.google.android.gms:play-services-ads:22.6.0")
 
     // Navigation
     implementation(libs.androidx.navigation.compose)

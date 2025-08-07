@@ -21,6 +21,7 @@ import com.f19.common.BlockedNumbersManager
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.SpamHelper
 import org.greenrobot.eventbus.EventBus
+import com.f19.common.utils.getContactNameFromPhoneNumber
 
 class SmsReceiver : BroadcastReceiver() {
 
@@ -143,6 +144,11 @@ class SmsReceiver : BroadcastReceiver() {
         val notificationId = threadId.hashCode()
         android.util.Log.d("SmsReceiver", "App log: Creating notification for address: $address, body: $body")
 
+        // Lấy tên liên hệ từ danh bạ nếu có
+        val contactName = getContactNameFromPhoneNumber(context, address)
+        val displayName = contactName ?: address
+        android.util.Log.d("SmsReceiver", "Display name for $address: $displayName")
+
         // Tạo Intent để mở MessageActivity
         val messageIntent = Intent(context, com.f19.chat.message.activity.MessageActivity::class.java).apply {
             putExtra("THREAD_ID", threadId.toString())
@@ -156,7 +162,7 @@ class SmsReceiver : BroadcastReceiver() {
         )
 
         val inboxStyle = NotificationCompat.InboxStyle()
-            .setBigContentTitle("Tin nhắn từ $address")
+            .setBigContentTitle("$displayName")
             .setSummaryText("1 tin nhắn mới")
             .addLine(if (isRead) "[Đã đọc] $body" else body)
 
@@ -217,7 +223,7 @@ class SmsReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.sym_action_chat)
-            .setContentTitle("Tin nhắn từ $address")
+            .setContentTitle("Tin nhắn từ $displayName")
             .setContentText(body)
             .setContentIntent(contentPendingIntent) // Thêm contentIntent
             .setStyle(inboxStyle)

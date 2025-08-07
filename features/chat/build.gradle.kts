@@ -73,6 +73,7 @@ dependencies {
     implementation(libs.play.services.maps)
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.recyclerview)
     kapt(libs.hilt.android.compiler)
 
     // Navigation
@@ -92,7 +93,7 @@ dependencies {
     implementation("org.greenrobot:eventbus:3.3.1")
     implementation(libs.coil.kt.coil.compose)
     implementation(libs.coil)
-
+    implementation("com.google.code.gson:gson:2.10.1")
     // Emoji libraries
     implementation("androidx.emoji2:emoji2:1.5.0")
     implementation("androidx.emoji2:emoji2-views:1.5.0")

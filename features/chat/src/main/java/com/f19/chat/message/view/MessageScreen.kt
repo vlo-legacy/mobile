@@ -1,49 +1,43 @@
 package com.f19.chat.message.view
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.widget.Toast
-import android.content.Context
+import android.os.Build
 import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.SpanStyle
-import java.util.regex.Pattern
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.chat.message.viewmodel.MessageViewModel
-import com.f19.chat.message.viewmodel.MessageConstants
 import com.f19.chat.message.view.widget.MessageMultiSelectTopBar
 import com.f19.chat.message.view.widget.DateSeparator
 import com.f19.chat.message.view.widget.MessageDropdownMenuItems
@@ -53,7 +47,8 @@ import com.f19.chat.message.view.widget.MessageDefaultSmsWarning
 import com.f19.chat.message.view.widget.EmptyMessageState
 import com.f19.chat.message.view.widget.AttachmentPicker
 import com.f19.chat.message.view.widget.AudioRecordingOptions
-import com.f19.chat.conversation.view.widget.isDefaultSmsApp
+import com.f19.chat.message.view.widget.EmojiPicker
+import com.f19.chat.message.view.widget.BlockNumberDialog
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
@@ -70,241 +65,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Button
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-
-import androidx.compose.material.icons.filled.DirectionsCar
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Mood
-import androidx.compose.material.icons.filled.Pets
-import androidx.compose.material.icons.filled.Restaurant
-import androidx.compose.material.icons.filled.SportsHandball
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.Tab
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.ArrowBack
 import com.f19.common.utils.formatDateSeparator
 import com.f19.common.utils.ShortCodeUtils
+import com.f19.common.utils.getContactNameFromPhoneNumber
 import com.f19.common.Events
 import com.f19.common.BlockedNumbersManager
-import kotlinx.coroutines.CoroutineScope
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import com.f19.chat.message.activity.LocationActivity
-import android.provider.ContactsContract.PhoneLookup
-import android.net.Uri
+import com.f19.common.utils.isDefaultSmsApp
+import androidx.core.net.toUri
 
-
-// Function để lấy tên danh bạ từ số điện thoại với cache
-@Composable
-fun getContactNameFromPhoneNumber(phoneNumber: String): String? {
-    val context = LocalContext.current
-    return remember(phoneNumber) {
-        try {
-            // Cache contact names để tránh query database nhiều lần
-            val uri = Uri.withAppendedPath(PhoneLookup.CONTENT_FILTER_URI, Uri.encode(phoneNumber))
-            val projection = arrayOf(PhoneLookup.DISPLAY_NAME)
-            
-            context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val nameIndex = cursor.getColumnIndex(PhoneLookup.DISPLAY_NAME)
-                    if (nameIndex >= 0) {
-                        val name = cursor.getString(nameIndex)
-                        // Chỉ trả về tên nếu khác với số điện thoại
-                        if (name != null && name != phoneNumber) {
-                            return@remember name
-                        }
-                    }
-                }
-            }
-            null
-        } catch (e: Exception) {
-            android.util.Log.e("MessageScreen", "Error getting contact name: ${e.message}")
-            null
-        }
-    }
-}
-
-// Emoji picker implementation
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun EmojiPicker(
-    onEmojiSelected: (String) -> Unit,
-    onDismiss: () -> Unit,
-    scope: CoroutineScope = rememberCoroutineScope()
-) {
-    val categories = listOf(
-        EmojiCategory(Icons.Default.Mood, generateSmileEmojis()),
-        EmojiCategory(Icons.Default.Favorite, generateHeartEmojis()),
-        EmojiCategory(Icons.Default.Pets, generateAnimalEmojis()),
-        EmojiCategory(Icons.Default.Restaurant, generateFoodEmojis()),
-        EmojiCategory(Icons.Default.SportsHandball, generateActivityEmojis()),
-        EmojiCategory(Icons.Default.DirectionsCar, generateTravelEmojis())
-    )
-
-    val pagerState = rememberPagerState(pageCount = { categories.size })
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(300.dp)
-            .background(Color.White)
-    ) {
-        // Category tabs
-        TabRow(
-            selectedTabIndex = pagerState.currentPage,
-            containerColor = Color.White,
-            contentColor = Color(0xFF24A85D)
-        ) {
-            categories.forEachIndexed { index, category ->
-                Tab(
-                    selected = pagerState.currentPage == index,
-                    onClick = {
-                        scope.launch {
-                            pagerState.animateScrollToPage(index)
-                        }
-                    },
-                    icon = {
-                        Icon(
-                            imageVector = category.icon as ImageVector,
-                            contentDescription = "Emoji category",
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                )
-            }
-        }
-
-        // Emoji grid pager
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) { pageIndex ->
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(8),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(categories[pageIndex].emojis) { emoji ->
-                    Text(
-                        text = emoji,
-                        style = TextStyle(
-                            fontSize = 20.sp,
-                            fontFamily = fzPoppins
-                        ),
-                        modifier = Modifier
-                            .clickable { 
-                                onEmojiSelected(emoji)
-                                onDismiss()
-                            }
-                            .padding(4.dp)
-                    )
-                }
-            }
-        }
-
-
-    }
-}
-
-// Emoji categories and data
-data class EmojiCategory(
-    val icon: ImageVector,
-    val emojis: List<String>
-)
-
-// Function để tạo AnnotatedString với link có thể click
-fun createClickableText(text: String, onLinkClick: (String) -> Unit): AnnotatedString {
-    val urlPattern = Pattern.compile(
-        "(https?://[\\w\\-._~:/?#\\[\\]@!\\$&'\\(\\)\\*\\+,;=.%]+)|" +
-        "(www\\.[\\w\\-._~:/?#\\[\\]@!\\$&'\\(\\)\\*\\+,;=.%]+)|" +
-        "([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})"
-    )
-    
-    val matcher = urlPattern.matcher(text)
-    val annotatedString = buildAnnotatedString {
-        var lastEnd = 0
-        
-        while (matcher.find()) {
-            val start = matcher.start()
-            val end = matcher.end()
-            val url = matcher.group()
-            
-            // Thêm text trước link
-            append(text.substring(lastEnd, start))
-            
-            // Thêm link với annotation
-            pushStringAnnotation("url", url ?: "")
-            withStyle(SpanStyle(
-                color = Color(0xFF2196F3), // Màu xanh cho link
-                textDecoration = TextDecoration.Underline
-            )) {
-                append(url ?: "")
-            }
-            pop()
-            
-            lastEnd = end
-        }
-        
-        // Thêm phần text còn lại
-        if (lastEnd < text.length) {
-            append(text.substring(lastEnd))
-        }
-    }
-    
-    return annotatedString
-}
-
-// Emoji generation functions
-private fun generateSmileEmojis() = listOf(
-    "😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", 
-    "🙂", "🙃", "😉", "😊", "😇", "🥰", "😍", "🤩", 
-    "😘", "😗", "😚", "😙", "😋", "😛", "😜", "🤪", 
-    "😝", "🤑", "🤗", "🤭", "🤫", "🤔", "🤐", "🤨"
-)
-
-private fun generateHeartEmojis() = listOf(
-    "❤️", "🧡", "💛", "💚", "💙", "💜", "🤎", "🖤", 
-    "🤍", "💕", "💞", "💓", "💗", "💖", "💘", "💝"
-)
-
-private fun generateAnimalEmojis() = listOf(
-    "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", 
-    "🐨", "🐯", "🦁", "🐮", "🐷", "🐽", "🐸", "🐒"
-)
-
-private fun generateFoodEmojis() = listOf(
-    "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", 
-    "🍒", "🍍", "🥝", "🍅", "🥑", "🥦", "🥒", "🌽"
-)
-
-private fun generateActivityEmojis() = listOf(
-    "👍", "👎", "👏", "🙌", "🤝", "🤲", "👋", "🤙", 
-    "💪", "🦵", "🦶", "👂", "👃", "🧠", "🦷", "🦴"
-)
-
-private fun generateTravelEmojis() = listOf(
-    "🚗", "🚕", "🚙", "🚌", "🚎", "🏎️", "🚓", "🚑", 
-    "🚒", "🚐", "🛻", "🚚", "🚛", "🚜", "🛵", "🏍️"
-)
-
+@SuppressLint("StateFlowValueCalledInComposition")
+@RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun MessageScreen(
-    navController: NavController, threadId: String, viewModel: MessageViewModel = hiltViewModel()
+    navController: NavController, threadId: String, viewModel: MessageViewModel = hiltViewModel(), isFromDeepLink: Boolean = false, isFromNotification: Boolean = false
 ) {
-    val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
     var showFab by remember { mutableStateOf(false) }
@@ -316,20 +98,14 @@ fun MessageScreen(
     var showUnblockNumberDialog by remember { mutableStateOf(false) }
     var isNumberBlocked by remember { mutableStateOf(false) }
     var shortCodeMessage by remember { mutableStateOf<String?>(null) }
-    
-    // Track if screen is visible (like isActivityVisible in project Messages)
     var isScreenVisible by remember { mutableStateOf(true) }
-    
     val context = LocalContext.current
-    
-    // State để track trạng thái SMS mặc định
     var isDefaultSms by remember { mutableStateOf(isDefaultSmsApp(context)) }
-
-    // Thu thập trạng thái messages từ ViewModel
+    val focusManager = LocalFocusManager.current
+    val activity = remember { context as? androidx.activity.ComponentActivity }
     val messages by viewModel.messages.collectAsState()
     val selectionMode by viewModel.selectionMode.collectAsState()
     val selectedMessages by viewModel.selectedMessages.collectAsState()
-    // Theo dõi trạng thái cuộn để hiển thị FAB
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo }.collect { layoutInfo ->
                 val totalItems = messages.size
@@ -351,14 +127,11 @@ fun MessageScreen(
                 title = {
                 val contactDisplayName by viewModel.contactDisplayName.collectAsState()
                 val phoneNumber by viewModel.phoneNumber.collectAsState()
-                
-                // Lấy tên danh bạ từ số điện thoại
                 val contactName = phoneNumber?.let { number ->
                     if (number != "Đang tải..." && number.isNotEmpty()) {
-                        getContactNameFromPhoneNumber(number)
+                        getContactNameFromPhoneNumber(context, number)
                     } else null
                 }
-                
                 Text(
                     text = contactName ?: contactDisplayName ?: phoneNumber ?: "Đang tải...",
                     style = TextStyle(
@@ -371,22 +144,35 @@ fun MessageScreen(
                 )
             }, navigationIcon = {
                 IconButton(onClick = {
-                    if (navController.previousBackStackEntry != null) {
+                    if (isFromDeepLink || isFromNotification) {
+                        // Khi mở từ deep link (SMS) hoặc notification, điều hướng về MainActivity
+                        android.util.Log.d("MessageScreen", "Navigating to MainActivity from deep link/notification")
+                        try {
+                            val intent = Intent(context, Class.forName("com.f19.truecaller.MainActivity"))
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(intent)
+                        } catch (e: ClassNotFoundException) {
+                            // Fallback: sử dụng Intent với action MAIN
+                            val intent = Intent(Intent.ACTION_MAIN)
+                            intent.addCategory(Intent.CATEGORY_LAUNCHER)
+                            intent.setPackage(context.packageName)
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(intent)
+                        }
+                        activity?.finish()
+                    } else if (navController.previousBackStackEntry != null) {
                         navController.popBackStack()
                     }
                 }) {
                     Icon(
-                        imageVector = Icons.Default.ArrowBack,
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Quay lại"
                     )
                 }
             }, actions = {
                 val phoneNumber by viewModel.phoneNumber.collectAsState()
-                
-                // Kiểm tra nếu là short code không thể trả lời
                 val isNonReplyableShortCode = phoneNumber?.let { number ->
                     if (number != "Đang tải...") {
-                        // Đảm bảo shortCodeMessage được set
                         if (shortCodeMessage == null) {
                             shortCodeMessage = ShortCodeUtils.getShortCodeMessage(number)
                         }
@@ -400,7 +186,6 @@ fun MessageScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Chỉ hiển thị nút gọi điện nếu không phải short code không thể trả lời
                     if (!isNonReplyableShortCode) {
                         IconButton(
                             modifier = Modifier
@@ -409,7 +194,7 @@ fun MessageScreen(
                             onClick = {
                                 if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
                                     val callIntent = Intent(Intent.ACTION_CALL).apply {
-                                        data = android.net.Uri.parse("tel:$phoneNumber")
+                                        data = "tel:$phoneNumber".toUri()
                                     }
                                     try {
                                         context.startActivity(callIntent)
@@ -443,7 +228,7 @@ fun MessageScreen(
                             onClick = {
                                 if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
                                     val callIntent = Intent(Intent.ACTION_CALL).apply {
-                                        data = android.net.Uri.parse("tel:$phoneNumber")
+                                        data = "tel:$phoneNumber".toUri()
                                     }
                                     try {
                                         context.startActivity(callIntent)
@@ -498,14 +283,10 @@ fun MessageScreen(
                                 onBlockNumber = {
                                     showDropdownMenu = false
                                     val phoneNumber = viewModel.phoneNumber.value
-                                    
                                     if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
-                                        // Kiểm tra xem số đã bị chặn chưa
                                         if (isNumberBlocked) {
-                                            // Nếu đã chặn thì hiển thị dialog bỏ chặn
                                             showUnblockNumberDialog = true
                                         } else {
-                                            // Nếu chưa chặn thì hiển thị dialog chặn
                                             showBlockNumberDialog = true
                                         }
                                     } else {
@@ -574,18 +355,12 @@ fun MessageScreen(
         val threadIdLong = threadId.toLongOrNull() ?: 0L
         LaunchedEffect(threadIdLong) {
             if (threadIdLong != 0L) {
-                // Load SIM info trước để có đầy đủ thông tin mapping
                 viewModel.loadSimInfo()
-                // Load tin nhắn một lần duy nhất khi mở màn hình
                 viewModel.loadMessages(threadIdLong)
                 viewModel.markMessagesAsRead(threadIdLong)
-                
-                // Kiểm tra trạng thái chặn của số điện thoại
                 val phoneNumber = viewModel.phoneNumber.value
                 if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
                     isNumberBlocked = BlockedNumbersManager.isNumberBlocked(context, phoneNumber)
-                    
-                    // Kiểm tra short code
                     shortCodeMessage = ShortCodeUtils.getShortCodeMessage(phoneNumber ?: "")
                 }
             } else {
@@ -596,16 +371,13 @@ fun MessageScreen(
         val hasSmsPermission by viewModel.hasSmsPermission.collectAsState()
         val hasSendSmsPermission by viewModel.hasSendSmsPermission.collectAsState()
         val hasPhoneStatePermission by viewModel.hasPhoneStatePermission.collectAsState()
-        val hasMmsPermission by viewModel.hasMmsPermission.collectAsState()
         val simInfoList by viewModel.simInfoList.collectAsState()
         val selectedSim by viewModel.selectedSim.collectAsState()
-
         var showReadPermissionDialog by remember { mutableStateOf(!hasSmsPermission) }
         var showSendPermissionDialog by remember { mutableStateOf(false) }
         var showPhoneStatePermissionDialog by remember { mutableStateOf(!hasPhoneStatePermission) }
         var messageText by remember { mutableStateOf("") }
         var showDeleteConfirmationDialog by remember { mutableStateOf(false) }
-
         val requestReadPermissionLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestPermission()
         ) { isGranted ->
@@ -613,7 +385,6 @@ fun MessageScreen(
             showReadPermissionDialog = !isGranted
             if (isGranted) viewModel.loadMessages(threadIdLong)
         }
-
         val requestSendPermissionLauncher = rememberLauncherForActivityResult(
             contract = ActivityResultContracts.RequestPermission()
         ) { isGranted ->
@@ -648,7 +419,6 @@ fun MessageScreen(
             val isDefault = result.resultCode == android.app.Activity.RESULT_OK
             android.util.Log.d("MessageScreen", "Trạng thái SMS mặc định: $isDefault")
             if (isDefault) {
-                // Cập nhật state local ngay lập tức
                 isDefaultSms = true
             }
         }
@@ -668,8 +438,6 @@ fun MessageScreen(
                 }
             }
         }
-
-        // Lắng nghe event cập nhật tin nhắn mới (chỉ khi có event từ bên ngoài)
         LaunchedEffect(Unit) {
             EventBus.getDefault().register(object : Any() {
                 @Subscribe
@@ -689,10 +457,6 @@ fun MessageScreen(
                 }
             })
         }
-        
-
-        
-        // Theo dõi thay đổi phoneNumber để cập nhật short code message
         LaunchedEffect(Unit) {
             viewModel.phoneNumber.collect { phoneNumber ->
                 if (phoneNumber != null && phoneNumber != "Đang tải...") {
@@ -703,8 +467,7 @@ fun MessageScreen(
                 }
             }
         }
-        
-        // Track screen visibility (like onResume/onPause in Activity)
+
         LaunchedEffect(Unit) {
             // Screen is visible when this LaunchedEffect runs
             isScreenVisible = true
@@ -717,8 +480,6 @@ fun MessageScreen(
                 throw e
             }
         }
-
-
 
         if (showReadPermissionDialog && !hasSmsPermission) {
             AlertDialog(
@@ -771,8 +532,6 @@ fun MessageScreen(
                 })
         }
 
-        val sheetState = rememberModalBottomSheetState()
-
         // Luôn scroll xuống cuối khi có tin nhắn
         LaunchedEffect(messages.size) {
             if (messages.isNotEmpty()) {
@@ -799,7 +558,7 @@ fun MessageScreen(
         LoadingOverlay(
             isLoading = viewModel.isLoading.collectAsState().value, title = "Đang tải..."
         ) {
-            var showSheet by remember { mutableStateOf(false) }
+            // Xóa var showSheet và ModalBottomSheet vì không sử dụng
             
             // Hiển thị cảnh báo SMS mặc định nếu chưa được đặt
             if (!isDefaultSms) {
@@ -809,59 +568,26 @@ fun MessageScreen(
                 )
             }
 
-            if (showSheet) {
-                ModalBottomSheet(
-                    onDismissRequest = { showSheet = false },
-                    sheetState = sheetState,
-                    containerColor = Color.White,
-                    shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                    ) {
-                        Text(
-                            text = "Chọn SIM",
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(bottom = 16.dp)
-                        )
-                        simInfoList.forEach { sim ->
-                            Row(modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    viewModel.selectSim(sim)
-                                    showSheet = false
-                                }
-                                .padding(vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = sim.displayName,
-                                    style = TextStyle(fontSize = 16.sp),
-                                    modifier = Modifier.weight(1f)
-                                )
-                                if (sim == selectedSim) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.check),
-                                        contentDescription = "Đã chọn",
-                                        tint = Color(0xFF24A85D),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-                }
-            }
-
-            Column(
+            // Thêm Box với pointerInput để detect tap outside
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
-                    .imePadding(), // Thêm imePadding để tránh bị che bởi bàn phím
-                verticalArrangement = Arrangement.SpaceBetween
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onTap = {
+                                // Mất focus khi ấn ra ngoài TextField
+                                focusManager.clearFocus()
+                            }
+                        )
+                    }
             ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .imePadding(), // Thêm imePadding để tránh bị che bởi bàn phím
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
                 // PHẦN 1: Danh sách tin nhắn hoặc EmptyMessageState
                 Box(modifier = Modifier.weight(1f)) {
                     // Thêm shadow ở phía trên của LazyColumn
@@ -892,7 +618,7 @@ fun MessageScreen(
                         LazyColumn(
                             state = listState,
                             modifier = Modifier.fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             // Group messages by date
                             val groupedMessages = messages.groupBy { message ->
@@ -931,13 +657,11 @@ fun MessageScreen(
                                             messageText = retryText
                                         },
                                         onSetMessageToResend = { messageId ->
-                                            // Set message to resend trong ViewModel
                                             viewModel.setMessageToResend(messageId)
                                         },
                                         onLinkClick = { url ->
-                                            // Mở link trong trình duyệt
                                             try {
-                                                val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                                                val intent = Intent(Intent.ACTION_VIEW, url.toUri())
                                                 context.startActivity(intent)
                                             } catch (e: Exception) {
                                                 Toast.makeText(context, "Không thể mở link: $url", Toast.LENGTH_SHORT).show()
@@ -1098,41 +822,29 @@ fun MessageScreen(
                         Spacer(modifier = Modifier.height(2.dp))
                     }
                     Spacer(modifier = Modifier.height(10.dp))
-
-                    // Kiểm tra nếu là short code không thể trả lời
                     val phoneNumber = viewModel.phoneNumber.value
-                    android.util.Log.d("MessageScreen", "DEBUG: phoneNumber = $phoneNumber")
-                    
                     val isNonReplyableShortCode = phoneNumber?.let { number ->
                         if (number != "Đang tải...") {
-                            // Đảm bảo shortCodeMessage được set
                             if (shortCodeMessage == null) {
                                 shortCodeMessage = ShortCodeUtils.getShortCodeMessage(number)
-                                android.util.Log.d("MessageScreen", "DEBUG: Set shortCodeMessage = $shortCodeMessage")
                             }
                             val result = shortCodeMessage != null && !ShortCodeUtils.canReplyToShortCode(number)
-                            android.util.Log.d("MessageScreen", "DEBUG: isNonReplyableShortCode = $result")
                             result
                         } else {
-                            android.util.Log.d("MessageScreen", "DEBUG: phoneNumber is loading")
                             false
                         }
                     } ?: false
 
                     if (isNonReplyableShortCode) {
-                        android.util.Log.d("MessageScreen", "DEBUG: Showing short code UI")
-                        // UI cho short code không thể trả lời
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp)
                         ) {
-                            // Row chứa các nút hành động
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                // Nút "Báo cáo"
                                 Row(
                                     modifier = Modifier
                                         .weight(1f)
@@ -1207,9 +919,6 @@ fun MessageScreen(
                             )
                         }
                     } else {
-                        android.util.Log.d("MessageScreen", "DEBUG: Showing normal UI")
-                        // UI bình thường cho việc gửi tin nhắn
-                        
                         // Luôn hiển thị input field bình thường
                         OutlinedTextField(
                             value = messageText,
@@ -1334,6 +1043,7 @@ fun MessageScreen(
                                                 // Hiển thị Toast thông báo đã chuyển SIM
                                                 val simNumber = nextIndex + 1
                                                 val simName = nextSim.displayName
+
                                                 Toast.makeText(
                                                     context,
                                                     "SIM$simNumber - $simName",
@@ -1386,14 +1096,6 @@ fun MessageScreen(
                                         }
                                 )
                                 Icon(
-                                    painter = painterResource(id = R.drawable.ic_micro),
-                                    contentDescription = "Microphone",
-                                    tint = Color(0xFF9E9E9E),
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                
-                                // Location icon
-                                Icon(
                                     painter = painterResource(id = ChatR.drawable.ic_location),
                                     contentDescription = "Vị trí",
                                     modifier = Modifier
@@ -1415,6 +1117,9 @@ fun MessageScreen(
                                                     Toast.LENGTH_LONG
                                                 ).show()
                                             } else if (hasSendSmsPermission) {
+                                                // Log thông tin SIM trước khi gửi
+                                                val currentSim = selectedSim
+                                                android.util.Log.d("MessageScreen", "Sending message with SIM: ${currentSim?.displayName} (ID: ${currentSim?.subscriptionId})")
                                                 viewModel.sendMessage(threadIdLong, messageText)
                                                 messageText = ""
                                                 // Clear messageToResend sau khi gửi
@@ -1522,175 +1227,65 @@ fun MessageScreen(
                 }
             }
         }
+    }
 
-        // Dialog xác nhận chặn số
+        // Dialog xác nhận chặn/bỏ chặn số
         if (showBlockNumberDialog) {
             val phoneNumber = viewModel.phoneNumber.value ?: ""
-            AlertDialog(
-                onDismissRequest = { showBlockNumberDialog = false },
-                title = { 
-                    Text(
-                        text = "Chặn số điện thoại",
-                        style = TextStyle(
-                            fontSize = 18.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(600),
-                            color = Color(0xFF333333)
-                        )
-                    )
-                },
-                text = { 
-                    Text(
-                        text = "Bạn có chắc chắn muốn chặn số $phoneNumber? Số này sẽ bị chặn trong ứng dụng.",
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = Color(0xFF666666)
-                        )
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            // Chặn số trong SharedPreferences database
-                            scope.launch {
-                                val success = BlockedNumbersManager.addBlockedNumber(context, phoneNumber, "Chặn từ MessageScreen")
-                                
-                                if (success) {
-                                    Toast.makeText(context, "Đã chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
-                                    // Cập nhật trạng thái local
-                                    isNumberBlocked = true
-                                } else {
-                                    Toast.makeText(context, "Lỗi khi chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
-                                }
-                                
-                                // Gửi event để refresh conversation list
-                                EventBus.getDefault().post(Events.RefreshConversations())
-                                
-                                // Quay lại conversation list
-                                navController.popBackStack()
-                            }
-                            showBlockNumberDialog = false
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFFE53E3E)
-                        )
-                    ) {
-                        Text(
-                            text = "Chặn số",
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(500),
-                                color = Color.White
-                            )
-                        )
+            BlockNumberDialog(
+                isBlocking = true,
+                phoneNumber = phoneNumber,
+                onDismiss = { showBlockNumberDialog = false },
+                onConfirm = {
+                    // Chặn số trong SharedPreferences database
+                    scope.launch {
+                        val success = BlockedNumbersManager.addBlockedNumber(context, phoneNumber, "Chặn từ MessageScreen")
+                        
+                        if (success) {
+                            Toast.makeText(context, "Đã chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                            // Cập nhật trạng thái local
+                            isNumberBlocked = true
+                        } else {
+                            Toast.makeText(context, "Lỗi khi chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                        }
+                        
+                        // Gửi event để refresh conversation list
+                        EventBus.getDefault().post(Events.RefreshConversations())
+                        
+                        // Quay lại conversation list
+                        navController.popBackStack()
                     }
-                },
-                dismissButton = {
-                    Button(
-                        onClick = { showBlockNumberDialog = false },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Transparent
-                        )
-                    ) {
-                        Text(
-                            text = "Hủy",
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(500),
-                                color = Color(0xFF666666)
-                            )
-                        )
-                    }
+                    showBlockNumberDialog = false
                 }
             )
         }
         
-        // Dialog xác nhận bỏ chặn số
         if (showUnblockNumberDialog) {
             val phoneNumber = viewModel.phoneNumber.value ?: ""
-            AlertDialog(
-                onDismissRequest = { showUnblockNumberDialog = false },
-                title = { 
-                    Text(
-                        text = "Bỏ chặn số điện thoại",
-                        style = TextStyle(
-                            fontSize = 18.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(600),
-                            color = Color(0xFF333333)
-                        )
-                    )
-                },
-                text = { 
-                    Text(
-                        text = "Bạn có chắc chắn muốn bỏ chặn số $phoneNumber? Số này sẽ có thể gửi tin nhắn lại.",
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = Color(0xFF666666)
-                        )
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            // Bỏ chặn số trong SharedPreferences database
-                            scope.launch {
-                                val success = BlockedNumbersManager.removeBlockedNumber(context, phoneNumber)
-                                
-                                if (success) {
-                                    Toast.makeText(context, "Đã bỏ chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
-                                    // Cập nhật trạng thái local
-                                    isNumberBlocked = false
-                                    
-                                    // Force refresh conversation list ngay lập tức
-                                    EventBus.getDefault().post(Events.RefreshConversations())
-                                    
-                                    // Quay lại conversation list ngay lập tức
-                                    navController.popBackStack()
-                                } else {
-                                    Toast.makeText(context, "Lỗi khi bỏ chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                            showUnblockNumberDialog = false
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF24A85D)
-                        )
-                    ) {
-                        Text(
-                            text = "Bỏ chặn",
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(500),
-                                color = Color.White
-                            )
-                        )
+            BlockNumberDialog(
+                isBlocking = false,
+                phoneNumber = phoneNumber,
+                onDismiss = { showUnblockNumberDialog = false },
+                onConfirm = {
+                    // Bỏ chặn số trong SharedPreferences database
+                    scope.launch {
+                        val success = BlockedNumbersManager.removeBlockedNumber(context, phoneNumber)
+                        
+                        if (success) {
+                            Toast.makeText(context, "Đã bỏ chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                            // Cập nhật trạng thái local
+                            isNumberBlocked = false
+                            
+                            // Force refresh conversation list ngay lập tức
+                            EventBus.getDefault().post(Events.RefreshConversations())
+                            
+                            // Quay lại conversation list ngay lập tức
+                            navController.popBackStack()
+                        } else {
+                            Toast.makeText(context, "Lỗi khi bỏ chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
+                        }
                     }
-                },
-                dismissButton = {
-                    Button(
-                        onClick = { showUnblockNumberDialog = false },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = Color.Transparent
-                        )
-                    ) {
-                        Text(
-                            text = "Hủy",
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(500),
-                                color = Color(0xFF666666)
-                            )
-                        )
-                    }
+                    showUnblockNumberDialog = false
                 }
             )
         }
