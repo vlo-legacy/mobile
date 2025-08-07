@@ -57,7 +57,7 @@ dependencies {
     implementation(libs.net.openhft)
     
     // Firebase Crashlytics
-    implementation(platform(libs.firebase.bom))
+    implementation(platform(libs.firebase.bom.v3270))
     implementation("com.google.firebase:firebase-crashlytics-ktx")
     
     // AdMob

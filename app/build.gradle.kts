@@ -104,11 +104,12 @@ dependencies {
     implementation(platform(libs.firebase.bom.v3270))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.config.ktx)
-    implementation("com.google.firebase:firebase-crashlytics-ktx")
+    implementation(libs.firebase.analytics)
+//    implementation("com.google.firebase:firebase-crashlytics-ktx")
 
     // Google Play Core - App Update
     implementation(libs.app.update)
-    implementation(libs.app.update.ktx)
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
 
     // Google AdMob
     implementation("com.google.android.gms:play-services-ads:22.6.0")

@@ -100,7 +100,7 @@ dependencies {
     implementation(libs.firebase.config.ktx)
     // Google Play Core - App Update
     implementation(libs.app.update)
-    implementation(libs.app.update.ktx)
+    implementation("com.google.android.play:app-update-ktx:2.1.0")
 
     // Internal core
     implementation(project(":core:local"))
