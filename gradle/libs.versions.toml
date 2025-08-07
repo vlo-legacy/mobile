@@ -104,6 +104,7 @@ feature-delivery = { module = "com.google.android.play:feature-delivery", versio
 firebase-bom-v3270 = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBomVersion" }
 firebase-config-ktx = { module = "com.google.firebase:firebase-config-ktx", version.ref = "firebaseConfigKtx" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics"}
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-vertexai = { module = "com.google.firebase:firebase-vertexai" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }

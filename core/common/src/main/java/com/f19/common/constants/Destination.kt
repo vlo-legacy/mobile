@@ -96,4 +96,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object CallLogAll : Destination(path = "call_log_all") {
         const val phoneNumber = "phoneNumber"
     }
+    data object ReportPhone : Destination(path = "report_phone") {
+        const val phoneNumber = "phoneNumber"
+    }
 }

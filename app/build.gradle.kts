@@ -104,8 +104,7 @@ dependencies {
     implementation(platform(libs.firebase.bom.v3270))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.config.ktx)
-    implementation(libs.firebase.analytics)
-//    implementation("com.google.firebase:firebase-crashlytics-ktx")
+    implementation(libs.firebase.crashlytics)
 
     // Google Play Core - App Update
     implementation(libs.app.update)

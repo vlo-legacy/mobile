@@ -35,6 +35,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,6 +58,7 @@ import com.f19.view_profile.ui.state.typeCode
 import com.f19.view_profile.ui.view.components.CallHistorySection
 import com.f19.view_profile.ui.view.components.DetailItem
 import com.f19.view_profile.ui.view.components.ProfileActionButton
+import com.f19.view_profile.ui.view.components.RemoveSpamDialog
 import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
 import fzPoppins
 
@@ -78,6 +82,9 @@ fun ViewProfileScreen(
     // Không cần SideEffect nữa vì đã điều hướng trực tiếp trong callback
 
     val type = state.dataViewProfile?.typeCode()
+
+    // State để quản lý việc hiển thị RemoveSpamDialog
+    var showRemoveSpamDialog by remember { mutableStateOf(false) }
 
     @DrawableRes val bgRes = when (type) {
         0, 1 -> R.drawable.bg_strange_profile
@@ -261,7 +268,8 @@ fun ViewProfileScreen(
                                         R.drawable.ic_messages,
                                         "Tin Nhắn",
                                         {
-                                            val currentPhoneNumber = state.dataViewProfile?.phoneNumber ?: phoneNumber
+                                            val currentPhoneNumber =
+                                                state.dataViewProfile?.phoneNumber ?: phoneNumber
                                             // Sử dụng callback pattern để điều hướng
                                             viewModel.navigateToConversationWithCallback(
                                                 phoneNumber = currentPhoneNumber,
@@ -270,7 +278,10 @@ fun ViewProfileScreen(
                                                 },
                                                 onError = { errorMessage ->
                                                     // TODO: Hiển thị toast hoặc snackbar với error message
-                                                    android.util.Log.e("ViewProfileScreen", "Navigation error: $errorMessage")
+                                                    android.util.Log.e(
+                                                        "ViewProfileScreen",
+                                                        "Navigation error: $errorMessage"
+                                                    )
                                                 }
                                             )
                                         },
@@ -278,23 +289,39 @@ fun ViewProfileScreen(
                                     )
                                     ProfileActionButton(
                                         R.drawable.ic_flag,
-                                        "Báo Cáo",
+                                        when (type) {
+                                            0, 1 -> "Báo Cáo"
+                                            2, 3, 4 -> "Gỡ spam"
+                                            else -> "Báo Cáo"
+                                        },
                                         {
                                             when (type) {
-                                                0, 1 -> "Báo cáo"
-                                                2, 3, 4 -> "Gỡ spam"
+                                                0, 1 -> {
+                                                    navController.navigate(
+                                                        Destination.ReportPhone.withArgs(
+                                                            phoneNumber
+                                                        )
+                                                    )
+                                                }
+
+                                                2, 3, 4 -> {
+                                                    showRemoveSpamDialog = true
+                                                }
                                             }
                                         },
                                         type != null && type > 1
                                     )
                                     ProfileActionButton(
-                                        if(state.isFavourite)R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
-                                        if(state.isFavourite)"Bỏ thích" else "Thích",
+                                        if (state.isFavourite) R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
+                                        if (state.isFavourite) "Bỏ thích" else "Thích",
                                         {
-                                            if(state.isFavourite){
+                                            if (state.isFavourite) {
                                                 viewModel.removeFavoriteVloContact(phoneNumber)
-                                            }else{
-                                                viewModel.createFavoriteVloContact(phoneNumber,state.dataViewProfile?.description ?: "UK")
+                                            } else {
+                                                viewModel.createFavoriteVloContact(
+                                                    phoneNumber,
+                                                    state.dataViewProfile?.description ?: "UK"
+                                                )
 
                                             }
                                         },
@@ -302,12 +329,15 @@ fun ViewProfileScreen(
                                     )
                                     ProfileActionButton(
                                         R.drawable.ic_profile_block,
-                                        if(state.isBlock) "Bỏ chặn" else "Chặn",
+                                        if (state.isBlock) "Bỏ chặn" else "Chặn",
                                         {
-                                            if(state.isBlock){
+                                            if (state.isBlock) {
                                                 viewModel.removeBlockedContact(phoneNumber)
-                                            }else{
-                                                viewModel.createBlockedVloContact(phoneNumber,state.dataViewProfile?.description ?: "UK")
+                                            } else {
+                                                viewModel.createBlockedVloContact(
+                                                    phoneNumber,
+                                                    state.dataViewProfile?.description ?: "UK"
+                                                )
 
                                             }
                                         },
@@ -447,6 +477,18 @@ fun ViewProfileScreen(
                     onDismiss = { viewModel.onDialogDismiss() },
                     onConfirm = { sim, setDefault ->
                         viewModel.onSimChosen(sim, setDefault, phoneNumber)
+                    }
+                )
+            }
+
+            // Hiển thị RemoveSpamDialog khi showRemoveSpamDialog = true
+            if (showRemoveSpamDialog) {
+                RemoveSpamDialog(
+                    onDismiss = { showRemoveSpamDialog = false },
+                    onSubmit = { reason, note ->
+                        // TODO: Xử lý submit gỡ spam
+                        // viewModel.removeSpam(phoneNumber, reason, note)
+                        showRemoveSpamDialog = false
                     }
                 )
             }

@@ -58,7 +58,7 @@ dependencies {
     
     // Firebase Crashlytics
     implementation(platform(libs.firebase.bom.v3270))
-    implementation("com.google.firebase:firebase-crashlytics-ktx")
+    implementation(libs.firebase.crashlytics)
     
     // AdMob
     implementation("com.google.android.gms:play-services-ads:22.6.0")

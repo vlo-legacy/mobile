@@ -51,6 +51,7 @@ import com.f19.general_setting.terms_of_service.navigation.termsOfService
 import com.f19.general_setting.user_guide.navigation.userGuide
 import com.f19.general_setting.viewed_me.navigation.viewedMe
 import com.f19.home_container.navigation.homeContainer
+import com.f19.report_phone.navigation.reportPhone
 import com.f19.search_screen.navigation.search
 import com.f19.view_profile.navigation.viewProfile
 
@@ -121,6 +122,7 @@ fun NavGraph(
             addFavoriteContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
             blockPhoneVlo(navController = navHostController,snackbarViewModel=snackbarViewModel)
             callLogAll(navController = navHostController)
+            reportPhone(navController = navHostController)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,
