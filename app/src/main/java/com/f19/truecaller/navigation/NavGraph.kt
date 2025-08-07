@@ -23,6 +23,7 @@ import com.f19.call_log_all.navigation.callLogAll
 import com.f19.chat.enter_password_mesage.navigation.enterPasswordMessage
 import com.f19.chat.create_message.navigation.createMessage
 import com.f19.chat.create_password_mesage.navigation.createPasswordMessage
+import com.f19.chat.change_password_mesage.navigation.changePasswordMessage
 import com.f19.chat.list_message_spam.navigation.listMessageSpam
 import com.f19.chat.message.navigation.message
 import com.f19.chat.message_archive.navigation.messageArchive
@@ -155,6 +156,7 @@ fun NavGraph(
             messageDelete(navController = navHostController)
             messageLock(navController = navHostController)
             createPasswordMessage(navController = navHostController)
+            changePasswordMessage(navController = navHostController)
             createMessage(navController = navHostController)
             enterPasswordMessage(navController = navHostController)
             settingPasswordMessage(navController = navHostController)

@@ -43,6 +43,8 @@ fun EnterPasswordMessageScreen(
     navController: NavController,
     viewModel: ConversationViewModel = hiltViewModel()
 ) {
+    // Lấy mode từ arguments
+    val mode = navController.currentBackStackEntry?.arguments?.getString("mode") ?: "unlock"
     val state by viewModel.state.collectAsState()
     var textFieldValue by remember { mutableStateOf("") }
     var passcodeError by remember { mutableStateOf<String?>(null) }
@@ -69,8 +71,14 @@ fun EnterPasswordMessageScreen(
     // Navigate back to ConversationScreen if authenticated
     LaunchedEffect(state.isAuthenticated) {
         if (state.isAuthenticated) {
-            ConversationSession.setAuthenticated(true)
-            navController.popBackStack()
+            if (mode == "change") {
+                // Nếu là mode change, chuyển đến màn hình tạo mật khẩu mới
+                navController.navigate("create_password_message")
+            } else {
+                // Nếu là mode unlock, quay về màn hình trước
+                ConversationSession.setAuthenticated(true)
+                navController.popBackStack()
+            }
         }
     }
 
@@ -99,7 +107,7 @@ fun EnterPasswordMessageScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Kích hoạt khóa mật khẩu",
+                        text = if (mode == "change") "Xác nhận mật khẩu cũ" else "Kích hoạt khóa mật khẩu",
                         style = TextStyle(
                             fontSize = 18.sp,
                             fontWeight = FontWeight(500),
@@ -131,7 +139,7 @@ fun EnterPasswordMessageScreen(
         ) {
             Spacer(modifier = Modifier.height(167.dp))
             Text(
-                text = "Nhập mật khẩu",
+                text = if (mode == "change") "Nhập mật khẩu hiện tại" else "Nhập mật khẩu",
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight(400),

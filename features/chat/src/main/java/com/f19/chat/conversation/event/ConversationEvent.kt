@@ -30,4 +30,6 @@ sealed class ConversationEvent {
     object ResetNavigation : ConversationEvent() // Thêm sự kiện để reset
     object PinSelectedConversations : ConversationEvent() // Thêm event ghim cuộc trò chuyện
     object UnpinSelectedConversations : ConversationEvent() // Thêm event bỏ ghim cuộc trò chuyện
+    data class CheckPasswordStatus(val navController: NavController) : ConversationEvent() // Kiểm tra trạng thái mật khẩu
+    object RefreshPasswordStatus : ConversationEvent() // Refresh trạng thái mật khẩu từ repository
 }

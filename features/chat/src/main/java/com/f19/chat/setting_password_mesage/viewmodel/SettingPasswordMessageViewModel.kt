@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.chat.setting_password_mesage.event.SettingPasswordMessageEvent
 import com.f19.chat.setting_password_mesage.state.SettingPasswordMessageState
 import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.common.constants.Destination
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -95,9 +96,9 @@ class SettingPasswordMessageViewModel @Inject constructor(
             }
 
             is SettingPasswordMessageEvent.ChangePassword -> {
-                // Xử lý điều hướng sang màn đổi mật khẩu
-                Log.d("SettingPasswordViewModel", "ChangePassword event triggered")
-                // Có thể kết hợp navController điều hướng tại nơi gọi sự kiện này
+                // Chuyển đến màn hình thay đổi mật khẩu
+                Log.d("SettingPasswordViewModel", "ChangePassword event triggered - navigating to ChangePasswordMessage")
+                event.navController.navigate(Destination.ChangePasswordMessage.path)
             }
 
             is SettingPasswordMessageEvent.SetError -> {

@@ -145,7 +145,7 @@ fun SettingPasswordMessageScreen(
                                 modifier = Modifier
                                     .padding(vertical = 5.dp)
                                     .clickable {
-                                        viewModel.onEvent(SettingPasswordMessageEvent.ChangePassword)
+                                        viewModel.onEvent(SettingPasswordMessageEvent.ChangePassword(navController))
                                     }
                             )
                             Text(

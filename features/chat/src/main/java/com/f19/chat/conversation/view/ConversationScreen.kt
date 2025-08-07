@@ -24,7 +24,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.layout.*
+
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -36,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -43,6 +48,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.chat.conversation.data_class.ConversationData
@@ -105,13 +111,17 @@ fun ConversationScreen(
         }
     }
 
-    // Xử lý điều hướng và quyền
-    LaunchedEffect(state.isMessageLockEnabled, state.isAuthenticated, state.passcode, state.hasNavigatedToLockScreen) {
+    // Xử lý điều hướng và quyền - chỉ chạy khi app khởi động hoặc cần xác thực
+    LaunchedEffect(state.isMessageLockEnabled, state.isAuthenticated, state.hasNavigatedToLockScreen) {
+        // Refresh trạng thái từ repository khi quay về ConversationScreen
+        if (ConversationSession.isAuthenticatedInSession && !state.isMessageLockEnabled) {
+            viewModel.onEvent(ConversationEvent.RefreshPasswordStatus)
+        }
+        
+        // Chỉ chuyển hướng khi thực sự cần thiết (app khởi động, chưa xác thực)
         if (state.isMessageLockEnabled && !state.isAuthenticated && !ConversationSession.isAuthenticatedInSession && !state.hasNavigatedToLockScreen) {
-            viewModel.onEvent(
-                if (state.passcode.isNullOrEmpty()) ConversationEvent.CreatePasswordMessage(navController)
-                else ConversationEvent.EnterPassword(navController)
-            )
+            // Kiểm tra passcode một cách đồng bộ
+            viewModel.onEvent(ConversationEvent.CheckPasswordStatus(navController))
         }
     }
     // Routter đến cài đặt thêm
@@ -218,37 +228,13 @@ fun ConversationScreen(
                         )
                     }
                     else -> {
-                        AnimatedContent(
-                            targetState = state.selectedSeg,
-                            transitionSpec = {
-                                // Hiệu ứng slide từ trái sang phải với fade
-                                slideInHorizontally(
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessLow
-                                    ),
-                                    initialOffsetX = { fullWidth -> fullWidth }
-                                ) + fadeIn(
-                                    animationSpec = tween(durationMillis = 400)
-                                ) togetherWith slideOutHorizontally(
-                                    animationSpec = spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessLow
-                                    ),
-                                    targetOffsetX = { fullWidth -> -fullWidth }
-                                ) + fadeOut(
-                                    animationSpec = tween(durationMillis = 300)
-                                )
-                            }
-                        ) { selectedSeg ->
-                            ConversationList(
-                                state = state,
-                                navController = navController,
-                                viewModel = viewModel,
-                                isDefaultSms = isDefaultSms,
-                                smsRoleLauncher = smsRoleLauncher
-                            )
-                        }
+                        SwipeableConversationContent(
+                            state = state,
+                            navController = navController,
+                            viewModel = viewModel,
+                            isDefaultSms = isDefaultSms,
+                            smsRoleLauncher = smsRoleLauncher
+                        )
                     }
                 }
             }
@@ -423,6 +409,88 @@ private fun DefaultSmsWarning(
                     )
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SwipeableConversationContent(
+    state: ConversationState,
+    navController: NavController,
+    viewModel: ConversationViewModel,
+    isDefaultSms: Boolean,
+    smsRoleLauncher: androidx.activity.result.ActivityResultLauncher<Intent>
+) {
+    val scope = rememberCoroutineScope()
+    val segments = listOf(Seg.INBOX, Seg.UNREAD, Seg.OTP, Seg.BLOCKED)
+    val currentIndex = segments.indexOf(state.selectedSeg)
+    
+    // State để track drag offset
+    var dragOffset by remember { mutableStateOf(0f) }
+    var isDragging by remember { mutableStateOf(false) }
+    
+    // Threshold để trigger chuyển tab
+    val threshold = 80f
+    
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .draggable(
+                orientation = Orientation.Horizontal,
+                state = rememberDraggableState { delta ->
+                    dragOffset += delta
+                },
+                onDragStarted = { isDragging = true },
+                onDragStopped = {
+                    isDragging = false
+                    when {
+                        dragOffset > threshold && currentIndex > 0 -> {
+                            // Vuốt sang phải -> chuyển tab trước
+                            scope.launch {
+                                viewModel.onEvent(ConversationEvent.SegmentChanged(segments[currentIndex - 1]))
+                            }
+                        }
+                        dragOffset < -threshold && currentIndex < segments.size - 1 -> {
+                            // Vuốt sang trái -> chuyển tab sau
+                            scope.launch {
+                                viewModel.onEvent(ConversationEvent.SegmentChanged(segments[currentIndex + 1]))
+                            }
+                        }
+                    }
+                    dragOffset = 0f
+                }
+            )
+    ) {
+        AnimatedContent(
+            targetState = state.selectedSeg,
+            transitionSpec = {
+                // Hiệu ứng slide từ trái sang phải với fade
+                slideInHorizontally(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessLow
+                    ),
+                    initialOffsetX = { fullWidth -> fullWidth }
+                ) + fadeIn(
+                    animationSpec = tween(durationMillis = 400)
+                ) togetherWith slideOutHorizontally(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = Spring.StiffnessLow
+                    ),
+                    targetOffsetX = { fullWidth -> -fullWidth }
+                ) + fadeOut(
+                    animationSpec = tween(durationMillis = 300)
+                )
+            }
+        ) { selectedSeg ->
+            ConversationList(
+                state = state,
+                navController = navController,
+                viewModel = viewModel,
+                isDefaultSms = isDefaultSms,
+                smsRoleLauncher = smsRoleLauncher
+            )
         }
     }
 }
