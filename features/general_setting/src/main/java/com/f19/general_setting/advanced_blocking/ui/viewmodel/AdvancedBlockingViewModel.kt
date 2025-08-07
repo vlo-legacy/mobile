@@ -18,14 +18,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.blockBySerialDB
 import com.f19.call.extensions.blockByCountryDB
 import com.f19.common.utils.HashUtils
 import com.f19.local.security.KeyStoreCrypto
 import com.f19.local.model.BlockBySerialEntity
 import com.f19.local.model.BlockByCountryEntity
-import com.f19.model.request.CreateBlockedContactRequest
+import com.f19.model.request.CreateContactRequest
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.UUID
 
@@ -230,7 +229,7 @@ class AdvancedBlockingViewModel @Inject constructor(
                     return@launch
                 }
 
-                val request = CreateBlockedContactRequest(
+                val request = CreateContactRequest(
                     primaryPhone = phoneNumber,
                 )
 

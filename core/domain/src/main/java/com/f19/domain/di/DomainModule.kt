@@ -1,12 +1,18 @@
 package com.f19.domain.di
 
+import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
+import com.f19.domain.usecase.contact.CreateMultipleFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.call.BlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.BlockCountriesUseCase
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
 import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.ViewProfileUseCase
+import com.f19.domain.usecase.contact.impl.CreateFavoriteContactImpl
+import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsImpl
 import com.f19.domain.usecase.contact.impl.GetFavoriteContactsImpl
+import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactImpl
 import com.f19.domain.usecase.call.impl.BlockBySerialPhoneNumberImpl
 import com.f19.domain.usecase.call.impl.BlockCountriesImpl
 import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
@@ -201,6 +207,27 @@ object DomainModule {
         contactVloRepository: ContactVloRepository,
     ): GetFavoriteContactsUseCase =
         GetFavoriteContactsImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideCreateFavoriteContactUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): CreateFavoriteContactUseCase =
+        CreateFavoriteContactImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideCreateMultipleFavoriteContactsUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): CreateMultipleFavoriteContactsUseCase =
+        CreateMultipleFavoriteContactsImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideRemoveFavoriteContactUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): RemoveFavoriteContactUseCase =
+        RemoveFavoriteContactImpl(contactVloRepository)
 
     @Singleton
     @Provides

@@ -17,14 +17,15 @@ data class Data(
 )
 
 data class Content(
-    val id: String,
-    val name: String,
-    val phone: String,
-    val email: String,
-    val address: String,
-    val company: String,
-    val birthday: String,
-    val note: String,
-    val blocked: Boolean,
-    val favorite: Boolean,
+    val id: String?,
+    val name: String?,
+    val givenName: String?,
+    val phone: String?,
+    val email: String?,
+    val address: String?,
+    val company: String?,
+    val birthday: String?,
+    val note: String?,
+    val blocked: Boolean?,
+    val favorite: Boolean?,
 )

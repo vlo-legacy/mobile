@@ -1,6 +1,6 @@
 package com.f19.model.request
 
-data class CreateBlockedContactRequest(
+data class CreateContactRequest(
     val contactId: String? = null,
     val primaryPhone: String? = null,
     val namePrefix: String? = null,

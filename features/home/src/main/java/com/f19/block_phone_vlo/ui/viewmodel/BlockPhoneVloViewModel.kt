@@ -12,7 +12,7 @@ import com.f19.common.utils.HashUtils
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.local.security.KeyStoreCrypto
-import com.f19.model.request.CreateBlockedContactRequest
+import com.f19.model.request.CreateContactRequest
 import com.f19.model.response.GetBlockedContactsResponse
 import com.f19.model.response.GetCountryResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -201,7 +201,8 @@ class BlockPhoneVloViewModel @Inject constructor(
                 return@launch
             }
             
-            val request = CreateBlockedContactRequest(
+            val request = CreateContactRequest(
+                contactId = phoneNumber,
                 nickname = if(_uiState.value.contactName.isEmpty()) phoneNumber else _uiState.value.contactName,
                 primaryPhone = phoneNumber,
             )

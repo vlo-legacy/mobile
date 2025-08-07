@@ -3,14 +3,17 @@ package com.f19.local.di
 import android.content.Context
 import com.f19.local.dao.BlockContactDAO
 import com.f19.local.dao.ContactVloBlockDAO
+import com.f19.local.dao.FavoriteContactDAO
 import com.f19.local.dao.QuoteDAO
 import com.f19.local.repository.BlockContactRepository
 import com.f19.local.repository.CallLogRepository
 import com.f19.local.repository.ContactVloBlockRepository
+import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
 import com.f19.local.repository.impl.BlockContactRepositoryImpl
 import com.f19.local.repository.impl.ContactVloBlockRepositoryImpl
+import com.f19.local.repository.impl.FavoriteContactLocalRepositoryImpl
 import com.f19.local.repository.impl.QuoteLocalRepositoryImpl
 import com.f19.local.repository.impl.SettingLocalRepositoryImpl
 import dagger.Module
@@ -46,6 +49,15 @@ object LocalRepoModule {
     @Singleton
     fun provideContactVloBlockRepository(contactVloBlockDAO: ContactVloBlockDAO): ContactVloBlockRepository {
         return ContactVloBlockRepositoryImpl(contactVloBlockDAO)
+    }
+    
+    @Provides
+    @Singleton
+    fun provideFavoriteContactLocalRepository(
+        favoriteContactDAO: FavoriteContactDAO,
+        @ApplicationContext context: Context
+    ): FavoriteContactLocalRepository {
+        return FavoriteContactLocalRepositoryImpl(favoriteContactDAO, context)
     }
 
     @Provides

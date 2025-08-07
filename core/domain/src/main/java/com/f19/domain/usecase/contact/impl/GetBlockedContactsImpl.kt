@@ -8,7 +8,7 @@ import com.f19.domain.di.ErrorUtils
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.local.repository.ContactVloBlockRepository
 import com.f19.local.security.KeyStoreCrypto
-import com.f19.model.request.CreateBlockedContactRequest
+import com.f19.model.request.CreateContactRequest
 import com.f19.model.response.BlockedContact
 import com.f19.model.response.CreateBlockedContactResponse
 import com.f19.model.response.GetBlockedContactsResponse
@@ -102,7 +102,7 @@ class GetBlockedContactsImpl @Inject constructor(
         }
     }
     
-    override suspend fun createBlockedContact(request: CreateBlockedContactRequest): Result<CreateBlockedContactResponse> {
+    override suspend fun createBlockedContact(request: CreateContactRequest): Result<CreateBlockedContactResponse> {
         return try {
             val response = repo.createBlockedContact(request)
             if (response.success) {

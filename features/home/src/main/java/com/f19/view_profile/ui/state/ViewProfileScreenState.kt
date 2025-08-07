@@ -1,6 +1,7 @@
 package com.f19.view_profile.ui.state
 
 import com.f19.local.model.CallLogEntry
+import com.f19.model.SIMInfo
 import com.f19.model.response.DataViewProfile
 
 data class ViewProfileScreenState(
@@ -9,7 +10,11 @@ data class ViewProfileScreenState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val isInContacts: Boolean = false,
+    val isFavourite: Boolean = false,
+    val isBlock: Boolean = false,
     val navigationThreadId: Long? = null,
+    val showSelectSim: Boolean? = false,
+    val simAccounts: List<SIMInfo> = emptyList(),
 )
 
 enum class ProfileType(val code: Int) {

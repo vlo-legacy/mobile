@@ -4,6 +4,8 @@ import com.f19.local.dao.BlockContactDAO
 import com.f19.local.dao.BlockContactDatabase
 import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.ContactVloBlockDatabase
+import com.f19.local.dao.FavoriteContactDAO
+import com.f19.local.dao.FavoriteContactDatabase
 import com.f19.local.dao.QuoteDAO
 import com.f19.local.dao.QuoteDatabase
 import com.f19.local.dao.UserSettingDAO
@@ -38,5 +40,11 @@ object DaosModule {
     @Singleton
     fun provideContactVloBlockDAO(database: ContactVloBlockDatabase): ContactVloBlockDAO {
         return database.contactVloBlockDAO()
+    }
+    
+    @Provides
+    @Singleton
+    fun provideFavoriteContactDAO(database: FavoriteContactDatabase): FavoriteContactDAO {
+        return database.favoriteContactDAO()
     }
 }

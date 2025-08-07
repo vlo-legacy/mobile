@@ -88,6 +88,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     }
     data object Search : Destination(path = "search"){}
     data object BlockPhoneVlo : Destination(path = "block_phone_vlo"){}
+    data object AddFavoriteContact : Destination(path = "add_favorite_contact"){}
     data object AdvancedBlocking : Destination(path = "advanced_blocking"){
         const val page = "page"
     }

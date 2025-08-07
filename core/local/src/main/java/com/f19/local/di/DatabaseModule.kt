@@ -1,11 +1,14 @@
 package com.f19.local.di
 
 import android.content.Context
+import android.util.Log
 import androidx.room.Room
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.f19.local.dao.BlockContactDatabase
 import com.f19.local.dao.BlockByCountryDatabase
 import com.f19.local.dao.BlockBySerialDatabase
 import com.f19.local.dao.ContactVloBlockDatabase
+import com.f19.local.dao.FavoriteContactDatabase
 import com.f19.local.dao.QuoteDatabase
 import com.f19.local.dao.UserSettingDatabase
 import dagger.Module
@@ -60,6 +63,14 @@ object DatabaseModule {
             ContactVloBlockDatabase::class.java,
             "contact_vlo_block_database.db"
         ).build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideFavoriteContactDatabase(
+        @ApplicationContext context: Context
+    ): FavoriteContactDatabase {
+        return FavoriteContactDatabase.getInstance(context)
     }
 
     @Provides

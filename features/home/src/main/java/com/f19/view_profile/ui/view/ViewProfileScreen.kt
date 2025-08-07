@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
+import com.f19.diler_screen.ui.view.compose.SimSelectionDialog
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.typeCode
 import com.f19.view_profile.ui.view.components.CallHistorySection
@@ -251,7 +252,9 @@ fun ViewProfileScreen(
                                     ProfileActionButton(
                                         R.drawable.ic_call_calling_profile,
                                         "Gọi",
-                                        {},
+                                        {
+                                            viewModel.callHandle(phoneNumber)
+                                        },
                                         type != null && type > 1
                                     )
                                     ProfileActionButton(
@@ -276,19 +279,38 @@ fun ViewProfileScreen(
                                     ProfileActionButton(
                                         R.drawable.ic_flag,
                                         "Báo Cáo",
-                                        {},
+                                        {
+                                            when (type) {
+                                                0, 1 -> "Báo cáo"
+                                                2, 3, 4 -> "Gỡ spam"
+                                            }
+                                        },
                                         type != null && type > 1
                                     )
                                     ProfileActionButton(
-                                        R.drawable.ic_profile_tym,
-                                        "Bỏ thích",
-                                        {},
+                                        if(state.isFavourite)R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
+                                        if(state.isFavourite)"Bỏ thích" else "Thích",
+                                        {
+                                            if(state.isFavourite){
+                                                viewModel.removeFavoriteVloContact(phoneNumber)
+                                            }else{
+                                                viewModel.createFavoriteVloContact(phoneNumber,state.dataViewProfile?.description ?: "UK")
+
+                                            }
+                                        },
                                         type != null && type > 1
                                     )
                                     ProfileActionButton(
                                         R.drawable.ic_profile_block,
-                                        "Chặn",
-                                        {},
+                                        if(state.isBlock) "Bỏ chặn" else "Chặn",
+                                        {
+                                            if(state.isBlock){
+                                                viewModel.removeBlockedContact(phoneNumber)
+                                            }else{
+                                                viewModel.createBlockedVloContact(phoneNumber,state.dataViewProfile?.description ?: "UK")
+
+                                            }
+                                        },
                                         type != null && type > 1
                                     )
                                 }
@@ -415,6 +437,18 @@ fun ViewProfileScreen(
                         )
                     }
                 }
+            }
+
+            if (state.showSelectSim == true) {
+                SimSelectionDialog(
+                    simAccounts = state.simAccounts,
+                    phoneNumber = phoneNumber,
+                    currentDefaultSim = 0,
+                    onDismiss = { viewModel.onDialogDismiss() },
+                    onConfirm = { sim, setDefault ->
+                        viewModel.onSimChosen(sim, setDefault, phoneNumber)
+                    }
+                )
             }
         }
     }

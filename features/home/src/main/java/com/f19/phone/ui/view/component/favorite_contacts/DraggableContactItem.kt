@@ -1,6 +1,7 @@
 package com.f19.phone.ui.view.component.favorite_contacts
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -29,6 +31,8 @@ import coil.compose.AsyncImage
 import com.f19.call.model.contacts.Contact
 import com.f19.resource.R
 import fzPoppins
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ColorFilter
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -43,22 +47,20 @@ fun DraggableContactItem(
         modifier = modifier
     ){
         Box(
-            contentAlignment = Alignment.Center,
             modifier = Modifier
-//                            .shadow(elevation.value)
-                .aspectRatio(1f)
-                .background(Color(0xFF1E2B4C), shape = CircleShape)
+                .fillMaxWidth()
+                .background(Color.White, shape = CircleShape)
                 .clip(CircleShape)
-//                .combinedClickable(
-////                    onClick = onClick,
-//                ),
         ) {
             if(item.photoUri.isEmpty()){
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_call_test),
+                Image(
+                    painter = painterResource(id = R.drawable.ic_person),
                     contentDescription = null,
-                    modifier= Modifier.fillMaxSize(),
-                    tint = Color.Gray,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape),
+                    contentScale = ContentScale.Crop,
+//                    colorFilter = ColorFilter.tint(Color.Gray)
                 )
             }else{
                 AsyncImage(
@@ -66,8 +68,8 @@ fun DraggableContactItem(
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
-                        .clip(CircleShape)
                         .fillMaxSize()
+                        .clip(CircleShape)
                 )
             }
         }

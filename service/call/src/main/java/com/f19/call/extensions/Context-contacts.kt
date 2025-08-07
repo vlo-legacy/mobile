@@ -20,6 +20,8 @@ import com.f19.local.dao.BlockBySerialDAO
 import com.f19.local.dao.BlockBySerialDatabase
 import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.ContactVloBlockDatabase
+import com.f19.local.dao.FavoriteContactDAO
+import com.f19.local.dao.FavoriteContactDatabase
 
 val Context.contactsDB: ContactsDao get() = ContactsDatabase.getInstance(applicationContext).ContactsDao()
 val Context.groupsDB: GroupsDao get() = ContactsDatabase.getInstance(applicationContext).GroupsDao()
@@ -31,7 +33,8 @@ val Context.contactVloBlockDB: ContactVloBlockDAO get() = ContactVloBlockDatabas
 val Context.blockBySerialDB: BlockBySerialDAO get() = BlockBySerialDatabase.getInstance(applicationContext).blockBySerialDAO()
 // db chặn quốc gia
 val Context.blockByCountryDB: BlockByCountryDAO get() = BlockByCountryDatabase.getInstance(applicationContext).blockByCountryDAO()
-
+// db so yeu thich
+val Context.favouriteLocalDB: FavoriteContactDAO get() = FavoriteContactDatabase.getInstance(applicationContext).favoriteContactDAO()
 fun Context.getAllContactSources(): ArrayList<ContactSource> {
     val sources = ContactsHelper(this).getDeviceContactSources()
     sources.add(getPrivateContactSource())

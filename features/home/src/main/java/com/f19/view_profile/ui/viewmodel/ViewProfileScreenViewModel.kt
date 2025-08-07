@@ -9,7 +9,12 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.blockContactDB
+import com.f19.call.extensions.favouriteLocalDB
 import com.f19.call.extensions.isPhoneInContacts
+import com.f19.call.extensions.toStandardPhoneNumberWithPlus
+import com.f19.call.helpers.CallUtils
 import com.f19.domain.usecase.call.ViewProfileUseCase
 import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
 import com.f19.local.model.CallLogEntry
@@ -20,6 +25,13 @@ import com.f19.phone.ui.state.PhoneScreenState
 import com.f19.view_profile.ui.state.ViewProfileScreenState
 import com.f19.chat.create_message.viewmodel.NewConversationHelper
 import com.f19.common.constants.Destination
+import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
+import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
+import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
+import com.f19.local.model.BlockContactEntity
+import com.f19.local.repository.FavoriteContactLocalRepository
+import com.f19.model.ContactLocal
+import com.f19.model.request.CreateContactRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +47,10 @@ import javax.inject.Inject
 class ViewProfileScreenViewModel @Inject constructor(
     private val getConfigUseCase: ViewProfileUseCase,
     private val callLogRepository: CallLogRepository,
-    private val getFavoriteContactsUseCase: GetFavoriteContactsUseCase,
+    private val createFavoriteContactUseCase: CreateFavoriteContactUseCase,
+    private val favoriteContactLocalRepository: FavoriteContactLocalRepository,
+    private val removeFavoriteContactUseCase:RemoveFavoriteContactUseCase,
+    private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -44,7 +59,11 @@ class ViewProfileScreenViewModel @Inject constructor(
 
     private var phoneNumber: String = ""
 
-    fun setPhoneNumber(phone: String) {
+    suspend fun setPhoneNumber(phone: String) {
+        withContext(Dispatchers.IO) {
+            val isInFavorites = context.favouriteLocalDB.isPhoneNumberInFavorites(phone.toStandardPhoneNumberWithPlus())
+            _uiState.update { it.copy(isFavourite = isInFavorites) }
+        }
         phoneNumber = phone
         val isInContacts = context.isPhoneInContacts(phoneNumber)
         _uiState.update { it.copy(isInContacts = isInContacts) }
@@ -59,9 +78,6 @@ class ViewProfileScreenViewModel @Inject constructor(
         }
     }
 
-    init {
-        // Không gọi getProfile() trong init nữa, sẽ được gọi khi có phone number
-    }
 
     private fun hasCallLogPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
@@ -120,37 +136,187 @@ class ViewProfileScreenViewModel @Inject constructor(
         ) == PackageManager.PERMISSION_GRANTED
     }
 
-    // Method để điều hướng đến màn hình tin nhắn
-    fun navigateToConversation(phoneNumber: String) {
+    fun callHandle(number: String) {
+        CallUtils.handleCall(
+            context = context,
+            number = number,
+            onShowSimSelection = { simAccounts, phoneNumber ->
+                _uiState.update { it.copy(simAccounts = simAccounts) }
+                _uiState.update {
+                    it.copy(
+                        showSelectSim = true,
+                    )
+                }
+            },
+            defaultSimIndex = context.baseConfig.useMainSIM
+        )
+    }
+
+    fun onDialogDismiss() {
+        _uiState.update { it.copy(showSelectSim = false) }
+    }
+
+    fun onSimChosen(simIndex: Int, setDefault: Boolean, pendingNumber: String) {
+        CallUtils.onSimChosen(
+            context = context,
+            simIndex = simIndex,
+            setDefault = setDefault,
+            pendingNumber = pendingNumber,
+            onSaveDefault = { simIndexString ->
+                context.baseConfig.useMainSIM = simIndexString
+            },
+            onDismiss = { onDialogDismiss() }
+        )
+    }
+
+    //them vao dsach yeu thich
+    fun createFavoriteVloContact(
+        phone: String? = null,
+        fileAs: String? = null,
+    ) {
         viewModelScope.launch {
-            android.util.Log.d("ViewProfileScreenViewModel", "Handling navigation for phone: $phoneNumber")
+            _uiState.update { it.copy(isLoading = true) }
 
-            // Kiểm tra quyền truy cập SMS
-            if (!hasSmsPermission()) {
-                android.util.Log.e("ViewProfileScreenViewModel", "No SMS permission")
-                _uiState.update { it.copy(error = "Cần quyền truy cập SMS để gửi tin nhắn") }
-                return@launch
-            }
+            try {
+                val request = CreateContactRequest(
+                    contactId = phone,
+                    primaryPhone = phone,
+                    fileAs = fileAs,
+                )
 
-            val threadId = getOrCreateThreadId(phoneNumber)
-            if (threadId != 0L) {
-                android.util.Log.d("ViewProfileScreenViewModel", "Successfully got threadId: $threadId")
-                // Lưu phoneNumber để MessageViewModel có thể sử dụng cho cuộc trò chuyện mới
-                NewConversationHelper.setPhoneNumberForThread(threadId, phoneNumber)
-                _uiState.update { it.copy(navigationThreadId = threadId) }
-            } else {
-                android.util.Log.e("ViewProfileScreenViewModel", "Failed to get threadId for $phoneNumber")
-                _uiState.update { it.copy(error = "Không thể tạo cuộc trò chuyện cho số điện thoại này") }
+                createFavoriteContactUseCase.execute(request).onSuccess { response ->
+                    Log.d(
+                        "createFavoriteContact",
+                        "Successfully created favorite contact: ${response.data.name}"
+                    )
+
+                    val favorite=ContactLocal(
+                        id = response.data.id ?: "",
+                        name = response.data.name ?: "",
+                        phoneNumbers = response.data.phone?.toStandardPhoneNumberWithPlus().toString(),
+                        photoUri = null,
+                        starred = 1,
+                        lookupKey = null,
+                        contactId = 0
+                    )
+
+                    // Refresh danh sách favorite contacts từ local DB
+                    favoriteContactLocalRepository.insertFavoriteContact(favorite)
+
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isFavourite = !_uiState.value.isFavourite
+                        )
+                    }
+                }.onFailure { ex ->
+                    Log.e("createFavoriteContact", "Failed to create favorite contact", ex)
+                    _uiState.update { it.copy(isLoading = false) }
+                }
+            } catch (e: Exception) {
+                Log.e("createFavoriteContact", "Exception creating favorite contact", e)
+                _uiState.update { it.copy(isLoading = false) }
             }
         }
     }
 
-    // Method để reset navigationThreadId sau khi điều hướng
-    fun resetNavigation() {
-        _uiState.update { it.copy(navigationThreadId = null) }
+    fun removeFavoriteVloContact(phone: String? = null,){
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            try {
+
+                removeFavoriteContactUseCase.execute(phone.toString()).onSuccess { response ->
+
+
+                    favoriteContactLocalRepository.removeFavoriteContactByPhone(phone.toString().toStandardPhoneNumberWithPlus())
+
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isFavourite = !_uiState.value.isFavourite
+                        )
+                    }
+                }.onFailure { ex ->
+                    Log.e("createFavoriteContact", "Failed to create favorite contact", ex)
+                    _uiState.update { it.copy(isLoading = false) }
+                }
+            } catch (e: Exception) {
+                Log.e("createFavoriteContact", "Exception creating favorite contact", e)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
     }
 
+    //block
 
+    fun createBlockedVloContact(
+        name: String? = null,
+        phone: String? = null,
+        address: String? = null,
+        company: String? = null,
+        birthday: String? = null,
+        email: String? = null,
+        note: String? = null,
+    ) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            try {
+                val request = CreateContactRequest(
+                    primaryPhone = phone,
+                    notes = note,
+                    nickname = name
+                )
+
+                getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
+                    Log.d(
+                        "createBlockedContact",
+                        "Successfully created blocked contact: ${response.data.name}"
+                    )
+
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isBlock = !_uiState.value.isBlock
+                        )
+                    }
+                }.onFailure { ex ->
+                    Log.e("createBlockedContact", "Failed to create blocked contact", ex)
+                    _uiState.update { it.copy(isLoading = false) }
+                }
+            } catch (e: Exception) {
+                Log.e("createBlockedContact", "Exception creating blocked contact", e)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun removeBlockedContact(phone: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            try {
+                getBlockedContactsUseCase.removeBlockedContact(phone).onSuccess { response ->
+                    Log.d("removeBlockedContact", "Successfully removed blocked contact: $phone")
+
+
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isBlock = !it.isBlock  // Trigger UI update
+                        )
+                    }
+                }.onFailure { ex ->
+                    Log.e("removeBlockedContact", "Failed to remove blocked contact: $phone", ex)
+                    _uiState.update { it.copy(isLoading = false) }
+                }
+            } catch (e: Exception) {
+                Log.e("removeBlockedContact", "Exception removing blocked contact: $phone", e)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
 
     // Method để điều hướng với callback (cách tốt hơn)
     fun navigateToConversationWithCallback(
