@@ -9,6 +9,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -207,13 +218,37 @@ fun ConversationScreen(
                         )
                     }
                     else -> {
-                        ConversationList(
-                            state = state,
-                            navController = navController,
-                            viewModel = viewModel,
-                            isDefaultSms = isDefaultSms,
-                            smsRoleLauncher = smsRoleLauncher
-                        )
+                        AnimatedContent(
+                            targetState = state.selectedSeg,
+                            transitionSpec = {
+                                // Hiệu ứng slide từ trái sang phải với fade
+                                slideInHorizontally(
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        stiffness = Spring.StiffnessLow
+                                    ),
+                                    initialOffsetX = { fullWidth -> fullWidth }
+                                ) + fadeIn(
+                                    animationSpec = tween(durationMillis = 400)
+                                ) togetherWith slideOutHorizontally(
+                                    animationSpec = spring(
+                                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                                        stiffness = Spring.StiffnessLow
+                                    ),
+                                    targetOffsetX = { fullWidth -> -fullWidth }
+                                ) + fadeOut(
+                                    animationSpec = tween(durationMillis = 300)
+                                )
+                            }
+                        ) { selectedSeg ->
+                            ConversationList(
+                                state = state,
+                                navController = navController,
+                                viewModel = viewModel,
+                                isDefaultSms = isDefaultSms,
+                                smsRoleLauncher = smsRoleLauncher
+                            )
+                        }
                     }
                 }
             }
