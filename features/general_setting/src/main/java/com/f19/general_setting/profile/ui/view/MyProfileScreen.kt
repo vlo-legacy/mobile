@@ -23,17 +23,24 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ModalBottomSheetLayout
+import androidx.compose.material.SwipeToDismiss
+import androidx.compose.material.DismissDirection
+import androidx.compose.material.DismissValue
+import androidx.compose.material.rememberDismissState
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarToday
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +50,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -78,7 +86,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, androidx.compose.material.ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun MyProfileScreen(
     navController: NavController,
@@ -86,6 +94,7 @@ fun MyProfileScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     var showDatePickerDialog by remember { mutableStateOf(false) }
     var selectedSocialMediaList by remember { mutableStateOf<List<Pair<SocialMediaItem, String>>>(emptyList()) }
     var currentEditingIndex by remember { mutableStateOf<Int?>(null) }
@@ -265,7 +274,16 @@ fun MyProfileScreen(
             },
             containerColor = Color.White
         ) { paddingValues ->
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                ) {
+                    focusManager.clearFocus()
+                }
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -806,101 +824,141 @@ fun MyProfileScreen(
                     
                     // Display all selected social media inputs
                     selectedSocialMediaList.forEachIndexed { index, (socialMedia, url) ->
-                        // Combined social media selector and URL input
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp)
-                                .background(Color(0xFFF2F3F5), RoundedCornerShape(12.dp))
-                                .border(1.dp, Color(0xFFE0E0E0), RoundedCornerShape(12.dp))
-                                .clickable {
-                                    // Store current index for replacement
-                                    currentEditingIndex = index
-                                    scope.launch { sheetState.show() }
-                                    Log.d("MyProfileScreen", "Social media selector clicked for index: $index")
+                        val dismissState = rememberDismissState(
+                            confirmStateChange = { value ->
+                                if (value == DismissValue.DismissedToStart || value == DismissValue.DismissedToEnd) {
+                                    selectedSocialMediaList = selectedSocialMediaList.toMutableList().apply {
+                                        removeAt(index)
+                                    }
                                 }
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxSize(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                // Left section - Social media selector
-                                Row(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(horizontal = 16.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    AsyncImage(
-                                        model = ImageRequest.Builder(context)
-                                            .data("${BackEndUrl}${socialMedia.iconUrl}")
-                                            .crossfade(true)
-                                            .build(),
-                                        imageLoader = imageLoader,
-                                        contentDescription = "Icon của ${socialMedia.name}",
-                                        modifier = Modifier
-                                            .size(20.dp)
-                                            .clip(RoundedCornerShape(4.dp)),
-                                        contentScale = ContentScale.Crop
-                                    )
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(
-                                        text = socialMedia.name,
-                                        style = TextStyle(
-                                            fontSize = 16.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0xFF333333)
-                                        )
-                                    )
-                                    Spacer(Modifier.width(4.dp))
-                                    Icon(
-                                        imageVector = Icons.Default.ArrowDropDown,
-                                        contentDescription = "Dropdown",
-                                        tint = Color(0xFF595959),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                                
-                                // Divider
+                                true
+                            }
+                        )
+
+                        SwipeToDismiss(
+                            state = dismissState,
+                            directions = setOf(DismissDirection.StartToEnd, DismissDirection.EndToStart),
+                            background = {
                                 Box(
                                     modifier = Modifier
-                                        .width(1.dp)
-                                        .height(32.dp)
-                                        .background(Color(0xFFE0E0E0))
-                                )
-                                
-                                // Right section - URL input
-                                OutlinedTextField(
-                                    value = url,
-                                    onValueChange = { newUrl ->
-                                        selectedSocialMediaList = selectedSocialMediaList.toMutableList().apply {
-                                            set(index, Pair(socialMedia, newUrl))
-                                        }
-                                    },
-                                    placeholder = { Text("URL") },
-                                    singleLine = true,
+                                        .fillMaxWidth()
+                                        .height(56.dp)
+                                        .background(Color(0xFFFFEAEA), RoundedCornerShape(12.dp))
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(horizontal = 16.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = "Xóa",
+                                            tint = Color(0xFFE82B2E)
+                                        )
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = "Xóa",
+                                            tint = Color(0xFFE82B2E)
+                                        )
+                                    }
+                                }
+                            },
+                            dismissContent = {
+                                // Combined social media selector and URL input
+                                Box(
                                     modifier = Modifier
-                                        .weight(1f)
-                                        .padding(horizontal = 8.dp),
-                                    textStyle = TextStyle(
-                                        fontSize = 16.sp,
-                                        fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(400),
-                                        color = Color(0xFF333333)
-                                    ),
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        focusedContainerColor = Color.Transparent,
-                                        unfocusedContainerColor = Color.Transparent,
-                                        focusedBorderColor = Color.Transparent,
-                                        unfocusedBorderColor = Color.Transparent,
-                                        cursorColor = Color(0xFF333333),
-                                        focusedTextColor = Color(0xFF333333),
-                                        unfocusedTextColor = Color(0xFF333333)
-                                    )
-                                )
+                                        .fillMaxWidth()
+                                        .height(56.dp)
+                                        .background(Color(0xFFF2F3F5), RoundedCornerShape(12.dp))
+                                        .border(1.dp, Color(0xFFE0E0E0), RoundedCornerShape(12.dp))
+                                        .combinedClickable(
+                                            onClick = {
+                                                // Store current index for replacement
+                                                currentEditingIndex = index
+                                                scope.launch { sheetState.show() }
+                                                Log.d("MyProfileScreen", "Social media selector clicked for index: $index")
+                                            },
+                                            onLongClick = {
+                                                selectedSocialMediaList = selectedSocialMediaList.toMutableList().apply {
+                                                    removeAt(index)
+                                                }
+                                            }
+                                        )
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxSize(),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        // Left section - Social media selector
+                                        Row(
+                                            modifier = Modifier
+                                                .padding(start = 12.dp, end = 8.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            AsyncImage(
+                                                model = ImageRequest.Builder(context)
+                                                    .data("${BackEndUrl}${socialMedia.iconUrl}")
+                                                    .crossfade(true)
+                                                    .build(),
+                                                imageLoader = imageLoader,
+                                                contentDescription = "Icon mạng xã hội",
+                                                modifier = Modifier
+                                                    .size(20.dp)
+                                                    .clip(RoundedCornerShape(4.dp)),
+                                                contentScale = ContentScale.Crop
+                                            )
+                                            Spacer(Modifier.width(6.dp))
+                                            Icon(
+                                                imageVector = Icons.Default.ArrowDropDown,
+                                                contentDescription = "Dropdown",
+                                                tint = Color(0xFF595959),
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+
+                                        // Divider
+                                        Box(
+                                            modifier = Modifier
+                                                .width(1.dp)
+                                                .height(32.dp)
+                                                .background(Color(0xFFE0E0E0))
+                                        )
+
+                                        // Right section - URL input
+                                        OutlinedTextField(
+                                            value = url,
+                                            onValueChange = { newUrl ->
+                                                selectedSocialMediaList = selectedSocialMediaList.toMutableList().apply {
+                                                    set(index, Pair(socialMedia, newUrl))
+                                                }
+                                            },
+                                            placeholder = { Text("URL") },
+                                            singleLine = true,
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .padding(horizontal = 8.dp),
+                                            textStyle = TextStyle(
+                                                fontSize = 16.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(400),
+                                                color = Color(0xFF333333)
+                                            ),
+                                            colors = OutlinedTextFieldDefaults.colors(
+                                                focusedContainerColor = Color.Transparent,
+                                                unfocusedContainerColor = Color.Transparent,
+                                                focusedBorderColor = Color.Transparent,
+                                                unfocusedBorderColor = Color.Transparent,
+                                                cursorColor = Color(0xFF333333),
+                                                focusedTextColor = Color(0xFF333333),
+                                                unfocusedTextColor = Color(0xFF333333)
+                                            )
+                                        )
+                                    }
+                                }
                             }
-                        }
+                        )
                         
                         if (index < selectedSocialMediaList.size - 1) {
                             Spacer(modifier = Modifier.height(8.dp))

@@ -38,7 +38,7 @@ data class UserProfileData(
     val lastVotedAt: String? = null,
     val relationships: List<Relationship>? = null,
     val socialNetworks: List<SocialNetwork>? = null,
-    val private: Boolean? = null
+    val privateView: Boolean? = null
 ) : Parcelable
 
 @Parcelize
