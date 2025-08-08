@@ -61,7 +61,8 @@ class PostCallDialogActivity : AppCompatActivity() {
         val number = intent.getStringExtra("callee_number").orEmpty()
         binding.tvPhoneNumber.text = number
         binding.tvName.text = "UK"
-        binding.tvCountry.text = "UK"
+        binding.tvName.setTextColor(Color.BLACK)
+        binding.tvCountry.text = "VN"
         binding.tvSim.text = "Viettel"
         binding.btnClose.setOnClickListener {
             finish()

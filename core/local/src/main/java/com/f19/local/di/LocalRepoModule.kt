@@ -1,11 +1,14 @@
 package com.f19.local.di
 
+import CallLogLocalRepositoryImpl
 import android.content.Context
 import com.f19.local.dao.BlockContactDAO
+import com.f19.local.dao.CallLogDao
 import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.FavoriteContactDAO
 import com.f19.local.dao.QuoteDAO
 import com.f19.local.repository.BlockContactRepository
+import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.CallLogRepository
 import com.f19.local.repository.ContactVloBlockRepository
 import com.f19.local.repository.FavoriteContactLocalRepository
@@ -58,6 +61,13 @@ object LocalRepoModule {
         @ApplicationContext context: Context
     ): FavoriteContactLocalRepository {
         return FavoriteContactLocalRepositoryImpl(favoriteContactDAO, context)
+    }
+
+
+    @Provides
+    @Singleton
+    fun provideCallLogLocalRepository(callLogDao: CallLogDao): CallLogLocalRepository {
+        return CallLogLocalRepositoryImpl(callLogDao)
     }
 
     @Provides

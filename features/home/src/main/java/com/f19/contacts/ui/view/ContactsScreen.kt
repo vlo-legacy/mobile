@@ -64,7 +64,7 @@ fun ContactsScreen(
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { /* ... */ },
+                onClick = {navController.navigate(Destination.AddContact.path)},
                 shape = CircleShape,
                 containerColor = Color(0xff24A85D),
                 modifier = Modifier.size(51.dp),

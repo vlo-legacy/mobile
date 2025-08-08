@@ -100,4 +100,8 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object ReportPhone : Destination(path = "report_phone") {
         const val phoneNumber = "phoneNumber"
     }
+    data object AddContact : Destination(path = "add_contact"){}
+    data object ReportPhoneLog : Destination(path = "report_phone_log") {
+        const val phoneNumber = "phoneNumber"
+    }
 }

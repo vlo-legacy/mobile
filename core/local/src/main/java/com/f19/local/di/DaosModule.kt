@@ -2,6 +2,8 @@ package com.f19.local.di
 
 import com.f19.local.dao.BlockContactDAO
 import com.f19.local.dao.BlockContactDatabase
+import com.f19.local.dao.CallLogDao
+import com.f19.local.dao.CallLogDatabase
 import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.ContactVloBlockDatabase
 import com.f19.local.dao.FavoriteContactDAO
@@ -46,5 +48,11 @@ object DaosModule {
     @Singleton
     fun provideFavoriteContactDAO(database: FavoriteContactDatabase): FavoriteContactDAO {
         return database.favoriteContactDAO()
+    }
+
+    @Provides
+    @Singleton
+    fun provideCallLogDao(database: CallLogDatabase): CallLogDao {
+        return database.callLogDao()
     }
 }

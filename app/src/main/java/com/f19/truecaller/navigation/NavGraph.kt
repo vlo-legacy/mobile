@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.navigation
+import com.f19.add_contact.navigation.addContact
 import com.f19.auth.check_otp_screen.navigation.otpCheck
 import com.f19.auth.check_phone.navigation.checkPhone
 import com.f19.auth.create_name_screen.navigation.createName
@@ -53,6 +54,7 @@ import com.f19.general_setting.user_guide.navigation.userGuide
 import com.f19.general_setting.viewed_me.navigation.viewedMe
 import com.f19.home_container.navigation.homeContainer
 import com.f19.report_phone.navigation.reportPhone
+import com.f19.report_phone_log.navigation.reportPhoneLog
 import com.f19.search_screen.navigation.search
 import com.f19.view_profile.navigation.viewProfile
 
@@ -118,12 +120,14 @@ fun NavGraph(
             route = NavRoute.HomeRoute.route
         ) {
             homeContainer(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            viewProfile(navController = navHostController)
+            viewProfile(navController = navHostController,snackbarViewModel=snackbarViewModel)
             search(navController = navHostController,snackbarViewModel=snackbarViewModel)
             addFavoriteContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
             blockPhoneVlo(navController = navHostController,snackbarViewModel=snackbarViewModel)
             callLogAll(navController = navHostController)
             reportPhone(navController = navHostController)
+            addContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            reportPhoneLog(navController = navHostController,snackbarViewModel=snackbarViewModel)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,

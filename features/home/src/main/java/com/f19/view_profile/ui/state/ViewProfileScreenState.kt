@@ -8,6 +8,7 @@ data class ViewProfileScreenState(
     val dataViewProfile: DataViewProfile? = null,
     val callHistory: List<CallLogEntry> = emptyList(),
     val isLoading: Boolean = false,
+    val success: String? = null,
     val error: String? = null,
     val isInContacts: Boolean = false,
     val isFavourite: Boolean = false,
@@ -15,6 +16,7 @@ data class ViewProfileScreenState(
     val navigationThreadId: Long? = null,
     val showSelectSim: Boolean? = false,
     val simAccounts: List<SIMInfo> = emptyList(),
+    val reportCount: Int = 0,
 )
 
 enum class ProfileType(val code: Int) {
@@ -35,4 +37,4 @@ fun String?.toProfileTypeCode(): Int =
     ProfileType.from(this).code
 
 fun DataViewProfile.typeCode(): Int =
-    this.type.toProfileTypeCode()
+    this.classification.toProfileTypeCode()
