@@ -34,7 +34,7 @@ class UnauthorizedInterceptor @Inject constructor(
 
             // Xóa session token
             CoroutineScope(Dispatchers.IO).launch {
-                userSettingRepository.clearUserSetting()
+                userSettingRepository.clearSessionToken()
             }
 
             // Hiển thị dialog

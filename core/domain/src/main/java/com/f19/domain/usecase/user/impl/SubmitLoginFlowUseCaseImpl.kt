@@ -29,7 +29,8 @@ class SubmitLoginFlowUseCaseImpl @Inject constructor(
             // Lưu UserSetting
             val userSetting = UserSetting(
                 userId = response.session?.identity?.id ?: "",
-                sessionToken = response.sessionToken
+                sessionToken = response.sessionToken,
+                phoneNumber = request.identifier // Lưu số điện thoại từ request
             )
             Log.d("UpdateRegistrationFlow", "Saving UserSetting: $userSetting")
             userSettingRepository.saveUserSetting(userSetting)

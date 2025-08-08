@@ -195,7 +195,7 @@ class GeneralSettingViewModel @Inject constructor(
                 _state.update { it.copy(isLoading = true) }
                 viewModelScope.launch {
                     try {
-                        userSettingRepository.clearUserSetting()
+                        userSettingRepository.clearSessionToken()
                         _state.update {
                             it.copy(
                                 isLoading = false,
