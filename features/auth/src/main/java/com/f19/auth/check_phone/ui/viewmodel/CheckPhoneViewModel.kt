@@ -13,6 +13,7 @@ import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
 import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
+import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
@@ -20,6 +21,7 @@ import com.f19.model.response.GetCountryResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -32,6 +34,7 @@ class CheckPhoneViewModel @Inject constructor(
     private val createRegistrationFlowUseCase: CreateRegistrationFlowUseCase,
     private val submitLoginFlowUseCase: SubmitLoginFlowUseCase,
     private val updateRegistrationFlowUseCase: UpdateRegistrationFlowUseCase,
+    private val userSettingRepository: UserSettingLocalRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CheckPhoneScreenState(countries = emptyList()))
     val state = _uiState.asStateFlow()
@@ -39,6 +42,68 @@ class CheckPhoneViewModel @Inject constructor(
 
     init {
         fetchCountries()
+    }
+
+    private fun initializeFromUserSetting() {
+        viewModelScope.launch {
+            try {
+                val userSetting = userSettingRepository.getUserSetting().firstOrNull()
+                userSetting?.phoneNumber?.let { phoneNumber ->
+                    // Tách mã quốc gia và số điện thoại
+                    val (countryCode, phoneWithoutCode) = extractCountryCodeAndPhone(phoneNumber)
+                    
+                    // Cập nhật state với số điện thoại từ UserSetting
+                    _uiState.update { currentState ->
+                        currentState.copy(
+                            phoneNumber = phoneWithoutCode,
+                            isContinueEnabled = phoneWithoutCode.isNotBlank()
+                        )
+                    }
+                    
+                    // Cập nhật selectedCountryData nếu có mã quốc gia
+                    if (countryCode.isNotEmpty()) {
+                        // Tìm country data tương ứng với country code
+                        val matchingCountry = state.value.countries.find { it.code == countryCode }
+                        if (matchingCountry != null) {
+                            _uiState.update { currentState ->
+                                currentState.copy(selectedCountryData = matchingCountry)
+                            }
+                        }
+                    }
+                }
+                Log.e("CheckPhoneVM",userSetting?.phoneNumber.toString() )
+            } catch (e: Exception) {
+                Log.e("CheckPhoneVM", "Error loading user setting", e)
+            }
+        }
+    }
+
+    private fun extractCountryCodeAndPhone(fullPhoneNumber: String): Pair<String, String> {
+        // Ưu tiên dò theo danh sách mã quốc gia đã tải để tránh regex ăn tham lam
+        val normalized = fullPhoneNumber.trim()
+        val codes = state.value.countries.map { it.code }.sortedByDescending { it.length }
+        for (code in codes) {
+            if (normalized.startsWith(code)) {
+                val local = normalized.removePrefix(code).trimStart()
+                return Pair(code, local)
+            }
+            // Trường hợp có khoảng trắng sau mã
+            if (normalized.startsWith("$code ")) {
+                val local = normalized.removePrefix("$code ").trimStart()
+                return Pair(code, local)
+            }
+        }
+
+        // Fallback: tách đơn giản theo dấu '+' và tối đa 4 chữ số, sau đó TRIM LEFT cho khoảng trắng
+        val countryCodePattern = Regex("^\\+([0-9]{1,4})")
+        val match = countryCodePattern.find(normalized)
+        return if (match != null) {
+            val countryCode = "+${match.groupValues[1]}"
+            val phoneWithoutCode = normalized.substring(match.value.length).trimStart()
+            Pair(countryCode, phoneWithoutCode)
+        } else {
+            Pair("+84", normalized)
+        }
     }
 
     private fun fetchCountries() {
@@ -63,6 +128,8 @@ class CheckPhoneViewModel @Inject constructor(
                             )
                         )
                     }
+                    // Sau khi load countries xong, khởi tạo từ UserSetting
+                    initializeFromUserSetting()
                 }.onFailure { ex ->
                     Log.e("CheckPhoneVM", "Failed to fetch countries", ex)
                     _uiState.update {
@@ -75,6 +142,8 @@ class CheckPhoneViewModel @Inject constructor(
                             )
                         )
                     }
+                    // Vẫn khởi tạo từ UserSetting ngay cả khi load countries thất bại
+                    initializeFromUserSetting()
                 }
         }
     }

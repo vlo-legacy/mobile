@@ -50,4 +50,10 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
         android.util.Log.d("UserSettingLocalRepositoryImpl", "Clearing user settings")
         userSettingDao.deleteUserSetting()
     }
+
+    override suspend fun clearSessionToken() {
+        val currentSetting = userSettingDao.getUserSettingSynchronous() ?: UserSettingEntity()
+        val updatedSetting = currentSetting.copy(sessionToken = null)
+        userSettingDao.upsertUserSetting(updatedSetting)
+    }
 }

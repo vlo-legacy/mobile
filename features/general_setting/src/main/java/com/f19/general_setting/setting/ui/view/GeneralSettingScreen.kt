@@ -66,7 +66,7 @@ fun GeneralSettingScreen(
             sheetContent = {
                 FBottomSheetContent(
                     title = "Đăng xuất khỏi tài khoản này?",
-                    description1 = "Bạn có chắc muốn đăng xuất khỏi tài khoản\n03938119229?",
+                    description1 = "Bạn có chắc muốn đăng xuất khỏi tài khoản này?",
                     buttonText = "Đăng xuất",
                     buttonIcon = R.drawable.ic_log_out,
                     buttonColor = Color(0xFFE53935),

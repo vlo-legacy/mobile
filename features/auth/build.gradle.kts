@@ -47,6 +47,7 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.material3)
+    implementation(libs.androidx.material)
     implementation (libs.androidx.constraintlayout.compose)
     implementation (libs.androidx.material.icons.core)
     implementation (libs.androidx.material.icons.extended)
@@ -67,7 +68,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
 
-    // Coil
+    // Coil 3.x
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.compose.svg)
@@ -79,6 +80,10 @@ dependencies {
     implementation(project(":core:resource"))
     implementation(project(":core:l10n"))
     implementation(project(":core:designsystem"))
-    implementation("io.coil-kt:coil-compose:2.4.0")
-    implementation("io.coil-kt:coil-svg:2.4.0")
+    // Remove conflicting Coil 2.x dependencies (using libs.versions.toml coil3)
+    implementation(project(":core:local"))
+}
+
+kapt {
+    correctErrorTypes = true
 }

@@ -269,7 +269,7 @@ class HomeContainerViewModel @Inject constructor(
     private fun clearInvalidToken() {
         viewModelScope.launch {
             try {
-                userSettingRepository.clearUserSetting()
+                userSettingRepository.clearSessionToken()
                 Log.d("HomeContainerViewModel", "Cleared invalid token")
             } catch (e: Exception) {
                 Log.e("HomeContainerViewModel", "Error clearing invalid token", e)
