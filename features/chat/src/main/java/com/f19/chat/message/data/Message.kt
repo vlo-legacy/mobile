@@ -1,16 +1,33 @@
 package com.f19.chat.message.data
 
+import com.f19.model.Message as CoreMessage
+import com.f19.model.MessageAttachment as CoreMessageAttachment
+import com.f19.local.model.CachedMessageEntity
+import com.google.gson.Gson
 
-data class Message(
-    val id: String, // Unique identifier for each message
-    val text: String,
-    val timestamp: Long,
-    val isSent: Boolean,
-    var isRead: Boolean = false,
-    val simSlot: Int = 1, // SIM slot của tin nhắn (1 hoặc 2)
-    val isFailed: Boolean = false, // Trạng thái thất bại
-    val type: Int = 0, // Loại tin nhắn: OUTBOX=4, SENT=2, FAILED=5, INBOX=1
-    val isMMS: Boolean = false, // Có phải MMS không
-    val attachment: MessageAttachment? = null, // Attachment cho MMS
-    val status: Int = 0 // Trạng thái gửi: STATUS_COMPLETE=2, STATUS_PENDING=32, STATUS_FAILED=64
-)
+typealias Message = CoreMessage
+typealias MessageAttachment = CoreMessageAttachment
+
+fun Message.toCachedMessage(threadId: Long): CachedMessageEntity {
+    val gson = Gson()
+    val attachmentJson = attachment?.let { gson.toJson(it) }
+    
+    return CachedMessageEntity(
+        id = id,
+        text = text,
+        timestamp = timestamp,
+        isSent = isSent,
+        isRead = isRead,
+        simSlot = simSlot,
+        isFailed = isFailed,
+        type = type,
+        isMMS = isMMS,
+        threadId = threadId,
+        attachmentJson = attachmentJson,
+        status = when {
+            isFailed -> "FAILED"
+            isSent -> "SENT"
+            else -> "SENDING"
+        }
+    )
+}

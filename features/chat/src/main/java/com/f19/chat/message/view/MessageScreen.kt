@@ -18,6 +18,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Done
+import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -51,6 +53,7 @@ import com.f19.chat.message.view.widget.EmojiPicker
 import com.f19.chat.message.view.widget.BlockNumberDialog
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
+import com.f19.chat.message.data.MessageStatusItem
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
 import com.f19.chat.R as ChatR
@@ -106,9 +109,10 @@ fun MessageScreen(
     val messages by viewModel.messages.collectAsState()
     val selectionMode by viewModel.selectionMode.collectAsState()
     val selectedMessages by viewModel.selectedMessages.collectAsState()
+    val messageStatusItems by viewModel.messageStatusItems.collectAsState()
     LaunchedEffect(listState) {
         snapshotFlow { listState.layoutInfo }.collect { layoutInfo ->
-                val totalItems = messages.size
+                val totalItems = messageStatusItems.size
                 val visibleItems = layoutInfo.visibleItemsInfo
                 val lastVisibleItem = visibleItems.lastOrNull()
                 showFab = totalItems > 0 && (lastVisibleItem?.index ?: -1) < totalItems - 1
@@ -330,11 +334,11 @@ fun MessageScreen(
             )
         }
     }, floatingActionButton = {
-        if (showFab && messages.isNotEmpty()) { // Chỉ hiển thị FAB khi cuộn lên và không thấy tin nhắn cuối
+        if (showFab && messageStatusItems.isNotEmpty()) { // Chỉ hiển thị FAB khi cuộn lên và không thấy tin nhắn cuối
             FloatingActionButton(
                 onClick = {
                     scope.launch {
-                        listState.animateScrollToItem(messages.size - 1) // Cuộn đến tin nhắn cuối
+                        listState.animateScrollToItem(messageStatusItems.size - 1) // Cuộn đến tin nhắn cuối
                     }
                 },
                 modifier = Modifier
@@ -532,10 +536,10 @@ fun MessageScreen(
                 })
         }
 
-        // Luôn scroll xuống cuối khi có tin nhắn
-        LaunchedEffect(messages.size) {
-            if (messages.isNotEmpty()) {
-                listState.animateScrollToItem(messages.size - 1)
+        // Auto scroll khi có tin nhắn mới
+        LaunchedEffect(messageStatusItems.size) {
+            if (messageStatusItems.isNotEmpty()) {
+                listState.animateScrollToItem(messageStatusItems.size - 1)
             }
         }
 
@@ -620,53 +624,110 @@ fun MessageScreen(
                             modifier = Modifier.fillMaxSize(),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            // Group messages by date
-                            val groupedMessages = messages.groupBy { message ->
-                                val calendar = java.util.Calendar.getInstance().apply {
-                                    timeInMillis = message.timestamp
+                            items(
+                                items = messageStatusItems,
+                                key = { item ->
+                                    when (item) {
+                                        is MessageStatusItem.MessageItem -> item.message.id
+                                        is MessageStatusItem.SendingItem -> "sending_${item.messageId}"
+                                        is MessageStatusItem.SentItem -> "sent_${item.messageId}"
+                                        is MessageStatusItem.ErrorItem -> "error_${item.messageId}"
+                                        is MessageStatusItem.DateTimeItem -> "date_${item.timestamp}"
+                                    }
                                 }
-                                "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
-                            }
-
-                            groupedMessages.forEach { (dateKey, messagesInDay) ->
-                                // Add date separator
-                                item(key = "date_$dateKey") {
-                                    DateSeparator(formatDateSeparator(messagesInDay.first().timestamp))
-                                }
-
-                                // Add messages for this day
-                                items(messagesInDay, key = { it.id }) { message ->
-                                    MessageItem(
-                                        message = message,
-                                        selectionMode = selectionMode,
-                                        isSelected = message.id in selectedMessages,
-                                        onClick = {
-                                            if (selectionMode) {
-                                                viewModel.toggleMessageSelection(message.id)
+                            ) { item ->
+                                when (item) {
+                                    is MessageStatusItem.MessageItem -> {
+                                        MessageItem(
+                                            message = item.message,
+                                            selectionMode = selectionMode,
+                                            isSelected = item.message.id in selectedMessages,
+                                            onClick = {
+                                                if (selectionMode) {
+                                                    viewModel.toggleMessageSelection(item.message.id)
+                                                }
+                                            },
+                                            onLongClick = {
+                                                if (!selectionMode) {
+                                                    viewModel.toggleSelectionMode()
+                                                    viewModel.toggleMessageSelection(item.message.id)
+                                                }
+                                            },
+                                            onRetryMessage = { retryText ->
+                                                messageText = retryText
+                                            },
+                                            onSetMessageToResend = { messageId ->
+                                                viewModel.setMessageToResend(messageId)
+                                            },
+                                            onLinkClick = { url ->
+                                                try {
+                                                    val intent = Intent(Intent.ACTION_VIEW, url.toUri())
+                                                    context.startActivity(intent)
+                                                } catch (e: Exception) {
+                                                    Toast.makeText(context, "Không thể mở link: $url", Toast.LENGTH_SHORT).show()
+                                                }
                                             }
-                                        },
-                                        onLongClick = {
-                                            // This will be called after animation completes
-                                            if (!selectionMode) {
-                                                viewModel.toggleSelectionMode()
-                                                viewModel.toggleMessageSelection(message.id)
-                                            }
-                                        },
-                                        onRetryMessage = { retryText ->
-                                            // Cập nhật input field với nội dung tin nhắn thất bại
-                                            messageText = retryText
-                                        },
-                                        onSetMessageToResend = { messageId ->
-                                            viewModel.setMessageToResend(messageId)
-                                        },
-                                        onLinkClick = { url ->
-                                            try {
-                                                val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-                                                context.startActivity(intent)
-                                            } catch (e: Exception) {
-                                                Toast.makeText(context, "Không thể mở link: $url", Toast.LENGTH_SHORT).show()
-                                            }
-                                        })
+                                        )
+                                    }
+                                    is MessageStatusItem.SendingItem -> {
+                                        // Sending indicator
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                                            horizontalArrangement = Arrangement.End
+                                        ) {
+                                            Text(
+                                                text = "Đang gửi...",
+                                                style = TextStyle(
+                                                    fontSize = 12.sp,
+                                                    color = Color.Gray,
+                                                    fontFamily = fzPoppins
+                                                )
+                                            )
+                                        }
+                                    }
+                                    is MessageStatusItem.SentItem -> {
+                                        // Sent indicator
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                                            horizontalArrangement = Arrangement.End
+                                        ) {
+                                            Icon(
+                                                imageVector = if (item.delivered) {
+                                                    Icons.Default.DoneAll
+                                                } else {
+                                                    Icons.Default.Done
+                                                },
+                                                contentDescription = "Đã gửi",
+                                                tint = if (item.delivered) Color(0xFF24A85D) else Color.Gray,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                        }
+                                    }
+                                    is MessageStatusItem.ErrorItem -> {
+                                        // Error indicator
+                                        Row(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                                            horizontalArrangement = Arrangement.End
+                                        ) {
+                                            Text(
+                                                text = item.errorText,
+                                                style = TextStyle(
+                                                    fontSize = 12.sp,
+                                                    color = Color.Red,
+                                                    fontFamily = fzPoppins
+                                                )
+                                            )
+                                        }
+                                    }
+                                    is MessageStatusItem.DateTimeItem -> {
+                                        DateSeparator(formatDateSeparator(item.timestamp))
+                                    }
                                 }
                             }
                         }

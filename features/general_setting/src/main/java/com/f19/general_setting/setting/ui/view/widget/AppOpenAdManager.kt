@@ -57,7 +57,6 @@ class AppOpenAdManager(private val context: Context) {
             context,
             adUnitId,
             adRequest,
-            AppOpenAd.APP_OPEN_AD_ORIENTATION_PORTRAIT,
             object : AppOpenAd.AppOpenAdLoadCallback() {
                 override fun onAdLoaded(ad: AppOpenAd) {
                     Log.d(TAG, "App open ad loaded successfully")

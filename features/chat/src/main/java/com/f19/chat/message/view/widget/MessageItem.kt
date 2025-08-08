@@ -207,8 +207,9 @@ fun MessageItem(
                         } else {
                             // Show MMS as card preview (like LocationPreview)
                             if (message.isMMS && message.attachment != null) {
+                                val attachment = message.attachment
                                 MmsPreview(
-                                    attachment = message.attachment,
+                                    attachment = attachment!!,
                                     modifier = Modifier.wrapContentSize()
                                 )
                             } else {

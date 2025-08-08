@@ -1,5 +1,6 @@
 package com.f19.chat.message.view.widget
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,7 +32,7 @@ fun MmsPreview(
 ) {
     val context = LocalContext.current
     var showImagePreview by remember { mutableStateOf(false) }
-    var selectedImageUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var selectedImageUri by remember { mutableStateOf<String?>(null) }
     
     Box(
         modifier = modifier
@@ -150,7 +151,7 @@ fun MmsPreview(
     // Show image preview dialog
     if (showImagePreview && selectedImageUri != null) {
         ImagePreviewScreen(
-            imageUri = selectedImageUri!!,
+            imageUri = Uri.parse(selectedImageUri!!),
             onDismiss = {
                 showImagePreview = false
                 selectedImageUri = null

@@ -26,7 +26,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.hilt.android)
     kapt(libs.hilt.android.compiler)
-    implementation("com.google.code.gson:gson:2.13.1")
+    implementation(libs.gson)
     implementation(project(":core:model"))
     implementation(project(":core:network"))
     implementation (libs.squareup.okhttp3)

@@ -37,25 +37,35 @@ import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.contacts.Contact
-import com.f19.chat.message.data.Attachment
 import com.f19.chat.message.data.Message
 import com.f19.chat.message.data.MessageAttachment
+import com.f19.model.Attachment
 import com.f19.chat.message.data.SimInfo
 import com.f19.chat.message.data.ThreadItem
 import com.f19.common.BlockedNumbersManager
 import com.f19.common.utils.SmsUtils
+import com.f19.local.repository.CachedMessageLocalRepository
+import com.f19.chat.message.data.MessageStatusItem
+import kotlinx.coroutines.flow.asStateFlow
 
 
 // BroadcastReceiver để xử lý SMS sent status
 class SmsStatusSentReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
+        android.util.Log.d("SmsStatusSentReceiver", "Received broadcast: ${intent?.action}")
+        android.util.Log.d("SmsStatusSentReceiver", "Result code: $resultCode")
+        
         if (context == null || intent == null) return
         
         val resultCode = resultCode
         val messageUri = intent.data
         
+        android.util.Log.d("SmsStatusSentReceiver", "Message URI: $messageUri")
+        
         if (messageUri != null) {
             val messageId = messageUri.lastPathSegment
+            android.util.Log.d("SmsStatusSentReceiver", "Message ID: $messageId")
+            
             if (messageId != null) {
                 val type = if (resultCode == android.app.Activity.RESULT_OK) {
                     android.provider.Telephony.Sms.MESSAGE_TYPE_SENT
@@ -71,9 +81,11 @@ class SmsStatusSentReceiver : BroadcastReceiver() {
                     
                     if (resultCode == android.app.Activity.RESULT_OK) {
                         // Gửi thành công - thêm ThreadSent
+                        android.util.Log.d("SmsStatusSentReceiver", "Posting SmsSentEvent for: $messageId")
                         EventBus.getDefault().post(SmsSentEvent(messageId))
                     } else {
                         // Gửi thất bại - thêm ThreadError
+                        android.util.Log.d("SmsStatusSentReceiver", "Posting SmsFailedEvent for: $messageId")
                         EventBus.getDefault().post(SmsFailedEvent(messageId))
                     }
                     
@@ -113,10 +125,10 @@ data class SmsFailedEvent(val messageId: String)
 // Event để xử lý SMS gửi thành công
 data class SmsSentEvent(val messageId: String)
 
-// Constants cho SMS delivery (giống Messages app)
+// Constants cho SMS delivery
 object SendStatusReceiver {
-    const val SMS_SENT_ACTION = "org.fossify.messages.SMS_SENT"
-    const val SMS_DELIVERED_ACTION = "org.fossify.messages.SMS_DELIVERED"
+    const val SMS_SENT_ACTION = "com.f19.truecaller.SMS_SENT"
+    const val SMS_DELIVERED_ACTION = "com.f19.truecaller.SMS_DELIVERED"
     const val EXTRA_SUB_ID = "subId"
 }
 
@@ -128,7 +140,8 @@ object MessageConstants {
 @HiltViewModel
 class MessageViewModel @Inject constructor(
     private val context: Context,
-    private val savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle,
+    private val messageCacheRepository: CachedMessageLocalRepository
 ) : ViewModel() {
 
     private val _hasSmsPermission = MutableStateFlow(hasPermission())
@@ -189,6 +202,10 @@ class MessageViewModel @Inject constructor(
 
     // Cache cho contact names để tăng tốc độ
     private val contactNameCache = mutableMapOf<String, String>()
+    
+    // Thêm StateFlow cho status items
+    private val _messageStatusItems = MutableStateFlow<List<MessageStatusItem>>(emptyList())
+    val messageStatusItems: StateFlow<List<MessageStatusItem>> = _messageStatusItems.asStateFlow()
 
     init {
         loadContacts()
@@ -198,35 +215,32 @@ class MessageViewModel @Inject constructor(
     
     @Subscribe
     fun onSmsFailed(event: SmsFailedEvent) {
-        // Cập nhật tin nhắn thành FAILED và thêm ThreadError
-        _messages.value = _messages.value.map { 
-            if (it.id == event.messageId) it.copy(type = Telephony.Sms.MESSAGE_TYPE_FAILED, isFailed = true) else it 
+        android.util.Log.d("MessageViewModel", "Received SmsFailedEvent: ${event.messageId}")
+        viewModelScope.launch {
+            // Cập nhật tin nhắn thành FAILED
+            _messages.value = _messages.value.map { 
+                if (it.id == event.messageId) it.copy(type = Telephony.Sms.MESSAGE_TYPE_FAILED, isFailed = true) else it 
+            }
+            // Update status items và cache
+            updateMessageStatusItems(_messages.value)
+            messageCacheRepository.updateMessageStatus(event.messageId, "FAILED")
+            android.util.Log.d("MessageViewModel", "Message failed: ${event.messageId}")
         }
-        // Thêm ThreadError
-        val message = _messages.value.find { it.id == event.messageId }
-        if (message != null) {
-            _threadItems.value = _threadItems.value + ThreadItem.ThreadError(event.messageId, message.text)
-        }
-        // Xóa ThreadSending
-        _threadItems.value = _threadItems.value.filter { 
-            it !is ThreadItem.ThreadSending || it.messageId != event.messageId 
-        }
-        android.util.Log.d("MessageViewModel", "Message failed: ${event.messageId}")
     }
     
     @Subscribe
     fun onSmsSent(event: SmsSentEvent) {
-        // Cập nhật tin nhắn thành SENT và thêm ThreadSent
-        _messages.value = _messages.value.map { 
-            if (it.id == event.messageId) it.copy(type = Telephony.Sms.MESSAGE_TYPE_SENT, status = Telephony.Sms.STATUS_COMPLETE) else it 
+        android.util.Log.d("MessageViewModel", "Received SmsSentEvent: ${event.messageId}")
+        viewModelScope.launch {
+            // Cập nhật tin nhắn thành SENT
+            _messages.value = _messages.value.map { 
+                if (it.id == event.messageId) it.copy(type = Telephony.Sms.MESSAGE_TYPE_SENT, status = Telephony.Sms.STATUS_COMPLETE) else it 
+            }
+            // Update status items và cache
+            updateMessageStatusItems(_messages.value)
+            messageCacheRepository.updateMessageStatus(event.messageId, "SENT")
+            android.util.Log.d("MessageViewModel", "Message sent successfully: ${event.messageId}")
         }
-        // Thêm ThreadSent
-        _threadItems.value = _threadItems.value + ThreadItem.ThreadSent(event.messageId, true)
-        // Xóa ThreadSending
-        _threadItems.value = _threadItems.value.filter { 
-            it !is ThreadItem.ThreadSending || it.messageId != event.messageId 
-        }
-        android.util.Log.d("MessageViewModel", "Message sent successfully: ${event.messageId}")
     }
 
     private fun loadContacts() {
@@ -317,8 +331,19 @@ class MessageViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
+            
             if (hasPermission()) {
                 try {
+                    // 1. Load từ cache trước (nhanh)
+                    val cachedMessages = messageCacheRepository.getCachedMessages(threadId)
+                    if (cachedMessages.isNotEmpty()) {
+                        _messages.value = cachedMessages
+                        updateMessageStatusItems(cachedMessages)
+                        // Auto scroll ngay lập tức
+                        scrollToBottom()
+                    }
+                    
+                    // 2. Sync với SMS provider (background)
                     withContext(Dispatchers.IO) {
                         // Lấy số điện thoại trước (có thể null cho threadId mới)
                         val phoneNumber = getPhoneNumberFromThreadId(threadId)
@@ -393,13 +418,18 @@ class MessageViewModel @Inject constructor(
                         messages.addAll(mmsMessages)
                         
                         // Giới hạn số lượng tin nhắn như project Messages gốc
-                        if (messages.size > MessageConstants.MESSAGES_LIMIT) {
-                            _messages.value = messages.takeLast(MessageConstants.MESSAGES_LIMIT)
+                        val finalMessages = if (messages.size > MessageConstants.MESSAGES_LIMIT) {
+                            messages.takeLast(MessageConstants.MESSAGES_LIMIT)
                         } else {
-                            _messages.value = messages
+                            messages
                         }
                         
-                        Log.d("MessageViewModel", "Loaded ${messages.size} messages for thread $threadId")
+                        // Update cache và UI
+                        messageCacheRepository.cacheMessages(finalMessages, threadId)
+                        _messages.value = finalMessages
+                        updateMessageStatusItems(finalMessages)
+                        
+                        Log.d("MessageViewModel", "Loaded ${finalMessages.size} messages for thread $threadId")
                     }
                 } catch (e: Exception) {
                     _error.value = "Lỗi khi tải tin nhắn: ${e.message}"
@@ -652,8 +682,11 @@ class MessageViewModel @Inject constructor(
                 Log.d("MessageViewModel", "Created message with OUTBOX type: id=$messageId")
                 _messages.value = _messages.value + newMessage
                 
-                // Thêm ThreadSending để hiển thị "đang gửi"
-                _threadItems.value = _threadItems.value + ThreadItem.ThreadSending(messageId)
+                // Update status items để hiển thị animation
+                updateMessageStatusItems(_messages.value)
+                
+                // Cache message mới
+                messageCacheRepository.cacheMessages(listOf(newMessage), threadId)
 
                 if (parts.size > 1) {
                     // Gửi tin nhắn dài (multipart SMS)
@@ -690,8 +723,8 @@ class MessageViewModel @Inject constructor(
                         _messages.value = _messages.value.map { 
                             if (it.id == messageId) it.copy(type = Telephony.Sms.MESSAGE_TYPE_FAILED, isFailed = true) else it 
                         }
-                        // Thêm ThreadError
-                        _threadItems.value = _threadItems.value + ThreadItem.ThreadError(messageId, text)
+                        updateMessageStatusItems(_messages.value)
+                        messageCacheRepository.updateMessageStatus(messageId, "FAILED")
                         throw e
                     }
                 } else {
@@ -719,8 +752,8 @@ class MessageViewModel @Inject constructor(
                         _messages.value = _messages.value.map { 
                             if (it.id == messageId) it.copy(type = Telephony.Sms.MESSAGE_TYPE_FAILED, isFailed = true) else it 
                         }
-                        // Thêm ThreadError
-                        _threadItems.value = _threadItems.value + ThreadItem.ThreadError(messageId, text)
+                        updateMessageStatusItems(_messages.value)
+                        messageCacheRepository.updateMessageStatus(messageId, "FAILED")
                         throw e
                     }
                 }
@@ -910,6 +943,50 @@ class MessageViewModel @Inject constructor(
     }
 
 
+    // Hàm update status items
+    private fun updateMessageStatusItems(messages: List<Message>) {
+        val statusItems = mutableListOf<MessageStatusItem>()
+        
+        messages.forEach { message ->
+            // Thêm date separator nếu cần
+            if (shouldAddDateSeparator(message, messages)) {
+                statusItems.add(MessageStatusItem.DateTimeItem(message.timestamp))
+            }
+            
+            // Thêm message item
+            statusItems.add(MessageStatusItem.MessageItem(message))
+            
+            // Thêm status items dựa trên trạng thái
+            when {
+                message.isFailed -> {
+                    statusItems.add(MessageStatusItem.ErrorItem(message.id, "Gửi thất bại"))
+                }
+                message.type == Telephony.Sms.MESSAGE_TYPE_OUTBOX -> {
+                    statusItems.add(MessageStatusItem.SendingItem(message.id))
+                }
+                message.type == Telephony.Sms.MESSAGE_TYPE_SENT -> {
+                    statusItems.add(MessageStatusItem.SentItem(message.id, true))
+                }
+            }
+        }
+        
+        _messageStatusItems.value = statusItems
+    }
+    
+    private fun shouldAddDateSeparator(message: Message, messages: List<Message>): Boolean {
+        val messageIndex = messages.indexOf(message)
+        if (messageIndex == 0) return true
+        
+        val prevMessage = messages[messageIndex - 1]
+        val timeDiff = message.timestamp - prevMessage.timestamp
+        return timeDiff > 300000 // 5 phút
+    }
+    
+    // Hàm scroll to bottom
+    private fun scrollToBottom() {
+        // Sẽ được implement trong MessageScreen
+    }
+    
     override fun onCleared() {
         super.onCleared()
         EventBus.getDefault().unregister(this)

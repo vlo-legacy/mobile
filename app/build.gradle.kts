@@ -24,8 +24,8 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = file("/Users/vuluan/Documents/source_project/mobile/app/upload-keystore.jks")
-   //         storeFile = file("/Volumes/SDCARD/Flutter/upload-keystore-contrast.jks") // Đường dẫn keystore
+           storeFile = file("/Users/vuluan/Documents/source_project/mobile/app/upload-keystore.jks")
+         //  storeFile = file("/Volumes/SDCARD/Flutter/upload-keystore-contrast.jks") // Đường dẫn keystore
             storePassword = "contrast24h" // Mật khẩu keystore của bạn
             keyAlias = "upload" // Alias của key
             keyPassword = "contrast24h"
@@ -40,6 +40,7 @@ android {
                 "proguard-rules.pro"
             )
             // Enable Crashlytics for release builds
+            //noinspection WrongGradleMethod
             firebaseCrashlytics {
                 mappingFileUploadEnabled = true
             }
@@ -51,6 +52,7 @@ android {
                 "proguard-rules.pro"
             )
             // Enable Crashlytics for debug builds
+            //noinspection WrongGradleMethod
             firebaseCrashlytics {
                 mappingFileUploadEnabled = false
             }

@@ -37,6 +37,6 @@ dependencies {
     // Gson
     implementation(libs.gson)
 // OkHttp Logging Interceptor (đã có trong NetworkModule)
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+    implementation(libs.squareup.okhttp3)
+    implementation(libs.squareup.okhttp3.logging.interceptor)
 }

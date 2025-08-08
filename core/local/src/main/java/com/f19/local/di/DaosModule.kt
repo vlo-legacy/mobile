@@ -10,6 +10,8 @@ import com.f19.local.dao.QuoteDAO
 import com.f19.local.dao.QuoteDatabase
 import com.f19.local.dao.UserSettingDAO
 import com.f19.local.dao.UserSettingDatabase
+import com.f19.local.dao.CachedMessageDAO
+import com.f19.local.dao.CachedMessageDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -46,5 +48,11 @@ object DaosModule {
     @Singleton
     fun provideFavoriteContactDAO(database: FavoriteContactDatabase): FavoriteContactDAO {
         return database.favoriteContactDAO()
+    }
+
+    @Provides
+    @Singleton
+    fun provideCachedMessageDao(database: CachedMessageDatabase): CachedMessageDAO {
+        return database.cachedMessageDao()
     }
 }

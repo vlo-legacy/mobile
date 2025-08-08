@@ -11,6 +11,7 @@ import com.f19.local.dao.ContactVloBlockDatabase
 import com.f19.local.dao.FavoriteContactDatabase
 import com.f19.local.dao.QuoteDatabase
 import com.f19.local.dao.UserSettingDatabase
+import com.f19.local.dao.CachedMessageDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -94,6 +95,18 @@ object DatabaseModule {
             context,
             BlockByCountryDatabase::class.java,
             "block_by_country_database.db"
+        ).build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideCachedMessageDatabase(
+        @ApplicationContext context: Context
+    ): CachedMessageDatabase {
+        return Room.databaseBuilder(
+            context,
+            CachedMessageDatabase::class.java,
+            "cached_message_database"
         ).build()
     }
 }

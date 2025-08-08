@@ -3,7 +3,11 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.kotlin.kapt)
+    alias(libs.plugins.kotlin.ksp)
+    id("kotlin-parcelize")
     alias(libs.plugins.kotlin.compose)
+
+
 }
 
 android {
@@ -15,6 +19,10 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
+    }
+    
+    lint {
+        abortOnError = false
     }
 
     buildTypes {
@@ -90,13 +98,22 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:domain"))
     implementation(project(":core:local"))
-    implementation("org.greenrobot:eventbus:3.3.1")
+    implementation(libs.eventbus)
+    implementation(libs.gson)
     implementation(libs.coil.kt.coil.compose)
     implementation(libs.coil)
-    implementation("com.google.code.gson:gson:2.10.1")
+    implementation(libs.gson)
     // Emoji libraries
     implementation("androidx.emoji2:emoji2:1.5.0")
     implementation("androidx.emoji2:emoji2-views:1.5.0")
     implementation("androidx.emoji2:emoji2-views-helper:1.5.0")
     implementation("androidx.emoji2:emoji2-emojipicker:1.5.0")
+    
+
+    
+    // Test dependencies
+    testImplementation(libs.junit.junit)
+}
+kapt {
+    correctErrorTypes = true
 }

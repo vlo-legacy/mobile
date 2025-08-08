@@ -1,6 +1,7 @@
 [versions]
 agp = "8.9.2"
 appUpdate = "2.1.0"
+appUpdateKtx = "2.1.0"
 appUpdateKtxVersion = "2.1.0"
 assetDelivery = "2.3.0"
 coilCompose = "3.1.0"
@@ -9,6 +10,7 @@ coilComposeVersion = "2.7.0"
 coilVersion = "2.7.0"
 constraintlayoutCompose = "1.1.1"
 converterGson = "2.11.0"
+converterScalarsVersion = "2.11.0"
 core = "2.0.3"
 datastorePreferences = "1.1.7"
 desugar_jdk_libsVersion = "2.1.5"
@@ -16,7 +18,9 @@ featureDelivery = "2.1.0"
 firebaseBom = "34.0.0"
 firebaseBomVersion = "34.0.0"
 firebaseMessaging = "24.1.1"
+firebaseMessagingVersion = "24.1.1"
 hiltAndroid = "2.56"
+hiltCompilerVersion = "2.48"
 hiltNavigationCompose = "1.2.0"
 kotlin = "2.1.10"
 coreKtx = "1.16.0"
@@ -34,6 +38,7 @@ material3 = "1.3.2"
 materialIconsCore = "1.7.8"
 navigationCompose = "2.9.3"
 lifecycle = "2.8.7"
+playServicesAdsVersion = "24.5.0"
 retrofit = "3.0.0"
 hilt = "2.56"
 review = "2.0.2"
@@ -91,6 +96,7 @@ androidx-material-icons-extended = { module = "androidx.compose.material:materia
 androidx-material3-adaptive-navigation-suite = { module = "androidx.compose.material3:material3-adaptive-navigation-suite" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 app-update = { module = "com.google.android.play:app-update", version.ref = "appUpdate" }
+app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "appUpdateKtx" }
 asset-delivery = { module = "com.google.android.play:asset-delivery", version.ref = "assetDelivery" }
 coil = { module = "io.coil-kt:coil", version.ref = "coilVersion" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
@@ -98,6 +104,7 @@ coil-compose-svg = { module = "io.coil-kt.coil3:coil-svg", version.ref = "coilCo
 coil-compose-base = { module = "io.coil-kt:coil-compose-base", version.ref = "coilComposeBaseVersion" }
 coil-kt-coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coilComposeVersion" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coilCompose" }
+converter-scalars = { module = "com.squareup.retrofit2:converter-scalars", version.ref = "converterScalarsVersion" }
 core = { module = "com.google.android.play:core", version.ref = "core" }
 desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libsVersion" }
 feature-delivery = { module = "com.google.android.play:feature-delivery", version.ref = "featureDelivery" }
@@ -106,6 +113,8 @@ firebase-config-ktx = { module = "com.google.firebase:firebase-config-ktx", vers
 firebase-analytics = { module = "com.google.firebase:firebase-analytics"}
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-vertexai = { module = "com.google.firebase:firebase-vertexai" }
+google-firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebaseMessagingVersion" }
+hilt-compiler = { module = "com.google.dagger:hilt-compiler", version.ref = "hiltCompilerVersion" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
@@ -124,6 +133,7 @@ kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-cor
 kotlinx-serialization-json-jvm = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm", version.ref = "kotlinxSerializationJsonJvmVersion" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 material3 = { module = "androidx.compose.material3:material3", version.ref = "material3" }
+play-services-ads = { module = "com.google.android.gms:play-services-ads", version.ref = "playServicesAdsVersion" }
 retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 converter-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "converterGson" }
 gson = { module = "com.google.code.gson:gson", version.ref = "gson" }

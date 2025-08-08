@@ -34,11 +34,11 @@ android {
 }
 
 dependencies {
-    implementation("com.google.firebase:firebase-messaging:24.1.1")
+    implementation(libs.google.firebase.messaging)
 
     // Optional - Nếu bạn muốn dùng Hilt để inject dependencies vào service
-    implementation("com.google.dagger:hilt-android:2.48")
-    kapt("com.google.dagger:hilt-compiler:2.48")
+    implementation(libs.hilt.android)
+    kapt(libs.hilt.compiler)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
