@@ -155,8 +155,8 @@ class MyProfileViewModel @Inject constructor(
     private fun updatePrivateMode(isPrivate: Boolean) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
-            updatePrivateModeUseCase.execute().onSuccess { response ->
-                if (response.code==200) {
+            updatePrivateModeUseCase.execute(isPrivate).onSuccess { response ->
+                if (response.success) {
                     updateProfile { it.copy(private = isPrivate) }
                     _state.update {
                         it.copy(

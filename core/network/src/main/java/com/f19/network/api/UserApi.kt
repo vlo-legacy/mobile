@@ -120,8 +120,9 @@ interface UserApi {
     suspend fun changeAvatar(
         @Part image: MultipartBody.Part
     ): UpdateAvatarResponse
-    @POST("v1/profiles/me/private-mode")
+    @POST("v1/profiles/me/private-mode/{private}")
     suspend fun updatePrivateMode(
+        @Path("private") private: String,
     ): UpdateAvatarResponse
     @GET("v1/view-histories/view-me")
     suspend fun getViewedUser(

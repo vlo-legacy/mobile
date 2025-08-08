@@ -67,6 +67,7 @@ import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import coil3.svg.SvgDecoder
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import androidx.compose.ui.focus.onFocusChanged
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -534,6 +535,12 @@ fun PhoneNumberTextField(
     onEvent: (CheckPhoneScreenEvent) -> Unit,
     onShowSheet: () -> Unit
 ) {
+    var isFocused by remember { mutableStateOf(false) }
+    val borderColor = when {
+        showError -> Color(0xFFE82B2E)
+        isFocused -> Color(0xFF24A85D)
+        else -> Color(0x0D000000)
+    }
 
     Column {
         Row(
@@ -542,7 +549,7 @@ fun PhoneNumberTextField(
                 .background(Color(0x40ADA4A4), RoundedCornerShape(24.dp))
                 .border(
                     1.dp,
-                    if (showError) Color(0xFFE82B2E) else Color.Transparent,
+                    borderColor,
                     RoundedCornerShape(24.dp)
                 )
                 .padding(16.dp),
@@ -616,7 +623,9 @@ fun PhoneNumberTextField(
                     }
                 },
 
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .onFocusChanged { focusState -> isFocused = focusState.isFocused },
                 decorationBox = { innerTextField ->
                     Box {
                         if (phoneNumber.isEmpty()) {

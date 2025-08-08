@@ -92,7 +92,7 @@ class GeneralSettingViewModel @Inject constructor(
             lastVotedAt = userProfile.lastVotedAt,
             relationships = userProfile.relationships,
             socialNetworks = userProfile.socialNetworks,
-            private = userProfile.private
+            privateView = userProfile.private
         )
     }
 
@@ -344,7 +344,7 @@ class GeneralSettingViewModel @Inject constructor(
                                     socialMediaLinkName = net.socialMediaLinkName ?: ""
                                 )
                             } ?: emptyList(),
-                            private = data.private ?: false
+                            private = data.privateView ?: false
                         )
                         ProfileManager.updateProfile(userProfile)
                     }
