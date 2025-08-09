@@ -24,5 +24,6 @@ android {
 }
 
 dependencies {
-
+    // Needed for Material theme attributes like ?attr/colorOnSurface referenced in resources
+    implementation(libs.material3)
 }
