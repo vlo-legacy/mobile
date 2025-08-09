@@ -24,11 +24,11 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = file("/Users/vuluan/Documents/source_project/mobile/app/upload-keystore.jks")
+            storeFile = file("keystore.jks")
    //         storeFile = file("/Volumes/SDCARD/Flutter/upload-keystore-contrast.jks") // Đường dẫn keystore
-            storePassword = "contrast24h" // Mật khẩu keystore của bạn
-            keyAlias = "upload" // Alias của key
-            keyPassword = "contrast24h"
+            storePassword = "vlo2025" // Mật khẩu keystore của bạn
+            keyAlias = "vlo" // Alias của key
+            keyPassword = "vlo2025"
         }
     }
     buildTypes {
