@@ -104,4 +104,5 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object ReportPhoneLog : Destination(path = "report_phone_log") {
         const val phoneNumber = "phoneNumber"
     }
+    data object ContactToFavourite : Destination(path = "contact_to_favourite"){}
 }

@@ -27,7 +27,6 @@ interface ContactVloApi {
     suspend fun getBlockedContacts(
         @Query("page") page: Int = 0,
         @Query("size") size: Int = 10,
-        @Query("sort") sort: String = "phone"
     ): GetBlockedContactsResponse
 
     @GET("v1/contacts/favorite?page=0&size=1000")

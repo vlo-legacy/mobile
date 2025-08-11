@@ -115,6 +115,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import com.f19.domain.repository.ContactRepository
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -450,4 +451,12 @@ object DomainModule {
         contactVloRepository: ContactVloRepository,
     ): SetGivenNameUseCase =
         SetGivenNameUseCaseImpl(contactVloRepository)
+    
+    @Provides
+    @Singleton
+    fun provideContactRepository(
+        @ApplicationContext context: Context
+    ): ContactRepository {
+        return ContactRepository(context)
+    }
 }

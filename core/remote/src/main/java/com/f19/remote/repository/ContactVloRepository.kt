@@ -17,7 +17,7 @@ import com.f19.model.response.RemoveFavoriteContactResponse
 import com.f19.model.response.SetGivenNameResponse
 
 interface ContactVloRepository {
-    suspend fun getBlockedContacts(page: Int = 0, size: Int = 10, sort: String = "phone"): GetBlockedContactsResponse
+    suspend fun getBlockedContacts(page: Int = 0, size: Int = 10,): GetBlockedContactsResponse
 
     suspend fun getFavoriteContacts(): GetFavoriteContactsResponse
     

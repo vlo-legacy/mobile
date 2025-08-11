@@ -48,10 +48,9 @@ class GetBlockedContactsImpl @Inject constructor(
     override suspend fun execute(
         page: Int,
         size: Int,
-        sort: String
     ): Result<GetBlockedContactsResponse> {
         return try {
-            val response = repo.getBlockedContacts(page, size, sort)
+            val response = repo.getBlockedContacts(page, size)
             if (response.success) {
                 // Đồng bộ database local với dữ liệu từ server
                 try {

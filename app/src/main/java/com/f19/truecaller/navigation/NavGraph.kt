@@ -37,6 +37,7 @@ import com.f19.chat.setting_password_mesage.navigation.settingPasswordMessage
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.contact_to_favourite.navigation.contactToFavourite
 import com.f19.general_setting.add_black_list_account_number.navigation.addBlackListAccountNumber
 import com.f19.general_setting.advanced_blocking.navigation.advancedBlocking
 import com.f19.general_setting.black_list_account_number.navigation.blackListAccountNumber
@@ -128,6 +129,7 @@ fun NavGraph(
             reportPhone(navController = navHostController)
             addContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
             reportPhoneLog(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            contactToFavourite(navController = navHostController,snackbarViewModel=snackbarViewModel)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,

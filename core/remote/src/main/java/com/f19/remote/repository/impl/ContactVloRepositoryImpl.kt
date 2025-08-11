@@ -23,12 +23,11 @@ class ContactVloRepositoryImpl @Inject constructor(
     private val contactVloApi: ContactVloApi
 ) : ContactVloRepository {
     
-    override suspend fun getBlockedContacts(
+    override suspend fun getBlockedContacts( 
         page: Int,
-        size: Int,
-        sort: String
+        size: Int
     ): GetBlockedContactsResponse {
-        return contactVloApi.getBlockedContacts(page, size, sort)
+        return contactVloApi.getBlockedContacts(page, size)
     }
 
     override suspend fun getFavoriteContacts(): GetFavoriteContactsResponse =

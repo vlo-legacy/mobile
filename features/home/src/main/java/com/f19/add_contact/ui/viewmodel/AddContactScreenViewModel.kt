@@ -4,12 +4,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.add_contact.ui.state.AddContactScreenState
 import com.f19.add_contact.ui.event.AddContactScreenEvent
+import com.f19.call.model.Events
+import com.f19.domain.repository.ContactRepository
+import com.f19.domain.repository.ContactData
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.greenrobot.eventbus.EventBus
+import javax.inject.Inject
 
-class AddContactScreenViewModel : ViewModel() {
+@HiltViewModel
+class AddContactScreenViewModel @Inject constructor(
+    private val contactRepository: ContactRepository
+) : ViewModel() {
 
     private val _state = MutableStateFlow(AddContactScreenState())
     val state: StateFlow<AddContactScreenState> = _state.asStateFlow()
@@ -17,19 +27,54 @@ class AddContactScreenViewModel : ViewModel() {
     fun handleEvent(event: AddContactScreenEvent) {
         when (event) {
             is AddContactScreenEvent.UpdateFirstName -> {
-                _state.value = _state.value.copy(firstName = event.firstName)
+                _state.value = _state.value.copy(
+                    firstName = event.firstName,
+                    firstNameError = null // Clear error when user types
+                )
             }
             is AddContactScreenEvent.UpdateLastName -> {
                 _state.value = _state.value.copy(lastName = event.lastName)
             }
             is AddContactScreenEvent.UpdatePhoneNumber -> {
-                _state.value = _state.value.copy(phoneNumber = event.phoneNumber)
+                _state.value = _state.value.copy(
+                    phoneNumber = event.phoneNumber,
+                    phoneNumberError = null // Clear error when user types
+                )
             }
             is AddContactScreenEvent.UpdateCountryCode -> {
                 _state.value = _state.value.copy(countryCode = event.countryCode)
             }
             is AddContactScreenEvent.SaveContact -> {
                 saveContact()
+            }
+            is AddContactScreenEvent.ShowImagePickerBottomSheet -> {
+                _state.value = _state.value.copy(showImagePickerBottomSheet = true)
+            }
+            is AddContactScreenEvent.HideImagePickerBottomSheet -> {
+                _state.value = _state.value.copy(showImagePickerBottomSheet = false)
+            }
+            is AddContactScreenEvent.TakePhoto -> {
+                // Camera functionality is handled in the UI layer
+                _state.value = _state.value.copy(showImagePickerBottomSheet = false)
+            }
+            is AddContactScreenEvent.ChooseFromGallery -> {
+                // Gallery picker functionality is handled in the UI layer
+                _state.value = _state.value.copy(showImagePickerBottomSheet = false)
+            }
+            is AddContactScreenEvent.DeleteCurrentPhoto -> {
+                _state.value = _state.value.copy(
+                    profileImageUri = null,
+                    showImagePickerBottomSheet = false
+                )
+            }
+            is AddContactScreenEvent.UpdateProfileImage -> {
+                _state.value = _state.value.copy(profileImageUri = event.imageUri)
+            }
+            is AddContactScreenEvent.ShowPermissionDeniedDialog -> {
+                _state.value = _state.value.copy(showPermissionDeniedDialog = true)
+            }
+            is AddContactScreenEvent.HidePermissionDeniedDialog -> {
+                _state.value = _state.value.copy(showPermissionDeniedDialog = false)
             }
         }
     }
@@ -39,30 +84,69 @@ class AddContactScreenViewModel : ViewModel() {
             _state.value = _state.value.copy(isLoading = true, error = null)
             
             try {
-                // TODO: Implement contact saving logic
-                // For now, just simulate a delay
-                kotlinx.coroutines.delay(1000)
-                
                 // Validate required fields
                 val currentState = _state.value
-                if (currentState.firstName.isBlank()) {
+                var hasError = false
+                
+                // Validate first name
+                if (currentState.firstName.trim().isBlank()) {
+                    _state.value = currentState.copy(
+                        firstNameError = "Trường này không được để trống"
+                    )
+                    hasError = true
+                }
+                
+                // Validate phone number
+                if (currentState.phoneNumber.trim().isBlank()) {
+                    _state.value = currentState.copy(
+                        phoneNumberError = "Trường này không được để trống"
+                    )
+                    hasError = true
+                }
+                
+                if (hasError) {
+                    _state.value = _state.value.copy(isLoading = false)
+                    return@launch
+                }
+                
+
+                
+                // Check if contact already exists
+                val contactExists = contactRepository.checkContactExists(currentState.phoneNumber)
+                if (contactExists) {
                     _state.value = currentState.copy(
                         isLoading = false,
-                        error = "Tên là bắt buộc"
+                        error = "Số điện thoại này đã tồn tại trong danh bạ"
                     )
                     return@launch
                 }
                 
-                if (currentState.phoneNumber.isBlank()) {
-                    _state.value = currentState.copy(
-                        isLoading = false,
-                        error = "Số điện thoại là bắt buộc"
-                    )
-                    return@launch
-                }
+                // Create contact data
+                val contactData = ContactData(
+                    firstName = currentState.firstName.trim(),
+                    lastName = currentState.lastName.trim(),
+                    phoneNumber = currentState.phoneNumber.trim(),
+                    profileImageUri = currentState.profileImageUri
+                )
                 
-                // TODO: Save contact to database
-                _state.value = currentState.copy(isLoading = false)
+                // Save contact to device contacts
+                val result = contactRepository.saveContact(contactData)
+                result.fold(
+                    onSuccess = {
+                        _state.value = currentState.copy(
+                            isLoading = false,
+                            success = "Thêm vào danh bạ thành công"
+                        )
+                        EventBus.getDefault().post(Events.RefreshContacts)
+                        // TODO: Navigate back or show success message
+                    },
+                    onFailure = { exception ->
+                        _state.value = currentState.copy(
+                            isLoading = false,
+                            error = "Không thể lưu liên hệ: ${exception.message}"
+                        )
+                    }
+                )
                 
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
@@ -71,5 +155,9 @@ class AddContactScreenViewModel : ViewModel() {
                 )
             }
         }
+    }
+
+    fun clearMessage() {
+        _state.update { it.copy(error = null, success = null) }
     }
 } 

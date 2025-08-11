@@ -8,6 +8,7 @@ import com.f19.block_phone_vlo.ui.event.BlockPhoneVloEvent
 import com.f19.block_phone_vlo.ui.state.BlockPhoneVloState
 import com.f19.block_phone_vlo.ui.state.CountryData
 import com.f19.call.extensions.formatPhoneNumber
+import com.f19.call.model.Events
 import com.f19.common.utils.HashUtils
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 @HiltViewModel
@@ -205,6 +207,7 @@ class BlockPhoneVloViewModel @Inject constructor(
                 contactId = phoneNumber,
                 nickname = if(_uiState.value.contactName.isEmpty()) phoneNumber else _uiState.value.contactName,
                 primaryPhone = phoneNumber,
+                fileAs = if(_uiState.value.contactName.isEmpty()) phoneNumber else _uiState.value.contactName,
             )
             
             // Gọi API để thêm số vào danh sách chặn
@@ -219,6 +222,9 @@ class BlockPhoneVloViewModel @Inject constructor(
                             error = null
                         ) 
                     }
+                    // Gửi event để thông báo cho PhoneScreen refresh danh sách
+                    EventBus.getDefault().post(Events.RefreshBlockedContacts)
+                    Log.d("BlockPhoneVloViewModel", "Posted RefreshBlockedContacts event after adding blocked contact")
                 }
                 .onFailure { exception ->
                     _uiState.update { 
@@ -242,6 +248,9 @@ class BlockPhoneVloViewModel @Inject constructor(
                     // Refresh danh sách blocked contacts
                     getBlockedPhone()
                     _uiState.update { it.copy(isLoading = false, success = response.message) }
+                    // Gửi event để thông báo cho PhoneScreen refresh danh sách
+                    EventBus.getDefault().post(Events.RefreshBlockedContacts)
+                    Log.d("BlockPhoneVloViewModel", "Posted RefreshBlockedContacts event after removing blocked contact")
                 }
                 .onFailure { exception ->
                     _uiState.update { 

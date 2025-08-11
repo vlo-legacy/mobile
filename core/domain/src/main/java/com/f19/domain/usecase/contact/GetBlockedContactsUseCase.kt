@@ -7,7 +7,7 @@ import com.f19.model.response.GetBlockedContactsResponse
 import com.f19.model.response.RemoveBlockedContactResponse
 
 interface GetBlockedContactsUseCase {
-    suspend fun execute(page: Int = 0, size: Int = 10, sort: String = "phone"): Result<GetBlockedContactsResponse>
+    suspend fun execute(page: Int = 0, size: Int = 10): Result<GetBlockedContactsResponse>
     suspend fun saveBlockedContacts(contacts: List<BlockedContact>)
     suspend fun getBlockedContacts(): Result<List<BlockedContact>>
     suspend fun createBlockedContact(request: CreateContactRequest): Result<CreateBlockedContactResponse>

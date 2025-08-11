@@ -68,7 +68,7 @@ class ContactsScreenViewModel @Inject constructor(
         }
     }
 
-    private fun fetchBlockedContactsVlo() {
+     fun fetchBlockedContactsVlo() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
@@ -85,12 +85,21 @@ class ContactsScreenViewModel @Inject constructor(
 
     private fun buildSectionMap() {
         sectionMap.clear()
-        _uiState.value.allContacts.forEachIndexed { index, contact ->
-            val firstChar = contact.name.firstOrNull()?.uppercaseChar() ?: return@forEachIndexed
-            // Chỉ lấy ký tự đầu tiên chưa có trong map
-            if (firstChar !in sectionMap) {
-                sectionMap[firstChar] = index
+        var currentIndex = 0
+        
+        val groupedContacts = _uiState.value.allContacts
+            .groupBy { contact ->
+                contact.name.firstOrNull()?.uppercaseChar() ?: '#'
             }
+            .toSortedMap()
+        
+        groupedContacts.forEach { (letter, contacts) ->
+            // Lưu index của header chữ cái
+            sectionMap[letter] = currentIndex
+            currentIndex += 1 // +1 cho header
+            
+            // Cộng thêm số lượng contacts trong nhóm
+            currentIndex += contacts.size
         }
     }
 

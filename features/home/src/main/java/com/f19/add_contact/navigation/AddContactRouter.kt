@@ -17,6 +17,7 @@ fun AddContactRouter(
 ) {
     AddContactScreen(
         navController = navController,
-        viewModel = viewModel
+        viewModel = viewModel,
+        snackbarViewModel
     )
 } 
