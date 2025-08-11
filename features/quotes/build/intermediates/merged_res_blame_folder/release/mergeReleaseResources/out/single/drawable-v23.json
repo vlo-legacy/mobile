@@ -1,0 +1,26 @@
+[
+    {
+        "merged": "com.f19.quotes-release-86:/drawable-v23/mtrl_popupmenu_background_overlay.xml",
+        "source": "com.f19.quotes-material-1.12.0-17:/drawable-v23/mtrl_popupmenu_background_overlay.xml"
+    },
+    {
+        "merged": "com.f19.quotes-release-86:/drawable-v23/m3_radiobutton_ripple.xml",
+        "source": "com.f19.quotes-material-1.12.0-17:/drawable-v23/m3_radiobutton_ripple.xml"
+    },
+    {
+        "merged": "com.f19.quotes-release-86:/drawable-v23/m3_tabs_background.xml",
+        "source": "com.f19.quotes-material-1.12.0-17:/drawable-v23/m3_tabs_background.xml"
+    },
+    {
+        "merged": "com.f19.quotes-release-86:/drawable-v23/m3_selection_control_ripple.xml",
+        "source": "com.f19.quotes-material-1.12.0-17:/drawable-v23/m3_selection_control_ripple.xml"
+    },
+    {
+        "merged": "com.f19.quotes-release-86:/drawable-v23/abc_control_background_material.xml",
+        "source": "com.f19.quotes-appcompat-1.7.0-26:/drawable-v23/abc_control_background_material.xml"
+    },
+    {
+        "merged": "com.f19.quotes-release-86:/drawable-v23/m3_tabs_transparent_background.xml",
+        "source": "com.f19.quotes-material-1.12.0-17:/drawable-v23/m3_tabs_transparent_background.xml"
+    }
+]

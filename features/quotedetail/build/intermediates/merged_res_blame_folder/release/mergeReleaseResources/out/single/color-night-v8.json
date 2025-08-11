@@ -1,0 +1,14 @@
+[
+    {
+        "merged": "com.f19.quotedetail-release-89:/color-night-v8/material_timepicker_button_stroke.xml",
+        "source": "com.f19.quotedetail-material-1.12.0-16:/color-night-v8/material_timepicker_button_stroke.xml"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/color-night-v8/material_timepicker_modebutton_tint.xml",
+        "source": "com.f19.quotedetail-material-1.12.0-16:/color-night-v8/material_timepicker_modebutton_tint.xml"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/color-night-v8/material_timepicker_clockface.xml",
+        "source": "com.f19.quotedetail-material-1.12.0-16:/color-night-v8/material_timepicker_clockface.xml"
+    }
+]

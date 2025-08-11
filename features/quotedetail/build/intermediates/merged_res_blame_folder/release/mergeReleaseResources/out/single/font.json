@@ -1,0 +1,74 @@
+[
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_medium_italic.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_medium_italic.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_extra_light.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_extra_light.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_light_italic.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_light_italic.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_extra_light_italic.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_extra_light_italic.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_medium.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_medium.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_extra_bold.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_extra_bold.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_semi_bold.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_semi_bold.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_bold.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_bold.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_thin_italic.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_thin_italic.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_extra_bold_italic.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_extra_bold_italic.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_black.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_black.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_regular.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_regular.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_italic.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_italic.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_light.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_light.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_semi_bold_italic.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_semi_bold_italic.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_black_italic.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_black_italic.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_bold_italic.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_bold_italic.ttf"
+    },
+    {
+        "merged": "com.f19.quotedetail-release-89:/font/fz_poppins_thin.ttf",
+        "source": "com.f19.quotedetail-release-78:/font/fz_poppins_thin.ttf"
+    }
+]

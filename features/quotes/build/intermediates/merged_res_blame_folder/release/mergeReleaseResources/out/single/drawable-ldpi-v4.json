@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "com.f19.quotes-release-86:/drawable-ldpi-v4/fingerprint_dialog_fp_icon.png",
+        "source": "com.f19.quotes-biometric-1.2.0-alpha05-51:/drawable-ldpi-v4/fingerprint_dialog_fp_icon.png"
+    },
+    {
+        "merged": "com.f19.quotes-release-86:/drawable-ldpi-v4/fingerprint_dialog_error.png",
+        "source": "com.f19.quotes-biometric-1.2.0-alpha05-51:/drawable-ldpi-v4/fingerprint_dialog_error.png"
+    }
+]

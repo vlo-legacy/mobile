@@ -1,0 +1,34 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.f19.quotes-release-86:/values-v30/values-v30.xml",
+            "map": [
+                {
+                    "source": "/Users/longkhongfive/.gradle/caches/8.11.1/transforms/feb134112c0d21fb3f4517edb612fbd6/transformed/material3-release/res/values-v30/values-v30.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "72",
+                        "endOffsets": "123"
+                    }
+                }
+            ]
+        },
+        {
+            "outputFile": "com.f19.quotes-mergeReleaseResources-84:/values-v30/values-v30.xml",
+            "map": [
+                {
+                    "source": "/Users/longkhongfive/.gradle/caches/8.11.1/transforms/feb134112c0d21fb3f4517edb612fbd6/transformed/material3-release/res/values-v30/values-v30.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "72",
+                        "endOffsets": "123"
+                    }
+                }
+            ]
+        }
+    ]
+}

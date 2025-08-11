@@ -1,0 +1,36 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.f19.quotes-release-86:/values-watch-v20/values-watch-v20.xml",
+            "map": [
+                {
+                    "source": "/Users/longkhongfive/.gradle/caches/8.11.1/transforms/54fc0cb2b0abe284de66c5158761f44f/transformed/appcompat-1.7.0/res/values-watch-v20/values-watch-v20.xml",
+                    "from": {
+                        "startLines": "2,5,8",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,214,385",
+                        "endLines": "4,7,10",
+                        "endColumns": "12,12,12",
+                        "endOffsets": "209,380,553"
+                    }
+                }
+            ]
+        },
+        {
+            "outputFile": "com.f19.quotes-mergeReleaseResources-84:/values-watch-v20/values-watch-v20.xml",
+            "map": [
+                {
+                    "source": "/Users/longkhongfive/.gradle/caches/8.11.1/transforms/54fc0cb2b0abe284de66c5158761f44f/transformed/appcompat-1.7.0/res/values-watch-v20/values-watch-v20.xml",
+                    "from": {
+                        "startLines": "2,5,8",
+                        "startColumns": "4,4,4",
+                        "startOffsets": "55,214,385",
+                        "endLines": "4,7,10",
+                        "endColumns": "12,12,12",
+                        "endOffsets": "209,380,553"
+                    }
+                }
+            ]
+        }
+    ]
+}

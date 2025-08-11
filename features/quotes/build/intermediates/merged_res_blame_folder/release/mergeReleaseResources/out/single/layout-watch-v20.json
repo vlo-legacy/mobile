@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "com.f19.quotes-release-86:/layout-watch-v20/abc_alert_dialog_title_material.xml",
+        "source": "com.f19.quotes-appcompat-1.7.0-26:/layout-watch-v20/abc_alert_dialog_title_material.xml"
+    },
+    {
+        "merged": "com.f19.quotes-release-86:/layout-watch-v20/abc_alert_dialog_button_bar_material.xml",
+        "source": "com.f19.quotes-appcompat-1.7.0-26:/layout-watch-v20/abc_alert_dialog_button_bar_material.xml"
+    }
+]
