@@ -101,6 +101,7 @@ dependencies {
     // Google Play Core - App Update
     implementation(libs.app.update)
     implementation("com.google.android.play:app-update-ktx:2.1.0")
+    runtimeOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
 
     // Internal core
     implementation(project(":core:local"))

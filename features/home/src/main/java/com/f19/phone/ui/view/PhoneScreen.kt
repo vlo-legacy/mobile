@@ -96,7 +96,8 @@ fun PhoneScreen(
         EventBus.getDefault().register(object : Any() {
             @Subscribe
             fun onRefreshCallLog(event: Events.RefreshCallLog) {
-                viewModel.refreshCallLog()
+                // Sử dụng hàm mới để xử lý cuộc gọi mới hiệu quả hơn
+                viewModel.handleNewCallFromEventBus()
             }
         })
     }
