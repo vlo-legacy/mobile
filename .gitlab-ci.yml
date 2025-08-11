@@ -59,6 +59,9 @@ build-release:
     - export PATH=$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/platform-tools:$JAVA_HOME/bin:$PATH
     - export PATH=$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH
     - /opt/android/gradle-8.14.3/bin/gradle assembleRelease
+    - mkdir -p dist
+    - cp app/build/outputs/apk/release/app-release.apk \
+         "dist/app-release-${CI_COMMIT_SHORT_SHA}.apk"
 
   artifacts:
     paths:
