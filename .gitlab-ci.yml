@@ -79,11 +79,18 @@ upload-to-minio:
     MINIO_BUCKET: vlo
   before_script:
     - echo "Installing MinIO client..."
-    - apk add --no-cache curl jq
-    - wget -O /usr/local/bin/mc https://dl.min.io/client/mc/release/linux-amd64/mc
-    - chmod +x /usr/local/bin/mc
+    - |
+      if command -v wget >/dev/null 2>&1; then
+        wget -q -O ./mc https://dl.min.io/client/mc/release/linux-amd64/mc
+      elif command -v curl >/dev/null 2>&1; then
+        curl -sL -o ./mc https://dl.min.io/client/mc/release/linux-amd64/mc
+      else
+        echo "Neither wget nor curl is available on the runner. Please install one of them.";
+        exit 1;
+      fi
+    - chmod +x ./mc
     - echo "Configuring MinIO client..."
-    - mc alias set minio "$MINIO_ENDPOINT" "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY"
+    - ./mc alias set minio "$MINIO_ENDPOINT" "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY"
     - echo "Creating release metadata..."
     - echo "{\"version\":\"${CI_COMMIT_TAG:-dev}\",\"commit_sha\":\"${CI_COMMIT_SHORT_SHA}\",\"branch\":\"${CI_COMMIT_BRANCH}\",\"build_date\":\"$(date -u +%Y-%m-%dT%H:%M:%SZ)\",\"pipeline_id\":\"${CI_PIPELINE_ID}\",\"job_id\":\"${CI_JOB_ID}\"}" > release-metadata.json
   script:
@@ -93,8 +100,8 @@ upload-to-minio:
         exit 0
       fi
     - echo "📦 Uploading release APK to MinIO..."
-    - mc cp "dist/app-release-${CI_COMMIT_SHORT_SHA}.apk" "minio/$MINIO_BUCKET/android-releases/"
+    - ./mc cp "dist/app-release-${CI_COMMIT_SHORT_SHA}.apk" "minio/$MINIO_BUCKET/android-releases/"
     - echo "📄 Uploading release metadata..."
-    - mc cp release-metadata.json "minio/$MINIO_BUCKET/android-releases/app-release-${CI_COMMIT_SHORT_SHA}.json"
+    - ./mc cp release-metadata.json "minio/$MINIO_BUCKET/android-releases/app-release-${CI_COMMIT_SHORT_SHA}.json"
     - echo "🏷️ Creating latest symlink..."
-    - mc cp "dist/app-release-${CI_COMMIT_SHORT_SHA}.apk" "minio/$MINIO_BUCKET/android-releases/latest.apk"
+    - ./mc cp "dist/app-release-${CI_COMMIT_SHORT_SHA}.apk" "minio/$MINIO_BUCKET/android-releases/latest.apk"
