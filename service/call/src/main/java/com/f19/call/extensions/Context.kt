@@ -60,6 +60,7 @@ import com.f19.call.helpers.PREFS_KEY
 import com.f19.call.helpers.isNougatPlus
 import com.f19.call.helpers.isQPlus
 import com.f19.call.model.BlockedNumber
+import com.f19.call.model.ContactInfo
 import com.f19.call.model.SIMAccount
 //import com.f19.call.model.SIMInfo
 import com.f19.model.SIMInfo
@@ -92,6 +93,39 @@ fun Context.isPhoneInContacts(phoneNumber: String): Boolean {
     val projection = arrayOf(ContactsContract.PhoneLookup._ID)
     contentResolver.query(uri, projection, null, null, null).use { cursor ->
         return cursor != null && cursor.moveToFirst()
+    }
+}
+
+/**
+ * Lấy thông tin chi tiết của số điện thoại trong danh bạ
+ * @param phoneNumber Số điện thoại cần kiểm tra
+ * @return ContactInfo nếu số điện thoại có trong danh bạ, null nếu không tìm thấy
+ */
+
+fun Context.getContactInfo(phoneNumber: String): ContactInfo? {
+    val uri = Uri.withAppendedPath(
+        ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+        Uri.encode(phoneNumber)
+    )
+    val projection = arrayOf(
+        ContactsContract.PhoneLookup._ID,
+        ContactsContract.PhoneLookup.DISPLAY_NAME,
+        ContactsContract.PhoneLookup.NUMBER,
+        ContactsContract.PhoneLookup.PHOTO_URI,
+        ContactsContract.PhoneLookup.STARRED
+    )
+    
+    contentResolver.query(uri, projection, null, null, null).use { cursor ->
+        if (cursor != null && cursor.moveToFirst()) {
+            return ContactInfo(
+                id = cursor.getLong(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup._ID)),
+                name = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.DISPLAY_NAME)) ?: "",
+                phoneNumber = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.NUMBER)) ?: phoneNumber,
+                photoUri = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.PHOTO_URI)),
+                starred = cursor.getInt(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.STARRED)) == 1
+            )
+        }
+        return null
     }
 }
 

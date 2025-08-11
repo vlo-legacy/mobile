@@ -15,8 +15,10 @@ import android.view.WindowManager
 import android.widget.TextView
 import android.widget.ImageView
 import android.animation.ValueAnimator
+import com.f19.call.extensions.getContactInfo
 import com.f19.designsystem.R
 import com.f19.model.BlockContact
+import androidx.core.net.toUri
 
 class IncomingCallAlert {
 
@@ -129,16 +131,64 @@ class IncomingCallAlert {
 //                    scoreTextView.text = scoreText
                 }
 
-                val typeLabel = windowLayout!!.findViewById<TextView>(R.id.type_label)
-                val spamTypeText = "UK"
-                typeLabel.text = spamTypeText.uppercase()
-                typeLabel.visibility = View.VISIBLE
-
-                // Set background color dựa trên isSpamCall
-                if (isSpamCall) {
-                    typeLabel.setBackgroundResource(R.drawable.bg_label_spam_red)
+                // Kiểm tra và hiển thị thông tin từ danh bạ
+                val contactInfo = context.getContactInfo(phone)
+                val avatarContainer = windowLayout!!.findViewById<View>(R.id.avatar)
+                val avatarPhoto = avatarContainer.findViewById<ImageView>(R.id.avatar_photo)
+                val avatarText = avatarContainer.findViewById<TextView>(R.id.avatar_text)
+                val avatarBackground = avatarContainer.findViewById<ImageView>(R.id.avatar_background)
+                
+                if (contactInfo != null) {
+                    // Hiển thị tên từ danh bạ
+                    val nameTextView = windowLayout!!.findViewById<TextView>(R.id.textVlo)
+                    nameTextView.text = contactInfo.name
+                    nameTextView.visibility = View.VISIBLE
+                    
+                    // Hiển thị label "Liên hệ" thay vì spam type
+                    val typeLabel = windowLayout!!.findViewById<TextView>(R.id.type_label)
+                    typeLabel.text = "LIÊN HỆ"
+                    typeLabel.visibility = View.VISIBLE
+                    
+                    // Set background màu xanh cho liên hệ trong danh bạ
+                    typeLabel.setBackgroundResource(R.drawable.bg_label_contact)
+                    
+                    // Ẩn số điện thoại nếu đã hiển thị tên
+                    numberTextView.visibility = View.GONE
+                    
+                    // Hiển thị ảnh đại diện hoặc chữ cái đầu tiên
+                    if (contactInfo.photoUri != null) {
+                        // Hiển thị ảnh từ photoUri
+                        try {
+                            val photoUri = contactInfo.photoUri.toUri()
+                            avatarPhoto.setImageURI(photoUri)
+                            avatarPhoto.visibility = View.VISIBLE
+                            avatarText.visibility = View.GONE
+                        } catch (e: Exception) {
+                            // Nếu lỗi load ảnh, hiển thị chữ cái đầu tiên
+                            showInitialLetter(avatarText, contactInfo.name)
+                        }
+                    } else {
+                        // Hiển thị chữ cái đầu tiên của tên
+                        showInitialLetter(avatarText, contactInfo.name)
+                    }
                 } else {
-                    typeLabel.setBackgroundResource(R.drawable.bg_label_spam)
+                    // Nếu không có trong danh bạ, hiển thị spam type như cũ
+                    val typeLabel = windowLayout!!.findViewById<TextView>(R.id.type_label)
+                    val spamTypeText = "UK"
+                    typeLabel.text = spamTypeText.uppercase()
+                    typeLabel.visibility = View.VISIBLE
+
+                    // Set background color dựa trên isSpamCall
+                    if (isSpamCall) {
+                        typeLabel.setBackgroundResource(R.drawable.bg_label_spam_red)
+                    } else {
+                        typeLabel.setBackgroundResource(R.drawable.bg_label_spam)
+                    }
+                    
+                    // Hiển thị ảnh mặc định cho số không có trong danh bạ
+                    avatarBackground.setImageResource(R.drawable.ic_avatar)
+                    avatarPhoto.visibility = View.GONE
+                    avatarText.visibility = View.GONE
                 }
 
                 // Setup close button
@@ -207,6 +257,19 @@ class IncomingCallAlert {
                 else -> Unit
             }
             true // Consume touch events
+        }
+    }
+
+    /**
+     * Hiển thị chữ cái đầu tiên của tên trong avatar - phiên bản đơn giản với TextView
+     */
+    private fun showInitialLetter(textView: TextView, name: String) {
+        if (name.isNotEmpty()) {
+            val initial = name.trim().first().uppercase()
+            textView.text = initial
+            textView.visibility = View.VISIBLE
+        } else {
+            textView.visibility = View.GONE
         }
     }
 

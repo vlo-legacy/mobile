@@ -23,14 +23,13 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Avatar -->
-    <ImageView
+    <include
         android:id="@+id/avatar"
+        layout="@layout/avatar_with_text"
         android:layout_width="67dp"
         android:layout_height="72dp"
         android:layout_marginStart="24dp"
         android:layout_marginTop="15dp"
-        android:scaleType="centerCrop"
-        android:src="@drawable/ic_avatar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
     <TextView
@@ -44,7 +43,7 @@
         android:textColor="#FFE53935"
         android:textSize="8sp"
         android:textStyle="bold"
-        android:translationY="-18dp"
+        android:translationY="-14dp"
         android:background="@drawable/bg_label_spam"
         app:layout_constraintStart_toStartOf="@id/avatar"
         app:layout_constraintEnd_toEndOf="@id/avatar"
