@@ -73,8 +73,7 @@ upload-to-minio:
   stage: upload
   tags:
     - android
-  dependencies:
-    - build-release
+  when: always
   variables:
     MINIO_ENDPOINT: http://192.168.24.101:9000
     MINIO_ACCESS_KEY: 600cMQlpE1fE98Ffrzik
