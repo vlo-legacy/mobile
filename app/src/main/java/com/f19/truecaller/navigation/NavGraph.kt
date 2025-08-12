@@ -24,6 +24,7 @@ import com.f19.chat.enter_password_mesage.navigation.enterPasswordMessage
 import com.f19.chat.create_message.navigation.createMessage
 import com.f19.chat.create_password_mesage.navigation.createPasswordMessage
 import com.f19.chat.change_password_mesage.navigation.changePasswordMessage
+import com.f19.chat.chat.navigation.chat
 import com.f19.chat.list_message_spam.navigation.listMessageSpam
 import com.f19.chat.message.navigation.message
 import com.f19.chat.message_archive.navigation.messageArchive
@@ -150,6 +151,8 @@ fun NavGraph(
             route = NavRoute.Message.route
         ) {
             message(navController = navHostController)
+            //
+            chat(navController = navHostController)
             messageSetting(navController = navHostController)
             messageArchive(navController = navHostController)
             messageStar(navController = navHostController)

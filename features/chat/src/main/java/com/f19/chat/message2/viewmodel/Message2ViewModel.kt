@@ -1,0 +1,1256 @@
+package com.f19.chat.message2.viewmodel
+
+import android.content.ContentResolver
+import android.content.ContentValues
+import android.content.Context
+import android.database.ContentObserver
+import android.database.Cursor
+import android.net.Uri
+import android.provider.ContactsContract
+import android.provider.Telephony
+import android.telephony.SmsManager
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.f19.chat.message2.event.Message2Event
+import com.f19.chat.message2.model.Message
+import com.f19.chat.message2.model.MessageAttachment
+import com.f19.chat.message2.model.MessageType
+import com.f19.chat.message2.model.Events
+import com.f19.chat.message2.state.Message2State
+import com.f19.common.utils.isDefaultSmsApp
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.io.File
+import javax.inject.Inject
+
+@HiltViewModel
+class Message2ViewModel @Inject constructor(
+    @ApplicationContext private val context: Context
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(Message2State())
+    val state: StateFlow<Message2State> = _state.asStateFlow()
+
+    private val contentResolver: ContentResolver = context.contentResolver
+    private val smsManager: SmsManager = SmsManager.getDefault()
+    
+    // ContentObserver để lắng nghe SMS/MMS database changes
+    private var smsObserver: ContentObserver? = null
+    private var mmsObserver: ContentObserver? = null
+    private var threadsObserver: ContentObserver? = null
+    
+    // EventBus để refresh messages như project cũ
+    private var eventBus: EventBus? = null
+
+    fun onEvent(event: Message2Event) {
+        when (event) {
+            is Message2Event.LoadMessages -> {
+                loadMessages(
+                    threadId = event.threadId,
+                    threadTitle = event.threadTitle,
+                    threadText = event.threadText,
+                    threadNumber = event.threadNumber,
+                    searchedMessageId = event.searchedMessageId,
+                    isRecycleBin = event.isRecycleBin,
+                    isLaunchedFromShortcut = event.isLaunchedFromShortcut
+                )
+            }
+            is Message2Event.SetInitialData -> {
+                setInitialData(event)
+            }
+            is Message2Event.SendMessage -> {
+                sendMessage(event.content, event.threadId)
+            }
+            is Message2Event.AddAttachment -> {
+                addAttachment(event.uri)
+            }
+            is Message2Event.AddContactAttachment -> {
+                addContactAttachment(event.contactUri)
+            }
+            is Message2Event.RemoveAttachment -> {
+                removeAttachment(event.attachmentId)
+            }
+            is Message2Event.ScheduleMessage -> {
+                scheduleMessage(event.content, event.scheduledTime)
+            }
+            is Message2Event.DeleteMessage -> {
+                deleteMessage(event.messageId)
+            }
+            is Message2Event.MarkMessageRead -> {
+                markMessageRead(event.messageId)
+            }
+            is Message2Event.BlockNumber -> {
+                blockNumber(event.phoneNumber)
+            }
+            is Message2Event.UnblockNumber -> {
+                unblockNumber(event.phoneNumber)
+            }
+            is Message2Event.DeleteConversation -> {
+                deleteConversation(event.threadId)
+            }
+            is Message2Event.RenameConversation -> {
+                renameConversation(event.newTitle)
+            }
+            is Message2Event.ArchiveConversation -> {
+                archiveConversation(event.threadId)
+            }
+            is Message2Event.LoadOlderMessages -> {
+                loadOlderMessages(event.threadId)
+            }
+            is Message2Event.SearchMessages -> {
+                searchMessages(event.query)
+            }
+            is Message2Event.SelectMessage -> {
+                selectMessage(event.messageId)
+            }
+            is Message2Event.DeselectMessage -> {
+                deselectMessage(event.messageId)
+            }
+            is Message2Event.SelectAllMessages -> {
+                selectAllMessages()
+            }
+            is Message2Event.DeselectAllMessages -> {
+                deselectAllMessages()
+            }
+            is Message2Event.ToggleSelectionMode -> {
+                toggleSelectionMode()
+            }
+            is Message2Event.UpdatePermissionStatus -> {
+                updatePermissionStatus()
+            }
+            is Message2Event.CheckDefaultSmsApp -> {
+                checkDefaultSmsApp()
+            }
+            is Message2Event.RefreshMessages -> {
+                refreshMessages()
+            }
+            is Message2Event.UpdateMessageText -> {
+                _state.update { it.copy(messageText = event.text) }
+            }
+        }
+    }
+
+    private fun loadMessages(
+        threadId: String,
+        threadTitle: String? = null,
+        threadText: String? = null,
+        threadNumber: String? = null,
+        searchedMessageId: Long? = null,
+        isRecycleBin: Boolean = false,
+        isLaunchedFromShortcut: Boolean = false
+    ) {
+        viewModelScope.launch {
+            try {
+                _state.update { it.copy(isLoading = true, error = null) }
+                
+                val threadIdLong = threadId.toLongOrNull() ?: run {
+                    _state.update { 
+                        it.copy(
+                            isLoading = false, 
+                            error = "ThreadId không hợp lệ: $threadId"
+                        )
+                    }
+                    return@launch
+                }
+                
+                // Debug logging
+                android.util.Log.d("Message2ViewModel", "Loading messages for threadId: $threadIdLong")
+                
+                // Load conversation info
+                val conversation = loadConversationInfo(threadIdLong)
+                android.util.Log.d("Message2ViewModel", "Conversation info: $conversation")
+                
+                val participants = loadParticipants(threadIdLong)
+                android.util.Log.d("Message2ViewModel", "Participants: $participants")
+                
+                // Load messages
+                val messages = loadMessagesFromDatabase(threadIdLong)
+                android.util.Log.d("Message2ViewModel", "Loaded ${messages.size} messages")
+                
+                _state.update { 
+                    it.copy(
+                        isLoading = false,
+                        messages = messages,
+                        conversationTitle = threadTitle,
+                        participants = participants,
+                        threadId = threadIdLong,
+                        threadTitle = threadTitle,
+                        threadText = threadText,
+                        threadNumber = threadNumber,
+                        searchedMessageId = searchedMessageId,
+                        isRecycleBin = isRecycleBin,
+                        isLaunchedFromShortcut = isLaunchedFromShortcut
+                    )
+                }
+                
+                // Mark messages as read
+                markAllMessagesAsRead(threadIdLong)
+                
+                // Scroll to searched message if exists
+                searchedMessageId?.let { messageId ->
+                    scrollToMessage(messageId)
+                }
+                
+            } catch (e: Exception) {
+                android.util.Log.e("Message2ViewModel", "Error loading messages", e)
+                _state.update { 
+                    it.copy(
+                        isLoading = false, 
+                        error = "Lỗi khi tải tin nhắn: ${e.message}"
+                    )
+                }
+            }
+        }
+    }
+
+    private fun loadConversationInfo(threadId: Long): ConversationInfo? {
+        try {
+            val uri = Uri.parse("content://mms-sms/conversations/$threadId")
+            val projection = arrayOf(
+                Telephony.Threads.DATE,
+                Telephony.Threads.MESSAGE_COUNT,
+                Telephony.Threads.RECIPIENT_IDS
+            )
+            
+            android.util.Log.d("Message2ViewModel", "Loading conversation info for threadId: $threadId, URI: $uri")
+            
+            contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+                android.util.Log.d("Message2ViewModel", "Conversation cursor count: ${cursor.count}")
+                
+                if (cursor.moveToFirst()) {
+                    // Use safe column index checking
+                    val dateIndex = cursor.getColumnIndex(Telephony.Threads.DATE)
+                    val messageCountIndex = cursor.getColumnIndex(Telephony.Threads.MESSAGE_COUNT)
+                    val recipientIdsIndex = cursor.getColumnIndex(Telephony.Threads.RECIPIENT_IDS)
+                    
+                    android.util.Log.d("Message2ViewModel", "Column indices - Date: $dateIndex, MessageCount: $messageCountIndex, RecipientIds: $recipientIdsIndex")
+                    
+                    if (dateIndex >= 0 && messageCountIndex >= 0 && recipientIdsIndex >= 0) {
+                        val date = cursor.getLong(dateIndex)
+                        val messageCount = cursor.getInt(messageCountIndex)
+                        val recipientIds = cursor.getString(recipientIdsIndex) ?: ""
+                        
+                        android.util.Log.d("Message2ViewModel", "Conversation data - Date: $date, MessageCount: $messageCount, RecipientIds: $recipientIds")
+                        
+                        return ConversationInfo(
+                            threadId = threadId,
+                            date = date,
+                            messageCount = messageCount,
+                            recipientIds = recipientIds
+                        )
+                    } else {
+                        android.util.Log.w("Message2ViewModel", "Some columns not found in conversation cursor")
+                    }
+                } else {
+                    android.util.Log.w("Message2ViewModel", "Conversation cursor is empty")
+                }
+            } ?: run {
+                android.util.Log.w("Message2ViewModel", "Conversation cursor is null")
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error loading conversation info for threadId: $threadId", e)
+        }
+        
+        return null
+    }
+
+    private fun loadParticipants(threadId: Long): List<String> {
+        val participants = mutableListOf<String>()
+        
+        try {
+            android.util.Log.d("Message2ViewModel", "Loading participants for threadId: $threadId")
+            
+            // Method 1: Try to load from SMS messages first
+            val smsUri = Uri.parse("content://sms")
+            val smsSelection = "${Telephony.Sms.THREAD_ID} = ?"
+            val smsSelectionArgs = arrayOf(threadId.toString())
+            val smsProjection = arrayOf(Telephony.Sms.ADDRESS)
+            
+            android.util.Log.d("Message2ViewModel", "Trying to load participants from SMS messages...")
+            
+            contentResolver.query(smsUri, smsProjection, smsSelection, smsSelectionArgs, null)?.use { cursor ->
+                android.util.Log.d("Message2ViewModel", "SMS participants cursor count: ${cursor.count}")
+                
+                if (cursor.moveToFirst()) {
+                    val addressIndex = cursor.getColumnIndex(Telephony.Sms.ADDRESS)
+                    
+                    if (addressIndex >= 0) {
+                        do {
+                            val address = cursor.getString(addressIndex)
+                            if (!address.isNullOrEmpty() && !participants.contains(address)) {
+                                participants.add(address)
+                                android.util.Log.d("Message2ViewModel", "Added SMS participant: $address")
+                            }
+                        } while (cursor.moveToNext())
+                    }
+                }
+            }
+            
+            // Method 2: If no SMS participants, try MMS messages
+            if (participants.isEmpty()) {
+                android.util.Log.d("Message2ViewModel", "No SMS participants found, trying MMS messages...")
+                
+                val mmsUri = Uri.parse("content://mms")
+                val mmsSelection = "${Telephony.Mms.THREAD_ID} = ?"
+                val mmsSelectionArgs = arrayOf(threadId.toString())
+                
+                contentResolver.query(mmsUri, null, mmsSelection, mmsSelectionArgs, null)?.use { cursor ->
+                    android.util.Log.d("Message2ViewModel", "MMS participants cursor count: ${cursor.count}")
+                    
+                    if (cursor.moveToFirst()) {
+                        val idIndex = cursor.getColumnIndex(Telephony.Mms._ID)
+                        
+                        if (idIndex >= 0) {
+                            do {
+                                val mmsId = cursor.getLong(idIndex)
+                                val mmsParticipants = getMmsParticipants(mmsId)
+                                participants.addAll(mmsParticipants)
+                            } while (cursor.moveToNext())
+                        }
+                    }
+                }
+            }
+            
+            // Method 3: If still no participants, try to get from thread info
+            if (participants.isEmpty()) {
+                android.util.Log.d("Message2ViewModel", "No message participants found, trying thread info...")
+                
+                val threadUri = Uri.parse("content://mms-sms/conversations/$threadId")
+                val threadProjection = arrayOf(Telephony.Threads.RECIPIENT_IDS)
+                
+                contentResolver.query(threadUri, threadProjection, null, null, null)?.use { cursor ->
+                    android.util.Log.d("Message2ViewModel", "Thread participants cursor count: ${cursor.count}")
+                    
+                    if (cursor.moveToFirst()) {
+                        val recipientIdsIndex = cursor.getColumnIndex(Telephony.Threads.RECIPIENT_IDS)
+                        
+                        if (recipientIdsIndex >= 0) {
+                            val recipientIds = cursor.getString(recipientIdsIndex)
+                            android.util.Log.d("Message2ViewModel", "Recipient IDs from thread: $recipientIds")
+                            
+                            if (!recipientIds.isNullOrEmpty()) {
+                                val ids = recipientIds.split(",")
+                                for (id in ids) {
+                                    val phoneNumber = getPhoneNumberFromRecipientId(id.trim().toLongOrNull() ?: 0L)
+                                    if (phoneNumber.isNotEmpty() && !participants.contains(phoneNumber)) {
+                                        participants.add(phoneNumber)
+                                        android.util.Log.d("Message2ViewModel", "Added thread participant: $phoneNumber")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error loading participants for threadId: $threadId", e)
+        }
+        
+        android.util.Log.d("Message2ViewModel", "Total participants loaded: ${participants.size}")
+        android.util.Log.d("Message2ViewModel", "Final participants list: $participants")
+        return participants
+    }
+    
+    private fun saveSentMessageToDatabase(content: String, recipientPhone: String) {
+        try {
+            android.util.Log.d("Message2ViewModel", "Saving sent message: '$content' to recipient: $recipientPhone")
+            
+            // Create ContentValues for the sent SMS
+            val values = ContentValues().apply {
+                put(Telephony.Sms.ADDRESS, recipientPhone)
+                put(Telephony.Sms.BODY, content)
+                put(Telephony.Sms.DATE, System.currentTimeMillis())
+                put(Telephony.Sms.DATE_SENT, System.currentTimeMillis())
+                put(Telephony.Sms.READ, 1)
+                put(Telephony.Sms.SEEN, 1)
+                put(Telephony.Sms.SUBJECT, null as String?)
+                put(Telephony.Sms.SUBSCRIPTION_ID, -1)
+                put(Telephony.Sms.THREAD_ID, state.value.threadId)
+                put(Telephony.Sms.TYPE, Telephony.Sms.MESSAGE_TYPE_SENT)
+            }
+            
+            android.util.Log.d("Message2ViewModel", "ContentValues created: $values")
+            
+            // Insert the sent message into SMS database
+            val uri = contentResolver.insert(Telephony.Sms.CONTENT_URI, values)
+            
+            if (uri != null) {
+                android.util.Log.d("Message2ViewModel", "Sent message saved to database successfully. URI: $uri")
+                
+                // Update thread date
+                updateThreadDate(state.value.threadId)
+                
+            } else {
+                android.util.Log.e("Message2ViewModel", "Failed to save sent message to database")
+            }
+            
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error saving sent message to database", e)
+        }
+    }
+    
+    private fun updateThreadDate(threadId: Long) {
+        try {
+            val values = ContentValues().apply {
+                put(Telephony.Threads.DATE, System.currentTimeMillis())
+            }
+            
+            val threadUri = Uri.parse("content://mms-sms/conversations/$threadId")
+            val updatedRows = contentResolver.update(threadUri, values, null, null)
+            
+            android.util.Log.d("Message2ViewModel", "Thread date updated. Rows affected: $updatedRows")
+            
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error updating thread date", e)
+        }
+    }
+    
+    private fun getMmsParticipants(mmsId: Long): List<String> {
+        val participants = mutableListOf<String>()
+        
+        try {
+            val partUri = Uri.parse("content://mms/$mmsId/part")
+            val partProjection = arrayOf("text")
+            val partSelection = "ct = 'application/vnd.wap.multipart.related'"
+            
+            contentResolver.query(partUri, partProjection, partSelection, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val textIndex = cursor.getColumnIndex("text")
+                    if (textIndex >= 0) {
+                        val text = cursor.getString(textIndex)
+                        if (!text.isNullOrEmpty()) {
+                            // Parse MMS text for phone numbers
+                            val phonePattern = Regex("\\+?[0-9]{10,}")
+                            val matches = phonePattern.findAll(text)
+                            matches.forEach { matchResult ->
+                                val phoneNumber = matchResult.value
+                                if (!participants.contains(phoneNumber)) {
+                                    participants.add(phoneNumber)
+                                    android.util.Log.d("Message2ViewModel", "Added MMS participant: $phoneNumber")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error getting MMS participants for mmsId: $mmsId", e)
+        }
+        
+        return participants
+    }
+
+    private fun getPhoneNumberFromRecipientId(recipientId: Long): String {
+        try {
+            val uri = Uri.parse("content://mms-sms/canonical-addresses/$recipientId")
+            val projection = arrayOf("address")
+            
+            android.util.Log.d("Message2ViewModel", "Getting phone number for recipientId: $recipientId, URI: $uri")
+            
+            contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+                android.util.Log.d("Message2ViewModel", "Phone number cursor count: ${cursor.count}")
+                
+                if (cursor.moveToFirst()) {
+                    val addressIndex = cursor.getColumnIndex("address")
+                    
+                    if (addressIndex >= 0) {
+                        val phoneNumber = cursor.getString(addressIndex) ?: ""
+                        android.util.Log.d("Message2ViewModel", "Phone number for recipientId $recipientId: $phoneNumber")
+                        return phoneNumber
+                    } else {
+                        android.util.Log.w("Message2ViewModel", "Address column not found for recipientId: $recipientId")
+                    }
+                } else {
+                    android.util.Log.w("Message2ViewModel", "Phone number cursor is empty for recipientId: $recipientId")
+                }
+            } ?: run {
+                android.util.Log.w("Message2ViewModel", "Phone number cursor is null for recipientId: $recipientId")
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error getting phone number for recipientId: $recipientId", e)
+        }
+        
+        return ""
+    }
+
+    private fun loadMessagesFromDatabase(threadId: Long): List<Message> {
+        val messages = mutableListOf<Message>()
+        
+        android.util.Log.d("Message2ViewModel", "Loading SMS messages for threadId: $threadId")
+        
+        // Load SMS messages
+        val smsUri = Uri.parse("content://sms")
+        val smsSelection = "${Telephony.Sms.THREAD_ID} = ?"
+        val smsSelectionArgs = arrayOf(threadId.toString())
+        val smsOrderBy = "${Telephony.Sms.DATE} ASC"
+        
+        android.util.Log.d("Message2ViewModel", "SMS Query: $smsUri, Selection: $smsSelection, Args: ${smsSelectionArgs.joinToString()}")
+        
+        contentResolver.query(
+            smsUri, 
+            null, 
+            smsSelection, 
+            smsSelectionArgs, 
+            smsOrderBy
+        )?.use { cursor ->
+            android.util.Log.d("Message2ViewModel", "SMS cursor count: ${cursor.count}")
+            while (cursor.moveToNext()) {
+                val message = createMessageFromCursor(cursor, threadId)
+                messages.add(message)
+            }
+        } ?: run {
+            android.util.Log.w("Message2ViewModel", "SMS cursor is null")
+        }
+        
+        android.util.Log.d("Message2ViewModel", "Loading MMS messages for threadId: $threadId")
+        
+        // Load MMS messages
+        val mmsUri = Uri.parse("content://mms")
+        val mmsSelection = "${Telephony.Mms.THREAD_ID} = ?"
+        val mmsSelectionArgs = arrayOf(threadId.toString())
+        val mmsOrderBy = "${Telephony.Mms.DATE} ASC"
+        
+        android.util.Log.d("Message2ViewModel", "MMS Query: $mmsUri, Selection: $mmsSelection, Args: ${mmsSelectionArgs.joinToString()}")
+        
+        contentResolver.query(
+            mmsUri, 
+            null, 
+            mmsSelection, 
+            mmsSelectionArgs, 
+            mmsOrderBy
+        )?.use { cursor ->
+            android.util.Log.d("Message2ViewModel", "MMS cursor count: ${cursor.count}")
+            while (cursor.moveToNext()) {
+                val message = createMmsMessageFromCursor(cursor, threadId)
+                messages.add(message)
+            }
+        } ?: run {
+            android.util.Log.w("Message2ViewModel", "MMS cursor is null")
+        }
+        
+        android.util.Log.d("Message2ViewModel", "Total messages loaded: ${messages.size}")
+        
+        // Sort messages by date
+        return messages.sortedBy { it.timestamp }
+    }
+
+    private fun createMessageFromCursor(cursor: Cursor, threadId: Long): Message {
+        val id = cursor.getLong(cursor.getColumnIndexOrThrow(Telephony.Sms._ID))
+        val body = cursor.getString(cursor.getColumnIndexOrThrow(Telephony.Sms.BODY)) ?: ""
+        val date = cursor.getLong(cursor.getColumnIndexOrThrow(Telephony.Sms.DATE))
+        val type = cursor.getInt(cursor.getColumnIndexOrThrow(Telephony.Sms.TYPE))
+        val address = cursor.getString(cursor.getColumnIndexOrThrow(Telephony.Sms.ADDRESS)) ?: ""
+        val read = cursor.getInt(cursor.getColumnIndexOrThrow(Telephony.Sms.READ)) == 1
+        
+        val isFromMe = type == Telephony.Sms.MESSAGE_TYPE_SENT || 
+                       type == Telephony.Sms.MESSAGE_TYPE_OUTBOX
+        
+        return Message(
+            id = id,
+            content = body,
+            timestamp = date / 1000, // Convert to seconds
+            isFromMe = isFromMe,
+            threadId = threadId,
+            senderPhoneNumber = address,
+            isRead = read,
+            messageType = MessageType.SMS
+        )
+    }
+
+    private fun createMmsMessageFromCursor(cursor: Cursor, threadId: Long): Message {
+        val id = cursor.getLong(cursor.getColumnIndexOrThrow(Telephony.Mms._ID))
+        val date = cursor.getLong(cursor.getColumnIndexOrThrow(Telephony.Mms.DATE))
+        val messageBox = cursor.getInt(cursor.getColumnIndexOrThrow(Telephony.Mms.MESSAGE_BOX))
+        val read = cursor.getInt(cursor.getColumnIndexOrThrow(Telephony.Mms.READ)) == 1
+        
+        val isFromMe = messageBox == Telephony.Mms.MESSAGE_BOX_SENT || 
+                       messageBox == Telephony.Mms.MESSAGE_BOX_OUTBOX
+        
+        // Load MMS content
+        val content = loadMmsContent(id)
+        
+        return Message(
+            id = id,
+            content = content,
+            timestamp = date / 1000,
+            isFromMe = isFromMe,
+            threadId = threadId,
+            isRead = read,
+            messageType = MessageType.MMS
+        )
+    }
+
+    private fun loadMmsContent(mmsId: Long): String {
+        val partUri = Uri.parse("content://mms/$mmsId/part")
+        val projection = arrayOf("text", "ct")
+        
+        contentResolver.query(partUri, projection, null, null, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val text = cursor.getString(cursor.getColumnIndexOrThrow("text"))
+                if (!text.isNullOrEmpty()) {
+                    return text
+                }
+            }
+        }
+        return "[MMS]"
+    }
+
+    private fun sendMessage(content: String, threadId: String) {
+        android.util.Log.d("Message2ViewModel", "=== SEND MESSAGE START ===")
+        android.util.Log.d("Message2ViewModel", "Content: $content")
+        android.util.Log.d("Message2ViewModel", "ThreadId: $threadId")
+        android.util.Log.d("Message2ViewModel", "Current state: ${state.value}")
+        
+        viewModelScope.launch {
+            try {
+                android.util.Log.d("Message2ViewModel", "Sending message: $content to threadId: $threadId")
+                
+                if (content.isEmpty()) {
+                    android.util.Log.w("Message2ViewModel", "Cannot send empty message")
+                    return@launch
+                }
+                
+                android.util.Log.d("Message2ViewModel", "Checking if app is default SMS app...")
+                val isDefault = isDefaultSmsApp(context)
+                android.util.Log.d("Message2ViewModel", "Is default SMS app: $isDefault")
+                
+                if (!isDefault) {
+                    android.util.Log.w("Message2ViewModel", "App is NOT default SMS app - cannot send SMS")
+                    _state.update { it.copy(error = "Ứng dụng này không phải là ứng dụng SMS mặc định") }
+                    return@launch
+                }
+                
+                android.util.Log.d("Message2ViewModel", "Checking participants...")
+                val participants = state.value.participants
+                android.util.Log.d("Message2ViewModel", "Participants count: ${participants.size}")
+                android.util.Log.d("Message2ViewModel", "Participants: $participants")
+                
+                if (participants.isEmpty()) {
+                    android.util.Log.w("Message2ViewModel", "No participants found - cannot send SMS")
+                    _state.update { it.copy(error = "Không có người nhận") }
+                    return@launch
+                }
+                
+                android.util.Log.d("Message2ViewModel", "Sending to participants: $participants")
+                
+                android.util.Log.d("Message2ViewModel", "Preparing to send SMS...")
+                // Send SMS using SmsManager
+                val smsManager = SmsManager.getDefault()
+                val parts = smsManager.divideMessage(content)
+                
+                android.util.Log.d("Message2ViewModel", "SMS Manager: $smsManager")
+                android.util.Log.d("Message2ViewModel", "Message parts: ${parts.size}")
+                android.util.Log.d("Message2ViewModel", "Sending ${parts.size} SMS parts to ${participants.size} participants")
+                
+                for (participant in participants) {
+                    try {
+                        if (parts.size > 1) {
+                            // Multi-part SMS
+                            val sentIntents = ArrayList<android.app.PendingIntent>()
+                            val deliveredIntents = ArrayList<android.app.PendingIntent>()
+                            
+                            for (part in parts) {
+                                val sentIntent = android.content.Intent("SMS_SENT")
+                                val deliveredIntent = android.content.Intent("SMS_DELIVERED")
+                                
+                                sentIntents.add(android.app.PendingIntent.getBroadcast(
+                                    context,
+                                    0,
+                                    sentIntent,
+                                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+                                ))
+                                deliveredIntents.add(android.app.PendingIntent.getBroadcast(
+                                    context,
+                                    0,
+                                    deliveredIntent,
+                                    android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+                                ))
+                            }
+                            
+                            smsManager.sendMultipartTextMessage(
+                                participant,
+                                null,
+                                parts,
+                                sentIntents,
+                                deliveredIntents
+                            )
+                        } else {
+                            // Single SMS
+                            smsManager.sendTextMessage(
+                                participant,
+                                null,
+                                content,
+                                null,
+                                null
+                            )
+                        }
+                        
+                        android.util.Log.d("Message2ViewModel", "SMS sent successfully to: $participant")
+                        
+                    } catch (e: Exception) {
+                        android.util.Log.e("Message2ViewModel", "Error sending SMS to $participant", e)
+                        android.util.Log.e("Message2ViewModel", "Error details: ${e.message}")
+                        android.util.Log.e("Message2ViewModel", "Error stack trace: ${e.stackTraceToString()}")
+                        _state.update { 
+                            it.copy(error = "Lỗi khi gửi tin nhắn đến $participant: ${e.message}")
+                        }
+                    }
+                }
+                
+                android.util.Log.d("Message2ViewModel", "All SMS sent successfully, clearing message text...")
+                // Clear message content after sending
+                _state.update { it.copy(messageText = "") }
+                
+                // Save sent message to database
+                android.util.Log.d("Message2ViewModel", "Saving sent message to database...")
+                saveSentMessageToDatabase(content, participants.first())
+                
+                android.util.Log.d("Message2ViewModel", "Refreshing messages to show sent message...")
+                // Refresh messages to show the sent message
+                refreshMessages()
+                
+                android.util.Log.d("Message2ViewModel", "=== SEND MESSAGE SUCCESS ===")
+                android.util.Log.d("Message2ViewModel", "Message sent and refreshed successfully")
+                
+            } catch (e: Exception) {
+                android.util.Log.e("Message2ViewModel", "=== SEND MESSAGE ERROR ===")
+                android.util.Log.e("Message2ViewModel", "Error sending message", e)
+                android.util.Log.e("Message2ViewModel", "Error details: ${e.message}")
+                android.util.Log.e("Message2ViewModel", "Error stack trace: ${e.stackTraceToString()}")
+                _state.update { 
+                    it.copy(error = "Lỗi khi gửi tin nhắn: ${e.message}")
+                }
+            }
+        }
+    }
+
+    private fun addAttachment(uri: Uri) {
+        viewModelScope.launch {
+            try {
+                val mimeType = contentResolver.getType(uri) ?: "*/*"
+                val fileName = getFileNameFromUri(uri)
+                
+                val attachment = MessageAttachment(
+                    id = System.currentTimeMillis(),
+                    uri = uri,
+                    mimeType = mimeType,
+                    fileName = fileName
+                )
+                
+                _state.update { 
+                    it.copy(
+                        attachments = it.attachments + attachment
+                    )
+                }
+                
+            } catch (e: Exception) {
+                _state.update { 
+                    it.copy(error = "Lỗi khi thêm đính kèm: ${e.message}")
+                }
+            }
+        }
+    }
+
+    private fun addContactAttachment(contactUri: Uri) {
+        viewModelScope.launch {
+            try {
+                // Load contact info
+                val contactInfo = loadContactInfo(contactUri)
+                if (contactInfo != null) {
+                    // Create VCF file
+                    val vcfContent = createVcfContent(contactInfo)
+                    // TODO: Save VCF file and create attachment
+                }
+            } catch (e: Exception) {
+                _state.update { 
+                    it.copy(error = "Lỗi khi thêm liên hệ: ${e.message}")
+                }
+            }
+        }
+    }
+
+    private fun removeAttachment(attachmentId: Long) {
+        _state.update { 
+            it.copy(
+                attachments = it.attachments.filter { it.id != attachmentId }
+            )
+        }
+    }
+
+    private fun scheduleMessage(content: String, scheduledTime: Long) {
+        viewModelScope.launch {
+            try {
+                val messageId = System.currentTimeMillis()
+                val message = Message(
+                    id = messageId,
+                    content = content,
+                    timestamp = scheduledTime / 1000,
+                    isFromMe = true,
+                    threadId = state.value.threadId,
+                    isScheduled = true,
+                    scheduledTime = scheduledTime,
+                    messageType = MessageType.SCHEDULED
+                )
+                
+                _state.update { 
+                    it.copy(
+                        messages = it.messages + message
+                    )
+                }
+                
+                // TODO: Schedule actual message sending
+                
+            } catch (e: Exception) {
+                _state.update { 
+                    it.copy(error = "Lỗi khi lên lịch tin nhắn: ${e.message}")
+                }
+            }
+        }
+    }
+
+    private fun deleteMessage(messageId: Long) {
+        _state.update { 
+            it.copy(
+                messages = it.messages.filter { it.id != messageId }
+            )
+        }
+        // TODO: Delete from database
+    }
+
+    private fun markMessageRead(messageId: Long) {
+        _state.update { 
+            it.copy(
+                messages = it.messages.map { message ->
+                    if (message.id == messageId) {
+                        message.copy(isRead = true)
+                    } else {
+                        message
+                    }
+                }
+            )
+        }
+        // TODO: Update database
+    }
+
+    private fun markAllMessagesAsRead(threadId: Long) {
+        _state.update { 
+            it.copy(
+                messages = it.messages.map { message ->
+                    if (message.threadId == threadId) {
+                        message.copy(isRead = true)
+                    } else {
+                        message
+                    }
+                }
+            )
+        }
+        // TODO: Update database
+    }
+
+    private fun blockNumber(phoneNumber: String?) {
+        val targetNumber = phoneNumber ?: state.value.participants.firstOrNull()
+        if (targetNumber != null) {
+            // TODO: Implement blocking logic
+            _state.update { 
+                it.copy(error = "Tính năng chặn số đang được phát triển")
+            }
+        }
+    }
+
+    private fun unblockNumber(phoneNumber: String) {
+        // TODO: Implement unblocking logic
+        _state.update { 
+            it.copy(error = "Tính năng bỏ chặn số đang được phát triển")
+        }
+    }
+
+    private fun deleteConversation(threadId: Long?) {
+        val targetThreadId = threadId ?: state.value.threadId
+        // TODO: Implement conversation deletion
+        _state.update { 
+            it.copy(error = "Tính năng xóa cuộc trò chuyện đang được phát triển")
+        }
+    }
+
+    private fun renameConversation(newTitle: String) {
+        _state.update { 
+            it.copy(conversationTitle = newTitle)
+        }
+        // TODO: Update database
+    }
+
+    private fun archiveConversation(threadId: Long?) {
+        // TODO: Implement archiving logic
+        _state.update { 
+            it.copy(error = "Tính năng lưu trữ đang được phát triển")
+        }
+    }
+
+    private fun loadOlderMessages(threadId: String) {
+        viewModelScope.launch {
+            try {
+                _state.update { it.copy(isLoadingOlderMessages = true) }
+                
+                val threadIdLong = threadId.toLongOrNull() ?: return@launch
+                val oldestMessage = state.value.messages.minByOrNull { it.timestamp }
+                
+                if (oldestMessage != null && !state.value.allMessagesFetched) {
+                    // TODO: Load older messages from database
+                    // This would involve pagination logic
+                }
+                
+                _state.update { it.copy(isLoadingOlderMessages = false) }
+                
+            } catch (e: Exception) {
+                _state.update { 
+                    it.copy(
+                        isLoadingOlderMessages = false,
+                        error = "Lỗi khi tải tin nhắn cũ: ${e.message}"
+                    )
+                }
+            }
+        }
+    }
+
+    private fun searchMessages(query: String) {
+        // TODO: Implement message search
+    }
+
+    private fun selectMessage(messageId: Long) {
+        _state.update { 
+            it.copy(
+                selectedMessages = it.selectedMessages + messageId
+            )
+        }
+    }
+
+    private fun deselectMessage(messageId: Long) {
+        _state.update { 
+            it.copy(
+                selectedMessages = it.selectedMessages.filter { it != messageId }
+            )
+        }
+    }
+
+    private fun selectAllMessages() {
+        _state.update { 
+            it.copy(
+                selectedMessages = it.messages.map { it.id }
+            )
+        }
+    }
+
+    private fun deselectAllMessages() {
+        _state.update { 
+            it.copy(selectedMessages = emptyList())
+        }
+    }
+
+    private fun toggleSelectionMode() {
+        _state.update { 
+            it.copy(
+                isSelectionMode = !it.isSelectionMode,
+                selectedMessages = emptyList()
+            )
+        }
+    }
+
+    private fun updatePermissionStatus() {
+        viewModelScope.launch {
+            try {
+                val hasSmsPermission = context.checkSelfPermission(android.Manifest.permission.READ_SMS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                val isDefaultSmsApp = isDefaultSmsApp(context)
+                
+                android.util.Log.d("Message2ViewModel", "SMS Permission: $hasSmsPermission, Default SMS App: $isDefaultSmsApp")
+                
+                _state.update { 
+                    it.copy(
+                        hasSmsPermission = hasSmsPermission,
+                        isDefaultSmsApp = isDefaultSmsApp
+                    )
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("Message2ViewModel", "Error checking permissions", e)
+            }
+        }
+    }
+
+    private fun checkDefaultSmsApp() {
+        viewModelScope.launch {
+            try {
+                val isDefault = isDefaultSmsApp(context)
+                android.util.Log.d("Message2ViewModel", "Is Default SMS App: $isDefault")
+                
+                _state.update { 
+                    it.copy(isDefaultSmsApp = isDefault)
+                }
+                
+                // Also check if there are any messages in the database
+                checkDatabaseForMessages()
+            } catch (e: Exception) {
+                android.util.Log.e("Message2ViewModel", "Error checking default SMS app", e)
+            }
+        }
+    }
+    
+    private fun checkDatabaseForMessages() {
+        try {
+            // Check SMS table
+            val smsUri = Uri.parse("content://sms")
+            val smsCursor = contentResolver.query(smsUri, null, null, null, null)
+            val smsCount = smsCursor?.count ?: 0
+            smsCursor?.close()
+            
+            // Check MMS table
+            val mmsUri = Uri.parse("content://mms")
+            val mmsCursor = contentResolver.query(mmsUri, null, null, null, null)
+            val mmsCount = mmsCursor?.count ?: 0
+            mmsCursor?.close()
+            
+            // Check Threads table
+            val threadsUri = Uri.parse("content://mms-sms/conversations")
+            val threadsCursor = contentResolver.query(threadsUri, null, null, null, null)
+            val threadsCount = threadsCursor?.count ?: 0
+            threadsCursor?.close()
+            
+            android.util.Log.d("Message2ViewModel", "Database check - SMS: $smsCount, MMS: $mmsCount, Threads: $threadsCount")
+            
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error checking database", e)
+        }
+    }
+
+    private fun refreshMessages() {
+        val currentThreadId = state.value.threadId
+        if (currentThreadId > 0) {
+            android.util.Log.d("Message2ViewModel", "Refreshing messages for threadId: $currentThreadId")
+            
+            // Load messages mới nhất
+            loadMessages(
+                threadId = currentThreadId.toString(),
+                threadTitle = state.value.threadTitle,
+                threadText = state.value.threadText,
+                threadNumber = state.value.threadNumber,
+                searchedMessageId = state.value.searchedMessageId,
+                isRecycleBin = state.value.isRecycleBin,
+                isLaunchedFromShortcut = state.value.isLaunchedFromShortcut
+            )
+        } else {
+            android.util.Log.w("Message2ViewModel", "Cannot refresh messages - no valid threadId")
+        }
+    }
+    
+    private fun setInitialData(event: Message2Event.SetInitialData) {
+        _state.update { 
+            it.copy(
+                threadTitle = event.threadTitle,
+                threadText = event.threadText,
+                threadNumber = event.threadNumber,
+                searchedMessageId = event.searchedMessageId,
+                isRecycleBin = event.isRecycleBin,
+                isLaunchedFromShortcut = event.isLaunchedFromShortcut
+            )
+        }
+        
+        // Setup ContentObservers sau khi có initial data
+        setupContentObservers()
+        
+        // Setup EventBus để refresh messages như project cũ
+        setupEventBus()
+    }
+    
+    private fun setupContentObservers() {
+        try {
+            val currentThreadId = state.value.threadId
+            if (currentThreadId > 0) {
+                android.util.Log.d("Message2ViewModel", "Setting up ContentObservers for threadId: $currentThreadId")
+                
+                // Observer cho SMS changes
+                smsObserver = object : ContentObserver(null) {
+                    override fun onChange(selfChange: Boolean) {
+                        android.util.Log.d("Message2ViewModel", "SMS database changed, refreshing messages")
+                        refreshMessages()
+                    }
+                }
+                
+                // Observer cho MMS changes
+                mmsObserver = object : ContentObserver(null) {
+                    override fun onChange(selfChange: Boolean) {
+                        android.util.Log.d("Message2ViewModel", "MMS database changed, refreshing messages")
+                        refreshMessages()
+                    }
+                }
+                
+                // Observer cho threads changes
+                threadsObserver = object : ContentObserver(null) {
+                    override fun onChange(selfChange: Boolean) {
+                        android.util.Log.d("Message2ViewModel", "Threads database changed, refreshing messages")
+                        refreshMessages()
+                    }
+                }
+                
+                // Register observers
+                contentResolver.registerContentObserver(
+                    Uri.parse("content://sms"), 
+                    true, 
+                    smsObserver!!
+                )
+                contentResolver.registerContentObserver(
+                    Uri.parse("content://mms"), 
+                    true, 
+                    mmsObserver!!
+                )
+                contentResolver.registerContentObserver(
+                    Uri.parse("content://mms-sms/conversations"), 
+                    true, 
+                    threadsObserver!!
+                )
+                
+                android.util.Log.d("Message2ViewModel", "ContentObservers registered successfully")
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error setting up ContentObservers", e)
+        }
+    }
+    
+    private fun setupEventBus() {
+        try {
+            eventBus = EventBus.getDefault()
+            eventBus?.register(this)
+            android.util.Log.d("Message2ViewModel", "EventBus registered successfully")
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error setting up EventBus", e)
+        }
+    }
+    
+    @Subscribe(threadMode = ThreadMode.ASYNC)
+    fun refreshMessages(event: Events.RefreshMessages) {
+        android.util.Log.d("Message2ViewModel", "Received RefreshMessages event, refreshing messages")
+        refreshMessages()
+    }
+    
+    // Function để test EventBus - có thể gọi từ UI
+    fun postRefreshEvent() {
+        try {
+            eventBus?.post(Events.RefreshMessages())
+            android.util.Log.d("Message2ViewModel", "Posted RefreshMessages event")
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error posting RefreshMessages event", e)
+        }
+    }
+    
+    private fun scrollToMessage(messageId: Long) {
+        // This will be handled by the UI to scroll to the specific message
+        // For now, we just store the messageId in state
+        _state.update { it.copy(searchedMessageId = messageId) }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        
+        // Cleanup ContentObservers
+        try {
+            smsObserver?.let { contentResolver.unregisterContentObserver(it) }
+            mmsObserver?.let { contentResolver.unregisterContentObserver(it) }
+            threadsObserver?.let { contentResolver.unregisterContentObserver(it) }
+            
+            smsObserver = null
+            mmsObserver = null
+            threadsObserver = null
+            
+            android.util.Log.d("Message2ViewModel", "ContentObservers cleaned up")
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error cleaning up ContentObservers", e)
+        }
+        
+        // Cleanup EventBus
+        try {
+            eventBus?.unregister(this)
+            eventBus = null
+            android.util.Log.d("Message2ViewModel", "EventBus cleaned up")
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error cleaning up EventBus", e)
+        }
+    }
+    
+    // Helper functions
+    private fun getFileNameFromUri(uri: Uri): String {
+        return try {
+            contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                val nameIndex = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                cursor.moveToFirst()
+                cursor.getString(nameIndex) ?: "file"
+            } ?: "file"
+        } catch (e: Exception) {
+            "file"
+        }
+    }
+
+    private fun loadContactInfo(contactUri: Uri): ContactInfo? {
+        val projection = arrayOf(
+            ContactsContract.Contacts._ID,
+            ContactsContract.Contacts.DISPLAY_NAME,
+            ContactsContract.Contacts.HAS_PHONE_NUMBER
+        )
+        
+        contentResolver.query(contactUri, projection, null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                val id = cursor.getLong(cursor.getColumnIndexOrThrow(ContactsContract.Contacts._ID))
+                val name = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME))
+                val hasPhone = cursor.getInt(cursor.getColumnIndexOrThrow(ContactsContract.Contacts.HAS_PHONE_NUMBER)) == 1
+                
+                if (hasPhone) {
+                    val phoneNumber = getContactPhoneNumber(id)
+                    return ContactInfo(id, name ?: "", phoneNumber)
+                }
+            }
+        }
+        return null
+    }
+
+    private fun getContactPhoneNumber(contactId: Long): String {
+        val phoneUri = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
+        val selection = "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?"
+        val selectionArgs = arrayOf(contactId.toString())
+        
+        contentResolver.query(phoneUri, null, selection, selectionArgs, null)?.use { cursor ->
+            if (cursor.moveToFirst()) {
+                return cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.Phone.NUMBER)) ?: ""
+            }
+        }
+        return ""
+    }
+
+    private fun createVcfContent(contactInfo: ContactInfo): String {
+        return """
+            BEGIN:VCARD
+            VERSION:3.0
+            FN:${contactInfo.name}
+            TEL:${contactInfo.phoneNumber}
+            END:VCARD
+        """.trimIndent()
+    }
+
+    // Data classes for internal use
+    private data class ConversationInfo(
+        val threadId: Long,
+        val date: Long,
+        val messageCount: Int,
+        val recipientIds: String
+    )
+    
+    private data class ContactInfo(
+        val id: Long,
+        val name: String,
+        val phoneNumber: String
+    )
+}

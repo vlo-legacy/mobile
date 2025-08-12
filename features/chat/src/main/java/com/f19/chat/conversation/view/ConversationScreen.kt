@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateContentSize
@@ -72,6 +73,7 @@ import com.f19.chat.message.view.widget.BlockNumberDialog
 import com.f19.common.BlockedNumbersManager
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
+import com.f19.chat.message2.navigation.Message2RouteHelper
 import kotlinx.coroutines.CoroutineScope
 import com.f19.common.Events
 import org.greenrobot.eventbus.EventBus
@@ -548,7 +550,15 @@ private fun ConversationList(
                             conversation = conversation,
                             onClick = {
                                 if (!state.selectionMode) {
-                                    navController.navigate("message/${conversation.threadId}")
+                                    // Tạo route trực tiếp với query parameters thay vì dùng Message2RouteHelper
+                                    val route = buildString {
+                                        append("chat/${conversation.threadId}")
+                                        val threadTitle = conversation.contactName ?: conversation.phoneNumber
+                                        if (threadTitle != null) {
+                                            append("?threadTitle=${Uri.encode(threadTitle)}")
+                                        }
+                                    }
+                                    navController.navigate(route)
                                 } else {
                                     viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
                                 }
