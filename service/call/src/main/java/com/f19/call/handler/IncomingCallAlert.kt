@@ -153,7 +153,7 @@ class IncomingCallAlert {
                     typeLabel.setBackgroundResource(R.drawable.bg_label_contact)
                     
                     // Ẩn số điện thoại nếu đã hiển thị tên
-                    numberTextView.visibility = View.GONE
+                    numberTextView.visibility = View.VISIBLE
                     
                     // Hiển thị ảnh đại diện hoặc chữ cái đầu tiên
                     if (contactInfo.photoUri != null) {

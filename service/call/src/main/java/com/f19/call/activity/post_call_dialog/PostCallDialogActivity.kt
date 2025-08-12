@@ -21,6 +21,7 @@ import androidx.core.animation.doOnEnd
 import android.widget.ImageView
 import android.widget.TextView
 import com.f19.call.extensions.getContactInfo
+import com.f19.resource.R
 
 @AndroidEntryPoint
 class PostCallDialogActivity : AppCompatActivity() {
@@ -66,10 +67,9 @@ class PostCallDialogActivity : AppCompatActivity() {
         
         // Kiểm tra và hiển thị thông tin từ danh bạ
         val contactInfo = getContactInfo(number)
-        val avatarContainer = binding.avatar
-        val avatarPhoto = avatarContainer.findViewById<ImageView>(R.id.avatar_photo)
-        val avatarText = avatarContainer.findViewById<TextView>(R.id.avatar_text)
-        val avatarBackground = avatarContainer.findViewById<ImageView>(R.id.avatar_background)
+        val avatarPhoto = binding.avatar.avatarPhoto
+        val avatarText = binding.avatar.avatarText
+        val avatarBackground = binding.avatar.avatarBackground
         
         if (contactInfo != null) {
             // Hiển thị tên từ danh bạ
