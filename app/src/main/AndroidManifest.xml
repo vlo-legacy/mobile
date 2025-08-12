@@ -306,6 +306,17 @@
             </intent-filter>
         </receiver>
         
+        <!-- Message2 Module SMS Receiver -->
+        <receiver
+            android:name="com.f19.chat.message2.receiver.SmsReceiver"
+            android:enabled="true"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+        
         <!-- Google Maps API Key -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"

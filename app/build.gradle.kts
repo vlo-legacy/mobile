@@ -138,6 +138,7 @@ dependencies {
     implementation(project(":core:network"))
     implementation(project(":features:home"))
     implementation(project(":features:chat"))
+    implementation(project(":features:chat:message2"))
     implementation(project(":features:auth"))
     implementation(project(":features:general_setting"))
 //    implementation(project(":features:quotes"))

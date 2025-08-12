@@ -99,4 +99,5 @@ dependencies {
     implementation("androidx.emoji2:emoji2-views:1.5.0")
     implementation("androidx.emoji2:emoji2-views-helper:1.5.0")
     implementation("androidx.emoji2:emoji2-emojipicker:1.5.0")
+    implementation(kotlin("test"))
 }

@@ -69,6 +69,7 @@ import com.f19.designsystem.components.dilog.LDialog
 import com.f19.resource.R
 import fzPoppins
 import com.f19.chat.message.view.widget.BlockNumberDialog
+import com.f19.chat.message2.navigation.Message2RouteHelper
 import com.f19.common.BlockedNumbersManager
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
@@ -548,7 +549,12 @@ private fun ConversationList(
                             conversation = conversation,
                             onClick = {
                                 if (!state.selectionMode) {
-                                    navController.navigate("message/${conversation.threadId}")
+                                    // Sử dụng Message2RouteHelper để tạo route với đầy đủ tham số
+                                    val route = Message2RouteHelper.createRoute(
+                                        threadId = conversation.threadId.toString(),
+                                        threadTitle = conversation.contactName ?: conversation.phoneNumber
+                                    )
+                                    navController.navigate(route)
                                 } else {
                                     viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
                                 }

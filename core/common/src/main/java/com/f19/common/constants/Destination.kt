@@ -34,7 +34,6 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object Phone : Destination(path = "phone"){}
     data object Conversation : Destination(path = "conversation"){}
     data object MessageSetting : Destination(path = "messages_setting"){}
-    data object MessageArchive : Destination(path = "messages_archive"){}
     data object MessageStar : Destination(path = "messages_star"){}
     data object MessageDelete : Destination(path = "messages_delete"){}
     data object MessageLock : Destination(path = "messages_lock"){}
@@ -54,6 +53,48 @@ sealed class Destination(val path: String) : BaseDestination(path) {
             }
         )
     }
+    data object Message2 : Destination(path = "message2/{threadId}") {
+        const val threadId = "threadId"
+        const val threadTitle = "threadTitle"
+        const val threadText = "threadText"
+        const val threadNumber = "threadNumber"
+        const val searchedMessageId = "searchedMessageId"
+        const val isRecycleBin = "isRecycleBin"
+        const val isLaunchedFromShortcut = "isLaunchedFromShortcut"
+        
+        val arguments = listOf(
+            navArgument(threadId) {
+                type = NavType.StringType
+                nullable = false
+            },
+            navArgument(threadTitle) {
+                type = NavType.StringType
+                nullable = true
+            },
+            navArgument(threadText) {
+                type = NavType.StringType
+                nullable = true
+            },
+            navArgument(threadNumber) {
+                type = NavType.StringType
+                nullable = true
+            },
+            navArgument(searchedMessageId) {
+                type = NavType.LongType
+                nullable = true
+            },
+            navArgument(isRecycleBin) {
+                type = NavType.BoolType
+                nullable = true
+            },
+            navArgument(isLaunchedFromShortcut) {
+                type = NavType.BoolType
+                nullable = true
+            }
+        )
+    }
+    
+    data object MessageArchive : Destination(path = "message_archive"){}
     data object Contacts : Destination(path = "contacts"){}
     data object Account : Destination(path = "account"){}
     data object Setting : Destination(path = "setting"){}

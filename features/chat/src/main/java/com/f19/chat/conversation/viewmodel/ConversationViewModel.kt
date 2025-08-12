@@ -429,7 +429,7 @@ class ConversationViewModel @Inject constructor(
             is ConversationEvent.SettingMore -> settingMore()
             is ConversationEvent.ResetNavigation -> resetNavigation()
             is ConversationEvent.MessageArchive -> {
-                event.navController.navigate(Destination.MessageArchive.path)
+//                event.navController.navigate(Destination.MessageArchive.path)
             }
             is ConversationEvent.MessageSearch -> {
                 event.navController.navigate(Destination.SearchMessage.path)
