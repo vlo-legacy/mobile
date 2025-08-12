@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 8.9.2" type="incidents">
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of `compileSdkVersion` than 34 is available: 35">
+        <fix-replace
+            description="Set compileSdkVersion to 35"
+            oldString="34"
+            replacement="35"
+            priority="0"/>
+        <location
+            file="${:features:chat:message2*projectDir}/build.gradle.kts"
+            line="11"
+            column="5"
+            startOffset="258"
+            endLine="11"
+            endColumn="20"
+            endOffset="273"/>
+    </incident>
+
+    <incident
+        id="SystemPermissionTypo"
+        severity="warning"
+        message="Did you mean `android.permission.WRITE_OBB`?">
+        <fix-replace
+            description="Replace with android.permission.WRITE_OBB"
+            oldString="android.permission.WRITE_SMS"
+            replacement="android.permission.WRITE_OBB"
+            priority="0"/>
+        <location
+            file="${:features:chat:message2*debug*MAIN*sourceProvider*0*manifest*0}"
+            line="7"
+            column="36"
+            startOffset="304"
+            endLine="7"
+            endColumn="64"
+            endOffset="332"/>
+    </incident>
+
+</incidents>

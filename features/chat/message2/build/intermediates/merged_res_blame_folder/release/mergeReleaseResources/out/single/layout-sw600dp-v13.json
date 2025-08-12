@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "com.f19.chat.message2-release-97:/layout-sw600dp-v13/design_layout_snackbar.xml",
+        "source": "com.f19.chat.message2-material-1.12.0-25:/layout-sw600dp-v13/design_layout_snackbar.xml"
+    },
+    {
+        "merged": "com.f19.chat.message2-release-97:/layout-sw600dp-v13/mtrl_layout_snackbar.xml",
+        "source": "com.f19.chat.message2-material-1.12.0-25:/layout-sw600dp-v13/mtrl_layout_snackbar.xml"
+    }
+]

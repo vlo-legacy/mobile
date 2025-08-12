@@ -1,0 +1,10 @@
+[
+    {
+        "merged": "com.f19.chat.message2-release-97:/xml/image_share_filepaths.xml",
+        "source": "com.f19.chat.message2-browser-1.4.0-41:/xml/image_share_filepaths.xml"
+    },
+    {
+        "merged": "com.f19.chat.message2-release-97:/xml/gma_ad_services_config.xml",
+        "source": "com.f19.chat.message2-play-services-ads-lite-22.6.0-3:/xml/gma_ad_services_config.xml"
+    }
+]
