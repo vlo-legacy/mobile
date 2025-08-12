@@ -13,5 +13,5 @@ import com.f19.model.response.UserProfileResponse
 import java.io.File
 
 interface UpdatePrivateModeUseCase {
-    suspend fun execute(): Result<BaseResponse>
+    suspend fun execute(request: Boolean): Result<BaseResponse>
 }

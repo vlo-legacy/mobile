@@ -70,7 +70,7 @@ fun PermissionBottomSheet(
             Spacer(modifier = Modifier.weight(1f))
             IconButton(onClick = onDismiss) {
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_delete),
+                    painter = painterResource(id = R.drawable.ic_close),
                     contentDescription = "Đóng"
                 )
             }

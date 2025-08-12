@@ -1,5 +1,6 @@
 package com.f19.auth.check_phone.ui.view
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -34,6 +36,7 @@ import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.ModalBottomSheetLayout
@@ -50,6 +53,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
+import androidx.compose.foundation.text.ClickableText
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.Dialog
 import coil3.ImageLoader
@@ -62,6 +67,7 @@ import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import coil3.svg.SvgDecoder
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import androidx.compose.ui.focus.onFocusChanged
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -362,18 +368,37 @@ fun CheckPhoneScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
 
-                        Text(
-                            text = buildAnnotatedString {
-                                append("Sử dụng VLO đồng nghĩa bạn đã đồng ý với Điều khoản dịch vụ và Chính sách bảo mật của chúng tôi. \nXin hãy liên lạc ")
+                        ClickableText(
+                            text = AnnotatedString.Builder().apply {
+                                append("Sử dụng VLO đồng nghĩa bạn đã đồng ý với ")
+                                pushStringAnnotation(
+                                    tag = "URL",
+                                    annotation = "terms"
+                                )
                                 withStyle(
                                     style = SpanStyle(
-                                        color = Color(0xFF24A85D), // Màu xanh
+                                        color = Color(0xFF24A85D),
                                         fontWeight = FontWeight.W500
                                     )
                                 ) {
-                                    append("support@vlo.com")
+                                    append("Điều khoản dịch vụ và Chính sách bảo mật")
                                 }
-                            },
+                                pop()
+                                append(" của chúng tôi. \nXin hãy liên lạc ")
+                                pushStringAnnotation(
+                                    tag = "URL",
+                                    annotation = "email"
+                                )
+                                withStyle(
+                                    style = SpanStyle(
+                                        color = Color(0xFF24A85D),
+                                        fontWeight = FontWeight.W500
+                                    )
+                                ) {
+                                    append("support@vlocorp.com")
+                                }
+                                pop()
+                            }.toAnnotatedString(),
                             style = TextStyle(
                                 fontSize = 10.sp,
                                 lineHeight = 16.sp,
@@ -381,7 +406,73 @@ fun CheckPhoneScreen(
                                 color = Color(0xFF969696),
                                 textAlign = TextAlign.Center,
                             ),
-                            textAlign = TextAlign.Center
+                            onClick = { offset ->
+                                val annotatedString = AnnotatedString.Builder().apply {
+                                    append("Sử dụng VLO đồng nghĩa bạn đã đồng ý với ")
+                                    pushStringAnnotation(
+                                        tag = "URL",
+                                        annotation = "terms"
+                                    )
+                                    withStyle(
+                                        style = SpanStyle(
+                                            color = Color(0xFF24A85D),
+                                            fontWeight = FontWeight.W500
+                                        )
+                                    ) {
+                                        append("Điều khoản dịch vụ")
+                                    }
+                                    pop()
+                                    append(" và ")
+                                    pushStringAnnotation(
+                                        tag = "URL",
+                                        annotation = "privacy"
+                                    )
+                                    withStyle(
+                                        style = SpanStyle(
+                                            color = Color(0xFF24A85D),
+                                            fontWeight = FontWeight.W500
+                                        )
+                                    ) {
+                                        append("Chính sách bảo mật")
+                                    }
+                                    pop()
+                                    append(" của chúng tôi. \nXin hãy liên lạc ")
+                                    pushStringAnnotation(
+                                        tag = "URL",
+                                        annotation = "email"
+                                    )
+                                    withStyle(
+                                        style = SpanStyle(
+                                            color = Color(0xFF24A85D),
+                                            fontWeight = FontWeight.W500
+                                        )
+                                    ) {
+                                        append("support@vlocorp.com")
+                                    }
+                                    pop()
+                                }.toAnnotatedString()
+                                
+                                annotatedString.getStringAnnotations(tag = "URL", start = offset, end = offset)
+                                    .firstOrNull()?.let { annotation ->
+                                        when (annotation.item) {
+                                            "terms" -> {
+                                                // Navigate to Terms of Service
+                                                navController.navigate(Destination.TermsOfService.path)
+                                            }
+                                            "privacy" -> {
+                                                // Navigate to Privacy Policy
+                                                navController.navigate(Destination.PrivacyPolicy.path)
+                                            }
+                                            "email" -> {
+                                                // Open email app
+                                                val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+                                                    data = android.net.Uri.parse("mailto:support@vlocorp.com")
+                                                }
+                                                context.startActivity(intent)
+                                            }
+                                        }
+                                    }
+                            }
                         )
                     }
 
@@ -389,14 +480,22 @@ fun CheckPhoneScreen(
                     if (showDialog) {
                         ConfirmPhoneDialog(
                             currentNumber = state.phoneNumber,
+                            countryCode = state.selectedCountryData.code,
                             onSelectNumber = { numberOrNull ->
                                 // numberOrNull == null → "Nhập số khác"
                                 // numberOrNull == số cũ → chọn lại
                             },
-                            onConfirm = {
+                            onConfirm = { selectedNumber ->
                                 showDialog = false
                                 focusManager.clearFocus()
-                                viewModel.onEvent(CheckPhoneScreenEvent.ContinueClicked)
+                                
+                                if (selectedNumber == null) {
+                                    // Nếu chọn "Nhập số khác", chỉ đóng dialog và quay lại nhập số
+                                    // Không làm gì cả, user sẽ nhập số mới
+                                } else {
+                                    // Nếu chọn số hiện tại, tiếp tục với flow
+                                    viewModel.onEvent(CheckPhoneScreenEvent.ContinueClicked)
+                                }
                             },
                             onDismiss = {
                                 showDialog = false
@@ -436,6 +535,12 @@ fun PhoneNumberTextField(
     onEvent: (CheckPhoneScreenEvent) -> Unit,
     onShowSheet: () -> Unit
 ) {
+    var isFocused by remember { mutableStateOf(false) }
+    val borderColor = when {
+        showError -> Color(0xFFE82B2E)
+        isFocused -> Color(0xFF24A85D)
+        else -> Color(0x0D000000)
+    }
 
     Column {
         Row(
@@ -444,7 +549,7 @@ fun PhoneNumberTextField(
                 .background(Color(0x40ADA4A4), RoundedCornerShape(24.dp))
                 .border(
                     1.dp,
-                    if (showError) Color(0xFFE82B2E) else Color.Transparent,
+                    borderColor,
                     RoundedCornerShape(24.dp)
                 )
                 .padding(16.dp),
@@ -518,12 +623,14 @@ fun PhoneNumberTextField(
                     }
                 },
 
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .onFocusChanged { focusState -> isFocused = focusState.isFocused },
                 decorationBox = { innerTextField ->
                     Box {
                         if (phoneNumber.isEmpty()) {
                             Text(
-                                text = "Vd:012345678",
+                                text = "Vd:038999999",
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     lineHeight = 24.sp,
@@ -534,6 +641,31 @@ fun PhoneNumberTextField(
                             )
                         }
                         innerTextField()
+                        
+                        // Nút clear khi có text
+                        if (phoneNumber.isNotEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .size(20.dp)
+                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                    .clickable(
+                                        onClick = {
+                                            onEvent(CheckPhoneScreenEvent.PhoneNumberChanged(""))
+                                        },
+                                        indication = null,
+                                        interactionSource = remember { MutableInteractionSource() }
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = "Xóa",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
                     }
                 }
             )
@@ -793,8 +925,9 @@ fun CountryOption(
 @Composable
 fun ConfirmPhoneDialog(
     currentNumber: String?,
+    countryCode: String = "+84", // Thêm countryCode parameter
     onSelectNumber: (String?) -> Unit,
-    onConfirm: () -> Unit,
+    onConfirm: (String?) -> Unit,
     onDismiss: () -> Unit
 ) {
     var selected by remember { mutableStateOf(if (currentNumber != null) currentNumber else "other") }
@@ -831,12 +964,16 @@ fun ConfirmPhoneDialog(
 
                 Spacer(Modifier.height(19.dp))
 
-                Column(modifier = Modifier.width(180.dp), horizontalAlignment = Alignment.Start) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(), // Full chiều ngang
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
                     currentNumber?.let { number ->
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Start,
                             modifier = Modifier
-                                .fillMaxWidth()
+                                .width(200.dp)
                                 .clickable {
                                     selected = number
                                     onSelectNumber(number)
@@ -855,27 +992,24 @@ fun ConfirmPhoneDialog(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = number,
+                                text = "$countryCode $number",
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     lineHeight = 22.sp,
                                     fontFamily = fzPoppins,
                                     fontWeight = FontWeight(400),
-                                    color = if (selected == number) Color.Black else Color(
-                                        0xFFA1A1A1
-                                    ),
-
-                                    textAlign = TextAlign.Center,
+                                    color = if (selected == number) Color.Black else Color(0xFFA1A1A1),
+                                    textAlign = TextAlign.Start
                                 )
                             )
                         }
                     }
 
-                    // Radio cho nhập số khác
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Start,
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .width(200.dp)
                             .clickable {
                                 selected = "other"
                                 onSelectNumber(null)
@@ -901,17 +1035,20 @@ fun ConfirmPhoneDialog(
                                 fontFamily = fzPoppins,
                                 fontWeight = FontWeight(400),
                                 color = if (selected == "other") Color.Black else Color(0xFFA1A1A1),
-
-                                textAlign = TextAlign.Center,
+                                textAlign = TextAlign.Start
                             )
                         )
                     }
                 }
+
                 Spacer(Modifier.height(24.dp))
 
                 // Nút Tiếp tục
                 Button(
-                    onClick = onConfirm,
+                    onClick = {
+                        val selectedNumber = if (selected == "other") null else selected
+                        onConfirm(selectedNumber)
+                    },
                     shape = RoundedCornerShape(100),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFF24A85D),

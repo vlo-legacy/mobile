@@ -92,7 +92,7 @@ class GeneralSettingViewModel @Inject constructor(
             lastVotedAt = userProfile.lastVotedAt,
             relationships = userProfile.relationships,
             socialNetworks = userProfile.socialNetworks,
-            private = userProfile.private
+            privateView = userProfile.private
         )
     }
 
@@ -195,7 +195,7 @@ class GeneralSettingViewModel @Inject constructor(
                 _state.update { it.copy(isLoading = true) }
                 viewModelScope.launch {
                     try {
-                        userSettingRepository.clearUserSetting()
+                        userSettingRepository.clearSessionToken()
                         _state.update {
                             it.copy(
                                 isLoading = false,
@@ -344,7 +344,7 @@ class GeneralSettingViewModel @Inject constructor(
                                     socialMediaLinkName = net.socialMediaLinkName ?: ""
                                 )
                             } ?: emptyList(),
-                            private = data.private ?: false
+                            private = data.privateView ?: false
                         )
                         ProfileManager.updateProfile(userProfile)
                     }

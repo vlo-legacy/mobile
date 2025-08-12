@@ -118,7 +118,7 @@ class MainViewModel @Inject constructor(
     private fun forceLogout() {
         viewModelScope.launch {
             try {
-                userSettingRepository.clearUserSetting()
+                userSettingRepository.clearSessionToken()
                 _hasToken.value = false
                 _authState.value = AuthState.UNAUTHENTICATED
                 _shouldLogout.value = true

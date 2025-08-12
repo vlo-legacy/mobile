@@ -56,7 +56,7 @@ interface UserRepository {
 
     suspend fun getSocialMedia(): SocialMediaResponse
     suspend fun updateAvatar(imageFile: File): UpdateAvatarResponse
-    suspend fun updateUpdatePrivateMode(): UpdateAvatarResponse
+    suspend fun updateUpdatePrivateMode(private: Boolean): UpdateAvatarResponse
     suspend fun getViewedUser(page: Int, size: Int): ViewerResponse
     suspend fun getSearchedUser(page: Int, pageSize: Int): ViewerResponse
     suspend fun getBlackList(page: Int, size: Int): BlackListResponse

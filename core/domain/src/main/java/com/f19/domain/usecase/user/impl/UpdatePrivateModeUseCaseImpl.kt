@@ -3,6 +3,7 @@ package com.f19.domain.usecase.user.impl
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.di.ErrorUtils
 import com.f19.domain.usecase.user.UpdatePrivateModeUseCase
+import com.f19.model.request.RelationshipRequest
 import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.response.BaseResponse
 import com.f19.model.response.UpdateAvatarResponse
@@ -17,9 +18,9 @@ class UpdatePrivateModeUseCaseImpl @Inject constructor(
     private val repo: UserRepository
 ) : UpdatePrivateModeUseCase {
 
-    override suspend fun execute(): Result<UpdateAvatarResponse> {
+    override suspend fun execute(request: Boolean): Result<UpdateAvatarResponse> {
         return try {
-            val response = repo.updateUpdatePrivateMode()
+            val response = repo.updateUpdatePrivateMode(request)
             Result.success(response)
         } catch (e: HttpException) {
             val errorBody = e.response()?.errorBody()?.string()

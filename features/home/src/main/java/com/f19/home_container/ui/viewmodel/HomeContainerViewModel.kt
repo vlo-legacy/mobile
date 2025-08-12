@@ -269,7 +269,7 @@ class HomeContainerViewModel @Inject constructor(
     private fun clearInvalidToken() {
         viewModelScope.launch {
             try {
-                userSettingRepository.clearUserSetting()
+                userSettingRepository.clearSessionToken()
                 Log.d("HomeContainerViewModel", "Cleared invalid token")
             } catch (e: Exception) {
                 Log.e("HomeContainerViewModel", "Error clearing invalid token", e)
@@ -298,6 +298,14 @@ class HomeContainerViewModel @Inject constructor(
     private fun initNotification() {
         viewModelScope.launch {
             try {
+                // Only run once per install
+                val prefs = context.getSharedPreferences("notification_prefs", Context.MODE_PRIVATE)
+                val alreadyInitialized = prefs.getBoolean("notification_initialized", false)
+                if (alreadyInitialized) {
+                    Log.d("HomeContainerViewModel", "Notification already initialized, skipping")
+                    return@launch
+                }
+
                 // Kiểm tra authentication trước khi gọi notification API
                 if (!checkAuthenticationStatus()) {
                     Log.d("HomeContainerViewModel", "User not authenticated, skipping notification initialization")
@@ -310,6 +318,8 @@ class HomeContainerViewModel @Inject constructor(
                 result.fold(
                     onSuccess = { response ->
                         Log.d("HomeContainerViewModel", "Notification API call successful: ${response.message}")
+                        // Mark as initialized so we won't call it again until app reinstall
+                        prefs.edit().putBoolean("notification_initialized", true).apply()
                     },
                     onFailure = { throwable ->
                         Log.e("HomeContainerViewModel", "Notification API call failed: ${throwable.message}")

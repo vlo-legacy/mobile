@@ -35,6 +35,7 @@ import kotlinx.coroutines.launch
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.chat.search_message.state.MessageSearchResult
+import com.f19.chat.search_message.state.SearchMatchType
 import com.f19.chat.search_message.viewmodel.SearchMessageViewModel
 import com.f19.resource.R
 import fzPoppins
@@ -67,9 +68,9 @@ fun SearchMessageScreen(
                         TextField(
                             value = state.searchQuery,
                             onValueChange = viewModel::onSearchQueryChange,
-                            placeholder = { 
+                            placeholder = {
                                 Text(
-                                    text = "Tìm kiếm tin nhắn...",
+                                    text = "Tìm theo tên, số điện thoại hoặc nội dung...",
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     softWrap = false,
@@ -78,7 +79,7 @@ fun SearchMessageScreen(
                                         fontWeight = FontWeight(400),
                                         color = Color(0x66000000)
                                     )
-                                ) 
+                                )
                             },
                             trailingIcon = {
                                 if (state.searchQuery.isNotEmpty()) {
@@ -149,14 +150,14 @@ fun SearchMessageScreen(
         ) {
             when {
                 state.isLoading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = Color(0xFF24A85D))
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(color = Color(0xFF24A85D))
+                    }
                 }
-                }
-                
+
                 state.error != null -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -184,7 +185,7 @@ fun SearchMessageScreen(
                         }
                     }
                 }
-                
+
                 !state.hasSearched && state.searchQuery.isEmpty() -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -212,7 +213,7 @@ fun SearchMessageScreen(
                         }
                     }
                 }
-                
+
                 state.hasSearched && state.searchResults.isEmpty() -> {
                     Box(
                         modifier = Modifier.fillMaxSize(),
@@ -228,19 +229,19 @@ fun SearchMessageScreen(
                                 modifier = Modifier.size(64.dp)
                             )
                             Spacer(modifier = Modifier.height(16.dp))
-                                Text(
+                            Text(
                                 text = "Không tìm thấy tin nhắn nào",
-                                    style = TextStyle(
+                                style = TextStyle(
                                     fontSize = 16.sp,
                                     fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(400),
+                                    fontWeight = FontWeight(400),
                                     color = Color(0xFF666666)
                                 )
                             )
                         }
                     }
                 }
-                
+
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
@@ -250,7 +251,7 @@ fun SearchMessageScreen(
                             MessageSearchResultItem(
                                 result = result,
                                 searchQuery = state.searchQuery,
-                                onItemClick = { 
+                                onItemClick = {
                                     // Navigate to conversation with threadId
                                     navController.navigate("message/${result.threadId}")
                                 }
@@ -307,17 +308,45 @@ fun MessageSearchResultItem(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                    text = displayName,
-                fontWeight = FontWeight.Medium,
-                fontSize = 16.sp,
-                    color = Color.Black,
-                    modifier = Modifier.weight(1f),
-                    overflow = TextOverflow.Ellipsis,
-                    maxLines = 1
-            )
-                
+            ) {
+                // Highlight tên liên hệ hoặc số điện thoại tùy theo loại tìm kiếm
+                when (result.searchMatchType) {
+                    SearchMatchType.CONTACT_NAME -> {
+                        // Highlight tên liên hệ khi tìm kiếm theo tên
+                        Text(
+                            text = highlightSearchTerm(displayName, searchQuery),
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 16.sp,
+                            modifier = Modifier.weight(1f),
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 1
+                        )
+                    }
+                    SearchMatchType.PHONE_NUMBER -> {
+                        // Highlight số điện thoại khi tìm kiếm theo số
+                        Text(
+                            text = highlightSearchTerm(result.phoneNumber, searchQuery),
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 16.sp,
+                            modifier = Modifier.weight(1f),
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 1
+                        )
+                    }
+                    else -> {
+                        // Hiển thị bình thường cho các trường hợp khác
+                        Text(
+                            text = displayName,
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 16.sp,
+                            color = Color.Black,
+                            modifier = Modifier.weight(1f),
+                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 1
+                        )
+                    }
+                }
+
                 Text(
                     text = formattedDate,
                     style = TextStyle(
@@ -327,35 +356,50 @@ fun MessageSearchResultItem(
                     )
                 )
             }
-            
+
             Spacer(modifier = Modifier.height(4.dp))
-            
+
             // Message content with highlighted search term - on its own row
-            Text(
-                text = highlightSearchTerm(result.messageBody, searchQuery),
-                    fontSize = 14.sp,
-                color = Color.Gray,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-                )
+            when (result.searchMatchType) {
+                SearchMatchType.MESSAGE_CONTENT -> {
+                    // Highlight nội dung tin nhắn khi tìm kiếm theo nội dung
+                    Text(
+                        text = highlightSearchTerm(result.messageBody, searchQuery),
+                        fontSize = 14.sp,
+                        color = Color.Gray,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                else -> {
+                    // Hiển thị bình thường cho các trường hợp khác
+                    Text(
+                        text = result.messageBody,
+                        fontSize = 14.sp,
+                        color = Color.Gray,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
+}
 
 fun formatDateSmart(timestamp: Long): String {
     val now = System.currentTimeMillis()
     val messageTime = Date(timestamp)
     val currentDate = Date(now)
-    
+
     val calendar = Calendar.getInstance()
     calendar.time = messageTime
     val messageDay = calendar.get(Calendar.DAY_OF_YEAR)
     val messageYear = calendar.get(Calendar.YEAR)
-    
+
     calendar.time = currentDate
     val currentDay = calendar.get(Calendar.DAY_OF_YEAR)
     val currentYear = calendar.get(Calendar.YEAR)
-    
+
     return when {
         // Cùng ngày - hiển thị giờ phút
         messageDay == currentDay && messageYear == currentYear -> {
@@ -377,31 +421,31 @@ fun highlightSearchTerm(text: String, searchQuery: String): androidx.compose.ui.
     if (searchQuery.isBlank()) {
         return buildAnnotatedString { append(text) }
     }
-    
+
     val lowerText = text.lowercase()
     val lowerQuery = searchQuery.lowercase()
     val maxLength = 80 // Giảm độ dài tối đa để từ khóa dễ thấy hơn
-    
+
     // Tìm vị trí đầu tiên của search term
     val firstMatchIndex = lowerText.indexOf(lowerQuery)
     if (firstMatchIndex == -1) {
         return buildAnnotatedString { append(text) }
     }
-    
+
     // Nếu text ngắn hơn maxLength, hiển thị toàn bộ
     if (text.length <= maxLength) {
         return buildAnnotatedString {
             var lastIndex = 0
-            
+
             while (true) {
                 val index = lowerText.indexOf(lowerQuery, lastIndex)
                 if (index == -1) {
                     append(text.substring(lastIndex))
                     break
                 }
-                
+
                 append(text.substring(lastIndex, index))
-                
+
                 withStyle(
                     style = SpanStyle(
                         color = Color(0xFF24A85D),
@@ -410,50 +454,50 @@ fun highlightSearchTerm(text: String, searchQuery: String): androidx.compose.ui.
                 ) {
                     append(text.substring(index, index + searchQuery.length))
                 }
-                
+
                 lastIndex = index + searchQuery.length
             }
         }
     }
-    
+
     // Text quá dài, format: "...[tối đa 4 ký tự trước][từ khóa][phần còn lại]"
     val prefixLength = minOf(4, firstMatchIndex) // Tối đa 4 ký tự trước từ khóa
     val ellipsisLength = if (firstMatchIndex > 4) 3 else 0 // "..." nếu cần thiết
-    
+
     // Tính toán vị trí bắt đầu
     val startIndex = if (firstMatchIndex > 4) {
         firstMatchIndex - prefixLength
     } else {
         0
     }
-    
+
     // Tính toán độ dài còn lại có thể hiển thị
     val usedLength = ellipsisLength + prefixLength + searchQuery.length
     val remainingLength = maxLength - usedLength
-    
+
     // Vị trí kết thúc
     val endIndex = minOf(text.length, firstMatchIndex + searchQuery.length + remainingLength)
-    
+
     val snippet = text.substring(startIndex, endIndex)
     val adjustedLowerText = snippet.lowercase()
-    
+
     return buildAnnotatedString {
         // Thêm "..." nếu bắt đầu từ giữa text (sau 4 ký tự đầu)
         if (firstMatchIndex > 4) {
             append("...")
         }
-        
+
         var lastIndex = 0
-        
+
         while (true) {
             val index = adjustedLowerText.indexOf(lowerQuery, lastIndex)
             if (index == -1) {
                 append(snippet.substring(lastIndex))
                 break
             }
-            
+
             append(snippet.substring(lastIndex, index))
-            
+
             withStyle(
                 style = SpanStyle(
                     color = Color(0xFF24A85D),
@@ -462,7 +506,7 @@ fun highlightSearchTerm(text: String, searchQuery: String): androidx.compose.ui.
             ) {
                 append(snippet.substring(index, index + searchQuery.length))
             }
-            
+
             lastIndex = index + searchQuery.length
         }
     }
