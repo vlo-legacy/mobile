@@ -222,7 +222,7 @@ class ChatViewModel @Inject constructor(
                         isRecycleBin = isRecycleBin,
                         isLaunchedFromShortcut = isLaunchedFromShortcut,
                         phoneNumber = threadNumber,
-                        shouldScrollToBottom = true // Đánh dấu cần scroll xuống cuối
+                        shouldScrollToBottom = false // Reset về false sau khi load xong
                     )
                 }
                 
@@ -257,19 +257,63 @@ class ChatViewModel @Inject constructor(
                 isLaunchedFromShortcut = event.isLaunchedFromShortcut
             )
         }
+        
+        // Setup ContentObservers sau khi có initial data
+        setupContentObservers()
+        
+        // Setup EventBus để refresh messages như project cũ
+        setupEventBus()
     }
 
     private fun sendMessage(content: String, threadId: String) {
         viewModelScope.launch {
             try {
-                // TODO: Implement send message logic
                 android.util.Log.d("ChatViewModel", "Sending message: $content to thread: $threadId")
                 
-                // Sau khi gửi thành công, cần scroll xuống cuối
-                _state.update { it.copy(shouldScrollToBottom = true) }
+                val threadIdLong = threadId.toLongOrNull() ?: run {
+                    android.util.Log.e("ChatViewModel", "Invalid threadId: $threadId")
+                    return@launch
+                }
+                
+                // Tạo tin nhắn mới
+                val newMessage = ChatMessage(
+                    id = System.currentTimeMillis(), // Temporary ID
+                    content = content,
+                    timestamp = System.currentTimeMillis(),
+                    isFromMe = true,
+                    threadId = threadIdLong,
+                    isRead = false
+                )
+                
+                // Thêm tin nhắn mới vào state
+                _state.update { currentState ->
+                    currentState.copy(
+                        messages = currentState.messages + newMessage,
+                        shouldScrollToBottom = true // Trigger scroll to bottom
+                    )
+                }
+                
+                // Gửi SMS thực tế
+                try {
+                    val address = state.value.participants.firstOrNull() ?: ""
+                    if (address.isNotEmpty()) {
+                        smsManager.sendTextMessage(
+                            address,
+                            null,
+                            content,
+                            null,
+                            null
+                        )
+                        android.util.Log.d("ChatViewModel", "SMS sent successfully to: $address")
+                    } else {
+                        android.util.Log.w("ChatViewModel", "No recipient address found")
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("ChatViewModel", "Error sending SMS", e)
+                }
                 
             } catch (e: Exception) {
-                android.util.Log.e("ChatViewModel", "Error sending message", e)
+                android.util.Log.e("ChatViewModel", "Error in sendMessage", e)
             }
         }
     }
@@ -378,31 +422,229 @@ class ChatViewModel @Inject constructor(
         // TODO: Implement check default SMS app logic
     }
 
+    @Subscribe(threadMode = ThreadMode.ASYNC)
+    fun refreshMessages(event: ChatEvent.RefreshMessages) {
+        android.util.Log.d("ChatViewModel", "Received RefreshMessages event from EventBus")
+        refreshMessages()
+    }
+    
     private fun refreshMessages() {
-        // TODO: Implement refresh messages logic
+        val currentThreadId = state.value.threadId
+        if (currentThreadId > 0) {
+            android.util.Log.d("ChatViewModel", "Refreshing messages for threadId: $currentThreadId")
+            
+            // Load messages mới nhất
+            loadMessages(
+                threadId = currentThreadId.toString(),
+                threadTitle = state.value.threadTitle,
+                threadText = state.value.threadText,
+                threadNumber = state.value.threadNumber,
+                searchedMessageId = state.value.searchedMessageId,
+                isRecycleBin = state.value.isRecycleBin,
+                isLaunchedFromShortcut = state.value.isLaunchedFromShortcut
+            )
+            
+            // Set shouldScrollToBottom = true để UI scroll xuống cuối với animation
+            _state.update { it.copy(shouldScrollToBottom = true) }
+        } else {
+            android.util.Log.w("ChatViewModel", "Cannot refresh messages - no valid threadId")
+        }
     }
 
     private fun loadConversationInfo(threadId: Long): ConversationInfo? {
-        // TODO: Implement load conversation info logic
+        try {
+            val uri = Uri.parse("content://mms-sms/conversations/$threadId")
+            val projection = arrayOf(
+                Telephony.Threads.DATE,
+                Telephony.Threads.MESSAGE_COUNT,
+                Telephony.Threads.RECIPIENT_IDS
+            )
+            
+            android.util.Log.d("ChatViewModel", "Loading conversation info for threadId: $threadId, URI: $uri")
+            
+            contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+                android.util.Log.d("ChatViewModel", "Conversation cursor count: ${cursor.count}")
+                
+                if (cursor.moveToFirst()) {
+                    val dateIndex = cursor.getColumnIndex(Telephony.Threads.DATE)
+                    val messageCountIndex = cursor.getColumnIndex(Telephony.Threads.MESSAGE_COUNT)
+                    val recipientIdsIndex = cursor.getColumnIndex(Telephony.Threads.RECIPIENT_IDS)
+                    
+                    if (dateIndex >= 0 && messageCountIndex >= 0 && recipientIdsIndex >= 0) {
+                        val date = cursor.getLong(dateIndex)
+                        val messageCount = cursor.getInt(messageCountIndex)
+                        val recipientIds = cursor.getString(recipientIdsIndex) ?: ""
+                        
+                        return ConversationInfo(threadId, date, messageCount, recipientIds)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("ChatViewModel", "Error loading conversation info", e)
+        }
         return null
     }
 
     private fun loadParticipants(threadId: Long): List<String> {
-        // TODO: Implement load participants logic
+        try {
+            val uri = Uri.parse("content://mms-sms/conversations/$threadId")
+            val projection = arrayOf(Telephony.Threads.RECIPIENT_IDS)
+            
+            contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val recipientIdsIndex = cursor.getColumnIndex(Telephony.Threads.RECIPIENT_IDS)
+                    if (recipientIdsIndex >= 0) {
+                        val recipientIds = cursor.getString(recipientIdsIndex) ?: ""
+                        return recipientIds.split(" ").filter { it.isNotEmpty() }
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("ChatViewModel", "Error loading participants", e)
+        }
         return emptyList()
     }
 
     private fun loadMessagesFromDatabase(threadId: Long): List<ChatMessage> {
-        // TODO: Implement load messages from database logic
-        return emptyList()
+        try {
+            val uri = Uri.parse("content://mms-sms/conversations/$threadId")
+            val projection = arrayOf(
+                Telephony.Sms._ID,
+                Telephony.Sms.ADDRESS,
+                Telephony.Sms.BODY,
+                Telephony.Sms.DATE,
+                Telephony.Sms.TYPE,
+                Telephony.Sms.READ
+            )
+            val sortOrder = "${Telephony.Sms.DATE} ASC"
+            
+            val messages = mutableListOf<ChatMessage>()
+            
+            contentResolver.query(uri, projection, null, null, sortOrder)?.use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getLong(cursor.getColumnIndexOrThrow(Telephony.Sms._ID))
+                    val address = cursor.getString(cursor.getColumnIndexOrThrow(Telephony.Sms.ADDRESS)) ?: ""
+                    val body = cursor.getString(cursor.getColumnIndexOrThrow(Telephony.Sms.BODY)) ?: ""
+                    val date = cursor.getLong(cursor.getColumnIndexOrThrow(Telephony.Sms.DATE))
+                    val type = cursor.getInt(cursor.getColumnIndexOrThrow(Telephony.Sms.TYPE))
+                    val read = cursor.getInt(cursor.getColumnIndexOrThrow(Telephony.Sms.READ))
+                    
+                    val isFromMe = type == Telephony.Sms.MESSAGE_TYPE_SENT
+                    
+                    messages.add(
+                        ChatMessage(
+                            id = id,
+                            content = body,
+                            timestamp = date,
+                            isFromMe = isFromMe,
+                            threadId = threadId,
+                            isRead = read == 1,
+                            sender = if (isFromMe) null else address
+                        )
+                    )
+                }
+            }
+            
+            android.util.Log.d("ChatViewModel", "Loaded ${messages.size} messages from database")
+            return messages
+            
+        } catch (e: Exception) {
+            android.util.Log.e("ChatViewModel", "Error loading messages from database", e)
+            return emptyList()
+        }
     }
 
     private fun markAllMessagesAsRead(threadId: Long) {
-        // TODO: Implement mark all messages as read logic
+        try {
+            val uri = Uri.parse("content://mms-sms/conversations/$threadId")
+            val values = ContentValues().apply {
+                put(Telephony.Sms.READ, 1)
+            }
+            
+            val selection = "${Telephony.Sms.READ} = ?"
+            val selectionArgs = arrayOf("0")
+            
+            val updatedRows = contentResolver.update(uri, values, selection, selectionArgs)
+            android.util.Log.d("ChatViewModel", "Marked $updatedRows messages as read")
+            
+        } catch (e: Exception) {
+            android.util.Log.e("ChatViewModel", "Error marking messages as read", e)
+        }
     }
 
     private fun scrollToMessage(messageId: Long) {
-        // TODO: Implement scroll to message logic
+        // This will be handled by the UI to scroll to the specific message
+        // For now, we just store the messageId in state
+        _state.update { it.copy(searchedMessageId = messageId) }
+    }
+    
+    // Function để reset shouldScrollToBottom sau khi scroll xong
+    fun resetScrollToBottom() {
+        _state.update { it.copy(shouldScrollToBottom = false) }
+    }
+    
+    private fun setupContentObservers() {
+        try {
+            val currentThreadId = state.value.threadId
+            if (currentThreadId > 0) {
+                android.util.Log.d("ChatViewModel", "Setting up ContentObservers for threadId: $currentThreadId")
+                
+                // Observer cho SMS changes
+                smsObserver = object : ContentObserver(null) {
+                    override fun onChange(selfChange: Boolean) {
+                        android.util.Log.d("ChatViewModel", "SMS database changed, refreshing messages")
+                        refreshMessages()
+                    }
+                }
+                
+                // Observer cho MMS changes
+                mmsObserver = object : ContentObserver(null) {
+                    override fun onChange(selfChange: Boolean) {
+                        android.util.Log.d("ChatViewModel", "MMS database changed, refreshing messages")
+                        refreshMessages()
+                    }
+                }
+                
+                // Observer cho threads changes
+                threadsObserver = object : ContentObserver(null) {
+                    override fun onChange(selfChange: Boolean) {
+                        android.util.Log.d("ChatViewModel", "Threads database changed, refreshing messages")
+                        refreshMessages()
+                    }
+                }
+                
+                // Register observers
+                contentResolver.registerContentObserver(
+                    Uri.parse("content://sms"), 
+                    true, 
+                    smsObserver!!
+                )
+                contentResolver.registerContentObserver(
+                    Uri.parse("content://mms"), 
+                    true, 
+                    mmsObserver!!
+                )
+                contentResolver.registerContentObserver(
+                    Uri.parse("content://mms-sms/conversations"), 
+                    true, 
+                    threadsObserver!!
+                )
+                
+                android.util.Log.d("ChatViewModel", "ContentObservers registered successfully")
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("ChatViewModel", "Error setting up ContentObservers", e)
+        }
+    }
+    
+    private fun setupEventBus() {
+        try {
+            eventBus = EventBus.getDefault()
+            eventBus?.register(this)
+            android.util.Log.d("ChatViewModel", "EventBus registered successfully")
+        } catch (e: Exception) {
+            android.util.Log.e("ChatViewModel", "Error setting up EventBus", e)
+        }
     }
 
     // Data class cho conversation info
@@ -415,9 +657,29 @@ class ChatViewModel @Inject constructor(
 
     override fun onCleared() {
         super.onCleared()
-        // Cleanup observers
-        smsObserver?.let { contentResolver.unregisterContentObserver(it) }
-        mmsObserver?.let { contentResolver.unregisterContentObserver(it) }
-        threadsObserver?.let { contentResolver.unregisterContentObserver(it) }
+        
+        // Cleanup ContentObservers
+        try {
+            smsObserver?.let { contentResolver.unregisterContentObserver(it) }
+            mmsObserver?.let { contentResolver.unregisterContentObserver(it) }
+            threadsObserver?.let { contentResolver.unregisterContentObserver(it) }
+            
+            smsObserver = null
+            mmsObserver = null
+            threadsObserver = null
+            
+            android.util.Log.d("ChatViewModel", "ContentObservers cleaned up")
+        } catch (e: Exception) {
+            android.util.Log.e("ChatViewModel", "Error cleaning up ContentObservers", e)
+        }
+        
+        // Cleanup EventBus
+        try {
+            eventBus?.unregister(this)
+            eventBus = null
+            android.util.Log.d("ChatViewModel", "EventBus cleaned up")
+        } catch (e: Exception) {
+            android.util.Log.e("ChatViewModel", "Error cleaning up EventBus", e)
+        }
     }
 }

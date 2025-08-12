@@ -7,9 +7,10 @@ data class ChatMessage(
     val content: String,
     val timestamp: Long,
     val isFromMe: Boolean,
-    val threadId: Long,
+    val threadId: Long = 0L,
     val senderName: String = "",
     val senderPhoneNumber: String = "",
+    val sender: String? = null, // Thêm trường sender để tương thích với loadMessagesFromDatabase
     val attachment: ChatAttachment? = null,
     val isRead: Boolean = false,
     val isScheduled: Boolean = false,
