@@ -15,5 +15,13 @@ data class MessageSearchResult(
     val contactName: String?,
     val timestamp: Long,
     val threadId: Long,
-    val isSent: Boolean
+    val isSent: Boolean,
+    val searchMatchType: SearchMatchType = SearchMatchType.MESSAGE_CONTENT
 )
+
+// Enum để xác định loại kết quả tìm kiếm
+enum class SearchMatchType {
+    MESSAGE_CONTENT,  // Tìm thấy trong nội dung tin nhắn
+    CONTACT_NAME,     // Tìm thấy theo tên liên hệ
+    PHONE_NUMBER      // Tìm thấy theo số điện thoại
+}
