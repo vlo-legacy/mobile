@@ -83,7 +83,7 @@ class RecentsHelper(private val context: Context) {
     ) {
         getRecentCalls(previousRecents, queryLimit) { recentCalls ->
             callback(
-                groupSubsequentCalls(calls = recentCalls)
+                groupCallsByDay(calls = recentCalls)
             )
         }
     }
@@ -122,6 +122,75 @@ class RecentsHelper(private val context: Context) {
 
         result.add(currentCall)
         return result
+    }
+
+    /**
+     * Nhóm tất cả cuộc gọi của cùng một số điện thoại trong cùng một ngày
+     * Khác với groupSubsequentCalls chỉ nhóm các cuộc gọi liên tiếp
+     */
+    private fun groupCallsByDay(calls: List<RecentCall>): List<RecentCall> {
+        if (calls.isEmpty()) return calls
+
+        android.util.Log.d("RecentsHelper", "Starting groupCallsByDay with ${calls.size} calls")
+        
+        // Debug: Log tất cả calls trước khi nhóm
+        calls.forEachIndexed { index, call ->
+            android.util.Log.d("RecentsHelper", "Call $index: ${call.phoneNumber} - ${call.name} - ${call.startTS} - ${call.getDayCode()}")
+        }
+
+        // Nhóm theo số điện thoại và ngày
+        val groupedByPhoneAndDay = calls.groupBy { call ->
+            val dayCode = call.getDayCode()
+            // Chuẩn hóa số điện thoại để tránh vấn đề format khác nhau
+            val normalizedPhone = call.phoneNumber.replace(" ", "").replace("-", "").replace("+84", "0")
+            Pair(normalizedPhone, dayCode)
+        }
+
+        android.util.Log.d("RecentsHelper", "Grouped into ${groupedByPhoneAndDay.size} groups")
+
+        val result = mutableListOf<RecentCall>()
+
+        for ((key, phoneCalls) in groupedByPhoneAndDay) {
+            val (phoneNumber, dayCode) = key
+            
+            android.util.Log.d("RecentsHelper", "Processing group: $phoneNumber on $dayCode with ${phoneCalls.size} calls")
+            
+            if (phoneCalls.size == 1) {
+                // Chỉ có 1 cuộc gọi trong ngày, không cần nhóm
+                result.add(phoneCalls.first())
+                android.util.Log.d("RecentsHelper", "Single call for $phoneNumber on $dayCode")
+            } else {
+                // Có nhiều cuộc gọi trong ngày, nhóm lại
+                // Sắp xếp theo thời gian giảm dần (mới nhất trước)
+                val sortedCalls = phoneCalls.sortedByDescending { it.startTS }
+                
+                // Debug: Log tất cả calls trong group này
+                sortedCalls.forEachIndexed { index, call ->
+                    android.util.Log.d("RecentsHelper", "  Group call $index: ${call.id} - ${call.phoneNumber} - ${call.startTS} - type: ${call.type}")
+                }
+                
+                // Lấy cuộc gọi đầu tiên (mới nhất) làm main call
+                val mainCall = sortedCalls.first()
+                
+                // Tạo grouped calls (tất cả cuộc gọi còn lại)
+                val groupedCalls = sortedCalls.drop(1).toMutableList()
+                
+                // Tạo RecentCall mới với grouped calls
+                val groupedRecentCall = mainCall.copy(
+                    groupedCalls = groupedCalls
+                )
+                
+                result.add(groupedRecentCall)
+                
+                android.util.Log.d("RecentsHelper", "Grouped ${phoneCalls.size} calls for $phoneNumber on $dayCode (main: ${mainCall.id}, grouped: ${groupedCalls.map { it.id }})")
+            }
+        }
+
+        // Sắp xếp kết quả theo thời gian giảm dần
+        val finalResult = result.sortedByDescending { it.startTS }
+        android.util.Log.d("RecentsHelper", "Final result: ${finalResult.size} grouped calls")
+        
+        return finalResult
     }
 
     @SuppressLint("NewApi")
@@ -232,7 +301,10 @@ class RecentsHelper(private val context: Context) {
                 }
 
                 val startTS = cursor.getLongValue(Calls.DATE)
+                android.util.Log.d("RecentsHelper", "Processing call: id=$id, number=$number, startTS=$startTS, previousStartTS=$previousStartTS")
+                
                 if (previousStartTS == startTS) {
+                    android.util.Log.d("RecentsHelper", "Skipping call with same startTS: id=$id, number=$number")
                     continue
                 } else {
                     previousStartTS = startTS
@@ -275,9 +347,12 @@ class RecentsHelper(private val context: Context) {
         }
 
         val blockedNumbers = context.getBlockedNumbers()
+        android.util.Log.d("RecentsHelper", "Total calls before blocking filter: ${recentCalls.size}")
 
-        return recentCalls
-            .filter { !context.isNumberBlocked(it.phoneNumber, blockedNumbers) }
+        val filteredCalls = recentCalls.filter { !context.isNumberBlocked(it.phoneNumber, blockedNumbers) }
+        android.util.Log.d("RecentsHelper", "Total calls after blocking filter: ${filteredCalls.size}")
+        
+        return filteredCalls
     }
 
     fun removeRecentCalls(ids: List<Int>, callback: () -> Unit) {

@@ -4,11 +4,13 @@ import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.CreatePhoneReportRequest
 import com.f19.model.request.SetGivenNameRequest
+import com.f19.model.request.SyncContactsRequest
 import com.f19.model.response.CreateBlockedContactResponse
 import com.f19.model.response.CreateFavoriteContactResponse
 import com.f19.model.response.CreateMultipleFavoriteContactsResponse
 import com.f19.model.response.CreateNotSpamFeedbackResponse
 import com.f19.model.response.CreatePhoneReportResponse
+import com.f19.model.response.GetContactsStatusResponse
 import com.f19.network.api.ContactVloApi
 import com.f19.remote.repository.ContactVloRepository
 import com.f19.model.response.GetBlockedContactsResponse
@@ -19,6 +21,7 @@ import com.f19.model.response.PhoneReportsResponse
 import com.f19.model.response.SetGivenNameResponse
 import com.f19.model.response.RemoveBlockedContactResponse
 import com.f19.model.response.RemoveFavoriteContactResponse
+import com.f19.model.response.SyncContactsResponse
 import javax.inject.Inject
 
 class ContactVloRepositoryImpl @Inject constructor(
@@ -67,4 +70,10 @@ class ContactVloRepositoryImpl @Inject constructor(
         
     override suspend fun createNotSpamFeedback(phone: String, request: CreateNotSpamFeedbackRequest): CreateNotSpamFeedbackResponse =
         contactVloApi.createNotSpamFeedback(phone, request)
+        
+    override suspend fun getContactsStatus(): GetContactsStatusResponse =
+        contactVloApi.getContactsStatus()
+        
+    override suspend fun syncContacts(request: SyncContactsRequest): SyncContactsResponse =
+        contactVloApi.syncContacts(request)
 } 

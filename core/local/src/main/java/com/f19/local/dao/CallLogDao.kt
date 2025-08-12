@@ -45,4 +45,7 @@ interface CallLogDao {
     
     @Query("SELECT * FROM call_logs WHERE start_ts = :startTime AND phone_number = :phoneNumber LIMIT 1")
     suspend fun getCallLogByStartTimeAndPhone(startTime: Long, phoneNumber: String): CallLogEntity?
+    
+    @Query("SELECT * FROM call_logs WHERE phone_number = :phoneNumber AND start_ts >= :startOfDay AND start_ts < :endOfDay ORDER BY start_ts DESC LIMIT 1")
+    suspend fun getCallLogByPhoneAndDate(phoneNumber: String, startOfDay: Long, endOfDay: Long): CallLogEntity?
 } 

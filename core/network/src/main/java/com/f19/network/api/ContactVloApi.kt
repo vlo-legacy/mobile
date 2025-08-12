@@ -4,12 +4,14 @@ import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.CreatePhoneReportRequest
 import com.f19.model.request.SetGivenNameRequest
+import com.f19.model.request.SyncContactsRequest
 import com.f19.model.response.CreateBlockedContactResponse
 import com.f19.model.response.CreateFavoriteContactResponse
 import com.f19.model.response.CreateMultipleFavoriteContactsResponse
 import com.f19.model.response.CreateNotSpamFeedbackResponse
 import com.f19.model.response.CreatePhoneReportResponse
 import com.f19.model.response.GetBlockedContactsResponse
+import com.f19.model.response.GetContactsStatusResponse
 import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.model.response.PhoneReportCountResponse
 import com.f19.model.response.PhoneReportMeResponse
@@ -17,6 +19,7 @@ import com.f19.model.response.PhoneReportsResponse
 import com.f19.model.response.RemoveBlockedContactResponse
 import com.f19.model.response.RemoveFavoriteContactResponse
 import com.f19.model.response.SetGivenNameResponse
+import com.f19.model.response.SyncContactsResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PATCH
@@ -96,4 +99,12 @@ interface ContactVloApi {
         @Path("phone") phone: String,
         @Body request: CreateNotSpamFeedbackRequest
     ): CreateNotSpamFeedbackResponse
+
+    @GET("v1/contacts/status")
+    suspend fun getContactsStatus(): GetContactsStatusResponse
+
+    @POST("v1/contacts/sync")
+    suspend fun syncContacts(
+        @Body request: SyncContactsRequest
+    ): SyncContactsResponse
 } 

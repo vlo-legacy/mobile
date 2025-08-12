@@ -38,4 +38,7 @@ class CallLogLocalRepositoryImpl @Inject constructor(
     
     override suspend fun getCallLogByStartTimeAndPhone(startTime: Long, phoneNumber: String): CallLogEntity? = 
         callLogDao.getCallLogByStartTimeAndPhone(startTime, phoneNumber)
+        
+    override suspend fun getCallLogByPhoneAndDate(phoneNumber: String, startOfDay: Long, endOfDay: Long): CallLogEntity? = 
+        callLogDao.getCallLogByPhoneAndDate(phoneNumber, startOfDay, endOfDay)
 } 

@@ -19,4 +19,5 @@ interface CallLogLocalRepository {
     suspend fun deleteAllCallLogs()
     suspend fun getCallLogsCount(): Int
     suspend fun getCallLogByStartTimeAndPhone(startTime: Long, phoneNumber: String): CallLogEntity?
+    suspend fun getCallLogByPhoneAndDate(phoneNumber: String, startOfDay: Long, endOfDay: Long): CallLogEntity?
 }

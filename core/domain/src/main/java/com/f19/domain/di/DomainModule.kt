@@ -5,6 +5,7 @@ import com.f19.domain.usecase.contact.CreateMultipleFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.CreatePhoneReportUseCase
 import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
+import com.f19.domain.usecase.contact.SyncContactsUseCase
 import com.f19.domain.usecase.call.BlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.BlockCountriesUseCase
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
@@ -15,6 +16,7 @@ import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsImpl
 import com.f19.domain.usecase.contact.impl.CreatePhoneReportUseCaseImpl
 import com.f19.domain.usecase.contact.impl.GetFavoriteContactsImpl
 import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactImpl
+import com.f19.domain.usecase.contact.impl.SyncContactsUseCaseImpl
 import com.f19.domain.usecase.call.impl.BlockBySerialPhoneNumberImpl
 import com.f19.domain.usecase.call.impl.BlockCountriesImpl
 import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
@@ -117,7 +119,9 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import com.f19.domain.repository.ContactRepository
 import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
+import com.f19.domain.usecase.contact.GetContactsStatusUseCase
 import com.f19.domain.usecase.contact.impl.CreateNotSpamFeedbackUseCaseImpl
+import com.f19.domain.usecase.contact.impl.GetContactsStatusUseCaseImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -468,4 +472,18 @@ object DomainModule {
         contactVloRepository: ContactVloRepository,
     ): CreateNotSpamFeedbackUseCase =
         CreateNotSpamFeedbackUseCaseImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideSyncContactsUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): SyncContactsUseCase =
+        SyncContactsUseCaseImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetContactsStatusUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): GetContactsStatusUseCase =
+        GetContactsStatusUseCaseImpl(contactVloRepository)
 }
