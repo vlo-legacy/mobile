@@ -655,8 +655,8 @@ fun ViewProfileScreen(
                     RemoveSpamDialog(
                         onDismiss = { showRemoveSpamDialog = false },
                         onSubmit = { reason, note ->
-                            // TODO: Xử lý submit gỡ spam
-                            // viewModel.removeSpam(phoneNumber, reason, note)
+                            // Gọi API gỡ spam
+                            viewModel.createNotSpamFeedback(phoneNumber, reason, note)
                             showRemoveSpamDialog = false
                         }
                     )

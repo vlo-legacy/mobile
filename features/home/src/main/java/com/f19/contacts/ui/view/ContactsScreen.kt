@@ -87,7 +87,13 @@ fun ContactsScreen(
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(
-                onClick = {navController.navigate(Destination.AddContact.path)},
+                onClick = {
+                    when (selectedSeg) {
+                        Seg.BLOCK_CONTACT -> navController.navigate(Destination.BlockPhoneVlo.path)
+                        Seg.MY_CONTACT -> navController.navigate(Destination.AddContact.path)
+                    }
+
+                },
                 shape = CircleShape,
                 containerColor = Color(0xff24A85D),
                 modifier = Modifier.size(51.dp),
@@ -102,8 +108,10 @@ fun ContactsScreen(
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize()){
-            Column(Modifier.fillMaxSize().padding(padding)) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(Modifier
+                .fillMaxSize()
+                .padding(padding)) {
 //                Spacer(modifier = Modifier.height(7.dp))
                 Row(
                     modifier = Modifier
@@ -132,7 +140,7 @@ fun ContactsScreen(
                                             fontSize = 12.sp,
                                             fontFamily = fzPoppins,
                                             fontWeight = FontWeight(400),
-                                            color = if(isSelected)Color(0xFFFFFFFF)else Color.Black,
+                                            color = if (isSelected) Color(0xFFFFFFFF) else Color.Black,
 
                                             )
                                     )
@@ -141,7 +149,9 @@ fun ContactsScreen(
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight(500),
                                         contentColor = Color(0xFFFFFFFF),
-                                        backgroundColor = if(isSelected)Color(0xFF6BC090)else Color(0xFFE23744),
+                                        backgroundColor = if (isSelected) Color(0xFF6BC090) else Color(
+                                            0xFFE23744
+                                        ),
                                     )
                                 }
                             },
@@ -161,7 +171,7 @@ fun ContactsScreen(
                 Spacer(modifier = Modifier.height(20.dp))
                 when (selectedSeg) {
                     Seg.BLOCK_CONTACT -> {
-                        if(state.blockContactsVlo.isNotEmpty()){
+                        if (state.blockContactsVlo.isNotEmpty()) {
                             LazyColumn(
                                 state = listState,
                             ) {
@@ -174,8 +184,8 @@ fun ContactsScreen(
                                     )
                                 }
                             }
-                        }else{
-                            Column (horizontalAlignment = Alignment.CenterHorizontally){
+                        } else {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Spacer(modifier = Modifier.height(60.dp))
                                 Image(
                                     painter = painterResource(id = R.drawable.empty_bloc_call_list),
@@ -212,8 +222,11 @@ fun ContactsScreen(
                                 Image(
                                     painter = painterResource(id = R.drawable.ic_add),
                                     contentDescription = null,
-                                    modifier = Modifier.clickable{
-                                        navController.currentBackStackEntry?.savedStateHandle?.set("blockContactsVlo", state.blockContactsVlo)
+                                    modifier = Modifier.clickable {
+                                        navController.currentBackStackEntry?.savedStateHandle?.set(
+                                            "blockContactsVlo",
+                                            state.blockContactsVlo
+                                        )
                                         navController.navigate(Destination.BlockPhoneVlo.path)
                                     }
                                 )
@@ -233,6 +246,7 @@ fun ContactsScreen(
                             }
                         }
                     }
+
                     Seg.MY_CONTACT -> {
                         val groupedContacts = state.allContacts
                             .groupBy { contact ->
@@ -249,7 +263,7 @@ fun ContactsScreen(
                                     Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(start = 20.dp,bottom = 12.dp)
+                                            .padding(start = 20.dp, bottom = 12.dp)
                                     ) {
                                         Text(
                                             text = letter.toString(),
@@ -263,16 +277,18 @@ fun ContactsScreen(
                                         )
                                     }
                                 }
-                                
+
                                 // Danh sách liên hệ trong nhóm
                                 items(contacts, key = { it.id }) { contact ->
                                     ContactCard(
                                         contact,
                                         {
-                                            navController.navigate(Destination.ViewProfile.withArgs(
-                                                contact.phoneNumbers[0].value,
-                                                "false"
-                                            ))
+                                            navController.navigate(
+                                                Destination.ViewProfile.withArgs(
+                                                    contact.phoneNumbers[0].value,
+                                                    "false"
+                                                )
+                                            )
                                         }
                                     )
                                 }
@@ -289,7 +305,7 @@ fun ContactsScreen(
                     }
                     .distinct()
                     .sorted()
-                
+
                 AlphabetSidebar(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)

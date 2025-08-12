@@ -116,6 +116,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import com.f19.domain.repository.ContactRepository
+import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
+import com.f19.domain.usecase.contact.impl.CreateNotSpamFeedbackUseCaseImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -459,4 +461,11 @@ object DomainModule {
     ): ContactRepository {
         return ContactRepository(context)
     }
+
+    @Singleton
+    @Provides
+    fun provideCreateNotSpamFeedbackUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): CreateNotSpamFeedbackUseCase =
+        CreateNotSpamFeedbackUseCaseImpl(contactVloRepository)
 }

@@ -1,11 +1,13 @@
 package com.f19.remote.repository
 
 import com.f19.model.request.CreateContactRequest
+import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.CreatePhoneReportRequest
 import com.f19.model.request.SetGivenNameRequest
 import com.f19.model.response.CreateBlockedContactResponse
 import com.f19.model.response.CreateFavoriteContactResponse
 import com.f19.model.response.CreateMultipleFavoriteContactsResponse
+import com.f19.model.response.CreateNotSpamFeedbackResponse
 import com.f19.model.response.CreatePhoneReportResponse
 import com.f19.model.response.GetBlockedContactsResponse
 import com.f19.model.response.GetFavoriteContactsResponse
@@ -39,4 +41,6 @@ interface ContactVloRepository {
 
     suspend fun getMyPhoneReport(phone: String): PhoneReportMeResponse
     suspend fun setGivenName(request: SetGivenNameRequest): SetGivenNameResponse
+    
+    suspend fun createNotSpamFeedback(phone: String, request: CreateNotSpamFeedbackRequest): CreateNotSpamFeedbackResponse
 } 

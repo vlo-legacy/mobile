@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.f19.designsystem.components.textfield.LTextField
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
+import com.f19.model.enum.NotSpamReason
 import fzPoppins
 
 @Composable
@@ -57,12 +58,12 @@ fun RemoveSpamDialog(
     onSubmit: (String, String) -> Unit
 ) {
     val reasons = listOf(
-        "Dịch vụ chính thống",
-        "Số điện thoại đã đổi chủ nhân",
-        "Bị nhầm lẫn"
+        "Dịch vụ chính thống" to NotSpamReason.LEGIT_SERVICE.value,
+        "Số điện thoại đã đổi chủ nhân" to NotSpamReason.CHANGED_OWNER.value,
+        "Bị nhầm lẫn" to NotSpamReason.MISUNDERSTANDING.value
     )
 
-    var selectedReason by remember { mutableStateOf(reasons[0]) }
+    var selectedReason by remember { mutableStateOf(reasons[0].first) }
     var note by remember { mutableStateOf("") }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -116,25 +117,25 @@ fun RemoveSpamDialog(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                reasons.forEach { reason ->
+                reasons.forEach { (displayText, _) ->
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
                             .selectable(
-                                selected = selectedReason == reason,
-                                onClick = { selectedReason = reason },
+                                selected = selectedReason == displayText,
+                                onClick = { selectedReason = displayText },
                                 role = Role.RadioButton
                             )
                             .padding(vertical = 20.dp, horizontal = 20.dp)
                     ) {
                         RadioButton(
-                            selected = selectedReason == reason,
+                            selected = selectedReason == displayText,
                             onClick = null // handled by parent Row
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = reason,
+                            text = displayText,
                             style = TextStyle(
                                 fontSize = 16.sp,
                                 lineHeight = 22.sp,
@@ -179,7 +180,10 @@ fun RemoveSpamDialog(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Button(
-                    onClick = { onSubmit(selectedReason, note) },
+                    onClick = { 
+                        val selectedReasonValue = reasons.find { it.first == selectedReason }?.second ?: NotSpamReason.MISUNDERSTANDING.value
+                        onSubmit(selectedReasonValue, note) 
+                    },
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
                         .fillMaxWidth()

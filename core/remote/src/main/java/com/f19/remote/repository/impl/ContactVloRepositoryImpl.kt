@@ -1,11 +1,13 @@
 package com.f19.remote.repository.impl
 
 import com.f19.model.request.CreateContactRequest
+import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.CreatePhoneReportRequest
 import com.f19.model.request.SetGivenNameRequest
 import com.f19.model.response.CreateBlockedContactResponse
 import com.f19.model.response.CreateFavoriteContactResponse
 import com.f19.model.response.CreateMultipleFavoriteContactsResponse
+import com.f19.model.response.CreateNotSpamFeedbackResponse
 import com.f19.model.response.CreatePhoneReportResponse
 import com.f19.network.api.ContactVloApi
 import com.f19.remote.repository.ContactVloRepository
@@ -62,4 +64,7 @@ class ContactVloRepositoryImpl @Inject constructor(
 
     override suspend fun setGivenName(request: SetGivenNameRequest): SetGivenNameResponse =
         contactVloApi.setGivenName(request)
+        
+    override suspend fun createNotSpamFeedback(phone: String, request: CreateNotSpamFeedbackRequest): CreateNotSpamFeedbackResponse =
+        contactVloApi.createNotSpamFeedback(phone, request)
 } 

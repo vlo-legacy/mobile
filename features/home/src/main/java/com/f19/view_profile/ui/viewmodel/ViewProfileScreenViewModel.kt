@@ -34,8 +34,11 @@ import com.f19.local.model.BlockContactEntity
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.model.ContactLocal
 import com.f19.model.request.CreateContactRequest
+import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
 import com.f19.domain.usecase.contact.GetPhoneReportCountUseCase
 import com.f19.domain.usecase.contact.SetGivenNameUseCase
+import com.f19.model.enum.NotSpamReason
+import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.SetGivenNameRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -58,6 +61,7 @@ class ViewProfileScreenViewModel @Inject constructor(
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
     private val getPhoneReportCountUseCase: GetPhoneReportCountUseCase,
     private val setGivenNameUseCase: SetGivenNameUseCase,
+    private val createNotSpamFeedbackUseCase: CreateNotSpamFeedbackUseCase,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -451,6 +455,44 @@ class ViewProfileScreenViewModel @Inject constructor(
                         )
                     }
                 }
+        }
+    }
+
+    fun createNotSpamFeedback(phoneNumber: String, reason: String, description: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null, success = null) }
+            
+            try {
+                val request = CreateNotSpamFeedbackRequest(
+                    description = description,
+                    reason = reason
+                )
+                
+                createNotSpamFeedbackUseCase.execute(phoneNumber, request)
+                    .onSuccess { response ->
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                success = "Gỡ spam thành công"
+                            )
+                        }
+                    }
+                    .onFailure { exception ->
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                error = exception.message ?: "Gỡ spam thất bại"
+                            )
+                        }
+                    }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = e.message ?: "Gỡ spam thất bại"
+                    )
+                }
+            }
         }
     }
 }

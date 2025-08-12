@@ -1,11 +1,13 @@
 package com.f19.network.api
 
 import com.f19.model.request.CreateContactRequest
+import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.CreatePhoneReportRequest
 import com.f19.model.request.SetGivenNameRequest
 import com.f19.model.response.CreateBlockedContactResponse
 import com.f19.model.response.CreateFavoriteContactResponse
 import com.f19.model.response.CreateMultipleFavoriteContactsResponse
+import com.f19.model.response.CreateNotSpamFeedbackResponse
 import com.f19.model.response.CreatePhoneReportResponse
 import com.f19.model.response.GetBlockedContactsResponse
 import com.f19.model.response.GetFavoriteContactsResponse
@@ -88,4 +90,10 @@ interface ContactVloApi {
     suspend fun setGivenName(
         @Body request: SetGivenNameRequest
     ): SetGivenNameResponse
+
+    @POST("v1/phone-numbers/{phone}/not-spam-feedback")
+    suspend fun createNotSpamFeedback(
+        @Path("phone") phone: String,
+        @Body request: CreateNotSpamFeedbackRequest
+    ): CreateNotSpamFeedbackResponse
 } 
