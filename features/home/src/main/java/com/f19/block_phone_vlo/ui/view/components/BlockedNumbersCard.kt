@@ -32,12 +32,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f19.model.response.BlockedContact
+import com.f19.model.response.BlockedContactToDB
 import com.f19.resource.R
 import fzPoppins
 
 @Composable
 fun BlockedNumbersCard(
-    blockedNumbers: List<BlockedContact>,
+    blockedNumbers: List<BlockedContactToDB>,
     onUnblockClick: (String) -> Unit
 ) {
     Card(
@@ -79,7 +80,7 @@ fun BlockedNumbersCard(
 
 @Composable
 fun BlockedNumberItem(
-    blockedNumber: BlockedContact,
+    blockedNumber: BlockedContactToDB,
     onUnblockClick: (String) -> Unit
 ) {
     Box(modifier = Modifier
@@ -103,7 +104,7 @@ fun BlockedNumberItem(
             // Number and label/date
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = blockedNumber.phone.toString(),
+                    text = blockedNumber.primaryPhone.toString(),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -128,7 +129,7 @@ fun BlockedNumberItem(
 
             // Unblock action
             TextButton(
-                onClick = { onUnblockClick(blockedNumber.phone.toString()) }
+                onClick = { onUnblockClick(blockedNumber.primaryPhone.toString()) }
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_unblock),

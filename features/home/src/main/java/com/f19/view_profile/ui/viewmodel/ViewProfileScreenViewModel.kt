@@ -38,6 +38,7 @@ import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
 import com.f19.domain.usecase.contact.GetPhoneReportCountUseCase
 import com.f19.domain.usecase.contact.SetGivenNameUseCase
 import com.f19.model.enum.NotSpamReason
+import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.SetGivenNameRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -277,17 +278,15 @@ class ViewProfileScreenViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
 
             try {
-                val request = CreateContactRequest(
-                    contactId = phone,
+                val request = CreateBlockContactRequest(
                     primaryPhone = phone,
-                    notes = note,
-                    nickname = name
+                    fileAs = name
                 )
 
                 getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
                     Log.d(
                         "createBlockedContact",
-                        "Successfully created blocked contact: ${response.data.name}"
+                        "Successfully created blocked contact: ${response.data.fileAs}"
                     )
 
                     _uiState.update {

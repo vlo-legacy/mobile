@@ -15,6 +15,7 @@ import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.contacts.ui.state.ContactsScreenState
 import com.f19.contacts.ui.state.Seg
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
+import com.f19.model.response.BlockedContactToDB
 import com.f19.model.response.GetBlockedContactsResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -71,15 +72,59 @@ class ContactsScreenViewModel @Inject constructor(
      fun fetchBlockedContactsVlo() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
-                Log.d("fetchBlockedContactsVlo", "API call successful: ${response.data.content.size} contacts")
-
-
-                _uiState.update { it.copy(isLoading = false, blockContactsVlo = response.data.content) }
-            }.onFailure { ex ->
-                Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts", ex)
+            
+            try {
+                // Kiểm tra xem có dữ liệu trong local DB không
+                val localContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
+                
+                if (localContacts.isEmpty()) {
+                    // Lần đầu: Gọi API và lưu vào DB
+                    Log.d("fetchBlockedContactsVlo", "First time - calling API and saving to DB")
+                    loadBlockedContactsFromAPIAndSaveToDB()
+                } else {
+                    // Những lần sau: Lấy từ local DB
+                    Log.d("fetchBlockedContactsVlo", "Subsequent time - loading from local DB: ${localContacts.size} contacts")
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            blockContactsVlo = localContacts
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo", e)
                 _uiState.update { it.copy(isLoading = false) }
             }
+        }
+    }
+
+    private suspend fun loadBlockedContactsFromAPIAndSaveToDB() {
+        try {
+            getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
+                Log.d("fetchBlockedContactsVlo", "API call successful: ${response.data.content.size} contacts")
+                val now = System.currentTimeMillis()
+                _uiState.update { 
+                    it.copy(
+                        isLoading = false, 
+                        blockContactsVlo = response.data.content.map { contact ->
+                            com.f19.model.response.BlockedContactToDB(
+                                id = contact.id,
+                                fileAs = contact.fileAs,
+                                primaryPhone = contact.primaryPhone,
+                                createdAt = now,
+                                updatedAt = now,
+                                blockCount = 0
+                            )
+                        }
+                    ) 
+                }
+            }.onFailure { ex ->
+                Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts from API", ex)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        } catch (e: Exception) {
+            Log.e("fetchBlockedContactsVlo", "Exception in loadBlockedContactsFromAPIAndSaveToDB", e)
+            _uiState.update { it.copy(isLoading = false) }
         }
     }
 

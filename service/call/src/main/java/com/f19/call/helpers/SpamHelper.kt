@@ -144,7 +144,7 @@ class SpamHelper(val context: Context) {
         }
         
         // 2.3: Kiểm tra trong contactVloBlockDB
-        val isBlockedInVlo = context.contactVloBlockDB.isPhoneBlocked(hashedPhone)
+        val isBlockedInVlo = context.contactVloBlockDB.isPhoneBlocked(originalPhone)
         if (isBlockedInVlo) {
             Log.d("SpamHelper", "Số trong danh sách chặn VLO")
             return TierResult(true, false,"Số trong danh sách chặn VLO", null)

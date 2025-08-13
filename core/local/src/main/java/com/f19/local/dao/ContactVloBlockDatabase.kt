@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.f19.local.model.ContactVloBlockEntity
 
-@Database(entities = [ContactVloBlockEntity::class], version = 1)
+@Database(entities = [ContactVloBlockEntity::class], version = 3)
 abstract class ContactVloBlockDatabase : RoomDatabase() {
     abstract fun contactVloBlockDAO(): ContactVloBlockDAO
 

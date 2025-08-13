@@ -8,7 +8,7 @@ import com.f19.block_phone_vlo.ui.event.BlockPhoneVloEvent
 import com.f19.block_phone_vlo.ui.view.BlockPhoneVloScreen
 import com.f19.block_phone_vlo.ui.viewmodel.BlockPhoneVloViewModel
 import com.f19.common.snackbarhost.AppSnackbarViewModel
-import com.f19.model.response.BlockedContact
+import com.f19.model.response.BlockedContactToDB
 
 @Composable
 fun BlockPhoneVloRouter(
@@ -17,7 +17,7 @@ fun BlockPhoneVloRouter(
     snackbarViewModel: AppSnackbarViewModel,
 ) {
     // Lấy blockContactsVlo từ savedStateHandle
-    val blockContactsVlo = navController.previousBackStackEntry?.savedStateHandle?.get<List<BlockedContact>>("blockContactsVlo")
+    val blockContactsVlo = navController.previousBackStackEntry?.savedStateHandle?.get<List<BlockedContactToDB>>("blockContactsVlo")
     
     // Cập nhật blockContactsVlo vào ViewModel
     LaunchedEffect(blockContactsVlo) {

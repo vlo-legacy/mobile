@@ -9,22 +9,19 @@ data class GetBlockedContactsResponse(
 
 data class BlockedContactsData(
     val content: List<BlockedContact>,
-    val total: Int,
-    val page: Int,
-    val size: Int,
-    val totalPages: Int
 )
 
 data class BlockedContact(
     val id: String,
-    val name: String?,
-    val givenName: String?,
-    val phone: String?,
-    val email: String?,
-    val address: String?,
-    val company: String?,
-    val birthday: String?,
-    val note: String?,
-    val blocked: Boolean,
-    val favorite: Boolean
-) 
+    val primaryPhone: String?,
+    val fileAs: String?
+)
+
+data class BlockedContactToDB(
+    val id: String,
+    val primaryPhone: String?,
+    val fileAs: String?,
+    val createdAt: Long,
+    val updatedAt: Long,
+    val blockCount: Int
+)

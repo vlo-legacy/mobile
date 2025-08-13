@@ -1,5 +1,6 @@
 package com.f19.network.api
 
+import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.CreatePhoneReportRequest
@@ -40,7 +41,7 @@ interface ContactVloApi {
     
     @POST("v1/contacts/blocked")
     suspend fun createBlockedContact(
-        @Body request: CreateContactRequest
+        @Body request: CreateBlockContactRequest
     ): CreateBlockedContactResponse
     
     @PATCH("v1/contacts/remove-blocked/{phone}")

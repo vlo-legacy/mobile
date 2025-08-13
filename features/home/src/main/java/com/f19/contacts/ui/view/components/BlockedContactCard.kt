@@ -18,11 +18,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f19.model.response.BlockedContact
+import com.f19.model.response.BlockedContactToDB
 import fzPoppins
 
 @Composable
 fun BlockedContactCard(
-    blockedContact: BlockedContact,
+    blockedContact: BlockedContactToDB,
     onClick: () -> Unit
 ) {
     Card(
@@ -59,7 +60,7 @@ fun BlockedContactCard(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = blockedContact.name ?: "Unknown",
+                    text = blockedContact.fileAs ?: "Unknown",
                     style = androidx.compose.ui.text.TextStyle(
                         fontSize = 16.sp,
                         fontFamily = fzPoppins,
@@ -71,7 +72,7 @@ fun BlockedContactCard(
                 Spacer(modifier = Modifier.height(2.dp))
                 
                 Text(
-                    text = blockedContact.phone ?: "",
+                    text = blockedContact.primaryPhone ?: "",
                     style = androidx.compose.ui.text.TextStyle(
                         fontSize = 14.sp,
                         fontFamily = fzPoppins,

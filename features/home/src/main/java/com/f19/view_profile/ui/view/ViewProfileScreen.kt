@@ -625,15 +625,19 @@ fun ViewProfileScreen(
                                 .clip(CircleShape)
                                 .background(Color.White)
                         ) {
-                            Icon(
-                                painter = painterResource(avatarRes),
-                                contentDescription = null,
-                                tint = if (type != null && type > 1) {
-                                    Color(0xFFE23744)
-                                } else {
-                                    Color.Gray
-                                }
-                            )
+                            if(state.dataViewProfile?.avatarUrl?.isNotEmpty() ?: "".isNotEmpty()){
+
+                            }else{
+                                Icon(
+                                    painter = painterResource(avatarRes),
+                                    contentDescription = null,
+                                    tint = if (type != null && type > 1) {
+                                        Color(0xFFE23744)
+                                    } else {
+                                        Color.Gray
+                                    }
+                                )
+                            }
                         }
                     }
                 }

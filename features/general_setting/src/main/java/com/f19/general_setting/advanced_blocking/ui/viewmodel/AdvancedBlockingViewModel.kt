@@ -24,6 +24,7 @@ import com.f19.common.utils.HashUtils
 import com.f19.local.security.KeyStoreCrypto
 import com.f19.local.model.BlockBySerialEntity
 import com.f19.local.model.BlockByCountryEntity
+import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.request.CreateContactRequest
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.UUID
@@ -213,10 +214,8 @@ class AdvancedBlockingViewModel @Inject constructor(
                 // Sử dụng tiện ích format số điện thoại
                 val phoneNumber = _uiState.value.blockValue.formatPhoneNumber("+84")
 
-                // Kiểm tra xem số điện thoại đã tồn tại chưa (so sánh với phone đã hash)
-                val hashedPhoneNumber = hashPhoneNumber(phoneNumber)
                 val isAlreadyBlocked = getBlockedContactsUseCase.getBlockedContacts().getOrNull()?.any {
-                    it.phone == hashedPhoneNumber
+                    it.primaryPhone == phoneNumber
                 } ?: false
 
                 if (isAlreadyBlocked) {
@@ -229,8 +228,9 @@ class AdvancedBlockingViewModel @Inject constructor(
                     return@launch
                 }
 
-                val request = CreateContactRequest(
+                val request = CreateBlockContactRequest(
                     primaryPhone = phoneNumber,
+                    fileAs = phoneNumber
                 )
 
                 getBlockedContactsUseCase.createBlockedContact(request)

@@ -127,7 +127,7 @@ fun PhoneScreen(
 
     if (showUnBlocDialog) {
         UnBlockDialog(
-            title= state.selectBlockedNumber?.phone.toString(),
+            title= state.selectBlockedNumber?.primaryPhone.toString(),
             onDismiss = { showUnBlocDialog = false },
             onConfirm = {
                 viewModel.unblockPhone()

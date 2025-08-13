@@ -1,5 +1,6 @@
 package com.f19.remote.repository.impl
 
+import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.CreatePhoneReportRequest
@@ -38,7 +39,7 @@ class ContactVloRepositoryImpl @Inject constructor(
     override suspend fun getFavoriteContacts(): GetFavoriteContactsResponse =
         contactVloApi.getFavoriteContacts()
         
-    override suspend fun createBlockedContact(request: CreateContactRequest): CreateBlockedContactResponse =
+    override suspend fun createBlockedContact(request: CreateBlockContactRequest): CreateBlockedContactResponse =
         contactVloApi.createBlockedContact(request)
         
     override suspend fun createFavoriteContact(request: CreateContactRequest): CreateFavoriteContactResponse =

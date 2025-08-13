@@ -2,39 +2,30 @@ package com.f19.local.mapper
 
 import com.f19.local.model.ContactVloBlockEntity
 import com.f19.model.response.BlockedContact
+import com.f19.model.response.BlockedContactToDB
 
-fun ContactVloBlockEntity.toModel() = BlockedContact(
+fun ContactVloBlockEntity.toModel() = BlockedContactToDB(
     id = id,
-    name = name,
-    givenName = givenName,
-    phone = phone,
-    email = email,
-    address = address,
-    company = company,
-    birthday = birthday,
-    note = note,
-    blocked = blocked,
-    favorite = favorite
+    fileAs = fileAs,
+    primaryPhone = primaryPhone,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+    blockCount = blockCount
 )
 
-fun BlockedContact.toEntity() = ContactVloBlockEntity(
+fun BlockedContactToDB.toEntity() = ContactVloBlockEntity(
     id = id,
-    name = name,
-    givenName = givenName,
-    phone = phone,
-    email = email,
-    address = address,
-    company = company,
-    birthday = birthday,
-    note = note,
-    blocked = blocked,
-    favorite = favorite
+    fileAs = fileAs,
+    primaryPhone = primaryPhone,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+    blockCount = blockCount
 )
 
-fun List<BlockedContact>.toEntityList(): List<ContactVloBlockEntity> {
+fun List<BlockedContactToDB>.toEntityList(): List<ContactVloBlockEntity> {
     return this.map { it.toEntity() }
 }
 
-fun List<ContactVloBlockEntity>.toModelList(): List<BlockedContact> {
+fun List<ContactVloBlockEntity>.toModelList(): List<BlockedContactToDB> {
     return this.map { it.toModel() }
 } 

@@ -13,7 +13,10 @@ import com.f19.common.utils.HashUtils
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.local.security.KeyStoreCrypto
+import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.request.CreateContactRequest
+import com.f19.model.response.BlockedContact
+import com.f19.model.response.BlockedContactToDB
 import com.f19.model.response.GetBlockedContactsResponse
 import com.f19.model.response.GetCountryResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,6 +27,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
+import kotlin.collections.emptyList
 
 @HiltViewModel
 class BlockPhoneVloViewModel @Inject constructor(
@@ -41,27 +45,59 @@ class BlockPhoneVloViewModel @Inject constructor(
     fun getBlockedPhone(){
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
-                Log.d("fetchBlockedContactsVlo", "API call successful: ${response.data.content.size} contacts")
-
-                // Hash phone numbers và lưu data vào database
-                if (response.data.content.isNotEmpty()) {
-                    val hashedContacts = response.data.content.map { contact ->
-                        val hashedPhone = hashPhoneNumber(contact.phone?: "")
-                        contact.copy(
-                            phone = hashedPhone,
-                            birthday = contact.birthday ?: ""
+            
+            try {
+                // Kiểm tra xem có dữ liệu trong local DB không
+                val localContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
+                
+                if (localContacts.isEmpty()) {
+                    // Lần đầu: Gọi API và lưu vào DB
+                    Log.d("fetchBlockedContactsVlo", "First time - calling API and saving to DB")
+                    loadBlockedContactsFromAPIAndSaveToDB()
+                } else {
+                    // Những lần sau: Lấy từ local DB
+                    Log.d("fetchBlockedContactsVlo", "Subsequent time - loading from local DB: ${localContacts.size} contacts")
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            blockContactsVlo = localContacts
                         )
                     }
-                    getBlockedContactsUseCase.saveBlockedContacts(hashedContacts)
-                    Log.d("fetchBlockedContactsVlo", "Saved ${hashedContacts.size} blocked contacts with hashed phones to database")
                 }
-
-                _uiState.update { it.copy(isLoading = false, blockContactsVlo = response.data.content) }
-            }.onFailure { ex ->
-                Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts", ex)
+            } catch (e: Exception) {
+                Log.e("fetchBlockedContactsVlo", "Error in getBlockedPhone", e)
                 _uiState.update { it.copy(isLoading = false) }
             }
+        }
+    }
+
+    private suspend fun loadBlockedContactsFromAPIAndSaveToDB() {
+        try {
+            getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
+                Log.d("fetchBlockedContactsVlo", "API call successful: ${response.data.content.size} contacts")
+                val now = System.currentTimeMillis()
+                _uiState.update { 
+                    it.copy(
+                        isLoading = false, 
+                        blockContactsVlo = response.data.content.map { contact ->
+                            com.f19.model.response.BlockedContactToDB(
+                                id = contact.id,
+                                fileAs = contact.fileAs,
+                                primaryPhone = contact.primaryPhone,
+                                createdAt = now,
+                                updatedAt = now,
+                                blockCount = 0
+                            )
+                        }
+                    ) 
+                }
+            }.onFailure { ex ->
+                Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts from API", ex)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        } catch (e: Exception) {
+            Log.e("fetchBlockedContactsVlo", "Exception in loadBlockedContactsFromAPIAndSaveToDB", e)
+            _uiState.update { it.copy(isLoading = false) }
         }
     }
 
@@ -187,10 +223,9 @@ class BlockPhoneVloViewModel @Inject constructor(
             // Sử dụng tiện ích format số điện thoại
             val phoneNumber = _uiState.value.phoneNumber.formatPhoneNumber(_uiState.value.selectedCountryData.code)
             
-            // Kiểm tra xem số điện thoại đã tồn tại chưa (so sánh với phone đã hash)
-            val hashedPhoneNumber = hashPhoneNumber(phoneNumber)
+            // Kiểm tra xem số điện thoại đã tồn tại chưa (so sánh với phone gốc)
             val isAlreadyBlocked = getBlockedContactsUseCase.getBlockedContacts().getOrNull()?.any { 
-                it.phone == hashedPhoneNumber 
+                it.primaryPhone == phoneNumber
             } ?: false
             
             if (isAlreadyBlocked) {
@@ -203,9 +238,7 @@ class BlockPhoneVloViewModel @Inject constructor(
                 return@launch
             }
             
-            val request = CreateContactRequest(
-                contactId = phoneNumber,
-                nickname = if(_uiState.value.contactName.isEmpty()) phoneNumber else _uiState.value.contactName,
+            val request = CreateBlockContactRequest(
                 primaryPhone = phoneNumber,
                 fileAs = if(_uiState.value.contactName.isEmpty()) phoneNumber else _uiState.value.contactName,
             )

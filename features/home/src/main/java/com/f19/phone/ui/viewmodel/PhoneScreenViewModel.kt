@@ -4,9 +4,12 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.net.Uri
+import android.provider.MediaStore
 import android.provider.Telephony
 import android.util.Base64
 import android.util.Log
+import android.util.Size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +30,8 @@ import com.f19.call.helpers.PERMISSION_READ_CONTACTS
 import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.helpers.RecentsHelper
 import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.call.helpers.isQPlus
+import com.f19.call.model.CallContact
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.Events
 import com.f19.call.model.RecentCall
@@ -72,6 +77,9 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
+import androidx.core.net.toUri
+import com.f19.model.request.CreateBlockContactRequest
+import com.f19.model.response.BlockedContactToDB
 
 @HiltViewModel
 class PhoneScreenViewModel @Inject constructor(
@@ -317,9 +325,6 @@ class PhoneScreenViewModel @Inject constructor(
             val callLogEntities = mutableListOf<com.f19.local.entity.CallLogEntity>()
             
             for (call in calls) {
-                // Tạo main call entity
-                val mainCallEntity = createCallLogEntity(call)
-                
                 // Tạo entities cho tất cả cuộc gọi (bao gồm cả main call)
                 val allCallEntities = call.groupedCalls?.let { groupedCalls ->
                     if (groupedCalls.isNotEmpty()) {
@@ -337,15 +342,21 @@ class PhoneScreenViewModel @Inject constructor(
                     }
                 } ?: listOf(createCallLogEntity(call))
                 
-                // Tạo main call entity với tất cả cuộc gọi
-                val callEntityWithGrouped = mainCallEntity.copy(
-                    groupedCalls = allCallEntities
+                // Sắp xếp lại theo thời gian giảm dần để đảm bảo main call là mới nhất
+                val sortedCallEntities = allCallEntities.sortedByDescending { it.startTS }
+                
+                // Lấy cuộc gọi mới nhất làm main call
+                val newMainCallEntity = sortedCallEntities.first()
+                
+                // Tạo main call entity với tất cả cuộc gọi đã sắp xếp
+                val callEntityWithGrouped = newMainCallEntity.copy(
+                    groupedCalls = sortedCallEntities
                 )
                 
                 callLogEntities.add(callEntityWithGrouped)
                 
-                val totalCount = allCallEntities.size
-                Log.d("CallLogDB", "Saved call for ${call.phoneNumber} with $totalCount total calls (including main call)")
+                val totalCount = sortedCallEntities.size
+                Log.d("CallLogDB", "Saved call for ${call.phoneNumber} with $totalCount total calls, main call: ${newMainCallEntity.startTS}")
             }
 
             callLogLocalRepository.insertCallLogs(callLogEntities)
@@ -404,7 +415,7 @@ class PhoneScreenViewModel @Inject constructor(
                     Log.d("CallLogDB", "Added new call for ${newCall.phoneNumber} on ${callDate} at ${newCall.startTS}")
                     
                 } else {
-                    // Đã có cuộc gọi của số này trong ngày này → update grouped calls
+                    // Đã có cuộc gọi của số này trong ngày này → update grouped calls và sắp xếp lại
                     val updatedGroupedCalls = (existingCallToday.groupedCalls ?: emptyList()).toMutableList()
                     
                     // Kiểm tra xem cuộc gọi này đã có trong groupedCalls chưa
@@ -418,11 +429,26 @@ class PhoneScreenViewModel @Inject constructor(
                         val newCallEntity = createCallLogEntity(newCall)
                         updatedGroupedCalls.add(newCallEntity)
                         
-                        // Cập nhật main call với groupedCalls mới
-                        val updatedCall = existingCallToday.copy(groupedCalls = updatedGroupedCalls)
-                        callLogLocalRepository.updateCallLog(updatedCall)
+                        // Sắp xếp lại theo thời gian giảm dần (mới nhất trước)
+                        val sortedGroupedCalls = updatedGroupedCalls.sortedByDescending { it.startTS }
                         
-                        Log.d("CallLogDB", "Updated grouped calls for ${newCall.phoneNumber} on ${callDate}, total calls: ${updatedGroupedCalls.size}")
+                        // Lấy cuộc gọi mới nhất làm main call
+                        val newMainCall = sortedGroupedCalls.first()
+                        
+                        // Xóa record cũ để thay thế bằng record mới
+                        Log.d("CallLogDB", "Deleting old record with main call: ${existingCallToday.startTS}")
+                        callLogLocalRepository.deleteCallLog(existingCallToday)
+                        
+                        // Tạo record mới với cuộc gọi mới nhất làm main call
+                        val newCallEntityWithGrouped = newMainCall.copy(
+                            groupedCalls = sortedGroupedCalls
+                        )
+                        
+                        // Thêm record mới (sẽ tự động lên đầu do startTS mới nhất)
+                        Log.d("CallLogDB", "Inserting new record with main call: ${newMainCall.startTS}")
+                        callLogLocalRepository.insertCallLog(newCallEntityWithGrouped)
+                        
+                        Log.d("CallLogDB", "Replaced old record with new main call for ${newCall.phoneNumber} on ${callDate}, total calls: ${sortedGroupedCalls.size}, new main call: ${newMainCall.startTS}")
                     } else {
                         Log.d("CallLogDB", "Call already exists in grouped calls: ${newCall.phoneNumber} at ${newCall.startTS}")
                     }
@@ -509,10 +535,13 @@ class PhoneScreenViewModel @Inject constructor(
                     )
                 }
 
+                // Sắp xếp recentCalls theo thời gian giảm dần (mới nhất trước)
+                val sortedRecentCalls = recentCalls.sortedByDescending { it.startTS }
+                
                 _uiState.update {
                     it.copy(
-                        recentCalls = recentCalls,
-                        allLogs = groupCallsByDate(recentCalls)
+                        recentCalls = sortedRecentCalls,
+                        allLogs = groupCallsByDate(sortedRecentCalls)
                     )
                 }
             }
@@ -615,11 +644,26 @@ class PhoneScreenViewModel @Inject constructor(
                     val newCallEntity = createCallLogEntity(newCall)
                     updatedGroupedCalls.add(newCallEntity)
 
-                    // Cập nhật main call với groupedCalls mới
-                    val updatedCall = existingCallToday.copy(groupedCalls = updatedGroupedCalls)
-                    callLogLocalRepository.updateCallLog(updatedCall)
+                    // Sắp xếp lại theo thời gian giảm dần (mới nhất trước)
+                    val sortedGroupedCalls = updatedGroupedCalls.sortedByDescending { it.startTS }
+                    
+                    // Lấy cuộc gọi mới nhất làm main call
+                    val newMainCall = sortedGroupedCalls.first()
+                    
+                    // Xóa record cũ để thay thế bằng record mới
+                    Log.d("CallLogDB", "Deleting old record with main call: ${existingCallToday.startTS}")
+                    callLogLocalRepository.deleteCallLog(existingCallToday)
+                    
+                    // Tạo record mới với cuộc gọi mới nhất làm main call
+                    val newCallEntityWithGrouped = newMainCall.copy(
+                        groupedCalls = sortedGroupedCalls
+                    )
+                    
+                    // Thêm record mới (sẽ tự động lên đầu do startTS mới nhất)
+                    Log.d("CallLogDB", "Inserting new record with main call: ${newMainCall.startTS}")
+                    callLogLocalRepository.insertCallLog(newCallEntityWithGrouped)
 
-                    Log.d("CallLogDB", "Updated grouped calls for ${newCall.phoneNumber} today, total calls: ${updatedGroupedCalls.size}")
+                    Log.d("CallLogDB", "Replaced old record with new main call for ${newCall.phoneNumber} today, total calls: ${sortedGroupedCalls.size}, new main call: ${newMainCall.startTS}")
                 } else {
                     Log.d("CallLogDB", "Call already exists in grouped calls: ${newCall.phoneNumber} at ${newCall.startTS}")
                 }
@@ -705,15 +749,18 @@ class PhoneScreenViewModel @Inject constructor(
     }
 
     fun blockSelected() {
-        _uiState.value.recentCallsToBlock.map { it.phoneNumber }.forEach { number ->
-//            context.addBlockedNumber(number)
-            createBlockedContactFromPhone(number)
+        _uiState.value.recentCallsToBlock.forEach { recentCall ->
+//            context.addBlockedNumber(recentCall.phoneNumber)
+            createBlockedContactFromPhone(
+                phone = recentCall.phoneNumber,
+                name = recentCall.name.ifEmpty { recentCall.phoneNumber }
+            )
         }
         _uiState.update { it.copy(blockSuccess = !_uiState.value.blockSuccess) }
         clearSelection()
     }
 
-    fun selectBlock(blockedNumber: BlockedContact) {
+    fun selectBlock(blockedNumber: BlockedContactToDB) {
         _uiState.update { it.copy(selectBlockedNumber = blockedNumber) }
     }
 
@@ -795,23 +842,94 @@ class PhoneScreenViewModel @Inject constructor(
     fun fetchBlockedContactsVlo() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
+            
+            try {
+                // Kiểm tra xem có dữ liệu trong local DB không
+                val localContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
+                
+                if (localContacts.isEmpty()) {
+                    // Lần đầu: Gọi API và lưu vào DB
+                    Log.d("fetchBlockedContactsVlo", "First time - calling API and saving to DB")
+                    loadBlockedContactsFromAPIAndSaveToDB()
+                } else {
+                    // Những lần sau: Lấy từ local DB
+                    Log.d("fetchBlockedContactsVlo", "Subsequent time - loading from local DB: ${localContacts.size} contacts")
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            blockContactsVlo = localContacts
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo", e)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    /**
+     * Lần đầu: Gọi API và lưu vào DB
+     */
+    private suspend fun loadBlockedContactsFromAPIAndSaveToDB() {
+        try {
             getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
                 Log.d(
                     "fetchBlockedContactsVlo",
                     "API call successful: ${response.data.content.size} contacts"
                 )
-
-
+                val now = System.currentTimeMillis()
+                // Cập nhật UI với dữ liệu từ API
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        blockContactsVlo = response.data.content
+                        blockContactsVlo = response.data.content.map { contact ->
+                            BlockedContactToDB(
+                                id = contact.id,
+                                fileAs = contact.fileAs,
+                                primaryPhone = contact.primaryPhone,
+                                createdAt = now,
+                                updatedAt = now,
+                                blockCount = 0
+                            )
+                        }
                     )
                 }
             }.onFailure { ex ->
-                Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts", ex)
+                Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts from API", ex)
                 _uiState.update { it.copy(isLoading = false) }
             }
+        } catch (e: Exception) {
+            Log.e("fetchBlockedContactsVlo", "Exception in loadBlockedContactsFromAPIAndSaveToDB", e)
+            _uiState.update { it.copy(isLoading = false) }
+        }
+    }
+
+    /**
+     * Refresh data từ API (dùng khi cần đồng bộ lại)
+     */
+    fun refreshBlockedContactsFromAPI() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            loadBlockedContactsFromAPIAndSaveToDB()
+        }
+    }
+
+    /**
+     * Cập nhật UI từ local DB
+     */
+    private suspend fun updateBlockedContactsFromLocalDB() {
+        try {
+            val localContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
+            Log.d("updateBlockedContactsFromLocalDB", "Updating UI from local DB: ${localContacts.size} contacts")
+            
+            _uiState.update {
+                it.copy(
+                    blockContactsVlo = localContacts
+                )
+            }
+        } catch (e: Exception) {
+            Log.e("updateBlockedContactsFromLocalDB", "Error updating from local DB", e)
         }
     }
 
@@ -1003,7 +1121,7 @@ class PhoneScreenViewModel @Inject constructor(
                     photoData = if (contact.photoUri.isNotEmpty() && contact.photo != null) {
                         PhotoData(
                             filename = contact.photoUri+".bmp",
-                            data = bitmapToBase64(contact.photo).toString()
+                            data = bitmapToBase64(contact.photoUri).toString()
                         )
                     } else null,
                     labels = null,
@@ -1057,7 +1175,27 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
-    fun bitmapToBase64(bitmap: Bitmap?): String? {
+    fun getBitmap(photoUri: String): Bitmap? {
+        var bitmap: Bitmap? = null
+        if (photoUri.isNotEmpty() == true) {
+            val photoUri = photoUri.toUri()
+            try {
+                val contentResolver = context.contentResolver
+                bitmap = if (isQPlus()) {
+                    val tmbSize = 40
+                    contentResolver.loadThumbnail(photoUri, Size(tmbSize, tmbSize), null)
+                } else {
+                    MediaStore.Images.Media.getBitmap(contentResolver, photoUri)
+                }
+            } catch (ignored: Exception) {
+                return null
+            }
+        }
+        return bitmap
+    }
+
+    fun bitmapToBase64(photoUri:String): String? {
+        var bitmap=getBitmap(photoUri)
         if (bitmap == null) return null
         val outputStream = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream) // Hoặc JPEG
@@ -1125,21 +1263,15 @@ class PhoneScreenViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
 
             try {
-                val request = CreateContactRequest(
+                val request = CreateBlockContactRequest(
                     primaryPhone = phone,
-                    notes = note,
                     fileAs = name,
-                    contactId = phone
                 )
 
                 getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
-                    Log.d(
-                        "createBlockedContact",
-                        "Successfully created blocked contact: ${response.data.name}"
-                    )
 
-                    // Refresh danh sách blocked contacts
-                    fetchBlockedContactsVlo()
+                    // Cập nhật UI trực tiếp từ local DB thay vì gọi API
+                    updateBlockedContactsFromLocalDB()
 
                     _uiState.update {
                         it.copy(
@@ -1179,8 +1311,8 @@ class PhoneScreenViewModel @Inject constructor(
                 getBlockedContactsUseCase.removeBlockedContact(phone).onSuccess { response ->
                     Log.d("removeBlockedContact", "Successfully removed blocked contact: $phone")
 
-                    // Refresh danh sách blocked contacts
-                    fetchBlockedContactsVlo()
+                    // Cập nhật UI trực tiếp từ local DB thay vì gọi API
+                    updateBlockedContactsFromLocalDB()
 
                     _uiState.update {
                         it.copy(
@@ -1202,8 +1334,8 @@ class PhoneScreenViewModel @Inject constructor(
     /**
      * Bỏ chặn contact từ BlockedContact
      */
-    fun removeBlockedContactFromContact(contact: BlockedContact?) {
-        removeBlockedContact(contact?.phone.toString())
+    fun removeBlockedContactFromContact(contact: BlockedContactToDB?) {
+        removeBlockedContact(contact?.primaryPhone.toString())
     }
     fun callHandle(number: String) {
         CallUtils.handleCall(
@@ -1474,10 +1606,10 @@ class PhoneScreenViewModel @Inject constructor(
                 nonGregorianBirthday = null,
                 website = contact.websites.firstOrNull(),
                 notes = contact.notes,
-                photoData = if (contact.photoUri.isNotEmpty() && contact.photo != null) {
+                photoData = if (contact.photoUri.isNotEmpty()) {
                     com.f19.model.request.PhotoData(
                         filename = contact.photoUri+".bmp",
-                        data = bitmapToBase64(contact.photo) ?: ""
+                        data = bitmapToBase64(contact.photoUri) ?: ""
                     )
                 } else null,
                 labels = null,

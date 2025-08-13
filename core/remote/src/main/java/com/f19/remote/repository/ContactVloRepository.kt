@@ -1,5 +1,6 @@
 package com.f19.remote.repository
 
+import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.CreatePhoneReportRequest
@@ -26,7 +27,7 @@ interface ContactVloRepository {
 
     suspend fun getFavoriteContacts(): GetFavoriteContactsResponse
     
-    suspend fun createBlockedContact(request: CreateContactRequest): CreateBlockedContactResponse
+    suspend fun createBlockedContact(request: CreateBlockContactRequest): CreateBlockedContactResponse
     
     suspend fun createFavoriteContact(request: CreateContactRequest): CreateFavoriteContactResponse
     
