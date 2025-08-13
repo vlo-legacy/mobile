@@ -64,7 +64,7 @@ import com.f19.truecaller.viewmodel.MainViewModel
 @Composable
 fun NavGraph(
     navHostController: NavHostController,
-    snackbarViewModel: AppSnackbarViewModel,
+    snackbarViewModel: AppSnackbarViewModel? = null,
     modifier: Modifier = Modifier,
     mainViewModel: MainViewModel
 ) {
@@ -108,21 +108,21 @@ fun NavGraph(
             startDestination = Destination.CheckPhone.path,
             route = NavRoute.AuthRoute.route
         ) {
-            checkPhone(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            otpCheck(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            sendMessage(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            createName(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            checkPhone(navController = navHostController,snackbarViewModel=snackbarViewModel ?: AppSnackbarViewModel())
+            otpCheck(navController = navHostController,snackbarViewModel=snackbarViewModel ?: AppSnackbarViewModel())
+            sendMessage(navController = navHostController,snackbarViewModel=snackbarViewModel ?: AppSnackbarViewModel())
+            createName(navController = navHostController,snackbarViewModel=snackbarViewModel ?: AppSnackbarViewModel())
         }
 
         navigation(
             startDestination = Destination.HomeContainer.path,
             route = NavRoute.HomeRoute.route
         ) {
-            homeContainer(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            homeContainer(navController = navHostController,snackbarViewModel=snackbarViewModel ?: AppSnackbarViewModel())
             viewProfile(navController = navHostController)
-            search(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            addFavoriteContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            blockPhoneVlo(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            search(navController = navHostController,snackbarViewModel=snackbarViewModel ?: AppSnackbarViewModel())
+            addFavoriteContact(navController = navHostController,snackbarViewModel=snackbarViewModel ?: AppSnackbarViewModel())
+            blockPhoneVlo(navController = navHostController,snackbarViewModel=snackbarViewModel ?: AppSnackbarViewModel())
             callLogAll(navController = navHostController)
             reportPhone(navController = navHostController)
         }

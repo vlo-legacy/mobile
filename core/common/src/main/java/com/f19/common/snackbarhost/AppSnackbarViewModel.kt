@@ -1,25 +1,17 @@
 package com.f19.common.snackbarhost
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class AppSnackbarViewModel : ViewModel() {
-    private val _snackbarChannel = Channel<AppSnackbarMessage>()
-    val snackbarFlow = _snackbarChannel.receiveAsFlow()
-
-    fun showError(message: String) = show(AppSnackbarMessage.Error(message))
-    fun showError(message: String, retryAction: () -> Unit) =
-        show(AppSnackbarMessage.Error(message, retryAction))
-
-    fun showSuccess(message: String) = show(AppSnackbarMessage.Success(message))
-    fun showInfo(message: String)    = show(AppSnackbarMessage.Info(message))
-
-    private fun show(msg: AppSnackbarMessage) {
-        viewModelScope.launch {
-            _snackbarChannel.send(msg)
-        }
+class AppSnackbarViewModel @Inject constructor() : ViewModel() {
+    // Đơn giản hóa - chỉ để tương thích với code cũ
+    // Không còn sử dụng cho network connectivity nữa
+    
+    fun showError(message: String, retryAction: (() -> Unit)? = null) {
+        // Không làm gì - chỉ để tương thích
+    }
+    
+    fun showSuccess(message: String) {
+        // Không làm gì - chỉ để tương thích
     }
 }

@@ -22,7 +22,7 @@ import com.f19.truecaller.viewmodel.MainViewModel
 @Composable
 fun AdaptiveApp(
     viewModel: MainViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
+    snackbarViewModel: AppSnackbarViewModel? = null,
 //    navController:NavHostController
 ) {
     val navController = rememberNavController()

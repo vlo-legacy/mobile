@@ -20,12 +20,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen
@@ -38,21 +42,25 @@ import com.f19.common.snackbarhost.AppSnackbarMessage
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.designsystem.theme.TrueCallerAppTheme
+import com.f19.designsystem.connectivity.ConnectivitySnackbar
 import com.f19.truecaller.ui.AdaptiveApp
 import com.f19.truecaller.viewmodel.MainViewModel
 import com.f19.home_container.update.UpdateViewModel
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+import androidx.compose.ui.unit.dp
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     private var splashScreen: SplashScreen? = null
     private var keepSplashOnScreen = true
-    private val delay = 800L // 3 seconds delay
-
+    private val delay = 700L // 0.8 seconds delay
+    
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        
         // Install splash screen
         splashScreen = installSplashScreen()
 
@@ -61,7 +69,6 @@ class MainActivity : AppCompatActivity() {
 
         // Set up exit animation
         setupSplashScreenExitAnimation()
-
 
         enableEdgeToEdge()
 
@@ -86,39 +93,18 @@ class MainActivity : AppCompatActivity() {
             val appConfig by viewModel.appConfig.collectAsStateWithLifecycle()
             val updateViewModel: UpdateViewModel = hiltViewModel()
 
-            val globalSnackbarHostState = remember { SnackbarHostState() }
-            val snackbarViewModel: AppSnackbarViewModel = hiltViewModel()
-
-            LaunchedEffect(Unit) {
-                snackbarViewModel.snackbarFlow.collect { msg ->
-                    val actionLabel = when (msg) {
-                        is AppSnackbarMessage.Error -> {
-                            if (msg.retryAction != null) "Retry" else null
-                        }
-                        else -> null
-                    }
-
-                    val result = globalSnackbarHostState.showSnackbar(
-                        message = msg.message,
-                        actionLabel = actionLabel,
-                        duration = SnackbarDuration.Short
-                    )
-
-                    if (result == SnackbarResult.ActionPerformed) {
-                        if (msg is AppSnackbarMessage.Error) {
-                            msg.retryAction?.invoke()
-                        }
-                    }
-                }
-            }
             AppLogger.d(message="isDarkMode ${appConfig}")
             TrueCallerAppTheme(darkTheme = appConfig?.isDarkMode ?: false) {
                 Box(modifier = Modifier.fillMaxSize()){
                     AdaptiveApp(
                         viewModel = viewModel,
-                        snackbarViewModel=snackbarViewModel,
+                        snackbarViewModel = null, // Không cần nữa
                     )
-                    GlobalSnackBarHost(globalSnackbarHostState)
+                    
+                    // Connectivity Banner ở trên cùng
+                    ConnectivitySnackbar(
+                        modifier = Modifier.align(Alignment.TopCenter)
+                    )
                 }
             }
         }
@@ -146,7 +132,7 @@ class MainActivity : AppCompatActivity() {
                 )
 
                 slideOut.interpolator = AnticipateInterpolator()
-                slideOut.duration = 300L // 600ms for slide animation
+                slideOut.duration = 200L // 300ms for slide animation
 
                 // Animate out the splash screen by sliding to the right
                 slideOut.doOnEnd {

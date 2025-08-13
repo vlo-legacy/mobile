@@ -14,7 +14,6 @@ import dagger.hilt.android.HiltAndroidApp
 @HiltAndroidApp
 class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Configuration.Provider {
 
-
     override fun onCreate() {
         super.onCreate()
         KeyStoreCrypto.generateRSAKeyIfNeeded()
