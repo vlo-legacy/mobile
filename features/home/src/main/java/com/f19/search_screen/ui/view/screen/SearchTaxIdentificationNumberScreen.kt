@@ -30,6 +30,7 @@ import fzPoppins
 @Composable
 fun SearchTaxIdentificationNumberScreen(
     state: SearchScreenState,
+    onDetail: (String) -> Unit = {}
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -65,7 +66,10 @@ fun SearchTaxIdentificationNumberScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.businessTaxHistories) { personalTax ->
-                                SearchPersonalTaxCodeHistoryCard(onDetail = {},searchPersonalTaxCodeHistory=personalTax)
+                                SearchPersonalTaxCodeHistoryCard(
+                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    searchPersonalTaxCodeHistory = personalTax
+                                )
                             }
                         }
                         Spacer(modifier = Modifier.height(20.dp))
@@ -84,7 +88,10 @@ fun SearchTaxIdentificationNumberScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.searchBusinessTaxResults) { personalTax ->
-                                TaxCodeCard(onDetail = {},bankAccount=personalTax)
+                                TaxCodeCard(
+                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    bankAccount = personalTax
+                                )
                             }
                         }
                     }

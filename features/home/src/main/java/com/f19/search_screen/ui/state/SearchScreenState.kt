@@ -4,7 +4,9 @@ import com.f19.call.model.contacts.Contact
 import com.f19.model.response.BankAccountInfo
 import com.f19.model.response.TaxInfo
 import com.f19.model.response.PhoneNumberInfo
+import com.f19.model.response.HotlineInfo
 import com.f19.model.response.SearchHistoryItem
+import com.f19.chat.search_message.state.MessageSearchResult
 
 data class SearchScreenState (
     val searchQuery: String = "",
@@ -25,6 +27,8 @@ data class SearchScreenState (
     val searchBankAccountResults: List<BankAccountInfo> = emptyList(),
     val searchPersonalTaxResults: List<TaxInfo> = emptyList(),
     val searchBusinessTaxResults: List<TaxInfo> = emptyList(),
+    val searchMessageResults: List<MessageSearchResult> = emptyList(),
+    val searchHotlineResults: List<HotlineInfo> = emptyList(),
     val errorMessage: String? = null,
     val allContacts: List<Contact> = emptyList(),
     val matchingContacts: List<Contact> = emptyList(),
@@ -34,6 +38,7 @@ data class SearchScreenState (
     val bankAccountHistories: List<SearchHistoryItem> = emptyList(),
     val personalTaxHistories: List<SearchHistoryItem> = emptyList(),
     val businessTaxHistories: List<SearchHistoryItem> = emptyList(),
+    val hotlineHistories: List<SearchHistoryItem> = emptyList(),
 )
 
 enum class Seg { ALL, PHONE_NUMBER, SMS,HOTLINE,STK , PERSONAL_TAX_IDENTIFICATION_NUMBER,BUSINESS_TAX_IDENTIFICATION_NUMBER}

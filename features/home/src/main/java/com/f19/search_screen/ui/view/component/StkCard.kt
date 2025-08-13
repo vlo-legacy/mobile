@@ -33,11 +33,11 @@ import com.f19.model.response.BankAccountInfo
 import fzPoppins
 
 @Composable
-fun StkCard(onDetail: () -> Unit,bankAccount:BankAccountInfo) {
+fun StkCard(onDetail: (String) -> Unit, bankAccount: BankAccountInfo) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp).clickable{onDetail()},
+            .height(64.dp).clickable{onDetail(bankAccount.number ?: "")},
     ){
         Column {
             Row(){

@@ -122,6 +122,8 @@ import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
 import com.f19.domain.usecase.contact.GetContactsStatusUseCase
 import com.f19.domain.usecase.contact.impl.CreateNotSpamFeedbackUseCaseImpl
 import com.f19.domain.usecase.contact.impl.GetContactsStatusUseCaseImpl
+import com.f19.domain.usecase.search.SearchHotlineUseCase
+import com.f19.domain.usecase.search.impl.SearchHotlineUseCaseImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -486,4 +488,11 @@ object DomainModule {
         contactVloRepository: ContactVloRepository,
     ): GetContactsStatusUseCase =
         GetContactsStatusUseCaseImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideSearchHotlineUseCase(
+        searchRepository: SearchRepository,
+    ): SearchHotlineUseCase =
+        SearchHotlineUseCaseImpl(searchRepository)
 }

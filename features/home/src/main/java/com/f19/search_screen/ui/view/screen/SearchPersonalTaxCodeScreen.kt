@@ -42,6 +42,7 @@ import fzPoppins
 @Composable
 fun SearchPersonalTaxCodeScreen(
     state: SearchScreenState,
+    onDetail: (String) -> Unit = {}
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -77,7 +78,10 @@ fun SearchPersonalTaxCodeScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.personalTaxHistories) { personalTax ->
-                                SearchPersonalTaxCodeHistoryCard(onDetail = {},searchPersonalTaxCodeHistory=personalTax)
+                                SearchPersonalTaxCodeHistoryCard(
+                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    searchPersonalTaxCodeHistory = personalTax
+                                )
                             }
                         }
                         Spacer(modifier = Modifier.height(20.dp))
@@ -96,7 +100,10 @@ fun SearchPersonalTaxCodeScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.searchPersonalTaxResults) { personalTax ->
-                                TaxCodeCard(onDetail = {},bankAccount=personalTax)
+                                TaxCodeCard(
+                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    bankAccount = personalTax
+                                )
                             }
                         }
                     }
@@ -107,11 +114,11 @@ fun SearchPersonalTaxCodeScreen(
 }
 
 @Composable
-fun SearchPersonalTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistoryItem,onDetail: () -> Unit) {
+fun SearchPersonalTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistoryItem, onDetail: (String) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp).clickable{onDetail()},
+            .height(48.dp).clickable{onDetail(searchPersonalTaxCodeHistory.number ?: "")},
     ){
         Row(
             modifier = Modifier

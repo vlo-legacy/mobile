@@ -49,7 +49,7 @@ import fzPoppins
 fun SearchPhoneScreen(
     state: SearchScreenState,
     onSearchPhone: () -> Unit,
-    onDetail: () -> Unit
+    onDetail: (String) -> Unit
 ) {
 
     Box(
@@ -85,7 +85,10 @@ fun SearchPhoneScreen(
                             verticalArrangement = Arrangement.spacedBy(20.dp)
                         ) {
                             items(state.profileHistories) { profileHistory ->
-                                SearchHistoryCard(searchHistory = profileHistory,onDetail=onDetail)
+                                SearchHistoryCard(
+                                    searchHistory = profileHistory,
+                                    onDetail = { phoneNumber -> onDetail(phoneNumber) }
+                                )
                             }
                         }
                         Row(
@@ -186,7 +189,10 @@ fun SearchPhoneScreen(
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             items(state.searchPhoneResults) { phoneInfo ->
-                                PhoneResultCard(phoneInfo = phoneInfo,onDetail=onDetail)
+                                PhoneResultCard(
+                                    phoneInfo = phoneInfo,
+                                    onDetail = { phoneNumber -> onDetail(phoneNumber) }
+                                )
                             }
                         }
                     }
@@ -226,7 +232,11 @@ fun SearchPhoneScreen(
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             items(state.matchingContacts) { contact ->
-                                ContactCard(contact = contact,onDetail=onDetail)
+                                ContactCard(
+                                    contact = contact,
+                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    state.searchQuery
+                                )
                             }
                         }
                     }
@@ -237,12 +247,12 @@ fun SearchPhoneScreen(
 }
 
 @Composable
-fun PhoneResultCard(phoneInfo: PhoneNumberInfo,onDetail: () -> Unit) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(62.dp).clickable{onDetail()},
-    ) {
+fun PhoneResultCard(phoneInfo: PhoneNumberInfo, onDetail: (String) -> Unit) {
+            Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(62.dp).clickable{onDetail(phoneInfo.number ?: "")},
+        ) {
         Row(
             modifier = Modifier
                 .fillMaxSize(),

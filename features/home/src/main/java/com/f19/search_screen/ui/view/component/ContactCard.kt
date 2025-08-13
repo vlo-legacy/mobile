@@ -30,17 +30,19 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f19.call.model.contacts.Contact
+import com.f19.diler_screen.ui.view.compose.HighlightedPhoneNumber
 import com.f19.resource.R
 import com.f19.search_screen.ui.view.screen.ContactItem
 import fzPoppins
 import kotlin.Unit
 
 @Composable
-fun ContactCard(contact: Contact,onDetail: () -> Unit) {
+fun ContactCard(contact: Contact, onDetail: (String) -> Unit, query: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(62.dp).clickable{onDetail()},
+            .height(62.dp)
+            .clickable { onDetail(contact.phoneNumbers.toString()) },
     ) {
         Row(
             modifier = Modifier
@@ -73,9 +75,8 @@ fun ContactCard(contact: Contact,onDetail: () -> Unit) {
             Column(
                 modifier = Modifier.weight(1f)
             ) {
-                Text(
-                    text = contact.name,
-                    style = TextStyle(
+                HighlightedPhoneNumber(
+                    fullNumber = contact.name, query = query, defaultStyle = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
                         fontFamily = fzPoppins,
@@ -85,9 +86,10 @@ fun ContactCard(contact: Contact,onDetail: () -> Unit) {
                         )
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = contact.phoneNumbers[0].value,
-                    style = TextStyle(
+                HighlightedPhoneNumber(
+                    fullNumber = contact.phoneNumbers[0].value,
+                    query = query,
+                    defaultStyle = TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 16.sp,
                         fontFamily = fzPoppins,

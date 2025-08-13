@@ -28,11 +28,11 @@ import com.f19.model.response.SearchHistoryItem
 import fzPoppins
 
 @Composable
-fun SearchHistoryCard(searchHistory: SearchHistoryItem,onDetail: () -> Unit) {
+fun SearchHistoryCard(searchHistory: SearchHistoryItem,onDetail: (String) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp).clickable{onDetail()},
+            .height(48.dp).clickable{onDetail(searchHistory.number.toString())},
     ){
         Row(
             modifier = Modifier

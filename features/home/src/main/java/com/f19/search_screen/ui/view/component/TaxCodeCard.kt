@@ -1,5 +1,6 @@
 package com.f19.search_screen.ui.view.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,12 +29,13 @@ import com.f19.model.response.TaxInfo
 
 @Composable
 fun TaxCodeCard(
-    onDetail: () -> Unit,bankAccount:TaxInfo
+    onDetail: (String) -> Unit, bankAccount: TaxInfo
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .padding(20.dp)
+            .clickable { onDetail(bankAccount.taxNumber ?: "") }
     ) {
         // Header: tên
         Text(

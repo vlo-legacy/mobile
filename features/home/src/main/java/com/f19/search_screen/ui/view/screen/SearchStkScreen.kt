@@ -44,7 +44,9 @@ import fzPoppins
 @Composable
 fun SearchStkScreen(
     state: SearchScreenState,
+    onDetail: (String) -> Unit = {}
 ) {
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -79,7 +81,10 @@ fun SearchStkScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.bankAccountHistories) { searchBankAccount ->
-                                StkCardHistory(onDetail = {},bankAccount=searchBankAccount)
+                                StkCardHistory(
+                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    bankAccount = searchBankAccount
+                                )
                             }
                         }
                     }
@@ -97,7 +102,10 @@ fun SearchStkScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.searchBankAccountResults) { searchBankAccount ->
-                                StkCard(onDetail = {},bankAccount=searchBankAccount)
+                                StkCard(
+                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    bankAccount = searchBankAccount
+                                )
                             }
                         }
                     }
@@ -109,11 +117,11 @@ fun SearchStkScreen(
 
 
 @Composable
-fun StkCardHistory(onDetail: () -> Unit,bankAccount:SearchHistoryItem) {
+fun StkCardHistory(onDetail: (String) -> Unit, bankAccount: SearchHistoryItem) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp).clickable{onDetail()},
+            .height(64.dp).clickable{onDetail(bankAccount.number ?: "")},
     ){
         Column {
             Row(){
