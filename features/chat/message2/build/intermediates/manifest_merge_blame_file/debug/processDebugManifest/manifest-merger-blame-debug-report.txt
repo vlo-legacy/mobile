@@ -7,49 +7,49 @@
 7
 8    <!-- Permissions for SMS and MMS -->
 9    <uses-permission android:name="android.permission.READ_SMS" />
-9-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:6:5-67
-9-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:6:22-64
+9-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:6:5-67
+9-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:6:22-64
 10    <uses-permission android:name="android.permission.WRITE_SMS" />
-10-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:7:5-68
-10-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:7:22-65
+10-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:7:5-68
+10-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:7:22-65
 11    <uses-permission android:name="android.permission.RECEIVE_SMS" />
-11-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:8:5-70
-11-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:8:22-67
+11-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:8:5-70
+11-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:8:22-67
 12    <uses-permission android:name="android.permission.RECEIVE_MMS" />
-12-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:9:5-70
-12-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:9:22-67
+12-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:9:5-70
+12-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:9:22-67
 13    <uses-permission android:name="android.permission.SEND_SMS" />
-13-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:10:5-67
-13-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:10:22-64
+13-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:10:5-67
+13-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:10:22-64
 14
 15    <!-- Permissions for contacts -->
 16    <uses-permission android:name="android.permission.READ_CONTACTS" />
-16-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:13:5-72
-16-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:13:22-69
+16-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:13:5-72
+16-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:13:22-69
 17
 18    <!-- Permissions for camera and storage -->
 19    <uses-permission android:name="android.permission.CAMERA" />
-19-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:16:5-65
-19-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:16:22-62
+19-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:16:5-65
+19-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:16:22-62
 20    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-20-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:17:5-80
-20-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:17:22-77
+20-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:17:5-80
+20-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:17:22-77
 21    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-21-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:18:5-81
-21-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:18:22-78
+21-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:18:5-81
+21-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:18:22-78
 22
 23    <!-- Feature declarations -->
 24    <uses-feature
-24-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:21:5-85
+24-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:21:5-85
 25        android:name="android.hardware.camera"
-25-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:21:19-57
+25-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:21:19-57
 26        android:required="false" />
-26-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:21:58-82
+26-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:21:58-82
 27    <uses-feature
-27-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:22:5-95
+27-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:22:5-95
 28        android:name="android.hardware.camera.autofocus"
-28-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:22:19-67
+28-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:22:19-67
 29        android:required="false" />
-29-->/Volumes/SDCARD/Project/Longavtl/mobile/mobile/features/chat/message2/src/main/AndroidManifest.xml:22:68-92
+29-->/Volumes/SDCARD/Project/mobile/features/chat/message2/src/main/AndroidManifest.xml:22:68-92
 30
 31</manifest>

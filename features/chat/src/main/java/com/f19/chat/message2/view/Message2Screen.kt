@@ -14,8 +14,6 @@ import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.imePadding
-
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -81,8 +79,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.layout.WindowInsets
-import kotlinx.coroutines.delay
+
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
@@ -492,7 +489,6 @@ fun Message2Screen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .imePadding() // Cần thiết cho Compose
         ) {
             Column(
                 modifier = Modifier
@@ -544,7 +540,7 @@ fun Message2Screen(
                         .fillMaxWidth(),
                     contentPadding = PaddingValues(
                         top = 16.dp,
-                        bottom = 16.dp + 100.dp // Thêm padding bottom để tránh bị che bởi input area
+                        bottom = 16.dp
                     ),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -770,12 +766,10 @@ fun Message2Screen(
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     
-                    // Input field với keyboard handling
+                    // Input field
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .imePadding() // Cần thiết để đẩy input area lên
-                            .windowInsetsPadding(WindowInsets.navigationBars) // Xử lý navigation bar
                     ) {
                         OutlinedTextField(
                             value = messageText,
@@ -828,14 +822,7 @@ fun Message2Screen(
                                             )
                                         }
                                         
-                                        // Auto-scroll khi keyboard hiện để đảm bảo input area luôn hiển thị
-                                        scope.launch {
-                                            delay(150) // Đợi keyboard animation hoàn thành
-                                            listState.animateScrollToItem(
-                                                index = state.messages.size,
-                                                scrollOffset = 0
-                                            )
-                                        }
+
                                     }
                                 }
                             )

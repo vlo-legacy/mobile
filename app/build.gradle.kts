@@ -149,7 +149,6 @@ dependencies {
     implementation(project(":service:message"))
     implementation(project(":service:call"))
     implementation(libs.firebase.messaging)
-//    implementation(project(":dynamicfeature:df1"))
 }
 
 kapt {
