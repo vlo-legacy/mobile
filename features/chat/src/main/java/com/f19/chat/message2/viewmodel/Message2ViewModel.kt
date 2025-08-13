@@ -9,6 +9,8 @@ import android.net.Uri
 import android.provider.ContactsContract
 import android.provider.Telephony
 import android.telephony.SmsManager
+import android.telephony.SubscriptionManager
+import android.telephony.SubscriptionInfo
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.chat.message2.event.Message2Event
@@ -39,6 +41,13 @@ class Message2ViewModel @Inject constructor(
     private val _state = MutableStateFlow(Message2State())
     val state: StateFlow<Message2State> = _state.asStateFlow()
 
+    // SIM selector state giống hệt @message/
+    private val _simInfoList = MutableStateFlow<List<SubscriptionInfo>>(emptyList())
+    val simInfoList: StateFlow<List<SubscriptionInfo>> = _simInfoList.asStateFlow()
+    
+    private val _selectedSim = MutableStateFlow<SubscriptionInfo?>(null)
+    val selectedSim: StateFlow<SubscriptionInfo?> = _selectedSim.asStateFlow()
+
     private val contentResolver: ContentResolver = context.contentResolver
     private val smsManager: SmsManager = SmsManager.getDefault()
     
@@ -49,6 +58,28 @@ class Message2ViewModel @Inject constructor(
     
     // EventBus để refresh messages như project cũ
     private var eventBus: EventBus? = null
+
+    // SIM selector functions giống hệt @message/
+    fun selectSim(sim: SubscriptionInfo) {
+        _selectedSim.value = sim
+    }
+    
+    fun loadSimInfo() {
+        viewModelScope.launch {
+            try {
+                val subscriptionManager = context.getSystemService(SubscriptionManager::class.java)
+                val activeSubscriptions = subscriptionManager?.activeSubscriptionInfoList ?: emptyList()
+                _simInfoList.value = activeSubscriptions
+                
+                // Chọn SIM đầu tiên làm mặc định nếu chưa có SIM nào được chọn
+                if (_selectedSim.value == null && activeSubscriptions.isNotEmpty()) {
+                    _selectedSim.value = activeSubscriptions.first()
+                }
+            } catch (e: Exception) {
+                // Xử lý lỗi nếu không thể load SIM info
+            }
+        }
+    }
 
     fun onEvent(event: Message2Event) {
         when (event) {
@@ -62,6 +93,8 @@ class Message2ViewModel @Inject constructor(
                     isRecycleBin = event.isRecycleBin,
                     isLaunchedFromShortcut = event.isLaunchedFromShortcut
                 )
+                // Load SIM info giống hệt @message/
+                loadSimInfo()
             }
             is Message2Event.SetInitialData -> {
                 setInitialData(event)
