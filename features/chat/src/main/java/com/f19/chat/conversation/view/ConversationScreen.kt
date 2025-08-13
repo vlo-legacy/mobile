@@ -69,13 +69,14 @@ import com.f19.designsystem.components.dilog.LDialog
 import com.f19.resource.R
 import fzPoppins
 import com.f19.chat.message.view.widget.BlockNumberDialog
-import com.f19.chat.message2.navigation.Message2RouteHelper
+
 import com.f19.common.BlockedNumbersManager
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.CoroutineScope
 import com.f19.common.Events
 import org.greenrobot.eventbus.EventBus
+import android.net.Uri
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -549,11 +550,14 @@ private fun ConversationList(
                             conversation = conversation,
                             onClick = {
                                 if (!state.selectionMode) {
-                                    // Sử dụng Message2RouteHelper để tạo route với đầy đủ tham số
-                                    val route = Message2RouteHelper.createRoute(
-                                        threadId = conversation.threadId.toString(),
-                                        threadTitle = conversation.contactName ?: conversation.phoneNumber
-                                    )
+                                    // Tạo route trực tiếp với query parameters thay vì dùng Message2RouteHelper
+                                    val route = buildString {
+                                        append("message2/${conversation.threadId}")
+                                        val threadTitle = conversation.contactName ?: conversation.phoneNumber
+                                        if (threadTitle != null) {
+                                            append("?threadTitle=${Uri.encode(threadTitle)}")
+                                        }
+                                    }
                                     navController.navigate(route)
                                 } else {
                                     viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))

@@ -11,7 +11,7 @@ fun NavGraphBuilder.message2(
     navController: NavController,
 ) {
     composable(
-        route = "message2/{threadId}",
+        route = "message2/{threadId}?threadTitle={threadTitle}&threadText={threadText}&threadNumber={threadNumber}&searchedMessageId={searchedMessageId}&isRecycleBin={isRecycleBin}&isLaunchedFromShortcut={isLaunchedFromShortcut}",
         arguments = listOf(
             navArgument("threadId") {
                 type = NavType.StringType
@@ -20,26 +20,32 @@ fun NavGraphBuilder.message2(
             navArgument("threadTitle") {
                 type = NavType.StringType
                 nullable = true
+                defaultValue = null
             },
             navArgument("threadText") {
                 type = NavType.StringType
                 nullable = true
+                defaultValue = null
             },
             navArgument("threadNumber") {
                 type = NavType.StringType
                 nullable = true
+                defaultValue = null
             },
             navArgument("searchedMessageId") {
                 type = NavType.StringType
                 nullable = true
+                defaultValue = null
             },
             navArgument("isRecycleBin") {
                 type = NavType.StringType
                 nullable = true
+                defaultValue = "false"
             },
             navArgument("isLaunchedFromShortcut") {
                 type = NavType.StringType
                 nullable = true
+                defaultValue = "false"
             }
         )
     ) { backStackEntry ->
