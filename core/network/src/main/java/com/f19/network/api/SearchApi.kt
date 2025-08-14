@@ -7,6 +7,7 @@ import com.f19.model.response.SearchHotlineResponse
 import com.f19.model.response.SearchPersonalTaxResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.QueryMap
 
 interface SearchApi {
@@ -33,6 +34,16 @@ interface SearchApi {
     @GET("v1/tax/search/business")
     suspend fun searchBusinessTax(
         @QueryMap params: Map<String, String>
+    ): SearchBusinessTaxResponse
+
+    @GET("v1/tax/search/personal/{id}")
+    suspend fun getPersonalTaxById(
+        @Path("id") id: String
+    ): SearchPersonalTaxResponse
+
+    @GET("v1/tax/search/business/{id}")
+    suspend fun getBusinessTaxById(
+        @Path("id") id: String
     ): SearchBusinessTaxResponse
 
     @GET("v1/search/hotlines")

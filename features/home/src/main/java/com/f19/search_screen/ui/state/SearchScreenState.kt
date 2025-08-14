@@ -7,6 +7,7 @@ import com.f19.model.response.PhoneNumberInfo
 import com.f19.model.response.HotlineInfo
 import com.f19.model.response.SearchHistoryItem
 import com.f19.chat.search_message.state.MessageSearchResult
+import com.f19.model.response.BusinessTaxInfo
 
 data class SearchScreenState (
     val searchQuery: String = "",
@@ -27,7 +28,7 @@ data class SearchScreenState (
     val searchPhoneResults: List<PhoneNumberInfo> = emptyList(),
     val searchBankAccountResults: List<BankAccountInfo> = emptyList(),
     val searchPersonalTaxResults: List<TaxInfo> = emptyList(),
-    val searchBusinessTaxResults: List<TaxInfo> = emptyList(),
+    val searchBusinessTaxResults: List<BusinessTaxInfo> = emptyList(),
     val searchMessageResults: List<MessageSearchResult> = emptyList(),
     val searchHotlineResults: List<HotlineInfo> = emptyList(),
 

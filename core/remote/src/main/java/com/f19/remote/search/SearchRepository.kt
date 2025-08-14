@@ -35,6 +35,14 @@ interface SearchRepository {
         request: SearchBusinessTaxRequest
     ): SearchBusinessTaxResponse
 
+    suspend fun getPersonalTaxById(
+        id: String
+    ): SearchPersonalTaxResponse
+
+    suspend fun getBusinessTaxById(
+        id: String
+    ): SearchBusinessTaxResponse
+
     suspend fun searchHotlines(
         request: SearchHotlineRequest
     ): SearchHotlineResponse

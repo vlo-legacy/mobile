@@ -36,7 +36,6 @@ import com.f19.model.response.getPersonalTaxMetadata
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.component.NoSearchBox
-import com.f19.search_screen.ui.view.component.StkCard
 import com.f19.search_screen.ui.view.component.TaxCodeCard
 import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
@@ -96,6 +95,18 @@ fun SearchPersonalTaxCodeScreen(
                 else -> {
                     if(state.searchPersonalTaxResults.isNotEmpty()){
                         Spacer(modifier = Modifier.height(20.dp))
+                        Text(
+                            text = "Kết quả tìm kiếm “${state.searchQuery}”",
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF131313),
+
+                                textAlign = TextAlign.Start,
+                            )
+                        )
+                        Spacer(modifier = Modifier.height(20.dp))
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxSize(),
@@ -104,7 +115,7 @@ fun SearchPersonalTaxCodeScreen(
                             items(state.searchPersonalTaxResults) { personalTax ->
                                 TaxCodeCard(
                                     onDetail = { _ -> onDetail(SearchDetailInfo.TaxDetail(personalTax)) },
-                                    bankAccount = personalTax
+                                    taxInfo = personalTax
                                 )
                             }
                         }
@@ -122,8 +133,8 @@ fun SearchPersonalTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistory
             .fillMaxWidth()
             .height(48.dp).clickable{
                 // Lấy TaxInfo từ metadata
-                val taxInfo = searchPersonalTaxCodeHistory.getPersonalTaxMetadata()?.data?.content?.firstOrNull()
-                taxInfo?.let { onDetail(SearchDetailInfo.TaxDetail(it)) }
+                val taxInfo = searchPersonalTaxCodeHistory.getPersonalTaxMetadata()
+                onDetail(SearchDetailInfo.TaxDetail(taxInfo?.data))
             },
     ){
         Row(

@@ -312,10 +312,10 @@ fun SearchScreen(
                         Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER -> SearchTaxIdentificationNumberScreen(
                             state,
                             onDetail = { detailInfo ->
-                                if (detailInfo is SearchDetailInfo.TaxDetail) {
+                                if (detailInfo is SearchDetailInfo.BusinessTaxDetail) {
                                     val taxInfo = detailInfo.info
                                     navController.currentBackStackEntry?.savedStateHandle?.set(
-                                        "taxInfo",
+                                        "taxBusinessInfo",
                                         taxInfo
                                     )
                                     navController.navigate(Destination.SearchBusinessTaxIdentificationDetail.path)

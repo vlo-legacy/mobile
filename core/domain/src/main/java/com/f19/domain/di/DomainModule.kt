@@ -34,8 +34,12 @@ import com.f19.domain.usecase.search.impl.SearchBankAccountUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchPhoneUseCaseImpl
 import com.f19.domain.usecase.search.SearchBusinessTaxUseCase
 import com.f19.domain.usecase.search.SearchPersonalTaxUseCase
+import com.f19.domain.usecase.search.GetPersonalTaxByIdUseCase
+import com.f19.domain.usecase.search.GetBusinessTaxByIdUseCase
 import com.f19.domain.usecase.search.impl.SearchBusinessTaxUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchPersonalTaxUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetPersonalTaxByIdUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetBusinessTaxByIdUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
@@ -412,6 +416,20 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): SearchPersonalTaxUseCase =
         SearchPersonalTaxUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetPersonalTaxByIdUseCase(
+        searchRepository: SearchRepository,
+    ): GetPersonalTaxByIdUseCase =
+        GetPersonalTaxByIdUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetBusinessTaxByIdUseCase(
+        searchRepository: SearchRepository,
+    ): GetBusinessTaxByIdUseCase =
+        GetBusinessTaxByIdUseCaseImpl(searchRepository)
     @Singleton
     @Provides
     fun provideNotificationUseCase(

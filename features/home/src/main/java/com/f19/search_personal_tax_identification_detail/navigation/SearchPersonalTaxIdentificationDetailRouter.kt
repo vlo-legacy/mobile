@@ -21,6 +21,7 @@ fun SearchPersonalTaxIdentificationDetailRouter(
     SearchPersonalTaxIdentificationDetailScreen(
         navController = navController,
         viewModel = viewModel,
-        taxPersonalInfo=taxPersonalInfo
+        taxPersonalInfo = taxPersonalInfo,
+        snackbarViewModel = snackbarViewModel
     )
 } 

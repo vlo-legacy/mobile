@@ -46,6 +46,14 @@ class SearchRepositoryImpl @Inject constructor(
         return searchApi.searchBusinessTax(request.toQueryMap())
     }
 
+    override suspend fun getPersonalTaxById(id: String): SearchPersonalTaxResponse {
+        return searchApi.getPersonalTaxById(id)
+    }
+
+    override suspend fun getBusinessTaxById(id: String): SearchBusinessTaxResponse {
+        return searchApi.getBusinessTaxById(id)
+    }
+
     override suspend fun searchHotlines(request: SearchHotlineRequest): SearchHotlineResponse {
         return searchApi.searchHotlines(request.toQueryMap())
     }

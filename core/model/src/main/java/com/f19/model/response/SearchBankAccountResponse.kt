@@ -1,5 +1,8 @@
 package com.f19.model.response
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
 data class SearchBankAccountResponse(
     val data: SearchBankAccountData?,
     val code: Int,
@@ -14,7 +17,7 @@ data class SearchBankAccountData(
     val size: Int,
     val totalPages: Int
 )
-
+@Parcelize
 data class BankAccountInfo(
     val bank_account_id: String?,
     val bank_code: String?,
@@ -23,4 +26,4 @@ data class BankAccountInfo(
     val name: String?,
     val number: String?,
     val type: Int?
-) 
+) : Parcelable
