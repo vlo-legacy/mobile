@@ -50,6 +50,7 @@ import com.f19.chat.message2.viewmodel.Message2ViewModel
 import com.f19.chat.message2.state.Message2State
 import com.f19.chat.message2.event.Message2Event
 import com.f19.designsystem.components.dilog.LDialog
+import com.f19.designsystem.constants.DeviceUtils
 import fzPoppins
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
@@ -149,34 +150,31 @@ fun Message2Screen(
         ))
     }
 
-    // Set initial position ở cuối danh sách khi load messages lần đầu - giống project cũ
+    // Set initial position ở cuối danh sách khi load messages lần đầu
     LaunchedEffect(state.messages.size) {
         if (state.messages.isNotEmpty()) {
-            // Giống project cũ: set vị trí ban đầu ở cuối, không có animation
             val lastPosition = state.messages.size - 1
             listState.scrollToItem(lastPosition)
-            android.util.Log.d("Message2Screen", "Set initial position at bottom: position $lastPosition (no animation)")
+            android.util.Log.d("Message2Screen", "Set initial position at bottom: position $lastPosition")
         }
     }
     
-    // Animation cho tin nhắn mới - giống project cũ (push up effect)
+    // Tự động scroll xuống cuối khi có tin nhắn mới - giống ChatScreen
     LaunchedEffect(state.messages.size) {
-        if (state.messages.size > 1) { // Chỉ khi có tin nhắn mới thêm vào
+        if (state.messages.isNotEmpty()) {
             val lastPosition = state.messages.size - 1
-            // Giống project cũ: animation mượt mà với push up effect
-            // Tin nhắn mới xuất hiện ở cuối, đẩy các tin nhắn cũ lên trên
-            listState.animateScrollToItem(lastPosition, scrollOffset = 0)
-            android.util.Log.d("Message2Screen", "New message animation: push up effect to position $lastPosition")
+            // Sử dụng animateScrollToItem để scroll mượt mà xuống cuối
+            listState.animateScrollToItem(lastPosition)
+            android.util.Log.d("Message2Screen", "Auto scroll to bottom for new message: position $lastPosition")
         }
     }
     
-    // Scroll to bottom khi cần thiết (từ ViewModel) - giống project cũ
+    // Scroll to bottom khi cần thiết (từ ViewModel)
     LaunchedEffect(state.shouldScrollToBottom) {
         if (state.shouldScrollToBottom && state.messages.isNotEmpty()) {
             val lastPosition = state.messages.size - 1
-            // Giống project cũ: có animation mượt mà khi scroll xuống cuối
             listState.animateScrollToItem(lastPosition)
-            android.util.Log.d("Message2Screen", "ViewModel requested scroll to bottom: position $lastPosition (with animation)")
+            android.util.Log.d("Message2Screen", "ViewModel requested scroll to bottom: position $lastPosition")
         }
     }
     
@@ -509,7 +507,7 @@ fun Message2Screen(
                         }
                 }
                 
-                // Khu vực nhập tin nhắn - giống MessageScreen
+                // Khu vực nhập tin nhắn - giống ChatScreen
                 MessageInputArea(
                     messageText = messageText,
                     onMessageTextChange = { 
@@ -521,7 +519,7 @@ fun Message2Screen(
                             viewModel.onEvent(Message2Event.SendMessage(messageText, state.threadId.toString()))
                             messageText = ""
                             
-                            // Smooth scroll to bottom with animation
+                            // Tự động scroll xuống cuối khi gửi tin nhắn
                             scope.launch {
                                 listState.animateScrollToItem(
                                     index = state.messages.size,
@@ -728,6 +726,11 @@ fun MessageInputArea(
             .fillMaxWidth()
             .background(Color.White)
             .padding(16.dp)
+            .padding(
+                bottom = (androidx.compose.foundation.layout.WindowInsets.ime
+                    .asPaddingValues()
+                    .calculateBottomPadding() - DeviceUtils.navigationBarHeight()).coerceAtLeast(0.dp) // Trừ đi 80dp (khoảng bottom nav) để chỉ đẩy lên vừa đủ
+            )
     ) {
         // Attachment picker
         if (isAttachmentPickerVisible) {
@@ -741,7 +744,7 @@ fun MessageInputArea(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        // Input area - giống MessageScreen
+        // Input area - giống ChatScreen với focusable để bàn phím tự động hiện
         OutlinedTextField(
             value = messageText,
             onValueChange = onMessageTextChange,
@@ -771,6 +774,13 @@ fun MessageInputArea(
                 fontFamily = fzPoppins,
                 fontWeight = FontWeight(400),
                 color = Color(0xFF333333)
+            ),
+            singleLine = true, // Giới hạn 1 dòng để tránh mở rộng quá cao
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                imeAction = androidx.compose.ui.text.input.ImeAction.Send
+            ),
+            keyboardActions = androidx.compose.foundation.text.KeyboardActions(
+                onSend = { onSendClick() }
             )
         )
 
@@ -876,7 +886,7 @@ fun MessageInputArea(
                         }
                 )
                 
-                // Send button
+                // Send button - giống ChatScreen
                 IconButton(
                     onClick = onSendClick,
                     enabled = messageText.isNotEmpty(),
