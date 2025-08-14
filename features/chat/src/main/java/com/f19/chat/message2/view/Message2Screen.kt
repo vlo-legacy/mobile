@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.chat.message.view.widget.EmojiPicker
 import com.f19.chat.message2.viewmodel.Message2ViewModel
 import com.f19.chat.message2.state.Message2State
 import com.f19.chat.message2.event.Message2Event
@@ -75,6 +76,7 @@ fun Message2Screen(
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showContactDialog by remember { mutableStateOf(false) }
+    var showEmojiPicker by remember { mutableStateOf(false) }
     
     var messageText by remember { mutableStateOf("") }
     var isAttachmentPickerVisible by remember { mutableStateOf(false) }
@@ -185,12 +187,6 @@ fun Message2Screen(
             }
         }
     }
-    
-    // Function để scroll xuống cuối - có thể gọi từ ViewModel
-    // Sử dụng LaunchedEffect thay vì function để handle suspend function
-    LaunchedEffect(Unit) {
-        // Scroll to bottom khi cần thiết
-    }
 
     Scaffold(
         topBar = {
@@ -259,15 +255,18 @@ fun Message2Screen(
                     }
                 )
             } else {
-                // Normal top bar
+                // Normal top bar - giống MessageScreen
                 TopAppBar(
                     title = {
                         Text(
                             text = state.conversationTitle ?: "Tin nhắn",
-                            fontFamily = fzPoppins,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color.Black
+                            style = TextStyle(
+                                fontSize = 18.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color(0xFF333333),
+                                letterSpacing = 0.25.sp,
+                            )
                         )
                     },
                     navigationIcon = {
@@ -280,93 +279,108 @@ fun Message2Screen(
                         }
                     },
                     actions = {
-                        // Refresh button
-                        IconButton(
-                            onClick = { viewModel.onEvent(Message2Event.RefreshMessages) }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = "Làm mới",
-                                tint = Color.Black
-                            )
-                        }
-                        
-                        // Permission status button
-                        IconButton(
-                            onClick = { viewModel.onEvent(Message2Event.UpdatePermissionStatus) }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Security,
-                                contentDescription = "Trạng thái quyền",
-                                tint = Color.Black
-                            )
-                        }
-                        
-                        // Selection mode button
-                        IconButton(
-                            onClick = { viewModel.onEvent(Message2Event.ToggleSelectionMode) }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CheckBoxOutlineBlank,
-                                contentDescription = "Chế độ chọn",
-                                tint = Color.Black
-                            )
-                        }
-                        
-                        // Menu overflow
-                        var showMenu by remember { mutableStateOf(false) }
-                        
-                        Box {
-                            IconButton(onClick = { showMenu = true }) {
+                            // Call button
+                            IconButton(
+                                modifier = Modifier
+                                    .padding(horizontal = 3.dp)
+                                    .size(24.dp),
+                                onClick = {
+                                    // TODO: Implement call functionality
+                                }
+                            ) {
                                 Icon(
-                                    imageVector = Icons.Default.MoreVert,
-                                    contentDescription = "Thêm tùy chọn",
+                                    imageVector = Icons.Default.Call,
+                                    contentDescription = "Gọi điện",
                                     tint = Color.Black
                                 )
                             }
                             
-                            DropdownMenu(
-                                expanded = showMenu,
-                                onDismissRequest = { showMenu = false }
+                            // Video call button
+                            IconButton(
+                                modifier = Modifier
+                                    .padding(horizontal = 3.dp)
+                                    .size(24.dp),
+                                onClick = {
+                                    // TODO: Implement video call functionality
+                                }
                             ) {
-                                DropdownMenuItem(
-                                    text = { Text("Chi tiết cuộc trò chuyện") },
-                                    onClick = {
-                                        showMenu = false
-                                        // TODO: Navigate to conversation details
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Đổi tên") },
-                                    onClick = {
-                                        showMenu = false
-                                        showRenameDialog = true
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Chặn số") },
-                                    onClick = {
-                                        showMenu = false
-                                        showBlockDialog = true
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Xóa cuộc trò chuyện") },
-                                    onClick = {
-                                        showMenu = false
-                                        showDeleteDialog = true
-                                    }
-                                )
-                                DropdownMenuItem(
-                                    text = { Text("Kiểm tra SMS mặc định") },
-                                    onClick = {
-                                        showMenu = false
-                                        viewModel.onEvent(Message2Event.CheckDefaultSmsApp)
-                                    }
+                                Icon(
+                                    imageVector = Icons.Default.VideoCall,
+                                    contentDescription = "Gọi video",
+                                    tint = Color.Black
                                 )
                             }
+                            
+                            // Menu overflow
+                            var showMenu by remember { mutableStateOf(false) }
+                            
+                            Box {
+                                IconButton(
+                                    modifier = Modifier
+                                        .padding(horizontal = 3.dp)
+                                        .size(24.dp),
+                                    onClick = { showMenu = true }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.MoreVert,
+                                        contentDescription = "Thêm tùy chọn",
+                                        tint = Color.Black
+                                    )
+                                }
+                                
+                                DropdownMenu(
+                                    expanded = showMenu,
+                                    onDismissRequest = { showMenu = false },
+                                    containerColor = Color.White
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("Chi tiết cuộc trò chuyện") },
+                                        onClick = {
+                                            showMenu = false
+                                            // TODO: Navigate to conversation details
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Đổi tên") },
+                                        onClick = {
+                                            showMenu = false
+                                            showRenameDialog = true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Chặn số") },
+                                        onClick = {
+                                            showMenu = false
+                                            showBlockDialog = true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Xóa cuộc trò chuyện") },
+                                        onClick = {
+                                            showMenu = false
+                                            showDeleteDialog = true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Kiểm tra SMS mặc định") },
+                                        onClick = {
+                                            showMenu = false
+                                            viewModel.onEvent(Message2Event.CheckDefaultSmsApp)
+                                        }
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.width(4.dp))
                         }
-                    }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.White,
+                        titleContentColor = Color.White
+                    )
                 )
             }
         },
@@ -491,7 +505,7 @@ fun Message2Screen(
                     }
                 }
                 
-                // Khu vực nhập tin nhắn
+                // Khu vực nhập tin nhắn - giống MessageScreen
                 MessageInputArea(
                     messageText = messageText,
                     onMessageTextChange = { 
@@ -520,7 +534,12 @@ fun Message2Screen(
                     onCameraClick = { /* TODO: Implement camera */ },
                     onFilePickerClick = { filePickerLauncher.launch("*/*") },
                     onContactPickerClick = { contactPickerLauncher.launch() },
-                    onScheduleClick = { showScheduleDialog = true }
+                    onScheduleClick = { showScheduleDialog = true },
+                    showEmojiPicker = showEmojiPicker,
+                    onEmojiPickerToggle = { showEmojiPicker = !showEmojiPicker },
+                    onEmojiSelected = { emoji ->
+                        messageText += emoji
+                    }
                 )
             }
         }
@@ -649,7 +668,10 @@ fun MessageInputArea(
     onCameraClick: () -> Unit,
     onFilePickerClick: () -> Unit,
     onContactPickerClick: () -> Unit,
-    onScheduleClick: () -> Unit
+    onScheduleClick: () -> Unit,
+    showEmojiPicker: Boolean,
+    onEmojiPickerToggle: () -> Unit,
+    onEmojiSelected: (String) -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -669,77 +691,175 @@ fun MessageInputArea(
             Spacer(modifier = Modifier.height(16.dp))
         }
 
-        // Input area
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Bottom
-        ) {
-            // Attachment button
-            IconButton(
-                onClick = onAttachmentClick,
-                modifier = Modifier.size(40.dp)
-            ) {
-                val rotation by animateFloatAsState(
-                    targetValue = if (isAttachmentPickerVisible) -135f else 0f,
-                    animationSpec = tween(500),
-                    label = "rotation"
-                )
-
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Đính kèm",
-                    modifier = Modifier.rotate(rotation),
-                    tint = Color.Gray
-                )
-            }
-
-            // Message input
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 12.dp)
-                    .padding(vertical = 8.dp)
-                    .background(
-                        Color(0xFFF0F0F0),
-                        RoundedCornerShape(20.dp)
+        // Input area - giống MessageScreen
+        OutlinedTextField(
+            value = messageText,
+            onValueChange = onMessageTextChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(51.dp)
+                .padding(horizontal = 12.dp),
+            placeholder = {
+                Text(
+                    "Gửi SMS", 
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFFA1A1A1),
                     )
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-            ) {
-                BasicTextField(
-                    value = messageText,
-                    onValueChange = onMessageTextChange,
-                    modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(
-                        fontFamily = fzPoppins,
-                        fontSize = 14.sp,
-                        color = Color.Black
-                    ),
-                    maxLines = 4
                 )
+            },
+            shape = RoundedCornerShape(100.dp),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = Color(0x33000000),
+                unfocusedBorderColor = Color(0x33000000),
+            ),
+            textStyle = TextStyle(
+                fontSize = 16.sp,
+                fontFamily = fzPoppins,
+                fontWeight = FontWeight(400),
+                color = Color(0xFF333333)
+            )
+        )
 
-                if (messageText.isEmpty()) {
-                    Text(
-                        text = "Nhập tin nhắn...",
-                        color = Color.Gray,
-                        fontFamily = fzPoppins,
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(start = 4.dp, top = 4.dp)
+        Spacer(modifier = Modifier.height(6.dp))
+
+        // Bottom row with icons - giống MessageScreen
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // SMS indicator
+                Box(
+                    modifier = Modifier.size(20.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Sms,
+                        contentDescription = "SMS",
+                        tint = Color(0xFF24A85D),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                
+                // Chat indicator (disabled)
+                Box(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clickable(onClick = {
+                            // TODO: Implement chat functionality
+                        }), 
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Chat,
+                        contentDescription = "Chat",
+                        tint = Color(0xFFEDEDED),
+                        modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
-            // Send button
-            IconButton(
-                onClick = onSendClick,
-                enabled = messageText.isNotEmpty(),
-                modifier = Modifier.size(40.dp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
+                // SIM indicator
+                Box(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clickable {
+                            // TODO: Implement SIM selection
+                        }, 
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.SimCard,
+                        contentDescription = "SIM",
+                        tint = Color(0xFF9E9E9E),
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+
+                // Emoji picker toggle
                 Icon(
-                    imageVector = Icons.Default.Send,
-                    contentDescription = "Gửi",
-                    tint = if (messageText.isNotEmpty()) Color(0xFF2196F3) else Color.Gray
+                    imageVector = Icons.Default.EmojiEmotions,
+                    contentDescription = "Emoji",
+                    tint = Color(0xFF9E9E9E),
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clickable { 
+                            onEmojiPickerToggle()
+                        }
                 )
+                
+                // Attachment picker toggle
+                Icon(
+                    imageVector = Icons.Default.AttachFile,
+                    contentDescription = "Đính kèm",
+                    tint = Color(0xFF9E9E9E),
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clickable {
+                            onAttachmentClick()
+                        }
+                )
+                
+                // Location
+                Icon(
+                    imageVector = Icons.Default.LocationOn,
+                    contentDescription = "Vị trí",
+                    tint = Color(0xFF9E9E9E),
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clickable {
+                            // TODO: Implement location sharing
+                        }
+                )
+                
+                // Send button
+                IconButton(
+                    onClick = onSendClick,
+                    enabled = messageText.isNotEmpty(),
+                    modifier = Modifier.size(38.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .background(
+                                color = if (messageText.isNotEmpty()) Color(0xFF24A85D) else Color.Gray,
+                                shape = CircleShape
+                            ), 
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Send,
+                            contentDescription = "Gửi",
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
             }
+        }
+        
+        // Emoji picker
+        if (showEmojiPicker) {
+            EmojiPicker(
+                onEmojiSelected = onEmojiSelected,
+                onDismiss = {
+                    onEmojiPickerToggle()
+                }
+            )
         }
     }
 }
