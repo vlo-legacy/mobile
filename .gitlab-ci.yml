@@ -113,17 +113,15 @@ discord_notify:
   stage: notify
   tags:
   - android
-
   script:
     - |
+      JSON=$(jq -n \
+          --arg title "🚀 Have new VLO App apk" \
+          --arg desc "You can download at $APK_DOWNLOAD_URL" \
+          --argjson color 3066993 \
+          '{embeds: [{title: $title, description: $desc, color: $color}]}')
       curl -H "Content-Type: application/json" \
           -X POST \
-          -d '{
-                "embeds": [{
-                  "title": "🚀 Have new VLO App apk",
-                  "description": "You can download at $APK_DOWNLOAD_URL",
-                  "color": 3066993
-                }]
-              }' \
+          -d "$JSON" \
           "$DISCORD_WEBHOOK"
   when: on_success
