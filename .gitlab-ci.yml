@@ -111,6 +111,9 @@ upload-to-minio:
 
 discord_notify:
   stage: notify
+  tags:
+  - android
+
   script:
     - |
       curl -H "Content-Type: application/json" \
