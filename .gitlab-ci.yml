@@ -2,6 +2,7 @@ stages:
   - build
   - package
   - upload
+  - notify
 
 variables:
   # Android SDK configuration
