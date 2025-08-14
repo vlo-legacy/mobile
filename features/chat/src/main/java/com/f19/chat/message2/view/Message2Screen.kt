@@ -24,6 +24,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
@@ -42,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import androidx.compose.ui.res.painterResource
 import com.f19.chat.message.view.widget.EmojiPicker
 import com.f19.chat.message2.viewmodel.Message2ViewModel
 import com.f19.chat.message2.state.Message2State
@@ -49,6 +52,7 @@ import com.f19.chat.message2.event.Message2Event
 import com.f19.designsystem.components.dilog.LDialog
 import fzPoppins
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -472,7 +476,12 @@ fun Message2Screen(
                                 message = message,
                                 isFromMe = message.isFromMe,
                                 onLongClick = {
-                                    // TODO: Show message options
+                                    // Long press enters selection mode
+                                    if (!state.isSelectionMode) {
+                                        viewModel.onEvent(Message2Event.ToggleSelectionMode)
+                                    }
+                                    // Select this message when entering selection mode
+                                    viewModel.onEvent(Message2Event.SelectMessage(message.id))
                                 },
                                 isSelectionMode = state.isSelectionMode,
                                 isSelected = state.selectedMessages.contains(message.id),
@@ -602,56 +611,95 @@ fun MessageItem(
     val alignment = if (isFromMe) Alignment.End else Alignment.Start
     val backgroundColor = if (isFromMe) Color(0xFFDCF8C6) else Color.White
     val textColor = if (isFromMe) Color.Black else Color.Black
+    
+    // State for long press feedback
+    var isLongPressed by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = if (isFromMe) Arrangement.End else Arrangement.Start,
-        verticalAlignment = Alignment.Top
+    Box(
+        modifier = Modifier.fillMaxWidth()
     ) {
-        // Checkbox for selection mode
-        if (isSelectionMode) {
-            Checkbox(
-                checked = isSelected,
-                onCheckedChange = onSelectionChange,
-                modifier = Modifier.padding(end = 8.dp)
-            )
-        }
-
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .clickable { onLongClick() },
-            horizontalAlignment = alignment
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = if (isFromMe) Arrangement.End else Arrangement.Start,
+            verticalAlignment = Alignment.Top
         ) {
-            Box(
+            Column(
                 modifier = Modifier
-                    .clip(
-                        RoundedCornerShape(
-                            topStart = 16.dp,
-                            topEnd = 16.dp,
-                            bottomStart = if (isFromMe) 16.dp else 4.dp,
-                            bottomEnd = if (isFromMe) 4.dp else 16.dp
+                    .fillMaxWidth(0.8f) // Giới hạn chiều rộng tối đa 80%
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onLongPress = {
+                                // Long press enters selection mode
+                                isLongPressed = true
+                                onLongClick()
+                                // Reset long press state after a delay
+                                scope.launch {
+                                    delay(200)
+                                    isLongPressed = false
+                                }
+                            },
+                            onTap = {
+                                // Normal tap does nothing (as requested)
+                                // This prevents normal click behavior
+                            }
                         )
-                    )
-                    .background(backgroundColor)
-                    .padding(12.dp)
+                    },
+                horizontalAlignment = alignment
             ) {
+                Box(
+                    modifier = Modifier
+                        .clip(
+                            RoundedCornerShape(
+                                topStart = 16.dp,
+                                topEnd = 16.dp,
+                                bottomStart = if (isFromMe) 16.dp else 4.dp,
+                                bottomEnd = if (isFromMe) 4.dp else 16.dp
+                            )
+                        )
+                        .background(
+                            if (isLongPressed) {
+                                // Subtle visual feedback for long press
+                                if (isFromMe) Color(0xFFC8E6C9) else Color(0xFFF0F0F0)
+                            } else {
+                                backgroundColor
+                            }
+                        )
+                        .padding(12.dp)
+                ) {
+                    Text(
+                        text = message.content,
+                        color = textColor,
+                        fontFamily = fzPoppins,
+                        fontSize = 14.sp
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
                 Text(
-                    text = message.content,
-                    color = textColor,
+                    text = formatMessageTime(message.timestamp),
+                    color = Color.Gray,
+                    fontSize = 12.sp,
                     fontFamily = fzPoppins,
-                    fontSize = 14.sp
+                    modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
+        }
 
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = formatMessageTime(message.timestamp),
-                color = Color.Gray,
-                fontSize = 12.sp,
-                fontFamily = fzPoppins,
-                modifier = Modifier.padding(horizontal = 4.dp)
+        // Checkbox ở vị trí cố định bên phải cho tất cả tin nhắn (giống message app)
+        if (isSelectionMode) {
+            Icon(
+                painter = if (isSelected) painterResource(com.f19.resource.R.drawable.ic_select) else painterResource(com.f19.resource.R.drawable.ic_deselect),
+                contentDescription = if (isSelected) "Chọn tin nhắn" else "Bỏ chọn tin nhắn",
+                tint = Color.Black,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 8.dp)
+                    .size(24.dp)
+                    .clickable {
+                        onSelectionChange?.invoke(!isSelected)
+                    }
             )
         }
     }
