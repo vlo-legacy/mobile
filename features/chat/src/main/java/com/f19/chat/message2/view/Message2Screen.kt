@@ -615,6 +615,13 @@ fun MessageItem(
     // State for long press feedback
     var isLongPressed by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    
+    // Animation cho selection mode - đẩy tin nhắn gửi sang trái
+    val messageOffset by animateFloatAsState(
+        targetValue = if (isFromMe && isSelectionMode) -30f else 0f, // Tăng từ -25dp lên -40dp
+        animationSpec = tween(durationMillis = 300),
+        label = "messageOffset"
+    )
 
     Box(
         modifier = Modifier.fillMaxWidth()
@@ -627,6 +634,7 @@ fun MessageItem(
             Column(
                 modifier = Modifier
                     .fillMaxWidth(0.8f) // Giới hạn chiều rộng tối đa 80%
+                    .offset(x = messageOffset.dp) // Animation đẩy tin nhắn gửi sang trái
                     .pointerInput(Unit) {
                         detectTapGestures(
                             onLongPress = {
@@ -695,8 +703,7 @@ fun MessageItem(
                 tint = Color.Black,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(end = 8.dp)
-                    .size(24.dp)
+                    .size(20.dp)
                     .clickable {
                         onSelectionChange?.invoke(!isSelected)
                     }
