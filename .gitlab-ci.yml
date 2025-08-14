@@ -59,6 +59,9 @@ build-release:
     - export PATH=$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/platform-tools:$JAVA_HOME/bin:$PATH
     - export PATH=$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH
     - /opt/android/gradle-8.14.3/bin/gradle assembleRelease
+    - mkdir -p dist
+    - cp app/build/outputs/apk/release/app-release.apk "dist/app-release-${CI_COMMIT_SHORT_SHA}.apk"
+
 
   artifacts:
     paths:
@@ -70,8 +73,7 @@ upload-to-minio:
   stage: upload
   tags:
     - android
-  dependencies:
-    - build-release
+  when: always
   variables:
     MINIO_ENDPOINT: http://192.168.24.101:9000
     MINIO_ACCESS_KEY: 600cMQlpE1fE98Ffrzik
