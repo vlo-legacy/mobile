@@ -41,7 +41,8 @@ variables:
   KEYSTORE_PASSWORD: vlo2025
   KEY_ALIAS: vlo
   KEY_PASSWORD: vlo2025
-
+  
+image: gradle:8.14.3-jdk17
 # Build release APK
 build-release:
   stage: package
