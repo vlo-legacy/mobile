@@ -429,7 +429,7 @@ fun Message2Screen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(items = state.messages, key = { it.id }) { message ->
+                    items(items = state.messages,) { message ->
                         // Animation cho tin nhắn mới - mượt mà như project cũ với stagger effect
                         val messageIndex = state.messages.indexOf(message)
                         val isNewMessage = messageIndex >= state.messages.size - 3 // Chỉ 3 tin nhắn cuối mới có animation
