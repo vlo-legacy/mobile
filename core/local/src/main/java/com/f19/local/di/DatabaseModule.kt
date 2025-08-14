@@ -9,6 +9,7 @@ import com.f19.local.dao.BlockByCountryDatabase
 import com.f19.local.dao.BlockBySerialDatabase
 import com.f19.local.dao.ContactVloBlockDatabase
 import com.f19.local.dao.FavoriteContactDatabase
+import com.f19.local.dao.MessageDatabase
 import com.f19.local.dao.QuoteDatabase
 import com.f19.local.dao.UserSettingDatabase
 import dagger.Module
@@ -32,6 +33,7 @@ object DatabaseModule {
             "quote_database"
         ).build()
     }
+    
     @Provides
     @Singleton
     fun provideUserSettingDatabase(
@@ -43,6 +45,7 @@ object DatabaseModule {
             "user_setting_database"
         ).build()
     }
+    
     @Provides
     @Singleton
     fun provideBlockContactDatabase(
@@ -95,5 +98,13 @@ object DatabaseModule {
             BlockByCountryDatabase::class.java,
             "block_by_country_database.db"
         ).build()
+    }
+    
+    @Provides
+    @Singleton
+    fun provideMessageDatabase(
+        @ApplicationContext context: Context
+    ): MessageDatabase {
+        return MessageDatabase.getDatabase(context)
     }
 }

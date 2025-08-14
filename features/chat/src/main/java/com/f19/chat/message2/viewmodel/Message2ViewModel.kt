@@ -28,12 +28,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
 class Message2ViewModel @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val messageRepository: com.f19.local.repository.MessageRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(Message2State())
@@ -49,6 +51,208 @@ class Message2ViewModel @Inject constructor(
     
     // EventBus để refresh messages như project cũ
     private var eventBus: EventBus? = null
+    
+    // Cache và lazy loading state
+    private var allMessages = mutableListOf<Message>()
+    private var oldestMessageTimestamp: Long? = null
+    private var isLoadingOlderMessages = false
+    private var allMessagesFetched = false
+    
+    // Helper function để convert Int messageType sang MessageType enum
+    private fun convertMessageType(intType: Int): com.f19.chat.message2.model.MessageType {
+        return when (intType) {
+            0 -> com.f19.chat.message2.model.MessageType.SMS
+            1 -> com.f19.chat.message2.model.MessageType.MMS
+            2 -> com.f19.chat.message2.model.MessageType.SCHEDULED
+            else -> com.f19.chat.message2.model.MessageType.SMS
+        }
+    }
+    
+    // Helper function để convert MessageType enum sang Int
+    private fun convertMessageTypeToInt(messageType: com.f19.chat.message2.model.MessageType): Int {
+        return when (messageType) {
+            com.f19.chat.message2.model.MessageType.SMS -> 0
+            com.f19.chat.message2.model.MessageType.MMS -> 1
+            com.f19.chat.message2.model.MessageType.SCHEDULED -> 2
+        }
+    }
+    
+    // Kiểm tra xem có còn tin nhắn cũ để load không
+    private suspend fun hasMoreOlderMessages(): Boolean {
+        if (allMessages.isEmpty()) return false
+        
+        val oldestMessage = allMessages.first()
+        val olderMessages = messageRepository.getOlderMessages(
+            threadId = state.value.threadId,
+            timestamp = oldestMessage.timestamp
+        )
+        
+        val hasMore = olderMessages.isNotEmpty()
+        return hasMore
+    }
+    
+    // Lazy loading - load tin nhắn cũ hơn
+    fun loadOlderMessages() {
+        if (state.value.isLoadingOlderMessages || allMessages.isEmpty()) {
+            return
+        }
+        
+        // Kiểm tra xem có còn tin nhắn cũ để load không
+        if (allMessagesFetched) {
+            val hasMore = runBlocking { hasMoreOlderMessages() }
+            
+            if (!hasMore) {
+                return
+            } else {
+                allMessagesFetched = false
+            }
+        }
+        
+        viewModelScope.launch {
+            try {
+                // Update state first
+                _state.update { it.copy(isLoadingOlderMessages = true) }
+                
+                val oldestMessage = allMessages.first()
+                val olderMessages = messageRepository.getOlderMessages(
+                    threadId = state.value.threadId,
+                    timestamp = oldestMessage.timestamp
+                )
+                
+                // Nếu cache không có tin nhắn cũ, thử load từ SMS database
+                if (olderMessages.isEmpty()) {
+                    val allSmsMessages = loadMessagesFromDatabase(state.value.threadId)
+                    val olderSmsMessages = allSmsMessages.filter { it.timestamp < oldestMessage.timestamp }
+                    
+                    if (olderSmsMessages.isNotEmpty()) {
+                        // Cache tin nhắn cũ này
+                        cacheMessages(olderSmsMessages)
+                        
+                        // Chỉ lấy 30 tin nhắn cũ nhất để tránh quá tải
+                        val limitedOlderMessages = olderSmsMessages
+                            .sortedBy { it.timestamp }
+                            .takeLast(com.f19.local.repository.MessageRepository.MESSAGES_LIMIT)
+                        
+                        // Convert to Message model
+                        val newMessages = limitedOlderMessages.map { message ->
+                            Message(
+                                id = message.id,
+                                content = message.content,
+                                timestamp = message.timestamp,
+                                isFromMe = message.isFromMe,
+                                threadId = message.threadId,
+                                senderName = message.senderName,
+                                senderPhoneNumber = message.senderPhoneNumber,
+                                messageType = message.messageType
+                            )
+                        }
+                        
+                        // Add to beginning of list
+                        allMessages.addAll(0, newMessages)
+                        oldestMessageTimestamp = oldestMessage.timestamp
+                        
+                        // Update state
+                        _state.update { 
+                            it.copy(
+                                messages = allMessages,
+                                isLoadingOlderMessages = false
+                            )
+                        }
+                        return@launch
+                    }
+                }
+                
+                if (olderMessages.isNotEmpty()) {
+                    // Convert MessageEntity to Message model
+                    val newMessages = olderMessages.map { entity ->
+                        Message(
+                            id = entity.id,
+                            content = entity.content,
+                            timestamp = entity.timestamp,
+                            isFromMe = entity.isFromMe,
+                            threadId = entity.threadId,
+                            senderName = entity.senderName ?: "",
+                            senderPhoneNumber = entity.senderPhone ?: "",
+                            messageType = convertMessageType(entity.messageType)
+                        )
+                    }
+                    
+                    // Add to beginning of list
+                    allMessages.addAll(0, newMessages)
+                    oldestMessageTimestamp = oldestMessage.timestamp
+                    
+                    // Update state
+                    _state.update { 
+                        it.copy(
+                            messages = allMessages,
+                            isLoadingOlderMessages = false
+                        )
+                    }
+                } else {
+                    allMessagesFetched = true
+                    _state.update { 
+                        it.copy(isLoadingOlderMessages = false)
+                    }
+                }
+                
+            } catch (e: Exception) {
+                android.util.Log.e("Message2ViewModel", "Error loading older messages", e)
+                _state.update { 
+                    it.copy(isLoadingOlderMessages = false)
+                }
+            }
+        }
+    }
+    
+    // Cache tin nhắn mới vào database
+    private suspend fun cacheMessages(messages: List<Message>) {
+        try {
+            val messageEntities = messages.map { message ->
+                com.f19.local.model.MessageEntity(
+                    id = message.id,
+                    threadId = message.threadId,
+                    content = message.content,
+                    timestamp = message.timestamp,
+                    isFromMe = message.isFromMe,
+                    messageType = convertMessageTypeToInt(message.messageType),
+                    simSlot = message.subscriptionId,
+                    status = if (message.isRead) 1 else 0,
+                    attachmentUri = message.attachment?.uri?.toString(),
+                    senderName = message.senderName,
+                    senderPhone = message.senderPhoneNumber
+                )
+            }
+            
+            messageRepository.cacheMessages(messageEntities)
+            
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error caching messages", e)
+        }
+    }
+    
+    // Load tin nhắn từ cache trước, sau đó từ SMS database
+    private suspend fun loadMessagesFromCache(threadId: Long): List<Message> {
+        return try {
+            val cachedMessages = messageRepository.getRecentMessages(threadId)
+            
+            // Convert MessageEntity to Message model
+            cachedMessages.map { entity ->
+                Message(
+                    id = entity.id,
+                    content = entity.content,
+                    timestamp = entity.timestamp,
+                    isFromMe = entity.isFromMe,
+                    threadId = entity.threadId,
+                    senderName = entity.senderName ?: "",
+                    senderPhoneNumber = entity.senderPhone ?: "",
+                    messageType = convertMessageType(entity.messageType)
+                )
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error loading from cache", e)
+            emptyList()
+        }
+    }
 
     fun onEvent(event: Message2Event) {
         when (event) {
@@ -103,7 +307,7 @@ class Message2ViewModel @Inject constructor(
                 archiveConversation(event.threadId)
             }
             is Message2Event.LoadOlderMessages -> {
-                loadOlderMessages(event.threadId)
+                loadOlderMessages()
             }
             is Message2Event.SearchMessages -> {
                 searchMessages(event.query)
@@ -161,19 +365,45 @@ class Message2ViewModel @Inject constructor(
                     return@launch
                 }
                 
-                // Debug logging
-                android.util.Log.d("Message2ViewModel", "Loading messages for threadId: $threadIdLong")
-                
                 // Load conversation info
                 val conversation = loadConversationInfo(threadIdLong)
-                android.util.Log.d("Message2ViewModel", "Conversation info: $conversation")
                 
                 val participants = loadParticipants(threadIdLong)
-                android.util.Log.d("Message2ViewModel", "Participants: $participants")
                 
-                // Load messages
-                val messages = loadMessagesFromDatabase(threadIdLong)
-                android.util.Log.d("Message2ViewModel", "Loaded ${messages.size} messages")
+                // Load messages từ cache trước, sau đó từ SMS database
+                var messages = loadMessagesFromCache(threadIdLong)
+                
+                if (messages.isEmpty()) {
+                    // Nếu không có cache, load từ SMS database
+                    val allSmsMessages = loadMessagesFromDatabase(threadIdLong)
+                    
+                    // Chỉ lấy 30 tin nhắn gần nhất ban đầu (giống Messages app)
+                    if (allSmsMessages.size > com.f19.local.repository.MessageRepository.MESSAGES_LIMIT) {
+                        messages = allSmsMessages.takeLast(com.f19.local.repository.MessageRepository.MESSAGES_LIMIT)
+                    } else {
+                        messages = allSmsMessages
+                    }
+                    
+                    // Cache TẤT CẢ tin nhắn vào database để lazy loading có thể hoạt động
+                    if (allSmsMessages.isNotEmpty()) {
+                        cacheMessages(allSmsMessages)
+                    }
+                } else {
+                    // Nếu có cache, chỉ hiển thị 30 tin nhắn gần nhất
+                    if (messages.size > com.f19.local.repository.MessageRepository.MESSAGES_LIMIT) {
+                        messages = messages.takeLast(com.f19.local.repository.MessageRepository.MESSAGES_LIMIT)
+                    }
+                }
+                
+                // Cập nhật state
+                allMessages.clear()
+                allMessages.addAll(messages)
+                allMessagesFetched = false
+                isLoadingOlderMessages = false
+                
+                if (messages.isNotEmpty()) {
+                    oldestMessageTimestamp = messages.first().timestamp
+                }
                 
                 _state.update { 
                     it.copy(
@@ -187,7 +417,8 @@ class Message2ViewModel @Inject constructor(
                         threadNumber = threadNumber,
                         searchedMessageId = searchedMessageId,
                         isRecycleBin = isRecycleBin,
-                        isLaunchedFromShortcut = isLaunchedFromShortcut
+                        isLaunchedFromShortcut = isLaunchedFromShortcut,
+                        isLoadingOlderMessages = false
                     )
                 }
                 
@@ -562,7 +793,7 @@ class Message2ViewModel @Inject constructor(
             threadId = threadId,
             senderPhoneNumber = address,
             isRead = read,
-            messageType = MessageType.SMS
+            messageType = convertMessageType(type)
         )
     }
 
@@ -585,7 +816,7 @@ class Message2ViewModel @Inject constructor(
             isFromMe = isFromMe,
             threadId = threadId,
             isRead = read,
-            messageType = MessageType.MMS
+            messageType = convertMessageType(messageBox)
         )
     }
 
@@ -895,32 +1126,6 @@ class Message2ViewModel @Inject constructor(
         }
     }
 
-    private fun loadOlderMessages(threadId: String) {
-        viewModelScope.launch {
-            try {
-                _state.update { it.copy(isLoadingOlderMessages = true) }
-                
-                val threadIdLong = threadId.toLongOrNull() ?: return@launch
-                val oldestMessage = state.value.messages.minByOrNull { it.timestamp }
-                
-                if (oldestMessage != null && !state.value.allMessagesFetched) {
-                    // TODO: Load older messages from database
-                    // This would involve pagination logic
-                }
-                
-                _state.update { it.copy(isLoadingOlderMessages = false) }
-                
-            } catch (e: Exception) {
-                _state.update { 
-                    it.copy(
-                        isLoadingOlderMessages = false,
-                        error = "Lỗi khi tải tin nhắn cũ: ${e.message}"
-                    )
-                }
-            }
-        }
-    }
-
     private fun searchMessages(query: String) {
         // TODO: Implement message search
     }
@@ -1032,7 +1237,8 @@ class Message2ViewModel @Inject constructor(
     private fun refreshMessages() {
         val currentThreadId = state.value.threadId
         if (currentThreadId > 0) {
-            android.util.Log.d("Message2ViewModel", "Refreshing messages for threadId: $currentThreadId")
+            // Reset flags để có thể load thêm tin nhắn cũ
+            allMessagesFetched = false
             
             // Load messages mới nhất
             loadMessages(
@@ -1044,8 +1250,6 @@ class Message2ViewModel @Inject constructor(
                 isRecycleBin = state.value.isRecycleBin,
                 isLaunchedFromShortcut = state.value.isLaunchedFromShortcut
             )
-        } else {
-            android.util.Log.w("Message2ViewModel", "Cannot refresh messages - no valid threadId")
         }
     }
     

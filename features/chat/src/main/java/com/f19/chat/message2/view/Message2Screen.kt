@@ -199,7 +199,7 @@ fun Message2Screen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "${state.selectedMessages.size} tin nhắn đã chọn",
+                            text = "${state.selectedMessages.size} mục",
                             fontFamily = fzPoppins,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -429,10 +429,7 @@ fun Message2Screen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(
-                        items = state.messages,
-                        key = { it.id }
-                    ) { message ->
+                    items(items = state.messages, key = { it.id }) { message ->
                         // Animation cho tin nhắn mới - mượt mà như project cũ với stagger effect
                         val messageIndex = state.messages.indexOf(message)
                         val isNewMessage = messageIndex >= state.messages.size - 3 // Chỉ 3 tin nhắn cuối mới có animation
@@ -495,23 +492,21 @@ fun Message2Screen(
                             )
                         }
                     }
-                    
-                    // Loading indicator khi đang tải tin nhắn cũ
-                    if (state.isLoadingOlderMessages) {
-                        item {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(32.dp),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
+                }
+                
+                // Endless scroll listener - load tin nhắn cũ khi scroll lên đầu
+                LaunchedEffect(listState) {
+                    snapshotFlow { listState.layoutInfo.visibleItemsInfo }
+                        .collect { visibleItems ->
+                            val firstVisibleItem = visibleItems.firstOrNull()
+                            if (firstVisibleItem != null && firstVisibleItem.index <= 2) {
+                                // Khi scroll gần đến đầu, trigger lazy loading
+                                // Chỉ trigger nếu không đang loading
+                                if (!state.isLoadingOlderMessages) {
+                                    viewModel.onEvent(Message2Event.LoadOlderMessages(state.threadId.toString()))
+                                }
                             }
                         }
-                    }
                 }
                 
                 // Khu vực nhập tin nhắn - giống MessageScreen
