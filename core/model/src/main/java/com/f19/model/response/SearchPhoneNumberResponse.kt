@@ -1,5 +1,8 @@
 package com.f19.model.response
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
 data class SearchPhoneNumberResponse(
     val data: SearchPhoneNumberData?,
     val code: Int,
@@ -15,6 +18,7 @@ data class SearchPhoneNumberData(
     val totalPages: Int
 )
 
+@Parcelize
 data class PhoneNumberInfo(
     val bank_account_id: String?,
     val bank_code: String?,
@@ -32,4 +36,4 @@ data class PhoneNumberInfo(
     val type: Int?,
     val updated_at: Long?,
     val user_id: String?
-)
+) : Parcelable

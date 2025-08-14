@@ -41,6 +41,7 @@ import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.component.ContactCard
 import com.f19.search_screen.ui.view.component.NoSearchBox
+import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.SearchHistoryCard
 import fzPoppins
 
@@ -49,7 +50,8 @@ import fzPoppins
 fun SearchPhoneScreen(
     state: SearchScreenState,
     onSearchPhone: () -> Unit,
-    onDetail: (String) -> Unit
+    onDetail: (SearchDetailInfo?) -> Unit,
+    onDetailToViewProfile: (String) -> Unit
 ) {
 
     Box(
@@ -87,7 +89,7 @@ fun SearchPhoneScreen(
                             items(state.profileHistories) { profileHistory ->
                                 SearchHistoryCard(
                                     searchHistory = profileHistory,
-                                    onDetail = { phoneNumber -> onDetail(phoneNumber) }
+                                    onDetail = { detailInfo -> onDetail(detailInfo) }
                                 )
                             }
                         }
@@ -113,8 +115,9 @@ fun SearchPhoneScreen(
                     }
                 }
                 else{
-                    Spacer(modifier = Modifier.height(30.dp))
-                    NoSearchBox()
+                    Box(modifier = Modifier.padding(vertical = 30.dp)){
+                        NoSearchBox()
+                    }
                 }
             }
             else -> {
@@ -191,7 +194,7 @@ fun SearchPhoneScreen(
                             items(state.searchPhoneResults) { phoneInfo ->
                                 PhoneResultCard(
                                     phoneInfo = phoneInfo,
-                                    onDetail = { phoneNumber -> onDetail(phoneNumber) }
+                                    onDetail = { _ -> onDetail(SearchDetailInfo.PhoneNumberDetail(phoneInfo)) }
                                 )
                             }
                         }
@@ -234,7 +237,7 @@ fun SearchPhoneScreen(
                             items(state.matchingContacts) { contact ->
                                 ContactCard(
                                     contact = contact,
-                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    onDetailToViewProfile = { phoneNumber -> onDetailToViewProfile(phoneNumber) },
                                     state.searchQuery
                                 )
                             }
@@ -247,11 +250,16 @@ fun SearchPhoneScreen(
 }
 
 @Composable
-fun PhoneResultCard(phoneInfo: PhoneNumberInfo, onDetail: (String) -> Unit) {
+fun PhoneResultCard(
+    phoneInfo: PhoneNumberInfo, 
+    onDetail: (SearchDetailInfo) -> Unit
+) {
             Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(62.dp).clickable{onDetail(phoneInfo.number ?: "")},
+                .height(62.dp).clickable{
+                    onDetail(SearchDetailInfo.PhoneNumberDetail(phoneInfo))
+                },
         ) {
         Row(
             modifier = Modifier

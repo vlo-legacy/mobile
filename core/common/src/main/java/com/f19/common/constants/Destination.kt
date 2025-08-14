@@ -105,4 +105,9 @@ sealed class Destination(val path: String) : BaseDestination(path) {
         const val phoneNumber = "phoneNumber"
     }
     data object ContactToFavourite : Destination(path = "contact_to_favourite"){}
+    data object SearchBankAccountDetail : Destination(path = "search_bank_account_detail"){}
+    data object SearchBusinessTaxIdentificationDetail : Destination(path = "search_business_tax_identification_detail"){}
+    data object SearchHotlineDetail : Destination(path = "search_hotline_detail"){}
+    data object SearchPersonalTaxIdentificationDetail : Destination(path = "search_personal_tax_identification_detail"){}
+    data object SearchPhoneDetail : Destination(path = "search_phone_detail"){}
 }

@@ -37,12 +37,18 @@ import fzPoppins
 import kotlin.Unit
 
 @Composable
-fun ContactCard(contact: Contact, onDetail: (String) -> Unit, query: String) {
+fun ContactCard(
+    contact: Contact, 
+    onDetailToViewProfile: (String) -> Unit,
+    query: String
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(62.dp)
-            .clickable { onDetail(contact.phoneNumbers.toString()) },
+            .clickable { 
+                onDetailToViewProfile(contact.phoneNumbers.firstOrNull()?.value ?: "")
+            },
     ) {
         Row(
             modifier = Modifier

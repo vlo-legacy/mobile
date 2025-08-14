@@ -29,6 +29,7 @@ import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.component.ContactCard
 import com.f19.search_screen.ui.view.component.NoSearchBox
 import com.f19.search_screen.ui.view.component.SearchHistoryCard
+import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
 import kotlin.math.abs
 
@@ -36,7 +37,7 @@ import kotlin.math.abs
 fun SearchHotlineScreen(
     state: SearchScreenState,
 //    onSearchHotline: () -> Unit = {},
-    onDetail: (String) -> Unit = {}
+    onDetail: (SearchDetailInfo?) -> Unit = {}
 ) {
 
     Box(
@@ -73,7 +74,10 @@ fun SearchHotlineScreen(
                                 verticalArrangement = Arrangement.spacedBy(20.dp)
                             ) {
                                 items(state.hotlineHistories) { hotlineHistories ->
-                                    SearchHistoryCard(searchHistory = hotlineHistories,onDetail=onDetail)
+                                    SearchHistoryCard(
+                                        searchHistory = hotlineHistories,
+                                        onDetail = { detailInfo -> onDetail(detailInfo) }
+                                    )
                                 }
                             }
                             Row(
@@ -110,14 +114,14 @@ fun SearchHotlineScreen(
                             contentPadding = PaddingValues(vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            items(state.searchHotlineResults) { hotline ->
-                                HotlineSearchResultItem(
-                                    hotline = hotline,
-                                    onItemClick = {
-                                        onDetail(hotline.number.toString())
-                                    }
-                                )
-                            }
+                                                            items(state.searchHotlineResults) { hotline ->
+                                    HotlineSearchResultItem(
+                                        hotline = hotline,
+                                        onItemClick = {
+                                            onDetail(SearchDetailInfo.HotlineDetail(hotline))
+                                        }
+                                    )
+                                }
                         }
                     }
                 }

@@ -23,12 +23,14 @@ data class SearchScreenState (
     var selectedSegment: Seg = Seg.ALL,
     val isLoading: Boolean = false,
     val failure: Boolean = false,
+
     val searchPhoneResults: List<PhoneNumberInfo> = emptyList(),
     val searchBankAccountResults: List<BankAccountInfo> = emptyList(),
     val searchPersonalTaxResults: List<TaxInfo> = emptyList(),
     val searchBusinessTaxResults: List<TaxInfo> = emptyList(),
     val searchMessageResults: List<MessageSearchResult> = emptyList(),
     val searchHotlineResults: List<HotlineInfo> = emptyList(),
+
     val errorMessage: String? = null,
     val allContacts: List<Contact> = emptyList(),
     val matchingContacts: List<Contact> = emptyList(),

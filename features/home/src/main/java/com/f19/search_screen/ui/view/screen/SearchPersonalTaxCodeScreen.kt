@@ -32,17 +32,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.f19.model.response.SearchHistoryItem
+import com.f19.model.response.getPersonalTaxMetadata
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.component.NoSearchBox
 import com.f19.search_screen.ui.view.component.StkCard
 import com.f19.search_screen.ui.view.component.TaxCodeCard
+import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
 
 @Composable
 fun SearchPersonalTaxCodeScreen(
     state: SearchScreenState,
-    onDetail: (String) -> Unit = {}
+    onDetail: (SearchDetailInfo?) -> Unit = {}
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -79,7 +81,7 @@ fun SearchPersonalTaxCodeScreen(
                         ) {
                             items(state.personalTaxHistories) { personalTax ->
                                 SearchPersonalTaxCodeHistoryCard(
-                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    onDetail = { detailInfo -> onDetail(detailInfo) },
                                     searchPersonalTaxCodeHistory = personalTax
                                 )
                             }
@@ -101,7 +103,7 @@ fun SearchPersonalTaxCodeScreen(
                         ) {
                             items(state.searchPersonalTaxResults) { personalTax ->
                                 TaxCodeCard(
-                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    onDetail = { _ -> onDetail(SearchDetailInfo.TaxDetail(personalTax)) },
                                     bankAccount = personalTax
                                 )
                             }
@@ -114,11 +116,15 @@ fun SearchPersonalTaxCodeScreen(
 }
 
 @Composable
-fun SearchPersonalTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistoryItem, onDetail: (String) -> Unit) {
+fun SearchPersonalTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistoryItem, onDetail: (SearchDetailInfo?) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp).clickable{onDetail(searchPersonalTaxCodeHistory.number ?: "")},
+            .height(48.dp).clickable{
+                // Lấy TaxInfo từ metadata
+                val taxInfo = searchPersonalTaxCodeHistory.getPersonalTaxMetadata()?.data?.content?.firstOrNull()
+                taxInfo?.let { onDetail(SearchDetailInfo.TaxDetail(it)) }
+            },
     ){
         Row(
             modifier = Modifier

@@ -39,12 +39,14 @@ import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.component.NoSearchBox
 import com.f19.search_screen.ui.view.component.StkCard
+import com.f19.search_screen.ui.view.component.SearchHistoryCard
+import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
 
 @Composable
 fun SearchStkScreen(
     state: SearchScreenState,
-    onDetail: (String) -> Unit = {}
+    onDetail: (SearchDetailInfo?) -> Unit = {}
 ) {
 
     Box(
@@ -82,7 +84,7 @@ fun SearchStkScreen(
                         ) {
                             items(state.bankAccountHistories) { searchBankAccount ->
                                 StkCardHistory(
-                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    onDetail = { detailInfo -> onDetail(detailInfo) },
                                     bankAccount = searchBankAccount
                                 )
                             }
@@ -103,7 +105,7 @@ fun SearchStkScreen(
                         ) {
                             items(state.searchBankAccountResults) { searchBankAccount ->
                                 StkCard(
-                                    onDetail = { phoneNumber -> onDetail(phoneNumber) },
+                                    onDetail = { _ -> onDetail(SearchDetailInfo.BankAccountDetail(searchBankAccount)) },
                                     bankAccount = searchBankAccount
                                 )
                             }
@@ -117,11 +119,15 @@ fun SearchStkScreen(
 
 
 @Composable
-fun StkCardHistory(onDetail: (String) -> Unit, bankAccount: SearchHistoryItem) {
+fun StkCardHistory(onDetail: (SearchDetailInfo?) -> Unit, bankAccount: SearchHistoryItem) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp).clickable{onDetail(bankAccount.number ?: "")},
+            .height(64.dp).clickable{
+                // Lấy BankAccountInfo từ metadata
+                val bankInfo = bankAccount.getBankAccountMetadata()?.data?.content?.firstOrNull()
+                bankInfo?.let { onDetail(SearchDetailInfo.BankAccountDetail(it)) }
+            },
     ){
         Column {
             Row(){

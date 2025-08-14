@@ -56,6 +56,11 @@ import com.f19.general_setting.viewed_me.navigation.viewedMe
 import com.f19.home_container.navigation.homeContainer
 import com.f19.report_phone.navigation.reportPhone
 import com.f19.report_phone_log.navigation.reportPhoneLog
+import com.f19.search_bank_account_detail.navigation.searchBankAccountDetail
+import com.f19.search_business_tax_identification_detail.navigation.searchBusinessTaxIdentificationDetail
+import com.f19.search_hotline_detail.navigation.searchHotlineDetail
+import com.f19.search_personal_tax_identification_detail.navigation.searchPersonalTaxIdentificationDetail
+import com.f19.search_phone_detail.navigation.searchPhoneDetail
 import com.f19.search_screen.navigation.search
 import com.f19.view_profile.navigation.viewProfile
 
@@ -130,6 +135,11 @@ fun NavGraph(
             addContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
             reportPhoneLog(navController = navHostController,snackbarViewModel=snackbarViewModel)
             contactToFavourite(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            searchBankAccountDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            searchBusinessTaxIdentificationDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            searchHotlineDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            searchPersonalTaxIdentificationDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            searchPhoneDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,
