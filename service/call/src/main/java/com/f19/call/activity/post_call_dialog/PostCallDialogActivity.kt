@@ -18,6 +18,10 @@ import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.util.Log
 import androidx.core.animation.doOnEnd
+import android.widget.ImageView
+import android.widget.TextView
+import com.f19.call.extensions.getContactInfo
+import com.f19.resource.R
 
 @AndroidEntryPoint
 class PostCallDialogActivity : AppCompatActivity() {
@@ -60,8 +64,45 @@ class PostCallDialogActivity : AppCompatActivity() {
 
         val number = intent.getStringExtra("callee_number").orEmpty()
         binding.tvPhoneNumber.text = number
-        binding.tvName.text = "UK"
-        binding.tvCountry.text = "UK"
+        
+        // Kiểm tra và hiển thị thông tin từ danh bạ
+        val contactInfo = getContactInfo(number)
+        val avatarPhoto = binding.avatar.avatarPhoto
+        val avatarText = binding.avatar.avatarText
+        val avatarBackground = binding.avatar.avatarBackground
+        
+        if (contactInfo != null) {
+            // Hiển thị tên từ danh bạ
+            binding.tvName.text = contactInfo.name
+            binding.tvName.setTextColor(Color.BLACK)
+            
+            // Hiển thị ảnh đại diện hoặc chữ cái đầu tiên
+            if (contactInfo.photoUri != null) {
+                try {
+                    val photoUri = contactInfo.photoUri.toUri()
+                    avatarPhoto.setImageURI(photoUri)
+                    avatarPhoto.visibility = View.VISIBLE
+                    avatarText.visibility = View.GONE
+                } catch (e: Exception) {
+                    // Nếu lỗi load ảnh, hiển thị chữ cái đầu tiên
+                    showInitialLetter(avatarText, contactInfo.name)
+                }
+            } else {
+                // Hiển thị chữ cái đầu tiên của tên
+                showInitialLetter(avatarText, contactInfo.name)
+            }
+        } else {
+            // Nếu không có trong danh bạ, hiển thị thông tin mặc định
+            binding.tvName.text = "UK"
+            binding.tvName.setTextColor(Color.BLACK)
+            
+            // Hiển thị ảnh mặc định
+            avatarBackground.setImageResource(R.drawable.ic_avatar)
+            avatarPhoto.visibility = View.GONE
+            avatarText.visibility = View.GONE
+        }
+        
+        binding.tvCountry.text = "VN"
         binding.tvSim.text = "Viettel"
         binding.btnClose.setOnClickListener {
             finish()
@@ -176,5 +217,18 @@ class PostCallDialogActivity : AppCompatActivity() {
             view.scaleY = scale
         }
         animator.start()
+    }
+    
+    /**
+     * Hiển thị chữ cái đầu tiên của tên trong avatar
+     */
+    private fun showInitialLetter(textView: TextView, name: String) {
+        if (name.isNotEmpty()) {
+            val initial = name.trim().first().uppercase()
+            textView.text = initial
+            textView.visibility = View.VISIBLE
+        } else {
+            textView.visibility = View.GONE
+        }
     }
 }

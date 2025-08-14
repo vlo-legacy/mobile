@@ -32,16 +32,19 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.f19.model.response.SearchHistoryItem
+import com.f19.model.response.getPersonalTaxMetadata
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.component.NoSearchBox
 import com.f19.search_screen.ui.view.component.StkCard
 import com.f19.search_screen.ui.view.component.TaxCodeCard
+import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
 
 @Composable
 fun SearchPersonalTaxCodeScreen(
     state: SearchScreenState,
+    onDetail: (SearchDetailInfo?) -> Unit = {}
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -77,7 +80,10 @@ fun SearchPersonalTaxCodeScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.personalTaxHistories) { personalTax ->
-                                SearchPersonalTaxCodeHistoryCard(onDetail = {},searchPersonalTaxCodeHistory=personalTax)
+                                SearchPersonalTaxCodeHistoryCard(
+                                    onDetail = { detailInfo -> onDetail(detailInfo) },
+                                    searchPersonalTaxCodeHistory = personalTax
+                                )
                             }
                         }
                         Spacer(modifier = Modifier.height(20.dp))
@@ -96,7 +102,10 @@ fun SearchPersonalTaxCodeScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.searchPersonalTaxResults) { personalTax ->
-                                TaxCodeCard(onDetail = {},bankAccount=personalTax)
+                                TaxCodeCard(
+                                    onDetail = { _ -> onDetail(SearchDetailInfo.TaxDetail(personalTax)) },
+                                    bankAccount = personalTax
+                                )
                             }
                         }
                     }
@@ -107,11 +116,15 @@ fun SearchPersonalTaxCodeScreen(
 }
 
 @Composable
-fun SearchPersonalTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistoryItem,onDetail: () -> Unit) {
+fun SearchPersonalTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistoryItem, onDetail: (SearchDetailInfo?) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp).clickable{onDetail()},
+            .height(48.dp).clickable{
+                // Lấy TaxInfo từ metadata
+                val taxInfo = searchPersonalTaxCodeHistory.getPersonalTaxMetadata()?.data?.content?.firstOrNull()
+                taxInfo?.let { onDetail(SearchDetailInfo.TaxDetail(it)) }
+            },
     ){
         Row(
             modifier = Modifier

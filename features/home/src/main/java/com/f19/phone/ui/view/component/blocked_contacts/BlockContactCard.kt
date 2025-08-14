@@ -25,12 +25,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f19.call.model.BlockedNumber
 import com.f19.model.response.BlockedContact
+import com.f19.model.response.BlockedContactToDB
 import com.f19.resource.R
 import fzPoppins
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun BlockContactCard(blockedNumber:BlockedContact,actionClick:() -> Unit) {
+fun BlockContactCard(blockedNumber: BlockedContactToDB, actionClick:() -> Unit) {
     Column (modifier = Modifier.padding(start = 20.dp, end = 20.dp)){
         Row(
             Modifier
@@ -48,7 +49,7 @@ fun BlockContactCard(blockedNumber:BlockedContact,actionClick:() -> Unit) {
         ) {
             Column {
                 Text(
-                    blockedNumber.phone?:"",
+                    (blockedNumber.fileAs?:blockedNumber.primaryPhone).toString(),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -60,7 +61,7 @@ fun BlockContactCard(blockedNumber:BlockedContact,actionClick:() -> Unit) {
                 )
                 Spacer(modifier = Modifier.size(4.dp))
                 Text(
-                    "${blockedNumber.phone} (3) - 01/05/2025",
+                    "${blockedNumber.primaryPhone} (${blockedNumber.primaryPhone}) - 01/05/2025",
                     style = TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 16.sp,

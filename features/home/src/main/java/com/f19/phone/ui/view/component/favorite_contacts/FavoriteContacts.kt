@@ -1,5 +1,6 @@
 package com.f19.phone.ui.view.component.favorite_contacts
 
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,16 +16,20 @@ import com.f19.phone.ui.viewmodel.PhoneScreenViewModel
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 import sh.calvin.reorderable.ReorderableItem
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.navigation.NavController
+import com.f19.common.constants.Destination
+import com.f19.diler_screen.ui.view.compose.SimSelectionDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 
 @Composable
 fun FavoriteContacts(
+    navController: NavController,
     vm: PhoneScreenViewModel,
     modifier: Modifier = Modifier,
 ) {
-
+//    val state by vm.state.collectAsState()
     val hapticFeedback = LocalHapticFeedback.current
     val coroutineScope = rememberCoroutineScope()
     var isDragging by remember { mutableStateOf(false) }
@@ -94,6 +99,45 @@ fun FavoriteContacts(
                             }
                         },
                     ),
+                    onClick = {
+                        vm.callHandle(it.phoneNum)
+                    },
+                    onLongClick = {
+                        // Long click sẽ hiển thị context menu
+                    },
+                    onMessage = {
+                        val currentPhoneNumber =
+                            it.phoneNum
+                        // Sử dụng callback pattern để điều hướng
+                        vm.navigateToConversationWithCallback(
+                            phoneNumber = currentPhoneNumber,
+                            onSuccess = { threadId ->
+                                navController.navigate("message/$threadId")
+                            },
+                            onError = { errorMessage ->
+                                // TODO: Hiển thị toast hoặc snackbar với error message
+                                android.util.Log.e(
+                                    "ViewProfileScreen",
+                                    "Navigation error: $errorMessage"
+                                )
+                            }
+                        )
+                    },
+                    onViewProfile = {
+                        navController.navigate(
+                            Destination.ViewProfile.withArgs(
+                                it.phoneNum,
+                                "false"
+                            )
+                        )
+                    },
+                    onCall = {
+                        vm.callHandle(it.phoneNum)
+                    },
+                    onRemove = {
+                        // Xử lý loại bỏ khỏi favorite
+                        // TODO: Implement remove from favorites functionality
+                    }
                 )
             }
         }

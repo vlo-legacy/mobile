@@ -2,6 +2,7 @@ package com.f19.contacts.ui.view
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -27,6 +28,7 @@ import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.f19.call.model.Events
 import com.f19.common.constants.Destination
 import com.f19.contacts.ui.state.Seg
 import com.f19.contacts.ui.view.components.AlphabetSidebar
@@ -51,6 +54,8 @@ import com.f19.designsystem.components.badge.NumberBadge
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
 
 @Composable
 fun ContactsScreen(
@@ -61,10 +66,34 @@ fun ContactsScreen(
     val selectedSeg = state.segFilter
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        EventBus.getDefault().register(object : Any() {
+
+            @Subscribe
+            fun onRefreshBlockedContacts(event: Events.RefreshBlockedContacts) {
+                // Refresh danh sách blocked contacts khi có thay đổi
+                viewModel.fetchBlockedContactsVlo()
+            }
+
+            @Subscribe
+            fun onRefreshBlockedContacts(event: Events.RefreshContacts) {
+                // Refresh danh sách contacts khi có thay đổi
+                viewModel.getContacts()
+            }
+        })
+    }
+
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { /* ... */ },
+                onClick = {
+                    when (selectedSeg) {
+                        Seg.BLOCK_CONTACT -> navController.navigate(Destination.BlockPhoneVlo.path)
+                        Seg.MY_CONTACT -> navController.navigate(Destination.AddContact.path)
+                    }
+
+                },
                 shape = CircleShape,
                 containerColor = Color(0xff24A85D),
                 modifier = Modifier.size(51.dp),
@@ -79,9 +108,11 @@ fun ContactsScreen(
             }
         }
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize()){
-            Column(Modifier.fillMaxSize().padding(padding)) {
-                Spacer(modifier = Modifier.height(7.dp))
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(Modifier
+                .fillMaxSize()
+                .padding(padding)) {
+//                Spacer(modifier = Modifier.height(7.dp))
                 Row(
                     modifier = Modifier
                         .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -109,7 +140,7 @@ fun ContactsScreen(
                                             fontSize = 12.sp,
                                             fontFamily = fzPoppins,
                                             fontWeight = FontWeight(400),
-                                            color = if(isSelected)Color(0xFFFFFFFF)else Color.Black,
+                                            color = if (isSelected) Color(0xFFFFFFFF) else Color.Black,
 
                                             )
                                     )
@@ -118,7 +149,9 @@ fun ContactsScreen(
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight(500),
                                         contentColor = Color(0xFFFFFFFF),
-                                        backgroundColor = if(isSelected)Color(0xFF6BC090)else Color(0xFFE23744),
+                                        backgroundColor = if (isSelected) Color(0xFF6BC090) else Color(
+                                            0xFFE23744
+                                        ),
                                     )
                                 }
                             },
@@ -138,7 +171,7 @@ fun ContactsScreen(
                 Spacer(modifier = Modifier.height(20.dp))
                 when (selectedSeg) {
                     Seg.BLOCK_CONTACT -> {
-                        if(state.blockContactsVlo.isNotEmpty()){
+                        if (state.blockContactsVlo.isNotEmpty()) {
                             LazyColumn(
                                 state = listState,
                             ) {
@@ -151,8 +184,8 @@ fun ContactsScreen(
                                     )
                                 }
                             }
-                        }else{
-                            Column (horizontalAlignment = Alignment.CenterHorizontally){
+                        } else {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Spacer(modifier = Modifier.height(60.dp))
                                 Image(
                                     painter = painterResource(id = R.drawable.empty_bloc_call_list),
@@ -189,8 +222,11 @@ fun ContactsScreen(
                                 Image(
                                     painter = painterResource(id = R.drawable.ic_add),
                                     contentDescription = null,
-                                    modifier = Modifier.clickable{
-                                        navController.currentBackStackEntry?.savedStateHandle?.set("blockContactsVlo", state.blockContactsVlo)
+                                    modifier = Modifier.clickable {
+                                        navController.currentBackStackEntry?.savedStateHandle?.set(
+                                            "blockContactsVlo",
+                                            state.blockContactsVlo
+                                        )
                                         navController.navigate(Destination.BlockPhoneVlo.path)
                                     }
                                 )
@@ -210,20 +246,52 @@ fun ContactsScreen(
                             }
                         }
                     }
+
                     Seg.MY_CONTACT -> {
+                        val groupedContacts = state.allContacts
+                            .groupBy { contact ->
+                                contact.name.firstOrNull()?.uppercaseChar() ?: '#'
+                            }
+                            .toSortedMap()
+
                         LazyColumn(
                             state = listState,
                         ) {
-                            items(state.allContacts, key = { it.id }) { log ->
-                                ContactCard(
-                                    log,
-                                    {
-                                        navController.navigate(Destination.ViewProfile.withArgs(
-                                            log.phoneNumbers[0].value,
-                                            "false"
-                                        ))
+                            groupedContacts.forEach { (letter, contacts) ->
+                                // Header chữ cái
+                                item {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(start = 20.dp, bottom = 12.dp)
+                                    ) {
+                                        Text(
+                                            text = letter.toString(),
+                                            style = TextStyle(
+                                                fontSize = 20.sp,
+                                                lineHeight = 24.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(700),
+                                                color = Color.Black,
+                                            )
+                                        )
                                     }
-                                )
+                                }
+
+                                // Danh sách liên hệ trong nhóm
+                                items(contacts, key = { it.id }) { contact ->
+                                    ContactCard(
+                                        contact,
+                                        {
+                                            navController.navigate(
+                                                Destination.ViewProfile.withArgs(
+                                                    contact.phoneNumbers[0].value,
+                                                    "false"
+                                                )
+                                            )
+                                        }
+                                    )
+                                }
                             }
                         }
                     }
@@ -231,10 +299,18 @@ fun ContactsScreen(
             }
             // Chỉ hiển thị AlphabetSidebar khi ở tab MY_CONTACT
             if (selectedSeg == Seg.MY_CONTACT) {
+                val availableLetters = state.allContacts
+                    .mapNotNull { contact ->
+                        contact.name.firstOrNull()?.uppercaseChar()
+                    }
+                    .distinct()
+                    .sorted()
+
                 AlphabetSidebar(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
-                        .padding(end = 8.dp)
+                        .padding(end = 8.dp, top = 20.dp),
+                    availableLetters = availableLetters
                 ) { selectedLetter ->
                     viewModel.sectionMap[selectedLetter]?.let { index ->
                         coroutineScope.launch {

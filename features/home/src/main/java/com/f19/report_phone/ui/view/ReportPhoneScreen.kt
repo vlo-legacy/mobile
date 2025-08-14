@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +25,12 @@ import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material.TextFieldDefaults
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
@@ -37,12 +44,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material.TextField
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -72,18 +83,17 @@ fun ReportPhoneScreen(
     viewModel: ReportPhoneViewModel
 ) {
     val state by viewModel.state.collectAsState()
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val isSuggestedNameFocused by interactionSource.collectIsFocusedAsState()
+
+    val commentInteractionSource = remember { MutableInteractionSource() }
+    val isCommentFocused by commentInteractionSource.collectIsFocusedAsState()
     
     // Set phone number when screen loads
     LaunchedEffect(phoneNumber) {
         if (phoneNumber.isNotEmpty()) {
             viewModel.onEvent(ReportPhoneEvent.SetPhoneNumber(phoneNumber))
-        }
-    }
-    
-    // Navigate back on success
-    LaunchedEffect(state.isSuccess) {
-        if (state.isSuccess) {
-            navController.popBackStack()
         }
     }
 
@@ -107,9 +117,7 @@ fun ReportPhoneScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = {
-                        navController.navigate(NavRoute.HomeRoute.route) {
-                            popUpTo(0) { inclusive = true }
-                        }
+                        navController.popBackStack()
                     }) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_back),
@@ -122,226 +130,278 @@ fun ReportPhoneScreen(
             )
         }
     ) { paddingValues ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
+                .imePadding()
+                .padding(horizontal = 16.dp),
+            contentPadding = PaddingValues(bottom = 32.dp), // thêm khoảng dưới nếu cần
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = "Báo cáo số điện thoại",
-// Heading 1
-                style = TextStyle(
-                    fontSize = 28.sp,
-                    lineHeight = 36.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(700),
-                    color = Color(0xFF131313),
 
-                    )
-            )
-            
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = if(state.selectedEmotion==3) Color(0xfffce6e6) else Color(0x1FFCD20A)),
-                shape = RoundedCornerShape(24.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(vertical = 16.dp)
+            item {
+                Text(
+                    text = "Báo cáo số điện thoại",
+                    style = TextStyle(
+                        fontSize = 28.sp,
+                        lineHeight = 36.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(700),
+                        color = Color(0xFF131313),
+
+                        )
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = if(state.selectedEmotion==3) Color(0xfffce6e6) else Color(0x1FFCD20A)),
+                    shape = RoundedCornerShape(24.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly
-                    ) {
-                        emotions.forEachIndexed { index, (text, iconRes) ->
-                            val isSelected = state.selectedEmotion == index
-                            Image(
-                                painter = painterResource(id = iconRes),
-                                contentDescription = text,
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .clickable { viewModel.onEvent(ReportPhoneEvent.SetSelectedEmotion(index)) }
-                                    .alpha(if (isSelected) 1f else 0.4f),
-                                contentScale = ContentScale.Fit
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = emotions[state.selectedEmotion].first,
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(500),
-                            color = if(state.selectedEmotion==3) Color(0xFFE82B2E) else Color.Black
-                        ),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // Disturbance Type Section
-            Text(
-                text = "Loại làm phiền *",
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    lineHeight = 20.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF595959),
-
-                    )
-            )
-            
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            androidx.compose.foundation.layout.FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                maxItemsInEachRow = 3
-            ) {
-                disturbanceTypes.forEachIndexed { index, (text, iconRes) ->
-                    val isSelected = state.selectedDisturbanceType == index
-                    
-                    Card(
-                        modifier = Modifier
-                            .wrapContentSize()
-                            .clickable { viewModel.onEvent(ReportPhoneEvent.SetSelectedDisturbanceType(index)) },
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isSelected) Color(0xFFfce6e6) else Color(0xFFF2F3F5)
-                        ),
-                        border = BorderStroke(
-                            width = 1.dp,
-                            color = if (isSelected) Color(0xFFE82B2E) else Color.Transparent
-                        ),
-                        shape = RoundedCornerShape(100.dp)
+                    Column(
+                        modifier = Modifier.padding(vertical = 16.dp)
                     ) {
                         Row(
-                            modifier = Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
-                            Image(
-                                painter = painterResource(id = iconRes),
-                                contentDescription = text,
-                                modifier = Modifier.size(20.dp),
-                                contentScale = ContentScale.Fit,
-                                colorFilter = ColorFilter.tint( if (isSelected)Color(0xFFE82B2E) else Color.Black),
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = text,
-                                style = TextStyle(
-                                    fontSize = 16.sp,
-                                    lineHeight = 24.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = if (isSelected)Color(0xFFE82B2E) else Color.Black
-                                ),
-                                maxLines = 1
-                            )
+                            emotions.forEachIndexed { index, (text, iconRes) ->
+                                val isSelected = state.selectedEmotion == index
+                                Image(
+                                    painter = painterResource(id = iconRes),
+                                    contentDescription = text,
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clickable { viewModel.onEvent(ReportPhoneEvent.SetSelectedEmotion(index)) }
+                                        .alpha(if (isSelected) 1f else 0.4f),
+                                    contentScale = ContentScale.Fit
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text(
+                            text = emotions[state.selectedEmotion].first,
+                            style = TextStyle(
+                                fontSize = 12.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = if(state.selectedEmotion==3) Color(0xFFE82B2E) else Color.Black
+                            ),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    text = "Loại làm phiền *",
+                    style = TextStyle(
+                        fontSize = 14.sp,
+                        lineHeight = 20.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF595959),
+
+                        )
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                androidx.compose.foundation.layout.FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = 3
+                ) {
+                    disturbanceTypes.forEachIndexed { index, (text, iconRes) ->
+                        val isSelected = state.selectedDisturbanceType == index
+
+                        Card(
+                            modifier = Modifier
+                                .wrapContentSize()
+                                .clickable { viewModel.onEvent(ReportPhoneEvent.SetSelectedDisturbanceType(index)) },
+                            colors = CardDefaults.cardColors(
+                                containerColor = if (isSelected) Color(0xFFfce6e6) else Color(0xFFF2F3F5)
+                            ),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (isSelected) Color(0xFFE82B2E) else Color.Transparent
+                            ),
+                            shape = RoundedCornerShape(100.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Image(
+                                    painter = painterResource(id = iconRes),
+                                    contentDescription = text,
+                                    modifier = Modifier.size(20.dp),
+                                    contentScale = ContentScale.Fit,
+                                    colorFilter = ColorFilter.tint( if (isSelected)Color(0xFFE82B2E) else Color.Black),
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = text,
+                                    style = TextStyle(
+                                        fontSize = 16.sp,
+                                        lineHeight = 24.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = if (isSelected)Color(0xFFE82B2E) else Color.Black
+                                    ),
+                                    maxLines = 1
+                                )
+                            }
                         }
                     }
                 }
-            }
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // Suggested Name Section
-            Text(
-                text = "Gợi ý tên phù hợp *",
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(600),
-                    color = Color.Black
-                )
-            )
-            
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            LTextField(
-                value = state.suggestedName,
-                onValueChange = { viewModel.onEvent(ReportPhoneEvent.SetSuggestedName(it)) },
-                placeholder = "Nhập tên gợi ý",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                enabled = true,
-                onTap = { },
-            )
-            
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
-            ) {
+
+                Spacer(modifier = Modifier.height(24.dp))
                 Text(
-                    text = "${state.suggestedName.length}/50",
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color.Gray
-                    )
-                )
-            }
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            // Comment Section
-            Text(
-                text = "Để lại bình luận",
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(600),
-                    color = Color.Black
-                )
-            )
-            
-            Spacer(modifier = Modifier.height(12.dp))
-            
-            LTextField(
-                value = state.comment,
-                onValueChange = { viewModel.onEvent(ReportPhoneEvent.SetComment(it)) },
-                placeholder = "Nhập bình luận của bạn",
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                enabled = true,
-                onTap = { },
-            )
-            
-            Spacer(modifier = Modifier.height(32.dp))
-            
-            // Submit Button
-            Button(
-                onClick = {
-                    viewModel.onEvent(ReportPhoneEvent.SubmitReport)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFFF5722)
-                ),
-                shape = RoundedCornerShape(24.dp),
-                enabled = !state.isLoading
-            ) {
-                Text(
-                    text = if (state.isLoading) "Đang gửi..." else "Báo cáo ngay",
+                    text = "Gợi ý tên phù hợp *",
                     style = TextStyle(
                         fontSize = 16.sp,
+                        lineHeight = 24.sp,
                         fontFamily = fzPoppins,
-                        fontWeight = FontWeight(600),
-                        color = Color.White
-                    )
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF595959),
+
+                        )
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                TextField(
+                    value = state.suggestedName,
+                    onValueChange = { viewModel.onEvent(ReportPhoneEvent.SetSuggestedName(it)) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            color = Color(0x0A000000),
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                        .border(
+                            width = if (isSuggestedNameFocused) 1.dp else 0.dp,
+                            color = if (isSuggestedNameFocused) Color(0xFF4CAF50) else Color.Transparent,
+                            shape = RoundedCornerShape(24.dp)
+                        ),
+                    textStyle = TextStyle(
+                        color = Color(0xFF000000),
+                        fontSize = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400)
+                    ),
+                    colors = TextFieldDefaults.textFieldColors(
+                        backgroundColor = Color.Transparent,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent,
+                        cursorColor = Color.Black,
+                        placeholderColor = Color(0xFF9E9E9E)
+                    ),
+                    placeholder = {
+                        Text(
+                            "Nhập tên gợi ý",
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400)
+                            )
+                        )
+                    },
+                    interactionSource = interactionSource,
+                    trailingIcon = {
+                        Text(
+                            text = "${state.suggestedName.length}/50",
+                            style = TextStyle(
+                                fontSize = 12.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color.Gray
+                            )
+                        )
+                    }
+                )
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    text = "Để lại bình luận",
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF595959),
+
+                        )
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                TextField(
+                    value = state.comment,
+                    onValueChange = { viewModel.onEvent(ReportPhoneEvent.SetComment(it)) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(104.dp)
+                        .background(
+                            color = Color(0x0A000000), // Nền xám nhạt
+                            shape = RoundedCornerShape(24.dp)
+                        )
+                        .border(
+                            width = if (isCommentFocused) 1.dp else 0.dp,
+                            color = if (isCommentFocused) Color(0xFF4CAF50) else Color.Transparent,
+                            shape = RoundedCornerShape(24.dp)
+                        ),
+                    textStyle = TextStyle(
+                        color = Color(0xFF000000), // Màu chữ đen
+                        fontSize = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400)
+                    ),
+                    colors = TextFieldDefaults.textFieldColors(
+                        backgroundColor = Color.Transparent, // Bỏ nền mặc định
+                        focusedIndicatorColor = Color.Transparent, // Bỏ viền khi focus
+                        unfocusedIndicatorColor = Color.Transparent, // Bỏ viền khi unfocus
+                        disabledIndicatorColor = Color.Transparent,
+                        cursorColor = Color.Black,
+                        placeholderColor = Color(0xFF9E9E9E)
+                    ),
+                    placeholder = {
+                        Text(
+                            "Đừng nghe máy",
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400)
+                            )
+                        )
+                    },
+                    interactionSource = commentInteractionSource,
+                    maxLines = 4,
+                    minLines = 3
+                )
+                Spacer(modifier = Modifier.height(32.dp))
+                Button(
+                    onClick = {
+                        viewModel.onEvent(ReportPhoneEvent.SubmitReport)
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFE82B2E)
+                    ),
+                    shape = RoundedCornerShape(24.dp),
+                    enabled = !state.isLoading
+                ) {
+                    Text(
+                        text = "Báo cáo ngay",
+                        style = TextStyle(
+                            fontSize = 16.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(600),
+                            color = Color.White
+                        )
+                    )
+                }
             }
-            
-            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 } 

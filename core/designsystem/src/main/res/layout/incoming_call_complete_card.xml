@@ -62,10 +62,11 @@
             android:paddingLeft="31dp">
 
             <!-- Avatar bên trái -->
-            <ImageView
+            <include
+                android:id="@+id/avatar"
+                layout="@layout/avatar_with_text"
                 android:layout_width="88dp"
-                android:layout_height="88dp"
-                android:src="@drawable/ic_avatar" />
+                android:layout_height="88dp" />
 
             <!-- Nội dung bên phải -->
             <LinearLayout

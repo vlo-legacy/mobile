@@ -7,16 +7,9 @@ import androidx.room.PrimaryKey
 data class ContactVloBlockEntity(
     @PrimaryKey
     val id: String,
-    val name: String?,
-    val givenName: String?,
-    val phone: String?,
-    val email: String?,
-    val address: String?,
-    val company: String?,
-    val birthday: String?,
-    val note: String?,
-    val blocked: Boolean,
-    val favorite: Boolean,
+    val fileAs: String?,
+    val primaryPhone: String?,
     val createdAt: Long = System.currentTimeMillis(),
-    val updatedAt: Long = System.currentTimeMillis()
+    val updatedAt: Long = System.currentTimeMillis(),
+    val blockCount: Int = 0
 ) 

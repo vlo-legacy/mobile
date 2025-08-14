@@ -20,8 +20,6 @@ import com.f19.local.security.DHKeyExchangeUtils
 import com.f19.local.security.KeyStoreCrypto
 import com.f19.model.BlockContact
 import com.f19.model.request.GetServerPublicKeyRequest
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -462,11 +460,23 @@ class ImportSpamForegroundService : Service() {
 
     private suspend fun parseAndSaveSpamList(decrypted: String, protectionLevel: String): Int {
         return try {
-            val gson = Gson()
-            val listType = object : TypeToken<List<BlockContact>>() {}.type
-            val blockContactList: List<BlockContact> = gson.fromJson(decrypted, listType)
-
             withContext(Dispatchers.IO) {
+                Log.d("SpamListImporter", "Starting to parse and save spam list for $protectionLevel")
+                
+                // Validate spam string first
+                if (!validateSpamString(decrypted)) {
+                    Log.e("SpamListImporter", "Spam string validation failed for $protectionLevel")
+                    throw IllegalArgumentException("Invalid spam string format")
+                }
+                
+                // Parse string format: phone|name|spamType|countryCode|score;phone|name|spamType|countryCode|score;...
+                val blockContactList = parseSpamStringToList(decrypted)
+                
+                if (blockContactList.isEmpty()) {
+                    Log.w("SpamListImporter", "No valid spam records found for $protectionLevel")
+                    return@withContext 0
+                }
+                
                 val blockContactEntities = blockContactList.map {
                     BlockContactEntity(
                         phone = it.phone,
@@ -482,13 +492,153 @@ class ImportSpamForegroundService : Service() {
                 val dao = database.BlockContactDAO()
                 dao.insertAll(blockContactEntities)
                 
-                Log.d("SpamListImporter", "Saved ${blockContactEntities.size} spam records to database for $protectionLevel")
+                Log.d("SpamListImporter", "Successfully saved ${blockContactEntities.size} spam records to database for $protectionLevel")
                 blockContactEntities.size
             }
         } catch (e: Exception) {
             Log.e("SpamListImporter", "Error parsing spam list for $protectionLevel", e)
             throw e
         }
+    }
+    
+    /**
+     * Test function to validate parsing logic with sample data
+     */
+    private fun testParseFunction() {
+        val testString = "69172e3ae8d21aa4|Bui Thi DD|2|VN|0.30509976;42f3b85f38434125|Tran Thi BB|1|VN|0.24616559;714c28aab102b8b9|null|1|VN|0.7295819"
+        
+        Log.d("SpamListImporter", "Testing parse function with sample data...")
+        
+        val isValid = validateSpamString(testString)
+        Log.d("SpamListImporter", "Validation result: $isValid")
+        
+        if (isValid) {
+            val parsedList = parseSpamStringToList(testString)
+            Log.d("SpamListImporter", "Parsed ${parsedList.size} records from test data")
+            
+            parsedList.forEachIndexed { index, contact ->
+                Log.d("SpamListImporter", "Test record $index: phone=${contact.phone}, name=${contact.name}, type=${contact.spamType}, country=${contact.countryCode}, score=${contact.score}")
+            }
+        }
+    }
+
+    /**
+     * Validate spam string format before parsing
+     */
+    private fun validateSpamString(spamString: String): Boolean {
+        return try {
+            if (spamString.isBlank()) {
+                Log.w("SpamListImporter", "Spam string is blank")
+                return false
+            }
+            
+            // Check if string contains expected delimiters
+            if (!spamString.contains("|") || !spamString.contains(";")) {
+                Log.w("SpamListImporter", "Spam string missing required delimiters (| or ;)")
+                return false
+            }
+            
+            // Check if string has reasonable length
+            if (spamString.length < 10) {
+                Log.w("SpamListImporter", "Spam string too short: ${spamString.length}")
+                return false
+            }
+            
+            // Check first record format
+            val firstRecord = spamString.split(";").firstOrNull()
+            if (firstRecord != null) {
+                val fields = firstRecord.split("|")
+                if (fields.size < 5) {
+                    Log.w("SpamListImporter", "First record has insufficient fields: ${fields.size}")
+                    return false
+                }
+                
+                // Check if phone field is not empty
+                if (fields[0].trim().isEmpty()) {
+                    Log.w("SpamListImporter", "First record has empty phone field")
+                    return false
+                }
+            }
+            
+            Log.d("SpamListImporter", "Spam string validation passed")
+            true
+            
+        } catch (e: Exception) {
+            Log.e("SpamListImporter", "Error validating spam string", e)
+            false
+        }
+    }
+
+    /**
+     * Parse string format: phone|name|spamType|countryCode|score;phone|name|spamType|countryCode|score;...
+     */
+    private fun parseSpamStringToList(spamString: String): List<BlockContact> {
+        val blockContacts = mutableListOf<BlockContact>()
+        
+        try {
+            Log.d("SpamListImporter", "Starting to parse spam string with length: ${spamString.length}")
+            
+            // Split by semicolon to get individual records
+            val records = spamString.split(";")
+            Log.d("SpamListImporter", "Found ${records.size} records to parse")
+            
+            var validRecords = 0
+            var invalidRecords = 0
+            
+            for ((index, record) in records.withIndex()) {
+                if (record.isBlank()) {
+                    invalidRecords++
+                    continue
+                }
+                
+                // Split by pipe to get individual fields
+                val fields = record.split("|")
+                
+                if (fields.size >= 5) {
+                    val phone = fields[0].trim()
+                    val name = fields[1].trim()
+                    val spamType = fields[2].trim().toIntOrNull() ?: 0
+                    val countryCode = fields[3].trim()
+                    val score = fields[4].trim().toDoubleOrNull() ?: 0.0
+                    
+                    // Handle "null" string values
+                    val finalName = if (name == "null") null else name
+                    
+                    blockContacts.add(
+                        BlockContact(
+                            phone = phone,
+                            name = finalName,
+                            spamType = spamType.toString(),
+                            countryCode = countryCode,
+                            score = score
+                        )
+                    )
+                    validRecords++
+                    
+                    // Log first few records for debugging
+                    if (validRecords <= 3) {
+                        Log.d("SpamListImporter", "Parsed record $validRecords: phone=$phone, name=$finalName, type=$spamType, country=$countryCode, score=$score")
+                    }
+                } else {
+                    invalidRecords++
+                    if (invalidRecords <= 3) {
+                        Log.w("SpamListImporter", "Invalid record format (${fields.size} fields): $record")
+                    }
+                }
+                
+                // Log progress every 1000 records
+                if ((index + 1) % 1000 == 0) {
+                    Log.d("SpamListImporter", "Processed ${index + 1}/${records.size} records...")
+                }
+            }
+            
+            Log.d("SpamListImporter", "Parsing completed: $validRecords valid records, $invalidRecords invalid records")
+            
+        } catch (e: Exception) {
+            Log.e("SpamListImporter", "Error parsing spam string", e)
+        }
+        
+        return blockContacts
     }
 
 //    private suspend fun saveSpamListToDatabase(spamList: List<BlockContact>): Int {

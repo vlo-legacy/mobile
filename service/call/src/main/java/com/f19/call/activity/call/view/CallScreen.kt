@@ -1,7 +1,9 @@
 package com.f19.call.activity.call.view
 
 import android.util.Log
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,26 +11,45 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
+import androidx.compose.animation.core.AnimationState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.StartOffset
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import coil3.compose.AsyncImage
+//import coil.compose.AsyncImage
 import com.f19.call.activity.call.state.CallState
 import com.f19.call.activity.call.view.components.CallActionsBar
 import com.f19.call.activity.call.view.components.CallDragHandle
@@ -83,9 +104,11 @@ fun CallScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(modifier = Modifier.height(52.dp))
-                RipplingIcon(
-                    icon = painterResource(if(state.isSpamPhone)R.drawable.ava_spam_call else R.drawable.ic_call_test),
-                    enableRipples = state.callState == CallState.RINGING ||state.callState == CallState.CONNECTING
+                // Avatar component với hiệu ứng ripple
+                AvatarWithRipple(
+                    contact = state.contact,
+                    isSpamPhone = state.isSpamPhone,
+                    enableRipples = state.callState == CallState.RINGING || state.callState == CallState.CONNECTING
                 )
                 Text(
                     text = state.contact?.name ?: "",
@@ -169,6 +192,116 @@ fun CallScreen(
                         }
                     )
                     Spacer(modifier = Modifier.height(38.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AvatarWithRipple(
+    contact: com.f19.call.model.CallContact?,
+    isSpamPhone: Boolean,
+    enableRipples: Boolean,
+    modifier: Modifier = Modifier,
+    iconSize: Dp = 108.dp,
+    circleColor: Color = Color.White,
+    maxRadius: Dp = 100.dp,
+    rippleCount: Int = 3,
+    durationMillis: Int = 3000,
+    delayBetweenRipples: Int = 1000
+) {
+    val ripples: List<State<Float>> = if (enableRipples) {
+        val infiniteTransition = rememberInfiniteTransition()
+        List(rippleCount) { index ->
+            infiniteTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = durationMillis, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart,
+                    initialStartOffset = StartOffset(index * delayBetweenRipples)
+                )
+            )
+        }
+    } else emptyList()
+
+    Box(
+        modifier = modifier.size(maxRadius * 2),
+        contentAlignment = Alignment.Center
+    ) {
+        if (enableRipples) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val center = Offset(size.width / 2, size.height / 2)
+                val maxR = maxRadius.toPx()
+                val startR = iconSize.toPx() / 2f
+
+                ripples.forEach { animState ->
+                    val fraction = animState.value
+                    val radius = lerp(startR, maxR, fraction)
+                    val alpha = (1f - fraction).coerceIn(0f, 1f)
+                    drawCircle(
+                        color = circleColor.copy(alpha = alpha),
+                        radius = radius,
+                        center = center,
+                        style = Stroke(width = 2.dp.toPx())
+                    )
+                }
+            }
+        }
+
+        // Avatar content
+        Box(
+            modifier = Modifier.size(iconSize),
+            contentAlignment = Alignment.Center
+        ) {
+            when {
+                contact?.photoUri != null && contact.photoUri.isNotEmpty() -> {
+                    // Nếu có ảnh trong danh bạ, hiển thị photoUri
+                    AsyncImage(
+                        model = contact.photoUri,
+                        contentDescription = "Contact Photo",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
+                    )
+                }
+                contact?.name != null && contact.name.isNotEmpty() -> {
+                    // Nếu có tên nhưng không có ảnh, hiển thị chữ cái đầu tiên của tên
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
+                            .background(Color(0xFF24A85D)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = contact.name.firstOrNull()?.uppercase() ?: "?",
+                            style = TextStyle(
+                                fontSize = 48.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(600),
+                                color = Color.White
+                            )
+                        )
+                    }
+                }
+                else -> {
+                    // Nếu không có tên, không có ảnh, dùng logic spam
+                    if (isSpamPhone) {
+                        Image(
+                            painter = painterResource(R.drawable.ava_spam_call),
+                            contentDescription = "Spam Call",
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Image(
+                            painter = painterResource(R.drawable.ic_call_test),
+                            contentDescription = "Call Icon",
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
                 }
             }
         }

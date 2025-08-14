@@ -1,4 +1,4 @@
-package com.f19.block_phone_vlo.ui.view
+ package com.f19.block_phone_vlo.ui.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background

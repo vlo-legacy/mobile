@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,13 +28,22 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,6 +62,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
+import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.diler_screen.ui.view.compose.SimSelectionDialog
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.typeCode
@@ -68,10 +80,11 @@ fun ViewProfileScreen(
     navController: NavController,
     viewModel: ViewProfileScreenViewModel,
     phoneNumber: String = "",
-    fromDialog: Boolean = false
+    fromDialog: Boolean = false,
+            snackbarViewModel: AppSnackbarViewModel,
 ) {
-    // Set phone number if provided
-    androidx.compose.runtime.LaunchedEffect(phoneNumber) {
+
+    LaunchedEffect(phoneNumber) {
         if (phoneNumber.isNotEmpty()) {
             viewModel.setPhoneNumber(phoneNumber)
         }
@@ -79,12 +92,48 @@ fun ViewProfileScreen(
 
     val state by viewModel.state.collectAsState()
 
+    // Sử dụng derivedStateOf để chỉ trigger khi message thực sự thay đổi
+    val successMessage by remember {
+        derivedStateOf { 
+            state.success?.takeIf { it.isNotEmpty() }
+        }
+    }
+    
+    val errorMessage by remember {
+        derivedStateOf { 
+            state.error?.takeIf { it.isNotEmpty() }
+        }
+    }
+
+    LaunchedEffect(key1 = successMessage) {
+        successMessage?.let { success ->
+            snackbarViewModel.showSuccess(
+                message = success,
+            )
+            viewModel.clearMessage()
+        }
+    }
+
+    LaunchedEffect(key1 = errorMessage) {
+        errorMessage?.let { errMsg ->
+            snackbarViewModel.showError(
+                message = errMsg,
+            )
+            viewModel.clearMessage()
+        }
+    }
+
     // Không cần SideEffect nữa vì đã điều hướng trực tiếp trong callback
 
     val type = state.dataViewProfile?.typeCode()
 
     // State để quản lý việc hiển thị RemoveSpamDialog
     var showRemoveSpamDialog by remember { mutableStateOf(false) }
+    
+    // State để quản lý việc hiển thị SetPrivateNameSheet
+    var showSetPrivateNameSheet by remember { mutableStateOf(false) }
+    var privateName by remember { mutableStateOf("Trần Quang Nam") }
+    val sheetState = rememberModalBottomSheetState()
 
     @DrawableRes val bgRes = when (type) {
         0, 1 -> R.drawable.bg_strange_profile
@@ -97,30 +146,30 @@ fun ViewProfileScreen(
         2, 3, 4 -> R.drawable.view_profile_spam
         else -> R.drawable.ic_call_test
     }
+    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+        Scaffold(
+            contentWindowInsets = WindowInsets(0, 0, 0, 0)
+        ) { innerPadding ->
 
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0)
-    ) { innerPadding ->
+            Box(
+                modifier = Modifier.padding(innerPadding)
+            ) {
+                Image(
+                    painter = painterResource(
+                        id = bgRes
+                    ),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize(),
+                )
 
-        Box(
-            modifier = Modifier.padding(innerPadding)
-        ) {
-            Image(
-                painter = painterResource(
-                    id = bgRes
-                ),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize(),
-            )
-
-            Column(modifier = Modifier.fillMaxSize()) {
-                Spacer(modifier = Modifier.height(32.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Spacer(modifier = Modifier.height(32.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
 //                    IconButton(onClick = { navController.popBackStack() }) {
 //                        Icon(
 //                            painter = painterResource(id = R.drawable.ic_back),
@@ -128,281 +177,100 @@ fun ViewProfileScreen(
 //                            tint = Color.White
 //                        )
 //                    }
-                    IconButton(onClick = {
-                        if (fromDialog) {
-                            Log.d("HIASS AEM", fromDialog.toString())
-                            navController.navigate(NavRoute.HomeRoute.route) {
-                                popUpTo(0) { inclusive = true }
+                        IconButton(onClick = {
+                            if (fromDialog) {
+                                Log.d("HIASS AEM", fromDialog.toString())
+                                navController.navigate(NavRoute.HomeRoute.route) {
+                                    popUpTo(0) { inclusive = true }
+                                }
+                            } else {
+                                Log.d("HIASS AEM popBackStack", fromDialog.toString())
+                                // Nếu không, back bình thường
+                                navController.popBackStack()
                             }
-                        } else {
-                            Log.d("HIASS AEM popBackStack", fromDialog.toString())
-                            // Nếu không, back bình thường
-                            navController.popBackStack()
+                        }) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_back),
+                                contentDescription = "Back",
+                                tint = Color.White
+                            )
                         }
-                    }) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_back),
-                            contentDescription = "Back",
-                            tint = Color.White
-                        )
-                    }
-                    Text(
-                        text = "VLO ĐÃ KIỂM CHỨNG",
-                        modifier = Modifier
-                            .weight(1f),
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(500),
-                            color = Color(0xB2FFFFFF),
-                            textAlign = TextAlign.Center,
-                        )
-                    )
-                    IconButton(onClick = { /* more */ }) {
-                        Icon(
-                            Icons.Default.MoreVert,
-                            contentDescription = "More",
-                            tint = Color.White
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.height(12.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.TopCenter
-                ) {
-                    androidx.compose.material.Card(
-                        backgroundColor = Color.White,
-                        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                        elevation = 4.dp,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(top = 90.dp / 2)
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
+                        Text(
+                            text = "VLO ĐÃ KIỂM CHỨNG",
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 16.dp)
+                                .weight(1f),
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color(0xB2FFFFFF),
+                                textAlign = TextAlign.Center,
+                            )
+                        )
+                        IconButton(onClick = { /* more */ }) {
+                            Icon(
+                                Icons.Default.MoreVert,
+                                contentDescription = "More",
+                                tint = Color.White
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        androidx.compose.material.Card(
+                            backgroundColor = Color.White,
+                            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                            elevation = 4.dp,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(top = 90.dp / 2)
                         ) {
-                            Spacer(modifier = Modifier.height((90 / 2 + 8).dp))
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier
-                                    .verticalScroll(rememberScrollState())
                                     .fillMaxWidth()
+                                    .padding(bottom = 16.dp)
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = phoneNumber,
-                                        style = TextStyle(
-                                            fontSize = 24.sp,
-                                            lineHeight = 36.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(600),
-                                            color = Color(0xFF000000),
-
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    )
-                                    IconButton(onClick = {}) {
-                                        Icon(
-                                            painter = painterResource(id = R.drawable.ic_edit),
-                                            contentDescription = "Edit",
-                                            tint = Color(0xff4253F0)
-                                        )
-                                    }
-                                }
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = phoneNumber,
-                                        style = TextStyle(
-                                            fontSize = 14.sp,
-                                            lineHeight = 36.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0x99333333),
-
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    )
-                                    Image(
-                                        painter = painterResource(id = R.drawable.ic_dot),
-                                        contentDescription = null,
-                                        modifier = Modifier.size(width = 16.dp, height = 16.dp),
-                                    )
-                                    Text(
-                                        text = if (state.isInContacts) "Trong danh bạ" else "Không có trong danh bạ",
-                                        style = TextStyle(
-                                            fontSize = 14.sp,
-                                            lineHeight = 36.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0x99333333),
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    )
-                                }
-                                Spacer(Modifier.height(20.dp))
-                                Row(
-                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                Spacer(modifier = Modifier.height((90 / 2 + 8).dp))
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
                                     modifier = Modifier
+                                        .verticalScroll(rememberScrollState())
                                         .fillMaxWidth()
-                                        .padding(horizontal = 16.dp)
                                 ) {
-                                    ProfileActionButton(
-                                        R.drawable.ic_call_calling_profile,
-                                        "Gọi",
-                                        {
-                                            viewModel.callHandle(phoneNumber)
-                                        },
-                                        type != null && type > 1
-                                    )
-                                    ProfileActionButton(
-                                        R.drawable.ic_messages,
-                                        "Tin Nhắn",
-                                        {
-                                            val currentPhoneNumber =
-                                                state.dataViewProfile?.phoneNumber ?: phoneNumber
-                                            // Sử dụng callback pattern để điều hướng
-                                            viewModel.navigateToConversationWithCallback(
-                                                phoneNumber = currentPhoneNumber,
-                                                onSuccess = { threadId ->
-                                                    navController.navigate("message/$threadId")
-                                                },
-                                                onError = { errorMessage ->
-                                                    // TODO: Hiển thị toast hoặc snackbar với error message
-                                                    android.util.Log.e(
-                                                        "ViewProfileScreen",
-                                                        "Navigation error: $errorMessage"
-                                                    )
-                                                }
-                                            )
-                                        },
-                                        type != null && type > 1
-                                    )
-                                    ProfileActionButton(
-                                        R.drawable.ic_flag,
-                                        when (type) {
-                                            0, 1 -> "Báo Cáo"
-                                            2, 3, 4 -> "Gỡ spam"
-                                            else -> "Báo Cáo"
-                                        },
-                                        {
-                                            when (type) {
-                                                0, 1 -> {
-                                                    navController.navigate(
-                                                        Destination.ReportPhone.withArgs(
-                                                            phoneNumber
-                                                        )
-                                                    )
-                                                }
-
-                                                2, 3, 4 -> {
-                                                    showRemoveSpamDialog = true
-                                                }
-                                            }
-                                        },
-                                        type != null && type > 1
-                                    )
-                                    ProfileActionButton(
-                                        if (state.isFavourite) R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
-                                        if (state.isFavourite) "Bỏ thích" else "Thích",
-                                        {
-                                            if (state.isFavourite) {
-                                                viewModel.removeFavoriteVloContact(phoneNumber)
-                                            } else {
-                                                viewModel.createFavoriteVloContact(
-                                                    phoneNumber,
-                                                    state.dataViewProfile?.description ?: "UK"
-                                                )
-
-                                            }
-                                        },
-                                        type != null && type > 1
-                                    )
-                                    ProfileActionButton(
-                                        R.drawable.ic_profile_block,
-                                        if (state.isBlock) "Bỏ chặn" else "Chặn",
-                                        {
-                                            if (state.isBlock) {
-                                                viewModel.removeBlockedContact(phoneNumber)
-                                            } else {
-                                                viewModel.createBlockedVloContact(
-                                                    phoneNumber,
-                                                    state.dataViewProfile?.description ?: "UK"
-                                                )
-
-                                            }
-                                        },
-                                        type != null && type > 1
-                                    )
-                                }
-                                Spacer(Modifier.height(20.dp))
-                                if (state.dataViewProfile != null) Column(
-                                    modifier = Modifier.padding(
-                                        horizontal = 16.dp
-                                    )
-                                ) {
-                                    DetailItem(
-                                        icon = R.drawable.ic_phone_profile,
-                                        label = "Số điện thoại",
-                                        value = state.dataViewProfile?.phoneNumber ?: phoneNumber,
-                                    )
-                                    DetailItem(
-                                        icon = R.drawable.calendar,
-                                        label = "Ngày tháng Năm sinh",
-                                        value = state.dataViewProfile?.birthDate ?: "..."
-                                    )
-                                    DetailItem(
-                                        icon = R.drawable.ic_briefcase,
-                                        label = "Nghề nghiệp",
-                                        value = state.dataViewProfile?.position ?: "..."
-                                    )
-                                    DetailItem(
-                                        icon = R.drawable.ic_building,
-                                        label = "Cơ quan",
-                                        value = state.dataViewProfile?.companyName ?: "..."
-                                    )
-//                                DetailItem(
-//                                    icon = R.drawable.ic_loaction_profile,
-//                                    label = "Nơi sinh",
-//                                    value = state.dataViewProfile?.classification ?: "..."
-//                                )
-                                    DetailItem(
-                                        icon = R.drawable.ic_house,
-                                        label = "Nơi ở hiện nay",
-                                        value = state.dataViewProfile?.address ?: "..."
-                                    )
-                                    DetailItem(
-                                        icon = R.drawable.ic_user_edit,
-                                        label = "Giới thiệu bản thân",
-                                        value = state.dataViewProfile?.description ?: "..."
-                                    )
-                                }
-
-//                                Spacer(Modifier.height(24.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .padding(horizontal = 20.dp)
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(20.dp))
-                                        .border(
-                                            width = 1.dp,
-                                            color = Color(0x1A000000),
-                                            shape = RoundedCornerShape(20.dp)
-                                        )
-                                        .background(Color.White)
-                                ) {
-                                    Column(modifier = Modifier.padding(20.dp)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
                                         Text(
-                                            "Lịch sử cuộc gọi",
+                                            text = phoneNumber,
+                                            style = TextStyle(
+                                                fontSize = 24.sp,
+                                                lineHeight = 36.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(600),
+                                                color = Color(0xFF000000),
+
+                                                textAlign = TextAlign.Center,
+                                            )
+                                        )
+                                        IconButton(onClick = { showSetPrivateNameSheet = true }) {
+                                            Icon(
+                                                painter = painterResource(id = R.drawable.ic_edit),
+                                                contentDescription = "Edit",
+                                                tint = Color(0xff4253F0)
+                                            )
+                                        }
+                                    }
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Text(
+                                            text = phoneNumber,
                                             style = TextStyle(
                                                 fontSize = 14.sp,
                                                 lineHeight = 36.sp,
@@ -413,85 +281,570 @@ fun ViewProfileScreen(
                                                 textAlign = TextAlign.Center,
                                             )
                                         )
-                                        Spacer(Modifier.height(8.dp))
-                                        CallHistorySection(
-                                            callLogs = state.callHistory,
-                                            modifier = Modifier.fillMaxWidth()
+                                        Image(
+                                            painter = painterResource(id = R.drawable.ic_dot),
+                                            contentDescription = null,
+                                            modifier = Modifier.size(width = 16.dp, height = 16.dp),
                                         )
-                                        Spacer(Modifier.height(12.dp))
                                         Text(
-                                            text = "Xem toàn bộ",
-                                            modifier = Modifier
-                                                .align(Alignment.CenterHorizontally)
-                                                .clickable {
-                                                    navController.navigate(
-                                                        Destination.CallLogAll.withArgs(
-                                                            phoneNumber,
-                                                        )
-                                                    )
-                                                },
+                                            text = if (state.isInContacts) "Trong danh bạ" else "Không có trong danh bạ",
                                             style = TextStyle(
                                                 fontSize = 14.sp,
-                                                lineHeight = 20.sp,
+                                                lineHeight = 36.sp,
                                                 fontFamily = fzPoppins,
-                                                fontWeight = FontWeight(500),
-                                                color = Color(0xFF24A85D),
-
+                                                fontWeight = FontWeight(400),
+                                                color = Color(0x99333333),
                                                 textAlign = TextAlign.Center,
                                             )
                                         )
                                     }
-                                }
+                                    Spacer(Modifier.height(20.dp))
+                                    Row(
+                                        horizontalArrangement = Arrangement.SpaceEvenly,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp)
+                                    ) {
+                                        ProfileActionButton(
+                                            R.drawable.ic_call_calling_profile,
+                                            "Gọi",
+                                            {
+                                                viewModel.callHandle(phoneNumber)
+                                            },
+                                            type != null && type > 1
+                                        )
+                                        ProfileActionButton(
+                                            R.drawable.ic_messages,
+                                            "Tin Nhắn",
+                                            {
+                                                val currentPhoneNumber =
+                                                    state.dataViewProfile?.phoneNumber ?: phoneNumber
+                                                // Sử dụng callback pattern để điều hướng
+                                                viewModel.navigateToConversationWithCallback(
+                                                    phoneNumber = currentPhoneNumber,
+                                                    onSuccess = { threadId ->
+                                                        navController.navigate("message/$threadId")
+                                                    },
+                                                    onError = { errorMessage ->
+                                                        // TODO: Hiển thị toast hoặc snackbar với error message
+                                                        android.util.Log.e(
+                                                            "ViewProfileScreen",
+                                                            "Navigation error: $errorMessage"
+                                                        )
+                                                    }
+                                                )
+                                            },
+                                            type != null && type > 1
+                                        )
+                                        ProfileActionButton(
+                                            R.drawable.ic_flag,
+                                            when (type) {
+                                                0, 1 -> "Báo Cáo"
+                                                2, 3, 4 -> "Gỡ spam"
+                                                else -> "Báo Cáo"
+                                            },
+                                            {
+                                                when (type) {
+                                                    0, 1 -> {
+                                                        navController.navigate(
+                                                            Destination.ReportPhone.withArgs(
+                                                                phoneNumber
+                                                            )
+                                                        )
+                                                    }
 
-                                Spacer(Modifier.height(24.dp))
+                                                    2, 3, 4 -> {
+                                                        showRemoveSpamDialog = true
+                                                    }
+                                                }
+                                            },
+                                            type != null && type > 1
+                                        )
+                                        ProfileActionButton(
+                                            if (state.isFavourite) R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
+                                            if (state.isFavourite) "Bỏ thích" else "Thích",
+                                            {
+                                                if (state.isFavourite) {
+                                                    viewModel.removeFavoriteVloContact(phoneNumber)
+                                                } else {
+                                                    viewModel.createFavoriteVloContact(
+                                                        phoneNumber,
+                                                        state.dataViewProfile?.description ?: "UK"
+                                                    )
+
+                                                }
+                                            },
+                                            type != null && type > 1
+                                        )
+                                        ProfileActionButton(
+                                            R.drawable.ic_profile_block,
+                                            if (state.isBlock) "Bỏ chặn" else "Chặn",
+                                            {
+                                                if (state.isBlock) {
+                                                    viewModel.removeBlockedContact(phoneNumber)
+                                                } else {
+                                                    viewModel.createBlockedVloContact(
+                                                        phone=phoneNumber,
+                                                        name =state.dataViewProfile?.description ?: "UK"
+                                                    )
+
+                                                }
+                                            },
+                                            type != null && type > 1
+                                        )
+                                    }
+                                    Spacer(Modifier.height(20.dp))
+                                    if (state.dataViewProfile != null) Column(
+                                        modifier = Modifier.padding(
+                                            horizontal = 16.dp
+                                        )
+                                    ) {
+                                        DetailItem(
+                                            icon = R.drawable.ic_phone_profile,
+                                            label = "Số điện thoại",
+                                            value = state.dataViewProfile?.phoneNumber ?: phoneNumber,
+                                        )
+                                        DetailItem(
+                                            icon = R.drawable.calendar,
+                                            label = "Ngày tháng Năm sinh",
+                                            value = state.dataViewProfile?.birthDate ?: "..."
+                                        )
+                                        DetailItem(
+                                            icon = R.drawable.ic_briefcase,
+                                            label = "Nghề nghiệp",
+                                            value = state.dataViewProfile?.position ?: "..."
+                                        )
+                                        DetailItem(
+                                            icon = R.drawable.ic_building,
+                                            label = "Cơ quan",
+                                            value = state.dataViewProfile?.companyName ?: "..."
+                                        )
+//                                DetailItem(
+//                                    icon = R.drawable.ic_loaction_profile,
+//                                    label = "Nơi sinh",
+//                                    value = state.dataViewProfile?.classification ?: "..."
+//                                )
+                                        DetailItem(
+                                            icon = R.drawable.ic_house,
+                                            label = "Nơi ở hiện nay",
+                                            value = state.dataViewProfile?.address ?: "..."
+                                        )
+                                        DetailItem(
+                                            icon = R.drawable.ic_user_edit,
+                                            label = "Giới thiệu bản thân",
+                                            value = state.dataViewProfile?.description ?: "..."
+                                        )
+                                        HorizontalDivider(
+                                            modifier = Modifier
+                                                .padding(horizontal = 20.dp),
+                                            color = Color(0x0D000000)
+                                        )
+                                        Spacer(Modifier.height(20.dp))
+                                        Row(
+                                            modifier = Modifier
+                                                .padding(horizontal = 20.dp)
+                                                .clickable{
+                                                    navController.navigate(
+                                                        Destination.ReportPhoneLog.withArgs(
+                                                            phoneNumber,
+                                                        )
+                                                    )
+                                                }
+                                                .fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column {
+                                                Text("Báo cáo",style = TextStyle(
+                                                    fontSize = 16.sp,
+                                                    fontFamily = fzPoppins,
+                                                    fontWeight = FontWeight(500),
+                                                    color = Color(0xFF333333),
+
+                                                    ))
+                                                Spacer(Modifier.height(8.dp))
+                                                Text("${state.reportCount} lượt báo cáo", style = TextStyle(
+                                                    fontSize = 14.sp,
+                                                    lineHeight = 24.sp,
+                                                    fontFamily = fzPoppins,
+                                                    fontWeight = FontWeight(400),
+                                                    color = Color(0xFF595959),
+
+                                                    ))
+                                            }
+                                            Icon(
+                                                painter = painterResource(id = R.drawable.ic_arrow_left),
+                                                contentDescription = null,
+                                                tint = Color.Black,
+                                            )
+                                        }
+                                        Spacer(Modifier.height(20.dp))
+                                        HorizontalDivider(
+                                            modifier = Modifier
+                                                .padding(horizontal = 20.dp),
+                                            color = Color(0x0D000000)
+                                        )
+                                        Spacer(Modifier.height(20.dp))
+                                        Row(
+                                            modifier = Modifier
+                                                .padding(horizontal = 20.dp)
+                                                .fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text("Lưu vào danh bạ",style = TextStyle(
+                                                fontSize = 16.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(500),
+                                                color = Color(0xFF333333),
+
+                                                ))
+                                            Icon(
+                                                painter = painterResource(id = R.drawable.ic_arrow_left),
+                                                contentDescription = null,
+                                                tint = Color.Black,
+                                            )
+                                        }
+                                        Spacer(Modifier.height(20.dp))
+                                        Row(
+                                            modifier = Modifier
+                                                .padding(horizontal = 20.dp)
+                                                .fillMaxWidth()
+                                                .clickable {
+                                                    viewModel.searchPhoneOnWeb()
+                                                },
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text("Tìm kiếm trên web",style = TextStyle(
+                                                fontSize = 16.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(500),
+                                                color = Color(0xFF333333),
+
+                                                ))
+                                            Icon(
+                                                painter = painterResource(id = R.drawable.ic_arrow_left),
+                                                contentDescription = null,
+                                                tint = Color.Black,
+                                            )
+                                        }
+                                        Spacer(Modifier.height(20.dp))
+                                        Row(
+                                            modifier = Modifier
+                                                .padding(horizontal = 20.dp)
+                                                .fillMaxWidth()
+                                                .clickable {
+                                                    viewModel.sharePhoneNumber()
+                                                },
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text("Chia sẻ số điện thoại",style = TextStyle(
+                                                fontSize = 16.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(500),
+                                                color = Color(0xFF333333),
+
+                                                ))
+                                            Icon(
+                                                painter = painterResource(id = R.drawable.ic_arrow_left),
+                                                contentDescription = null,
+                                                tint = Color.Black,
+                                            )
+                                        }
+                                        Spacer(Modifier.height(20.dp))
+                                    }
+
+//                                Spacer(Modifier.height(24.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .padding(horizontal = 20.dp)
+                                            .fillMaxWidth()
+                                            .clip(RoundedCornerShape(20.dp))
+                                            .border(
+                                                width = 1.dp,
+                                                color = Color(0x1A000000),
+                                                shape = RoundedCornerShape(20.dp)
+                                            )
+                                            .background(Color.White)
+                                    ) {
+                                        Column(modifier = Modifier.padding(20.dp)) {
+                                            Text(
+                                                "Lịch sử cuộc gọi",
+                                                style = TextStyle(
+                                                    fontSize = 14.sp,
+                                                    lineHeight = 36.sp,
+                                                    fontFamily = fzPoppins,
+                                                    fontWeight = FontWeight(400),
+                                                    color = Color(0x99333333),
+
+                                                    textAlign = TextAlign.Center,
+                                                )
+                                            )
+                                            Spacer(Modifier.height(8.dp))
+                                            CallHistorySection(
+                                                callLogs = state.callHistory,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                            Spacer(Modifier.height(12.dp))
+                                            Text(
+                                                text = "Xem toàn bộ",
+                                                modifier = Modifier
+                                                    .align(Alignment.CenterHorizontally)
+                                                    .clickable {
+                                                        navController.navigate(
+                                                            Destination.CallLogAll.withArgs(
+                                                                phoneNumber,
+                                                            )
+                                                        )
+                                                    },
+                                                style = TextStyle(
+                                                    fontSize = 14.sp,
+                                                    lineHeight = 20.sp,
+                                                    fontFamily = fzPoppins,
+                                                    fontWeight = FontWeight(500),
+                                                    color = Color(0xFF24A85D),
+
+                                                    textAlign = TextAlign.Center,
+                                                )
+                                            )
+                                        }
+                                    }
+
+                                    Spacer(Modifier.height(24.dp))
+                                }
+                            }
+                        }
+
+                        // Circular icon overlapping the card
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(90.dp)
+                                .clip(CircleShape)
+                                .background(Color.White)
+                        ) {
+                            if(state.dataViewProfile?.avatarUrl?.isNotEmpty() ?: "".isNotEmpty()){
+
+                            }else{
+                                Icon(
+                                    painter = painterResource(avatarRes),
+                                    contentDescription = null,
+                                    tint = if (type != null && type > 1) {
+                                        Color(0xFFE23744)
+                                    } else {
+                                        Color.Gray
+                                    }
+                                )
                             }
                         }
                     }
+                }
 
-                    // Circular icon overlapping the card
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(90.dp)
-                            .clip(CircleShape)
-                            .background(Color.White)
-                    ) {
-                        Icon(
-                            painter = painterResource(avatarRes),
-                            contentDescription = null,
-                            tint = if (type != null && type > 1) {
-                                Color(0xFFE23744)
-                            } else {
-                                Color.Gray
-                            }
+                if (state.showSelectSim == true) {
+                    SimSelectionDialog(
+                        simAccounts = state.simAccounts,
+                        phoneNumber = phoneNumber,
+                        currentDefaultSim = 0,
+                        onDismiss = { viewModel.onDialogDismiss() },
+                        onConfirm = { sim, setDefault ->
+                            viewModel.onSimChosen(sim, setDefault, phoneNumber)
+                        }
+                    )
+                }
+
+                // Hiển thị RemoveSpamDialog khi showRemoveSpamDialog = true
+                if (showRemoveSpamDialog) {
+                    RemoveSpamDialog(
+                        onDismiss = { showRemoveSpamDialog = false },
+                        onSubmit = { reason, note ->
+                            // Gọi API gỡ spam
+                            viewModel.createNotSpamFeedback(phoneNumber, reason, note)
+                            showRemoveSpamDialog = false
+                        }
+                    )
+                }
+
+                // Hiển thị SetPrivateNameSheet khi showSetPrivateNameSheet = true
+                if (showSetPrivateNameSheet) {
+                    SetPrivateNameSheet(
+                        privateName = privateName,
+                        onPrivateNameChange = { privateName = it },
+                        onDismiss = { showSetPrivateNameSheet = false },
+                        onSave = {
+                            viewModel.setGivenName(phoneNumber, privateName)
+                            showSetPrivateNameSheet = false
+                        },
+                        sheetState = sheetState
+                    )
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SetPrivateNameSheet(
+    privateName: String,
+    onPrivateNameChange: (String) -> Unit,
+    onDismiss: () -> Unit,
+    onSave: () -> Unit,
+    sheetState: androidx.compose.material3.SheetState
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = Color.White,
+        dragHandle = {
+            Box(
+                modifier = Modifier
+                    .padding(vertical = 12.dp)
+                    .width(40.dp)
+                    .height(4.dp)
+                    .background(
+                        color = Color(0xFFE0E0E0),
+                        shape = RoundedCornerShape(2.dp)
+                    )
+            )
+        }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+        ) {
+            // Header
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Đặt tên riêng",
+                    style = TextStyle(
+                        fontSize = 24.sp,
+                        lineHeight = 32.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(700),
+                        color = Color(0xFF131313),
+
                         )
-                    }
+                )
+                IconButton(onClick = onDismiss) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_close),
+                        contentDescription = "Close",
+                        tint = Color(0xFF666666)
+                    )
                 }
             }
 
-            if (state.showSelectSim == true) {
-                SimSelectionDialog(
-                    simAccounts = state.simAccounts,
-                    phoneNumber = phoneNumber,
-                    currentDefaultSim = 0,
-                    onDismiss = { viewModel.onDialogDismiss() },
-                    onConfirm = { sim, setDefault ->
-                        viewModel.onSimChosen(sim, setDefault, phoneNumber)
-                    }
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Input field
+            TextField(
+                value = privateName,
+                onValueChange = onPrivateNameChange,
+                modifier = Modifier.fillMaxWidth().background(
+                    color = Color(0x0A000000),
+                    shape = RoundedCornerShape(24.dp)
+                ),
+                placeholder = {
+                    Text(
+                        text = "Nhập tên riêng",
+                        style = TextStyle(
+                            fontSize = 16.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF999999)
+                        )
+                    )
+                },
+                trailingIcon = {
+                    Text(
+                        text = "${privateName.length}/50",
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color.Gray
+                        )
+                    )
+                },
+                colors = androidx.compose.material.TextFieldDefaults.textFieldColors(
+                    backgroundColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                    disabledIndicatorColor = Color.Transparent,
+                    cursorColor = Color.Black,
+                    placeholderColor = Color(0xFF9E9E9E)
+                ),
+                shape = RoundedCornerShape(8.dp),
+                singleLine = true,
+                textStyle = TextStyle(
+                    fontSize = 16.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xFF131313)
+                )
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Privacy note
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,   // <- canh giữa theo chiều ngang
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_lock),
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = Color(0xFF999999)
+                )
+                Spacer(modifier = Modifier.size(8.dp))
+                Text(
+                    text = "Tên này sẽ chỉ được hiển thị với bạn",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF595959),
+
+                        )
                 )
             }
 
-            // Hiển thị RemoveSpamDialog khi showRemoveSpamDialog = true
-            if (showRemoveSpamDialog) {
-                RemoveSpamDialog(
-                    onDismiss = { showRemoveSpamDialog = false },
-                    onSubmit = { reason, note ->
-                        // TODO: Xử lý submit gỡ spam
-                        // viewModel.removeSpam(phoneNumber, reason, note)
-                        showRemoveSpamDialog = false
-                    }
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Save button
+            Button(
+                onClick = onSave,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = privateName.isNotBlank(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (privateName.isNotBlank()) Color(0xFF24A85D) else Color(0xFFE0E0E0),
+                    disabledContainerColor = Color(0xFFE0E0E0)
+                ),
+                shape = RoundedCornerShape(100.dp)
+            ) {
+                Text(
+                    text = "Lưu lại",
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500),
+                        color = if (privateName.isNotBlank()) Color.White else Color(0xFF999999)
+                    ),
+                    modifier = Modifier.padding(vertical = 12.dp)
                 )
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }

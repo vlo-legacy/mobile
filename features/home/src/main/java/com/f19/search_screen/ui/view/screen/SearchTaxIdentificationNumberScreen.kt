@@ -25,11 +25,13 @@ import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.component.NoSearchBox
 import com.f19.search_screen.ui.view.component.TaxCodeCard
+import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
 
 @Composable
 fun SearchTaxIdentificationNumberScreen(
     state: SearchScreenState,
+    onDetail: (SearchDetailInfo?) -> Unit = {}
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -65,7 +67,10 @@ fun SearchTaxIdentificationNumberScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.businessTaxHistories) { personalTax ->
-                                SearchPersonalTaxCodeHistoryCard(onDetail = {},searchPersonalTaxCodeHistory=personalTax)
+                                SearchPersonalTaxCodeHistoryCard(
+                                    onDetail = { detailInfo -> onDetail(detailInfo) },
+                                    searchPersonalTaxCodeHistory = personalTax
+                                )
                             }
                         }
                         Spacer(modifier = Modifier.height(20.dp))
@@ -84,7 +89,10 @@ fun SearchTaxIdentificationNumberScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.searchBusinessTaxResults) { personalTax ->
-                                TaxCodeCard(onDetail = {},bankAccount=personalTax)
+                                TaxCodeCard(
+                                    onDetail = { _ -> onDetail(SearchDetailInfo.TaxDetail(personalTax)) },
+                                    bankAccount = personalTax
+                                )
                             }
                         }
                     }

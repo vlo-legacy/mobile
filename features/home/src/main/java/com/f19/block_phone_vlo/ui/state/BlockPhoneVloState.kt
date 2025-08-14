@@ -1,7 +1,7 @@
 package com.f19.block_phone_vlo.ui.state
 
 import com.f19.call.model.contacts.Contact
-import com.f19.model.response.BlockedContact
+import com.f19.model.response.BlockedContactToDB
 
 data class BlockPhoneVloState(
     val phoneNumber: String = "",
@@ -18,7 +18,7 @@ data class BlockPhoneVloState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val success: String? = null,
-    val blockContactsVlo: List<BlockedContact> = emptyList(),
+    val blockContactsVlo: List<BlockedContactToDB> = emptyList(),
 )
 
 data class CountryData(

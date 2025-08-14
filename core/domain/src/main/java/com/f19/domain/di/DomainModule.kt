@@ -2,8 +2,10 @@ package com.f19.domain.di
 
 import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.CreateMultipleFavoriteContactsUseCase
+import com.f19.domain.usecase.contact.CreatePhoneReportUseCase
 import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
+import com.f19.domain.usecase.contact.SyncContactsUseCase
 import com.f19.domain.usecase.call.BlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.BlockCountriesUseCase
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
@@ -11,8 +13,10 @@ import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactImpl
 import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsImpl
+import com.f19.domain.usecase.contact.impl.CreatePhoneReportUseCaseImpl
 import com.f19.domain.usecase.contact.impl.GetFavoriteContactsImpl
 import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactImpl
+import com.f19.domain.usecase.contact.impl.SyncContactsUseCaseImpl
 import com.f19.domain.usecase.call.impl.BlockBySerialPhoneNumberImpl
 import com.f19.domain.usecase.call.impl.BlockCountriesImpl
 import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
@@ -99,12 +103,27 @@ import com.f19.remote.search.SearchRepository
 import com.f19.remote.user.UserRepository
 import android.content.Context
 import com.f19.remote.repository.ContactVloRepository
+import com.f19.domain.usecase.contact.GetPhoneReportCountUseCase
+import com.f19.domain.usecase.contact.impl.GetPhoneReportCountUseCaseImpl
+import com.f19.domain.usecase.contact.GetPhoneReportsUseCase
+import com.f19.domain.usecase.contact.impl.GetPhoneReportsUseCaseImpl
+import com.f19.domain.usecase.contact.GetMyPhoneReportUseCase
+import com.f19.domain.usecase.contact.SetGivenNameUseCase
+import com.f19.domain.usecase.contact.impl.GetMyPhoneReportUseCaseImpl
+import com.f19.domain.usecase.contact.impl.SetGivenNameUseCaseImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import com.f19.domain.repository.ContactRepository
+import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
+import com.f19.domain.usecase.contact.GetContactsStatusUseCase
+import com.f19.domain.usecase.contact.impl.CreateNotSpamFeedbackUseCaseImpl
+import com.f19.domain.usecase.contact.impl.GetContactsStatusUseCaseImpl
+import com.f19.domain.usecase.search.SearchHotlineUseCase
+import com.f19.domain.usecase.search.impl.SearchHotlineUseCaseImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -405,4 +424,75 @@ object DomainModule {
         userRepository: UserRepository,
     ): GetAboutUseCase =
         GetAboutUseCaseImpl(userRepository)
+        
+    @Singleton
+    @Provides
+    fun provideCreatePhoneReportUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): CreatePhoneReportUseCase =
+        CreatePhoneReportUseCaseImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetPhoneReportCountUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): GetPhoneReportCountUseCase =
+        GetPhoneReportCountUseCaseImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetPhoneReportsUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): GetPhoneReportsUseCase =
+        GetPhoneReportsUseCaseImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetMyPhoneReportUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): GetMyPhoneReportUseCase =
+        GetMyPhoneReportUseCaseImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideSetGivenNameUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): SetGivenNameUseCase =
+        SetGivenNameUseCaseImpl(contactVloRepository)
+    
+    @Provides
+    @Singleton
+    fun provideContactRepository(
+        @ApplicationContext context: Context
+    ): ContactRepository {
+        return ContactRepository(context)
+    }
+
+    @Singleton
+    @Provides
+    fun provideCreateNotSpamFeedbackUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): CreateNotSpamFeedbackUseCase =
+        CreateNotSpamFeedbackUseCaseImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideSyncContactsUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): SyncContactsUseCase =
+        SyncContactsUseCaseImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetContactsStatusUseCase(
+        contactVloRepository: ContactVloRepository,
+    ): GetContactsStatusUseCase =
+        GetContactsStatusUseCaseImpl(contactVloRepository)
+
+    @Singleton
+    @Provides
+    fun provideSearchHotlineUseCase(
+        searchRepository: SearchRepository,
+    ): SearchHotlineUseCase =
+        SearchHotlineUseCaseImpl(searchRepository)
 }

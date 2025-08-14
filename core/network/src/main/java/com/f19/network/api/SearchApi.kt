@@ -3,6 +3,7 @@ package com.f19.network.api
 import com.f19.model.response.SearchBankAccountResponse
 import com.f19.model.response.SearchBusinessTaxResponse
 import com.f19.model.response.SearchHistoryResponse
+import com.f19.model.response.SearchHotlineResponse
 import com.f19.model.response.SearchPersonalTaxResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import retrofit2.http.GET
@@ -33,4 +34,9 @@ interface SearchApi {
     suspend fun searchBusinessTax(
         @QueryMap params: Map<String, String>
     ): SearchBusinessTaxResponse
+
+    @GET("v1/search/hotlines")
+    suspend fun searchHotlines(
+        @QueryMap params: Map<String, String>
+    ): SearchHotlineResponse
 }

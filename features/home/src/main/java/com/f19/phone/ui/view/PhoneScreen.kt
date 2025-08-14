@@ -57,6 +57,7 @@ import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.action_bar.ContextualActionBar
 import com.f19.designsystem.components.textfield.AnimatedSearchField
+import com.f19.diler_screen.ui.view.compose.SimSelectionDialog
 import com.f19.phone.ui.state.Seg
 import com.f19.phone.ui.view.component.ConfirmBlockDialog
 import com.f19.phone.ui.view.component.UnBlockDialog
@@ -96,7 +97,20 @@ fun PhoneScreen(
         EventBus.getDefault().register(object : Any() {
             @Subscribe
             fun onRefreshCallLog(event: Events.RefreshCallLog) {
-                viewModel.refreshCallLog()
+                // Sử dụng hàm mới để xử lý cuộc gọi mới hiệu quả hơn
+                viewModel.handleNewCallFromEventBus()
+            }
+            
+            @Subscribe
+            fun onRefreshBlockedContacts(event: Events.RefreshBlockedContacts) {
+                // Refresh danh sách blocked contacts khi có thay đổi
+                viewModel.fetchBlockedContactsVlo()
+            }
+
+            @Subscribe
+            fun onRefreshFavouriteContacts(event: Events.RefreshFavouriteContacts) {
+                // Refresh danh sách blocked contacts khi có thay đổi
+                viewModel.initializeFavoriteContacts()
             }
         })
     }
@@ -113,7 +127,7 @@ fun PhoneScreen(
 
     if (showUnBlocDialog) {
         UnBlockDialog(
-            title= state.selectBlockedNumber?.phone.toString(),
+            title= state.selectBlockedNumber?.primaryPhone.toString(),
             onDismiss = { showUnBlocDialog = false },
             onConfirm = {
                 viewModel.unblockPhone()
@@ -188,7 +202,7 @@ fun PhoneScreen(
                 Seg.FAVORITE -> {
                     FloatingActionButton(
                         onClick = {
-
+                            navController.navigate(Destination.ContactToFavourite.path)
                         },
                         shape = CircleShape,
                         containerColor = Color(0xff24A85D),
@@ -672,7 +686,19 @@ fun PhoneScreen(
                 } else {
                     FavoriteContacts(
                         vm = viewModel,
+                        navController = navController
                     )
+                    if (state.showSelectSim == true) {
+                        SimSelectionDialog(
+                            simAccounts = state.simAccounts,
+                            phoneNumber = state.phoneNumber,
+                            currentDefaultSim = 0,
+                            onDismiss = { viewModel.onDialogDismiss() },
+                            onConfirm = { sim, setDefault ->
+                                viewModel.onSimChosen(sim, setDefault, state.phoneNumber)
+                            }
+                        )
+                    }
                 }
             }
         }

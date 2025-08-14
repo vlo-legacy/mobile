@@ -8,9 +8,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.f19.common.constants.Destination
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 
 fun NavGraphBuilder.viewProfile(
-    navController: NavController
+    navController: NavController,
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
     // Route với phone number argument và from_dialog
     composable(
@@ -38,7 +40,8 @@ fun NavGraphBuilder.viewProfile(
         ViewProfileRouter(
             navController = navController,
             phoneNumber = phoneNumber,
-            fromDialog = fromDialog
+            fromDialog = fromDialog,
+            snackbarViewModel= snackbarViewModel,
         )
     }
 }

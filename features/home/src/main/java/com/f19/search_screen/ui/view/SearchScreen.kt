@@ -50,6 +50,7 @@ import com.f19.search_screen.ui.view.screen.SearchPhoneScreen
 import com.f19.search_screen.ui.view.screen.SearchSmsScreen
 import com.f19.search_screen.ui.view.screen.SearchStkScreen
 import com.f19.search_screen.ui.view.screen.SearchTaxIdentificationNumberScreen
+import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -145,9 +146,20 @@ fun SearchScreen(
                         ),
                         keyboardActions = KeyboardActions(
                             onSearch = {
+                                // Ẩn bàn phím khi bấm tìm kiếm
+                                keyboardController?.hide()
+
                                 when (state.selectedSegment) {
                                     Seg.PHONE_NUMBER -> {
                                         viewModel.onEvent(SearchScreenEvent.OnSearchPhone)
+                                    }
+
+                                    Seg.SMS -> {
+                                        viewModel.onEvent(SearchScreenEvent.OnSearchSMS)
+                                    }
+
+                                    Seg.HOTLINE -> {
+                                        viewModel.onEvent(SearchScreenEvent.OnSearchHotline)
                                     }
 
                                     Seg.STK -> {
@@ -235,14 +247,80 @@ fun SearchScreen(
                         Seg.PHONE_NUMBER -> SearchPhoneScreen(
                             state,
                             onSearchPhone = { viewModel.onEvent(SearchScreenEvent.OnSearchPhone) },
-                            onDetail = { navController.navigate(Destination.ViewProfile.path) })
+                            onDetail = { detailInfo ->
+                                if (detailInfo is SearchDetailInfo.PhoneNumberDetail) {
+                                    val phoneInfo = detailInfo.info
+                                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                                        "phoneInfo",
+                                        phoneInfo
+                                    )
+                                    navController.navigate(Destination.SearchPhoneDetail.path)
+                                }
+                            },
+                            onDetailToViewProfile = { phoneNumber ->
+                                navController.navigate(
+                                    Destination.ViewProfile.withArgs(phoneNumber, "false")
+                                )
+                            })
 
-                        Seg.SMS -> SearchSmsScreen()
-                        Seg.HOTLINE -> SearchHotlineScreen()
-                        Seg.STK -> SearchStkScreen(state)
-                        Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER -> SearchPersonalTaxCodeScreen(state)
+                        Seg.SMS -> SearchSmsScreen(
+                            state = state,
+                            onDetail = { threadId ->
+                                // Navigate to conversation detail
+                                navController.navigate("message/$threadId")
+                            }
+                        )
+
+                        Seg.HOTLINE -> SearchHotlineScreen(
+                            state = state,
+                            onDetail = { detailInfo ->
+                                if (detailInfo is SearchDetailInfo.HotlineDetail) {
+                                    val hotlineInfo = detailInfo.info
+                                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                                        "hotlineInfo",
+                                        hotlineInfo
+                                    )
+                                    navController.navigate(Destination.SearchHotlineDetail.path)
+                                }
+                            }
+                        )
+
+                        Seg.STK -> SearchStkScreen(state, onDetail = { detailInfo ->
+                            if (detailInfo is SearchDetailInfo.BankAccountDetail) {
+                                val bankInfo = detailInfo.info
+                                navController.currentBackStackEntry?.savedStateHandle?.set(
+                                    "bankInfo",
+                                    bankInfo
+                                )
+                                navController.navigate(Destination.SearchBankAccountDetail.path)
+                            }
+                        })
+
+                        Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER -> SearchPersonalTaxCodeScreen(
+                            state,
+                            onDetail = { detailInfo ->
+                                if (detailInfo is SearchDetailInfo.TaxDetail) {
+                                    val taxInfo = detailInfo.info
+                                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                                        "taxPersonalInfo",
+                                        taxInfo
+                                    )
+                                    navController.navigate(Destination.SearchPersonalTaxIdentificationDetail.path)
+                                }
+                            })
+
                         Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER -> SearchTaxIdentificationNumberScreen(
-                            state
+                            state,
+                            onDetail = { detailInfo ->
+                                if (detailInfo is SearchDetailInfo.TaxDetail) {
+                                    val taxInfo = detailInfo.info
+                                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                                        "taxInfo",
+                                        taxInfo
+                                    )
+                                    navController.navigate(Destination.SearchBusinessTaxIdentificationDetail.path)
+                                }
+                            }
                         )
                     }
                 }

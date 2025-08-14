@@ -39,12 +39,16 @@ import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.component.NoSearchBox
 import com.f19.search_screen.ui.view.component.StkCard
+import com.f19.search_screen.ui.view.component.SearchHistoryCard
+import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
 
 @Composable
 fun SearchStkScreen(
     state: SearchScreenState,
+    onDetail: (SearchDetailInfo?) -> Unit = {}
 ) {
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -79,7 +83,10 @@ fun SearchStkScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.bankAccountHistories) { searchBankAccount ->
-                                StkCardHistory(onDetail = {},bankAccount=searchBankAccount)
+                                StkCardHistory(
+                                    onDetail = { detailInfo -> onDetail(detailInfo) },
+                                    bankAccount = searchBankAccount
+                                )
                             }
                         }
                     }
@@ -97,7 +104,10 @@ fun SearchStkScreen(
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(state.searchBankAccountResults) { searchBankAccount ->
-                                StkCard(onDetail = {},bankAccount=searchBankAccount)
+                                StkCard(
+                                    onDetail = { _ -> onDetail(SearchDetailInfo.BankAccountDetail(searchBankAccount)) },
+                                    bankAccount = searchBankAccount
+                                )
                             }
                         }
                     }
@@ -109,11 +119,15 @@ fun SearchStkScreen(
 
 
 @Composable
-fun StkCardHistory(onDetail: () -> Unit,bankAccount:SearchHistoryItem) {
+fun StkCardHistory(onDetail: (SearchDetailInfo?) -> Unit, bankAccount: SearchHistoryItem) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp).clickable{onDetail()},
+            .height(64.dp).clickable{
+                // Lấy BankAccountInfo từ metadata
+                val bankInfo = bankAccount.getBankAccountMetadata()?.data?.content?.firstOrNull()
+                bankInfo?.let { onDetail(SearchDetailInfo.BankAccountDetail(it)) }
+            },
     ){
         Column {
             Row(){

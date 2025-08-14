@@ -11,20 +11,23 @@ interface ContactVloBlockDAO {
     @Query("SELECT * FROM contactVloBlocks ORDER BY updatedAt DESC")
     fun getAll(): Flow<List<ContactVloBlockEntity>?>
     
-    @Query("SELECT * FROM contactVloBlocks WHERE blocked = 1 ORDER BY updatedAt DESC")
+    @Query("SELECT * FROM contactVloBlocks ORDER BY updatedAt DESC")
     fun getBlockedContacts(): Flow<List<ContactVloBlockEntity>?>
-    
-    @Query("SELECT * FROM contactVloBlocks WHERE favorite = 1 ORDER BY updatedAt DESC")
-    fun getFavoriteContacts(): Flow<List<ContactVloBlockEntity>?>
     
     @Query("SELECT * FROM contactVloBlocks WHERE id = :id")
     suspend fun getById(id: String): ContactVloBlockEntity?
     
-    @Query("SELECT * FROM contactVloBlocks WHERE phone = :phone")
+    @Query("SELECT * FROM contactVloBlocks WHERE primaryPhone = :phone")
     suspend fun getByPhone(phone: String): ContactVloBlockEntity?
     
-    @Query("SELECT EXISTS(SELECT * FROM contactVloBlocks WHERE phone = :phone)")
+    @Query("SELECT EXISTS(SELECT * FROM contactVloBlocks WHERE primaryPhone = :phone)")
     suspend fun isPhoneBlocked(phone: String): Boolean
+    
+    @Query("SELECT * FROM contactVloBlocks ORDER BY blockCount DESC")
+    fun getBlockedContactsByBlockCount(): Flow<List<ContactVloBlockEntity>?>
+    
+    @Query("SELECT * FROM contactVloBlocks ORDER BY createdAt DESC")
+    fun getBlockedContactsByCreatedAt(): Flow<List<ContactVloBlockEntity>?>
     
     // Insert operations
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -37,11 +40,11 @@ interface ContactVloBlockDAO {
     @Update
     suspend fun update(contact: ContactVloBlockEntity)
     
-    @Query("UPDATE contactVloBlocks SET blocked = :blocked, updatedAt = :updatedAt WHERE id = :id")
-    suspend fun updateBlockedStatus(id: String, blocked: Boolean, updatedAt: Long = System.currentTimeMillis())
+    @Query("UPDATE contactVloBlocks SET blockCount = blockCount + 1, updatedAt = :updatedAt WHERE id = :id")
+    suspend fun incrementBlockCount(id: String, updatedAt: Long = System.currentTimeMillis())
     
-    @Query("UPDATE contactVloBlocks SET favorite = :favorite, updatedAt = :updatedAt WHERE id = :id")
-    suspend fun updateFavoriteStatus(id: String, favorite: Boolean, updatedAt: Long = System.currentTimeMillis())
+    @Query("UPDATE contactVloBlocks SET updatedAt = :updatedAt WHERE id = :id")
+    suspend fun updateTimestamp(id: String, updatedAt: Long = System.currentTimeMillis())
     
     // Delete operations
     @Delete
@@ -50,7 +53,7 @@ interface ContactVloBlockDAO {
     @Query("DELETE FROM contactVloBlocks WHERE id = :id")
     suspend fun deleteById(id: String)
     
-    @Query("DELETE FROM contactVloBlocks WHERE phone = :phone")
+    @Query("DELETE FROM contactVloBlocks WHERE primaryPhone = :phone")
     suspend fun deleteByPhone(phone: String)
     
     @Query("DELETE FROM contactVloBlocks")
@@ -60,9 +63,12 @@ interface ContactVloBlockDAO {
     @Query("SELECT COUNT(*) FROM contactVloBlocks")
     suspend fun getCount(): Int
     
-    @Query("SELECT COUNT(*) FROM contactVloBlocks WHERE blocked = 1")
-    suspend fun getBlockedCount(): Int
+    @Query("SELECT SUM(blockCount) FROM contactVloBlocks")
+    suspend fun getTotalBlockCount(): Int?
     
-    @Query("SELECT COUNT(*) FROM contactVloBlocks WHERE favorite = 1")
-    suspend fun getFavoriteCount(): Int
+    @Query("SELECT AVG(blockCount) FROM contactVloBlocks")
+    suspend fun getAverageBlockCount(): Double?
+    
+    @Query("SELECT MAX(blockCount) FROM contactVloBlocks")
+    suspend fun getMaxBlockCount(): Int?
 } 

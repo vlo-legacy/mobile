@@ -36,56 +36,56 @@ data class CreateContactRequest(
     val organization: Boolean? = null,
 )
 
-data class PhotoData(
-    val filename: String?,
-    val data: String?
-)
-
-data class PhoneNumber(
-    val label: String?,
-    val number: String?
-)
-
-data class Email(
-    val label: String?,
-    val value: String?
-)
-
-data class Address(
-    val detail: String?,
-    val street: String?,
-    val city: String?,
-    val region: String?,
-    val postalCode: String?,
-    val country: String?
-)
-
-data class RelatedPerson(
-    val label: String?,
-    val name: String?
-)
-
-data class RelatedPersonNumber(
-    val label: String?,
-    val number: String?
-)
-
-data class CustomField(
-    val field: String?,
-    val value: String?
-)
-
-data class SocialProfile(
-    val service: String?,
-    val username: String?
-)
-
-data class InstantMessage(
-    val service: String?,
-    val username: String?
-)
-
-data class DateLabel(
-    val label: String?,
-    val date: String?
-)
+//data class PhotoDataRequest(
+//    val filename: String?,
+//    val data: String?
+//)
+//
+//data class PhoneNumberRequest(
+//    val label: String?,
+//    val number: String?
+//)
+//
+//data class EmailRequest(
+//    val label: String?,
+//    val value: String?
+//)
+//
+//data class AddressRequest(
+//    val detail: String?,
+//    val street: String?,
+//    val city: String?,
+//    val region: String?,
+//    val postalCode: String?,
+//    val country: String?
+//)
+//
+//data class RelatedPersonRequest(
+//    val label: String?,
+//    val name: String?
+//)
+//
+//data class RelatedPersonNumberRequest(
+//    val label: String?,
+//    val number: String?
+//)
+//
+//data class CustomFieldRequest(
+//    val field: String?,
+//    val value: String?
+//)
+//
+//data class SocialProfileRequest(
+//    val service: String?,
+//    val username: String?
+//)
+//
+//data class InstantMessageRequest(
+//    val service: String?,
+//    val username: String?
+//)
+//
+//data class DateLabelRequest(
+//    val label: String?,
+//    val date: String?
+//)

@@ -7,6 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 import com.f19.local.dao.BlockContactDatabase
 import com.f19.local.dao.BlockByCountryDatabase
 import com.f19.local.dao.BlockBySerialDatabase
+import com.f19.local.dao.CallLogDatabase
 import com.f19.local.dao.ContactVloBlockDatabase
 import com.f19.local.dao.FavoriteContactDatabase
 import com.f19.local.dao.QuoteDatabase
@@ -94,6 +95,18 @@ object DatabaseModule {
             context,
             BlockByCountryDatabase::class.java,
             "block_by_country_database.db"
+        ).build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideCallLogDatabase(
+        @ApplicationContext context: Context
+    ): CallLogDatabase {
+        return Room.databaseBuilder(
+            context,
+            CallLogDatabase::class.java,
+            "call_log_local_database.db"
         ).build()
     }
 }

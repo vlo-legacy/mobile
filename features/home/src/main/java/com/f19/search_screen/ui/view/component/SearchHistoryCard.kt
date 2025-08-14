@@ -24,15 +24,59 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.f19.model.response.PhoneNumberInfo
 import com.f19.model.response.SearchHistoryItem
+import com.f19.model.response.getPhoneNumberMetadata
+import com.f19.model.response.BankAccountInfo
+import com.f19.model.response.TaxInfo
+import com.f19.model.response.HotlineInfo
+import com.f19.model.response.getBankAccountMetadata
+import com.f19.model.response.getPersonalTaxMetadata
+import com.f19.model.response.getHotlineMetadata
+import com.f19.resource.R
 import fzPoppins
 
+/**
+ * Sealed class đại diện cho tất cả các loại thông tin có thể được truyền qua onDetail
+ */
+sealed class SearchDetailInfo {
+    data class PhoneNumberDetail(val info: PhoneNumberInfo) : SearchDetailInfo()
+    data class BankAccountDetail(val info: BankAccountInfo) : SearchDetailInfo()
+    data class TaxDetail(val info: TaxInfo) : SearchDetailInfo()
+    data class HotlineDetail(val info: HotlineInfo) : SearchDetailInfo()
+}
+
 @Composable
-fun SearchHistoryCard(searchHistory: SearchHistoryItem,onDetail: () -> Unit) {
+fun SearchHistoryCard(
+    searchHistory: SearchHistoryItem, 
+    onDetail: (SearchDetailInfo?) -> Unit
+) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp).clickable{onDetail()},
+            .height(48.dp).clickable{
+                // Lấy thông tin chi tiết từ metadata dựa trên entityType
+                val detailInfo = when (searchHistory.entityType) {
+                    "profile" -> {
+                        val phoneInfo = searchHistory.getPhoneNumberMetadata()?.data?.content?.firstOrNull()
+                        phoneInfo?.let { SearchDetailInfo.PhoneNumberDetail(it) }
+                    }
+                    "bankAccount" -> {
+                        val bankInfo = searchHistory.getBankAccountMetadata()?.data?.content?.firstOrNull()
+                        bankInfo?.let { SearchDetailInfo.BankAccountDetail(it) }
+                    }
+                    "personalTaxProfile", "businessTaxProfile" -> {
+                        val taxInfo = searchHistory.getPersonalTaxMetadata()?.data?.content?.firstOrNull()
+                        taxInfo?.let { SearchDetailInfo.TaxDetail(it) }
+                    }
+                    "hotline" -> {
+                        val hotlineInfo = searchHistory.getHotlineMetadata()?.data?.content?.firstOrNull()
+                        hotlineInfo?.let { SearchDetailInfo.HotlineDetail(it) }
+                    }
+                    else -> null
+                }
+                onDetail(detailInfo)
+            },
     ){
         Row(
             modifier = Modifier

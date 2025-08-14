@@ -11,4 +11,6 @@ sealed class SearchScreenEvent {
     object OnSearchSTK : SearchScreenEvent()
     object OnSearchPersonalTaxIdentificationNumber : SearchScreenEvent()
     object OnSearchBusinessTaxIdentificationNumber : SearchScreenEvent()
+    object OnSearchSMS : SearchScreenEvent()
+    object OnSearchHotline : SearchScreenEvent()
 }

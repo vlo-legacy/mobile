@@ -2,7 +2,9 @@ package com.f19.view_profile.ui.viewmodel
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.provider.Telephony
 import android.util.Base64
 import android.util.Log
@@ -32,6 +34,13 @@ import com.f19.local.model.BlockContactEntity
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.model.ContactLocal
 import com.f19.model.request.CreateContactRequest
+import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
+import com.f19.domain.usecase.contact.GetPhoneReportCountUseCase
+import com.f19.domain.usecase.contact.SetGivenNameUseCase
+import com.f19.model.enum.NotSpamReason
+import com.f19.model.request.CreateBlockContactRequest
+import com.f19.model.request.CreateNotSpamFeedbackRequest
+import com.f19.model.request.SetGivenNameRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +60,9 @@ class ViewProfileScreenViewModel @Inject constructor(
     private val favoriteContactLocalRepository: FavoriteContactLocalRepository,
     private val removeFavoriteContactUseCase:RemoveFavoriteContactUseCase,
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
+    private val getPhoneReportCountUseCase: GetPhoneReportCountUseCase,
+    private val setGivenNameUseCase: SetGivenNameUseCase,
+    private val createNotSpamFeedbackUseCase: CreateNotSpamFeedbackUseCase,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -72,6 +84,7 @@ class ViewProfileScreenViewModel @Inject constructor(
             if (hasCallLogPermission()) {
                 getCallHistory(phone)
             }
+            getReportCount(phone)
         } else {
             // Nếu không có phone number, sử dụng default hoặc hiển thị lỗi
             _uiState.update { it.copy(error = "Phone number is required") }
@@ -97,7 +110,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                         it.copy(
                             dataViewProfile = response.data,
                             isLoading = false,
-                            error = null
+                            success = response.message
                         )
                     }
                 }
@@ -206,12 +219,13 @@ class ViewProfileScreenViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            isFavourite = !_uiState.value.isFavourite
+                            isFavourite = !_uiState.value.isFavourite,
+                            success = response.message
                         )
                     }
                 }.onFailure { ex ->
                     Log.e("createFavoriteContact", "Failed to create favorite contact", ex)
-                    _uiState.update { it.copy(isLoading = false) }
+                    _uiState.update { it.copy(isLoading = false, error = ex.message) }
                 }
             } catch (e: Exception) {
                 Log.e("createFavoriteContact", "Exception creating favorite contact", e)
@@ -234,12 +248,13 @@ class ViewProfileScreenViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            isFavourite = !_uiState.value.isFavourite
+                            isFavourite = !_uiState.value.isFavourite,
+                            success = response.message
                         )
                     }
                 }.onFailure { ex ->
                     Log.e("createFavoriteContact", "Failed to create favorite contact", ex)
-                    _uiState.update { it.copy(isLoading = false) }
+                    _uiState.update { it.copy(isLoading = false, error = ex.message) }
                 }
             } catch (e: Exception) {
                 Log.e("createFavoriteContact", "Exception creating favorite contact", e)
@@ -263,27 +278,27 @@ class ViewProfileScreenViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
 
             try {
-                val request = CreateContactRequest(
+                val request = CreateBlockContactRequest(
                     primaryPhone = phone,
-                    notes = note,
-                    nickname = name
+                    fileAs = name
                 )
 
                 getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
                     Log.d(
                         "createBlockedContact",
-                        "Successfully created blocked contact: ${response.data.name}"
+                        "Successfully created blocked contact: ${response.data.fileAs}"
                     )
 
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            isBlock = !_uiState.value.isBlock
+                            isBlock = !_uiState.value.isBlock,
+                            success = response.message
                         )
                     }
                 }.onFailure { ex ->
                     Log.e("createBlockedContact", "Failed to create blocked contact", ex)
-                    _uiState.update { it.copy(isLoading = false) }
+                    _uiState.update { it.copy(isLoading = false, error = ex.message) }
                 }
             } catch (e: Exception) {
                 Log.e("createBlockedContact", "Exception creating blocked contact", e)
@@ -304,12 +319,13 @@ class ViewProfileScreenViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            isBlock = !it.isBlock  // Trigger UI update
+                            isBlock = !it.isBlock,
+                            success = response.message// Trigger UI update
                         )
                     }
                 }.onFailure { ex ->
                     Log.e("removeBlockedContact", "Failed to remove blocked contact: $phone", ex)
-                    _uiState.update { it.copy(isLoading = false) }
+                    _uiState.update { it.copy(isLoading = false, error = ex.message) }
                 }
             } catch (e: Exception) {
                 Log.e("removeBlockedContact", "Exception removing blocked contact: $phone", e)
@@ -361,6 +377,120 @@ class ViewProfileScreenViewModel @Inject constructor(
             } catch (ex: Exception) {
                 Log.e("ViewProfile", "Failed to fetch call history for phone: $phone", ex)
                 // Không update error state vì call history không quan trọng bằng profile
+            }
+        }
+    }
+
+    private fun getReportCount(phone: String) {
+        viewModelScope.launch {
+            getPhoneReportCountUseCase.execute(phone)
+                .onSuccess { res ->
+                    val count = res.data?.content ?: 0
+                    _uiState.update { it.copy(reportCount = count) }
+                }
+                .onFailure { ex ->
+                    Log.e("ViewProfile", "Failed to fetch report count for $phone", ex)
+                }
+        }
+    }
+    
+    fun searchPhoneOnWeb() {
+        val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: phoneNumber
+        if (currentPhoneNumber.isNotEmpty()) {
+            try {
+                val searchUrl = "https://www.google.com/search?q=$currentPhoneNumber"
+                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(searchUrl))
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+            } catch (e: Exception) {
+                Log.e("ViewProfileViewModel", "Error opening browser: ${e.message}")
+            }
+        }
+    }
+    
+    fun sharePhoneNumber() {
+        val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: phoneNumber
+        val contactName = state.value.dataViewProfile?.name ?: currentPhoneNumber
+        
+        if (currentPhoneNumber.isNotEmpty()) {
+            try {
+                val shareText = "Số điện thoại: $currentPhoneNumber\nTên: $contactName"
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, shareText)
+                    putExtra(Intent.EXTRA_SUBJECT, "Chia sẻ thông tin liên hệ")
+                }
+                
+                val chooser = Intent.createChooser(intent, "Chia sẻ qua")
+                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(chooser)
+            } catch (e: Exception) {
+                Log.e("ViewProfileViewModel", "Error sharing phone number: ${e.message}")
+            }
+        }
+    }
+
+    fun clearMessage() {
+        _uiState.update { it.copy(error = null, success = null) }
+    }
+
+    fun setGivenName(phoneNumber: String, givenName: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null, success = null) }
+            setGivenNameUseCase.execute(SetGivenNameRequest(phoneNumber, givenName))
+                .onSuccess { response ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            success = "Đặt tên riêng thành công"
+                        )
+                    }
+                }
+                .onFailure { exception ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            error = exception.message ?: "Đặt tên riêng thất bại"
+                        )
+                    }
+                }
+        }
+    }
+
+    fun createNotSpamFeedback(phoneNumber: String, reason: String, description: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, error = null, success = null) }
+            
+            try {
+                val request = CreateNotSpamFeedbackRequest(
+                    description = description,
+                    reason = reason
+                )
+                
+                createNotSpamFeedbackUseCase.execute(phoneNumber, request)
+                    .onSuccess { response ->
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                success = "Gỡ spam thành công"
+                            )
+                        }
+                    }
+                    .onFailure { exception ->
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                error = exception.message ?: "Gỡ spam thất bại"
+                            )
+                        }
+                    }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = e.message ?: "Gỡ spam thất bại"
+                    )
+                }
             }
         }
     }
