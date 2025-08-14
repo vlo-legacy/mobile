@@ -42,31 +42,29 @@ variables:
   KEY_ALIAS: vlo
   KEY_PASSWORD: vlo2025
 
-# Cache configuration for better performance with shared runners
-# cache:
-#   key: android-sdk-cache
-#   paths:
-#     - android-sdk
-
 # Build release APK
 build-release:
   stage: package
   tags:
     - android
+  variables:
+    JAVA_HOME: /opt/android/jdk-17.0.12
+    ANDROID_SDK_ROOT: /opt/android
+    PATH: $PATH:/opt/android/gradle-8.14.3/bin:$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/platform-tools:$JAVA_HOME/bin:$ANDROID_SDK_ROOT/cmdline-tools/latest/bin
+  cache:
+    key: "$CI_COMMIT_REF_NAME" 
+    paths:
+      - ~/.gradle/caches/
+      - ~/.gradle/wrapper/
   script:
-    - export JAVA_HOME=/opt/android/jdk-17.0.12
-    - export ANDROID_SDK_ROOT=/opt/android
-    - export PATH=$PATH:/opt/android/gradle-8.14.3/bin
-    - export PATH=$ANDROID_SDK_ROOT/emulator:$ANDROID_SDK_ROOT/tools:$ANDROID_SDK_ROOT/platform-tools:$JAVA_HOME/bin:$PATH
-    - export PATH=$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH
-    - /opt/android/gradle-8.14.3/bin/gradle assembleRelease
+    - gradle assembleRelease --build-cache
     - mkdir -p dist
     - cp app/build/outputs/apk/release/app-release.apk "dist/app-release-${CI_COMMIT_SHORT_SHA}.apk"
-
-
   artifacts:
     paths:
-      - dist/app-release-${CI_COMMIT_SHORT_SHA}.apk
+      - dist/
+    expire_in: 1 week
+    
 
 # Upload release to MinIO
 upload-to-minio:
