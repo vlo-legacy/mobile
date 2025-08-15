@@ -131,20 +131,21 @@ class Message2ViewModel @Inject constructor(
                             .takeLast(com.f19.local.repository.MessageRepository.MESSAGES_LIMIT)
                         
                         // Convert to Message model và kiểm tra duplicate
-                        val newMessages = limitedOlderMessages
-                            .filter { entity -> !allMessages.any { it.id == entity.id } } // Tránh duplicate
-                            .map { message ->
-                                Message(
-                                    id = message.id,
-                                    content = message.content,
-                                    timestamp = message.timestamp,
-                                    isFromMe = message.isFromMe,
-                                    threadId = message.threadId,
-                                    senderName = message.senderName,
-                                    senderPhoneNumber = message.senderPhoneNumber,
-                                    messageType = message.messageType
-                                )
-                            }
+                                                 val newMessages = limitedOlderMessages
+                             .filter { entity -> !allMessages.any { it.id == entity.id } } // Tránh duplicate
+                             .map { message ->
+                                 Message(
+                                     id = message.id,
+                                     content = message.content,
+                                     timestamp = message.timestamp,
+                                     isFromMe = message.isFromMe,
+                                     threadId = message.threadId,
+                                     senderName = message.senderName,
+                                     senderPhoneNumber = message.senderPhoneNumber,
+                                     messageType = message.messageType,
+                                     simSlot = message.simSlot
+                                 )
+                             }
                         
                         if (newMessages.isNotEmpty()) {
                             // Giống Messages app: add to beginning of list và không sort lại
@@ -170,20 +171,21 @@ class Message2ViewModel @Inject constructor(
                 
                 if (olderMessages.isNotEmpty()) {
                     // Convert MessageEntity to Message model và kiểm tra duplicate
-                    val newMessages = olderMessages
-                        .filter { entity -> !allMessages.any { it.id == entity.id } } // Tránh duplicate
-                        .map { entity ->
-                            Message(
-                                id = entity.id,
-                                content = entity.content,
-                                timestamp = entity.timestamp,
-                                isFromMe = entity.isFromMe,
-                                threadId = entity.threadId,
-                                senderName = entity.senderName ?: "",
-                                senderPhoneNumber = entity.senderPhone ?: "",
-                                messageType = convertMessageType(entity.messageType)
-                            )
-                        }
+                                     val newMessages = olderMessages
+                     .filter { entity -> !allMessages.any { it.id == entity.id } } // Tránh duplicate
+                     .map { entity ->
+                         Message(
+                             id = entity.id,
+                             content = entity.content,
+                             timestamp = entity.timestamp,
+                             isFromMe = entity.isFromMe,
+                             threadId = entity.threadId,
+                             senderName = entity.senderName ?: "",
+                             senderPhoneNumber = entity.senderPhone ?: "",
+                             messageType = convertMessageType(entity.messageType),
+                             simSlot = entity.simSlot
+                         )
+                     }
                     
                     if (newMessages.isNotEmpty()) {
                         // Giống Messages app: add to beginning of list và không sort lại
@@ -222,21 +224,21 @@ class Message2ViewModel @Inject constructor(
     // Cache tin nhắn mới vào database
     private suspend fun cacheMessages(messages: List<Message>) {
         try {
-            val messageEntities = messages.map { message ->
-                com.f19.local.model.MessageEntity(
-                    id = message.id,
-                    threadId = message.threadId,
-                    content = message.content,
-                    timestamp = message.timestamp,
-                    isFromMe = message.isFromMe,
-                    messageType = convertMessageTypeToInt(message.messageType),
-                    simSlot = message.subscriptionId,
-                    status = if (message.isRead) 1 else 0,
-                    attachmentUri = message.attachment?.uri?.toString(),
-                    senderName = message.senderName,
-                    senderPhone = message.senderPhoneNumber
-                )
-            }
+                         val messageEntities = messages.map { message ->
+                 com.f19.local.model.MessageEntity(
+                     id = message.id,
+                     threadId = message.threadId,
+                     content = message.content,
+                     timestamp = message.timestamp,
+                     isFromMe = message.isFromMe,
+                     messageType = convertMessageTypeToInt(message.messageType),
+                     simSlot = message.simSlot,
+                     status = if (message.isRead) 1 else 0,
+                     attachmentUri = message.attachment?.uri?.toString(),
+                     senderName = message.senderName,
+                     senderPhone = message.senderPhoneNumber
+                 )
+             }
             
             messageRepository.cacheMessages(messageEntities)
             
@@ -251,18 +253,19 @@ class Message2ViewModel @Inject constructor(
             val cachedMessages = messageRepository.getRecentMessages(threadId)
             
             // Convert MessageEntity to Message model
-            cachedMessages.map { entity ->
-                Message(
-                    id = entity.id,
-                    content = entity.content,
-                    timestamp = entity.timestamp,
-                    isFromMe = entity.isFromMe,
-                    threadId = entity.threadId,
-                    senderName = entity.senderName ?: "",
-                    senderPhoneNumber = entity.senderPhone ?: "",
-                    messageType = convertMessageType(entity.messageType)
-                )
-            }
+                         cachedMessages.map { entity ->
+                 Message(
+                     id = entity.id,
+                     content = entity.content,
+                     timestamp = entity.timestamp,
+                     isFromMe = entity.isFromMe,
+                     threadId = entity.threadId,
+                     senderName = entity.senderName ?: "",
+                     senderPhoneNumber = entity.senderPhone ?: "",
+                     messageType = convertMessageType(entity.messageType),
+                     simSlot = entity.simSlot
+                 )
+             }
         } catch (e: Exception) {
             android.util.Log.e("Message2ViewModel", "Error loading from cache", e)
             emptyList()
@@ -848,6 +851,11 @@ class Message2ViewModel @Inject constructor(
         val address = cursor.getString(cursor.getColumnIndexOrThrow(Telephony.Sms.ADDRESS)) ?: ""
         val read = cursor.getInt(cursor.getColumnIndexOrThrow(Telephony.Sms.READ)) == 1
         
+        // Lấy subscriptionId để xác định SIM slot
+        val subscriptionId = cursor.getColumnIndex(Telephony.Sms.SUBSCRIPTION_ID).let { index ->
+            if (index >= 0) cursor.getInt(index) else -1
+        }
+        
         val isFromMe = type == Telephony.Sms.MESSAGE_TYPE_SENT || 
                        type == Telephony.Sms.MESSAGE_TYPE_OUTBOX
         
@@ -859,7 +867,9 @@ class Message2ViewModel @Inject constructor(
             threadId = threadId,
             senderPhoneNumber = address,
             isRead = read,
-            messageType = convertMessageType(type)
+            subscriptionId = subscriptionId,
+            messageType = convertMessageType(type),
+            simSlot = getSimSlotFromSubscriptionId(subscriptionId)
         )
     }
 
@@ -868,6 +878,11 @@ class Message2ViewModel @Inject constructor(
         val date = cursor.getLong(cursor.getColumnIndexOrThrow(Telephony.Mms.DATE))
         val messageBox = cursor.getInt(cursor.getColumnIndexOrThrow(Telephony.Mms.MESSAGE_BOX))
         val read = cursor.getInt(cursor.getColumnIndexOrThrow(Telephony.Mms.READ)) == 1
+        
+        // Lấy subscriptionId để xác định SIM slot cho MMS
+        val subscriptionId = cursor.getColumnIndex(Telephony.Mms.SUBSCRIPTION_ID).let { index ->
+            if (index >= 0) cursor.getInt(index) else -1
+        }
         
         val isFromMe = messageBox == Telephony.Mms.MESSAGE_BOX_SENT || 
                        messageBox == Telephony.Mms.MESSAGE_BOX_OUTBOX
@@ -882,8 +897,45 @@ class Message2ViewModel @Inject constructor(
             isFromMe = isFromMe,
             threadId = threadId,
             isRead = read,
-            messageType = convertMessageType(messageBox)
+            subscriptionId = subscriptionId,
+            messageType = convertMessageType(messageBox),
+            simSlot = getSimSlotFromSubscriptionId(subscriptionId)
         )
+    }
+
+    // Helper function để lấy SIM slot từ subscriptionId sử dụng SubscriptionManager
+    private fun getSimSlotFromSubscriptionId(subscriptionId: Int): Int {
+        return try {
+            val subscriptionManager = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                context.getSystemService(android.telephony.SubscriptionManager::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                android.telephony.SubscriptionManager.from(context)
+            }
+            
+            val simInfo = subscriptionManager.activeSubscriptionInfoList?.find { 
+                it.subscriptionId == subscriptionId 
+            }
+            
+            if (simInfo != null) {
+                simInfo.simSlotIndex + 1 // simSlotIndex bắt đầu từ 0, +1 để thành 1, 2
+            } else {
+                // Fallback logic nếu không tìm thấy SIM info
+                when {
+                    subscriptionId > 0 -> 1
+                    subscriptionId < 0 -> 2
+                    else -> 1 // Default to SIM 1
+                }
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error getting SIM slot from subscriptionId: $subscriptionId", e)
+            // Fallback logic
+            when {
+                subscriptionId > 0 -> 1
+                subscriptionId < 0 -> 2
+                else -> 1
+            }
+        }
     }
 
     private fun loadMmsContent(mmsId: Long): String {
@@ -1009,21 +1061,22 @@ class Message2ViewModel @Inject constructor(
                 
                 // Thêm tin nhắn mới vào UI ngay lập tức (giống Messages app gốc)
                 android.util.Log.d("Message2ViewModel", "Adding sent message to UI immediately...")
-                val newMessage = Message(
-                    id = System.currentTimeMillis(), // Temporary ID
-                    content = content,
-                    timestamp = System.currentTimeMillis() / 1000,
-                    isFromMe = true,
-                    threadId = state.value.threadId,
-                    senderName = "", // Sẽ được set sau
-                    senderPhoneNumber = participants.first(),
-                    attachment = null,
-                    isRead = true,
-                    isScheduled = false,
-                    scheduledTime = 0,
-                    subscriptionId = -1,
-                    messageType = MessageType.SMS
-                )
+                                 val newMessage = Message(
+                     id = System.currentTimeMillis(), // Temporary ID
+                     content = content,
+                     timestamp = System.currentTimeMillis() / 1000,
+                     isFromMe = true,
+                     threadId = state.value.threadId,
+                     senderName = "", // Sẽ được set sau
+                     senderPhoneNumber = participants.first(),
+                     attachment = null,
+                     isRead = true,
+                     isScheduled = false,
+                     scheduledTime = 0,
+                     subscriptionId = -1,
+                     messageType = MessageType.SMS,
+                     simSlot = 1 // Default to SIM 1 for sent messages
+                 )
                 
                 // Thêm vào messages và trigger scroll to bottom
                 _state.update { currentState ->
@@ -1116,16 +1169,17 @@ class Message2ViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val messageId = System.currentTimeMillis()
-                val message = Message(
-                    id = messageId,
-                    content = content,
-                    timestamp = scheduledTime / 1000,
-                    isFromMe = true,
-                    threadId = state.value.threadId,
-                    isScheduled = true,
-                    scheduledTime = scheduledTime,
-                    messageType = MessageType.SCHEDULED
-                )
+                                 val message = Message(
+                     id = messageId,
+                     content = content,
+                     timestamp = scheduledTime / 1000,
+                     isFromMe = true,
+                     threadId = state.value.threadId,
+                     isScheduled = true,
+                     scheduledTime = scheduledTime,
+                     messageType = MessageType.SCHEDULED,
+                     simSlot = 1 // Default to SIM 1 for scheduled messages
+                 )
                 
                 _state.update { 
                     it.copy(

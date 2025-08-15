@@ -742,13 +742,38 @@ fun MessageItem(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                Text(
-                    text = formatMessageTime(message.timestamp),
-                    color = Color.Gray,
-                    fontSize = 12.sp,
-                    fontFamily = fzPoppins,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (isFromMe) {
+                        Icon(
+                            painter = painterResource(id = com.f19.resource.R.drawable.ic_success),
+                            contentDescription = "Đã gửi",
+                            tint = Color(0xFF24A85D), // Màu xanh lá
+                            modifier = Modifier.size(12.dp)
+                        )
+                    }
+                    Icon(
+                        painter = painterResource(
+                            id = when (message.simSlot) {
+                                1 -> com.f19.resource.R.drawable.ic_simcard_1
+                                2 -> com.f19.resource.R.drawable.ic_simcard_2
+                                else -> com.f19.resource.R.drawable.ic_simcard_1
+                            }
+                        ),
+                        contentDescription = "SIM ${message.simSlot}",
+                        tint = Color(0xFF9E9E9E),
+                        modifier = Modifier.size(12.dp)
+                    )
+                    Text(
+                        text = formatMessageTime(message.timestamp),
+                        color = Color.Gray,
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        modifier = Modifier.padding(horizontal = 4.dp)
+                    )
+                }
             }
         }
 
@@ -1250,4 +1275,16 @@ private fun formatMessageTime(timestamp: Long): String {
     val date = Date(timestamp * 1000)
     val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
     return sdf.format(date)
+}
+
+// Helper function to convert subscriptionId to simSlot (1 or 2)
+// Sử dụng logic đơn giản vì ViewModel đã xử lý phức tạp
+private fun getSimSlotFromSubscriptionId(subscriptionId: Int): Int {
+    return when {
+        subscriptionId > 0 -> 1  // Positive subscriptionId -> SIM 1
+        subscriptionId == 0 -> 1  // subscriptionId = 0 -> SIM 1 (default)
+        subscriptionId == -1 -> 1 // subscriptionId = -1 (default/unknown) -> SIM 1
+        subscriptionId < -1 -> 2  // Negative subscriptionId < -1 -> SIM 2
+        else -> 1 // Fallback to SIM 1
+    }
 }

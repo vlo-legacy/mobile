@@ -14,7 +14,8 @@ data class Message(
     val isScheduled: Boolean = false,
     val scheduledTime: Long = 0,
     val subscriptionId: Int = -1,
-    val messageType: MessageType = MessageType.SMS
+    val messageType: MessageType = MessageType.SMS,
+    val simSlot: Int = 1 // SIM slot của tin nhắn (1 hoặc 2)
 )
 
 data class MessageAttachment(
