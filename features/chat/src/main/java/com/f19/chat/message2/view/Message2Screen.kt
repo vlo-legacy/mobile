@@ -2,6 +2,7 @@ package com.f19.chat.message2.view
 
 import android.annotation.SuppressLint
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.launch
@@ -47,6 +48,7 @@ import androidx.navigation.NavController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.zIndex
 import com.f19.chat.message.view.widget.EmojiPicker
+import com.f19.chat.message.view.widget.MessageDropdownMenuItems
 import com.f19.chat.message2.viewmodel.Message2ViewModel
 import com.f19.chat.message2.state.Message2State
 import com.f19.chat.message2.event.Message2Event
@@ -308,40 +310,15 @@ fun Message2Screen(
                                     onDismissRequest = { showMenu = false },
                                     containerColor = Color.White
                                 ) {
-                                    DropdownMenuItem(
-                                        text = { Text("Chi tiết cuộc trò chuyện") },
-                                        onClick = {
-                                            showMenu = false
-                                            // TODO: Navigate to conversation details
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Đổi tên") },
-                                        onClick = {
-                                            showMenu = false
-                                            showRenameDialog = true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Chặn số") },
-                                        onClick = {
-                                            showMenu = false
-                                            showBlockDialog = true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Xóa cuộc trò chuyện") },
-                                        onClick = {
-                                            showMenu = false
-                                            showDeleteDialog = true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Kiểm tra SMS mặc định") },
-                                        onClick = {
-                                            showMenu = false
-                                            viewModel.onEvent(Message2Event.CheckDefaultSmsApp)
-                                        }
+                                    MessageDropdownMenuItems(
+                                        onItemClick = {
+                                        },
+                                        onBlockNumber = {
+
+                                        },
+                                        onUnblockNumber = {
+
+                                        },
                                     )
                                 }
                             }
@@ -657,7 +634,7 @@ fun MessageItem(
             Icon(
                 painter = if (isSelected) painterResource(com.f19.resource.R.drawable.ic_select) else painterResource(com.f19.resource.R.drawable.ic_deselect),
                 contentDescription = if (isSelected) "Chọn tin nhắn" else "Bỏ chọn tin nhắn",
-                tint = Color.Black,
+                tint = if (isSelected) Color(0xFF24A85D) else Color.Black,
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .size(20.dp)
