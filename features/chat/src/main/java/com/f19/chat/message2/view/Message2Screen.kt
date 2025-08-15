@@ -156,7 +156,10 @@ fun Message2Screen(
     // Set initial position ở cuối danh sách khi load messages lần đầu
     LaunchedEffect(state.messages.size) {
         if (state.messages.isNotEmpty() && state.messages.size <= 30) { // Chỉ scroll khi load lần đầu (<= 30 tin nhắn)
-            val lastPosition = state.messages.size - 1
+            // Tính toán vị trí cuối cùng với grouped messages
+            val groupedMessages = groupMessagesByDate(state.messages)
+            val totalItems = groupedMessages.sumOf { it.second.size + 1 } // +1 cho mỗi header
+            val lastPosition = totalItems - 1
             listState.scrollToItem(lastPosition)
             android.util.Log.d("Message2Screen", "Set initial position at bottom: position $lastPosition")
         }
@@ -165,7 +168,10 @@ fun Message2Screen(
     // Tự động scroll xuống cuối khi có tin nhắn mới - chỉ khi gửi tin nhắn mới
     LaunchedEffect(state.shouldScrollToBottom) {
         if (state.shouldScrollToBottom && state.messages.isNotEmpty()) {
-            val lastPosition = state.messages.size - 1
+            // Tính toán vị trí cuối cùng với grouped messages
+            val groupedMessages = groupMessagesByDate(state.messages)
+            val totalItems = groupedMessages.sumOf { it.second.size + 1 } // +1 cho mỗi header
+            val lastPosition = totalItems - 1
             listState.animateScrollToItem(lastPosition)
             android.util.Log.d("Message2Screen", "ViewModel requested scroll to bottom: position $lastPosition")
         }
@@ -176,9 +182,29 @@ fun Message2Screen(
         state.searchedMessageId?.let { messageId ->
             val messageIndex = state.messages.indexOfFirst { it.id == messageId }
             if (messageIndex != -1) {
-                // Giống project cũ: có animation mượt mà khi scroll đến tin nhắn được tìm
-                listState.animateScrollToItem(messageIndex)
-                android.util.Log.d("Message2Screen", "Scroll to searched message: position $messageIndex (with animation)")
+                // Tính toán vị trí thực tế trong grouped messages
+                val groupedMessages = groupMessagesByDate(state.messages)
+                var actualPosition = 0
+                var found = false
+                
+                for ((_, messages) in groupedMessages) {
+                    if (!found) {
+                        actualPosition += 1 // +1 cho header
+                        val messageInGroupIndex = messages.indexOfFirst { it.id == messageId }
+                        if (messageInGroupIndex != -1) {
+                            actualPosition += messageInGroupIndex
+                            found = true
+                        } else {
+                            actualPosition += messages.size
+                        }
+                    }
+                }
+                
+                if (found) {
+                    // Giống project cũ: có animation mượt mà khi scroll đến tin nhắn được tìm
+                    listState.animateScrollToItem(actualPosition)
+                    android.util.Log.d("Message2Screen", "Scroll to searched message: position $actualPosition (with animation)")
+                }
             }
         }
     }
@@ -358,67 +384,78 @@ fun Message2Screen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(items = state.messages,) { message ->
-                        // Animation cho tin nhắn mới - mượt mà như project cũ với stagger effect
-                        val messageIndex = state.messages.indexOf(message)
-                        val isNewMessage = messageIndex >= state.messages.size - 3 // Chỉ 3 tin nhắn cuối mới có animation
+                    // Nhóm tin nhắn theo ngày
+                    val groupedMessages = groupMessagesByDate(state.messages)
+                    
+                    groupedMessages.forEach { (dateHeader, messages) ->
+                        // Header ngày
+                        item {
+                            DateHeader(dateHeader)
+                        }
                         
-                        AnimatedVisibility(
-                            visible = true,
-                            enter = if (isNewMessage) {
-                                slideInVertically(
-                                    initialOffsetY = { it * 3 }, // Slide từ dưới lên xa hơn
-                                    animationSpec = tween(
-                                        durationMillis = 500 + (messageIndex * 100), // Stagger effect
-                                        easing = FastOutSlowInEasing
+                        // Tin nhắn trong ngày
+                        items(items = messages) { message ->
+                            // Animation cho tin nhắn mới - mượt mà như project cũ với stagger effect
+                            val messageIndex = state.messages.indexOf(message)
+                            val isNewMessage = messageIndex >= state.messages.size - 3 // Chỉ 3 tin nhắn cuối mới có animation
+                            
+                            AnimatedVisibility(
+                                visible = true,
+                                enter = if (isNewMessage) {
+                                    slideInVertically(
+                                        initialOffsetY = { it * 3 }, // Slide từ dưới lên xa hơn
+                                        animationSpec = tween(
+                                            durationMillis = 500 + (messageIndex * 100), // Stagger effect
+                                            easing = FastOutSlowInEasing
+                                        )
+                                    ) + fadeIn(
+                                        animationSpec = tween(
+                                            durationMillis = 400 + (messageIndex * 80), // Stagger fade
+                                            easing = FastOutSlowInEasing
+                                        )
                                     )
-                                ) + fadeIn(
-                                    animationSpec = tween(
-                                        durationMillis = 400 + (messageIndex * 80), // Stagger fade
-                                        easing = FastOutSlowInEasing
-                                    )
-                                )
-                            } else {
-                                // Tin nhắn cũ không có animation
-                                slideInVertically(
-                                    initialOffsetY = { 0 },
-                                    animationSpec = tween(durationMillis = 0)
-                                ) + fadeIn(animationSpec = tween(durationMillis = 0))
-                            },
-                            exit = slideOutVertically(
-                                targetOffsetY = { -it * 2 }, // Slide lên trên xa hơn
-                                animationSpec = tween(
-                                    durationMillis = 300,
-                                    easing = FastOutLinearInEasing
-                                )
-                            ) + fadeOut(
-                                animationSpec = tween(
-                                    durationMillis = 300,
-                                    easing = FastOutLinearInEasing
-                                )
-                            )
-                        ) {
-                            MessageItem(
-                                message = message,
-                                isFromMe = message.isFromMe,
-                                onLongClick = {
-                                    // Long press enters selection mode
-                                    if (!state.isSelectionMode) {
-                                        viewModel.onEvent(Message2Event.ToggleSelectionMode)
-                                    }
-                                    // Select this message when entering selection mode
-                                    viewModel.onEvent(Message2Event.SelectMessage(message.id))
+                                } else {
+                                    // Tin nhắn cũ không có animation
+                                    slideInVertically(
+                                        initialOffsetY = { 0 },
+                                        animationSpec = tween(durationMillis = 0)
+                                    ) + fadeIn(animationSpec = tween(durationMillis = 0))
                                 },
-                                isSelectionMode = state.isSelectionMode,
-                                isSelected = state.selectedMessages.contains(message.id),
-                                onSelectionChange = { isSelected ->
-                                    if (isSelected) {
+                                exit = slideOutVertically(
+                                    targetOffsetY = { -it * 2 }, // Slide lên trên xa hơn
+                                    animationSpec = tween(
+                                        durationMillis = 300,
+                                        easing = FastOutLinearInEasing
+                                    )
+                                ) + fadeOut(
+                                    animationSpec = tween(
+                                        durationMillis = 300,
+                                        easing = FastOutLinearInEasing
+                                    )
+                                )
+                            ) {
+                                MessageItem(
+                                    message = message,
+                                    isFromMe = message.isFromMe,
+                                    onLongClick = {
+                                        // Long press enters selection mode
+                                        if (!state.isSelectionMode) {
+                                            viewModel.onEvent(Message2Event.ToggleSelectionMode)
+                                        }
+                                        // Select this message when entering selection mode
                                         viewModel.onEvent(Message2Event.SelectMessage(message.id))
-                                    } else {
-                                        viewModel.onEvent(Message2Event.DeselectMessage(message.id))
+                                    },
+                                    isSelectionMode = state.isSelectionMode,
+                                    isSelected = state.selectedMessages.contains(message.id),
+                                    onSelectionChange = { isSelected ->
+                                        if (isSelected) {
+                                            viewModel.onEvent(Message2Event.SelectMessage(message.id))
+                                        } else {
+                                            viewModel.onEvent(Message2Event.DeselectMessage(message.id))
+                                        }
                                     }
-                                }
-                            )
+                                )
+                            }
                         }
                     }
                 }
@@ -452,8 +489,11 @@ fun Message2Screen(
                             
                             // Tự động scroll xuống cuối khi gửi tin nhắn
                             scope.launch {
+                                // Tính toán vị trí cuối cùng với grouped messages
+                                val groupedMessages = groupMessagesByDate(state.messages)
+                                val totalItems = groupedMessages.sumOf { it.second.size + 1 } // +1 cho mỗi header
                                 listState.animateScrollToItem(
-                                    index = state.messages.size,
+                                    index = totalItems,
                                     scrollOffset = 0
                                 )
                             }
@@ -519,6 +559,81 @@ fun Message2Screen(
                 showScheduleDialog = false
                 messageText = ""
             }
+        )
+    }
+}
+
+// Hàm nhóm tin nhắn theo ngày
+private fun groupMessagesByDate(messages: List<com.f19.chat.message2.model.Message>): List<Pair<String, List<com.f19.chat.message2.model.Message>>> {
+    if (messages.isEmpty()) return emptyList()
+    
+    val grouped = mutableMapOf<String, MutableList<com.f19.chat.message2.model.Message>>()
+    
+    messages.forEach { message ->
+        val dateHeader = getDateHeader(message.timestamp)
+        if (!grouped.containsKey(dateHeader)) {
+            grouped[dateHeader] = mutableListOf()
+        }
+        grouped[dateHeader]?.add(message)
+    }
+    
+    // Sắp xếp theo thứ tự thời gian (cũ nhất trước)
+    return grouped.entries
+        .sortedBy { (_, messages) -> messages.first().timestamp }
+        .map { (dateHeader, messages) -> dateHeader to messages }
+}
+
+// Hàm tạo header ngày
+private fun getDateHeader(timestamp: Long): String {
+    val messageDate = Date(timestamp * 1000)
+    val now = Date()
+    val calendar = Calendar.getInstance()
+    val messageCalendar = Calendar.getInstance()
+    
+    calendar.time = now
+    messageCalendar.time = messageDate
+    
+    return when {
+        // Hôm nay
+        calendar.get(Calendar.YEAR) == messageCalendar.get(Calendar.YEAR) &&
+        calendar.get(Calendar.DAY_OF_YEAR) == messageCalendar.get(Calendar.DAY_OF_YEAR) -> {
+            "Hôm nay"
+        }
+        // Hôm qua
+        calendar.get(Calendar.YEAR) == messageCalendar.get(Calendar.YEAR) &&
+        calendar.get(Calendar.DAY_OF_YEAR) == messageCalendar.get(Calendar.DAY_OF_YEAR) + 1 -> {
+            "Hôm qua"
+        }
+        // Ngày khác
+        else -> {
+            val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+            sdf.format(messageDate)
+        }
+    }
+}
+
+@Composable
+fun DateHeader(dateHeader: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = dateHeader,
+            style = TextStyle(
+                fontSize = 14.sp,
+                fontFamily = fzPoppins,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF666666),
+            ),
+            modifier = Modifier
+                .background(
+                    color = Color(0xFFF5F5F5),
+                    shape = RoundedCornerShape(16.dp)
+                )
+                .padding(horizontal = 16.dp, vertical = 8.dp)
         )
     }
 }
@@ -1115,16 +1230,6 @@ fun MessageTopAppBar(
 
 private fun formatMessageTime(timestamp: Long): String {
     val date = Date(timestamp * 1000)
-    val now = Date()
-    val diff = now.time - date.time
-
-    return when {
-        diff < 60000 -> "Vừa xong" // 1 phút
-        diff < 3600000 -> "${diff / 60000} phút trước" // 1 giờ
-        diff < 86400000 -> "${diff / 3600000} giờ trước" // 1 ngày
-        else -> {
-            val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-            sdf.format(date)
-        }
-    }
+    val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
+    return sdf.format(date)
 }
