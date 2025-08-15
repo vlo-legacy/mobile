@@ -69,9 +69,9 @@ fun SearchHistoryItem.getPhoneNumberMetadata(): SearchHistoryMetadata.PhoneNumbe
         try {
             val gson = Gson()
             val jsonString = gson.toJson(map)
-            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
-            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
-            val data = gson.fromJson(additionalProp1, PhoneNumberInfo::class.java)
+//            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
+//            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
+            val data = gson.fromJson(jsonString, PhoneNumberInfo::class.java)
             SearchHistoryMetadata.PhoneNumberMetadata(data)
         } catch (e: Exception) {
             null
@@ -84,9 +84,9 @@ fun SearchHistoryItem.getBankAccountMetadata(): SearchHistoryMetadata.BankAccoun
         try {
             val gson = Gson()
             val jsonString = gson.toJson(map)
-            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
-            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
-            val data = gson.fromJson(additionalProp1, BankAccountInfo::class.java)
+//            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
+//            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
+            val data = gson.fromJson(jsonString, BankAccountInfo::class.java)
             SearchHistoryMetadata.BankAccountMetadata(data)
         } catch (e: Exception) {
             null
@@ -129,9 +129,9 @@ fun SearchHistoryItem.getHotlineMetadata(): SearchHistoryMetadata.HotlineMetadat
         try {
             val gson = Gson()
             val jsonString = gson.toJson(map)
-            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
-            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
-            val data = gson.fromJson(additionalProp1, HotlineInfo::class.java)
+//            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
+//            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
+            val data = gson.fromJson(jsonString, HotlineInfo::class.java)
             SearchHistoryMetadata.HotlineMetadata(data)
         } catch (e: Exception) {
             null

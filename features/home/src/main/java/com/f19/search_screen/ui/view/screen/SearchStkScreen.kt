@@ -38,10 +38,9 @@ import com.f19.model.response.SearchHistoryItem
 import com.f19.model.response.getBankAccountMetadata
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
+import com.f19.search_screen.ui.view.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.NoSearchBox
 import com.f19.search_screen.ui.view.component.StkCard
-import com.f19.search_screen.ui.view.component.SearchHistoryCard
-import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
 
 @Composable

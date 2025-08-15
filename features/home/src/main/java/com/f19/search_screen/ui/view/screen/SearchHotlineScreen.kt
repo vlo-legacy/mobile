@@ -26,17 +26,16 @@ import androidx.compose.ui.unit.sp
 import com.f19.model.response.HotlineInfo
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
+import com.f19.search_screen.ui.view.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.ContactCard
 import com.f19.search_screen.ui.view.component.NoSearchBox
 import com.f19.search_screen.ui.view.component.SearchHistoryCard
-import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
 import kotlin.math.abs
 
 @Composable
 fun SearchHotlineScreen(
     state: SearchScreenState,
-//    onSearchHotline: () -> Unit = {},
     onDetail: (SearchDetailInfo?) -> Unit = {}
 ) {
 

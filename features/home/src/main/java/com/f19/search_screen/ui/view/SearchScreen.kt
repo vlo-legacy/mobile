@@ -50,7 +50,6 @@ import com.f19.search_screen.ui.view.screen.SearchPhoneScreen
 import com.f19.search_screen.ui.view.screen.SearchSmsScreen
 import com.f19.search_screen.ui.view.screen.SearchStkScreen
 import com.f19.search_screen.ui.view.screen.SearchTaxIdentificationNumberScreen
-import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -58,8 +57,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import com.f19.call.model.Events
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,6 +79,15 @@ fun SearchScreen(
         skipHalfExpanded = skipHalfExpanded
     )
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        EventBus.getDefault().register(object : Any() {
+            @Subscribe
+            fun onRefreshHistorySearch(event: Events.RefreshSearchHistory) {
+                viewModel.getSearchHistories()
+            }
+        })
+    }
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { errMsg ->
@@ -243,7 +254,58 @@ fun SearchScreen(
                         }
                     )
                     when (state.selectedSegment) {
-                        Seg.ALL -> SearchAllScreen()
+                        Seg.ALL -> SearchAllScreen(
+                            state,
+                            onDetailBank = { detailInfo ->
+                                if (detailInfo is SearchDetailInfo.BankAccountDetail) {
+                                    val bankInfo = detailInfo.info
+                                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                                        "bankInfo",
+                                        bankInfo
+                                    )
+                                    navController.navigate(Destination.SearchBankAccountDetail.path)
+                                }
+
+                            },
+                            onDetailHotline = { detailInfo ->
+                                if (detailInfo is SearchDetailInfo.HotlineDetail) {
+                                    val hotlineInfo = detailInfo.info
+                                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                                        "hotlineInfo",
+                                        hotlineInfo
+                                    )
+                                    navController.navigate(Destination.SearchHotlineDetail.path)
+                                }
+
+                            },
+                            onDetailProfile = { detailInfo ->
+                                if (detailInfo is SearchDetailInfo.PhoneNumberDetail) {
+                                    val phoneInfo = detailInfo.info
+                                    navController.currentBackStackEntry?.savedStateHandle?.set(
+                                        "phoneInfo",
+                                        phoneInfo
+                                    )
+                                    navController.navigate(Destination.SearchPhoneDetail.path)
+                                }
+
+                            },
+                            onTaxBusinessHistoryDetail = { historyDetail ->
+                                navController.navigate(
+                                    Destination.SearchBusinessTaxIdentificationDetail.withArgs(
+                                        historyDetail?.entityId ?: "0",
+                                    )
+                                )
+
+                            },
+                            onTaxPersonalHistoryDetail = { historyDetail ->
+                                navController.navigate(
+                                    Destination.SearchPersonalTaxIdentificationDetail.withArgs(
+                                        historyDetail?.entityId ?: "0",
+                                    )
+                                )
+
+                            })
+
                         Seg.PHONE_NUMBER -> SearchPhoneScreen(
                             state,
                             onSearchPhone = { viewModel.onEvent(SearchScreenEvent.OnSearchPhone) },
@@ -300,26 +362,40 @@ fun SearchScreen(
                             state,
                             onDetail = { detailInfo ->
                                 if (detailInfo is SearchDetailInfo.TaxDetail) {
-                                    val taxInfo = detailInfo.info
-                                    navController.currentBackStackEntry?.savedStateHandle?.set(
-                                        "taxPersonalInfo",
-                                        taxInfo
+                                    val taxInfo = detailInfo.info?.id
+                                    navController.navigate(
+                                        Destination.SearchPersonalTaxIdentificationDetail.withArgs(
+                                            taxInfo ?: "0",
+                                        )
                                     )
-                                    navController.navigate(Destination.SearchPersonalTaxIdentificationDetail.path)
                                 }
+                            },
+                            onHistoryDetail = { historyDetail ->
+                                navController.navigate(
+                                    Destination.SearchPersonalTaxIdentificationDetail.withArgs(
+                                        historyDetail?.entityId ?: "0",
+                                    )
+                                )
                             })
 
                         Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER -> SearchTaxIdentificationNumberScreen(
                             state,
                             onDetail = { detailInfo ->
                                 if (detailInfo is SearchDetailInfo.BusinessTaxDetail) {
-                                    val taxInfo = detailInfo.info
-                                    navController.currentBackStackEntry?.savedStateHandle?.set(
-                                        "taxBusinessInfo",
-                                        taxInfo
+                                    val taxInfo = detailInfo.info?.id
+                                    navController.navigate(
+                                        Destination.SearchBusinessTaxIdentificationDetail.withArgs(
+                                            taxInfo ?: "0",
+                                        )
                                     )
-                                    navController.navigate(Destination.SearchBusinessTaxIdentificationDetail.path)
                                 }
+                            },
+                            onHistoryDetail = { historyDetail ->
+                                navController.navigate(
+                                    Destination.SearchBusinessTaxIdentificationDetail.withArgs(
+                                        historyDetail?.entityId ?: "0",
+                                    )
+                                )
                             }
                         )
                     }

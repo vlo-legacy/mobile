@@ -36,18 +36,12 @@ import com.f19.model.response.getBankAccountMetadata
 import com.f19.model.response.getBusinessTaxMetadata
 import com.f19.model.response.getPersonalTaxMetadata
 import com.f19.model.response.getHotlineMetadata
+import com.f19.search_screen.ui.view.SearchDetailInfo
 import fzPoppins
 
 /**
  * Sealed class đại diện cho tất cả các loại thông tin có thể được truyền qua onDetail
  */
-sealed class SearchDetailInfo {
-    data class PhoneNumberDetail(val info: PhoneNumberInfo?) : SearchDetailInfo()
-    data class BankAccountDetail(val info: BankAccountInfo?) : SearchDetailInfo()
-    data class TaxDetail(val info: TaxInfo?) : SearchDetailInfo()
-    data class BusinessTaxDetail(val info: BusinessTaxInfo?) : SearchDetailInfo()
-    data class HotlineDetail(val info: HotlineInfo?) : SearchDetailInfo()
-}
 
 @Composable
 fun SearchHistoryCard(

@@ -14,12 +14,13 @@ fun SearchBusinessTaxIdentificationDetailRouter(
     navController: NavController,
     viewModel: SearchBusinessTaxIdentificationDetailViewModel = hiltViewModel(),
     snackbarViewModel: AppSnackbarViewModel,
+    taxId: String
 ) {
-    val taxBusinessInfo = navController.previousBackStackEntry?.savedStateHandle?.get<BusinessTaxInfo>("taxBusinessInfo")
+
     SearchBusinessTaxIdentificationDetailScreen(
         navController = navController,
         viewModel = viewModel,
-        taxBusinessInfo = taxBusinessInfo,
+        taxId = taxId,
         snackbarViewModel = snackbarViewModel
     )
 } 

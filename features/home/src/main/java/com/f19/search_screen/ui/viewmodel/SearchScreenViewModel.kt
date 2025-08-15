@@ -12,7 +12,11 @@ import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.chat.search_message.state.MessageSearchResult
 import com.f19.chat.search_message.state.SearchMatchType
-import com.f19.domain.usecase.search.GetSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetBankAccountSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetBusinessTaxSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetHotlineSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetPersonalTaxSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetProfileSearchHistoriesUseCase
 import com.f19.domain.usecase.search.SearchBankAccountUseCase
 import com.f19.domain.usecase.search.SearchPhoneUseCase
 import com.f19.domain.usecase.search.SearchBusinessTaxUseCase
@@ -33,7 +37,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.async
 import javax.inject.Inject
+import kotlin.onSuccess
 
 @HiltViewModel
 class SearchScreenViewModel @Inject constructor(
@@ -42,7 +49,12 @@ class SearchScreenViewModel @Inject constructor(
     private val searchPersonalTaxUseCase: SearchPersonalTaxUseCase,
     private val searchBusinessTaxUseCase: SearchBusinessTaxUseCase,
     private val searchHotlineUseCase: SearchHotlineUseCase,
-    private val getSearchHistoriesUseCase: GetSearchHistoriesUseCase,
+//    private val getSearchHistoriesUseCase: GetSearchHistoriesUseCase,
+    private val getProfileSearchHistoriesUseCase: GetProfileSearchHistoriesUseCase,
+    private val getPersonalTaxSearchHistoriesUseCase: GetPersonalTaxSearchHistoriesUseCase,
+    private val getHotlineSearchHistoriesUseCase: GetHotlineSearchHistoriesUseCase,
+    private val getBusinessTaxSearchHistoriesUseCase: GetBusinessTaxSearchHistoriesUseCase,
+    private val getBankAccountSearchHistoriesUseCase: GetBankAccountSearchHistoriesUseCase,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
 
@@ -54,76 +66,307 @@ class SearchScreenViewModel @Inject constructor(
         getSearchHistories()
     }
 
-    private fun getSearchHistories() {
-        val entityTypes =
-            listOf("profile", "bankAccount", "personalTaxProfile", "businessTaxProfile","hotline")
-
+    fun getSearchHistories() {
         viewModelScope.launch {
-            entityTypes.forEach { entityType ->
-                val request = SearchHistoryRequest(
-                    entityType = entityType,
-                    page = 0,
-                    pageSize = 10
-                )
+            supervisorScope {
+                // Gọi tất cả các API song song
+                val profileDeferred = async {
+                    val request = SearchHistoryRequest(
+                        entityType = "profile",
+                        page = 0,
+                        pageSize = 10
+                    )
+                    getProfileSearchHistoriesUseCase.execute(request)
+                }
 
-                getSearchHistoriesUseCase.execute(request)
+                val personalTaxDeferred = async {
+                    val request = SearchHistoryRequest(
+                        entityType = "personalTaxProfile",
+                        page = 0,
+                        pageSize = 10
+                    )
+                    getPersonalTaxSearchHistoriesUseCase.execute(request)
+                }
+
+                val businessTaxDeferred = async {
+                    val request = SearchHistoryRequest(
+                        entityType = "businessTaxProfile",
+                        page = 0,
+                        pageSize = 10
+                    )
+                    getBusinessTaxSearchHistoriesUseCase.execute(request)
+                }
+
+                val bankAccountDeferred = async {
+                    val request = SearchHistoryRequest(
+                        entityType = "bankAccount",
+                        page = 0,
+                        pageSize = 10
+                    )
+                    getBankAccountSearchHistoriesUseCase.execute(request)
+                }
+
+                val hotlineDeferred = async {
+                    val request = SearchHistoryRequest(
+                        entityType = "hotline",
+                        page = 0,
+                        pageSize = 10
+                    )
+                    getHotlineSearchHistoriesUseCase.execute(request)
+                }
+
+                // Xử lý kết quả profile
+                profileDeferred.await()
                     .onSuccess { response ->
-                        android.util.Log.d(
-                            "SearchViewModel",
-                            "Search histories for $entityType: ${response.data?.content?.size ?: 0} items"
-                        )
-
-
-                        when (entityType) {
-                            "profile" -> {
-                                _uiState.update {
-                                    it.copy(
-                                        profileHistories = response.data?.content ?: emptyList()
-                                    )
-                                }
-                                Log.d("khoa", _uiState.value.profileHistories.toString())
-                            }
-
-                            "bankAccount" -> {
-                                _uiState.update {
-                                    it.copy(
-                                        bankAccountHistories = response.data?.content ?: emptyList()
-                                    )
-                                }
-                            }
-
-                            "personalTaxProfile" -> {
-                                _uiState.update {
-                                    it.copy(
-                                        personalTaxHistories = response.data?.content ?: emptyList()
-                                    )
-                                }
-                            }
-
-                            "businessTaxProfile" -> {
-                                _uiState.update {
-                                    it.copy(
-                                        businessTaxHistories = response.data?.content ?: emptyList()
-                                    )
-                                }
-                            }
-                            "hotline" -> {
-                                _uiState.update {
-                                    it.copy(
-                                        hotlineHistories = response.data?.content ?: emptyList()
-                                    )
-                                }
-                            }
+                        _uiState.update {
+                            it.copy(
+                                profileHistories = response.data?.content ?: emptyList()
+                            )
                         }
                     }
                     .onFailure { error ->
-                        android.util.Log.e(
+                        Log.e(
                             "SearchViewModel",
-                            "Error getting search histories for $entityType: ${error.message}",
+                            "Error getting profile search histories: ${error.message}",
+                            error
+                        )
+                    }
+
+                // Xử lý kết quả personal tax
+                personalTaxDeferred.await()
+                    .onSuccess { response ->
+                        _uiState.update {
+                            it.copy(
+                                personalTaxHistories = response.data?.content ?: emptyList()
+                            )
+                        }
+                    }
+                    .onFailure { error ->
+                        Log.e(
+                            "SearchViewModel",
+                            "Error getting personal tax search histories: ${error.message}",
+                            error
+                        )
+                    }
+
+                // Xử lý kết quả business tax
+                businessTaxDeferred.await()
+                    .onSuccess { response ->
+                        _uiState.update {
+                            it.copy(
+                                businessTaxHistories = response.data?.content ?: emptyList()
+                            )
+                        }
+                    }
+                    .onFailure { error ->
+                        Log.e(
+                            "SearchViewModel",
+                            "Error getting business tax search histories: ${error.message}",
+                            error
+                        )
+                    }
+
+                // Xử lý kết quả bank account
+                bankAccountDeferred.await()
+                    .onSuccess { response ->
+                        _uiState.update {
+                            it.copy(
+                                bankAccountHistories = response.data?.content ?: emptyList()
+                            )
+                        }
+                    }
+                    .onFailure { error ->
+                        Log.e(
+                            "SearchViewModel",
+                            "Error getting bank account search histories: ${error.message}",
+                            error
+                        )
+                    }
+
+                // Xử lý kết quả hotline
+                hotlineDeferred.await()
+                    .onSuccess { response ->
+                        _uiState.update {
+                            it.copy(
+                                hotlineHistories = response.data?.content ?: emptyList()
+                            )
+                        }
+                    }
+                    .onFailure { error ->
+                        Log.e(
+                            "SearchViewModel",
+                            "Error getting hotline search histories: ${error.message}",
                             error
                         )
                     }
             }
+        }
+    }
+
+    // Lấy lịch sử tìm kiếm số điện thoại
+    fun getPhoneSearchHistories(page: Int = 0, pageSize: Int = 10) {
+        viewModelScope.launch {
+            val request = SearchHistoryRequest(
+                entityType = "phoneNumber",
+                page = page,
+                pageSize = pageSize
+            )
+            
+            getProfileSearchHistoriesUseCase.execute(request)
+                .onSuccess { response ->
+                    _uiState.update {
+                        it.copy(
+                            profileHistories = response.data?.content ?: emptyList()
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    Log.e(
+                        "SearchViewModel",
+                        "Error getting phone search histories: ${error.message}",
+                        error
+                    )
+                    _uiState.update {
+                        it.copy(errorMessage = "Lỗi khi tải lịch sử số điện thoại")
+                    }
+                }
+        }
+    }
+
+    // Lấy lịch sử tìm kiếm tài khoản ngân hàng
+    fun getBankAccountSearchHistories(page: Int = 0, pageSize: Int = 10) {
+        viewModelScope.launch {
+            val request = SearchHistoryRequest(
+                entityType = "bankAccount",
+                page = page,
+                pageSize = pageSize
+            )
+            
+            getBankAccountSearchHistoriesUseCase.execute(request)
+                .onSuccess { response ->
+                    _uiState.update {
+                        it.copy(
+                            bankAccountHistories = response.data?.content ?: emptyList()
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    Log.e(
+                        "SearchViewModel",
+                        "Error getting bank account search histories: ${error.message}",
+                        error
+                    )
+                    _uiState.update {
+                        it.copy(errorMessage = "Lỗi khi tải lịch sử tài khoản ngân hàng")
+                    }
+                }
+        }
+    }
+
+    // Lấy lịch sử tìm kiếm hotline
+    fun getHotlineSearchHistories(page: Int = 0, pageSize: Int = 10) {
+        viewModelScope.launch {
+            val request = SearchHistoryRequest(
+                entityType = "hotline",
+                page = page,
+                pageSize = pageSize
+            )
+            
+            getHotlineSearchHistoriesUseCase.execute(request)
+                .onSuccess { response ->
+                    _uiState.update {
+                        it.copy(
+                            hotlineHistories = response.data?.content ?: emptyList()
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    Log.e(
+                        "SearchViewModel",
+                        "Error getting hotline search histories: ${error.message}",
+                        error
+                    )
+                    _uiState.update {
+                        it.copy(errorMessage = "Lỗi khi tải lịch sử hotline")
+                    }
+                }
+        }
+    }
+
+    // Lấy lịch sử tìm kiếm MST cá nhân
+    fun getPersonalTaxSearchHistories(page: Int = 0, pageSize: Int = 10) {
+        viewModelScope.launch {
+            val request = SearchHistoryRequest(
+                entityType = "personalTaxProfile",
+                page = page,
+                pageSize = pageSize
+            )
+            
+            getPersonalTaxSearchHistoriesUseCase.execute(request)
+                .onSuccess { response ->
+                    _uiState.update {
+                        it.copy(
+                            personalTaxHistories = response.data?.content ?: emptyList()
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    Log.e(
+                        "SearchViewModel",
+                        "Error getting personal tax search histories: ${error.message}",
+                        error
+                    )
+                    _uiState.update {
+                        it.copy(errorMessage = "Lỗi khi tải lịch sử MST cá nhân")
+                    }
+                }
+        }
+    }
+
+    // Lấy lịch sử tìm kiếm MST doanh nghiệp
+    fun getBusinessTaxSearchHistories(page: Int = 0, pageSize: Int = 10) {
+        viewModelScope.launch {
+            val request = SearchHistoryRequest(
+                entityType = "businessTaxProfile",
+                page = page,
+                pageSize = pageSize
+            )
+            
+            getBusinessTaxSearchHistoriesUseCase.execute(request)
+                .onSuccess { response ->
+                    _uiState.update {
+                        it.copy(
+                            businessTaxHistories = response.data?.content ?: emptyList()
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    Log.e(
+                        "SearchViewModel",
+                        "Error getting business tax search histories: ${error.message}",
+                        error
+                    )
+                    _uiState.update {
+                        it.copy(errorMessage = "Lỗi khi tải lịch sử MST doanh nghiệp")
+                    }
+                }
+        }
+    }
+
+    // Refresh tất cả lịch sử tìm kiếm
+    fun refreshAllSearchHistories() {
+        getSearchHistories()
+    }
+
+    // Refresh lịch sử theo loại
+    fun refreshSearchHistoriesByType(entityType: String, page: Int = 0, pageSize: Int = 10) {
+        when (entityType) {
+            "phoneNumber" -> getPhoneSearchHistories(page, pageSize)
+            "bankAccount" -> getBankAccountSearchHistories(page, pageSize)
+            "hotline" -> getHotlineSearchHistories(page, pageSize)
+            "personalTaxProfile" -> getPersonalTaxSearchHistories(page, pageSize)
+            "businessTaxProfile" -> getBusinessTaxSearchHistories(page, pageSize)
+            else -> Log.w("SearchViewModel", "Unknown entity type: $entityType")
         }
     }
 
@@ -154,12 +397,12 @@ class SearchScreenViewModel @Inject constructor(
             _uiState.value.allContacts.filter { contact ->
                 // Tìm kiếm theo tên (không phân biệt hoa thường)
                 val nameMatches = contact.name?.lowercase()?.contains(cleanedQuery) == true
-                
+
                 // Tìm kiếm theo số điện thoại
                 val phoneMatches = contact.phoneNumbers.any { phone ->
                     phone.value.replace(" ", "").contains(cleanedQuery)
                 }
-                
+
                 // Trả về true nếu tìm thấy theo tên HOẶC số điện thoại
                 nameMatches || phoneMatches
             }
@@ -198,7 +441,7 @@ class SearchScreenViewModel @Inject constructor(
                     getMatchingContacts(event.query)
                 } else if (_uiState.value.selectedSegment == Seg.SMS) {
                     searchMessagesInDatabase(event.query)
-                } 
+                }
             }
 
             is SearchScreenEvent.OnSearchPhone -> {
@@ -270,14 +513,14 @@ class SearchScreenViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            
+
             val request = SearchPersonalTaxRequest(
                 keySearch = currentState.searchQuery
             )
-            
+
             searchPersonalTaxUseCase.execute(request)
                 .onSuccess { response ->
-                    _uiState.update { 
+                    _uiState.update {
                         it.copy(
                             isLoading = false,
                             searchPersonalTaxResults = response.data?.content ?: emptyList(),
@@ -286,7 +529,7 @@ class SearchScreenViewModel @Inject constructor(
                     }
                 }
                 .onFailure { error ->
-                    _uiState.update { 
+                    _uiState.update {
                         it.copy(
                             isLoading = false,
                             searchPersonalTaxResults = emptyList(),
@@ -303,14 +546,14 @@ class SearchScreenViewModel @Inject constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            
+
             val request = SearchBusinessTaxRequest(
                 keySearch = currentState.searchQuery
             )
-            
+
             searchBusinessTaxUseCase.execute(request)
                 .onSuccess { response ->
-                    _uiState.update { 
+                    _uiState.update {
                         it.copy(
                             isLoading = false,
                             searchBusinessTaxResults = response.data?.content ?: emptyList(),
@@ -319,7 +562,7 @@ class SearchScreenViewModel @Inject constructor(
                     }
                 }
                 .onFailure { error ->
-                    _uiState.update { 
+                    _uiState.update {
                         it.copy(
                             isLoading = false,
                             searchBusinessTaxResults = emptyList(),
@@ -556,11 +799,13 @@ class SearchScreenViewModel @Inject constructor(
     }
 
     private fun findContactNameByPhoneNumber(phoneNumber: String): String? {
-        val cleanedQuery = phoneNumber.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+        val cleanedQuery =
+            phoneNumber.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
 
         return state.value.allContacts.find { contact ->
             contact.phoneNumbers.any { phone ->
-                val cleanedPhone = phone.value.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+                val cleanedPhone =
+                    phone.value.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
                 cleanedPhone.contains(cleanedQuery) || cleanedQuery.contains(cleanedPhone)
             }
         }?.name
@@ -757,8 +1002,9 @@ class SearchScreenViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             // Kiểm tra xem searchQuery là chuỗi số hay chuỗi ký tự
-            val isNumeric = currentState.searchQuery.all { it.isDigit() || it == '+' || it == '-' || it == ' ' || it == '(' || it == ')' }
-            
+            val isNumeric =
+                currentState.searchQuery.all { it.isDigit() || it == '+' || it == '-' || it == ' ' || it == '(' || it == ')' }
+
             val request = if (isNumeric) {
                 // Nếu là chuỗi số (có thể chứa ký tự đặc biệt của số điện thoại)
                 SearchHotlineRequest(

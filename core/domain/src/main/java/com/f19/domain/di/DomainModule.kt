@@ -27,9 +27,19 @@ import com.f19.domain.usecase.contact.impl.GetBlockedContactsImpl
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
 import com.f19.domain.usecase.search.GetSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetProfileSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetBankAccountSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetPersonalTaxSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetBusinessTaxSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetHotlineSearchHistoriesUseCase
 import com.f19.domain.usecase.search.SearchBankAccountUseCase
 import com.f19.domain.usecase.search.SearchPhoneUseCase
 import com.f19.domain.usecase.search.impl.GetSearchHistoriesUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetProfileSearchHistoriesUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetBankAccountSearchHistoriesUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetPersonalTaxSearchHistoriesUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetBusinessTaxSearchHistoriesUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetHotlineSearchHistoriesUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchBankAccountUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchPhoneUseCaseImpl
 import com.f19.domain.usecase.search.SearchBusinessTaxUseCase
@@ -126,7 +136,9 @@ import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
 import com.f19.domain.usecase.contact.GetContactsStatusUseCase
 import com.f19.domain.usecase.contact.impl.CreateNotSpamFeedbackUseCaseImpl
 import com.f19.domain.usecase.contact.impl.GetContactsStatusUseCaseImpl
+import com.f19.domain.usecase.search.CreateSearchHistoryUseCase
 import com.f19.domain.usecase.search.SearchHotlineUseCase
+import com.f19.domain.usecase.search.impl.CreateSearchHistoryUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchHotlineUseCaseImpl
 
 @Module
@@ -405,6 +417,41 @@ object DomainModule {
 
     @Singleton
     @Provides
+    fun provideGetProfileSearchHistoriesUseCase(
+        searchRepository: SearchRepository,
+    ): GetProfileSearchHistoriesUseCase =
+        GetProfileSearchHistoriesUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetBankAccountSearchHistoriesUseCase(
+        searchRepository: SearchRepository,
+    ): GetBankAccountSearchHistoriesUseCase =
+        GetBankAccountSearchHistoriesUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetPersonalTaxSearchHistoriesUseCase(
+        searchRepository: SearchRepository,
+    ): GetPersonalTaxSearchHistoriesUseCase =
+        GetPersonalTaxSearchHistoriesUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetBusinessTaxSearchHistoriesUseCase(
+        searchRepository: SearchRepository,
+    ): GetBusinessTaxSearchHistoriesUseCase =
+        GetBusinessTaxSearchHistoriesUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetHotlineSearchHistoriesUseCase(
+        searchRepository: SearchRepository,
+    ): GetHotlineSearchHistoriesUseCase =
+        GetHotlineSearchHistoriesUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
     fun provideSearchBusinessTaxUseCase(
         searchRepository: SearchRepository,
     ): SearchBusinessTaxUseCase =
@@ -513,4 +560,11 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): SearchHotlineUseCase =
         SearchHotlineUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideCreateSearchHistoryUseCase(
+        searchRepository: SearchRepository,
+    ): CreateSearchHistoryUseCase =
+        CreateSearchHistoryUseCaseImpl(searchRepository)
 }

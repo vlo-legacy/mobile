@@ -1,11 +1,15 @@
 package com.f19.remote.search
 
+import com.f19.model.request.CreateSearchHistoryRequest
 import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchBusinessTaxRequest
 import com.f19.model.request.SearchHistoryRequest
 import com.f19.model.request.SearchHotlineRequest
 import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
+import com.f19.model.response.BusinessTaxDetailResponse
+import com.f19.model.response.CreateSearchHistoryResponse
+import com.f19.model.response.PersonalTaxDetailResponse
 import com.f19.model.response.PhoneNumberInfo
 import com.f19.model.response.SearchBankAccountResponse
 import com.f19.model.response.SearchBusinessTaxResponse
@@ -13,6 +17,7 @@ import com.f19.model.response.SearchHistoryResponse
 import com.f19.model.response.SearchHotlineResponse
 import com.f19.model.response.SearchPersonalTaxResponse
 import com.f19.model.response.SearchPhoneNumberResponse
+import com.f19.model.response.TaxSearchHistoryResponse
 
 interface SearchRepository {
     suspend fun searchPhoneNumbers(
@@ -27,6 +32,26 @@ interface SearchRepository {
         request: SearchHistoryRequest
     ): SearchHistoryResponse
 
+    suspend fun getProfileSearchHistories(
+        request: SearchHistoryRequest
+    ): SearchHistoryResponse
+
+    suspend fun getBankAccountSearchHistories(
+        request: SearchHistoryRequest
+    ): SearchHistoryResponse
+
+    suspend fun getPersonalTaxSearchHistories(
+        request: SearchHistoryRequest
+    ): TaxSearchHistoryResponse
+
+    suspend fun getBusinessTaxSearchHistories(
+        request: SearchHistoryRequest
+    ): TaxSearchHistoryResponse
+
+    suspend fun getHotlineSearchHistories(
+        request: SearchHistoryRequest
+    ): SearchHistoryResponse
+
     suspend fun searchPersonalTax(
         request: SearchPersonalTaxRequest
     ): SearchPersonalTaxResponse
@@ -37,13 +62,17 @@ interface SearchRepository {
 
     suspend fun getPersonalTaxById(
         id: String
-    ): SearchPersonalTaxResponse
+    ): PersonalTaxDetailResponse
 
     suspend fun getBusinessTaxById(
         id: String
-    ): SearchBusinessTaxResponse
+    ): BusinessTaxDetailResponse
 
     suspend fun searchHotlines(
         request: SearchHotlineRequest
     ): SearchHotlineResponse
+
+    suspend fun createSearchHistory(
+        request: CreateSearchHistoryRequest
+    ): CreateSearchHistoryResponse
 }

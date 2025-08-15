@@ -40,6 +40,11 @@ fun SearchBankAccountDetailScreen(
     bankAccountInfo:BankAccountInfo?
 ) {
 
+    LaunchedEffect(bankAccountInfo) {
+        viewModel.init(bankAccountInfo)
+    }
+
+    val uiState by viewModel.state.collectAsState()
     val scrollState = rememberScrollState()
     Scaffold(
         topBar = {
@@ -77,7 +82,7 @@ fun SearchBankAccountDetailScreen(
             )
             Spacer(modifier = Modifier.size(16.dp))
             Text(
-                text = "Trần Quang Nam",
+                text = bankAccountInfo?.name ?: "...",
                 style = TextStyle(
                     fontSize = 20.sp,
                     lineHeight = 26.sp,
@@ -90,10 +95,12 @@ fun SearchBankAccountDetailScreen(
             Spacer(modifier = Modifier.size(24.dp))
             InfoListCard(
                 items = listOf(
-                    InfoListItem("Chủ tài khoản", "Trần Quang Nam"),
-                    InfoListItem("Ngân hàng", "VP Bank"),
-                    InfoListItem("Số Tài khoản", "0988819305"),
-                    InfoListItem("Quốc Gia", "Việt Nam")
+                    InfoListItem("Chủ tài khoản", bankAccountInfo?.name ?: "..."),
+                    InfoListItem("Ngân hàng", bankAccountInfo?.bank_name ?: "..."),
+                    InfoListItem("Mã ngân hàng", bankAccountInfo?.bank_code ?: "..."),
+                    InfoListItem("Số Tài khoản", bankAccountInfo?.number ?: "..."),
+                    InfoListItem("Swift Code", bankAccountInfo?.bank_swift_code ?: "..."),
+                    InfoListItem("Loại tài khoản", bankAccountInfo?.type?.toString() ?: "...")
                 ),
                 titleTextStyle = TextStyle(
                     fontSize = 12.sp,

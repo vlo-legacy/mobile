@@ -41,6 +41,11 @@ fun SearchPhoneDetailScreen(
     phoneInfo: PhoneNumberInfo? = null
 ) {
 
+    LaunchedEffect(phoneInfo) {
+        viewModel.init(phoneInfo)
+    }
+
+    val uiState by viewModel.state.collectAsState()
     val scrollState = rememberScrollState()
     Scaffold(
         topBar = {
@@ -78,7 +83,7 @@ fun SearchPhoneDetailScreen(
             )
             Spacer(modifier = Modifier.size(16.dp))
             Text(
-                text = "Trần Quang Nam",
+                text = phoneInfo?.name ?: "...",
                 style = TextStyle(
                     fontSize = 20.sp,
                     lineHeight = 26.sp,
@@ -91,11 +96,12 @@ fun SearchPhoneDetailScreen(
             Spacer(modifier = Modifier.size(24.dp))
             InfoListCard(
                 items = listOf(
-                    InfoListItem("Số điện thoại", "0988819305"),
-                    InfoListItem("Tên riêng", "Lừa đảo bán sang"),
-                    InfoListItem("Tên đăng ký", "Công ty TNHH Orange"),
-                    InfoListItem("Phân Loại", "Cá Nhân"),
-                    InfoListItem("Quốc Gia", "Việt Nam")
+                    InfoListItem("Số điện thoại", phoneInfo?.number ?: "..."),
+                    InfoListItem("Tên riêng", phoneInfo?.name ?: "..."),
+                    InfoListItem("Tên đăng ký", phoneInfo?.name_id ?: "..."),
+                    InfoListItem("Phân Loại", phoneInfo?.classification ?: "..."),
+                    InfoListItem("Loại điện thoại", phoneInfo?.phone_type ?: "..."),
+                    InfoListItem("Loại spam", phoneInfo?.spam_type ?: "...")
                 ),
                 titleTextStyle = TextStyle(
                     fontSize = 12.sp,

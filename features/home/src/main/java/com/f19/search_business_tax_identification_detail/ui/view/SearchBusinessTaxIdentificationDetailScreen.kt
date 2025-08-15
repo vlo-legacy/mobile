@@ -42,7 +42,7 @@ import java.util.*
 fun SearchBusinessTaxIdentificationDetailScreen(
     navController: NavController,
     viewModel: SearchBusinessTaxIdentificationDetailViewModel,
-    taxBusinessInfo: BusinessTaxInfo?,
+    taxId: String,
     snackbarViewModel: AppSnackbarViewModel
 ) {
 
@@ -50,8 +50,8 @@ fun SearchBusinessTaxIdentificationDetailScreen(
     val uiState by viewModel.state.collectAsState()
     
     // Gọi init khi màn hình được tạo
-    LaunchedEffect(taxBusinessInfo?.id) {
-        viewModel.init(taxBusinessInfo?.id)
+    LaunchedEffect(taxId) {
+        viewModel.init(taxId)
     }
 
     val successMessage by remember {
@@ -85,7 +85,7 @@ fun SearchBusinessTaxIdentificationDetailScreen(
     }
     
     // Sử dụng dữ liệu từ API nếu có, nếu không thì dùng dữ liệu truyền vào
-    val displayTaxInfo = uiState.taxInfo ?: taxBusinessInfo
+    val displayTaxInfo = uiState.taxInfo
 
     LoadingOverlay(isLoading = uiState.isLoading, title = "Loading ..."){
         Scaffold(

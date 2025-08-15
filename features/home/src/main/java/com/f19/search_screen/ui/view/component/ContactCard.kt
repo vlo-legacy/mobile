@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.sp
 import com.f19.call.model.contacts.Contact
 import com.f19.diler_screen.ui.view.compose.HighlightedPhoneNumber
 import com.f19.resource.R
-import com.f19.search_screen.ui.view.screen.ContactItem
 import fzPoppins
 import kotlin.Unit
 

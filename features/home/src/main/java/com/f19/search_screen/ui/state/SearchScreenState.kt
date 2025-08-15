@@ -8,6 +8,8 @@ import com.f19.model.response.HotlineInfo
 import com.f19.model.response.SearchHistoryItem
 import com.f19.chat.search_message.state.MessageSearchResult
 import com.f19.model.response.BusinessTaxInfo
+import com.f19.model.response.TaxSearchHistoryItem
+import com.f19.model.response.TaxSearchHistoryResponse
 
 data class SearchScreenState (
     val searchQuery: String = "",
@@ -39,8 +41,8 @@ data class SearchScreenState (
     // Search histories cho từng entityType
     val profileHistories: List<SearchHistoryItem> = emptyList(),
     val bankAccountHistories: List<SearchHistoryItem> = emptyList(),
-    val personalTaxHistories: List<SearchHistoryItem> = emptyList(),
-    val businessTaxHistories: List<SearchHistoryItem> = emptyList(),
+    val personalTaxHistories: List<TaxSearchHistoryItem> = emptyList(),
+    val businessTaxHistories: List<TaxSearchHistoryItem> = emptyList(),
     val hotlineHistories: List<SearchHistoryItem> = emptyList(),
 )
 

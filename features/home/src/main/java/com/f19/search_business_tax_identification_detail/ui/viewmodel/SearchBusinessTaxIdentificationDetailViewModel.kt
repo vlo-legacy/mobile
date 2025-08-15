@@ -2,6 +2,7 @@ package com.f19.search_business_tax_identification_detail.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.model.Events
 import com.f19.domain.usecase.search.GetBusinessTaxByIdUseCase
 import com.f19.search_business_tax_identification_detail.ui.state.SearchBusinessTaxIdentificationDetailState
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -9,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 @HiltViewModel
@@ -34,10 +36,11 @@ class SearchBusinessTaxIdentificationDetailViewModel @Inject constructor(
                     _uiState.update { 
                         it.copy(
                             isLoading = false,
-                            taxInfo = response.data?.content?.firstOrNull(),
+                            taxInfo = response.data,
                             errorMessage = null
                         )
                     }
+                    EventBus.getDefault().post(Events.RefreshSearchHistory)
                 }
                 .onFailure { error ->
                     _uiState.update { 

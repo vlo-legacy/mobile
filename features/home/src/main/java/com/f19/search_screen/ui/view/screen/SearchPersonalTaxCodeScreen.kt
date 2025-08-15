@@ -32,18 +32,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.f19.model.response.SearchHistoryItem
+import com.f19.model.response.TaxSearchHistoryItem
 import com.f19.model.response.getPersonalTaxMetadata
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
+import com.f19.search_screen.ui.view.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.NoSearchBox
 import com.f19.search_screen.ui.view.component.TaxCodeCard
-import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import fzPoppins
 
 @Composable
 fun SearchPersonalTaxCodeScreen(
     state: SearchScreenState,
-    onDetail: (SearchDetailInfo?) -> Unit = {}
+    onDetail: (SearchDetailInfo?) -> Unit = {},
+    onHistoryDetail:(TaxSearchHistoryItem?) -> Unit = {}
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -80,7 +82,7 @@ fun SearchPersonalTaxCodeScreen(
                         ) {
                             items(state.personalTaxHistories) { personalTax ->
                                 SearchPersonalTaxCodeHistoryCard(
-                                    onDetail = { detailInfo -> onDetail(detailInfo) },
+                                    onDetail = { detailInfo -> onHistoryDetail(personalTax) },
                                     searchPersonalTaxCodeHistory = personalTax
                                 )
                             }
@@ -127,14 +129,12 @@ fun SearchPersonalTaxCodeScreen(
 }
 
 @Composable
-fun SearchPersonalTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistoryItem, onDetail: (SearchDetailInfo?) -> Unit) {
+fun SearchPersonalTaxCodeHistoryCard(searchPersonalTaxCodeHistory: TaxSearchHistoryItem, onDetail: (TaxSearchHistoryItem?) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp).clickable{
-                // Lấy TaxInfo từ metadata
-                val taxInfo = searchPersonalTaxCodeHistory.getPersonalTaxMetadata()
-                onDetail(SearchDetailInfo.TaxDetail(taxInfo?.data))
+                onDetail(searchPersonalTaxCodeHistory)
             },
     ){
         Row(

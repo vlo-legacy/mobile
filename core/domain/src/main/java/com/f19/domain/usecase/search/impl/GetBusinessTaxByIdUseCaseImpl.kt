@@ -9,12 +9,12 @@ import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.Status
 import retrofit2.HttpException
 import javax.inject.Inject
-
+import com.f19.model.response.BusinessTaxDetailResponse
 class GetBusinessTaxByIdUseCaseImpl @Inject constructor(
     private val repo: SearchRepository
 ) : GetBusinessTaxByIdUseCase {
 
-    override suspend fun execute(id: String): Result<SearchBusinessTaxResponse> {
+    override suspend fun execute(id: String): Result<BusinessTaxDetailResponse> {
         return try {
             val response = repo.getBusinessTaxById(id)
             Result.success(response)

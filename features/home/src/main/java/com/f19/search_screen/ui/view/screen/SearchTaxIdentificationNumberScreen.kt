@@ -31,22 +31,21 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.f19.model.response.SearchBusinessTaxResponse
 import com.f19.model.response.SearchHistoryItem
+import com.f19.model.response.TaxSearchHistoryItem
 import com.f19.model.response.getBusinessTaxMetadata
-import com.f19.model.response.getPersonalTaxMetadata
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
+import com.f19.search_screen.ui.view.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.NoSearchBox
-import com.f19.search_screen.ui.view.component.TaxCodeCard
-import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.TaxCodeBusinessCard
 import fzPoppins
 
 @Composable
 fun SearchTaxIdentificationNumberScreen(
     state: SearchScreenState,
-    onDetail: (SearchDetailInfo?) -> Unit = {}
+    onDetail: (SearchDetailInfo?) -> Unit = {},
+    onHistoryDetail:(TaxSearchHistoryItem?) -> Unit = {}
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -83,7 +82,7 @@ fun SearchTaxIdentificationNumberScreen(
                         ) {
                             items(state.businessTaxHistories) { personalTax ->
                                 SearchBusinessTaxCodeHistoryCard(
-                                    onDetail = { detailInfo -> onDetail(detailInfo) },
+                                    onDetail = { detailInfo -> onHistoryDetail(personalTax) },
                                     searchPersonalTaxCodeHistory = personalTax
                                 )
                             }
@@ -118,14 +117,12 @@ fun SearchTaxIdentificationNumberScreen(
 }
 
 @Composable
-fun SearchBusinessTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistoryItem, onDetail: (SearchDetailInfo?) -> Unit) {
+fun SearchBusinessTaxCodeHistoryCard(searchPersonalTaxCodeHistory: TaxSearchHistoryItem, onDetail: (TaxSearchHistoryItem?) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(48.dp).clickable{
-                // Lấy BusinessTaxInfo từ metadata
-                val businessTaxInfo = searchPersonalTaxCodeHistory.getBusinessTaxMetadata()
-                onDetail(SearchDetailInfo.BusinessTaxDetail(businessTaxInfo?.data))
+                onDetail(searchPersonalTaxCodeHistory)
             },
     ){
         Row(

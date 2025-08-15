@@ -40,14 +40,14 @@ import java.util.*
 fun SearchPersonalTaxIdentificationDetailScreen(
     navController: NavController,
     viewModel: SearchPersonalTaxIdentificationDetailViewModel,
-    taxPersonalInfo: TaxInfo?,
+    taxId: String?,
     snackbarViewModel: AppSnackbarViewModel
 ) {
     val scrollState = rememberScrollState()
     val uiState by viewModel.state.collectAsState()
 
-    LaunchedEffect(taxPersonalInfo?.id) {
-        viewModel.init(taxPersonalInfo?.id)
+    LaunchedEffect(taxId) {
+        viewModel.init(taxId)
     }
 
     val successMessage by remember {
@@ -81,7 +81,7 @@ fun SearchPersonalTaxIdentificationDetailScreen(
     }
     
     // Sử dụng dữ liệu từ API nếu có, nếu không thì dùng dữ liệu truyền vào
-    val displayTaxInfo = uiState.taxInfo ?: taxPersonalInfo
+    val displayTaxInfo = uiState.taxInfo
     
     Scaffold(
         topBar = {
