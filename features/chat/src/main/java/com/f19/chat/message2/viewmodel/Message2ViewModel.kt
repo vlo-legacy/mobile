@@ -385,27 +385,41 @@ class Message2ViewModel @Inject constructor(
                 
                 val participants = loadParticipants(threadIdLong)
                 
-                // Load messages từ cache trước, sau đó từ SMS database
-                var messages = loadMessagesFromCache(threadIdLong)
+                // Load cached messages trước (giống Messages app)
+                val cachedMessages = loadMessagesFromCache(threadIdLong)
+                val cachedHashCode = cachedMessages.hashCode()
                 
-                if (messages.isEmpty()) {
-                    // Nếu không có cache, load từ SMS database
-                    val allSmsMessages = loadMessagesFromDatabase(threadIdLong, -1) // -1 = load ban đầu với LIMIT
-                    
-                    // Giống Messages app: chỉ giới hạn 30 tin nhắn ban đầu, không giới hạn khi load thêm
-                    if (allSmsMessages.size > com.f19.local.repository.MessageRepository.MESSAGES_LIMIT) {
-                        messages = allSmsMessages.takeLast(com.f19.local.repository.MessageRepository.MESSAGES_LIMIT)
-                    } else {
-                        messages = allSmsMessages
-                    }
-                    
-                    // Chỉ cache 30 tin nhắn gần nhất để tránh duplicate
-                    if (messages.isNotEmpty()) {
-                        cacheMessages(messages)
-                    }
+                android.util.Log.d("Message2ViewModel", "Cached messages count: ${cachedMessages.size}, hashCode: $cachedHashCode")
+                
+                // Load fresh messages từ SMS database (giống Messages app)
+                val freshMessages = loadMessagesFromDatabase(threadIdLong, -1) // -1 = load ban đầu với LIMIT
+                val freshHashCode = freshMessages.hashCode()
+                
+                android.util.Log.d("Message2ViewModel", "Fresh messages count: ${freshMessages.size}, hashCode: $freshHashCode")
+                
+                // So sánh hashCode như Messages app gốc
+                val messages = if (cachedMessages.isNotEmpty() && 
+                    participants.isNotEmpty() && 
+                    cachedHashCode == freshHashCode) {
+                    // Messages không thay đổi, dùng cache
+                    android.util.Log.d("Message2ViewModel", "Using cached messages (no changes detected)")
+                    cachedMessages.sortedBy { it.timestamp }
                 } else {
-                    // Nếu có cache, giống Messages app: sắp xếp theo thời gian tăng dần
-                    messages = messages.sortedBy { it.timestamp }
+                    // Messages có thay đổi, dùng fresh data và update cache
+                    android.util.Log.d("Message2ViewModel", "Using fresh messages (changes detected)")
+                    
+                    val finalMessages = if (freshMessages.size > com.f19.local.repository.MessageRepository.MESSAGES_LIMIT) {
+                        freshMessages.takeLast(com.f19.local.repository.MessageRepository.MESSAGES_LIMIT)
+                    } else {
+                        freshMessages
+                    }
+                    
+                    // Update cache với messages mới
+                    if (finalMessages.isNotEmpty()) {
+                        cacheMessages(finalMessages)
+                    }
+                    
+                    finalMessages.sortedBy { it.timestamp }
                 }
                 
                 // Cập nhật state
@@ -808,11 +822,22 @@ class Message2ViewModel @Inject constructor(
             android.util.Log.w("Message2ViewModel", "MMS cursor is null")
         }
         
-        android.util.Log.d("Message2ViewModel", "Total messages loaded: ${messages.size}")
+        android.util.Log.d("Message2ViewModel", "Total raw messages loaded: ${messages.size}")
         
-        // Giống Messages app: chỉ giới hạn 30 tin nhắn ban đầu, không giới hạn khi load thêm
-        // Sắp xếp theo thời gian tăng dần (cũ → mới)
-        return messages.sortedBy { it.timestamp }
+        // Filter và sort giống Messages app gốc
+        val filteredMessages = messages
+            .filter { it.senderPhoneNumber.isNotEmpty() } // Filter empty addresses
+            .sortedWith(compareBy<Message> { it.timestamp }.thenBy { it.id }) // Sort by date + id để consistent
+        
+        // Chỉ lấy 30 tin nhắn cuối cùng cho initial load (giống Messages app)
+        val finalMessages = if (dateFrom == -1L && filteredMessages.size > 30) {
+            filteredMessages.takeLast(30)
+        } else {
+            filteredMessages
+        }
+        
+        android.util.Log.d("Message2ViewModel", "Final messages after filter+sort: ${finalMessages.size}")
+        return finalMessages
     }
 
     private fun createMessageFromCursor(cursor: Cursor, threadId: Long): Message {
@@ -982,12 +1007,41 @@ class Message2ViewModel @Inject constructor(
                 // Clear message content after sending
                 _state.update { it.copy(messageText = "") }
                 
+                // Thêm tin nhắn mới vào UI ngay lập tức (giống Messages app gốc)
+                android.util.Log.d("Message2ViewModel", "Adding sent message to UI immediately...")
+                val newMessage = Message(
+                    id = System.currentTimeMillis(), // Temporary ID
+                    content = content,
+                    timestamp = System.currentTimeMillis() / 1000,
+                    isFromMe = true,
+                    threadId = state.value.threadId,
+                    senderName = "", // Sẽ được set sau
+                    senderPhoneNumber = participants.first(),
+                    attachment = null,
+                    isRead = true,
+                    isScheduled = false,
+                    scheduledTime = 0,
+                    subscriptionId = -1,
+                    messageType = MessageType.SMS
+                )
+                
+                // Thêm vào messages và trigger scroll to bottom
+                _state.update { currentState ->
+                    currentState.copy(
+                        messages = currentState.messages + newMessage,
+                        shouldScrollToBottom = true // Trigger scroll to bottom
+                    )
+                }
+                
+                android.util.Log.d("Message2ViewModel", "New message added to UI: ${newMessage.content}")
+                android.util.Log.d("Message2ViewModel", "Total messages in UI: ${state.value.messages.size}")
+                
                 // Save sent message to database
                 android.util.Log.d("Message2ViewModel", "Saving sent message to database...")
                 saveSentMessageToDatabase(content, participants.first())
                 
-                android.util.Log.d("Message2ViewModel", "Refreshing messages to show sent message...")
-                // Refresh messages to show the sent message
+                // Backup: Cũng gọi refreshMessages() để đảm bảo sync với database
+                android.util.Log.d("Message2ViewModel", "Backup refresh messages...")
                 refreshMessages()
                 
                 android.util.Log.d("Message2ViewModel", "=== SEND MESSAGE SUCCESS ===")

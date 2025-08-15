@@ -304,9 +304,26 @@ fun Message2Screen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                                                        // Test EventBus button
+                            IconButton(
+                                modifier = Modifier
+                                    .padding(horizontal = 3.dp)
+                                    .size(24.dp),
+                                onClick = { 
+                                    android.util.Log.d("Message2Screen", "Testing EventBus manually...")
+                                    viewModel.postRefreshEvent()
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Refresh,
+                                    contentDescription = "Test EventBus",
+                                    tint = Color.Blue
+                                )
+                            }
+                            
                             // Menu overflow
                             var showMenu by remember { mutableStateOf(false) }
-
+                            
                             Box {
                                 IconButton(
                                     modifier = Modifier
