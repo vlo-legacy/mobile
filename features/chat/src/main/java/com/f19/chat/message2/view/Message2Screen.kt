@@ -2,6 +2,8 @@ package com.f19.chat.message2.view
 
 import android.annotation.SuppressLint
 import android.net.Uri
+import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.launch
@@ -20,7 +22,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -34,7 +35,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -46,11 +46,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.compose.ui.res.painterResource
 import com.f19.chat.message.view.widget.EmojiPicker
+import com.f19.chat.message.view.widget.MessageDropdownMenuItems
 import com.f19.chat.message2.viewmodel.Message2ViewModel
-import com.f19.chat.message2.state.Message2State
 import com.f19.chat.message2.event.Message2Event
+import com.f19.common.BlockedNumbersManager.isNumberBlocked
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.constants.DeviceUtils
+import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
@@ -82,7 +84,7 @@ fun Message2Screen(
     var showRenameDialog by remember { mutableStateOf(false) }
     var showContactDialog by remember { mutableStateOf(false) }
     var showEmojiPicker by remember { mutableStateOf(false) }
-    
+    var showDropdownMenu by remember { mutableStateOf(false) }
     var messageText by remember { mutableStateOf("") }
     var isAttachmentPickerVisible by remember { mutableStateOf(false) }
     
@@ -195,6 +197,10 @@ fun Message2Screen(
             if (state.isSelectionMode) {
                 // Selection mode top bar
                 TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.White,
+                        titleContentColor = Color.White
+                    ),
                     title = {
                         Text(
                             text = "${state.selectedMessages.size} mục",
@@ -218,42 +224,34 @@ fun Message2Screen(
                     actions = {
                         // Select all button
                         IconButton(
-                            onClick = { viewModel.onEvent(Message2Event.SelectAllMessages) }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.SelectAll,
-                                contentDescription = "Chọn tất cả",
-                                tint = Color.Black
-                            )
-                        }
-                        
-                        // Deselect all button
-                        IconButton(
-                            onClick = { viewModel.onEvent(Message2Event.DeselectAllMessages) }
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Clear,
-                                contentDescription = "Bỏ chọn tất cả",
-                                tint = Color.Black
-                            )
-                        }
-                        
-                        // Delete selected messages button
-                        IconButton(
+                            modifier = Modifier
+                                .padding(horizontal = 3.dp)
+                                .size(20.dp),
                             onClick = {
-                                // TODO: Show delete confirmation dialog
-                                state.selectedMessages.forEach { messageId ->
-                                    viewModel.onEvent(Message2Event.DeleteMessage(messageId))
-                                }
-                                viewModel.onEvent(Message2Event.ToggleSelectionMode)
                             }
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Delete,
-                                contentDescription = "Xóa tin nhắn đã chọn",
-                                tint = Color.Red
+                                painter = painterResource(id = R.drawable.ic_check_star),
+                                contentDescription = "Xóa",
+                                tint = Color.Black
                             )
                         }
+                        Spacer(Modifier.width(4.dp))
+                        IconButton(
+                            modifier = Modifier
+                                .padding(horizontal = 3.dp)
+                                .size(20.dp),
+                            onClick = {
+                            }
+                        ) {
+                            Icon(
+                                painter = painterResource(id = if (state.selectedMessages.size==state.messages.size) R.drawable.ic_select else R.drawable.ic_deselect),
+                                contentDescription = "Chọn",
+                                tint = if (state.selectedMessages.size==state.messages.size)  Color(0xFF24A85D) else Color.Black,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
                     }
                 )
             } else {
@@ -285,38 +283,6 @@ fun Message2Screen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            // Call button
-                            IconButton(
-                                modifier = Modifier
-                                    .padding(horizontal = 3.dp)
-                                    .size(24.dp),
-                                onClick = {
-                                    // TODO: Implement call functionality
-                                }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Call,
-                                    contentDescription = "Gọi điện",
-                                    tint = Color.Black
-                                )
-                            }
-                            
-                            // Video call button
-                            IconButton(
-                                modifier = Modifier
-                                    .padding(horizontal = 3.dp)
-                                    .size(24.dp),
-                                onClick = {
-                                    // TODO: Implement video call functionality
-                                }
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.VideoCall,
-                                    contentDescription = "Gọi video",
-                                    tint = Color.Black
-                                )
-                            }
-                            
                             // Menu overflow
                             var showMenu by remember { mutableStateOf(false) }
                             
@@ -339,40 +305,17 @@ fun Message2Screen(
                                     onDismissRequest = { showMenu = false },
                                     containerColor = Color.White
                                 ) {
-                                    DropdownMenuItem(
-                                        text = { Text("Chi tiết cuộc trò chuyện") },
-                                        onClick = {
-                                            showMenu = false
-                                            // TODO: Navigate to conversation details
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Đổi tên") },
-                                        onClick = {
-                                            showMenu = false
-                                            showRenameDialog = true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Chặn số") },
-                                        onClick = {
-                                            showMenu = false
-                                            showBlockDialog = true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Xóa cuộc trò chuyện") },
-                                        onClick = {
-                                            showMenu = false
-                                            showDeleteDialog = true
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text("Kiểm tra SMS mặc định") },
-                                        onClick = {
-                                            showMenu = false
-                                            viewModel.onEvent(Message2Event.CheckDefaultSmsApp)
-                                        }
+                                    MessageDropdownMenuItems(
+                                        onItemClick = {
+                                            showDropdownMenu = false
+                                            Log.d("MessageTopBar", "Menu item clicked")
+                                        },
+                                        onBlockNumber = {
+
+                                        },
+                                        onUnblockNumber = {
+
+                                        },
                                     )
                                 }
                             }
@@ -416,7 +359,6 @@ fun Message2Screen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFFF5F5F5))
             ) {
                 // Danh sách tin nhắn
                 LazyColumn(
@@ -602,7 +544,7 @@ fun MessageItem(
     onSelectionChange: ((Boolean) -> Unit)? = null
 ) {
     val alignment = if (isFromMe) Alignment.End else Alignment.Start
-    val backgroundColor = if (isFromMe) Color(0xFFDCF8C6) else Color.White
+    val backgroundColor = if (isFromMe) Color(0xFFD0FECF) else Color(0xFFF4F4F4)
     val textColor = if (isFromMe) Color.Black else Color.Black
     
     // State for long press feedback
