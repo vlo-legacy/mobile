@@ -52,6 +52,7 @@ import com.f19.chat.message.view.widget.MessageDropdownMenuItems
 import com.f19.chat.message2.viewmodel.Message2ViewModel
 import com.f19.chat.message2.state.Message2State
 import com.f19.chat.message2.event.Message2Event
+import com.f19.common.Events
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.constants.DeviceUtils
 import fzPoppins

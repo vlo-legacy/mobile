@@ -7,7 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Telephony
 import android.util.Log
-import com.f19.chat.message2.model.Events
+import com.f19.common.Events
 import org.greenrobot.eventbus.EventBus
 
 class SmsReceiver : BroadcastReceiver() {

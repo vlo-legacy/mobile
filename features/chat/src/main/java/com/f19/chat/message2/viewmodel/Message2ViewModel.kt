@@ -15,7 +15,7 @@ import com.f19.chat.message2.event.Message2Event
 import com.f19.chat.message2.model.Message
 import com.f19.chat.message2.model.MessageAttachment
 import com.f19.chat.message2.model.MessageType
-import com.f19.chat.message2.model.Events
+import com.f19.common.Events
 import com.f19.chat.message2.state.Message2State
 import com.f19.common.utils.isDefaultSmsApp
 import org.greenrobot.eventbus.EventBus
