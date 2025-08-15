@@ -60,6 +60,82 @@ import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.*
 
+// Constants for message grouping
+private const val MIN_DATE_TIME_DIFF_SECS = 300L // 5 minutes threshold for grouping messages
+private const val MIN_DATE_TIME_DIFF_DAYS = 86400L // 1 day threshold for date headers
+
+// Sealed class for different types of thread items
+sealed class ThreadItem {
+    data class MessageItem(val message: com.f19.chat.message2.model.Message) : ThreadItem()
+    data class DateHeader(val date: Long, val displayText: String) : ThreadItem()
+    data class TimeDivider(val timestamp: Long, val displayText: String) : ThreadItem()
+}
+
+// Function to process messages and create ThreadItems with date headers and time dividers
+private fun processMessagesForThread(messages: List<com.f19.chat.message2.model.Message>): List<ThreadItem> {
+    if (messages.isEmpty()) return emptyList()
+    
+    val threadItems = mutableListOf<ThreadItem>()
+    var prevDate = 0L
+    var prevTime = 0L
+    var prevIsFromMe: Boolean? = null
+    
+    messages.forEachIndexed { index, message ->
+        val messageDate = message.timestamp
+        val messageTime = message.timestamp
+        
+        // Add date header if it's a new day
+        if (index == 0 || messageDate - prevDate >= MIN_DATE_TIME_DIFF_DAYS) {
+            threadItems.add(ThreadItem.DateHeader(messageDate, formatDateHeader(messageDate)))
+            prevDate = messageDate
+        }
+        
+        // Add time divider if there's a significant time gap or different sender
+        val isDifferentSender = prevIsFromMe != null && prevIsFromMe != message.isFromMe
+        if (index > 0 && (messageTime - prevTime >= MIN_DATE_TIME_DIFF_SECS || isDifferentSender)) {
+            threadItems.add(ThreadItem.TimeDivider(messageTime, formatTimeDivider(messageTime)))
+        }
+        
+        // Add the message
+        threadItems.add(ThreadItem.MessageItem(message))
+        
+        prevTime = messageTime
+        prevIsFromMe = message.isFromMe
+    }
+    
+    return threadItems
+}
+
+// Function to format date header (Hôm nay, Hôm qua, or date)
+private fun formatDateHeader(timestamp: Long): String {
+    val messageDate = Date(timestamp * 1000)
+    val today = Date()
+    val yesterday = Date(today.time - 86400000) // 24 hours ago
+    
+    return when {
+        isSameDay(messageDate, today) -> "Hôm nay"
+        isSameDay(messageDate, yesterday) -> "Hôm qua"
+        else -> {
+            val sdf = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+            sdf.format(messageDate)
+        }
+    }
+}
+
+// Function to format time divider
+private fun formatTimeDivider(timestamp: Long): String {
+    val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
+    return sdf.format(Date(timestamp * 1000))
+}
+
+// Helper function to check if two dates are the same day
+private fun isSameDay(date1: Date, date2: Date): Boolean {
+    val cal1 = Calendar.getInstance().apply { time = date1 }
+    val cal2 = Calendar.getInstance().apply { time = date2 }
+    return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
+           cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR)
+}
+
 @SuppressLint("StateFlowValueCalledInComposition")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -359,7 +435,7 @@ fun Message2Screen(
                 modifier = Modifier
                     .fillMaxSize()
             ) {
-                // Danh sách tin nhắn
+                // Danh sách tin nhắn với date headers và time dividers
                 LazyColumn(
                     state = listState,
                     modifier = Modifier
@@ -368,67 +444,79 @@ fun Message2Screen(
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(items = state.messages,) { message ->
-                        // Animation cho tin nhắn mới - mượt mà như project cũ với stagger effect
-                        val messageIndex = state.messages.indexOf(message)
-                        val isNewMessage = messageIndex >= state.messages.size - 3 // Chỉ 3 tin nhắn cuối mới có animation
-                        
-                        AnimatedVisibility(
-                            visible = true,
-                            enter = if (isNewMessage) {
-                                slideInVertically(
-                                    initialOffsetY = { it * 3 }, // Slide từ dưới lên xa hơn
-                                    animationSpec = tween(
-                                        durationMillis = 500 + (messageIndex * 100), // Stagger effect
-                                        easing = FastOutSlowInEasing
-                                    )
-                                ) + fadeIn(
-                                    animationSpec = tween(
-                                        durationMillis = 400 + (messageIndex * 80), // Stagger fade
-                                        easing = FastOutSlowInEasing
-                                    )
-                                )
-                            } else {
-                                // Tin nhắn cũ không có animation
-                                slideInVertically(
-                                    initialOffsetY = { 0 },
-                                    animationSpec = tween(durationMillis = 0)
-                                ) + fadeIn(animationSpec = tween(durationMillis = 0))
-                            },
-                            exit = slideOutVertically(
-                                targetOffsetY = { -it * 2 }, // Slide lên trên xa hơn
-                                animationSpec = tween(
-                                    durationMillis = 300,
-                                    easing = FastOutLinearInEasing
-                                )
-                            ) + fadeOut(
-                                animationSpec = tween(
-                                    durationMillis = 300,
-                                    easing = FastOutLinearInEasing
-                                )
-                            )
-                        ) {
-                            MessageItem(
-                                message = message,
-                                isFromMe = message.isFromMe,
-                                onLongClick = {
-                                    // Long press enters selection mode
-                                    if (!state.isSelectionMode) {
-                                        viewModel.onEvent(Message2Event.ToggleSelectionMode)
-                                    }
-                                    // Select this message when entering selection mode
-                                    viewModel.onEvent(Message2Event.SelectMessage(message.id))
-                                },
-                                isSelectionMode = state.isSelectionMode,
-                                isSelected = state.selectedMessages.contains(message.id),
-                                onSelectionChange = { isSelected ->
-                                    if (isSelected) {
-                                        viewModel.onEvent(Message2Event.SelectMessage(message.id))
+                    val threadItems = processMessagesForThread(state.messages)
+                    
+                    items(items = threadItems) { threadItem ->
+                        when (threadItem) {
+                            is ThreadItem.DateHeader -> {
+                                DateHeaderItem(threadItem.displayText)
+                            }
+                            is ThreadItem.TimeDivider -> {
+                                TimeDividerItem(threadItem.displayText)
+                            }
+                            is ThreadItem.MessageItem -> {
+                                val message = threadItem.message
+                                val messageIndex = state.messages.indexOf(message)
+                                val isNewMessage = messageIndex >= state.messages.size - 3 // Chỉ 3 tin nhắn cuối mới có animation
+                                
+                                AnimatedVisibility(
+                                    visible = true,
+                                    enter = if (isNewMessage) {
+                                        slideInVertically(
+                                            initialOffsetY = { it * 3 }, // Slide từ dưới lên xa hơn
+                                            animationSpec = tween(
+                                                durationMillis = 500 + (messageIndex * 100), // Stagger effect
+                                                easing = FastOutSlowInEasing
+                                            )
+                                        ) + fadeIn(
+                                            animationSpec = tween(
+                                                durationMillis = 400 + (messageIndex * 80), // Stagger fade
+                                                easing = FastOutSlowInEasing
+                                            )
+                                        )
                                     } else {
-                                        viewModel.onEvent(Message2Event.DeselectMessage(message.id))
-                                    }
+                                        // Tin nhắn cũ không có animation
+                                        slideInVertically(
+                                            initialOffsetY = { 0 },
+                                            animationSpec = tween(durationMillis = 0)
+                                        ) + fadeIn(animationSpec = tween(durationMillis = 0))
+                                    },
+                                    exit = slideOutVertically(
+                                        targetOffsetY = { -it * 2 }, // Slide lên trên xa hơn
+                                        animationSpec = tween(
+                                            durationMillis = 300,
+                                            easing = FastOutLinearInEasing
+                                        )
+                                    ) + fadeOut(
+                                        animationSpec = tween(
+                                            durationMillis = 300,
+                                            easing = FastOutLinearInEasing
+                                        )
+                                    )
+                                ) {
+                                    MessageItem(
+                                        message = message,
+                                        isFromMe = message.isFromMe,
+                                        onLongClick = {
+                                            // Long press enters selection mode
+                                            if (!state.isSelectionMode) {
+                                                viewModel.onEvent(Message2Event.ToggleSelectionMode)
+                                            }
+                                            // Select this message when entering selection mode
+                                            viewModel.onEvent(Message2Event.SelectMessage(message.id))
+                                        },
+                                        isSelectionMode = state.isSelectionMode,
+                                        isSelected = state.selectedMessages.contains(message.id),
+                                        onSelectionChange = { isSelected ->
+                                            if (isSelected) {
+                                                viewModel.onEvent(Message2Event.SelectMessage(message.id))
+                                            } else {
+                                                viewModel.onEvent(Message2Event.DeselectMessage(message.id))
+                                            }
+                                        }
+                                    )
                                 }
-                            )
+                            }
                         }
                     }
                 }
@@ -534,6 +622,50 @@ fun Message2Screen(
 }
 
 @Composable
+fun DateHeaderItem(displayText: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            color = Color(0xFFE8E8E8),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp)
+        ) {
+            Text(
+                text = displayText,
+                fontFamily = fzPoppins,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF666666),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun TimeDividerItem(displayText: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = displayText,
+            fontFamily = fzPoppins,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Normal,
+            color = Color(0xFF999999),
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
+    }
+}
+
+@Composable
 fun MessageItem(
     message: com.f19.chat.message2.model.Message,
     isFromMe: Boolean,
@@ -619,13 +751,15 @@ fun MessageItem(
 
                 Spacer(modifier = Modifier.height(4.dp))
 
-                Text(
-                    text = formatMessageTime(message.timestamp),
-                    color = Color.Gray,
-                    fontSize = 12.sp,
-                    fontFamily = fzPoppins,
-                    modifier = Modifier.padding(horizontal = 4.dp)
-                )
+                // Chỉ hiển thị thời gian khi cần thiết (dựa trên logic nhóm tin nhắn)
+                // Thời gian sẽ được hiển thị qua TimeDividerItem
+                // Text(
+                //     text = formatMessageTime(message.timestamp),
+                //     color = Color.Gray,
+                //     fontSize = 12.sp,
+                //     fontFamily = fzPoppins,
+                //     modifier = Modifier.padding(horizontal = 4.dp)
+                // )
             }
         }
 
@@ -1138,3 +1272,4 @@ private fun formatMessageTime(timestamp: Long): String {
         }
     }
 }
+
