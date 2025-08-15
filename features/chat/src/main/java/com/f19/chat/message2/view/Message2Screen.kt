@@ -2,8 +2,6 @@ package com.f19.chat.message2.view
 
 import android.annotation.SuppressLint
 import android.net.Uri
-import android.util.Log
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.result.launch
@@ -22,6 +20,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -35,6 +34,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -45,14 +45,13 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.zIndex
 import com.f19.chat.message.view.widget.EmojiPicker
-import com.f19.chat.message.view.widget.MessageDropdownMenuItems
 import com.f19.chat.message2.viewmodel.Message2ViewModel
+import com.f19.chat.message2.state.Message2State
 import com.f19.chat.message2.event.Message2Event
-import com.f19.common.BlockedNumbersManager.isNumberBlocked
 import com.f19.designsystem.components.dilog.LDialog
 import com.f19.designsystem.constants.DeviceUtils
-import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
@@ -84,7 +83,7 @@ fun Message2Screen(
     var showRenameDialog by remember { mutableStateOf(false) }
     var showContactDialog by remember { mutableStateOf(false) }
     var showEmojiPicker by remember { mutableStateOf(false) }
-    var showDropdownMenu by remember { mutableStateOf(false) }
+    
     var messageText by remember { mutableStateOf("") }
     var isAttachmentPickerVisible by remember { mutableStateOf(false) }
     
@@ -195,12 +194,7 @@ fun Message2Screen(
     Scaffold(
         topBar = {
             if (state.isSelectionMode) {
-                // Selection mode top bar
-                TopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.White,
-                        titleContentColor = Color.White
-                    ),
+                MessageTopAppBar(
                     title = {
                         Text(
                             text = "${state.selectedMessages.size} mục",
@@ -228,10 +222,15 @@ fun Message2Screen(
                                 .padding(horizontal = 3.dp)
                                 .size(20.dp),
                             onClick = {
+                                if (state.selectedMessages.size == state.messages.size) {
+                                    viewModel.onEvent(Message2Event.DeselectAllMessages)
+                                } else {
+                                    viewModel.onEvent(Message2Event.SelectAllMessages)
+                                }
                             }
                         ) {
                             Icon(
-                                painter = painterResource(id = R.drawable.ic_check_star),
+                                painter = painterResource(id = com.f19.resource.R.drawable.ic_check_star),
                                 contentDescription = "Xóa",
                                 tint = Color.Black
                             )
@@ -242,12 +241,17 @@ fun Message2Screen(
                                 .padding(horizontal = 3.dp)
                                 .size(20.dp),
                             onClick = {
+                                if (state.selectedMessages.size == state.messages.size) {
+                                    viewModel.onEvent(Message2Event.DeselectAllMessages)
+                                } else {
+                                    viewModel.onEvent(Message2Event.SelectAllMessages)
+                                }
                             }
                         ) {
                             Icon(
-                                painter = painterResource(id = if (state.selectedMessages.size==state.messages.size) R.drawable.ic_select else R.drawable.ic_deselect),
+                                painter = painterResource(id = if (state.selectedMessages.size == state.messages.size) com.f19.resource.R.drawable.ic_select else com.f19.resource.R.drawable.ic_deselect),
                                 contentDescription = "Chọn",
-                                tint = if (state.selectedMessages.size==state.messages.size)  Color(0xFF24A85D) else Color.Black,
+                                tint = if (state.selectedMessages.size == state.messages.size) Color(0xFF24A85D) else Color.Black,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -255,8 +259,7 @@ fun Message2Screen(
                     }
                 )
             } else {
-                // Normal top bar - giống MessageScreen
-                TopAppBar(
+                MessageTopAppBar(
                     title = {
                         Text(
                             text = state.conversationTitle ?: "Tin nhắn",
@@ -285,7 +288,7 @@ fun Message2Screen(
                         ) {
                             // Menu overflow
                             var showMenu by remember { mutableStateOf(false) }
-                            
+
                             Box {
                                 IconButton(
                                     modifier = Modifier
@@ -299,33 +302,52 @@ fun Message2Screen(
                                         tint = Color.Black
                                     )
                                 }
-                                
+
                                 DropdownMenu(
                                     expanded = showMenu,
                                     onDismissRequest = { showMenu = false },
                                     containerColor = Color.White
                                 ) {
-                                    MessageDropdownMenuItems(
-                                        onItemClick = {
-                                            showDropdownMenu = false
-                                            Log.d("MessageTopBar", "Menu item clicked")
-                                        },
-                                        onBlockNumber = {
-
-                                        },
-                                        onUnblockNumber = {
-
-                                        },
+                                    DropdownMenuItem(
+                                        text = { Text("Chi tiết cuộc trò chuyện") },
+                                        onClick = {
+                                            showMenu = false
+                                            // TODO: Navigate to conversation details
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Đổi tên") },
+                                        onClick = {
+                                            showMenu = false
+                                            showRenameDialog = true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Chặn số") },
+                                        onClick = {
+                                            showMenu = false
+                                            showBlockDialog = true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Xóa cuộc trò chuyện") },
+                                        onClick = {
+                                            showMenu = false
+                                            showDeleteDialog = true
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("Kiểm tra SMS mặc định") },
+                                        onClick = {
+                                            showMenu = false
+                                            viewModel.onEvent(Message2Event.CheckDefaultSmsApp)
+                                        }
                                     )
                                 }
                             }
                             Spacer(modifier = Modifier.width(4.dp))
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.White,
-                        titleContentColor = Color.White
-                    )
+                    }
                 )
             }
         },
@@ -1095,6 +1117,33 @@ fun ScheduleMessageDialog(
             }
         }
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MessageTopAppBar(
+    title: @Composable () -> Unit,
+    navigationIcon: @Composable () -> Unit,
+    actions: @Composable RowScope.() -> Unit
+) {
+    Surface(
+        color = Color.White,
+        tonalElevation = 0.dp,           // tắt tonal để chỉ thấy bóng
+        shadowElevation = 12.dp,         // tăng bóng một chút
+        modifier = Modifier
+            .fillMaxWidth()
+            .zIndex(1f)
+    ) {
+        TopAppBar(
+            title = title,
+            navigationIcon = navigationIcon,
+            actions = actions,
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.White,
+                titleContentColor = Color.White
+            )
+        )
+    }
 }
 
 private fun formatMessageTime(timestamp: Long): String {
