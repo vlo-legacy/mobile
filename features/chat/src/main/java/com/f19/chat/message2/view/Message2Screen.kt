@@ -155,24 +155,14 @@ fun Message2Screen(
 
     // Set initial position ở cuối danh sách khi load messages lần đầu
     LaunchedEffect(state.messages.size) {
-        if (state.messages.isNotEmpty()) {
+        if (state.messages.isNotEmpty() && state.messages.size <= 30) { // Chỉ scroll khi load lần đầu (<= 30 tin nhắn)
             val lastPosition = state.messages.size - 1
             listState.scrollToItem(lastPosition)
             android.util.Log.d("Message2Screen", "Set initial position at bottom: position $lastPosition")
         }
     }
     
-    // Tự động scroll xuống cuối khi có tin nhắn mới - giống ChatScreen
-    LaunchedEffect(state.messages.size) {
-        if (state.messages.isNotEmpty()) {
-            val lastPosition = state.messages.size - 1
-            // Sử dụng animateScrollToItem để scroll mượt mà xuống cuối
-            listState.animateScrollToItem(lastPosition)
-            android.util.Log.d("Message2Screen", "Auto scroll to bottom for new message: position $lastPosition")
-        }
-    }
-    
-    // Scroll to bottom khi cần thiết (từ ViewModel)
+    // Tự động scroll xuống cuối khi có tin nhắn mới - chỉ khi gửi tin nhắn mới
     LaunchedEffect(state.shouldScrollToBottom) {
         if (state.shouldScrollToBottom && state.messages.isNotEmpty()) {
             val lastPosition = state.messages.size - 1
@@ -440,8 +430,8 @@ fun Message2Screen(
                             val firstVisibleItem = visibleItems.firstOrNull()
                             if (firstVisibleItem != null && firstVisibleItem.index <= 2) {
                                 // Khi scroll gần đến đầu, trigger lazy loading
-                                // Chỉ trigger nếu không đang loading
-                                if (!state.isLoadingOlderMessages) {
+                                // Chỉ trigger nếu không đang loading và có ít nhất 30 tin nhắn
+                                if (!state.isLoadingOlderMessages && state.messages.size >= 30) {
                                     viewModel.onEvent(Message2Event.LoadOlderMessages(state.threadId.toString()))
                                 }
                             }

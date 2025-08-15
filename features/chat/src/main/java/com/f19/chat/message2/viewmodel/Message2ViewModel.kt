@@ -121,35 +121,77 @@ class Message2ViewModel @Inject constructor(
                 
                 // Nếu cache không có tin nhắn cũ, thử load từ SMS database
                 if (olderMessages.isEmpty()) {
-                    val allSmsMessages = loadMessagesFromDatabase(state.value.threadId)
-                    val olderSmsMessages = allSmsMessages.filter { it.timestamp < oldestMessage.timestamp }
+                    // Giống Messages app: load tin nhắn cũ từ database với dateFrom
+                    val olderSmsMessages = loadMessagesFromDatabase(state.value.threadId, oldestMessage.timestamp)
                     
                     if (olderSmsMessages.isNotEmpty()) {
-                        // Cache tin nhắn cũ này
-                        cacheMessages(olderSmsMessages)
-                        
-                        // Chỉ lấy 30 tin nhắn cũ nhất để tránh quá tải
+                        // Giống Messages app: chỉ lấy 30 tin nhắn cũ nhất để tránh quá tải
                         val limitedOlderMessages = olderSmsMessages
-                            .sortedBy { it.timestamp }
+                            .sortedBy { it.timestamp } // Sắp xếp theo thời gian tăng dần
                             .takeLast(com.f19.local.repository.MessageRepository.MESSAGES_LIMIT)
                         
-                        // Convert to Message model
-                        val newMessages = limitedOlderMessages.map { message ->
+                        // Convert to Message model và kiểm tra duplicate
+                        val newMessages = limitedOlderMessages
+                            .filter { entity -> !allMessages.any { it.id == entity.id } } // Tránh duplicate
+                            .map { message ->
+                                Message(
+                                    id = message.id,
+                                    content = message.content,
+                                    timestamp = message.timestamp,
+                                    isFromMe = message.isFromMe,
+                                    threadId = message.threadId,
+                                    senderName = message.senderName,
+                                    senderPhoneNumber = message.senderPhoneNumber,
+                                    messageType = message.messageType
+                                )
+                            }
+                        
+                        if (newMessages.isNotEmpty()) {
+                            // Giống Messages app: add to beginning of list và không sort lại
+                            allMessages.addAll(0, newMessages)
+                            oldestMessageTimestamp = oldestMessage.timestamp
+                            
+                            // Giống Messages app: không giới hạn số lượng tin nhắn khi load thêm
+                            // Chỉ giới hạn 30 tin nhắn ban đầu
+                            
+                            // Update state
+                            _state.update { 
+                                it.copy(
+                                    messages = allMessages,
+                                    isLoadingOlderMessages = false
+                                )
+                            }
+                        } else {
+                            _state.update { it.copy(isLoadingOlderMessages = false) }
+                        }
+                        return@launch
+                    }
+                }
+                
+                if (olderMessages.isNotEmpty()) {
+                    // Convert MessageEntity to Message model và kiểm tra duplicate
+                    val newMessages = olderMessages
+                        .filter { entity -> !allMessages.any { it.id == entity.id } } // Tránh duplicate
+                        .map { entity ->
                             Message(
-                                id = message.id,
-                                content = message.content,
-                                timestamp = message.timestamp,
-                                isFromMe = message.isFromMe,
-                                threadId = message.threadId,
-                                senderName = message.senderName,
-                                senderPhoneNumber = message.senderPhoneNumber,
-                                messageType = message.messageType
+                                id = entity.id,
+                                content = entity.content,
+                                timestamp = entity.timestamp,
+                                isFromMe = entity.isFromMe,
+                                threadId = entity.threadId,
+                                senderName = entity.senderName ?: "",
+                                senderPhoneNumber = entity.senderPhone ?: "",
+                                messageType = convertMessageType(entity.messageType)
                             )
                         }
-                        
-                        // Add to beginning of list
+                    
+                    if (newMessages.isNotEmpty()) {
+                        // Giống Messages app: add to beginning of list và không sort lại
                         allMessages.addAll(0, newMessages)
                         oldestMessageTimestamp = oldestMessage.timestamp
+                        
+                        // Giống Messages app: không giới hạn số lượng tin nhắn khi load thêm
+                        // Chỉ giới hạn 30 tin nhắn ban đầu
                         
                         // Update state
                         _state.update { 
@@ -158,47 +200,20 @@ class Message2ViewModel @Inject constructor(
                                 isLoadingOlderMessages = false
                             )
                         }
-                        return@launch
-                    }
-                }
-                
-                if (olderMessages.isNotEmpty()) {
-                    // Convert MessageEntity to Message model
-                    val newMessages = olderMessages.map { entity ->
-                        Message(
-                            id = entity.id,
-                            content = entity.content,
-                            timestamp = entity.timestamp,
-                            isFromMe = entity.isFromMe,
-                            threadId = entity.threadId,
-                            senderName = entity.senderName ?: "",
-                            senderPhoneNumber = entity.senderPhone ?: "",
-                            messageType = convertMessageType(entity.messageType)
-                        )
-                    }
-                    
-                    // Add to beginning of list
-                    allMessages.addAll(0, newMessages)
-                    oldestMessageTimestamp = oldestMessage.timestamp
-                    
-                    // Update state
-                    _state.update { 
-                        it.copy(
-                            messages = allMessages,
-                            isLoadingOlderMessages = false
-                        )
+                    } else {
+                        _state.update { it.copy(isLoadingOlderMessages = false) }
                     }
                 } else {
-                    allMessagesFetched = true
-                    _state.update { 
-                        it.copy(isLoadingOlderMessages = false)
-                    }
+                    _state.update { it.copy(isLoadingOlderMessages = false) }
                 }
                 
             } catch (e: Exception) {
                 android.util.Log.e("Message2ViewModel", "Error loading older messages", e)
                 _state.update { 
-                    it.copy(isLoadingOlderMessages = false)
+                    it.copy(
+                        isLoadingOlderMessages = false,
+                        error = "Lỗi khi tải tin nhắn cũ: ${e.message}"
+                    )
                 }
             }
         }
@@ -375,24 +390,22 @@ class Message2ViewModel @Inject constructor(
                 
                 if (messages.isEmpty()) {
                     // Nếu không có cache, load từ SMS database
-                    val allSmsMessages = loadMessagesFromDatabase(threadIdLong)
+                    val allSmsMessages = loadMessagesFromDatabase(threadIdLong, -1) // -1 = load ban đầu với LIMIT
                     
-                    // Chỉ lấy 30 tin nhắn gần nhất ban đầu (giống Messages app)
+                    // Giống Messages app: chỉ giới hạn 30 tin nhắn ban đầu, không giới hạn khi load thêm
                     if (allSmsMessages.size > com.f19.local.repository.MessageRepository.MESSAGES_LIMIT) {
                         messages = allSmsMessages.takeLast(com.f19.local.repository.MessageRepository.MESSAGES_LIMIT)
                     } else {
                         messages = allSmsMessages
                     }
                     
-                    // Cache TẤT CẢ tin nhắn vào database để lazy loading có thể hoạt động
-                    if (allSmsMessages.isNotEmpty()) {
-                        cacheMessages(allSmsMessages)
+                    // Chỉ cache 30 tin nhắn gần nhất để tránh duplicate
+                    if (messages.isNotEmpty()) {
+                        cacheMessages(messages)
                     }
                 } else {
-                    // Nếu có cache, chỉ hiển thị 30 tin nhắn gần nhất
-                    if (messages.size > com.f19.local.repository.MessageRepository.MESSAGES_LIMIT) {
-                        messages = messages.takeLast(com.f19.local.repository.MessageRepository.MESSAGES_LIMIT)
-                    }
+                    // Nếu có cache, giống Messages app: sắp xếp theo thời gian tăng dần
+                    messages = messages.sortedBy { it.timestamp }
                 }
                 
                 // Cập nhật state
@@ -400,6 +413,9 @@ class Message2ViewModel @Inject constructor(
                 allMessages.addAll(messages)
                 allMessagesFetched = false
                 isLoadingOlderMessages = false
+                
+                // Giống Messages app: chỉ giới hạn 30 tin nhắn ban đầu, không giới hạn khi load thêm
+                // Không cần kiểm tra số lượng tin nhắn ở đây nữa
                 
                 if (messages.isNotEmpty()) {
                     oldestMessageTimestamp = messages.first().timestamp
@@ -713,16 +729,28 @@ class Message2ViewModel @Inject constructor(
         return ""
     }
 
-    private fun loadMessagesFromDatabase(threadId: Long): List<Message> {
+    private fun loadMessagesFromDatabase(threadId: Long, dateFrom: Long = -1): List<Message> {
         val messages = mutableListOf<Message>()
         
-        android.util.Log.d("Message2ViewModel", "Loading SMS messages for threadId: $threadId")
+        android.util.Log.d("Message2ViewModel", "Loading SMS messages for threadId: $threadId, dateFrom: $dateFrom")
         
-        // Load SMS messages
+        // Load SMS messages - giống Messages app: ORDER BY DATE DESC
         val smsUri = Uri.parse("content://sms")
-        val smsSelection = "${Telephony.Sms.THREAD_ID} = ?"
-        val smsSelectionArgs = arrayOf(threadId.toString())
-        val smsOrderBy = "${Telephony.Sms.DATE} ASC"
+        val smsSelection = if (dateFrom == -1L) {
+            "${Telephony.Sms.THREAD_ID} = ?"
+        } else {
+            "${Telephony.Sms.THREAD_ID} = ? AND ${Telephony.Sms.DATE} < ?"
+        }
+        val smsSelectionArgs = if (dateFrom == -1L) {
+            arrayOf(threadId.toString())
+        } else {
+            arrayOf(threadId.toString(), (dateFrom * 1000).toString())
+        }
+        val smsOrderBy = if (dateFrom == -1L) {
+            "${Telephony.Sms.DATE} DESC LIMIT ${com.f19.local.repository.MessageRepository.MESSAGES_LIMIT}"
+        } else {
+            "${Telephony.Sms.DATE} DESC"
+        }
         
         android.util.Log.d("Message2ViewModel", "SMS Query: $smsUri, Selection: $smsSelection, Args: ${smsSelectionArgs.joinToString()}")
         
@@ -744,11 +772,23 @@ class Message2ViewModel @Inject constructor(
         
         android.util.Log.d("Message2ViewModel", "Loading MMS messages for threadId: $threadId")
         
-        // Load MMS messages
+        // Load MMS messages - giống Messages app: ORDER BY DATE DESC
         val mmsUri = Uri.parse("content://mms")
-        val mmsSelection = "${Telephony.Mms.THREAD_ID} = ?"
-        val mmsSelectionArgs = arrayOf(threadId.toString())
-        val mmsOrderBy = "${Telephony.Mms.DATE} ASC"
+        val mmsSelection = if (dateFrom == -1L) {
+            "${Telephony.Mms.THREAD_ID} = ?"
+        } else {
+            "${Telephony.Mms.THREAD_ID} = ? AND ${Telephony.Mms.DATE} < ?"
+        }
+        val mmsSelectionArgs = if (dateFrom == -1L) {
+            arrayOf(threadId.toString())
+        } else {
+            arrayOf(threadId.toString(), dateFrom.toString())
+        }
+        val mmsOrderBy = if (dateFrom == -1L) {
+            "${Telephony.Mms.DATE} DESC LIMIT ${com.f19.local.repository.MessageRepository.MESSAGES_LIMIT}"
+        } else {
+            "${Telephony.Mms.DATE} DESC"
+        }
         
         android.util.Log.d("Message2ViewModel", "MMS Query: $mmsUri, Selection: $mmsSelection, Args: ${mmsSelectionArgs.joinToString()}")
         
@@ -770,7 +810,8 @@ class Message2ViewModel @Inject constructor(
         
         android.util.Log.d("Message2ViewModel", "Total messages loaded: ${messages.size}")
         
-        // Sort messages by date
+        // Giống Messages app: chỉ giới hạn 30 tin nhắn ban đầu, không giới hạn khi load thêm
+        // Sắp xếp theo thời gian tăng dần (cũ → mới)
         return messages.sortedBy { it.timestamp }
     }
 
