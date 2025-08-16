@@ -207,7 +207,7 @@ class SearchScreenViewModel @Inject constructor(
     fun getPhoneSearchHistories(page: Int = 0, pageSize: Int = 10) {
         viewModelScope.launch {
             val request = SearchHistoryRequest(
-                entityType = "phoneNumber",
+                entityType = "profile",
                 page = page,
                 pageSize = pageSize
             )
@@ -350,23 +350,6 @@ class SearchScreenViewModel @Inject constructor(
                         it.copy(errorMessage = "Lỗi khi tải lịch sử MST doanh nghiệp")
                     }
                 }
-        }
-    }
-
-    // Refresh tất cả lịch sử tìm kiếm
-    fun refreshAllSearchHistories() {
-        getSearchHistories()
-    }
-
-    // Refresh lịch sử theo loại
-    fun refreshSearchHistoriesByType(entityType: String, page: Int = 0, pageSize: Int = 10) {
-        when (entityType) {
-            "phoneNumber" -> getPhoneSearchHistories(page, pageSize)
-            "bankAccount" -> getBankAccountSearchHistories(page, pageSize)
-            "hotline" -> getHotlineSearchHistories(page, pageSize)
-            "personalTaxProfile" -> getPersonalTaxSearchHistories(page, pageSize)
-            "businessTaxProfile" -> getBusinessTaxSearchHistories(page, pageSize)
-            else -> Log.w("SearchViewModel", "Unknown entity type: $entityType")
         }
     }
 
@@ -580,12 +563,12 @@ class SearchScreenViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            // Chuyển đổi số điện thoại sang định dạng có mã quốc gia
-            val formattedPhoneNumber = formatPhoneNumber(currentState.searchQuery)
-
-            val request = SearchPhoneNumberRequest(
-                phoneNumber = formattedPhoneNumber
-            )
+            val request = if (currentState.searchQuery.all { it.isDigit() } || currentState.searchQuery.startsWith("+")) {
+                val formattedPhoneNumber = formatPhoneNumber(currentState.searchQuery)
+                SearchPhoneNumberRequest(phoneNumber = formattedPhoneNumber)
+            } else {
+                SearchPhoneNumberRequest(name = currentState.searchQuery)
+            }
 
             searchPhoneUseCase.execute(request)
                 .onSuccess { response ->

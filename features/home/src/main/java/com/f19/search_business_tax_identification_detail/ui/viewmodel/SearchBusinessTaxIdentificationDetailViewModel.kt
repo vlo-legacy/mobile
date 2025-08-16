@@ -40,7 +40,7 @@ class SearchBusinessTaxIdentificationDetailViewModel @Inject constructor(
                             errorMessage = null
                         )
                     }
-                    EventBus.getDefault().post(Events.RefreshSearchHistory)
+                    EventBus.getDefault().post(Events.RefreshSearchBusinessTaxHistory)
                 }
                 .onFailure { error ->
                     _uiState.update { 

@@ -49,7 +49,7 @@ class SearchHotlineDetailViewModel @Inject constructor(
                                 successMessage = "Đã lưu vào lịch sử tìm kiếm"
                             )
                         }
-                        EventBus.getDefault().post(Events.RefreshSearchHistory)
+                        EventBus.getDefault().post(Events.RefreshSearchHotlineHistory)
                     },
                     onFailure = { exception ->
                         _uiState.update { 

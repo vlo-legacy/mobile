@@ -49,7 +49,7 @@ class SearchBankAccountDetailScreenViewModel @Inject constructor(
                                 successMessage = "Đã lưu vào lịch sử tìm kiếm"
                             )
                         }
-                        EventBus.getDefault().post(Events.RefreshSearchHistory)
+                        EventBus.getDefault().post(Events.RefreshSearchBankHistory)
                     },
                     onFailure = { exception ->
                         _uiState.update { 

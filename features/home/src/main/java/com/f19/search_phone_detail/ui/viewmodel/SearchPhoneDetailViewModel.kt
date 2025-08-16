@@ -49,7 +49,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
                                 successMessage = "Đã lưu vào lịch sử tìm kiếm"
                             )
                         }
-                        EventBus.getDefault().post(Events.RefreshSearchHistory)
+                        EventBus.getDefault().post(Events.RefreshSearchProfileHistory)
                     },
                     onFailure = { exception ->
                         _uiState.update { 

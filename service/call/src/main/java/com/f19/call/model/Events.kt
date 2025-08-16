@@ -9,5 +9,6 @@ sealed class Events {
     data object RefreshSearchHotlineHistory : Events()
     data object RefreshSearchBankHistory : Events()
     data object RefreshSearchPersonalTaxHistory : Events()
+    data object RefreshSearchBusinessTaxHistory : Events()
     data object RefreshSearchHistory : Events()
 }

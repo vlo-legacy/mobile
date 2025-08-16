@@ -83,8 +83,24 @@ fun SearchScreen(
     LaunchedEffect(Unit) {
         EventBus.getDefault().register(object : Any() {
             @Subscribe
-            fun onRefreshHistorySearch(event: Events.RefreshSearchHistory) {
-                viewModel.getSearchHistories()
+            fun onRefreshSearchProfileHistory(event: Events.RefreshSearchProfileHistory) {
+                viewModel.getPhoneSearchHistories()
+            }
+            @Subscribe
+            fun onRefreshSearchHotlineHistory(event: Events.RefreshSearchHotlineHistory) {
+                viewModel.getHotlineSearchHistories()
+            }
+            @Subscribe
+            fun onRefreshSearchBankHistory(event: Events.RefreshSearchBankHistory) {
+                viewModel.getBankAccountSearchHistories()
+            }
+            @Subscribe
+            fun onRefreshSearchPersonalTaxHistory(event: Events.RefreshSearchPersonalTaxHistory) {
+                viewModel.getPersonalTaxSearchHistories()
+            }
+            @Subscribe
+            fun onRefreshSearchBusinessTaxHistory(event: Events.RefreshSearchBusinessTaxHistory) {
+                viewModel.getBusinessTaxSearchHistories()
             }
         })
     }
