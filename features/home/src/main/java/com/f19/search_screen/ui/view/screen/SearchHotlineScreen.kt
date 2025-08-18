@@ -41,11 +41,11 @@ fun SearchHotlineScreen(
 
     Box(
         modifier = Modifier.fillMaxSize()
-    ){
+    ) {
         Column {
             when {
                 state.searchQuery.isEmpty() -> {
-                    if(state.hotlineHistories.isNotEmpty()){
+                    if (state.hotlineHistories.isNotEmpty()) {
                         Column {
                             Spacer(modifier = Modifier.height(20.dp))
                             Row {
@@ -69,7 +69,9 @@ fun SearchHotlineScreen(
                             }
                             Spacer(modifier = Modifier.height(20.dp))
                             LazyColumn(
-                                modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .wrapContentHeight(),
                                 verticalArrangement = Arrangement.spacedBy(20.dp)
                             ) {
                                 items(state.hotlineHistories) { hotlineHistories ->
@@ -99,28 +101,28 @@ fun SearchHotlineScreen(
                                 )
                             }
                         }
-                    }
-                    else{
+                    } else {
                         Spacer(modifier = Modifier.height(30.dp))
                         NoSearchBox()
                     }
                 }
-                else->{
-                    if(state.searchHotlineResults.isNotEmpty()){
+
+                else -> {
+                    if (state.searchHotlineResults.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(20.dp))
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(vertical = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                                                            items(state.searchHotlineResults) { hotline ->
-                                    HotlineSearchResultItem(
-                                        hotline = hotline,
-                                        onItemClick = {
-                                            onDetail(SearchDetailInfo.HotlineDetail(hotline))
-                                        }
-                                    )
-                                }
+                            items(state.searchHotlineResults) { hotline ->
+                                HotlineSearchResultItem(
+                                    hotline = hotline,
+                                    onItemClick = {
+                                        onDetail(SearchDetailInfo.HotlineDetail(hotline))
+                                    }
+                                )
+                            }
                         }
                     }
                 }

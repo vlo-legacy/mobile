@@ -12,6 +12,7 @@ import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getRegionAuto
 import com.f19.common.constants.Destination
 import com.f19.domain.di.ErrorMessages
+import com.f19.domain.usecase.search.GetContactRequestUseCase
 import com.f19.domain.usecase.user.DeleteAccountUseCase
 import com.f19.domain.usecase.user.GetProfileUseCase
 import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
@@ -41,13 +42,15 @@ class GeneralSettingViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val userSettingRepository: UserSettingLocalRepository,
     private val getProfileUseCase: GetProfileUseCase,
-    private val deleteAccountUseCase: DeleteAccountUseCase
+    private val deleteAccountUseCase: DeleteAccountUseCase,
+    private val getContactRequestUseCase:GetContactRequestUseCase
 ) : ViewModel() {
     private val _state = MutableStateFlow(GeneralSettingState())
     val state = _state.asStateFlow()
 
     init {
         getProfile()
+        getContactRequest()
         viewModelScope.launch {
             ProfileManager.userProfile.collectLatest { userProfile ->
                 val userProfileData = mapUserProfileToUserProfileData(userProfile)
@@ -63,6 +66,31 @@ class GeneralSettingViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    private fun getContactRequest(){
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true, error = null) }
+            
+            getContactRequestUseCase.execute(page = 0, size = 10)
+                .onSuccess { response ->
+                    _state.update { 
+                        it.copy(
+                            contactRequestResponse = response.data,
+                            isLoading = false,
+                            successMessage = "Lấy danh sách yêu cầu liên lạc thành công"
+                        ) 
+                    }
+                }
+                .onFailure { exception ->
+                    _state.update { 
+                        it.copy(
+                            isLoading = false,
+                            error = exception.message ?: "Có lỗi xảy ra khi lấy danh sách yêu cầu liên lạc"
+                        ) 
+                    }
+                }
         }
     }
 
@@ -98,6 +126,9 @@ class GeneralSettingViewModel @Inject constructor(
 
     fun onEvent(event: GeneralSettingEvent, navController: androidx.navigation.NavController? = null) {
         when (event) {
+            is GeneralSettingEvent.ContactRequest->{
+                navController?.navigate(Destination.ContactRequestDetail.path)
+            }
             is GeneralSettingEvent.CallClicked -> {
                 navController?.navigate(Destination.BlockManage.path)
             }

@@ -43,6 +43,7 @@ import com.f19.general_setting.advanced_blocking.navigation.advancedBlocking
 import com.f19.general_setting.black_list_account_number.navigation.blackListAccountNumber
 import com.f19.general_setting.block_manage.navigation.blockManage
 import com.f19.general_setting.change_language.navigation.changeLanguage
+import com.f19.general_setting.contact_request_detail.navigation.contactRequestDetail
 import com.f19.general_setting.detail_black_list_account_number.navigation.detailBlackListAccountNumber
 import com.f19.general_setting.edit_black_list_account_number.navigation.editBlackListAccountNumber
 import com.f19.general_setting.list_block.navigation.listBlock
@@ -160,6 +161,7 @@ fun NavGraph(
             termsOfService(navController = navHostController)
             userGuide(navController = navHostController)
             advancedBlocking(navController = navHostController)
+            contactRequestDetail(navController = navHostController)
         }
         navigation(
             startDestination = Destination.Message.path,

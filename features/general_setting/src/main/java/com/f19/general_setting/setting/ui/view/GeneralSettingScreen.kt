@@ -32,6 +32,7 @@ import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
 import com.f19.general_setting.setting.ui.view.widget.SettingItem
 import com.f19.general_setting.setting.ui.view.widget.AdMobBannerWithFallback
+import com.f19.general_setting.setting.ui.view.widget.SettingItemContactRequest
 import com.f19.general_setting.setting.ui.viewmodel.GeneralSettingViewModel
 import com.f19.resource.R
 import fzPoppins
@@ -234,6 +235,11 @@ fun GeneralSettingScreen(
                                     modifier = Modifier.padding(horizontal = 24.dp),
                                     showAd = true
                                 )
+                            }
+                            item {
+                                SettingItemContactRequest("Yêu cầu liên lạc", R.drawable.ic_contact_request,state.contactRequestResponse) {
+                                    viewModel.onEvent(GeneralSettingEvent.ContactRequest, navController)
+                                }
                             }
                             item {
                                 SettingItem("Cuộc gọi", R.drawable.ic_call) {

@@ -5,6 +5,7 @@ import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberResponse
 import com.f19.model.response.BlockCountriesResponse
 import com.f19.model.response.GetFavoriteContactsResponse
+import com.f19.model.response.GetProfileByUserIdResponse
 import com.f19.model.response.GetServerPublicKeyResponse
 import com.f19.model.response.GetSpamListResponse
 import com.f19.model.response.ViewProfileResponse
@@ -30,4 +31,6 @@ interface CallRepository {
     ): BlockBySerialPhoneNumberResponse
 
     suspend fun blockCountries(countryCode: String): BlockCountriesResponse
+
+    suspend fun getProfileByUserId(userId: String): GetProfileByUserIdResponse
 }

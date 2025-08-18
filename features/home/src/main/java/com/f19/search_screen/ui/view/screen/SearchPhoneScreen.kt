@@ -133,9 +133,9 @@ fun SearchPhoneScreen(
                             color = Color(0xFFA1A1A1),
                         )
                     )
-                    
+
                     Spacer(modifier = Modifier.height(8.dp))
-                    
+
                     // Hiển thị Search Button hoặc Search Results
                     if (state.searchPhoneResults.isEmpty() && !state.isLoading) {
                         // Search Button
@@ -159,9 +159,9 @@ fun SearchPhoneScreen(
                                     contentDescription = "Search",
                                     tint = Color.Unspecified,
                                 )
-                                
+
                                 Spacer(modifier = Modifier.width(18.dp))
-                                
+
                                 Text(
                                     text = buildAnnotatedString {
                                         withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
@@ -182,7 +182,7 @@ fun SearchPhoneScreen(
                                 )
                             }
                         }
-                        
+
                         Spacer(modifier = Modifier.height(16.dp))
                     } else if (state.searchPhoneResults.isNotEmpty()) {
                         // Search Results từ VLO
@@ -199,21 +199,8 @@ fun SearchPhoneScreen(
                             }
                         }
                     }
-                    
+
                     // Loading indicator
-                    if (state.isLoading) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(
-                                color = Color(0xFF24A85D),
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
                     if(state.matchingContacts.isNotEmpty()){
                         Text(
                             text = "Danh bạ",

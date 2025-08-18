@@ -10,6 +10,7 @@ import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.call.model.contacts.Contact
 import com.f19.chat.search_message.state.MessageSearchResult
 import com.f19.chat.search_message.state.SearchMatchType
 import com.f19.domain.usecase.search.GetBankAccountSearchHistoriesUseCase
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import javax.inject.Inject
 import kotlin.onSuccess
 
@@ -424,6 +426,8 @@ class SearchScreenViewModel @Inject constructor(
                     getMatchingContacts(event.query)
                 } else if (_uiState.value.selectedSegment == Seg.SMS) {
                     searchMessagesInDatabase(event.query)
+                }else if(_uiState.value.selectedSegment ==Seg.ALL){
+                    searchAllOptimized()
                 }
             }
 
@@ -450,8 +454,15 @@ class SearchScreenViewModel @Inject constructor(
             is SearchScreenEvent.OnSearchHotline -> {
                 searchHotlines()
             }
+
+            is SearchScreenEvent.OnSearchAll -> {
+                searchAllOptimized()
+            }
+
         }
     }
+
+
 
     fun clearErrorMessage() {
         _uiState.update { it.copy(errorMessage = null) }
@@ -1023,6 +1034,280 @@ class SearchScreenViewModel @Inject constructor(
                         )
                     }
                 }
+        }
+    }
+
+    // Data class để lưu kết quả tất cả API calls
+    private data class SearchAllResultsOffline(
+        val matchingContacts: Result<List<Contact>>,
+        val messageResult: Result<List<MessageSearchResult>>,
+//        val hotlineResult: Result<List<com.f19.model.response.HotlineInfo>>,
+//        val stkResult: Result<List<com.f19.model.response.BankAccountInfo>>,
+//        val personalTaxResult: Result<List<com.f19.model.response.TaxInfo>>,
+//        val businessTaxResult: Result<List<com.f19.model.response.BusinessTaxInfo>>
+    )
+
+    // Hàm tối ưu hóa search all - chạy tất cả API calls song song
+    private fun searchAllOptimized() {
+        val currentState = _uiState.value
+        if (currentState.searchQuery.isBlank()) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            try {
+                // Chạy tất cả API calls song song
+                val results = coroutineScope {
+                    val phoneDeferred = async { getMatchingContactsAsync() }
+                    val messageDeferred = async { searchMessagesInDatabaseAsync(currentState.searchQuery) }
+//                    val hotlineDeferred = async { searchHotlinesAsync() }
+//                    val stkDeferred = async { searchSTKAsync() }
+//                    val personalTaxDeferred = async { searchPersonalTaxIdentificationNumberAsync() }
+//                    val businessTaxDeferred = async { searchBusinessTaxIdentificationNumberAsync() }
+
+                    // Đợi tất cả hoàn thành
+                    SearchAllResultsOffline(
+                        matchingContacts = phoneDeferred.await(),
+                        messageResult = messageDeferred.await(),
+//                        hotlineResult = hotlineDeferred.await(),
+//                        stkResult = stkDeferred.await(),
+//                        personalTaxResult = personalTaxDeferred.await(),
+//                        businessTaxResult = businessTaxDeferred.await()
+                    )
+                }
+
+                // Cập nhật state với tất cả kết quả
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        matchingContacts = results.matchingContacts.getOrNull() ?: emptyList(),
+                        searchMessageResults = results.messageResult.getOrNull() ?: emptyList(),
+//                        searchHotlineResults = results.hotlineResult.getOrNull() ?: emptyList(),
+//                        searchBankAccountResults = results.stkResult.getOrNull() ?: emptyList(),
+//                        searchPersonalTaxResults = results.personalTaxResult.getOrNull() ?: emptyList(),
+//                        searchBusinessTaxResults = results.businessTaxResult.getOrNull() ?: emptyList(),
+                        errorMessage = null
+                    )
+                }
+
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = e.message ?: "Có lỗi xảy ra khi tìm kiếm"
+                    )
+                }
+            }
+        }
+    }
+
+    private suspend fun getMatchingContactsAsync() : Result<List<Contact>>{
+        return try {
+            val searchQuery = _uiState.value.searchQuery
+            val cleanedQuery = searchQuery.replace(" ", "").lowercase()
+            
+            val matches = if (cleanedQuery.isBlank()) {
+                emptyList()
+            } else {
+                _uiState.value.allContacts
+                    .mapNotNull { contact ->
+                        val nameMatch = contact.name?.lowercase()?.let { name ->
+                            when {
+                                name.startsWith(cleanedQuery) -> 3 // Khớp từ đầu tên - ưu tiên cao nhất
+                                name.contains(" $cleanedQuery") -> 2 // Khớp từ đầu của từ trong tên
+                                name.contains(cleanedQuery) -> 1 // Khớp bất kỳ đâu trong tên
+                                else -> 0
+                            }
+                        } ?: 0
+
+                        val phoneMatch = contact.phoneNumbers.maxOfOrNull { phone ->
+                            val cleanPhone = phone.value.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
+                            when {
+                                cleanPhone.startsWith(cleanedQuery) -> 2 // Khớp từ đầu số - ưu tiên cao
+                                cleanPhone.contains(cleanedQuery) -> 1 // Khớp bất kỳ đâu trong số
+                                else -> 0
+                            }
+                        } ?: 0
+
+                        val maxScore = maxOf(nameMatch, phoneMatch)
+                        if (maxScore > 0) {
+                            Pair(contact, maxScore)
+                        } else null
+                    }
+                    .sortedByDescending { it.second } // Sắp xếp theo điểm khớp giảm dần
+                    .take(5) // Lấy 5 kết quả đầu tiên
+                    .map { it.first } // Chỉ lấy contact, bỏ điểm
+            }
+            Result.success(matches)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    // Các hàm async riêng biệt cho từng loại search
+    private suspend fun searchPhoneNumbersAsync(): Result<List<com.f19.model.response.PhoneNumberInfo>> {
+        return try {
+            val currentState = _uiState.value
+            val request = SearchPhoneNumberRequest(phoneNumber = currentState.searchQuery)
+            val response = searchPhoneUseCase.execute(request)
+            response.map { it.data?.content ?: emptyList() }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private suspend fun searchMessagesInDatabaseAsync(query: String): Result<List<MessageSearchResult>> {
+        return try {
+            val results = mutableListOf<Pair<MessageSearchResult, Int>>()
+            val cleanedQuery = query.lowercase()
+            
+            val cursor = context.contentResolver.query(
+                Telephony.Sms.CONTENT_URI,
+                arrayOf(
+                    Telephony.Sms._ID,
+                    Telephony.Sms.ADDRESS,
+                    Telephony.Sms.BODY,
+                    Telephony.Sms.DATE,
+                    Telephony.Sms.THREAD_ID,
+                    Telephony.Sms.TYPE
+                ),
+                "${Telephony.Sms.BODY} LIKE ? OR ${Telephony.Sms.ADDRESS} LIKE ?",
+                arrayOf("%$query%", "%$query%"),
+                "${Telephony.Sms.DATE} DESC LIMIT 50"
+            )
+
+            cursor?.use { c ->
+                val idIndex = c.getColumnIndex(Telephony.Sms._ID)
+                val bodyIndex = c.getColumnIndex(Telephony.Sms.BODY)
+                val addressIndex = c.getColumnIndex(Telephony.Sms.ADDRESS)
+                val dateIndex = c.getColumnIndex(Telephony.Sms.DATE)
+                val threadIdIndex = c.getColumnIndex(Telephony.Sms.THREAD_ID)
+                val typeIndex = c.getColumnIndex(Telephony.Sms.TYPE)
+
+                // Kiểm tra các index hợp lệ
+                if (idIndex >= 0 && bodyIndex >= 0 && addressIndex >= 0 && 
+                    dateIndex >= 0 && threadIdIndex >= 0 && typeIndex >= 0) {
+                    
+                    while (c.moveToNext()) {
+                        val messageId = c.getLong(idIndex).toString()
+                        val body = c.getString(bodyIndex) ?: ""
+                        val address = c.getString(addressIndex) ?: ""
+                        val date = c.getLong(dateIndex)
+                        val threadId = c.getLong(threadIdIndex)
+                        val type = c.getInt(typeIndex)
+
+                        // Tính điểm khớp cho nội dung tin nhắn
+                        val bodyLower = body.lowercase()
+                        val contentScore = when {
+                            bodyLower.startsWith(cleanedQuery) -> 4 // Khớp từ đầu nội dung - ưu tiên cao nhất
+                            bodyLower.contains(" $cleanedQuery ") -> 3 // Khớp từ hoàn chỉnh trong nội dung
+                            bodyLower.contains(" $cleanedQuery") || bodyLower.contains("$cleanedQuery ") -> 2 // Khớp từ đầu/cuối từ
+                            bodyLower.contains(cleanedQuery) -> 1 // Khớp bất kỳ đâu trong nội dung
+                            else -> 0
+                        }
+
+                        // Tính điểm khớp cho số điện thoại
+                        val phoneScore = when {
+                            address.replace(" ", "").replace("-", "").contains(cleanedQuery.replace(" ", "")) -> 2
+                            else -> 0
+                        }
+
+                        val totalScore = contentScore + phoneScore
+                        
+                        if (totalScore > 0) {
+                            val searchMatchType = when {
+                                contentScore > phoneScore -> SearchMatchType.MESSAGE_CONTENT
+                                phoneScore > 0 -> SearchMatchType.PHONE_NUMBER
+                                else -> SearchMatchType.MESSAGE_CONTENT
+                            }
+
+                            val messageResult = MessageSearchResult(
+                                messageId = messageId,
+                                messageBody = body,
+                                phoneNumber = address,
+                                contactName = null, // Có thể lookup từ contacts sau
+                                timestamp = date,
+                                threadId = threadId,
+                                isSent = type == Telephony.Sms.MESSAGE_TYPE_SENT,
+                                searchMatchType = searchMatchType
+                            )
+                            
+                            results.add(Pair(messageResult, totalScore))
+                        }
+                    }
+                }
+            }
+            
+            // Sắp xếp theo điểm khớp giảm dần, sau đó theo thời gian mới nhất, và lấy 5 kết quả đầu tiên
+            val sortedResults = results
+                .sortedWith(compareByDescending<Pair<MessageSearchResult, Int>> { it.second }
+                    .thenByDescending { it.first.timestamp })
+                .take(5)
+                .map { it.first }
+            
+            Result.success(sortedResults)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private suspend fun searchHotlinesAsync(): Result<List<com.f19.model.response.HotlineInfo>> {
+        return try {
+            val currentState = _uiState.value
+            val isNumeric =
+                currentState.searchQuery.all { it.isDigit() || it == '+' || it == '-' || it == ' ' || it == '(' || it == ')' }
+            val request = if (isNumeric) {
+                // Nếu là chuỗi số (có thể chứa ký tự đặc biệt của số điện thoại)
+                SearchHotlineRequest(
+                    phoneNumber = currentState.searchQuery,
+                    page = 0,
+                    pageSize = 10
+                )
+            } else {
+                // Nếu là chuỗi ký tự (tên hotline)
+                SearchHotlineRequest(
+                    name = currentState.searchQuery,
+                    page = 0,
+                    pageSize = 10
+                )
+            }
+            val response = searchHotlineUseCase.execute(request)
+            response.map { it.data?.content ?: emptyList() }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private suspend fun searchSTKAsync(): Result<List<com.f19.model.response.BankAccountInfo>> {
+        return try {
+            val currentState = _uiState.value
+            val request = SearchBankAccountRequest(accountNumber = currentState.searchQuery)
+            val response = searchBankAccountUseCase.execute(request)
+            response.map { it.data?.content ?: emptyList() }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private suspend fun searchPersonalTaxIdentificationNumberAsync(): Result<List<com.f19.model.response.TaxInfo>> {
+        return try {
+            val currentState = _uiState.value
+            val request = SearchPersonalTaxRequest(keySearch = currentState.searchQuery)
+            val response = searchPersonalTaxUseCase.execute(request)
+            response.map { it.data?.content ?: emptyList() }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private suspend fun searchBusinessTaxIdentificationNumberAsync(): Result<List<com.f19.model.response.BusinessTaxInfo>> {
+        return try {
+            val currentState = _uiState.value
+            val request = SearchBusinessTaxRequest(keySearch = currentState.searchQuery)
+            val response = searchBusinessTaxUseCase.execute(request)
+            response.map { it.data?.content ?: emptyList() }
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 }

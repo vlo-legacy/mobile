@@ -86,18 +86,22 @@ fun SearchScreen(
             fun onRefreshSearchProfileHistory(event: Events.RefreshSearchProfileHistory) {
                 viewModel.getPhoneSearchHistories()
             }
+
             @Subscribe
             fun onRefreshSearchHotlineHistory(event: Events.RefreshSearchHotlineHistory) {
                 viewModel.getHotlineSearchHistories()
             }
+
             @Subscribe
             fun onRefreshSearchBankHistory(event: Events.RefreshSearchBankHistory) {
                 viewModel.getBankAccountSearchHistories()
             }
+
             @Subscribe
             fun onRefreshSearchPersonalTaxHistory(event: Events.RefreshSearchPersonalTaxHistory) {
                 viewModel.getPersonalTaxSearchHistories()
             }
+
             @Subscribe
             fun onRefreshSearchBusinessTaxHistory(event: Events.RefreshSearchBusinessTaxHistory) {
                 viewModel.getBusinessTaxSearchHistories()
@@ -201,8 +205,8 @@ fun SearchScreen(
                                         viewModel.onEvent(SearchScreenEvent.OnSearchBusinessTaxIdentificationNumber)
                                     }
 
-                                    else -> {
-
+                                    Seg.ALL -> {
+                                        viewModel.onEvent(SearchScreenEvent.OnSearchAll)
                                     }
                                 }
                             }
@@ -320,7 +324,37 @@ fun SearchScreen(
                                     )
                                 )
 
-                            })
+                            },
+                            onDetailToViewProfile = { phoneNumber ->
+                                navController.navigate(
+                                    Destination.ViewProfile.withArgs(phoneNumber, "false")
+                                )
+                            },
+                            onDetailSms = { threadId ->
+                                // Navigate to conversation detail
+                                navController.navigate("message/$threadId")
+                            },
+                            onDetailTaxPersonal = { detailInfo ->
+                                if (detailInfo is SearchDetailInfo.TaxDetail) {
+                                    val taxInfo = detailInfo.info?.id
+                                    navController.navigate(
+                                        Destination.SearchPersonalTaxIdentificationDetail.withArgs(
+                                            taxInfo ?: "0",
+                                        )
+                                    )
+                                }
+                            },
+                            onDetailTaxBusiness = { detailInfo ->
+                                if (detailInfo is SearchDetailInfo.BusinessTaxDetail) {
+                                    val taxInfo = detailInfo.info?.id
+                                    navController.navigate(
+                                        Destination.SearchBusinessTaxIdentificationDetail.withArgs(
+                                            taxInfo ?: "0",
+                                        )
+                                    )
+                                }
+                            },
+                        )
 
                         Seg.PHONE_NUMBER -> SearchPhoneScreen(
                             state,

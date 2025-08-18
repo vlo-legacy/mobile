@@ -16,6 +16,8 @@ import com.f19.model.response.SearchBusinessTaxResponse
 import com.f19.model.response.SearchHistoryResponse
 import com.f19.model.response.SearchHotlineResponse
 import com.f19.model.response.SearchPersonalTaxResponse
+import com.f19.model.response.GetContactRequestResponse
+import com.f19.model.response.ContactRequestActionResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import com.f19.model.response.TaxSearchHistoryResponse
 
@@ -75,4 +77,17 @@ interface SearchRepository {
     suspend fun createSearchHistory(
         request: CreateSearchHistoryRequest
     ): CreateSearchHistoryResponse
+
+    suspend fun getContactRequest(
+        page: Int,
+        size: Int
+    ): GetContactRequestResponse
+
+    suspend fun sendContactRequest(targetId: String): ContactRequestActionResponse
+
+    suspend fun cancelContactRequest(targetId: String): ContactRequestActionResponse
+
+    suspend fun rejectContactRequest(requestId: String): ContactRequestActionResponse
+
+    suspend fun acceptContactRequest(requestId: String): ContactRequestActionResponse
 }

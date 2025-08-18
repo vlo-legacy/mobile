@@ -114,4 +114,5 @@ sealed class Destination(val path: String) : BaseDestination(path) {
         const val taxId = "taxId"
     }
     data object SearchPhoneDetail : Destination(path = "search_phone_detail"){}
+    data object ContactRequestDetail : Destination(path = "contact_request_detail"){}
 }
