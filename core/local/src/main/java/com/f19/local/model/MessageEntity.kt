@@ -14,6 +14,7 @@ data class MessageEntity(
     val messageType: Int, // SMS, MMS, etc.
     val simSlot: Int = 1,
     val status: Int = 0, // Sent, delivered, failed, etc.
+    val isRead: Boolean = false, // Trạng thái đọc/chưa đọc
     val attachmentUri: String? = null,
     val senderName: String? = null,
     val senderPhone: String? = null,

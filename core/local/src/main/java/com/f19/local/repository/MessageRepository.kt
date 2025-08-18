@@ -88,6 +88,11 @@ class MessageRepository @Inject constructor(
         return messageDAO.getNewestMessageTimestamp(threadId)
     }
     
+    // Đánh dấu tin nhắn đã đọc
+    suspend fun markMessageAsRead(messageId: Long) {
+        messageDAO.markMessageAsRead(messageId)
+    }
+    
     // Clear cache cũ
     suspend fun clearOldCache() {
         val expiryTimestamp = System.currentTimeMillis() - (CACHE_EXPIRY_DAYS * 24 * 60 * 60 * 1000)

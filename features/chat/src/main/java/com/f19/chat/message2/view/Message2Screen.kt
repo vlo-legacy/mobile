@@ -667,7 +667,7 @@ fun MessageItem(
 ) {
     val alignment = if (isFromMe) Alignment.End else Alignment.Start
     val backgroundColor = if (isFromMe) Color(0xFFD0FECF) else Color(0xFFF4F4F4)
-    val textColor = if (isFromMe) Color.Black else Color.Black
+    // textColor không còn cần thiết vì đã xử lý trong Text component
     
     // State for long press feedback
     var isLongPressed by remember { mutableStateOf(false) }
@@ -734,9 +734,10 @@ fun MessageItem(
                 ) {
                     Text(
                         text = message.content,
-                        color = textColor,
+                        color = if (message.isRead) Color.Black.copy(alpha = 0.7f) else Color.Black,
                         fontFamily = fzPoppins,
-                        fontSize = 14.sp
+                        fontSize = 14.sp,
+                        fontWeight = if (message.isRead) FontWeight.Normal else FontWeight.Bold
                     )
                 }
 
@@ -754,6 +755,9 @@ fun MessageItem(
                             modifier = Modifier.size(12.dp)
                         )
                     }
+                    
+
+                    
                     Icon(
                         painter = painterResource(
                             id = when (message.simSlot) {

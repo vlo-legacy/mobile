@@ -82,4 +82,8 @@ interface MessageDAO {
     // Clear cache - xóa tin nhắn cũ hơn 7 ngày
     @Query("DELETE FROM messages WHERE lastUpdated < :timestamp")
     suspend fun clearOldCache(timestamp: Long)
+    
+    // Đánh dấu tin nhắn đã đọc
+    @Query("UPDATE messages SET isRead = 1 WHERE id = :messageId")
+    suspend fun markMessageAsRead(messageId: Long)
 }

@@ -18,6 +18,7 @@ import com.f19.chat.message2.model.MessageType
 import com.f19.common.Events
 import com.f19.chat.message2.state.Message2State
 import com.f19.common.utils.isDefaultSmsApp
+import com.f19.common.utils.SmsUtils
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.delay
 import java.io.File
 import javax.inject.Inject
 
@@ -224,23 +226,25 @@ class Message2ViewModel @Inject constructor(
     // Cache tin nhắn mới vào database
     private suspend fun cacheMessages(messages: List<Message>) {
         try {
-                         val messageEntities = messages.map { message ->
-                 com.f19.local.model.MessageEntity(
-                     id = message.id,
-                     threadId = message.threadId,
-                     content = message.content,
-                     timestamp = message.timestamp,
-                     isFromMe = message.isFromMe,
-                     messageType = convertMessageTypeToInt(message.messageType),
-                     simSlot = message.simSlot,
-                     status = if (message.isRead) 1 else 0,
-                     attachmentUri = message.attachment?.uri?.toString(),
-                     senderName = message.senderName,
-                     senderPhone = message.senderPhoneNumber
-                 )
-             }
+            val messageEntities = messages.map { message ->
+                com.f19.local.model.MessageEntity(
+                    id = message.id,
+                    threadId = message.threadId,
+                    content = message.content,
+                    timestamp = message.timestamp,
+                    isFromMe = message.isFromMe,
+                    messageType = convertMessageTypeToInt(message.messageType),
+                    simSlot = message.simSlot,
+                    isRead = message.isRead, // Map trạng thái đọc/chưa đọc
+                    status = if (message.isRead) 1 else 0,
+                    attachmentUri = message.attachment?.uri?.toString(),
+                    senderName = message.senderName,
+                    senderPhone = message.senderPhoneNumber
+                )
+            }
             
             messageRepository.cacheMessages(messageEntities)
+            android.util.Log.d("Message2ViewModel", "Cached ${messageEntities.size} messages with read status")
             
         } catch (e: Exception) {
             android.util.Log.e("Message2ViewModel", "Error caching messages", e)
@@ -253,19 +257,20 @@ class Message2ViewModel @Inject constructor(
             val cachedMessages = messageRepository.getRecentMessages(threadId)
             
             // Convert MessageEntity to Message model
-                         cachedMessages.map { entity ->
-                 Message(
-                     id = entity.id,
-                     content = entity.content,
-                     timestamp = entity.timestamp,
-                     isFromMe = entity.isFromMe,
-                     threadId = entity.threadId,
-                     senderName = entity.senderName ?: "",
-                     senderPhoneNumber = entity.senderPhone ?: "",
-                     messageType = convertMessageType(entity.messageType),
-                     simSlot = entity.simSlot
-                 )
-             }
+            cachedMessages.map { entity ->
+                Message(
+                    id = entity.id,
+                    content = entity.content,
+                    timestamp = entity.timestamp,
+                    isFromMe = entity.isFromMe,
+                    threadId = entity.threadId,
+                    senderName = entity.senderName ?: "",
+                    senderPhoneNumber = entity.senderPhone ?: "",
+                    messageType = convertMessageType(entity.messageType),
+                    simSlot = entity.simSlot,
+                    isRead = entity.isRead // Map trạng thái đọc/chưa đọc từ cache
+                )
+            }
         } catch (e: Exception) {
             android.util.Log.e("Message2ViewModel", "Error loading from cache", e)
             emptyList()
@@ -455,8 +460,8 @@ class Message2ViewModel @Inject constructor(
                     )
                 }
                 
-                // Mark messages as read
-                markAllMessagesAsRead(threadIdLong)
+                // Cập nhật tin nhắn chưa đọc giống Messages app
+                markUnreadMessagesAsRead(threadIdLong, messages)
                 
                 // Scroll to searched message if exists
                 searchedMessageId?.let { messageId ->
@@ -1221,20 +1226,98 @@ class Message2ViewModel @Inject constructor(
         // TODO: Update database
     }
 
-    private fun markAllMessagesAsRead(threadId: Long) {
-        _state.update { 
-            it.copy(
-                messages = it.messages.map { message ->
-                    if (message.threadId == threadId) {
-                        message.copy(isRead = true)
-                    } else {
-                        message
+    /**
+     * Đánh dấu tất cả tin nhắn chưa đọc là đã đọc - giống Messages app
+     * Cập nhật cả SMS Database và Local Database
+     */
+    private fun markUnreadMessagesAsRead(threadId: Long, messages: List<Message>) {
+        viewModelScope.launch {
+            try {
+                var hadUnreadItems = false
+                
+                // Quét tất cả tin nhắn trong thread (giống Messages app)
+                messages.forEach { message ->
+                    if (!message.isRead) {
+                        hadUnreadItems = true
+                        
+                        // Cập nhật SMS Database (giống Messages app)
+                        markMessageReadInSmsDatabase(message.id, message.messageType == MessageType.MMS)
+                        
+                        // Cập nhật Local Database (giống Messages app)
+                        messageRepository.markMessageAsRead(message.id)
                     }
                 }
-            )
+                
+                                 // Cập nhật conversation status trong local database
+                 if (hadUnreadItems) {
+                     android.util.Log.d("Message2ViewModel", "Marked ${messages.count { !it.isRead }} unread messages as read")
+                     
+                     // Sử dụng SmsUtils giống MessageViewModel để đảm bảo quyền
+                     val smsUpdateSuccess = com.f19.common.utils.SmsUtils.markMessagesAsRead(context, threadId)
+                     android.util.Log.d("Message2ViewModel", "SMS Database update success: $smsUpdateSuccess")
+                     
+                     // Cập nhật conversation status trong SMS database (giống Messages app)
+                     updateConversationReadStatus(threadId)
+                     
+                     // Delay nhỏ để đảm bảo SMS database được cập nhật trước khi gửi event
+                     kotlinx.coroutines.delay(100)
+                     
+                     // Gửi event để refresh conversations (giống Messages app)
+                     EventBus.getDefault().post(Events.RefreshConversations())
+                 }
+                
+            } catch (e: Exception) {
+                android.util.Log.e("Message2ViewModel", "Error marking unread messages as read", e)
+            }
         }
-        // TODO: Update database
     }
+    
+         /**
+      * Cập nhật conversation status trong SMS Database - giống Messages app
+      */
+     private fun updateConversationReadStatus(threadId: Long) {
+         try {
+             val uri = Telephony.Threads.CONTENT_URI
+             val contentValues = ContentValues().apply {
+                 put(Telephony.Threads.READ, 1)
+             }
+             val selection = "${Telephony.Threads._ID} = ?"
+             val selectionArgs = arrayOf(threadId.toString())
+             
+             val rowsUpdated = contentResolver.update(uri, contentValues, selection, selectionArgs)
+             android.util.Log.d("Message2ViewModel", "Updated conversation status in SMS Database: $rowsUpdated rows for threadId: $threadId")
+             
+         } catch (e: Exception) {
+             android.util.Log.e("Message2ViewModel", "Error updating conversation status in SMS Database for threadId: $threadId", e)
+         }
+     }
+     
+     /**
+      * Cập nhật tin nhắn đã đọc trong SMS Database - giống Messages app
+      */
+     private fun markMessageReadInSmsDatabase(messageId: Long, isMMS: Boolean) {
+        try {
+            val uri = if (isMMS) Telephony.Mms.CONTENT_URI else Telephony.Sms.CONTENT_URI
+            val contentValues = ContentValues().apply {
+                if (isMMS) {
+                    put(Telephony.Mms.READ, 1)
+                    put(Telephony.Mms.SEEN, 1)
+                } else {
+                    put(Telephony.Sms.READ, 1)
+                    put(Telephony.Sms.SEEN, 1)
+                }
+            }
+            val selection = if (isMMS) "${Telephony.Mms._ID} = ?" else "${Telephony.Sms._ID} = ?"
+            val selectionArgs = arrayOf(messageId.toString())
+            
+            val rowsUpdated = contentResolver.update(uri, contentValues, selection, selectionArgs)
+            android.util.Log.d("Message2ViewModel", "Updated ${if (isMMS) "MMS" else "SMS"} Database: $rowsUpdated rows for messageId: $messageId")
+            
+        } catch (e: Exception) {
+            android.util.Log.e("Message2ViewModel", "Error updating ${if (isMMS) "MMS" else "SMS"} Database for messageId: $messageId", e)
+        }
+    }
+
 
     private fun blockNumber(phoneNumber: String?) {
         val targetNumber = phoneNumber ?: state.value.participants.firstOrNull()
