@@ -10,11 +10,11 @@ plugins {
 }
 
 android {
-    namespace = "com.f19.truecaller"
+    namespace = "com.f19.vlo"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.f19.truecaller"
+        applicationId = "com.f19.vlo"
         minSdk = 28
         targetSdk = 35
         versionCode = 1

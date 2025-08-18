@@ -27,7 +27,12 @@ class SearchPhoneDetailViewModel @Inject constructor(
     fun init(phoneInfo: PhoneNumberInfo?) {
         phoneInfo?.let { info ->
             _uiState.update { it.copy(phoneInfo = info) }
-            savePhoneNumberToHistory(info)
+            if(info.number!=null) {
+
+            }
+            else{
+                savePhoneNumberToHistory(info)
+            }
         }
     }
 
