@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import com.f19.chat.message.data.Message
 import com.f19.common.utils.UIConstants
 import com.f19.common.utils.createClickableText
@@ -83,16 +85,29 @@ fun MessageItem(
                 color = if (selectionMode && isSelected) UIConstants.colorSelected else Color.Transparent
             )
             .padding(vertical = 4.dp, horizontal = 16.dp)
-            .combinedClickable(
-                onClick = {
-                    if (selectionMode) {
-                        onClick()
+            .then(
+                if (selectionMode) {
+                    // Chỉ cho phép click khi ở chế độ selection
+                    Modifier.clickable { onClick() }
+                } else {
+                    // Ở chế độ thường, chỉ cho phép long press
+                    Modifier
+                }
+            )
+            .then(
+                if (!selectionMode) {
+                    // Chỉ cho phép long press khi KHÔNG ở chế độ selection
+                    Modifier.pointerInput(Unit) {
+                        detectTapGestures(
+                            onLongPress = {
+                                if (!isAnimating) {
+                                    isAnimating = true
+                                }
+                            }
+                        )
                     }
-                },
-                onLongClick = {
-                    if (!selectionMode && !isAnimating) {
-                        isAnimating = true
-                    }
+                } else {
+                    Modifier
                 }
             )
     ) {
