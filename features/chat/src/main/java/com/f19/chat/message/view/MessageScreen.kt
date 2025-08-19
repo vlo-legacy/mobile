@@ -81,6 +81,8 @@ import com.f19.chat.message.activity.LocationActivity
 import com.f19.common.utils.isDefaultSmsApp
 import androidx.core.net.toUri
 import com.f19.common.constants.Destination
+import android.provider.Telephony
+import android.util.Log
 
 @SuppressLint("StateFlowValueCalledInComposition")
 @RequiresApi(Build.VERSION_CODES.Q)
@@ -98,6 +100,7 @@ fun MessageScreen(
     var showAudioRecordingOptions by remember { mutableStateOf(false) }
     var showBlockNumberDialog by remember { mutableStateOf(false) }
     var showUnblockNumberDialog by remember { mutableStateOf(false) }
+    var showDeleteConversationDialog by remember { mutableStateOf(false) }
     var isNumberBlocked by remember { mutableStateOf(false) }
     var shortCodeMessage by remember { mutableStateOf<String?>(null) }
     var isScreenVisible by remember { mutableStateOf(true) }
@@ -302,6 +305,10 @@ fun MessageScreen(
                                             "false"
                                         )
                                     )
+                                },
+                                onDeleteConvention = {
+                                    showDropdownMenu = false
+                                    showDeleteConversationDialog = true
                                 }
                             )
                         }
@@ -1351,6 +1358,61 @@ fun MessageScreen(
                         }
                     }
                     showUnblockNumberDialog = false
+                }
+            )
+        }
+        
+        // Dialog xác nhận xóa hội thoại
+        if (showDeleteConversationDialog) {
+            LDialog(
+                titleText = "Xác nhận xóa",
+                descriptionText = "Bạn có chắc chắn muốn xóa toàn bộ hội thoại này? Hành động này không thể hoàn tác.",
+                confirmText = "Xác nhận",
+                dismissText = "Hủy",
+                onDismiss = {
+                    showDeleteConversationDialog = false
+                    Log.d("MessageScreen", "Hủy xóa hội thoại")
+                },
+                onConfirm = {
+                    scope.launch {
+                        try {
+                            val threadIdLong = threadId.toLongOrNull()
+                            if (threadIdLong != null) {
+                                Log.d("MessageScreen", "Đang xóa hội thoại với threadId: $threadIdLong")
+                                
+                                // Xóa tin nhắn SMS
+                                val smsDeleted = context.contentResolver.delete(
+                                    Telephony.Sms.CONTENT_URI,
+                                    "${Telephony.Sms.THREAD_ID} = ?",
+                                    arrayOf(threadIdLong.toString())
+                                )
+                                
+                                // Xóa tin nhắn MMS
+                                val mmsDeleted = context.contentResolver.delete(
+                                    Telephony.Mms.CONTENT_URI,
+                                    "${Telephony.Mms.THREAD_ID} = ?",
+                                    arrayOf(threadIdLong.toString())
+                                )
+                                
+                                android.util.Log.d("MessageScreen", "SMS deleted: $smsDeleted, MMS deleted: $mmsDeleted")
+                                
+                                // Gửi event để refresh conversation list
+                                EventBus.getDefault().post(Events.RefreshConversations())
+                                
+                                // Hiển thị thông báo thành công
+                                Toast.makeText(context, "Đã xóa hội thoại thành công", Toast.LENGTH_SHORT).show()
+                                
+                                // Quay lại conversation list
+                                navController.popBackStack()
+                            } else {
+                                Toast.makeText(context, "Không thể xóa hội thoại: ThreadId không hợp lệ", Toast.LENGTH_SHORT).show()
+                            }
+                        } catch (e: Exception) {
+                            android.util.Log.e("MessageScreen", "Lỗi khi xóa hội thoại: ${e.message}")
+                            Toast.makeText(context, "Lỗi khi xóa hội thoại: ${e.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    showDeleteConversationDialog = false
                 }
             )
         }
