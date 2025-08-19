@@ -80,6 +80,7 @@ import org.greenrobot.eventbus.Subscribe
 import com.f19.chat.message.activity.LocationActivity
 import com.f19.common.utils.isDefaultSmsApp
 import androidx.core.net.toUri
+import com.f19.common.constants.Destination
 
 @SuppressLint("StateFlowValueCalledInComposition")
 @RequiresApi(Build.VERSION_CODES.Q)
@@ -223,40 +224,6 @@ fun MessageScreen(
                                 tint = Color.Black
                             )
                         }
-                        IconButton(
-                            modifier = Modifier
-                                .padding(horizontal = 3.dp)
-                                .size(24.dp),
-                            onClick = {
-                                if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
-                                    val callIntent = Intent(Intent.ACTION_CALL).apply {
-                                        data = "tel:$phoneNumber".toUri()
-                                    }
-                                    try {
-                                        context.startActivity(callIntent)
-                                        android.util.Log.d("MessageTopBar", "Initiating voice call to: $phoneNumber")
-                                    } catch (e: Exception) {
-                                        android.util.Log.e("MessageTopBar", "Error initiating voice call: ${e.message}")
-                                        Toast.makeText(
-                                            context,
-                                            "Không thể thực hiện cuộc gọi. Vui lòng thử lại!",
-                                            Toast.LENGTH_LONG
-                                        ).show()
-                                    }
-                                } else {
-                                    Toast.makeText(
-                                        context,
-                                        "Không tìm thấy số điện thoại để gọi",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_message_song),
-                                contentDescription = "Voice call",
-                                tint = Color.Black
-                            )
-                        }
                     }
                     Box {
                         IconButton(
@@ -320,7 +287,22 @@ fun MessageScreen(
                                         Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
                                     }
                                 },
-                                isNumberBlocked = isNumberBlocked
+                                isNumberBlocked = isNumberBlocked,
+                                onAddContact = {
+                                    try {
+                                        navController.navigate(Destination.AddContact.path)
+                                    } catch (e: Exception) {
+                                        Toast.makeText(context, "Navigation failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                onViewProfile = {
+                                    navController.navigate(
+                                        Destination.ViewProfile.withArgs(
+                                            phoneNumber ?: "",
+                                            "false"
+                                        )
+                                    )
+                                }
                             )
                         }
                     }
@@ -1169,16 +1151,16 @@ fun MessageScreen(
                                             showEmojiPicker = !showEmojiPicker 
                                         }
                                 )
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_tag),
-                                    contentDescription = "Đính kèm",
-                                    tint = Color(0xFF9E9E9E),
-                                    modifier = Modifier
-                                        .size(20.dp)
-                                        .clickable {
-                                            showAttachmentPicker = true
-                                        }
-                                )
+//                                Icon(
+//                                    painter = painterResource(id = R.drawable.ic_tag),
+//                                    contentDescription = "Đính kèm",
+//                                    tint = Color(0xFF9E9E9E),
+//                                    modifier = Modifier
+//                                        .size(20.dp)
+//                                        .clickable {
+//                                            showAttachmentPicker = true
+//                                        }
+//                                )
                                 Icon(
                                     painter = painterResource(id = ChatR.drawable.ic_location),
                                     contentDescription = "Vị trí",
