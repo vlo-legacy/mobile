@@ -229,12 +229,12 @@ fun GeneralSettingScreen(
                             }
 
                             // AdMob Banner with fallback
-                            item {
-                                AdMobBannerWithFallback(
-                                    modifier = Modifier.padding(horizontal = 24.dp),
-                                    showAd = true
-                                )
-                            }
+//                            item {
+//                                AdMobBannerWithFallback(
+//                                    modifier = Modifier.padding(horizontal = 24.dp),
+//                                    showAd = true
+//                                )
+//                            }
                             item {
                                 SettingItem("Cuộc gọi", R.drawable.ic_call) {
                                     viewModel.onEvent(GeneralSettingEvent.CallClicked, navController)
