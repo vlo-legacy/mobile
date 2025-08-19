@@ -149,8 +149,7 @@ class MessageViewModel @Inject constructor(
     private val _threadItems = MutableStateFlow<List<ThreadItem>>(emptyList())
     val threadItems: StateFlow<List<ThreadItem>> = _threadItems
 
-    private val _isLoading = MutableStateFlow(false)
-    val isLoading: StateFlow<Boolean> = _isLoading
+
 
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
@@ -315,7 +314,6 @@ class MessageViewModel @Inject constructor(
     @RequiresApi(Build.VERSION_CODES.Q)
     fun loadMessages(threadId: Long) {
         viewModelScope.launch {
-            _isLoading.value = true
             _error.value = null
             if (hasPermission()) {
                 try {
@@ -406,7 +404,6 @@ class MessageViewModel @Inject constructor(
                     Log.e("MessageViewModel", "Error loading messages", e)
                 }
             }
-            _isLoading.value = false
         }
     }
 
@@ -596,7 +593,6 @@ class MessageViewModel @Inject constructor(
 
     fun sendMessage(threadId: Long, text: String) {
         viewModelScope.launch {
-            _isLoading.value = true
             _error.value = null
             
             // Xóa tin nhắn thất bại cũ nếu gửi lại
@@ -727,8 +723,6 @@ class MessageViewModel @Inject constructor(
                 
             } catch (e: Exception) {
                 _error.value = "Lỗi khi gửi tin nhắn: ${e.message}"
-            } finally {
-                _isLoading.value = false
             }
         }
     }
@@ -840,7 +834,6 @@ class MessageViewModel @Inject constructor(
 
             // Kiểm tra permission
 
-            _isLoading.value = true
             _error.value = null
             _isDeleting.value = true
 
@@ -869,7 +862,6 @@ class MessageViewModel @Inject constructor(
                 android.util.Log.e("MessageViewModel", "Lỗi khi xóa tin nhắn", e)
                 _error.value = "Lỗi khi xóa tin nhắn: ${e.message}"
             } finally {
-                _isLoading.value = false
                 _isDeleting.value = false
             }
         }

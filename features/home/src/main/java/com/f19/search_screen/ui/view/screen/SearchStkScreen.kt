@@ -35,6 +35,7 @@ import com.f19.designsystem.components.encode.decodeUrl
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.model.response.BankAccountInfo
 import com.f19.model.response.SearchHistoryItem
+import com.f19.model.response.getBankAccountMetadata
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.component.NoSearchBox

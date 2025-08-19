@@ -50,12 +50,13 @@ import com.f19.chat.message.view.widget.AudioRecordingOptions
 import com.f19.chat.message.view.widget.EmojiPicker
 import com.f19.chat.message.view.widget.BlockNumberDialog
 import com.f19.designsystem.components.dilog.LDialog
-import com.f19.designsystem.components.loadingcard.LoadingOverlay
+
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
 import com.f19.chat.R as ChatR
 import fzPoppins
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import androidx.emoji2.text.EmojiCompat
 import androidx.emoji2.text.EmojiCompat.InitCallback
 import androidx.emoji2.text.FontRequestEmojiCompatConfig
@@ -99,6 +100,7 @@ fun MessageScreen(
     var isNumberBlocked by remember { mutableStateOf(false) }
     var shortCodeMessage by remember { mutableStateOf<String?>(null) }
     var isScreenVisible by remember { mutableStateOf(true) }
+    var isLoadingMessages by remember { mutableStateOf(true) } // State để track việc loading tin nhắn
     val context = LocalContext.current
     var isDefaultSms by remember { mutableStateOf(isDefaultSmsApp(context)) }
     val focusManager = LocalFocusManager.current
@@ -334,7 +336,19 @@ fun MessageScreen(
             FloatingActionButton(
                 onClick = {
                     scope.launch {
-                        listState.animateScrollToItem(messages.size - 1) // Cuộn đến tin nhắn cuối
+                        // Tính toán vị trí cuối cùng khi nhóm tin nhắn theo ngày
+                        val groupedMessages = messages.groupBy { message ->
+                            val calendar = java.util.Calendar.getInstance().apply {
+                                timeInMillis = message.timestamp
+                            }
+                            "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
+                        }
+                        
+                        // Tính tổng số item: messages + date separators
+                        val totalItems = messages.size + groupedMessages.size
+                        if (totalItems > 0) {
+                            listState.animateScrollToItem(totalItems - 1)
+                        }
                     }
                 },
                 modifier = Modifier
@@ -438,6 +452,9 @@ fun MessageScreen(
                 }
             }
         }
+
+        
+
         LaunchedEffect(Unit) {
             EventBus.getDefault().register(object : Any() {
                 @Subscribe
@@ -453,6 +470,26 @@ fun MessageScreen(
                         // Nếu màn hình đang hiển thị, refresh tin nhắn và đánh dấu đã đọc
                         viewModel.loadMessages(threadIdLong)
                         viewModel.markMessagesAsRead(threadIdLong)
+                        
+                        // Scroll xuống cuối sau khi refresh
+                        scope.launch {
+                            kotlinx.coroutines.delay(200) // Delay để đảm bảo tin nhắn đã được load
+                            if (messages.isNotEmpty()) {
+                                // Tính toán vị trí cuối cùng khi nhóm tin nhắn theo ngày
+                                val groupedMessages = messages.groupBy { message ->
+                                    val calendar = java.util.Calendar.getInstance().apply {
+                                        timeInMillis = message.timestamp
+                                    }
+                                    "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
+                                }
+                                
+                                // Tính tổng số item: messages + date separators
+                                val totalItems = messages.size + groupedMessages.size
+                                if (totalItems > 0) {
+                                    listState.animateScrollToItem(totalItems - 1)
+                                }
+                            }
+                        }
                     }
                 }
             })
@@ -532,10 +569,57 @@ fun MessageScreen(
                 })
         }
 
-        // Luôn scroll xuống cuối khi có tin nhắn
-        LaunchedEffect(messages.size) {
-            if (messages.isNotEmpty()) {
-                listState.animateScrollToItem(messages.size - 1)
+        // Set loading = false sau khi load tin nhắn xong
+        LaunchedEffect(threadIdLong, hasSmsPermission) {
+            if (threadIdLong != 0L && hasSmsPermission) {
+                // Delay để đảm bảo loadMessages đã hoàn tất
+                kotlinx.coroutines.delay(500) 
+                isLoadingMessages = false
+            }
+        }
+        
+        // Xử lý scroll khi tin nhắn thay đổi (bao gồm cả khi vào màn hình lần đầu)
+        LaunchedEffect(messages) {
+            // Scroll xuống cuối nếu có tin nhắn và không đang loading
+            if (messages.isNotEmpty() && !isLoadingMessages) {
+                // Delay một chút để đảm bảo UI đã được cập nhật
+                kotlinx.coroutines.delay(100)
+                
+                // Tính toán vị trí cuối cùng khi nhóm tin nhắn theo ngày
+                val groupedMessages = messages.groupBy { message ->
+                    val calendar = java.util.Calendar.getInstance().apply {
+                        timeInMillis = message.timestamp
+                    }
+                    "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
+                }
+                
+                // Tính tổng số item: messages + date separators
+                val totalItems = messages.size + groupedMessages.size
+                if (totalItems > 0) {
+                    listState.animateScrollToItem(totalItems - 1)
+                }
+            }
+        }
+        
+        // Đảm bảo scroll xuống cuối khi vào màn hình lần đầu (sau khi loading xong)
+        LaunchedEffect(isLoadingMessages) {
+            if (!isLoadingMessages && messages.isNotEmpty()) {
+                // Delay để đảm bảo UI đã render xong
+                kotlinx.coroutines.delay(200)
+                
+                // Tính toán vị trí cuối cùng khi nhóm tin nhắn theo ngày
+                val groupedMessages = messages.groupBy { message ->
+                    val calendar = java.util.Calendar.getInstance().apply {
+                        timeInMillis = message.timestamp
+                    }
+                    "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
+                }
+                
+                // Tính tổng số item: messages + date separators
+                val totalItems = messages.size + groupedMessages.size
+                if (totalItems > 0) {
+                    listState.animateScrollToItem(totalItems - 1)
+                }
             }
         }
 
@@ -555,32 +639,29 @@ fun MessageScreen(
                 })
         }
 
-        LoadingOverlay(
-            isLoading = viewModel.isLoading.collectAsState().value, title = "Đang tải..."
-        ) {
-            // Xóa var showSheet và ModalBottomSheet vì không sử dụng
-            
-            // Hiển thị cảnh báo SMS mặc định nếu chưa được đặt
-            if (!isDefaultSms) {
-                MessageDefaultSmsWarning(
-                    context = context,
-                    smsRoleLauncher = smsRoleLauncher
-                )
-            }
+        // Xóa var showSheet và ModalBottomSheet vì không sử dụng
+        
+        // Hiển thị cảnh báo SMS mặc định nếu chưa được đặt
+        if (!isDefaultSms) {
+            MessageDefaultSmsWarning(
+                context = context,
+                smsRoleLauncher = smsRoleLauncher
+            )
+        }
 
-            // Thêm Box với pointerInput để detect tap outside
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectTapGestures(
-                            onTap = {
-                                // Mất focus khi ấn ra ngoài TextField
-                                focusManager.clearFocus()
-                            }
-                        )
-                    }
-            ) {
+        // Thêm Box với pointerInput để detect tap outside
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onTap = {
+                            // Mất focus khi ấn ra ngoài TextField
+                            focusManager.clearFocus()
+                        }
+                    )
+                }
+        ) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -610,8 +691,11 @@ fun MessageScreen(
                         Text(
                             text = error!!, modifier = Modifier.padding(16.dp), color = Color.Red
                         )
+                    } else if (isLoadingMessages) {
+                        // Hiển thị trắng khi đang loading
+                        // Không hiển thị gì cả
                     } else if (messages.isEmpty()) {
-                        // Empty state khi không có tin nhắn nào
+                        // Empty state khi không có tin nhắn nào (chỉ hiển thị sau khi load xong)
                         val contactDisplayName by viewModel.contactDisplayName.collectAsState()
                         EmptyMessageState(contactDisplayName = contactDisplayName)
                     } else {
@@ -1227,7 +1311,6 @@ fun MessageScreen(
                 }
             }
         }
-    }
 
         // Dialog xác nhận chặn/bỏ chặn số
         if (showBlockNumberDialog) {

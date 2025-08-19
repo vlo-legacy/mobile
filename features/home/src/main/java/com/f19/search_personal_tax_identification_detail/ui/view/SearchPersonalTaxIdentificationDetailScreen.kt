@@ -12,7 +12,7 @@ import com.f19.search_personal_tax_identification_detail.ui.viewmodel.SearchPers
 fun SearchPersonalTaxIdentificationDetailScreen(
     navController: NavController,
     viewModel: SearchPersonalTaxIdentificationDetailViewModel,
-    taxPersonalInfo:TaxInfo
+    taxPersonalInfo: TaxInfo?
 ) {
 
 }
