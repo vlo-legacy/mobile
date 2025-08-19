@@ -31,28 +31,28 @@ class AppLifecycleManager : Application.ActivityLifecycleCallbacks {
     
     override fun onActivityStarted(activity: Activity) {
         Log.d(TAG, "Activity started: ${activity::class.simpleName}")
-        
+
         // Check if app is coming back from background
-        if (isAppInBackground.get()) {
-            val backgroundDuration = System.currentTimeMillis() - lastBackgroundTime
-            Log.d(TAG, "App returned from background after ${backgroundDuration}ms")
-            
-            // Show app open ad if app was in background for sufficient time (30+ seconds)
-            if (backgroundDuration >= MIN_BACKGROUND_TIME) {
-                // Reset error state to allow retrying
-                val adManager = AppOpenAdManager.getInstance(activity)
-                adManager.resetErrorState()
-                
-                // Delay showing ad to ensure app is fully in foreground
-                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-                    showAppOpenAd(activity)
-                }, 500) // Wait 500ms for app to be fully in foreground
-            } else {
-                Log.d(TAG, "App was in background for ${backgroundDuration}ms, less than ${MIN_BACKGROUND_TIME}ms, skipping app open ad")
-            }
-            
-            isAppInBackground.set(false)
-        }
+//        if (isAppInBackground.get()) {
+//            val backgroundDuration = System.currentTimeMillis() - lastBackgroundTime
+//            Log.d(TAG, "App returned from background after ${backgroundDuration}ms")
+//
+//            // Show app open ad if app was in background for sufficient time (30+ seconds)
+//            if (backgroundDuration >= MIN_BACKGROUND_TIME) {
+//                // Reset error state to allow retrying
+//                val adManager = AppOpenAdManager.getInstance(activity)
+//                adManager.resetErrorState()
+//
+//                // Delay showing ad to ensure app is fully in foreground
+//                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+//                    showAppOpenAd(activity)
+//                }, 500) // Wait 500ms for app to be fully in foreground
+//            } else {
+//                Log.d(TAG, "App was in background for ${backgroundDuration}ms, less than ${MIN_BACKGROUND_TIME}ms, skipping app open ad")
+//            }
+//
+//            isAppInBackground.set(false)
+//        }
     }
     
     override fun onActivityResumed(activity: Activity) {
