@@ -230,12 +230,12 @@ fun GeneralSettingScreen(
                             }
 
                             // AdMob Banner with fallback
-                            item {
-                                AdMobBannerWithFallback(
-                                    modifier = Modifier.padding(horizontal = 24.dp),
-                                    showAd = true
-                                )
-                            }
+//                            item {
+//                                AdMobBannerWithFallback(
+//                                    modifier = Modifier.padding(horizontal = 24.dp),
+//                                    showAd = true
+//                                )
+//                            }
                             item {
                                 SettingItemContactRequest("Yêu cầu liên lạc", R.drawable.ic_contact_request,state.contactRequestResponse) {
                                     viewModel.onEvent(GeneralSettingEvent.ContactRequest, navController)
