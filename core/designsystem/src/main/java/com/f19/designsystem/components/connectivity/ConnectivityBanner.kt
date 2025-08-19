@@ -18,22 +18,44 @@ fun ConnectivitySnackbar(
 ) {
     val status by rememberNetworkStatus()
     val snackbarHostState = remember { SnackbarHostState() }
+    var hasShownOfflineMessage by remember { mutableStateOf(false) }
+    var hasShownOnlineMessage by remember { mutableStateOf(false) }
+    var isInitialized by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        // Đợi một chút để app khởi động hoàn toàn
+        delay(1000)
+        isInitialized = true
+    }
 
     LaunchedEffect(status) {
-        if (status == NetworkStatus.Offline) {
-            // Khi mất mạng → hiện 1.5s rồi ẩn
-            snackbarHostState.showSnackbar(
-                message = "Mất kết nối internet",
-                duration = SnackbarDuration.Short
-            )
-            delay(1500)
-        } else {
-            // Khi có lại → hiện 1.5s rồi ẩn
-            snackbarHostState.showSnackbar(
-                message = "Đã kết nối lại",
-                duration = SnackbarDuration.Short
-            )
-            delay(1500)
+        if (!isInitialized) return@LaunchedEffect
+        
+        when (status) {
+            NetworkStatus.Offline -> {
+                // Chỉ hiển thị khi mất mạng và chưa hiển thị trước đó
+                if (!hasShownOfflineMessage) {
+                    snackbarHostState.showSnackbar(
+                        message = "Mất kết nối internet",
+                        duration = SnackbarDuration.Short
+                    )
+                    delay(1500)
+                    hasShownOfflineMessage = true
+                    hasShownOnlineMessage = false // Reset để có thể hiển thị lại khi có mạng
+                }
+            }
+            NetworkStatus.Online -> {
+                // Chỉ hiển thị khi có mạng trở lại (từ offline) và chưa hiển thị
+                if (hasShownOfflineMessage && !hasShownOnlineMessage) {
+                    snackbarHostState.showSnackbar(
+                        message = "Đã kết nối lại",
+                        duration = SnackbarDuration.Short
+                    )
+                    delay(1500)
+                    hasShownOnlineMessage = true
+                    hasShownOfflineMessage = false // Reset để có thể hiển thị lại khi mất mạng
+                }
+            }
         }
     }
 
