@@ -810,7 +810,7 @@ fun MessageScreen(
                                 })
 
                             SelectionActionItem(
-                                icon = R.drawable.ic_share,
+                                icon = R.drawable.ic_share_3,
                                 label = "Chia sẻ",
                                 modifier = Modifier.weight(1f),
                                 onClick = {
