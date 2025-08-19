@@ -50,12 +50,13 @@ import com.f19.chat.message.view.widget.AudioRecordingOptions
 import com.f19.chat.message.view.widget.EmojiPicker
 import com.f19.chat.message.view.widget.BlockNumberDialog
 import com.f19.designsystem.components.dilog.LDialog
-import com.f19.designsystem.components.loadingcard.LoadingOverlay
+
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
 import com.f19.chat.R as ChatR
 import fzPoppins
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import androidx.emoji2.text.EmojiCompat
 import androidx.emoji2.text.EmojiCompat.InitCallback
 import androidx.emoji2.text.FontRequestEmojiCompatConfig
@@ -79,6 +80,9 @@ import org.greenrobot.eventbus.Subscribe
 import com.f19.chat.message.activity.LocationActivity
 import com.f19.common.utils.isDefaultSmsApp
 import androidx.core.net.toUri
+import com.f19.common.constants.Destination
+import android.provider.Telephony
+import android.util.Log
 
 @SuppressLint("StateFlowValueCalledInComposition")
 @RequiresApi(Build.VERSION_CODES.Q)
@@ -96,9 +100,11 @@ fun MessageScreen(
     var showAudioRecordingOptions by remember { mutableStateOf(false) }
     var showBlockNumberDialog by remember { mutableStateOf(false) }
     var showUnblockNumberDialog by remember { mutableStateOf(false) }
+    var showDeleteConversationDialog by remember { mutableStateOf(false) }
     var isNumberBlocked by remember { mutableStateOf(false) }
     var shortCodeMessage by remember { mutableStateOf<String?>(null) }
     var isScreenVisible by remember { mutableStateOf(true) }
+    var isLoadingMessages by remember { mutableStateOf(true) } // State để track việc loading tin nhắn
     val context = LocalContext.current
     var isDefaultSms by remember { mutableStateOf(isDefaultSmsApp(context)) }
     val focusManager = LocalFocusManager.current
@@ -124,6 +130,17 @@ fun MessageScreen(
                 onDeleteClick = { })
         } else {
             TopAppBar(
+                modifier = Modifier
+                    .shadow(
+                        elevation = 10.dp,
+                        ambientColor = Color(0x1F000000),
+                        spotColor = Color(0x1F000000),
+                        clip = false
+                    ),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
+                    titleContentColor = Color.White
+                ),
                 title = {
                 val contactDisplayName by viewModel.contactDisplayName.collectAsState()
                 val phoneNumber by viewModel.phoneNumber.collectAsState()
@@ -221,40 +238,6 @@ fun MessageScreen(
                                 tint = Color.Black
                             )
                         }
-                        IconButton(
-                            modifier = Modifier
-                                .padding(horizontal = 3.dp)
-                                .size(24.dp),
-                            onClick = {
-                                if (!phoneNumber.isNullOrEmpty() && phoneNumber != "Đang tải...") {
-                                    val callIntent = Intent(Intent.ACTION_CALL).apply {
-                                        data = "tel:$phoneNumber".toUri()
-                                    }
-                                    try {
-                                        context.startActivity(callIntent)
-                                        android.util.Log.d("MessageTopBar", "Initiating voice call to: $phoneNumber")
-                                    } catch (e: Exception) {
-                                        android.util.Log.e("MessageTopBar", "Error initiating voice call: ${e.message}")
-                                        Toast.makeText(
-                                            context,
-                                            "Không thể thực hiện cuộc gọi. Vui lòng thử lại!",
-                                            Toast.LENGTH_LONG
-                                        ).show()
-                                    }
-                                } else {
-                                    Toast.makeText(
-                                        context,
-                                        "Không tìm thấy số điện thoại để gọi",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_message_song),
-                                contentDescription = "Voice call",
-                                tint = Color.Black
-                            )
-                        }
                     }
                     Box {
                         IconButton(
@@ -318,15 +301,32 @@ fun MessageScreen(
                                         Toast.makeText(context, "Không thể lấy số điện thoại", Toast.LENGTH_SHORT).show()
                                     }
                                 },
-                                isNumberBlocked = isNumberBlocked
+                                isNumberBlocked = isNumberBlocked,
+                                onAddContact = {
+                                    try {
+                                        navController.navigate(Destination.AddContact.path)
+                                    } catch (e: Exception) {
+                                        Toast.makeText(context, "Navigation failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                                    }
+                                },
+                                onViewProfile = {
+                                    navController.navigate(
+                                        Destination.ViewProfile.withArgs(
+                                            phoneNumber ?: "",
+                                            "false"
+                                        )
+                                    )
+                                },
+                                onDeleteConvention = {
+                                    showDropdownMenu = false
+                                    showDeleteConversationDialog = true
+                                }
                             )
                         }
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                 }
-            }, colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.White, titleContentColor = Color.White
-            )
+            },
             )
         }
     }, floatingActionButton = {
@@ -334,7 +334,19 @@ fun MessageScreen(
             FloatingActionButton(
                 onClick = {
                     scope.launch {
-                        listState.animateScrollToItem(messages.size - 1) // Cuộn đến tin nhắn cuối
+                        // Tính toán vị trí cuối cùng khi nhóm tin nhắn theo ngày
+                        val groupedMessages = messages.groupBy { message ->
+                            val calendar = java.util.Calendar.getInstance().apply {
+                                timeInMillis = message.timestamp
+                            }
+                            "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
+                        }
+                        
+                        // Tính tổng số item: messages + date separators
+                        val totalItems = messages.size + groupedMessages.size
+                        if (totalItems > 0) {
+                            listState.animateScrollToItem(totalItems - 1)
+                        }
                     }
                 },
                 modifier = Modifier
@@ -438,6 +450,9 @@ fun MessageScreen(
                 }
             }
         }
+
+        
+
         LaunchedEffect(Unit) {
             EventBus.getDefault().register(object : Any() {
                 @Subscribe
@@ -453,6 +468,26 @@ fun MessageScreen(
                         // Nếu màn hình đang hiển thị, refresh tin nhắn và đánh dấu đã đọc
                         viewModel.loadMessages(threadIdLong)
                         viewModel.markMessagesAsRead(threadIdLong)
+                        
+                        // Scroll xuống cuối sau khi refresh
+                        scope.launch {
+                            kotlinx.coroutines.delay(200) // Delay để đảm bảo tin nhắn đã được load
+                            if (messages.isNotEmpty()) {
+                                // Tính toán vị trí cuối cùng khi nhóm tin nhắn theo ngày
+                                val groupedMessages = messages.groupBy { message ->
+                                    val calendar = java.util.Calendar.getInstance().apply {
+                                        timeInMillis = message.timestamp
+                                    }
+                                    "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
+                                }
+                                
+                                // Tính tổng số item: messages + date separators
+                                val totalItems = messages.size + groupedMessages.size
+                                if (totalItems > 0) {
+                                    listState.animateScrollToItem(totalItems - 1)
+                                }
+                            }
+                        }
                     }
                 }
             })
@@ -532,10 +567,57 @@ fun MessageScreen(
                 })
         }
 
-        // Luôn scroll xuống cuối khi có tin nhắn
-        LaunchedEffect(messages.size) {
-            if (messages.isNotEmpty()) {
-                listState.animateScrollToItem(messages.size - 1)
+        // Set loading = false sau khi load tin nhắn xong
+        LaunchedEffect(threadIdLong, hasSmsPermission) {
+            if (threadIdLong != 0L && hasSmsPermission) {
+                // Delay để đảm bảo loadMessages đã hoàn tất
+                kotlinx.coroutines.delay(500) 
+                isLoadingMessages = false
+            }
+        }
+        
+        // Xử lý scroll khi tin nhắn thay đổi (bao gồm cả khi vào màn hình lần đầu)
+        LaunchedEffect(messages) {
+            // Scroll xuống cuối nếu có tin nhắn và không đang loading
+            if (messages.isNotEmpty() && !isLoadingMessages) {
+                // Delay một chút để đảm bảo UI đã được cập nhật
+                kotlinx.coroutines.delay(100)
+                
+                // Tính toán vị trí cuối cùng khi nhóm tin nhắn theo ngày
+                val groupedMessages = messages.groupBy { message ->
+                    val calendar = java.util.Calendar.getInstance().apply {
+                        timeInMillis = message.timestamp
+                    }
+                    "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
+                }
+                
+                // Tính tổng số item: messages + date separators
+                val totalItems = messages.size + groupedMessages.size
+                if (totalItems > 0) {
+                    listState.animateScrollToItem(totalItems - 1)
+                }
+            }
+        }
+        
+        // Đảm bảo scroll xuống cuối khi vào màn hình lần đầu (sau khi loading xong)
+        LaunchedEffect(isLoadingMessages) {
+            if (!isLoadingMessages && messages.isNotEmpty()) {
+                // Delay để đảm bảo UI đã render xong
+                kotlinx.coroutines.delay(200)
+                
+                // Tính toán vị trí cuối cùng khi nhóm tin nhắn theo ngày
+                val groupedMessages = messages.groupBy { message ->
+                    val calendar = java.util.Calendar.getInstance().apply {
+                        timeInMillis = message.timestamp
+                    }
+                    "${calendar.get(java.util.Calendar.YEAR)}-${calendar.get(java.util.Calendar.DAY_OF_YEAR)}"
+                }
+                
+                // Tính tổng số item: messages + date separators
+                val totalItems = messages.size + groupedMessages.size
+                if (totalItems > 0) {
+                    listState.animateScrollToItem(totalItems - 1)
+                }
             }
         }
 
@@ -555,32 +637,29 @@ fun MessageScreen(
                 })
         }
 
-        LoadingOverlay(
-            isLoading = viewModel.isLoading.collectAsState().value, title = "Đang tải..."
-        ) {
-            // Xóa var showSheet và ModalBottomSheet vì không sử dụng
-            
-            // Hiển thị cảnh báo SMS mặc định nếu chưa được đặt
-            if (!isDefaultSms) {
-                MessageDefaultSmsWarning(
-                    context = context,
-                    smsRoleLauncher = smsRoleLauncher
-                )
-            }
+        // Xóa var showSheet và ModalBottomSheet vì không sử dụng
+        
+        // Hiển thị cảnh báo SMS mặc định nếu chưa được đặt
+        if (!isDefaultSms) {
+            MessageDefaultSmsWarning(
+                context = context,
+                smsRoleLauncher = smsRoleLauncher
+            )
+        }
 
-            // Thêm Box với pointerInput để detect tap outside
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(Unit) {
-                        detectTapGestures(
-                            onTap = {
-                                // Mất focus khi ấn ra ngoài TextField
-                                focusManager.clearFocus()
-                            }
-                        )
-                    }
-            ) {
+        // Thêm Box với pointerInput để detect tap outside
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onTap = {
+                            // Mất focus khi ấn ra ngoài TextField
+                            focusManager.clearFocus()
+                        }
+                    )
+                }
+        ) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -610,8 +689,11 @@ fun MessageScreen(
                         Text(
                             text = error!!, modifier = Modifier.padding(16.dp), color = Color.Red
                         )
+                    } else if (isLoadingMessages) {
+                        // Hiển thị trắng khi đang loading
+                        // Không hiển thị gì cả
                     } else if (messages.isEmpty()) {
-                        // Empty state khi không có tin nhắn nào
+                        // Empty state khi không có tin nhắn nào (chỉ hiển thị sau khi load xong)
                         val contactDisplayName by viewModel.contactDisplayName.collectAsState()
                         EmptyMessageState(contactDisplayName = contactDisplayName)
                     } else {
@@ -758,20 +840,6 @@ fun MessageScreen(
                                     Toast.makeText(
                                         context,
                                         "Chức năng chuyển tiếp đang xây dựng",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                    viewModel.deselectAllMessages()
-                                    viewModel.toggleSelectionMode()
-                                })
-
-                            SelectionActionItem(
-                                icon = R.drawable.ic_pagination,
-                                label = "Thêm",
-                                modifier = Modifier.weight(1f),
-                                onClick = {
-                                    Toast.makeText(
-                                        context,
-                                        "Chức năng thêm đang xây dựng",
                                         Toast.LENGTH_SHORT
                                     ).show()
                                     viewModel.deselectAllMessages()
@@ -1085,16 +1153,16 @@ fun MessageScreen(
                                             showEmojiPicker = !showEmojiPicker 
                                         }
                                 )
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_tag),
-                                    contentDescription = "Đính kèm",
-                                    tint = Color(0xFF9E9E9E),
-                                    modifier = Modifier
-                                        .size(20.dp)
-                                        .clickable {
-                                            showAttachmentPicker = true
-                                        }
-                                )
+//                                Icon(
+//                                    painter = painterResource(id = R.drawable.ic_tag),
+//                                    contentDescription = "Đính kèm",
+//                                    tint = Color(0xFF9E9E9E),
+//                                    modifier = Modifier
+//                                        .size(20.dp)
+//                                        .clickable {
+//                                            showAttachmentPicker = true
+//                                        }
+//                                )
                                 Icon(
                                     painter = painterResource(id = ChatR.drawable.ic_location),
                                     contentDescription = "Vị trí",
@@ -1227,7 +1295,6 @@ fun MessageScreen(
                 }
             }
         }
-    }
 
         // Dialog xác nhận chặn/bỏ chặn số
         if (showBlockNumberDialog) {
@@ -1286,6 +1353,61 @@ fun MessageScreen(
                         }
                     }
                     showUnblockNumberDialog = false
+                }
+            )
+        }
+        
+        // Dialog xác nhận xóa hội thoại
+        if (showDeleteConversationDialog) {
+            LDialog(
+                titleText = "Xác nhận xóa",
+                descriptionText = "Bạn có chắc chắn muốn xóa toàn bộ hội thoại này? Hành động này không thể hoàn tác.",
+                confirmText = "Xác nhận",
+                dismissText = "Hủy",
+                onDismiss = {
+                    showDeleteConversationDialog = false
+                    Log.d("MessageScreen", "Hủy xóa hội thoại")
+                },
+                onConfirm = {
+                    scope.launch {
+                        try {
+                            val threadIdLong = threadId.toLongOrNull()
+                            if (threadIdLong != null) {
+                                Log.d("MessageScreen", "Đang xóa hội thoại với threadId: $threadIdLong")
+                                
+                                // Xóa tin nhắn SMS
+                                val smsDeleted = context.contentResolver.delete(
+                                    Telephony.Sms.CONTENT_URI,
+                                    "${Telephony.Sms.THREAD_ID} = ?",
+                                    arrayOf(threadIdLong.toString())
+                                )
+                                
+                                // Xóa tin nhắn MMS
+                                val mmsDeleted = context.contentResolver.delete(
+                                    Telephony.Mms.CONTENT_URI,
+                                    "${Telephony.Mms.THREAD_ID} = ?",
+                                    arrayOf(threadIdLong.toString())
+                                )
+                                
+                                android.util.Log.d("MessageScreen", "SMS deleted: $smsDeleted, MMS deleted: $mmsDeleted")
+                                
+                                // Gửi event để refresh conversation list
+                                EventBus.getDefault().post(Events.RefreshConversations())
+                                
+                                // Hiển thị thông báo thành công
+                                Toast.makeText(context, "Đã xóa hội thoại thành công", Toast.LENGTH_SHORT).show()
+                                
+                                // Quay lại conversation list
+                                navController.popBackStack()
+                            } else {
+                                Toast.makeText(context, "Không thể xóa hội thoại: ThreadId không hợp lệ", Toast.LENGTH_SHORT).show()
+                            }
+                        } catch (e: Exception) {
+                            android.util.Log.e("MessageScreen", "Lỗi khi xóa hội thoại: ${e.message}")
+                            Toast.makeText(context, "Lỗi khi xóa hội thoại: ${e.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    showDeleteConversationDialog = false
                 }
             )
         }

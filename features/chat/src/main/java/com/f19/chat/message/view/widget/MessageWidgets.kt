@@ -54,12 +54,15 @@ fun MessageDropdownMenuItems(
     onItemClick: () -> Unit,
     onBlockNumber: () -> Unit = {},
     onUnblockNumber: () -> Unit = {},
+    onViewProfile: () -> Unit = {},
+    onAddContact: () -> Unit = {},
+    onDeleteConvention: () -> Unit = {},
     isNumberBlocked: Boolean = false
 ) {
     val menuItems = listOf(
-        Triple("Thêm liên hệ", R.drawable.ic_add_account, {}),
-        Triple("Xem hồ sơ", R.drawable.ic_view_profile, {}),
-        Triple("Xóa tin nhắn", R.drawable.ic_remove_2, {}),
+        Triple("Thêm liên hệ", R.drawable.ic_add_account, onAddContact),
+        Triple("Xem hồ sơ", R.drawable.ic_view_profile, onViewProfile),
+        Triple("Xóa tin nhắn", R.drawable.ic_remove_2, onDeleteConvention),
         Triple(
             if (isNumberBlocked) "Bỏ chặn số này" else "Chặn số này", 
             R.drawable.ic_spam, 
@@ -89,6 +92,9 @@ fun MessageDropdownMenuItems(
             when (title) {
                 "Chặn số này" -> onBlockNumber()
                 "Bỏ chặn số này" -> onUnblockNumber()
+                "Thêm liên hệ" -> onAddContact()
+                "Xem hồ sơ" -> onViewProfile()
+                "Xóa tin nhắn" -> onDeleteConvention()
                 else -> onItemClick()
             }
         })
