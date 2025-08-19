@@ -278,7 +278,7 @@ fun MessageItem(
                         }
                         Telephony.Sms.MESSAGE_TYPE_FAILED -> {
                             Text(
-                                text = "Chưa được gửi - Nhấn để thử lại",
+                                text = "Chưa được gửi",
                                 fontSize = 10.sp,
                                 fontFamily = fzPoppins,
                                 color = Color(0xFFE53E3E),
