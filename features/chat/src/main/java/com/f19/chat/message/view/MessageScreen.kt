@@ -130,6 +130,17 @@ fun MessageScreen(
                 onDeleteClick = { })
         } else {
             TopAppBar(
+                modifier = Modifier
+                    .shadow(
+                        elevation = 10.dp,
+                        ambientColor = Color(0x1F000000),
+                        spotColor = Color(0x1F000000),
+                        clip = false
+                    ),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
+                    titleContentColor = Color.White
+                ),
                 title = {
                 val contactDisplayName by viewModel.contactDisplayName.collectAsState()
                 val phoneNumber by viewModel.phoneNumber.collectAsState()
@@ -315,9 +326,7 @@ fun MessageScreen(
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                 }
-            }, colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.White, titleContentColor = Color.White
-            )
+            },
             )
         }
     }, floatingActionButton = {
@@ -831,20 +840,6 @@ fun MessageScreen(
                                     Toast.makeText(
                                         context,
                                         "Chức năng chuyển tiếp đang xây dựng",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                    viewModel.deselectAllMessages()
-                                    viewModel.toggleSelectionMode()
-                                })
-
-                            SelectionActionItem(
-                                icon = R.drawable.ic_pagination,
-                                label = "Thêm",
-                                modifier = Modifier.weight(1f),
-                                onClick = {
-                                    Toast.makeText(
-                                        context,
-                                        "Chức năng thêm đang xây dựng",
                                         Toast.LENGTH_SHORT
                                     ).show()
                                     viewModel.deselectAllMessages()
