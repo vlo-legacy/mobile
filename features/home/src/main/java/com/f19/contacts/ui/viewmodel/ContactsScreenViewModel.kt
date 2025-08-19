@@ -9,12 +9,15 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.isPhoneInContacts
+import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.call.model.RecentCall
 import com.f19.contacts.ui.state.ContactsScreenState
 import com.f19.contacts.ui.state.Seg
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
+import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
 import com.f19.model.response.GetBlockedContactsResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -22,9 +25,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.collections.emptyList
+import kotlin.text.ifEmpty
 
 
 @HiltViewModel
@@ -36,11 +41,41 @@ class ContactsScreenViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ContactsScreenState())
     val state = _uiState.asStateFlow()
 
+    private val _selectedItems = MutableStateFlow<Set<RecentCall>>(emptySet())
+    val selectedItems = _selectedItems.asStateFlow()
+
+    private val _selectionMode = MutableStateFlow(false)
+    val selectionMode = _selectionMode.asStateFlow()
+
     val sectionMap = mutableMapOf<Char, Int>()
 
     init {
         getContacts()
+        setupBlockedContactsObserver()
         fetchBlockedContactsVlo()
+    }
+
+    /**
+     * Thiết lập observer để lắng nghe thay đổi từ database
+     * UI sẽ tự động cập nhật khi database thay đổi
+     */
+    private fun setupBlockedContactsObserver() {
+        viewModelScope.launch {
+            try {
+                // Lấy Flow từ database để lắng nghe thay đổi
+                getBlockedContactsUseCase.getBlockedContactsFlow().collectLatest { contacts ->
+                    Log.d("setupBlockedContactsObserver", "Database changed: ${contacts?.size ?: 0} contacts")
+                    _uiState.update { 
+                        it.copy(
+                            blockContactsVlo = contacts ?: emptyList(),
+                            isLoading = false
+                        ) 
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("setupBlockedContactsObserver", "Error observing blocked contacts", e)
+            }
+        }
     }
 
     fun getContacts(){
@@ -82,14 +117,9 @@ class ContactsScreenViewModel @Inject constructor(
                     Log.d("fetchBlockedContactsVlo", "First time - calling API and saving to DB")
                     loadBlockedContactsFromAPIAndSaveToDB()
                 } else {
-                    // Những lần sau: Lấy từ local DB
-                    Log.d("fetchBlockedContactsVlo", "Subsequent time - loading from local DB: ${localContacts.size} contacts")
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            blockContactsVlo = localContacts
-                        )
-                    }
+                    // Những lần sau: Dữ liệu sẽ được cập nhật tự động qua Flow observer
+                    Log.d("fetchBlockedContactsVlo", "Subsequent time - data will be updated via Flow observer")
+                    _uiState.update { it.copy(isLoading = false) }
                 }
             } catch (e: Exception) {
                 Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo", e)
@@ -102,22 +132,8 @@ class ContactsScreenViewModel @Inject constructor(
         try {
             getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
                 Log.d("fetchBlockedContactsVlo", "API call successful: ${response.data.content.size} contacts")
-                val now = System.currentTimeMillis()
-                _uiState.update { 
-                    it.copy(
-                        isLoading = false, 
-                        blockContactsVlo = response.data.content.map { contact ->
-                            com.f19.model.response.BlockedContactToDB(
-                                id = contact.id,
-                                fileAs = contact.fileAs,
-                                primaryPhone = contact.primaryPhone,
-                                createdAt = now,
-                                updatedAt = now,
-                                blockCount = 0
-                            )
-                        }
-                    ) 
-                }
+                // Dữ liệu sẽ được cập nhật tự động qua Flow observer sau khi lưu vào DB
+                _uiState.update { it.copy(isLoading = false) }
             }.onFailure { ex ->
                 Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts from API", ex)
                 _uiState.update { it.copy(isLoading = false) }
@@ -154,6 +170,106 @@ class ContactsScreenViewModel @Inject constructor(
         // Cập nhật sectionMap khi chuyển về tab MY_CONTACT
         if (seg == Seg.MY_CONTACT) {
             buildSectionMap()
+        }
+    }
+
+    fun selectBlock(blockedNumber: BlockedContactToDB) {
+        _uiState.update { it.copy(selectBlockedNumber = blockedNumber) }
+    }
+
+    fun unblockPhone() {
+        removeBlockedContactFromContact(_uiState.value.selectBlockedNumber)
+        _uiState.update { it.copy(unblockSuccess = !_uiState.value.unblockSuccess) }
+
+    }
+
+    fun removeBlockedContactFromContact(contact: BlockedContactToDB?) {
+        removeBlockedContact(contact?.primaryPhone.toString())
+    }
+
+    fun removeBlockedContact(phone: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            try {
+                getBlockedContactsUseCase.removeBlockedContact(phone).onSuccess { response ->
+                    Log.d("removeBlockedContact", "Successfully removed blocked contact: $phone")
+                    // UI sẽ tự động cập nhật qua Flow observer
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            unblockSuccess = !it.unblockSuccess  // Trigger UI update
+                        )
+                    }
+                }.onFailure { ex ->
+                    Log.e("removeBlockedContact", "Failed to remove blocked contact: $phone", ex)
+                    _uiState.update { it.copy(isLoading = false) }
+                }
+            } catch (e: Exception) {
+                Log.e("removeBlockedContact", "Exception removing blocked contact: $phone", e)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun blockSelected() {
+        _uiState.value.recentCallsToBlock.forEach { recentCall ->
+//            context.addBlockedNumber(recentCall.phoneNumber)
+            createBlockedContactFromPhone(
+                phone = recentCall.phoneNumber,
+                name = recentCall.name.ifEmpty { recentCall.phoneNumber }
+            )
+        }
+        _uiState.update { it.copy(blockSuccess = !_uiState.value.blockSuccess) }
+        clearSelection()
+    }
+
+    fun clearSelection() {
+        _selectedItems.value = emptySet()
+        _selectionMode.value = false
+    }
+
+    fun createBlockedContactFromPhone(phone: String, name: String = "") {
+        createBlockedVloContact(
+            name = name.ifEmpty { phone.toStandardPhoneNumberWithPlus() },
+            phone = phone.toStandardPhoneNumberWithPlus()
+        )
+    }
+
+    fun createBlockedVloContact(
+        name: String? = null,
+        phone: String? = null,
+        address: String? = null,
+        company: String? = null,
+        birthday: String? = null,
+        email: String? = null,
+        note: String? = null,
+    ) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+
+            try {
+                val request = CreateBlockContactRequest(
+                    primaryPhone = phone,
+                    fileAs = name,
+                )
+
+                getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
+                    // UI sẽ tự động cập nhật qua Flow observer
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            blockSuccess = !it.blockSuccess  // Trigger UI update
+                        )
+                    }
+                }.onFailure { ex ->
+                    Log.e("createBlockedContact", "Failed to create blocked contact", ex)
+                    _uiState.update { it.copy(isLoading = false) }
+                }
+            } catch (e: Exception) {
+                Log.e("createBlockedContact", "Exception creating blocked contact", e)
+                _uiState.update { it.copy(isLoading = false) }
+            }
         }
     }
 }

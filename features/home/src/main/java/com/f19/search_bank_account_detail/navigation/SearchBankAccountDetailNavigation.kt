@@ -8,7 +8,6 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
-import com.f19.contacts.navigation.ContactsRouter
 
 fun NavGraphBuilder.searchBankAccountDetail(
     navController: NavController,

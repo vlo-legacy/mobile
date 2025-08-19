@@ -36,6 +36,7 @@ import kotlin.math.abs
 @Composable
 fun SearchHotlineScreen(
     state: SearchScreenState,
+    onSearchHotline: () -> Unit,
     onDetail: (SearchDetailInfo?) -> Unit = {}
 ) {
 
@@ -108,6 +109,61 @@ fun SearchHotlineScreen(
                 }
 
                 else -> {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = "VLO",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            lineHeight = 24.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFFA1A1A1)
+                        ),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp)
+                            .clip(RoundedCornerShape(100.dp))
+                            .background(Color(0xFFD0FECF))
+                            .clickable {
+                                onSearchHotline()
+                            }
+                            .padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_search_vlo),
+                                contentDescription = "Search",
+                                tint = Color.Unspecified,
+                            )
+
+                            Spacer(modifier = Modifier.width(18.dp))
+
+                            Text(
+                                text = buildAnnotatedString {
+                                    withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
+                                        append("Tìm kiếm ")
+                                    }
+                                    withStyle(style = SpanStyle(fontWeight = FontWeight(500))) {
+                                        append("\"${state.searchQuery}\"")
+                                    }
+                                    withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
+                                        append(" trên VLO")
+                                    }
+                                },
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontFamily = fzPoppins,
+                                    color = Color(0xFF15603E),
+                                )
+                            )
+                        }
+                    }
                     if (state.searchHotlineResults.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(20.dp))
                         LazyColumn(

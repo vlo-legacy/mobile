@@ -61,15 +61,15 @@ fun SettingItemContactRequest(label: String, iconRes: Int,data:ContactRequestDat
                     color = Color(0xFF333333)
                 )
             )
-            if(data!=null){
+            if(data?.total != 0L){
                 Box(
                     modifier = Modifier
-                        .size(24.dp) // kích thước hình tròn
+                        .size(24.dp)
                         .background(Color.Red, shape = CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = data.total.toString(),
+                        text = data?.total.toString(),
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold

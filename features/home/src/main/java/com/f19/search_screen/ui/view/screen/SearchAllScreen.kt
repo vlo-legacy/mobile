@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
@@ -58,6 +59,7 @@ fun SearchAllScreen(
     onDetailSms: (Long) -> Unit = {},
     onDetailTaxPersonal: (SearchDetailInfo?) -> Unit = {},
     onDetailTaxBusiness: (SearchDetailInfo?) -> Unit = {},
+    onSearchVlo:()-> Unit
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -98,6 +100,7 @@ fun SearchAllScreen(
                                     textAlign = TextAlign.Center,
                                 )
                             )
+                            Spacer(modifier = Modifier.size( 8.dp))
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -124,6 +127,7 @@ fun SearchAllScreen(
                                     textAlign = TextAlign.Center,
                                 )
                             )
+                            Spacer(modifier = Modifier.size( 8.dp))
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -150,6 +154,7 @@ fun SearchAllScreen(
                                     textAlign = TextAlign.Center,
                                 )
                             )
+                            Spacer(modifier = Modifier.size( 8.dp))
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -206,6 +211,7 @@ fun SearchAllScreen(
                                     textAlign = TextAlign.Center,
                                 )
                             )
+                            Spacer(modifier = Modifier.size( 8.dp))
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -516,10 +522,7 @@ fun SearchAllScreen(
                                 color = Color(0xFFA1A1A1)
                             ),
                         )
-//                        Spacer(Modifier.height(8.dp))
-                    }
-
-                    item {
+                        Spacer(Modifier.height(8.dp))
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -527,7 +530,7 @@ fun SearchAllScreen(
                                 .clip(RoundedCornerShape(100.dp))
                                 .background(Color(0xFFD0FECF))
                                 .clickable {
-//                                onSearchPhone()
+                                    onSearchVlo()
                                 }
                                 .padding(horizontal = 16.dp),
                             contentAlignment = Alignment.CenterStart
@@ -564,6 +567,7 @@ fun SearchAllScreen(
                             }
                         }
                     }
+
 
                     if (state.matchingContacts.isNotEmpty()) {
                         sectionHeader("Danh bạ")

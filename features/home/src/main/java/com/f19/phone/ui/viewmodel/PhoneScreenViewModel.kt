@@ -65,6 +65,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 //import kotlinx.coroutines.suspendCoroutine
 import kotlinx.coroutines.withContext
@@ -122,6 +123,7 @@ class PhoneScreenViewModel @Inject constructor(
             }
         }
         initializeFavoriteContacts()
+        setupBlockedContactsObserver()
         fetchBlockedContactsVlo()
         observeCallLogsFromDatabase()
         
@@ -129,6 +131,29 @@ class PhoneScreenViewModel @Inject constructor(
         initializeContactsSync()
         
         //EventBus.getDefault().register(this)
+    }
+
+    /**
+     * Thiết lập observer để lắng nghe thay đổi từ database
+     * UI sẽ tự động cập nhật khi database thay đổi
+     */
+    private fun setupBlockedContactsObserver() {
+        viewModelScope.launch {
+            try {
+                // Lấy Flow từ database để lắng nghe thay đổi
+                getBlockedContactsUseCase.getBlockedContactsFlow().collectLatest { contacts ->
+                    Log.d("setupBlockedContactsObserver", "Database changed: ${contacts?.size ?: 0} contacts")
+                    _uiState.update { 
+                        it.copy(
+                            blockContactsVlo = contacts ?: emptyList(),
+                            isLoading = false
+                        ) 
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("setupBlockedContactsObserver", "Error observing blocked contacts", e)
+            }
+        }
     }
 
 // Phone Log Call Tab
@@ -852,14 +877,9 @@ class PhoneScreenViewModel @Inject constructor(
                     Log.d("fetchBlockedContactsVlo", "First time - calling API and saving to DB")
                     loadBlockedContactsFromAPIAndSaveToDB()
                 } else {
-                    // Những lần sau: Lấy từ local DB
-                    Log.d("fetchBlockedContactsVlo", "Subsequent time - loading from local DB: ${localContacts.size} contacts")
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            blockContactsVlo = localContacts
-                        )
-                    }
+                    // Những lần sau: Dữ liệu sẽ được cập nhật tự động qua Flow observer
+                    Log.d("fetchBlockedContactsVlo", "Subsequent time - data will be updated via Flow observer")
+                    _uiState.update { it.copy(isLoading = false) }
                 }
             } catch (e: Exception) {
                 Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo", e)
@@ -878,23 +898,8 @@ class PhoneScreenViewModel @Inject constructor(
                     "fetchBlockedContactsVlo",
                     "API call successful: ${response.data.content.size} contacts"
                 )
-                val now = System.currentTimeMillis()
-                // Cập nhật UI với dữ liệu từ API
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        blockContactsVlo = response.data.content.map { contact ->
-                            BlockedContactToDB(
-                                id = contact.id,
-                                fileAs = contact.fileAs,
-                                primaryPhone = contact.primaryPhone,
-                                createdAt = now,
-                                updatedAt = now,
-                                blockCount = 0
-                            )
-                        }
-                    )
-                }
+                // Dữ liệu sẽ được cập nhật tự động qua Flow observer sau khi lưu vào DB
+                _uiState.update { it.copy(isLoading = false) }
             }.onFailure { ex ->
                 Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts from API", ex)
                 _uiState.update { it.copy(isLoading = false) }
@@ -912,24 +917,6 @@ class PhoneScreenViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             loadBlockedContactsFromAPIAndSaveToDB()
-        }
-    }
-
-    /**
-     * Cập nhật UI từ local DB
-     */
-    private suspend fun updateBlockedContactsFromLocalDB() {
-        try {
-            val localContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
-            Log.d("updateBlockedContactsFromLocalDB", "Updating UI from local DB: ${localContacts.size} contacts")
-            
-            _uiState.update {
-                it.copy(
-                    blockContactsVlo = localContacts
-                )
-            }
-        } catch (e: Exception) {
-            Log.e("updateBlockedContactsFromLocalDB", "Error updating from local DB", e)
         }
     }
 
@@ -1270,9 +1257,7 @@ class PhoneScreenViewModel @Inject constructor(
 
                 getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
 
-                    // Cập nhật UI trực tiếp từ local DB thay vì gọi API
-                    updateBlockedContactsFromLocalDB()
-
+                    // UI sẽ tự động cập nhật qua Flow observer
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -1311,9 +1296,7 @@ class PhoneScreenViewModel @Inject constructor(
                 getBlockedContactsUseCase.removeBlockedContact(phone).onSuccess { response ->
                     Log.d("removeBlockedContact", "Successfully removed blocked contact: $phone")
 
-                    // Cập nhật UI trực tiếp từ local DB thay vì gọi API
-                    updateBlockedContactsFromLocalDB()
-
+                    // UI sẽ tự động cập nhật qua Flow observer
                     _uiState.update {
                         it.copy(
                             isLoading = false,

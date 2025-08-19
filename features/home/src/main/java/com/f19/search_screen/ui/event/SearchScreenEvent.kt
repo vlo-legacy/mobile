@@ -14,4 +14,5 @@ sealed class SearchScreenEvent {
     object OnSearchBusinessTaxIdentificationNumber : SearchScreenEvent()
     object OnSearchSMS : SearchScreenEvent()
     object OnSearchHotline : SearchScreenEvent()
+    object OnSearchAllVLo : SearchScreenEvent()
 }

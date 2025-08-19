@@ -459,6 +459,10 @@ class SearchScreenViewModel @Inject constructor(
                 searchAllOptimized()
             }
 
+            is SearchScreenEvent.OnSearchAllVLo ->{
+                searchAllVloOptimized()
+            }
+
         }
     }
 
@@ -1046,6 +1050,60 @@ class SearchScreenViewModel @Inject constructor(
 //        val personalTaxResult: Result<List<com.f19.model.response.TaxInfo>>,
 //        val businessTaxResult: Result<List<com.f19.model.response.BusinessTaxInfo>>
     )
+
+    private data class SearchAllResultsOnline(
+//        val matchingContacts: Result<List<Contact>>,
+//        val messageResult: Result<List<MessageSearchResult>>,
+        val hotlineResult: Result<List<com.f19.model.response.HotlineInfo>>,
+        val stkResult: Result<List<com.f19.model.response.BankAccountInfo>>,
+        val personalTaxResult: Result<List<com.f19.model.response.TaxInfo>>,
+        val businessTaxResult: Result<List<com.f19.model.response.BusinessTaxInfo>>
+    )
+
+    private fun searchAllVloOptimized(){
+        val currentState = _uiState.value
+        if (currentState.searchQuery.isBlank()) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+            try {
+                // Chạy tất cả API calls song song
+                val results = coroutineScope {
+                    val hotlineDeferred = async { searchHotlinesAsync() }
+                    val stkDeferred = async { searchSTKAsync() }
+                    val personalTaxDeferred = async { searchPersonalTaxIdentificationNumberAsync() }
+                    val businessTaxDeferred = async { searchBusinessTaxIdentificationNumberAsync() }
+
+                    SearchAllResultsOnline(
+                        hotlineResult = hotlineDeferred.await(),
+                        stkResult = stkDeferred.await(),
+                        personalTaxResult = personalTaxDeferred.await(),
+                        businessTaxResult = businessTaxDeferred.await()
+                    )
+                }
+
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        searchHotlineResults = results.hotlineResult.getOrNull() ?: emptyList(),
+                        searchBankAccountResults = results.stkResult.getOrNull() ?: emptyList(),
+                        searchPersonalTaxResults = results.personalTaxResult.getOrNull() ?: emptyList(),
+                        searchBusinessTaxResults = results.businessTaxResult.getOrNull() ?: emptyList(),
+                        errorMessage = null
+                    )
+                }
+
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = e.message ?: "Có lỗi xảy ra khi tìm kiếm"
+                    )
+                }
+            }
+        }
+    }
 
     // Hàm tối ưu hóa search all - chạy tất cả API calls song song
     private fun searchAllOptimized() {

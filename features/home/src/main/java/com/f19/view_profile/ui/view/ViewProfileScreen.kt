@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
@@ -81,7 +82,7 @@ fun ViewProfileScreen(
     viewModel: ViewProfileScreenViewModel,
     phoneNumber: String = "",
     fromDialog: Boolean = false,
-            snackbarViewModel: AppSnackbarViewModel,
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
 
     LaunchedEffect(phoneNumber) {
@@ -94,13 +95,13 @@ fun ViewProfileScreen(
 
     // Sử dụng derivedStateOf để chỉ trigger khi message thực sự thay đổi
     val successMessage by remember {
-        derivedStateOf { 
+        derivedStateOf {
             state.success?.takeIf { it.isNotEmpty() }
         }
     }
-    
+
     val errorMessage by remember {
-        derivedStateOf { 
+        derivedStateOf {
             state.error?.takeIf { it.isNotEmpty() }
         }
     }
@@ -129,7 +130,7 @@ fun ViewProfileScreen(
 
     // State để quản lý việc hiển thị RemoveSpamDialog
     var showRemoveSpamDialog by remember { mutableStateOf(false) }
-    
+
     // State để quản lý việc hiển thị SetPrivateNameSheet
     var showSetPrivateNameSheet by remember { mutableStateOf(false) }
     var privateName by remember { mutableStateOf("Trần Quang Nam") }
@@ -318,7 +319,8 @@ fun ViewProfileScreen(
                                             "Tin Nhắn",
                                             {
                                                 val currentPhoneNumber =
-                                                    state.dataViewProfile?.phoneNumber ?: phoneNumber
+                                                    state.dataViewProfile?.phoneNumber
+                                                        ?: phoneNumber
                                                 // Sử dụng callback pattern để điều hướng
                                                 viewModel.navigateToConversationWithCallback(
                                                     phoneNumber = currentPhoneNumber,
@@ -369,7 +371,7 @@ fun ViewProfileScreen(
                                                 } else {
                                                     viewModel.createFavoriteVloContact(
                                                         phoneNumber,
-                                                        state.dataViewProfile?.description ?: "UK"
+                                                        state.dataViewProfile?.name ?: "UK"
                                                     )
 
                                                 }
@@ -384,8 +386,9 @@ fun ViewProfileScreen(
                                                     viewModel.removeBlockedContact(phoneNumber)
                                                 } else {
                                                     viewModel.createBlockedVloContact(
-                                                        phone=phoneNumber,
-                                                        name =state.dataViewProfile?.description ?: "UK"
+                                                        phone = phoneNumber,
+                                                        name = state.dataViewProfile?.description
+                                                            ?: "UK"
                                                     )
 
                                                 }
@@ -402,7 +405,8 @@ fun ViewProfileScreen(
                                         DetailItem(
                                             icon = R.drawable.ic_phone_profile,
                                             label = "Số điện thoại",
-                                            value = state.dataViewProfile?.phoneNumber ?: phoneNumber,
+                                            value = state.dataViewProfile?.phoneNumber
+                                                ?: phoneNumber,
                                         )
                                         DetailItem(
                                             icon = R.drawable.calendar,
@@ -443,7 +447,7 @@ fun ViewProfileScreen(
                                         Row(
                                             modifier = Modifier
                                                 .padding(horizontal = 20.dp)
-                                                .clickable{
+                                                .clickable {
                                                     navController.navigate(
                                                         Destination.ReportPhoneLog.withArgs(
                                                             phoneNumber,
@@ -455,22 +459,27 @@ fun ViewProfileScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Column {
-                                                Text("Báo cáo",style = TextStyle(
-                                                    fontSize = 16.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(500),
-                                                    color = Color(0xFF333333),
+                                                Text(
+                                                    "Báo cáo", style = TextStyle(
+                                                        fontSize = 16.sp,
+                                                        fontFamily = fzPoppins,
+                                                        fontWeight = FontWeight(500),
+                                                        color = Color(0xFF333333),
 
-                                                    ))
+                                                        )
+                                                )
                                                 Spacer(Modifier.height(8.dp))
-                                                Text("${state.reportCount} lượt báo cáo", style = TextStyle(
-                                                    fontSize = 14.sp,
-                                                    lineHeight = 24.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(400),
-                                                    color = Color(0xFF595959),
+                                                Text(
+                                                    "${state.reportCount} lượt báo cáo",
+                                                    style = TextStyle(
+                                                        fontSize = 14.sp,
+                                                        lineHeight = 24.sp,
+                                                        fontFamily = fzPoppins,
+                                                        fontWeight = FontWeight(400),
+                                                        color = Color(0xFF595959),
 
-                                                    ))
+                                                        )
+                                                )
                                             }
                                             Icon(
                                                 painter = painterResource(id = R.drawable.ic_arrow_left),
@@ -492,13 +501,15 @@ fun ViewProfileScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text("Lưu vào danh bạ",style = TextStyle(
-                                                fontSize = 16.sp,
-                                                fontFamily = fzPoppins,
-                                                fontWeight = FontWeight(500),
-                                                color = Color(0xFF333333),
+                                            Text(
+                                                "Lưu vào danh bạ", style = TextStyle(
+                                                    fontSize = 16.sp,
+                                                    fontFamily = fzPoppins,
+                                                    fontWeight = FontWeight(500),
+                                                    color = Color(0xFF333333),
 
-                                                ))
+                                                    )
+                                            )
                                             Icon(
                                                 painter = painterResource(id = R.drawable.ic_arrow_left),
                                                 contentDescription = null,
@@ -516,13 +527,15 @@ fun ViewProfileScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text("Tìm kiếm trên web",style = TextStyle(
-                                                fontSize = 16.sp,
-                                                fontFamily = fzPoppins,
-                                                fontWeight = FontWeight(500),
-                                                color = Color(0xFF333333),
+                                            Text(
+                                                "Tìm kiếm trên web", style = TextStyle(
+                                                    fontSize = 16.sp,
+                                                    fontFamily = fzPoppins,
+                                                    fontWeight = FontWeight(500),
+                                                    color = Color(0xFF333333),
 
-                                                ))
+                                                    )
+                                            )
                                             Icon(
                                                 painter = painterResource(id = R.drawable.ic_arrow_left),
                                                 contentDescription = null,
@@ -540,13 +553,15 @@ fun ViewProfileScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            Text("Chia sẻ số điện thoại",style = TextStyle(
-                                                fontSize = 16.sp,
-                                                fontFamily = fzPoppins,
-                                                fontWeight = FontWeight(500),
-                                                color = Color(0xFF333333),
+                                            Text(
+                                                "Chia sẻ số điện thoại", style = TextStyle(
+                                                    fontSize = 16.sp,
+                                                    fontFamily = fzPoppins,
+                                                    fontWeight = FontWeight(500),
+                                                    color = Color(0xFF333333),
 
-                                                ))
+                                                    )
+                                            )
                                             Icon(
                                                 painter = painterResource(id = R.drawable.ic_arrow_left),
                                                 contentDescription = null,
@@ -625,9 +640,19 @@ fun ViewProfileScreen(
                                 .clip(CircleShape)
                                 .background(Color.White)
                         ) {
-                            if(state.dataViewProfile?.avatarUrl?.isNotEmpty() ?: "".isNotEmpty()){
-
-                            }else{
+                            if (state.dataViewProfile?.avatarUrl?.isNotEmpty() ?: "".isNotEmpty()) {
+                                AsyncImage(
+                                    model = "https://api6-vlo.osdev.cloud${state.dataViewProfile?.avatarUrl}"
+                                        ?: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
+                                    contentDescription = "Avatar",
+                                    contentScale = ContentScale.Fit,
+                                    placeholder = painterResource(R.drawable.user_default),
+                                    error = painterResource(R.drawable.user_default),
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(CircleShape)
+                                )
+                            } else {
                                 Icon(
                                     painter = painterResource(avatarRes),
                                     contentDescription = null,
@@ -747,10 +772,12 @@ fun SetPrivateNameSheet(
             TextField(
                 value = privateName,
                 onValueChange = onPrivateNameChange,
-                modifier = Modifier.fillMaxWidth().background(
-                    color = Color(0x0A000000),
-                    shape = RoundedCornerShape(24.dp)
-                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(
+                        color = Color(0x0A000000),
+                        shape = RoundedCornerShape(24.dp)
+                    ),
                 placeholder = {
                     Text(
                         text = "Nhập tên riêng",
@@ -827,7 +854,9 @@ fun SetPrivateNameSheet(
                 modifier = Modifier.fillMaxWidth(),
                 enabled = privateName.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (privateName.isNotBlank()) Color(0xFF24A85D) else Color(0xFFE0E0E0),
+                    containerColor = if (privateName.isNotBlank()) Color(0xFF24A85D) else Color(
+                        0xFFE0E0E0
+                    ),
                     disabledContainerColor = Color(0xFFE0E0E0)
                 ),
                 shape = RoundedCornerShape(100.dp)

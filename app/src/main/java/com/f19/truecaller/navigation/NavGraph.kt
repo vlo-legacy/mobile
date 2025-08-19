@@ -132,7 +132,7 @@ fun NavGraph(
             addFavoriteContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
             blockPhoneVlo(navController = navHostController,snackbarViewModel=snackbarViewModel)
             callLogAll(navController = navHostController)
-            reportPhone(navController = navHostController)
+            reportPhone(navController = navHostController,snackbarViewModel=snackbarViewModel)
             addContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
             reportPhoneLog(navController = navHostController,snackbarViewModel=snackbarViewModel)
             contactToFavourite(navController = navHostController,snackbarViewModel=snackbarViewModel)

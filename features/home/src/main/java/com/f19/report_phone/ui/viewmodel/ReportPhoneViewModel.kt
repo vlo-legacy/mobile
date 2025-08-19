@@ -89,7 +89,8 @@ class ReportPhoneViewModel @Inject constructor(
                             _state.update { 
                                 it.copy(
                                     isLoading = false,
-                                    isSuccess = true
+                                    isSuccess = true,
+                                    success = response.message
                                 )
                             }
                         } else {
@@ -119,5 +120,9 @@ class ReportPhoneViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    fun clearMessage() {
+        _state.update { it.copy(error = null, success = null) }
     }
 } 

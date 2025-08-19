@@ -61,7 +61,8 @@ fun BlockContactCard(blockedNumber: BlockedContactToDB, actionClick:() -> Unit) 
                 )
                 Spacer(modifier = Modifier.size(4.dp))
                 Text(
-                    "${blockedNumber.primaryPhone} (${blockedNumber.primaryPhone}) - 01/05/2025",
+//                    "${blockedNumber.primaryPhone} (${blockedNumber.primaryPhone}) - 01/05/2025",
+                    "${blockedNumber.primaryPhone} - 01/05/2025",
                     style = TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 16.sp,

@@ -207,6 +207,7 @@ fun SearchScreen(
 
                                     Seg.ALL -> {
                                         viewModel.onEvent(SearchScreenEvent.OnSearchAll)
+                                        viewModel.onEvent(SearchScreenEvent.OnSearchAllVLo)
                                     }
                                 }
                             }
@@ -354,6 +355,9 @@ fun SearchScreen(
                                     )
                                 }
                             },
+                            onSearchVlo = {
+                                viewModel.onEvent(SearchScreenEvent.OnSearchAllVLo)
+                            }
                         )
 
                         Seg.PHONE_NUMBER -> SearchPhoneScreen(
@@ -394,6 +398,9 @@ fun SearchScreen(
                                     )
                                     navController.navigate(Destination.SearchHotlineDetail.path)
                                 }
+                            },
+                            onSearchHotline = {
+                                viewModel.onEvent(SearchScreenEvent.OnSearchHotline)
                             }
                         )
 
@@ -406,7 +413,7 @@ fun SearchScreen(
                                 )
                                 navController.navigate(Destination.SearchBankAccountDetail.path)
                             }
-                        })
+                        }, onSearchStk = { viewModel.onEvent(SearchScreenEvent.OnSearchSTK) })
 
                         Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER -> SearchPersonalTaxCodeScreen(
                             state,
@@ -426,7 +433,8 @@ fun SearchScreen(
                                         historyDetail?.entityId ?: "0",
                                     )
                                 )
-                            })
+                            },
+                            onSearchPersonalTaxCode = { viewModel.onEvent(SearchScreenEvent.OnSearchPersonalTaxIdentificationNumber) })
 
                         Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER -> SearchTaxIdentificationNumberScreen(
                             state,
@@ -446,7 +454,8 @@ fun SearchScreen(
                                         historyDetail?.entityId ?: "0",
                                     )
                                 )
-                            }
+                            },
+                            onSearchTaxIdentificationNumber = { viewModel.onEvent(SearchScreenEvent.OnSearchBusinessTaxIdentificationNumber) }
                         )
                     }
                 }

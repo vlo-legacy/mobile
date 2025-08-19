@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.blockContactDB
 import com.f19.call.extensions.favouriteLocalDB
+import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.CallUtils
@@ -78,7 +79,8 @@ class ViewProfileScreenViewModel @Inject constructor(
         }
         phoneNumber = phone
         val isInContacts = context.isPhoneInContacts(phoneNumber)
-        _uiState.update { it.copy(isInContacts = isInContacts) }
+        val dataPhoneInContact=context.getContactInfo(phoneNumber)
+        _uiState.update { it.copy(isInContacts = isInContacts, dataInContact = dataPhoneInContact) }
         if (phone.isNotEmpty()) {
             getProfile(phone)
             if (hasCallLogPermission()) {
@@ -205,7 +207,7 @@ class ViewProfileScreenViewModel @Inject constructor(
 
                     val favorite=ContactLocal(
                         id = response.data.id ?: "",
-                        name = response.data.name ?: "",
+                        name = fileAs ?: "",
                         phoneNumbers = response.data.phone?.toStandardPhoneNumberWithPlus().toString(),
                         photoUri = null,
                         starred = 1,

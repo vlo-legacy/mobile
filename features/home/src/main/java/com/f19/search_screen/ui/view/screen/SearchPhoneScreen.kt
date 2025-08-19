@@ -291,32 +291,35 @@ fun PhoneResultCard(
                         )
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = phoneInfo.number.toString(),
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF595959),
+                phoneInfo.number?.let {
+                    Text(
+                        text = it,
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF595959),
 
-                        )
-                )
+                            )
+                    )
+                }
             }
 
-            // Call Icon
-            IconButton(
-                onClick = {
-                    // Handle call action
-                },
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.icon_call_search_phone),
-                    contentDescription = "Call",
-                    tint = Color.Unspecified,
+            phoneInfo.number?.let {
+                IconButton(
+                    onClick = {
+
+                    },
                     modifier = Modifier.size(48.dp)
-                )
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.icon_call_search_phone),
+                        contentDescription = "Call",
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
             }
         }
     }
