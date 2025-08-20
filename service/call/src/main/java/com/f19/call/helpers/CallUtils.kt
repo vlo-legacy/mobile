@@ -82,7 +82,7 @@ object CallUtils {
             }
 
             if (context.isDefaultDialer()) {
-                val packageName = "com.f19.truecaller"
+                val packageName = "mobi.vlo.callerid"
                 val className = "com.f19.call.activity.dialer.DialerActivity"
                 setClassName(packageName, className)
             }

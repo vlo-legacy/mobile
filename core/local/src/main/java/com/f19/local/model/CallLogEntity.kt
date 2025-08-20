@@ -49,5 +49,45 @@ data class CallLogEntity(
     val groupedCalls: List<CallLogEntity>? = null,
 
     @ColumnInfo(name = "created_at")
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+
+    // Thêm các trường từ ProfileEntity
+    @ColumnInfo(name = "user_id")
+    val userId: String? = null,
+
+    @ColumnInfo(name = "verified")
+    val verified: Boolean? = null,
+
+    @ColumnInfo(name = "profile_type")
+    val profileType: String? = null,
+
+    @ColumnInfo(name = "classification")
+    val classification: String? = null,
+
+    @ColumnInfo(name = "description")
+    val description: String? = null,
+
+    @ColumnInfo(name = "address")
+    val address: String? = null,
+
+    @ColumnInfo(name = "birth_date")
+    val birthDate: String? = null,
+
+    @ColumnInfo(name = "website")
+    val website: String? = null,
+
+    @ColumnInfo(name = "email")
+    val email: String? = null,
+
+    @ColumnInfo(name = "company_name")
+    val companyName: String? = null,
+
+    @ColumnInfo(name = "position")
+    val position: String? = null,
+
+    @ColumnInfo(name = "company_address")
+    val companyAddress: String? = null,
+
+    @ColumnInfo(name = "company_website")
+    val companyWebsite: String? = null
 ) 

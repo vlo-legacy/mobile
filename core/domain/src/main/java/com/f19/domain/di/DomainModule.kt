@@ -8,9 +8,12 @@ import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.contact.SyncContactsUseCase
 import com.f19.domain.usecase.call.BlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.BlockCountriesUseCase
+//import com.f19.domain.usecase.call.GetAllProfilesFromLocalUseCase
 import com.f19.domain.usecase.call.GetProfileByUserIdUseCase
+import com.f19.domain.usecase.call.GetProfileFromLocalUseCase
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
 import com.f19.domain.usecase.call.GetSpamListUseCase
+import com.f19.domain.usecase.call.UpdateCallLogFromProfileUseCase
 import com.f19.domain.usecase.call.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactImpl
 import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsImpl
@@ -20,9 +23,12 @@ import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactImpl
 import com.f19.domain.usecase.contact.impl.SyncContactsUseCaseImpl
 import com.f19.domain.usecase.call.impl.BlockBySerialPhoneNumberImpl
 import com.f19.domain.usecase.call.impl.BlockCountriesImpl
+//import com.f19.domain.usecase.call.impl.GetAllProfilesFromLocalUseCaseImpl
 import com.f19.domain.usecase.call.impl.GetProfileByUserIdImpl
+import com.f19.domain.usecase.call.impl.GetProfileFromLocalUseCaseImpl
 import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
 import com.f19.domain.usecase.call.impl.GetSpamListImpl
+import com.f19.domain.usecase.call.impl.UpdateCallLogFromProfileUseCaseImpl
 import com.f19.domain.usecase.call.impl.ViewProfileImpl
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsImpl
@@ -134,6 +140,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import com.f19.domain.repository.ContactRepository
+import com.f19.local.repository.CallLogLocalRepository
+import com.f19.local.repository.ProfileLocalRepository
 import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
 import com.f19.domain.usecase.contact.GetContactsStatusUseCase
 import com.f19.domain.usecase.contact.impl.CreateNotSpamFeedbackUseCaseImpl
@@ -337,23 +345,25 @@ object DomainModule {
     @Provides
     fun provideViewProfileUseCase(
         callRepository: CallRepository,
+        profileLocalRepository: ProfileLocalRepository,
+        updateCallLogFromProfileUseCase: UpdateCallLogFromProfileUseCase,
     ): ViewProfileUseCase =
-        ViewProfileImpl(callRepository)
-    
+        ViewProfileImpl(callRepository, profileLocalRepository, updateCallLogFromProfileUseCase)
+
     @Singleton
     @Provides
     fun provideBlockBySerialPhoneNumberUseCase(
         callRepository: CallRepository,
     ): BlockBySerialPhoneNumberUseCase =
         BlockBySerialPhoneNumberImpl(callRepository)
-    
+
     @Singleton
     @Provides
     fun provideBlockCountriesUseCase(
         callRepository: CallRepository,
     ): BlockCountriesUseCase =
         BlockCountriesImpl(callRepository)
-    
+
     @Singleton
     @Provides
     fun provideGetProfileByUserIdUseCase(
@@ -397,14 +407,14 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): SearchPhoneUseCase =
         SearchPhoneUseCaseImpl(searchRepository)
-    
+
     @Singleton
     @Provides
     fun provideSearchBankAccountUseCase(
         searchRepository: SearchRepository,
     ): SearchBankAccountUseCase =
         SearchBankAccountUseCaseImpl(searchRepository)
-    
+
     @Singleton
     @Provides
     fun provideGetBlockedContactsUseCase(
@@ -413,7 +423,7 @@ object DomainModule {
         contactVloBlockRepository: ContactVloBlockRepository
     ): GetBlockedContactsUseCase =
         GetBlockedContactsImpl(context, contactVloRepository, contactVloBlockRepository)
-    
+
     @Singleton
     @Provides
     fun provideCheckTokenUseCase(
@@ -508,7 +518,7 @@ object DomainModule {
         userRepository: UserRepository,
     ): GetAboutUseCase =
         GetAboutUseCaseImpl(userRepository)
-        
+
     @Singleton
     @Provides
     fun provideCreatePhoneReportUseCase(
@@ -543,7 +553,7 @@ object DomainModule {
         contactVloRepository: ContactVloRepository,
     ): SetGivenNameUseCase =
         SetGivenNameUseCaseImpl(contactVloRepository)
-    
+
     @Provides
     @Singleton
     fun provideContactRepository(
@@ -621,4 +631,18 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): AcceptContactRequestUseCase =
         AcceptContactRequestUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetProfileFromLocalUseCase(
+        profileLocalRepository: ProfileLocalRepository,
+    ): GetProfileFromLocalUseCase =
+        GetProfileFromLocalUseCaseImpl(profileLocalRepository)
+
+    @Singleton
+    @Provides
+    fun provideUpdateCallLogFromProfileUseCase(
+        callLogLocalRepository: CallLogLocalRepository,
+    ): UpdateCallLogFromProfileUseCase =
+        UpdateCallLogFromProfileUseCaseImpl(callLogLocalRepository)
 }

@@ -6,17 +6,20 @@ import com.f19.local.dao.BlockContactDAO
 import com.f19.local.dao.CallLogDao
 import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.FavoriteContactDAO
+import com.f19.local.dao.ProfileDao
 import com.f19.local.dao.QuoteDAO
 import com.f19.local.repository.BlockContactRepository
 import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.CallLogRepository
 import com.f19.local.repository.ContactVloBlockRepository
 import com.f19.local.repository.FavoriteContactLocalRepository
+import com.f19.local.repository.ProfileLocalRepository
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
 import com.f19.local.repository.impl.BlockContactRepositoryImpl
 import com.f19.local.repository.impl.ContactVloBlockRepositoryImpl
 import com.f19.local.repository.impl.FavoriteContactLocalRepositoryImpl
+import com.f19.local.repository.impl.ProfileLocalRepositoryImpl
 import com.f19.local.repository.impl.QuoteLocalRepositoryImpl
 import com.f19.local.repository.impl.SettingLocalRepositoryImpl
 import dagger.Module
@@ -74,5 +77,11 @@ object LocalRepoModule {
     @Singleton
     fun provideCallLogRepository(@ApplicationContext context: Context): CallLogRepository {
         return CallLogRepository(context.applicationContext as android.app.Application)
+    }
+
+    @Provides
+    @Singleton
+    fun provideProfileLocalRepository(profileDao: ProfileDao): ProfileLocalRepository {
+        return ProfileLocalRepositoryImpl(profileDao)
     }
 }

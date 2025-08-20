@@ -8,6 +8,8 @@ import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.ContactVloBlockDatabase
 import com.f19.local.dao.FavoriteContactDAO
 import com.f19.local.dao.FavoriteContactDatabase
+import com.f19.local.dao.ProfileDao
+import com.f19.local.dao.ProfileDatabase
 import com.f19.local.dao.QuoteDAO
 import com.f19.local.dao.QuoteDatabase
 import com.f19.local.dao.UserSettingDAO
@@ -54,5 +56,11 @@ object DaosModule {
     @Singleton
     fun provideCallLogDao(database: CallLogDatabase): CallLogDao {
         return database.callLogDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideProfileDao(database: ProfileDatabase): ProfileDao {
+        return database.profileDao()
     }
 }

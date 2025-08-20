@@ -44,8 +44,11 @@ import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.domain.usecase.contact.GetContactsStatusUseCase
 import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.SyncContactsUseCase
+import com.f19.domain.usecase.call.ViewProfileUseCase
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.local.repository.CallLogLocalRepository
+import com.f19.local.repository.ProfileLocalRepository
+import com.f19.local.model.ProfileEntity
 import com.f19.local.security.KeyStoreCrypto
 import com.f19.model.ContactLocal
 import com.f19.model.request.CreateContactRequest
@@ -59,6 +62,7 @@ import com.f19.model.response.GetFavoriteContactsResponse
 //import com.f19.phone.ui.view.CallType
 //import com.f19.phone.ui.view.Seg
 import com.f19.phone.ui.state.PhoneScreenState
+import com.f19.phone.ui.state.ProfileLoadingState
 import com.f19.phone.ui.state.Seg
 import com.f19.phone.ui.view.component.favorite_contacts.ItemData
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -93,8 +97,48 @@ class PhoneScreenViewModel @Inject constructor(
     private val syncContactsUseCase: SyncContactsUseCase,
     private val favoriteContactLocalRepository: FavoriteContactLocalRepository,
     private val callLogLocalRepository: CallLogLocalRepository,
+    private val profileLocalRepository: ProfileLocalRepository,
+    private val viewProfileUseCase: ViewProfileUseCase,
 ) : ViewModel() {
 
+    // Profile Helper để quản lý API calls với database integration
+    private val profileHelper = PhoneScreenProfileHelper(
+        coroutineScope = viewModelScope,
+        profileRepository = profileLocalRepository,
+        actualApiCall = { phoneNumber -> 
+            // Gọi ViewProfile API và convert sang ProfileEntity
+            try {
+                val result = viewProfileUseCase.execute(phoneNumber)
+                result.getOrNull()?.let { response ->
+                    // Convert ViewProfileResponse to ProfileEntity
+                    ProfileEntity(
+                        phoneNumber = phoneNumber,
+                        id = response.data.id,
+                        userId = response.data.userId,
+                        name = response.data.name,
+                        verified = response.data.verified,
+                        type = response.data.type,
+                        classification = response.data.classification,
+                        description = response.data.description,
+                        address = response.data.address,
+                        birthDate = response.data.birthDate,
+                        website = response.data.website,
+                        email = response.data.email,
+                        companyName = response.data.companyName,
+                        avatarUrl = response.data.avatarUrl,
+                        position = response.data.position,
+                        companyAddress = response.data.companyAddress,
+                        companyWebsite = response.data.companyWebsite,
+                        createdAt = System.currentTimeMillis(),
+                        updatedAt = System.currentTimeMillis()
+                    )
+                }
+            } catch (e: Exception) {
+                Log.e("PhoneScreenViewModel", "Error calling ViewProfile API for $phoneNumber", e)
+                null
+            }
+        }
+    )
 
     private val _uiState = MutableStateFlow(PhoneScreenState())
     val state = _uiState.asStateFlow()
@@ -131,6 +175,12 @@ class PhoneScreenViewModel @Inject constructor(
         initializeContactsSync()
         
         //EventBus.getDefault().register(this)
+        
+        // Setup observer cho profile API results
+        setupProfileApiObserver()
+        
+        // Setup observer cho profile database để đồng bộ data
+        observeProfileDatabase()
     }
 
     /**
@@ -1280,8 +1330,8 @@ class PhoneScreenViewModel @Inject constructor(
      */
     fun createBlockedContactFromPhone(phone: String, name: String = "") {
         createBlockedVloContact(
-            name = name.ifEmpty { phone.toStandardPhoneNumberWithPlus() },
-            phone = phone.toStandardPhoneNumberWithPlus()
+            name = name.ifEmpty { phone },
+            phone = phone
         )
     }
 
@@ -1649,6 +1699,189 @@ class PhoneScreenViewModel @Inject constructor(
             Log.d("ContactsSync", "First time contacts sync completed and marked")
         } catch (e: Exception) {
             Log.e("ContactsSync", "Error marking first time contacts sync complete", e)
+        }
+    }
+
+    // ==================== PROFILE LOADING MANAGEMENT ====================
+
+    /**
+     * Setup observer cho profile API results từ ProfileHelper
+     */
+    private fun setupProfileApiObserver() {
+        viewModelScope.launch {
+            profileHelper.apiResultFlow.collect { result ->
+                when (result) {
+                    is PhoneScreenProfileHelper.ApiResult.Loading -> {
+                        updateProfileLoadingState(result.phoneNumber, ProfileLoadingState.LOADING)
+                        Log.d("ProfileAPI", "Loading profile for: ${result.phoneNumber}")
+                    }
+                    is PhoneScreenProfileHelper.ApiResult.Success -> {
+                        updateProfileLoadingState(result.phoneNumber, ProfileLoadingState.SUCCESS)
+                        Log.d("ProfileAPI", "Success profile for: ${result.phoneNumber}, data: ${result.data}")
+                        
+                        // Profile data đã được lưu vào database trong ProfileHelper
+                        // observeProfileDatabase() sẽ tự động trigger merge
+                    }
+                    is PhoneScreenProfileHelper.ApiResult.Error -> {
+                        updateProfileLoadingState(result.phoneNumber, ProfileLoadingState.ERROR)
+                        Log.e("ProfileAPI", "Error profile for: ${result.phoneNumber}, error: ${result.error}")
+                    }
+                    is PhoneScreenProfileHelper.ApiResult.Timeout -> {
+                        updateProfileLoadingState(result.phoneNumber, ProfileLoadingState.TIMEOUT)
+                        Log.w("ProfileAPI", "Timeout profile for: ${result.phoneNumber}")
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Cập nhật loading state cho một phone number
+     */
+    private fun updateProfileLoadingState(phoneNumber: String, state: ProfileLoadingState) {
+        _uiState.update { currentState ->
+            val updatedStates = currentState.profileLoadingStates.toMutableMap()
+            updatedStates[phoneNumber] = state
+            currentState.copy(profileLoadingStates = updatedStates)
+        }
+    }
+
+    /**
+     * Trigger profile loading cho một phone number khi item xuất hiện trên screen
+     */
+    fun onCallLogItemVisible(phoneNumber: String) {
+        val currentState = _uiState.value.profileLoadingStates[phoneNumber]
+        
+        // Chỉ trigger nếu chưa có state hoặc state là IDLE
+        if (currentState == null || currentState == ProfileLoadingState.IDLE) {
+            Log.d("ProfileAPI", "Triggering profile load for visible item: $phoneNumber")
+            profileHelper.addPhoneNumberToQueue(phoneNumber)
+        } else {
+            Log.d("ProfileAPI", "Profile already processed/processing for: $phoneNumber, state: $currentState")
+        }
+    }
+
+    /**
+     * Get profile loading state cho một phone number
+     */
+    fun getProfileLoadingState(phoneNumber: String): ProfileLoadingState {
+        return _uiState.value.profileLoadingStates[phoneNumber] ?: ProfileLoadingState.IDLE
+    }
+
+    /**
+     * Clear tất cả profile loading states
+     */
+    fun clearProfileLoadingStates() {
+        _uiState.update { it.copy(profileLoadingStates = emptyMap()) }
+        profileHelper.clearQueue()
+    }
+
+    /**
+     * Retry profile loading cho một phone number
+     */
+    fun retryProfileLoading(phoneNumber: String) {
+        updateProfileLoadingState(phoneNumber, ProfileLoadingState.IDLE)
+        profileHelper.addPhoneNumberToQueue(phoneNumber)
+    }
+    
+    /**
+     * Observer cho ProfileDatabase để đồng bộ profile data vào allLogs
+     */
+    private fun observeProfileDatabase() {
+        viewModelScope.launch {
+            profileLocalRepository.getAllProfiles().collect { profiles ->
+                Log.d("ProfileDB", "Profile database changed: ${profiles.size} profiles")
+                
+                // Merge profile data với current allLogs
+                mergeProfileDataWithCallLogs(profiles)
+            }
+        }
+    }
+    
+    /**
+     * Merge profile data với call logs trong allLogs
+     */
+    private fun mergeProfileDataWithCallLogs(profiles: List<ProfileEntity>) {
+        try {
+            val currentAllLogs = _uiState.value.allLogs
+            val profileMap = profiles.associateBy { it.phoneNumber }
+            
+            Log.d("ProfileDB", "Merging ${profiles.size} profiles with ${currentAllLogs.size} call log items")
+            
+            val updatedAllLogs = currentAllLogs.map { callLogItem ->
+                when (callLogItem) {
+                    is RecentCall -> {
+                        val profile = profileMap[callLogItem.phoneNumber]
+                        if (profile != null) {
+                            // Merge profile data vào RecentCall
+                            val updatedCall = callLogItem.copy(
+                                name = if (callLogItem.name.isBlank() || callLogItem.name == callLogItem.phoneNumber) {
+                                    profile.name ?: callLogItem.name
+                                } else {
+                                    callLogItem.name
+                                },
+                                // Có thể thêm các field khác từ profile nếu cần
+                                photoUri = if (callLogItem.photoUri.isNullOrBlank()) {
+                                    profile.avatarUrl ?: callLogItem.photoUri
+                                } else {
+                                    callLogItem.photoUri
+                                }
+                            )
+                            
+                            // Cũng update grouped calls nếu có
+                            val updatedGroupedCalls = updatedCall.groupedCalls?.map { groupedCall ->
+                                if (groupedCall.phoneNumber == callLogItem.phoneNumber) {
+                                    groupedCall.copy(
+                                        name = if (groupedCall.name.isBlank() || groupedCall.name == groupedCall.phoneNumber) {
+                                            profile.name ?: groupedCall.name
+                                        } else {
+                                            groupedCall.name
+                                        },
+                                        photoUri = if (groupedCall.photoUri.isNullOrBlank()) {
+                                            profile.avatarUrl ?: groupedCall.photoUri
+                                        } else {
+                                            groupedCall.photoUri
+                                        }
+                                    )
+                                } else {
+                                    groupedCall
+                                }
+                            }?.toMutableList()
+                            
+                            updatedCall.copy(groupedCalls = updatedGroupedCalls)
+                        } else {
+                            callLogItem
+                        }
+                    }
+                    else -> callLogItem // CallLogItem.Date không cần update
+                }
+            }
+            
+            // Cập nhật state với merged data
+            _uiState.update { currentState ->
+                val updatedRecentCalls = updatedAllLogs.filterIsInstance<RecentCall>()
+                currentState.copy(
+                    allLogs = updatedAllLogs,
+                    recentCalls = updatedRecentCalls
+                )
+            }
+            
+            Log.d("ProfileDB", "Successfully merged profile data with call logs")
+            
+        } catch (e: Exception) {
+            Log.e("ProfileDB", "Error merging profile data with call logs", e)
+        }
+    }
+    
+    /**
+     * Get profile data cho một phone number từ database
+     */
+    suspend fun getProfileFromDatabase(phoneNumber: String): ProfileEntity? {
+        return try {
+            profileLocalRepository.getProfileByPhoneNumber(phoneNumber)
+        } catch (e: Exception) {
+            Log.e("ProfileDB", "Error getting profile from database for $phoneNumber", e)
+            null
         }
     }
 }

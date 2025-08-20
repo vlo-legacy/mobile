@@ -15,13 +15,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Badge
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,9 +38,24 @@ import com.f19.call.model.RecentCall
 import fzPoppins
 import com.f19.resource.R
 
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun CallLogItemCard(entry: RecentCall, actionLongClick: () -> Unit, onSelect: () -> Unit, isSelected: Boolean, selectionMode: Boolean) {
+    fun CallLogItemCard(
+        entry: RecentCall, 
+        actionLongClick: () -> Unit, 
+        onSelect: () -> Unit, 
+        isSelected: Boolean, 
+        selectionMode: Boolean,
+        isLoading: Boolean,
+        onItemVisible: (String) -> Unit = {}
+    ) {
+    
+    // Trigger callback khi item được hiển thị
+    LaunchedEffect(entry.phoneNumber) {
+        onItemVisible(entry.phoneNumber)
+    }
+    
     Row(
         Modifier
             .fillMaxWidth()
@@ -59,28 +75,37 @@ fun CallLogItemCard(entry: RecentCall, actionLongClick: () -> Unit, onSelect: ()
             ),
         verticalAlignment = Alignment.CenterVertically
     ) {
+
         if (entry.photoUri.isNotEmpty()) {
-            AsyncImage(
-                model = entry.photoUri,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .align(Alignment.Top)
-            )
+            LoadingRingAnimation(
+                isLoading = isLoading
+            ){
+                AsyncImage(
+                    model = entry.photoUri,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                )
+            }
         } else {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                modifier = Modifier
-                    .size(48.dp)
-                    .align(Alignment.Top),
-            ) {
-                Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                    Text(entry.name.firstOrNull()?.toString() ?: "?")
+            LoadingRingAnimation(
+                isLoading = isLoading
+            ){
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                    modifier = Modifier
+                        .size(48.dp)
+//                        .align(Alignment.Top),
+                ) {
+                    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                        Text(entry.name.firstOrNull()?.toString() ?: "?")
+                    }
                 }
             }
+
 //            if (entry.isFraud) {
 //                Image(
 //                    painter = painterResource(id = R.drawable.ic_scam_alert),
@@ -124,8 +149,7 @@ fun CallLogItemCard(entry: RecentCall, actionLongClick: () -> Unit, onSelect: ()
                                 lineHeight = 24.sp,
                                 fontFamily = fzPoppins,
                                 fontWeight = FontWeight(500),
-                                color = Color(0xFF131313),
-
+                                color = if (entry.verified == true) Color(0xFF24A85D) else Color(0xFF131313),
                                 )
                         )
 //                        Spacer(Modifier.width(8.dp))

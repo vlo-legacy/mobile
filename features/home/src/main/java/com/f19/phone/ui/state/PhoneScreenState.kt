@@ -26,4 +26,17 @@ data class PhoneScreenState(
     val simAccounts: List<SIMInfo> = emptyList(),
     val showSelectSim: Boolean? = false,
     val phoneNumber: String = "",
+    // Profile loading states
+    val profileLoadingStates: Map<String, ProfileLoadingState> = emptyMap(),
 )
+
+/**
+ * Enum để định nghĩa trạng thái loading của profile
+ */
+enum class ProfileLoadingState {
+    IDLE,       // Chưa load
+    LOADING,    // Đang load
+    SUCCESS,    // Load thành công
+    ERROR,      // Có lỗi
+    TIMEOUT     // Timeout
+}

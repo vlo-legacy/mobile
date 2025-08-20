@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -15,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavController
 //import coil.ImageLoader
 import com.f19.phone.ui.viewmodel.PhoneScreenViewModel
+import com.f19.phone.ui.state.ProfileLoadingState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -543,32 +545,41 @@ fun PhoneScreen(
                                     )
                                 }
 
-                                is RecentCall -> {
-                                    val selected = selectedItems.any { it.id == item.id }
-                                    CallLogItemCard(
-                                        item,
-                                        actionLongClick = {
-                                            if (!selectionMode) {
+                                                                 is RecentCall -> {
+                                     val selected = selectedItems.any { it.id == item.id }
+                                     val profileLoadingState = state.profileLoadingStates[item.phoneNumber] ?: ProfileLoadingState.IDLE
+                                     val isItemLoading = profileLoadingState == ProfileLoadingState.LOADING
+                                     
+                                     // Trigger profile loading khi item xuất hiện
+                                     LaunchedEffect(item.phoneNumber) {
+                                         viewModel.onCallLogItemVisible(item.phoneNumber)
+                                     }
+                                     
+                                     CallLogItemCard(
+                                         item,
+                                         actionLongClick = {
+                                             if (!selectionMode) {
 //                                                selectionMode = true
-                                                viewModel.toggleSelect(item)
-                                            }
-                                        },
-                                        onSelect = {
-                                            if (selectionMode) viewModel.toggleSelect(
-                                                item
-                                            )
-                                            else {
-                                                navController.navigate(
-                                                    Destination.ViewProfile.withArgs(
-                                                        item.phoneNumber,
-                                                        "false"
-                                                    )
-                                                )
-                                            }
-                                        },
-                                        isSelected = selected,
-                                        selectionMode = selectionMode
-                                    )
+                                                 viewModel.toggleSelect(item)
+                                             }
+                                         },
+                                         onSelect = {
+                                             if (selectionMode) viewModel.toggleSelect(
+                                                 item
+                                             )
+                                             else {
+                                                 navController.navigate(
+                                                     Destination.ViewProfile.withArgs(
+                                                         item.phoneNumber,
+                                                         "false"
+                                                     )
+                                                 )
+                                             }
+                                         },
+                                         isSelected = selected,
+                                         selectionMode = selectionMode,
+                                         isLoading = isItemLoading
+                                     )
                                 }
                             }
                         }
