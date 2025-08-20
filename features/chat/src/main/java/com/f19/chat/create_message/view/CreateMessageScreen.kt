@@ -48,7 +48,7 @@ fun CreateMessageScreen(
     viewModel: CreateMessageViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    var isNumericKeyboard by remember { mutableStateOf(true) } // Bắt đầu với bàn phím số
+    var isNumericKeyboard by remember { mutableStateOf(false) } // Bắt đầu với bàn phím số
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()

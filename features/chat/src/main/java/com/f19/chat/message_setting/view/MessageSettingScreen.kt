@@ -34,9 +34,9 @@ fun MessageSettingScreen(
 ) {
     val items = listOf(
         Pair("Cuộc trò chuyện lưu trữ", R.drawable.ic_mesage_archive),
-        Pair("Tin nhắn đánh dấu sao", R.drawable.ic_mesage_star),
+//        Pair("Tin nhắn đánh dấu sao", R.drawable.ic_mesage_star),
         Pair("Khóa trang nhắn tin", R.drawable.ic_lock_2),
-        Pair("Xóa tin nhắn", R.drawable.ic_mesage_inbox)
+//        Pair("Xóa tin nhắn", R.drawable.ic_mesage_inbox)
     )
 
     Scaffold(
@@ -74,53 +74,53 @@ fun MessageSettingScreen(
                 .fillMaxSize()
         ) {
 
-            // --- Box cảnh báo SMS mặc định ---
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(1.dp, Color(0xFF24A85D), RoundedCornerShape(14.dp))
-                    .padding(start = 20.dp, top = 10.dp, end = 20.dp, bottom = 10.dp)
-            ) {
-                Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Default.CheckCircle,
-                            contentDescription = null,
-                            tint = Color(0xFF4CAF50),
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Để tự động chặn tin nhắn spam",
-                            style = TextStyle(
-                                fontSize = 12.sp,
-                                lineHeight = 18.sp,
-                                fontWeight = FontWeight.Normal,
-                                color = Color(0xFF000000),
-                                letterSpacing = 0.2.sp,
-                            )
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        "Đặt VLO làm ứng dụng SMS mặc định",
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            lineHeight = 17.04.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFFFE8310),
-                            letterSpacing = 0.2.sp,
-                        ),
-                        modifier = Modifier
-                            .padding(start = 24.dp)
-                            .clickable {
-                                viewModel.onEvent(MessageSettingEvent.RequestDefaultSmsApp)
-                            }
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(17.dp))
+//            // --- Box cảnh báo SMS mặc định ---
+//            Box(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .border(1.dp, Color(0xFF24A85D), RoundedCornerShape(14.dp))
+//                    .padding(start = 20.dp, top = 10.dp, end = 20.dp, bottom = 10.dp)
+//            ) {
+//                Column {
+//                    Row(verticalAlignment = Alignment.CenterVertically) {
+//                        Icon(
+//                            Icons.Default.CheckCircle,
+//                            contentDescription = null,
+//                            tint = Color(0xFF4CAF50),
+//                            modifier = Modifier.size(16.dp)
+//                        )
+//                        Spacer(modifier = Modifier.width(8.dp))
+//                        Text(
+//                            text = "Để tự động chặn tin nhắn spam",
+//                            style = TextStyle(
+//                                fontSize = 12.sp,
+//                                lineHeight = 18.sp,
+//                                fontWeight = FontWeight.Normal,
+//                                color = Color(0xFF000000),
+//                                letterSpacing = 0.2.sp,
+//                            )
+//                        )
+//                    }
+//                    Spacer(modifier = Modifier.height(8.dp))
+//                    Text(
+//                        "Đặt VLO làm ứng dụng SMS mặc định",
+//                        style = TextStyle(
+//                            fontSize = 12.sp,
+//                            lineHeight = 17.04.sp,
+//                            fontWeight = FontWeight.Bold,
+//                            color = Color(0xFFFE8310),
+//                            letterSpacing = 0.2.sp,
+//                        ),
+//                        modifier = Modifier
+//                            .padding(start = 24.dp)
+//                            .clickable {
+//                                viewModel.onEvent(MessageSettingEvent.RequestDefaultSmsApp)
+//                            }
+//                    )
+//                }
+//            }
+//
+//            Spacer(modifier = Modifier.height(17.dp))
 
             // --- Danh sách các mục cài đặt ---
             Column {
@@ -135,15 +135,15 @@ fun MessageSettingScreen(
                             "Cuộc trò chuyện lưu trữ" -> {
                                 viewModel.onEvent(MessageSettingEvent.OpenArchivedConversations(navController))
                             }
-                            "Tin nhắn đánh dấu sao" -> {
-                                viewModel.onEvent(MessageSettingEvent.OpenStarredMessages(navController))
-                            }
+//                            "Tin nhắn đánh dấu sao" -> {
+//                                viewModel.onEvent(MessageSettingEvent.OpenStarredMessages(navController))
+//                            }
                             "Khóa trang nhắn tin" -> {
                                 viewModel.onEvent(MessageSettingEvent.OpenMessageLock(navController))
                             }
-                            "Xóa tin nhắn" -> {
-                                viewModel.onEvent(MessageSettingEvent.OpenDeleteMessages(navController))
-                            }
+//                            "Xóa tin nhắn" -> {
+//                                viewModel.onEvent(MessageSettingEvent.OpenDeleteMessages(navController))
+//                            }
                         }
                     }
 

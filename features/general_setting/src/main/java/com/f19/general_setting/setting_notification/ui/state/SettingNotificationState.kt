@@ -9,5 +9,8 @@ data class SettingNotificationState(
     val missedCalls: Boolean = true,
     val smartMessages: Boolean = true,
     val profileViews: Boolean = true,
-    val reminders: Boolean = true
+    val reminders: Boolean = true,
+    val isLoading: Boolean = false, // Thêm trường này
+    val error: String? = null,
+    val successMessage: String? = null
 )

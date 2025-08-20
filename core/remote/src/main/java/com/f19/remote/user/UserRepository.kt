@@ -68,4 +68,5 @@ interface UserRepository {
     suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): DeleteTokenResponse
     suspend fun getNotification(fcmParam: FCMParam): FCMResponse
     suspend fun getAbout(inputAbout: InputAbout): String
+    suspend fun notificationViewMe(notification: Boolean): BaseResponse
 }

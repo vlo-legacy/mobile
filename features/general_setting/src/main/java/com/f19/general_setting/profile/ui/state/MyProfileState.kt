@@ -7,7 +7,7 @@ import com.f19.network.api.UserProfile
 data class MyProfileState(
     val userProfile: UserProfile? = null,
     val socialMediaItems: List<SocialMediaItem> = emptyList(),
-    val isLoading: Boolean = false, // Thêm trường này
+    val isLoading: Boolean = false,
     val error: String? = null,
     val successMessage: String? = null
 )

@@ -2,6 +2,7 @@ package com.f19.local.mapper
 
 import com.f19.local.model.UserSettingEntity
 import com.f19.model.UserSetting
+import kotlin.Boolean
 
 
 fun UserSettingEntity.toModel(): UserSetting {
@@ -13,7 +14,8 @@ fun UserSettingEntity.toModel(): UserSetting {
         phoneNumber = phoneNumber,
         isMessageLockEnabled = isMessageLockEnabled,
         passcode = passcode,
-        isFingerprintLockEnabled = isFingerprintLockEnabled
+        isFingerprintLockEnabled = isFingerprintLockEnabled,
+        isNotificationViewMe = isNotificationViewMe
     )
 }
 
@@ -26,6 +28,7 @@ fun UserSetting.toEntity(): UserSettingEntity {
         phoneNumber = phoneNumber,
         isMessageLockEnabled = isMessageLockEnabled,
         passcode = passcode,
-        isFingerprintLockEnabled = isFingerprintLockEnabled
+        isFingerprintLockEnabled = isFingerprintLockEnabled,
+        isNotificationViewMe = isNotificationViewMe
     )
 }
