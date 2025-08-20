@@ -147,8 +147,8 @@ fun ReportPhoneLogScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
-                        Seg.ALL_REPORT to Pair(state.reports.size, "Liên hệ đã lưu"),
-                        Seg.MY_REPORT to Pair(if(state.myReport!=null) 1 else 0, "Danh sách đen"),
+                        Seg.ALL_REPORT to Pair(state.reports.size, "Tất cả báo cáo"),
+                        Seg.MY_REPORT to Pair(if(state.myReport!=null) 1 else 0, "Báo cáo của tôi"),
                     ).forEach { (seg, pair) ->
                         val (number, label) = pair
                         val isSelected = seg == selectedSeg

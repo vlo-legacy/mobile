@@ -8,6 +8,7 @@ import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.contact.SyncContactsUseCase
 import com.f19.domain.usecase.call.BlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.BlockCountriesUseCase
+import com.f19.domain.usecase.call.GetProfileByUserIdUseCase
 import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
 import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.ViewProfileUseCase
@@ -19,6 +20,7 @@ import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactImpl
 import com.f19.domain.usecase.contact.impl.SyncContactsUseCaseImpl
 import com.f19.domain.usecase.call.impl.BlockBySerialPhoneNumberImpl
 import com.f19.domain.usecase.call.impl.BlockCountriesImpl
+import com.f19.domain.usecase.call.impl.GetProfileByUserIdImpl
 import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
 import com.f19.domain.usecase.call.impl.GetSpamListImpl
 import com.f19.domain.usecase.call.impl.ViewProfileImpl
@@ -27,15 +29,29 @@ import com.f19.domain.usecase.contact.impl.GetBlockedContactsImpl
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
 import com.f19.domain.usecase.search.GetSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetProfileSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetBankAccountSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetPersonalTaxSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetBusinessTaxSearchHistoriesUseCase
+import com.f19.domain.usecase.search.GetHotlineSearchHistoriesUseCase
 import com.f19.domain.usecase.search.SearchBankAccountUseCase
 import com.f19.domain.usecase.search.SearchPhoneUseCase
 import com.f19.domain.usecase.search.impl.GetSearchHistoriesUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetProfileSearchHistoriesUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetBankAccountSearchHistoriesUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetPersonalTaxSearchHistoriesUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetBusinessTaxSearchHistoriesUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetHotlineSearchHistoriesUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchBankAccountUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchPhoneUseCaseImpl
 import com.f19.domain.usecase.search.SearchBusinessTaxUseCase
 import com.f19.domain.usecase.search.SearchPersonalTaxUseCase
+import com.f19.domain.usecase.search.GetPersonalTaxByIdUseCase
+import com.f19.domain.usecase.search.GetBusinessTaxByIdUseCase
 import com.f19.domain.usecase.search.impl.SearchBusinessTaxUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchPersonalTaxUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetPersonalTaxByIdUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetBusinessTaxByIdUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
@@ -122,8 +138,22 @@ import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
 import com.f19.domain.usecase.contact.GetContactsStatusUseCase
 import com.f19.domain.usecase.contact.impl.CreateNotSpamFeedbackUseCaseImpl
 import com.f19.domain.usecase.contact.impl.GetContactsStatusUseCaseImpl
+import com.f19.domain.usecase.search.AcceptContactRequestUseCase
+import com.f19.domain.usecase.search.CancelContactRequestUseCase
+import com.f19.domain.usecase.search.CreateSearchHistoryUseCase
+import com.f19.domain.usecase.search.GetContactRequestUseCase
+import com.f19.domain.usecase.search.RejectContactRequestUseCase
 import com.f19.domain.usecase.search.SearchHotlineUseCase
+import com.f19.domain.usecase.search.SendContactRequestUseCase
+import com.f19.domain.usecase.search.impl.AcceptContactRequestUseCaseImpl
+import com.f19.domain.usecase.search.impl.CancelContactRequestUseCaseImpl
+import com.f19.domain.usecase.search.impl.CreateSearchHistoryUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetContactRequestUseCaseImpl
+import com.f19.domain.usecase.search.impl.RejectContactRequestUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchHotlineUseCaseImpl
+import com.f19.domain.usecase.search.impl.SendContactRequestUseCaseImpl
+import com.f19.domain.usecase.user.NotificationViewMeUseCase
+import com.f19.domain.usecase.user.impl.NotificationViewMeUseCaseImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -325,6 +355,13 @@ object DomainModule {
         callRepository: CallRepository,
     ): BlockCountriesUseCase =
         BlockCountriesImpl(callRepository)
+    
+    @Singleton
+    @Provides
+    fun provideGetProfileByUserIdUseCase(
+        callRepository: CallRepository,
+    ): GetProfileByUserIdUseCase =
+        GetProfileByUserIdImpl(callRepository)
     @Singleton
     @Provides
     fun provideBlackListUseCase(
@@ -401,6 +438,41 @@ object DomainModule {
 
     @Singleton
     @Provides
+    fun provideGetProfileSearchHistoriesUseCase(
+        searchRepository: SearchRepository,
+    ): GetProfileSearchHistoriesUseCase =
+        GetProfileSearchHistoriesUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetBankAccountSearchHistoriesUseCase(
+        searchRepository: SearchRepository,
+    ): GetBankAccountSearchHistoriesUseCase =
+        GetBankAccountSearchHistoriesUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetPersonalTaxSearchHistoriesUseCase(
+        searchRepository: SearchRepository,
+    ): GetPersonalTaxSearchHistoriesUseCase =
+        GetPersonalTaxSearchHistoriesUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetBusinessTaxSearchHistoriesUseCase(
+        searchRepository: SearchRepository,
+    ): GetBusinessTaxSearchHistoriesUseCase =
+        GetBusinessTaxSearchHistoriesUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetHotlineSearchHistoriesUseCase(
+        searchRepository: SearchRepository,
+    ): GetHotlineSearchHistoriesUseCase =
+        GetHotlineSearchHistoriesUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
     fun provideSearchBusinessTaxUseCase(
         searchRepository: SearchRepository,
     ): SearchBusinessTaxUseCase =
@@ -412,6 +484,20 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): SearchPersonalTaxUseCase =
         SearchPersonalTaxUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetPersonalTaxByIdUseCase(
+        searchRepository: SearchRepository,
+    ): GetPersonalTaxByIdUseCase =
+        GetPersonalTaxByIdUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetBusinessTaxByIdUseCase(
+        searchRepository: SearchRepository,
+    ): GetBusinessTaxByIdUseCase =
+        GetBusinessTaxByIdUseCaseImpl(searchRepository)
     @Singleton
     @Provides
     fun provideNotificationUseCase(
@@ -495,4 +581,52 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): SearchHotlineUseCase =
         SearchHotlineUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideCreateSearchHistoryUseCase(
+        searchRepository: SearchRepository,
+    ): CreateSearchHistoryUseCase =
+        CreateSearchHistoryUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetContactRequestUseCase(
+        searchRepository: SearchRepository,
+    ): GetContactRequestUseCase =
+        GetContactRequestUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideSendContactRequestUseCase(
+        searchRepository: SearchRepository,
+    ): SendContactRequestUseCase =
+        SendContactRequestUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideCancelContactRequestUseCase(
+        searchRepository: SearchRepository,
+    ): CancelContactRequestUseCase =
+        CancelContactRequestUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideRejectContactRequestUseCase(
+        searchRepository: SearchRepository,
+    ): RejectContactRequestUseCase =
+        RejectContactRequestUseCaseImpl(searchRepository)
+
+    @Singleton
+    @Provides
+    fun provideAcceptContactRequestUseCase(
+        searchRepository: SearchRepository,
+    ): AcceptContactRequestUseCase =
+        AcceptContactRequestUseCaseImpl(searchRepository)
+    @Singleton
+    @Provides
+    fun provideNotificationViewMeUseCase(
+        userRepository: UserRepository,
+    ): NotificationViewMeUseCase =
+        NotificationViewMeUseCaseImpl(userRepository)
 }

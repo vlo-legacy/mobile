@@ -10,11 +10,11 @@ plugins {
 }
 
 android {
-    namespace = "com.f19.truecaller"
+    namespace = "mobi.vlo.callerid"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.f19.truecaller"
+        applicationId = "mobi.vlo.callerid"
         minSdk = 28
         targetSdk = 35
         versionCode = 1

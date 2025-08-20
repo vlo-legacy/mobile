@@ -6,6 +6,7 @@ import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberResponse
 import com.f19.model.response.BlockCountriesResponse
 import com.f19.model.response.GetFavoriteContactsResponse
+import com.f19.model.response.GetProfileByUserIdResponse
 import com.f19.model.response.GetServerPublicKeyResponse
 import com.f19.model.response.GetSpamListResponse
 import com.f19.model.response.ViewProfileResponse
@@ -48,4 +49,9 @@ interface CallApi {
     suspend fun blockCountries(
         @Body request: BlockCountriesRequest
     ): BlockCountriesResponse
+
+    @GET("v1/profiles/by-user-id")
+    suspend fun getProfileByUserId(
+        @Query("userId") userId: String
+    ): GetProfileByUserIdResponse
 }

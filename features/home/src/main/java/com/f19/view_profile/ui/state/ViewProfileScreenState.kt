@@ -1,5 +1,6 @@
 package com.f19.view_profile.ui.state
 
+import com.f19.call.model.ContactInfo
 import com.f19.local.model.CallLogEntry
 import com.f19.model.SIMInfo
 import com.f19.model.response.DataViewProfile
@@ -17,6 +18,7 @@ data class ViewProfileScreenState(
     val showSelectSim: Boolean? = false,
     val simAccounts: List<SIMInfo> = emptyList(),
     val reportCount: Int = 0,
+    val dataInContact:ContactInfo?=null
 )
 
 enum class ProfileType(val code: Int) {

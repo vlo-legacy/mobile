@@ -174,4 +174,7 @@ class UserRepositoryImpl @Inject constructor(
         val fullUrl = "$baseUrl$section"
         return userApi.getAbout(fullUrl)
     }
+
+    override suspend fun notificationViewMe(notification: Boolean): BaseResponse =
+        userApi.notificationViewMe(if (notification) "ON" else "OFF")
 }

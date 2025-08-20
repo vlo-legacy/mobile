@@ -18,6 +18,8 @@ fun SearchHotlineDetailRouter(
     snackbarViewModel: AppSnackbarViewModel,
 ) {
     val hotlineInfo = navController.previousBackStackEntry?.savedStateHandle?.get<HotlineInfo>("hotlineInfo")
+
+    
     SearchHotlineDetailScreen(
         navController = navController,
         viewModel = viewModel,

@@ -28,23 +28,20 @@ import com.f19.model.response.PhoneNumberInfo
 import com.f19.model.response.SearchHistoryItem
 import com.f19.model.response.getPhoneNumberMetadata
 import com.f19.model.response.BankAccountInfo
+import com.f19.model.response.BusinessTaxInfo
 import com.f19.model.response.TaxInfo
 import com.f19.model.response.HotlineInfo
+import com.f19.model.response.SearchBusinessTaxResponse
 import com.f19.model.response.getBankAccountMetadata
+import com.f19.model.response.getBusinessTaxMetadata
 import com.f19.model.response.getPersonalTaxMetadata
 import com.f19.model.response.getHotlineMetadata
-import com.f19.resource.R
+import com.f19.search_screen.ui.view.SearchDetailInfo
 import fzPoppins
 
 /**
  * Sealed class đại diện cho tất cả các loại thông tin có thể được truyền qua onDetail
  */
-sealed class SearchDetailInfo {
-    data class PhoneNumberDetail(val info: PhoneNumberInfo) : SearchDetailInfo()
-    data class BankAccountDetail(val info: BankAccountInfo) : SearchDetailInfo()
-    data class TaxDetail(val info: TaxInfo) : SearchDetailInfo()
-    data class HotlineDetail(val info: HotlineInfo) : SearchDetailInfo()
-}
 
 @Composable
 fun SearchHistoryCard(
@@ -58,20 +55,25 @@ fun SearchHistoryCard(
                 // Lấy thông tin chi tiết từ metadata dựa trên entityType
                 val detailInfo = when (searchHistory.entityType) {
                     "profile" -> {
-                        val phoneInfo = searchHistory.getPhoneNumberMetadata()?.data?.content?.firstOrNull()
-                        phoneInfo?.let { SearchDetailInfo.PhoneNumberDetail(it) }
+                        val phoneInfo = searchHistory.getPhoneNumberMetadata()
+                        phoneInfo?.data?.let { SearchDetailInfo.PhoneNumberDetail(it) }
+
                     }
                     "bankAccount" -> {
-                        val bankInfo = searchHistory.getBankAccountMetadata()?.data?.content?.firstOrNull()
-                        bankInfo?.let { SearchDetailInfo.BankAccountDetail(it) }
+                        val bankInfo = searchHistory.getBankAccountMetadata()
+                        bankInfo?.data?.let { SearchDetailInfo.BankAccountDetail(it) }
                     }
-                    "personalTaxProfile", "businessTaxProfile" -> {
-                        val taxInfo = searchHistory.getPersonalTaxMetadata()?.data?.content?.firstOrNull()
-                        taxInfo?.let { SearchDetailInfo.TaxDetail(it) }
+                    "personalTaxProfile" -> {
+                        val taxInfo = searchHistory.getPersonalTaxMetadata()
+                        taxInfo?.data?.let { SearchDetailInfo.TaxDetail(it) }
                     }
                     "hotline" -> {
-                        val hotlineInfo = searchHistory.getHotlineMetadata()?.data?.content?.firstOrNull()
-                        hotlineInfo?.let { SearchDetailInfo.HotlineDetail(it) }
+                        val hotlineInfo = searchHistory.getHotlineMetadata()
+                        hotlineInfo?.data?.let { SearchDetailInfo.HotlineDetail(it) }
+                    }
+                    "businessTaxProfile" -> {
+                        val businessTaxInfo = searchHistory.getBusinessTaxMetadata()
+                        businessTaxInfo?.data?.let { SearchDetailInfo.BusinessTaxDetail(it) }
                     }
                     else -> null
                 }

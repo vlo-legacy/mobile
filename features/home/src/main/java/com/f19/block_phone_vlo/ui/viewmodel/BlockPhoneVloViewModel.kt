@@ -24,6 +24,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
@@ -40,6 +41,31 @@ class BlockPhoneVloViewModel @Inject constructor(
 
     init {
         fetchCountries()
+        setupBlockedContactsObserver()
+        getBlockedPhone()
+    }
+
+    /**
+     * Thiết lập observer để lắng nghe thay đổi từ database
+     * UI sẽ tự động cập nhật khi database thay đổi
+     */
+    private fun setupBlockedContactsObserver() {
+        viewModelScope.launch {
+            try {
+                // Lấy Flow từ database để lắng nghe thay đổi
+                getBlockedContactsUseCase.getBlockedContactsFlow().collectLatest { contacts ->
+                    Log.d("setupBlockedContactsObserver", "Database changed: ${contacts?.size ?: 0} contacts")
+                    _uiState.update { 
+                        it.copy(
+                            blockContactsVlo = contacts ?: emptyList(),
+                            isLoading = false
+                        ) 
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("setupBlockedContactsObserver", "Error observing blocked contacts", e)
+            }
+        }
     }
 
     fun getBlockedPhone(){
@@ -55,14 +81,9 @@ class BlockPhoneVloViewModel @Inject constructor(
                     Log.d("fetchBlockedContactsVlo", "First time - calling API and saving to DB")
                     loadBlockedContactsFromAPIAndSaveToDB()
                 } else {
-                    // Những lần sau: Lấy từ local DB
-                    Log.d("fetchBlockedContactsVlo", "Subsequent time - loading from local DB: ${localContacts.size} contacts")
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            blockContactsVlo = localContacts
-                        )
-                    }
+                    // Những lần sau: Dữ liệu sẽ được cập nhật tự động qua Flow observer
+                    Log.d("fetchBlockedContactsVlo", "Subsequent time - data will be updated via Flow observer")
+                    _uiState.update { it.copy(isLoading = false) }
                 }
             } catch (e: Exception) {
                 Log.e("fetchBlockedContactsVlo", "Error in getBlockedPhone", e)
@@ -75,22 +96,8 @@ class BlockPhoneVloViewModel @Inject constructor(
         try {
             getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
                 Log.d("fetchBlockedContactsVlo", "API call successful: ${response.data.content.size} contacts")
-                val now = System.currentTimeMillis()
-                _uiState.update { 
-                    it.copy(
-                        isLoading = false, 
-                        blockContactsVlo = response.data.content.map { contact ->
-                            com.f19.model.response.BlockedContactToDB(
-                                id = contact.id,
-                                fileAs = contact.fileAs,
-                                primaryPhone = contact.primaryPhone,
-                                createdAt = now,
-                                updatedAt = now,
-                                blockCount = 0
-                            )
-                        }
-                    ) 
-                }
+                // Dữ liệu sẽ được cập nhật tự động qua Flow observer sau khi lưu vào DB
+                _uiState.update { it.copy(isLoading = false) }
             }.onFailure { ex ->
                 Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts from API", ex)
                 _uiState.update { it.copy(isLoading = false) }
@@ -246,8 +253,7 @@ class BlockPhoneVloViewModel @Inject constructor(
             // Gọi API để thêm số vào danh sách chặn
             getBlockedContactsUseCase.createBlockedContact(request)
                 .onSuccess { response ->
-                    // Refresh danh sách blocked contacts
-                    getBlockedPhone()
+                    // UI sẽ tự động cập nhật qua Flow observer
                     _uiState.update { 
                         it.copy(
                             isLoading = false,
@@ -278,8 +284,7 @@ class BlockPhoneVloViewModel @Inject constructor(
             // Gọi API để xóa số khỏi danh sách chặn
             getBlockedContactsUseCase.removeBlockedContact(phone)
                 .onSuccess { response ->
-                    // Refresh danh sách blocked contacts
-                    getBlockedPhone()
+                    // UI sẽ tự động cập nhật qua Flow observer
                     _uiState.update { it.copy(isLoading = false, success = response.message) }
                     // Gửi event để thông báo cho PhoneScreen refresh danh sách
                     EventBus.getDefault().post(Events.RefreshBlockedContacts)

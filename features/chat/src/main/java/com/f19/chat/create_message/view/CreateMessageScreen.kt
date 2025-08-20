@@ -48,7 +48,7 @@ fun CreateMessageScreen(
     viewModel: CreateMessageViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    var isNumericKeyboard by remember { mutableStateOf(true) } // Bắt đầu với bàn phím số
+    var isNumericKeyboard by remember { mutableStateOf(false) } // Bắt đầu với bàn phím số
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
@@ -191,20 +191,20 @@ fun CreateMessageScreen(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = 16.dp)
                 ) {
-                    item {
-                        // Mục "Tạo nhóm MMS/SMS"
-                        ContactItem(
-                            contact = ContactModel(
-                                name = "Tạo nhóm MMS/SMS",
-                                phoneNumber = "",
-                                isSpam = false
-                            ),
-                            isSelected = false,
-                            onContactClick = { /* TODO: Handle group creation */ },
-                            isSpecial = true,
-                            onLongClick = null // Special items không support long click
-                        )
-                    }
+//                    item {
+//                        // Mục "Tạo nhóm MMS/SMS"
+//                        ContactItem(
+//                            contact = ContactModel(
+//                                name = "Tạo nhóm MMS/SMS",
+//                                phoneNumber = "",
+//                                isSpam = false
+//                            ),
+//                            isSelected = false,
+//                            onContactClick = { /* TODO: Handle group creation */ },
+//                            isSpecial = true,
+//                            onLongClick = null // Special items không support long click
+//                        )
+//                    }
 
                     // Hiển thị số điện thoại được nhập làm item sau "Tạo nhóm MMS/SMS"
                     if (state.searchQuery.isNotBlank() && state.searchQuery.all { it.isDigit() || it == '+' || it == ' ' || it == '-' }) {

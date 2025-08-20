@@ -3,9 +3,12 @@ package com.f19.auth.check_phone.ui.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.i18n.phonenumbers.NumberParseException
+import com.google.i18n.phonenumbers.PhoneNumberUtil
 import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.state.CheckPhoneScreenState
 import com.f19.auth.check_phone.ui.view.CountryData
+import com.f19.common.logging.AppLogger
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.CheckPhoneUseCase
 import com.f19.domain.usecase.user.CreateLoginFlowUseCase
@@ -38,10 +41,26 @@ class CheckPhoneViewModel @Inject constructor(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CheckPhoneScreenState(countries = emptyList()))
     val state = _uiState.asStateFlow()
-
+    private val phoneNumberUtil = PhoneNumberUtil.getInstance()
 
     init {
         fetchCountries()
+    }
+    
+    private fun formatPhoneToE164(phoneNumber: String, countryData: CountryData): String? {
+        return try {
+            val parsedNumber = phoneNumberUtil.parse(phoneNumber, countryData.regionCode)
+            if (phoneNumberUtil.isValidNumber(parsedNumber)) {
+                phoneNumberUtil.format(parsedNumber, PhoneNumberUtil.PhoneNumberFormat.E164)
+            } else {
+                // Fallback to manual concatenation if parsing fails
+                "${countryData.code}$phoneNumber"
+            }
+        } catch (e: NumberParseException) {
+            AppLogger.d("CheckPhoneVM", "Failed to parse phone number: $phoneNumber with region: ${countryData.regionCode} with error $e")
+            // Fallback to manual concatenation
+            "${countryData.code}$phoneNumber"
+        }
     }
 
     private fun initializeFromUserSetting() {
@@ -115,7 +134,7 @@ class CheckPhoneViewModel @Inject constructor(
                             imageUrl = country.imageUrl,// Thay bằng tài nguyên cờ thực tế nếu có
                             name = country.name,
                             code = country.phoneCode,
-
+                            regionCode = country.code
                             )
                     } ?: emptyList()
                     _uiState.update {
@@ -124,7 +143,9 @@ class CheckPhoneViewModel @Inject constructor(
                             countries = countries,
                             selectedCountryData = countries.firstOrNull() ?: CountryData(
                                 imageUrl = "https://flagcdn.com/vn.svg", // Mặc định
-                                name = "Việt Nam", code = "+84"
+                                name = "Việt Nam",
+                                code = "+84",
+                                regionCode = "VN"
                             )
                         )
                     }
@@ -138,7 +159,9 @@ class CheckPhoneViewModel @Inject constructor(
                             countries = emptyList(),
                             selectedCountryData = CountryData(
                                 imageUrl = "https://flagcdn.com/vn.svg", // Mặc định
-                                name = "Việt Nam", code = "+84"
+                                name = "Việt Nam",
+                                code = "+84",
+                                regionCode = "VN"
                             )
                         )
                     }
@@ -173,7 +196,8 @@ class CheckPhoneViewModel @Inject constructor(
                 viewModelScope.launch {
                     _uiState.update { it.copy(isLoading = true) }
 
-                    val identifier = "${state.value.selectedCountryData.code}$phone"
+                    val identifier = formatPhoneToE164(phone, state.value.selectedCountryData) 
+                        ?: "${state.value.selectedCountryData.code}$phone"
                     val checkPhoneRequest = CheckPhoneRequest(identifier)
                     checkPhoneUseCase.execute(checkPhoneRequest).onSuccess { resp ->
                             val existsValue = resp.data?.exists
@@ -288,7 +312,6 @@ class CheckPhoneViewModel @Inject constructor(
             CheckPhoneScreenEvent.UpdateRegistration -> {
                 val flowId = state.value.createRegistrationFlowResponse?.id
                 val phone = state.value.phoneNumber
-                val countryCode = state.value.selectedCountryData.code
 
                 if (flowId.isNullOrBlank() || phone.isBlank()) {
                     _uiState.update {
@@ -302,7 +325,8 @@ class CheckPhoneViewModel @Inject constructor(
                 viewModelScope.launch {
                     _uiState.update { it.copy(isLoading = true) }
 
-                    val identifier = "$countryCode$phone"
+                    val identifier = formatPhoneToE164(phone, state.value.selectedCountryData) 
+                        ?: "${state.value.selectedCountryData.code}$phone"
                     val updateRegistrationFlowRequest = UpdateRegistrationFlowRequest(
                         csrf_token = "",
                         method = "code",
@@ -340,7 +364,6 @@ class CheckPhoneViewModel @Inject constructor(
             CheckPhoneScreenEvent.SubmitLogin -> {
                 val flowId = state.value.createLoginFlowResponse?.id
                 val phone = state.value.phoneNumber
-                val countryCode = state.value.selectedCountryData.code
 
                 if (flowId.isNullOrBlank() || phone.isBlank()) {
                     _uiState.update {
@@ -354,7 +377,8 @@ class CheckPhoneViewModel @Inject constructor(
                 viewModelScope.launch {
                     _uiState.update { it.copy(isLoading = true) }
 
-                    val identifier = "$countryCode$phone"
+                    val identifier = formatPhoneToE164(phone, state.value.selectedCountryData) 
+                        ?: "${state.value.selectedCountryData.code}$phone"
                     val submitLoginRequest = SubmitLoginRequest(
                         csrf_token = "", // Có thể lấy từ context hoặc config nếu cần
                         method = "code",

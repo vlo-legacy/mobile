@@ -464,7 +464,7 @@ fun HomeContainerScreen(
                                 // Hiển thị PhoneScreen trực tiếp
                                 PhoneScreen(
                                     navController = navController,
-                                    viewModel = hiltViewModel<PhoneScreenViewModel>(),
+                                    viewModel = hiltViewModel(),
                                     snackbarViewModel = snackbarViewModel,
                                     showKeyBoard = { showKeyBoard = !showKeyBoard }
                                 )
@@ -472,21 +472,22 @@ fun HomeContainerScreen(
                             HomeContainerDestinations.CONVERSATION -> {
                                 // Hiển thị ConversationScreen trực tiếp
                                 ConversationScreen(
-                                    viewModel = hiltViewModel<ConversationViewModel>(),
+                                    viewModel = hiltViewModel(),
                                     navController = navController
                                 )
                             }
                             HomeContainerDestinations.CONTACTS -> {
                                 // Hiển thị ContactsScreen trực tiếp
                                 ContactsScreen(
-                                    viewModel = hiltViewModel<ContactsScreenViewModel>(),
-                                    navController = navController
+                                    viewModel = hiltViewModel(),
+                                    navController = navController,
+                                    snackbarViewModel = snackbarViewModel,
                                 )
                             }
                             HomeContainerDestinations.SETTING -> {
                                 // Hiển thị GeneralSettingScreen trực tiếp
                                 GeneralSettingScreen(
-                                    viewModel = hiltViewModel<GeneralSettingViewModel>(),
+                                    viewModel = hiltViewModel(),
                                     navController = navController
                                 )
                             }

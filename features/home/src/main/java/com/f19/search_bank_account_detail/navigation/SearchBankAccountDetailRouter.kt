@@ -15,6 +15,8 @@ fun SearchBankAccountDetailRouter(
     snackbarViewModel: AppSnackbarViewModel,
 ) {
     val bankAccountInfo = navController.previousBackStackEntry?.savedStateHandle?.get<BankAccountInfo>("bankInfo")
+
+    
     SearchBankAccountDetailScreen(
         navController = navController,
         viewModel = viewModel,

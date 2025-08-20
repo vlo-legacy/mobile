@@ -57,6 +57,7 @@ import com.f19.chat.conversation.event.ConversationEvent
 import com.f19.chat.conversation.session.ConversationSession
 import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.view.widget.ConversationItem
+
 import com.f19.chat.conversation.view.widget.LockedScreen
 import com.f19.chat.conversation.view.widget.MultiSelectTopBar
 import com.f19.chat.conversation.view.widget.TopBar
@@ -72,6 +73,7 @@ import com.f19.chat.message.view.widget.BlockNumberDialog
 import com.f19.common.BlockedNumbersManager
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.rememberCoroutineScope
+import com.f19.chat.message.view.widget.EmptyMessageState
 import kotlinx.coroutines.CoroutineScope
 import com.f19.common.Events
 import org.greenrobot.eventbus.EventBus
@@ -538,38 +540,45 @@ private fun ConversationList(
                     }
                 }
                 
-                items(
-                    items = state.conversations,
-                    key = { it.threadId }
-                ) { conversation ->
-                    // Smooth animation cho item với animateContentSize
-                    Column {
-                        ConversationItem(
-                            conversation = conversation,
-                            onClick = {
-                                if (!state.selectionMode) {
-                                    navController.navigate("message/${conversation.threadId}")
-                                } else {
+                if (state.conversations.isEmpty()) {
+                    // Hiển thị EmptyMessageState cho tất cả các tab
+                    item {
+                        EmptyMessageState(contactDisplayName = "")
+                    }
+                } else {
+                    items(
+                        items = state.conversations,
+                        key = { it.threadId }
+                    ) { conversation ->
+                        // Smooth animation cho item với animateContentSize
+                        Column {
+                            ConversationItem(
+                                conversation = conversation,
+                                onClick = {
+                                    if (!state.selectionMode) {
+                                        navController.navigate("message/${conversation.threadId}")
+                                    } else {
+                                        viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
+                                    }
+                                },
+                                onLongClick = {
+                                    viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
                                     viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
-                                }
-                            },
-                            onLongClick = {
-                                viewModel.onEvent(ConversationEvent.ToggleSelectionMode)
-                                viewModel.onEvent(ConversationEvent.SelectItem(conversation.threadId))
-                            },
-                            selectionMode = state.selectionMode,
-                            isSelected = conversation.threadId in state.selectedItems,
-                            modifier = Modifier.animateContentSize(
-                                animationSpec = tween(durationMillis = 300)
+                                },
+                                selectionMode = state.selectionMode,
+                                isSelected = conversation.threadId in state.selectedItems,
+                                modifier = Modifier.animateContentSize(
+                                    animationSpec = tween(durationMillis = 300)
+                                )
                             )
-                        )
-                        Divider(
-                            color = UIConstants.DividerColor,
-                            thickness = 1.dp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp)
-                        )
+                            Divider(
+                                color = UIConstants.DividerColor,
+                                thickness = 1.dp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp)
+                            )
+                        }
                     }
                 }
             }

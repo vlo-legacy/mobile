@@ -31,7 +31,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,12 +47,16 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.f19.call.model.Events
 import com.f19.common.constants.Destination
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.contacts.ui.state.Seg
 import com.f19.contacts.ui.view.components.AlphabetSidebar
 import com.f19.contacts.ui.view.components.BlockedContactCard
 import com.f19.contacts.ui.view.components.ContactCard
 import com.f19.contacts.ui.viewmodel.ContactsScreenViewModel
 import com.f19.designsystem.components.badge.NumberBadge
+import com.f19.phone.ui.view.component.ConfirmBlockDialog
+import com.f19.phone.ui.view.component.UnBlockDialog
+import com.f19.phone.ui.view.component.blocked_contacts.BlockContactCard
 //import coil.ImageLoader
 import com.f19.resource.R
 import fzPoppins
@@ -60,12 +67,15 @@ import org.greenrobot.eventbus.Subscribe
 @Composable
 fun ContactsScreen(
     navController: NavController,
-    viewModel: ContactsScreenViewModel
+    viewModel: ContactsScreenViewModel,
+    snackbarViewModel: AppSnackbarViewModel
 ) {
     val state by viewModel.state.collectAsState()
     val selectedSeg = state.segFilter
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
+    var showConfirmDialog by remember { mutableStateOf(false) }
+    var showUnBlocDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         EventBus.getDefault().register(object : Any() {
@@ -82,6 +92,47 @@ fun ContactsScreen(
                 viewModel.getContacts()
             }
         })
+    }
+
+    if (showUnBlocDialog) {
+        UnBlockDialog(
+            title= state.selectBlockedNumber?.primaryPhone.toString(),
+            onDismiss = { showUnBlocDialog = false },
+            onConfirm = {
+                viewModel.unblockPhone()
+                showUnBlocDialog = false
+            }
+        )
+    }
+
+    if (showConfirmDialog) {
+        ConfirmBlockDialog(
+            onDismiss = { showConfirmDialog = false },
+            onConfirm = {
+                viewModel.blockSelected()
+                showConfirmDialog = false
+            }
+        )
+    }
+
+    LaunchedEffect(state.blockSuccess) {
+        if(state.blockSuccess){
+            state.blockSuccess.let { errMsg ->
+                snackbarViewModel.showSuccess(
+                    message = "Thêm số chặn thành công",
+                )
+            }
+        }
+    }
+
+    LaunchedEffect(state.unblockSuccess) {
+        if(state.unblockSuccess){
+            state.unblockSuccess.let { errMsg ->
+                snackbarViewModel.showSuccess(
+                    message = "Xóa số chặn thành công",
+                )
+            }
+        }
     }
 
     Scaffold(
@@ -176,10 +227,11 @@ fun ContactsScreen(
                                 state = listState,
                             ) {
                                 items(state.blockContactsVlo, key = { it.id }) { blockedContact ->
-                                    BlockedContactCard(
-                                        blockedContact = blockedContact,
-                                        onClick = {
-                                            // TODO: Xử lý khi click vào blocked contact
+                                    BlockContactCard(
+                                        blockedNumber = blockedContact,
+                                        actionClick = {
+                                            showUnBlocDialog=true
+                                            viewModel.selectBlock(blockedContact)
                                         }
                                     )
                                 }

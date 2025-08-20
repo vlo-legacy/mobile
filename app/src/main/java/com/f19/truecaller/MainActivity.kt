@@ -1,19 +1,13 @@
 package com.f19.truecaller
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.View
-import android.view.ViewTreeObserver
 import android.view.animation.AnticipateInterpolator
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -26,16 +20,17 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.f19.common.BlockedNumbersManager
 import com.f19.common.logging.AppLogger
 import com.f19.common.snackbarhost.AppSnackbarMessage
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.designsystem.components.connectivity.ConnectivitySnackbar
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.designsystem.theme.TrueCallerAppTheme
 import com.f19.truecaller.ui.AdaptiveApp
@@ -119,6 +114,9 @@ class MainActivity : AppCompatActivity() {
                         snackbarViewModel=snackbarViewModel,
                     )
                     GlobalSnackBarHost(globalSnackbarHostState)
+                    ConnectivitySnackbar(
+                        modifier = Modifier.align(Alignment.TopCenter)
+                    )
                 }
             }
         }

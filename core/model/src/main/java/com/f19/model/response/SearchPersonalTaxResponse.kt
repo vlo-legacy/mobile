@@ -1,5 +1,8 @@
 package com.f19.model.response
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
 data class SearchPersonalTaxResponse(
     val data: SearchPersonalTaxData?,
     val code: Int,
@@ -14,7 +17,7 @@ data class SearchPersonalTaxData(
     val size: Int,
     val totalPages: Int
 )
-
+@Parcelize
 data class TaxInfo(
     val registeredAddress: String?,
     val contactEmail: String?,
@@ -30,4 +33,4 @@ data class TaxInfo(
     val birthDate: String?,
     val gender: Int?,
     val address: String?
-) 
+) : Parcelable

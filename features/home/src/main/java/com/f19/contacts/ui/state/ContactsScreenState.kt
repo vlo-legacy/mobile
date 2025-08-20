@@ -1,5 +1,6 @@
 package com.f19.contacts.ui.state
 
+import com.f19.call.model.RecentCall
 import com.f19.call.model.contacts.Contact
 import com.f19.model.response.BlockedContactToDB
 
@@ -10,4 +11,8 @@ data class ContactsScreenState(
     val isLoading: Boolean = false,
     var blockContactsVlo : List<BlockedContactToDB> =  arrayListOf(),
     val segFilter: Seg = Seg.MY_CONTACT,
+    var selectBlockedNumber : BlockedContactToDB?=null,
+    val blockSuccess: Boolean = false,
+    val unblockSuccess: Boolean = false,
+    var recentCallsToBlock : List<RecentCall> =  arrayListOf(),
 )

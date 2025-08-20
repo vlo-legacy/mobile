@@ -74,21 +74,21 @@ fun MessageMultiSelectTopBar(
             ) {
 
                 // Delete button
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(20.dp),
-                    onClick = {
-                        android.util.Log.d("MessageMultiSelectTopBar", "Delete clicked")
-                        onDeleteClick()
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_check_star),
-                        contentDescription = "Xóa",
-                        tint = Color.Black
-                    )
-                }
+//                IconButton(
+//                    modifier = Modifier
+//                        .padding(horizontal = 3.dp)
+//                        .size(20.dp),
+//                    onClick = {
+//                        android.util.Log.d("MessageMultiSelectTopBar", "Delete clicked")
+//                        onDeleteClick()
+//                    }
+//                ) {
+//                    Icon(
+//                        painter = painterResource(id = R.drawable.ic_check_star),
+//                        contentDescription = "Xóa",
+//                        tint = Color.Black
+//                    )
+//                }
 
                 // Select all / Deselect all button
                 IconButton(

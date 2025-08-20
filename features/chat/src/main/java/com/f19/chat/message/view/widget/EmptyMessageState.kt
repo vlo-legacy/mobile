@@ -46,7 +46,8 @@ fun EmptyMessageState(
                 )
             )
             Text(
-                text = "Bắt đầu viết tin nhắn với ${contactDisplayName ?: "Null"}",
+                text = contactDisplayName?.let { "Bắt đầu viết tin nhắn với $it" }
+                    ?: "Bắt đầu gửi tin nhắn cho ai đó",
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontFamily = fzPoppins,

@@ -7,10 +7,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.f19.common.constants.Destination
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.report_phone.ui.viewmodel.ReportPhoneViewModel
 
 fun NavGraphBuilder.reportPhone(
-    navController: NavController
+    navController: NavController,
+    snackbarViewModel:AppSnackbarViewModel
 ) {
     composable(
         route = Destination.ReportPhone.withArgsFormat(Destination.ReportPhone.phoneNumber),
@@ -31,6 +33,7 @@ fun NavGraphBuilder.reportPhone(
         ReportPhoneRouter(
             navController = navController,
             phoneNumber = phoneNumber.toString(),
+            snackbarViewModel=snackbarViewModel
         )
     }
 } 

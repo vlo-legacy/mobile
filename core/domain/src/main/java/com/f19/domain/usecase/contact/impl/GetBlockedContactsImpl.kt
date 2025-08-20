@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import retrofit2.HttpException
 import javax.inject.Inject
 import com.google.android.gms.common.api.Status
+import kotlinx.coroutines.flow.Flow
 
 class GetBlockedContactsImpl @Inject constructor(
     private val context: Context,
@@ -106,6 +107,10 @@ class GetBlockedContactsImpl @Inject constructor(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+    
+    override suspend fun getBlockedContactsFlow(): Flow<List<BlockedContactToDB>?> {
+        return contactVloBlockRepo.getBlockedContacts()
     }
     
     override suspend fun createBlockedContact(request: CreateBlockContactRequest): Result<CreateBlockedContactResponse> {

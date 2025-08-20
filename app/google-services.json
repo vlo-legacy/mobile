@@ -1,40 +1,21 @@
 {
   "project_info": {
-    "project_number": "1036418476592",
-    "project_id": "truecaller-666a5",
-    "storage_bucket": "truecaller-666a5.firebasestorage.app"
+    "project_number": "719914471677",
+    "project_id": "vlo-project-d132f",
+    "storage_bucket": "vlo-project-d132f.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1036418476592:android:4b2296923e6481503f5bf5",
+        "mobilesdk_app_id": "1:719914471677:android:d8bae082e167d3024b2e94",
         "android_client_info": {
-          "package_name": "com.f19.notification"
+          "package_name": "mobi.vlo.callerid"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAAgPp9pf9j-SNrp7PjA8yTgASwyXQKpfQ"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:1036418476592:android:aca98ae847d0eb823f5bf5",
-        "android_client_info": {
-          "package_name": "com.f19.truecaller"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyAAgPp9pf9j-SNrp7PjA8yTgASwyXQKpfQ"
+          "current_key": "AIzaSyC0jMNg2-OElHGCWGRSuFJMadgypC939Q8"
         }
       ],
       "services": {

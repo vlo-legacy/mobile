@@ -16,6 +16,8 @@ fun SearchPhoneDetailRouter(
     snackbarViewModel: AppSnackbarViewModel
 ) {
     val phoneInfo = navController.previousBackStackEntry?.savedStateHandle?.get<PhoneNumberInfo>("phoneInfo")
+
+    
     SearchPhoneDetailScreen(
         navController = navController,
         viewModel = viewModel,

@@ -1,5 +1,8 @@
 package com.f19.model.response
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
 data class SearchHotlineResponse(
     val data: SearchHotlineData?,
     val code: Int,
@@ -14,7 +17,7 @@ data class SearchHotlineData(
     val size: Int,
     val totalPages: Int
 )
-
+@Parcelize
 data class HotlineInfo(
     val classification: String?,
     val name: String?,
@@ -24,4 +27,4 @@ data class HotlineInfo(
     val spam_score: Double?,
     val type: String?,
     val user_id: String?
-)
+) : Parcelable

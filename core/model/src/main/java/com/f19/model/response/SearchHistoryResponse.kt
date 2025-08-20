@@ -5,6 +5,9 @@ import com.f19.model.response.SearchPhoneNumberData
 import com.f19.model.response.SearchBankAccountData
 import com.f19.model.response.SearchPersonalTaxData
 import com.f19.model.response.SearchHotlineData
+import com.f19.model.response.PhoneNumberInfo
+import com.google.gson.annotations.JsonAdapter
+import com.google.gson.Gson
 
 data class SearchHistoryResponse(
     val data: SearchHistoryData?,
@@ -22,10 +25,11 @@ data class SearchHistoryData(
 )
 
 sealed class SearchHistoryMetadata {
-    data class PhoneNumberMetadata(val data: SearchPhoneNumberData?) : SearchHistoryMetadata()
-    data class BankAccountMetadata(val data: SearchBankAccountData?) : SearchHistoryMetadata()
-    data class PersonalTaxMetadata(val data: SearchPersonalTaxData?) : SearchHistoryMetadata()
-    data class HotlineMetadata(val data: SearchHotlineData?) : SearchHistoryMetadata()
+    data class PhoneNumberMetadata(val data: PhoneNumberInfo?) : SearchHistoryMetadata()
+    data class BankAccountMetadata(val data: BankAccountInfo?) : SearchHistoryMetadata()
+    data class PersonalTaxMetadata(val data: TaxInfo?) : SearchHistoryMetadata()
+    data class BusinessTaxMetadata(val data: BusinessTaxInfo?) : SearchHistoryMetadata()
+    data class HotlineMetadata(val data: HotlineInfo?) : SearchHistoryMetadata()
     data class RawMetadata(val data: Map<String, Any>?) : SearchHistoryMetadata()
 }
 
@@ -42,17 +46,15 @@ data class SearchHistoryItem(
     val name: String?,
     val number: String?,
     val avatar: String?,
-    val metadata: SearchHistoryMetadata?
+    val metadata: Map<String, Any>?
 ) {
-    /**
-     * Lấy loại metadata dựa trên entityType
-     */
+
     fun getMetadataType(): Class<out SearchHistoryMetadata>? {
         return when (entityType) {
             "profile" -> SearchHistoryMetadata.PhoneNumberMetadata::class.java
             "bankAccount" -> SearchHistoryMetadata.BankAccountMetadata::class.java
             "personalTaxProfile" -> SearchHistoryMetadata.PersonalTaxMetadata::class.java
-            "businessTaxProfile" -> SearchHistoryMetadata.PersonalTaxMetadata::class.java
+            "businessTaxProfile" -> SearchHistoryMetadata.BusinessTaxMetadata::class.java
             "hotline" -> SearchHistoryMetadata.HotlineMetadata::class.java
             else -> null
         }
@@ -60,24 +62,85 @@ data class SearchHistoryItem(
 }
 
 /**
- * Extension functions để cast metadata về đúng loại
+ * Extension functions để convert metadata từ Map<String, Any>? sang các object tương ứng
  */
 fun SearchHistoryItem.getPhoneNumberMetadata(): SearchHistoryMetadata.PhoneNumberMetadata? {
-    return metadata as? SearchHistoryMetadata.PhoneNumberMetadata
+    return metadata?.let { map ->
+        try {
+            val gson = Gson()
+            val jsonString = gson.toJson(map)
+//            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
+//            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
+            val data = gson.fromJson(jsonString, PhoneNumberInfo::class.java)
+            SearchHistoryMetadata.PhoneNumberMetadata(data)
+        } catch (e: Exception) {
+            null
+        }
+    }
 }
 
 fun SearchHistoryItem.getBankAccountMetadata(): SearchHistoryMetadata.BankAccountMetadata? {
-    return metadata as? SearchHistoryMetadata.BankAccountMetadata
+    return metadata?.let { map ->
+        try {
+            val gson = Gson()
+            val jsonString = gson.toJson(map)
+//            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
+//            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
+            val data = gson.fromJson(jsonString, BankAccountInfo::class.java)
+            SearchHistoryMetadata.BankAccountMetadata(data)
+        } catch (e: Exception) {
+            null
+        }
+    }
 }
 
 fun SearchHistoryItem.getPersonalTaxMetadata(): SearchHistoryMetadata.PersonalTaxMetadata? {
-    return metadata as? SearchHistoryMetadata.PersonalTaxMetadata
+    return metadata?.let { map ->
+        try {
+            val gson = Gson()
+            val jsonString = gson.toJson(map)
+            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
+            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
+            val data = gson.fromJson(additionalProp1, TaxInfo::class.java)
+            SearchHistoryMetadata.PersonalTaxMetadata(data)
+        } catch (e: Exception) {
+            null
+        }
+    }
+}
+
+fun SearchHistoryItem.getBusinessTaxMetadata(): SearchHistoryMetadata.BusinessTaxMetadata? {
+    return metadata?.let { map ->
+        try {
+            val gson = Gson()
+            val jsonString = gson.toJson(map)
+            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
+            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
+            val data = gson.fromJson(additionalProp1, BusinessTaxInfo::class.java)
+            SearchHistoryMetadata.BusinessTaxMetadata(data)
+        } catch (e: Exception) {
+            null
+        }
+    }
 }
 
 fun SearchHistoryItem.getHotlineMetadata(): SearchHistoryMetadata.HotlineMetadata? {
-    return metadata as? SearchHistoryMetadata.HotlineMetadata
+    return metadata?.let { map ->
+        try {
+            val gson = Gson()
+            val jsonString = gson.toJson(map)
+//            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
+//            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
+            val data = gson.fromJson(jsonString, HotlineInfo::class.java)
+            SearchHistoryMetadata.HotlineMetadata(data)
+        } catch (e: Exception) {
+            null
+        }
+    }
 }
 
 fun SearchHistoryItem.getRawMetadata(): SearchHistoryMetadata.RawMetadata? {
-    return metadata as? SearchHistoryMetadata.RawMetadata
-} 
+    return metadata?.let { map ->
+        SearchHistoryMetadata.RawMetadata(map)
+    }
+}

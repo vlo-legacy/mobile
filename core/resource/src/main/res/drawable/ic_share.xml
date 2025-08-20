@@ -1,41 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="20dp"
+    android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="20"
+    android:viewportWidth="24"
     android:viewportHeight="24">
   <path
-      android:pathData="M16,22C17.657,22 19,20.657 19,19C19,17.343 17.657,16 16,16C14.343,16 13,17.343 13,19C13,20.657 14.343,22 16,22Z"
-      android:strokeLineJoin="round"
-      android:strokeWidth="1.5"
-      android:fillColor="#00000000"
-      android:strokeColor="#131313"
-      android:strokeLineCap="round"/>
-  <path
-      android:pathData="M4,15C5.657,15 7,13.657 7,12C7,10.343 5.657,9 4,9C2.343,9 1,10.343 1,12C1,13.657 2.343,15 4,15Z"
-      android:strokeLineJoin="round"
-      android:strokeWidth="1.5"
-      android:fillColor="#00000000"
-      android:strokeColor="#131313"
-      android:strokeLineCap="round"/>
-  <path
-      android:pathData="M6.59,13.51L13.42,17.49"
-      android:strokeLineJoin="round"
-      android:strokeWidth="1.5"
-      android:fillColor="#00000000"
-      android:strokeColor="#131313"
-      android:strokeLineCap="round"/>
-  <path
-      android:pathData="M16,8C17.657,8 19,6.657 19,5C19,3.343 17.657,2 16,2C14.343,2 13,3.343 13,5C13,6.657 14.343,8 16,8Z"
-      android:strokeLineJoin="round"
-      android:strokeWidth="1.5"
-      android:fillColor="#00000000"
-      android:strokeColor="#131313"
-      android:strokeLineCap="round"/>
-  <path
-      android:pathData="M13.41,6.51L6.59,10.49"
-      android:strokeLineJoin="round"
-      android:strokeWidth="1.5"
-      android:fillColor="#00000000"
-      android:strokeColor="#131313"
-      android:strokeLineCap="round"/>
+      android:pathData="M2.678,16.5C2.482,16.5 2.32,16.433 2.192,16.298C2.064,16.164 2,15.994 2,15.788V12.372C2,11.123 2.422,10.059 3.266,9.182C4.109,8.304 5.119,7.865 6.294,7.865H15.695L12.667,4.686C12.546,4.56 12.486,4.401 12.486,4.212C12.486,4.022 12.554,3.856 12.689,3.714C12.825,3.571 12.983,3.5 13.164,3.5C13.345,3.5 13.503,3.571 13.638,3.714L17.797,8.078C17.872,8.158 17.925,8.237 17.955,8.316C17.985,8.395 18,8.482 18,8.577C18,8.672 17.985,8.759 17.955,8.838C17.925,8.917 17.872,8.996 17.797,9.075L13.616,13.464C13.495,13.59 13.345,13.653 13.164,13.653C12.983,13.653 12.825,13.582 12.689,13.44C12.554,13.297 12.486,13.131 12.486,12.942C12.486,12.752 12.554,12.586 12.689,12.443L15.695,9.288H6.294C5.48,9.288 4.787,9.589 4.215,10.19C3.642,10.791 3.356,11.518 3.356,12.372V15.788C3.356,15.994 3.292,16.164 3.164,16.298C3.036,16.433 2.874,16.5 2.678,16.5Z"
+      android:fillColor="#000000"/>
 </vector>

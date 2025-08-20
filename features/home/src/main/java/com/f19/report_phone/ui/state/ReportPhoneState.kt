@@ -8,5 +8,6 @@ data class ReportPhoneState(
     val comment: String = "Đừng nghe máy",
     val isLoading: Boolean = false,
     val error: String? = null,
+    val success: String? = null,
     val isSuccess: Boolean = false
 ) 

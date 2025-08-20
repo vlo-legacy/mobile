@@ -39,9 +39,9 @@ import androidx.compose.ui.unit.sp
 import com.f19.model.response.PhoneNumberInfo
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
+import com.f19.search_screen.ui.view.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.ContactCard
 import com.f19.search_screen.ui.view.component.NoSearchBox
-import com.f19.search_screen.ui.view.component.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.SearchHistoryCard
 import fzPoppins
 
@@ -133,9 +133,9 @@ fun SearchPhoneScreen(
                             color = Color(0xFFA1A1A1),
                         )
                     )
-                    
+
                     Spacer(modifier = Modifier.height(8.dp))
-                    
+
                     // Hiển thị Search Button hoặc Search Results
                     if (state.searchPhoneResults.isEmpty() && !state.isLoading) {
                         // Search Button
@@ -159,9 +159,9 @@ fun SearchPhoneScreen(
                                     contentDescription = "Search",
                                     tint = Color.Unspecified,
                                 )
-                                
+
                                 Spacer(modifier = Modifier.width(18.dp))
-                                
+
                                 Text(
                                     text = buildAnnotatedString {
                                         withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
@@ -182,7 +182,7 @@ fun SearchPhoneScreen(
                                 )
                             }
                         }
-                        
+
                         Spacer(modifier = Modifier.height(16.dp))
                     } else if (state.searchPhoneResults.isNotEmpty()) {
                         // Search Results từ VLO
@@ -199,21 +199,8 @@ fun SearchPhoneScreen(
                             }
                         }
                     }
-                    
+
                     // Loading indicator
-                    if (state.isLoading) {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Box(
-                            modifier = Modifier.fillMaxWidth(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            CircularProgressIndicator(
-                                color = Color(0xFF24A85D),
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
                     if(state.matchingContacts.isNotEmpty()){
                         Text(
                             text = "Danh bạ",
@@ -304,32 +291,35 @@ fun PhoneResultCard(
                         )
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = phoneInfo.number.toString(),
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF595959),
+                phoneInfo.number?.let {
+                    Text(
+                        text = it,
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xFF595959),
 
-                        )
-                )
+                            )
+                    )
+                }
             }
 
-            // Call Icon
-            IconButton(
-                onClick = {
-                    // Handle call action
-                },
-                modifier = Modifier.size(48.dp)
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.icon_call_search_phone),
-                    contentDescription = "Call",
-                    tint = Color.Unspecified,
+            phoneInfo.number?.let {
+                IconButton(
+                    onClick = {
+
+                    },
                     modifier = Modifier.size(48.dp)
-                )
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.icon_call_search_phone),
+                        contentDescription = "Call",
+                        tint = Color.Unspecified,
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
             }
         }
     }
