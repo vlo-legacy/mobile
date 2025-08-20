@@ -24,7 +24,6 @@ import com.f19.chat.conversation.state.ConversationState
 import com.f19.chat.conversation.viewmodel.ConversationViewModel
 import com.f19.resource.R
 import fzPoppins
-import com.f19.chat.message.view.widget.BlockNumberDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,9 +91,9 @@ fun MultiSelectTopBar(
                     }
                 ) {
                     Icon(
-                        painter = painterResource(id = R.drawable.ic_pin),
+                        painter = painterResource(id = R.drawable.ic_pin_2),
                         contentDescription = if (allSelectedArePinned) "Bỏ ghim" else "Ghim",
-                        tint = if (allSelectedArePinned) Color(0xFF1976D2) else Color.Black
+//                        tint = if (allSelectedArePinned) Color(0xFF1976D2) else Color.Black
                     )
                 }
                 IconButton(
@@ -143,6 +142,21 @@ fun MultiSelectTopBar(
                     Icon(
                         painter = painterResource(id = R.drawable.ic_remove_2),
                         contentDescription = "Chuyển",
+                        tint = Color.Black
+                    )
+                }
+                IconButton(
+                    modifier = Modifier
+                        .padding(horizontal = 3.dp)
+                        .size(24.dp),
+                    onClick = {
+                        android.util.Log.d("MultiSelectTopBar", "Archive")
+                        onDeleteClick()
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_archive),
+                        contentDescription = "Lưu trữ",
                         tint = Color.Black
                     )
                 }

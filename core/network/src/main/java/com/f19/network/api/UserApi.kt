@@ -171,4 +171,8 @@ interface UserApi {
     ): FCMResponse
     @GET
     suspend fun getAbout(@Url url: String): String
+    @PUT("v1/notifications/view-me/{notification}")
+    suspend fun notificationViewMe(
+        @Path("notification") notification: String,
+    ): BaseResponse
 }

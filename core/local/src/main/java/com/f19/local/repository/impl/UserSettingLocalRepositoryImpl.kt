@@ -33,11 +33,6 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
             passcode = passcode
         )
         userSettingDao.upsertUserSetting(updatedSetting)
-        // Log để kiểm tra
-        android.util.Log.d(
-            "UserSettingLocalRepositoryImpl",
-            "After updateMessageLockSettings: isMessageLockEnabled=$isMessageLockEnabled, passcode=$passcode"
-        )
     }
     override suspend fun updateFingerprintLockSettings(isFingerprintLockEnabled: Boolean) {
         val currentSetting = userSettingDao.getUserSettingSynchronous() ?: UserSettingEntity()
@@ -47,13 +42,25 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
         userSettingDao.upsertUserSetting(updatedSetting)
     }
     override suspend fun clearUserSetting() {
-        android.util.Log.d("UserSettingLocalRepositoryImpl", "Clearing user settings")
         userSettingDao.deleteUserSetting()
     }
 
     override suspend fun clearSessionToken() {
         val currentSetting = userSettingDao.getUserSettingSynchronous() ?: UserSettingEntity()
         val updatedSetting = currentSetting.copy(sessionToken = null)
+        userSettingDao.upsertUserSetting(updatedSetting)
+    }
+    override suspend fun updateNotificationViewMeSettings(isNotificationViewMe: Boolean) {
+        val currentSetting = userSettingDao.getUserSettingSynchronous()
+            ?: UserSettingEntity(
+                isMessageLockEnabled = false,
+                passcode = null,
+                isFingerprintLockEnabled = false,
+                isNotificationViewMe = true  // Giá trị mặc định là true
+            )
+        val updatedSetting = currentSetting.copy(
+            isNotificationViewMe = isNotificationViewMe
+        )
         userSettingDao.upsertUserSetting(updatedSetting)
     }
 }

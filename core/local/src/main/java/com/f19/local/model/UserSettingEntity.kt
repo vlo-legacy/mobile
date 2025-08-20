@@ -12,5 +12,6 @@ data class UserSettingEntity(
     val phoneNumber: String? = null,
     val isMessageLockEnabled: Boolean = false,
     val passcode: String? = null,
-    val isFingerprintLockEnabled: Boolean = false // Thêm trường này
+    val isFingerprintLockEnabled: Boolean = false,
+    val isNotificationViewMe: Boolean = true
 )
