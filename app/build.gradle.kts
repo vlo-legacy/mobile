@@ -10,11 +10,11 @@ plugins {
 }
 
 android {
-    namespace = "com.f19.vlo"
+    namespace = "mobi.vlo.callerid"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.f19.vlo"
+        applicationId = "mobi.vlo.callerid"
         minSdk = 28
         targetSdk = 35
         versionCode = 1
