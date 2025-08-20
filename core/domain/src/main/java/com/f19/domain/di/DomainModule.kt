@@ -160,6 +160,8 @@ import com.f19.domain.usecase.search.impl.GetContactRequestUseCaseImpl
 import com.f19.domain.usecase.search.impl.RejectContactRequestUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchHotlineUseCaseImpl
 import com.f19.domain.usecase.search.impl.SendContactRequestUseCaseImpl
+import com.f19.domain.usecase.user.NotificationViewMeUseCase
+import com.f19.domain.usecase.user.impl.NotificationViewMeUseCaseImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -645,4 +647,10 @@ object DomainModule {
         callLogLocalRepository: CallLogLocalRepository,
     ): UpdateCallLogFromProfileUseCase =
         UpdateCallLogFromProfileUseCaseImpl(callLogLocalRepository)
+    @Singleton
+    @Provides
+    fun provideNotificationViewMeUseCase(
+        userRepository: UserRepository,
+    ): NotificationViewMeUseCase =
+        NotificationViewMeUseCaseImpl(userRepository)
 }
