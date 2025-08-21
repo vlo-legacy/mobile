@@ -238,7 +238,13 @@ fun GeneralSettingScreen(
                             }
                         }
                     }
-
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                    item { SettingItem("Chặn cuộc gọi", R.drawable.ic_block_call) { viewModel.onEvent(GeneralSettingEvent.CallClicked, navController) } }
+                    item { SettingItem("Tin nhắn", R.drawable.messages) { viewModel.onEvent(GeneralSettingEvent.MessageClicked, navController) } }
+                    item { SettingItem("Thông báo", R.drawable.ic_bell) { viewModel.onEvent(GeneralSettingEvent.NotificationClicked, navController) } }
+                    item { SettingItem("Âm lượng & Nhạc chuông", R.drawable.ic_volume) { viewModel.onEvent(GeneralSettingEvent.VolumeClicked, navController) } }
                     item {
                         SettingItemContactRequest(
                             "Yêu cầu liên lạc",
@@ -248,20 +254,15 @@ fun GeneralSettingScreen(
                             viewModel.onEvent(GeneralSettingEvent.ContactRequest, navController)
                         }
                     }
-                    item { SettingItem("Cuộc gọi", R.drawable.ic_call) { viewModel.onEvent(GeneralSettingEvent.CallClicked, navController) } }
-                    item { SettingItem("Tin nhắn", R.drawable.messages) { viewModel.onEvent(GeneralSettingEvent.MessageClicked, navController) } }
-                    item { SettingItem("Chặn", R.drawable.ic_block) { viewModel.onEvent(GeneralSettingEvent.CallClicked, navController) } }
-                    item { SettingItem("Ngôn ngữ", R.drawable.ic_language) { viewModel.onEvent(GeneralSettingEvent.ChangeLanguageClicked, navController) } }
-                    item { SettingItem("Âm lượng", R.drawable.ic_volume) { viewModel.onEvent(GeneralSettingEvent.VolumeClicked, navController) } }
-                    item { SettingItem("Nhạc chuông", R.drawable.ic_ring_tone) { viewModel.onEvent(GeneralSettingEvent.RingtoneClicked, navController) } }
-                    item { SettingItem("Thông báo", R.drawable.ic_bell) { viewModel.onEvent(GeneralSettingEvent.NotificationClicked, navController) } }
-                    item { SettingItem("Liên hệ hỗ trợ", R.drawable.ic_support) { viewModel.onEvent(GeneralSettingEvent.SupportClicked, navController) } }
-                    item { SettingItem("Chia sẻ với bạn bè", R.drawable.ic_share_3) { viewModel.onEvent(GeneralSettingEvent.ShareClicked, navController) } }
                     item { SettingItem("Ai đang tìm kiếm tôi", R.drawable.ic_eye) { viewModel.onEvent(GeneralSettingEvent.SearchRegistrationClicked, navController) } }
                     item { SettingItem("Quản lý danh sách đen STK", R.drawable.ic_card) { viewModel.onEvent(GeneralSettingEvent.ManageSTKClicked, navController) } }
+                    item { SettingItem("Ngôn ngữ", R.drawable.ic_language) { viewModel.onEvent(GeneralSettingEvent.ChangeLanguageClicked, navController) } }
+                    item { SettingItem("Hướng dẫn sử dụng VLO", R.drawable.ic_user_manual) { viewModel.onEvent(GeneralSettingEvent.UserGuide, navController) } }
+                    item { SettingItem("Liên hệ hỗ trợ", R.drawable.ic_support) { viewModel.onEvent(GeneralSettingEvent.SupportClicked, navController) } }
+                    item { SettingItem("Chia sẻ với bạn bè", R.drawable.ic_share_3) { viewModel.onEvent(GeneralSettingEvent.ShareClicked, navController) } }
                     item { SettingItem("Chính sách bảo mật", R.drawable.ic_sercurity) { viewModel.onEvent(GeneralSettingEvent.PrivacyPolicy, navController) } }
                     item { SettingItem("Điều khoản sử dụng", R.drawable.ic_book) { viewModel.onEvent(GeneralSettingEvent.TermsOfService, navController) } }
-                    item { SettingItem("Hướng dẫn sử dụng VLO", R.drawable.ic_user_manual) { viewModel.onEvent(GeneralSettingEvent.UserGuide, navController) } }
+
 
                     // Mở sheet XÓA TÀI KHOẢN
                     item {
