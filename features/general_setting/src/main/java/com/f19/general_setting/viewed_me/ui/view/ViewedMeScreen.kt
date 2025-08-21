@@ -36,6 +36,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.f19.common.constants.Destination
 import com.f19.common.utils.formatDateTime
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.viewed_me.ui.event.ViewedMeEvent
@@ -200,8 +201,6 @@ fun ViewedMeScreen(
                 }
             }
             Divider(color = Color(0xFFF5F4F4), thickness = 0.4.dp)
-
-            // Danh sách người đã xem dựa trên tab được chọn
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = lazyListState,
@@ -253,7 +252,14 @@ fun ViewedMeScreen(
                     items(contentToDisplay) { user ->
                         ViewedUserItem(
                             user = user,
-                            onClick = { Log.d("ViewedMeScreen", "Clicked on ${user.name}") }
+                            onClick = {
+                                navController.navigate(
+                                    Destination.ViewProfile.withArgs(
+                                        user.phone,
+                                        "false"
+                                    )
+                                )
+                            }
                         )
                     }
                     if (state.value.isLoadingMore) {
