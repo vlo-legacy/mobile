@@ -233,7 +233,7 @@ fun BlockPhoneVloScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             painter = painterResource(R.drawable.ic_close),
                             contentDescription = "Back",

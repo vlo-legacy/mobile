@@ -100,7 +100,7 @@ fun ContactToFavouriteScreen(
             ) {
                 TopBar(
                     onBackClick = {
-                        navController.popBackStack()
+                        navController.navigateUp()
                     },
                     viewModel = viewModel
                 )

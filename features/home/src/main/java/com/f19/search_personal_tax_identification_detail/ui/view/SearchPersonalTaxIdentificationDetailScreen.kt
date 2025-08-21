@@ -97,7 +97,7 @@ fun SearchPersonalTaxIdentificationDetailScreen(
                 iconColor = Color.Black,
                 iconPainter = painterResource(id = R.drawable.ic_back),
                 iconContentDescription = "Quay lại",
-                onIconClick = { navController.popBackStack() }
+                onIconClick = { navController.navigateUp() }
             )
         }
     ) { innerPadding ->

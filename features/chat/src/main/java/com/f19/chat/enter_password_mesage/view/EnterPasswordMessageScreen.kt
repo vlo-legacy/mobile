@@ -59,7 +59,7 @@ fun EnterPasswordMessageScreen(
                 activity = context as FragmentActivity,
                 onSuccess = {
                     ConversationSession.setAuthenticated(true)
-                    navController.popBackStack()
+                    navController.navigateUp()
                 },
                 onFailure = { error ->
                     // Có thể thêm thông báo lỗi nếu cần
@@ -77,7 +77,7 @@ fun EnterPasswordMessageScreen(
             } else {
                 // Nếu là mode unlock, quay về màn hình trước
                 ConversationSession.setAuthenticated(true)
-                navController.popBackStack()
+                navController.navigateUp()
             }
         }
     }
@@ -117,7 +117,7 @@ fun EnterPasswordMessageScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { navController.navigateUp() }) {
                         Icon(Icons.Default.Close, contentDescription = "Back")
                     }
                 },

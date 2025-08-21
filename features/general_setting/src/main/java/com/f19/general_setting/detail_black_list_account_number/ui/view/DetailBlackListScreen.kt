@@ -60,7 +60,7 @@ fun DetailBlackListScreen(
         state.successMessage?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
             if (state.isDeleted) {
-                navController.popBackStack()
+                navController.navigateUp()
             }
         }
     }
@@ -84,7 +84,7 @@ fun DetailBlackListScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",

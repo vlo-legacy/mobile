@@ -111,7 +111,7 @@ fun ChangePasswordMessageScreen(
                                 viewModel.onEvent(ChangePasswordMessageEvent.ResetOldPassword)
                             }
                             else -> {
-                                navController.popBackStack()
+                                navController.navigateUp()
                             }
                         }
                     }) {
@@ -243,7 +243,7 @@ fun ChangePasswordMessageScreen(
                     showBottomSheet = false
                     textFieldValue = ""
                     viewModel.onEvent(ChangePasswordMessageEvent.ResetConfirmPassword)
-                    navController.popBackStack()
+                    navController.navigateUp()
                 },
                 sheetState = sheetState,
                 containerColor = Color.White,
@@ -299,7 +299,7 @@ fun ChangePasswordMessageScreen(
                                         showBottomSheet = false
                                         textFieldValue = ""
                                         viewModel.onEvent(ChangePasswordMessageEvent.ResetConfirmPassword)
-                                        navController.popBackStack()
+                                        navController.navigateUp()
                                     },
                                     onFailure = { error ->
                                         viewModel.onEvent(ChangePasswordMessageEvent.SetError(error))
@@ -328,7 +328,7 @@ fun ChangePasswordMessageScreen(
                         onClick = {
                             showBottomSheet = false
                             textFieldValue = ""
-                            navController.popBackStack()
+                            navController.navigateUp()
                         },
                         modifier = Modifier
                             .fillMaxWidth()

@@ -76,7 +76,7 @@ fun AdvancedBlockingScreen(
                     Image(
                         modifier = Modifier
                             .clickable {
-                                navController.popBackStack()
+                                navController.navigateUp()
                             },
                         painter = painterResource(id = R.drawable.ic_close),
                         contentDescription = null,
