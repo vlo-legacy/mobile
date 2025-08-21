@@ -10,6 +10,7 @@ import com.f19.local.dao.BlockBySerialDatabase
 import com.f19.local.dao.CallLogDatabase
 import com.f19.local.dao.ContactVloBlockDatabase
 import com.f19.local.dao.FavoriteContactDatabase
+import com.f19.local.dao.ProfileDatabase
 import com.f19.local.dao.QuoteDatabase
 import com.f19.local.dao.UserSettingDatabase
 import dagger.Module
@@ -108,5 +109,13 @@ object DatabaseModule {
             CallLogDatabase::class.java,
             "call_log_local_database.db"
         ).build()
+    }
+
+    @Provides
+    @Singleton
+    fun provideProfileDatabase(
+        @ApplicationContext context: Context
+    ): ProfileDatabase {
+        return ProfileDatabase.getInstance(context)
     }
 }

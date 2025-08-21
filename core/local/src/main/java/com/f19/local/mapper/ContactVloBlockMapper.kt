@@ -5,7 +5,7 @@ import com.f19.model.response.BlockedContact
 import com.f19.model.response.BlockedContactToDB
 
 fun ContactVloBlockEntity.toModel() = BlockedContactToDB(
-    id = id,
+    id = id.toString(),
     fileAs = fileAs,
     primaryPhone = primaryPhone,
     createdAt = createdAt,
@@ -16,7 +16,7 @@ fun ContactVloBlockEntity.toModel() = BlockedContactToDB(
 fun BlockedContactToDB.toEntity() = ContactVloBlockEntity(
     id = id,
     fileAs = fileAs,
-    primaryPhone = primaryPhone,
+    primaryPhone = primaryPhone.toString(),
     createdAt = createdAt,
     updatedAt = updatedAt,
     blockCount = blockCount

@@ -79,7 +79,7 @@ fun QuoteCard(
                     start.linkTo(icon.start, margin = 16.dp)
                     end.linkTo(favorite.start)
                 },
-                text = item.quote,
+                text = "item.quote",
                 maxLines = 8,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.headlineMedium

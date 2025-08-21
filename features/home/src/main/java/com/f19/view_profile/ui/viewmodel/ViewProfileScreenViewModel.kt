@@ -6,39 +6,30 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Telephony
-import android.util.Base64
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
-import com.f19.call.extensions.blockContactDB
+import com.f19.call.extensions.contactVloBlockDB
 import com.f19.call.extensions.favouriteLocalDB
 import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.CallUtils
 import com.f19.domain.usecase.call.ViewProfileUseCase
-import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
-import com.f19.local.model.CallLogEntry
 import com.f19.local.repository.CallLogRepository
-import com.f19.local.security.DHKeyExchangeUtils
-import com.f19.local.security.KeyStoreCrypto
-import com.f19.phone.ui.state.PhoneScreenState
 import com.f19.view_profile.ui.state.ViewProfileScreenState
 import com.f19.chat.create_message.viewmodel.NewConversationHelper
-import com.f19.common.constants.Destination
 import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
-import com.f19.local.model.BlockContactEntity
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.model.ContactLocal
 import com.f19.model.request.CreateContactRequest
 import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
 import com.f19.domain.usecase.contact.GetPhoneReportCountUseCase
 import com.f19.domain.usecase.contact.SetGivenNameUseCase
-import com.f19.model.enum.NotSpamReason
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.SetGivenNameRequest
@@ -55,7 +46,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ViewProfileScreenViewModel @Inject constructor(
-    private val getConfigUseCase: ViewProfileUseCase,
+    private val viewProfileUseCase: ViewProfileUseCase,
     private val callLogRepository: CallLogRepository,
     private val createFavoriteContactUseCase: CreateFavoriteContactUseCase,
     private val favoriteContactLocalRepository: FavoriteContactLocalRepository,
@@ -75,7 +66,8 @@ class ViewProfileScreenViewModel @Inject constructor(
     suspend fun setPhoneNumber(phone: String) {
         withContext(Dispatchers.IO) {
             val isInFavorites = context.favouriteLocalDB.isPhoneNumberInFavorites(phone.toStandardPhoneNumberWithPlus())
-            _uiState.update { it.copy(isFavourite = isInFavorites) }
+            val isInBlock = context.contactVloBlockDB.isPhoneBlocked(phone)
+            _uiState.update { it.copy(isFavourite = isInFavorites, isBlock = isInBlock) }
         }
         phoneNumber = phone
         val isInContacts = context.isPhoneInContacts(phoneNumber)
@@ -106,7 +98,7 @@ class ViewProfileScreenViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
-            getConfigUseCase.execute(phone)
+            viewProfileUseCase.execute(phone)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
@@ -286,15 +278,11 @@ class ViewProfileScreenViewModel @Inject constructor(
                 )
 
                 getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
-                    Log.d(
-                        "createBlockedContact",
-                        "Successfully created blocked contact: ${response.data.fileAs}"
-                    )
 
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            isBlock = !_uiState.value.isBlock,
+                            isBlock = !it.isBlock,
                             success = response.message
                         )
                     }

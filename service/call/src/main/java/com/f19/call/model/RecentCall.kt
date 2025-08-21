@@ -19,6 +19,21 @@ data class RecentCall(
     val specificType: String,
     val isUnknownNumber: Boolean,
     val groupedCalls: MutableList<RecentCall>? = null,
+    
+    // Thêm các trường từ ProfileEntity
+    val userId: String? = null,
+    val verified: Boolean? = null,
+    val profileType: String? = null,
+    val classification: String? = null,
+    val description: String? = null,
+    val address: String? = null,
+    val birthDate: String? = null,
+    val website: String? = null,
+    val email: String? = null,
+    val companyName: String? = null,
+    val position: String? = null,
+    val companyAddress: String? = null,
+    val companyWebsite: String? = null,
 ) : CallLogItem() {
     fun doesContainPhoneNumber(text: String): Boolean {
         return if (text.toIntOrNull() != null) {

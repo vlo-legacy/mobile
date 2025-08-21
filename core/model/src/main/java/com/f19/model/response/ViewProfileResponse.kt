@@ -9,6 +9,7 @@ data class ViewProfileResponse(
 
 data class DataViewProfile(
     val id: String,
+    val userId: String,
     val name: String,
     val phoneNumber: String,
     val verified: Boolean,

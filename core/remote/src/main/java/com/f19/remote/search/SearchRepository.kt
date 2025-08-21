@@ -20,6 +20,7 @@ import com.f19.model.response.GetContactRequestResponse
 import com.f19.model.response.ContactRequestActionResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import com.f19.model.response.TaxSearchHistoryResponse
+import com.f19.model.response.GetProfilesBasicInfoResponse
 
 interface SearchRepository {
     suspend fun searchPhoneNumbers(
@@ -90,4 +91,6 @@ interface SearchRepository {
     suspend fun rejectContactRequest(requestId: String): ContactRequestActionResponse
 
     suspend fun acceptContactRequest(requestId: String): ContactRequestActionResponse
+
+    suspend fun getProfilesBasicInfo(phoneNumbers: List<String>): GetProfilesBasicInfoResponse
 }
