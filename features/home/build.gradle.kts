@@ -102,6 +102,7 @@ dependencies {
     implementation(libs.app.update)
     implementation("com.google.android.play:app-update-ktx:2.1.0")
     runtimeOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
+    implementation(libs.play.services.ads)
 
     // Camera and Image Picker
     implementation("androidx.camera:camera-camera2:1.3.1")
