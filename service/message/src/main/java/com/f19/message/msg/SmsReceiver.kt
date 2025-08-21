@@ -20,6 +20,7 @@ import com.f19.common.SpamMemoryManager
 import com.f19.common.BlockedNumbersManager
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.SpamHelper
+import com.f19.call.helpers.SpamHelperProvider
 import org.greenrobot.eventbus.EventBus
 import com.f19.common.utils.getContactNameFromPhoneNumber
 
@@ -80,8 +81,8 @@ class SmsReceiver : BroadcastReceiver() {
                 val messageId = uri?.lastPathSegment?.toLong() ?: 0L
                 android.util.Log.d("SmsReceiver", "Inserted SMS with messageId=$messageId")
 
-                // Kiểm tra số có phải spam không
-                val isSpam = SpamHelper(context).checkSpamSync(address.toStandardPhoneNumber()).isBlocked
+                // Kiểm tra số có phải spam không (với API support)
+                val isSpam = SpamHelperProvider.createWithApi(context).checkSpamSync(address.toStandardPhoneNumber()).isBlocked
                 
                 // Kiểm tra số có bị chặn không (sử dụng coroutine để gọi suspend function)
                 val isBlocked = kotlinx.coroutines.runBlocking {

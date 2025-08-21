@@ -37,7 +37,8 @@ interface CallApi {
 
     @GET("/v1/profiles/{phoneNumber}")
     suspend fun viewProfile(
-        @Path("phoneNumber") phoneNumber: String
+        @Path("phoneNumber") phoneNumber: String,
+        @Query("view") size: Boolean
     ): ViewProfileResponse
 
     @POST("v1/block-by-serial-phone-number")

@@ -23,6 +23,7 @@ import com.f19.call.helpers.SpamHelper
 import com.f19.call.helpers.TwoCalls
 import com.f19.call.helpers.getCallContact
 import com.f19.call.model.AudioRoute
+import com.f19.domain.usecase.search.SearchPhoneUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -38,7 +39,8 @@ import javax.inject.Inject
 import com.f19.resource.R
 @HiltViewModel
 class CallViewModel @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val searchPhoneUseCase: SearchPhoneUseCase
 ) : ViewModel(){
     private val _state = MutableStateFlow(CallUiState())
     val state = _state.asStateFlow()
@@ -146,7 +148,7 @@ class CallViewModel @Inject constructor(
             val callContact = contact
             val standardizedNumber = contact.number.toStandardPhoneNumber()
 
-            val spamResult = SpamHelper(context).checkSpamSync(standardizedNumber)
+            val spamResult = SpamHelper(context, searchPhoneUseCase).checkSpamSync(standardizedNumber)
 //            val avatar = if (!call.isConference()) contact.photoUri else null
 
             _state.update { it.copy(contact = callContact, isSpamPhone = spamResult.isSpam) }

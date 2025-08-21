@@ -35,5 +35,6 @@ data class PhoneNumberInfo(
     val spam_type: String?,
     val type: Int?,
     val updated_at: Long?,
-    val user_id: String?
+    val user_id: String?,
+    val spam_score: Double?
 ) : Parcelable

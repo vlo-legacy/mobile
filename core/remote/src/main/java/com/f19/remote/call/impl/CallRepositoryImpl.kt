@@ -42,8 +42,8 @@ class CallRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun viewProfile(phoneNumber:String): ViewProfileResponse {
-        return  callApi.viewProfile(phoneNumber = phoneNumber)
+    override suspend fun viewProfile(phoneNumber:String,view: Boolean): ViewProfileResponse {
+        return  callApi.viewProfile(phoneNumber = phoneNumber,view)
     }
 
     override suspend fun blockBySerialPhoneNumber(

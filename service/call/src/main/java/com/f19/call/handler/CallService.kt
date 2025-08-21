@@ -16,6 +16,7 @@ import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.NoCall
 import com.f19.call.helpers.SpamHelper
+import com.f19.call.helpers.SpamHelperProvider
 import com.f19.call.model.Events
 import org.greenrobot.eventbus.EventBus
 
@@ -68,7 +69,7 @@ class CallService : InCallService() {
                 .orEmpty()
             val standardizedNumber = number.toStandardPhoneNumber()
 
-            val spamResult = SpamHelper(this).checkSpamSync(standardizedNumber)
+            val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(standardizedNumber)
             if(spamResult.isSpam){
                 startActivity(SpamCallDialogActivity.getStartIntent(this,spamResult))
             }else{

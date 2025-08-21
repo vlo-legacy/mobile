@@ -81,7 +81,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true,) }
 
-            viewProfileUseCase.execute(phone)
+            viewProfileUseCase.execute(phone,true)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(

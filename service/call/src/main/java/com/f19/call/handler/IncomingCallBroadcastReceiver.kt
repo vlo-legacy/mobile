@@ -7,6 +7,7 @@ import android.os.Build
 import android.telephony.TelephonyManager
 import com.f19.call.extensions.phoneNumberStandardization
 import com.f19.call.helpers.SpamHelper
+import com.f19.call.helpers.SpamHelperProvider
 import com.google.i18n.phonenumbers.PhoneNumberUtil
 
 class IncomingCallBroadcastReceiver : BroadcastReceiver() {
@@ -57,7 +58,7 @@ class IncomingCallBroadcastReceiver : BroadcastReceiver() {
                 intent.needToShowWindow -> {
                     // Check spam với logic mới
                     standardizedNumber?.let { number ->
-                        SpamHelper(context).checkSpam(number) { spamResult ->
+                        SpamHelperProvider.createWithApi(context).checkSpam(number) { spamResult ->
                             val isSpamCall = spamResult.isSpam
                             val blockContact = spamResult.blockContact
                             

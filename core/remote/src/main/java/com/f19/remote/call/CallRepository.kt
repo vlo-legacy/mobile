@@ -23,7 +23,7 @@ interface CallRepository {
         size: Int
     ): GetSpamListResponse
 
-    suspend fun viewProfile(phoneNumber:String): ViewProfileResponse
+    suspend fun viewProfile(phoneNumber:String,view: Boolean): ViewProfileResponse
 
     suspend fun blockBySerialPhoneNumber(
         serialType: SerialType,

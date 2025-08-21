@@ -13,6 +13,7 @@ import com.f19.call.extensions.normalizePhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.SimpleContactsHelper
 import com.f19.call.helpers.SpamHelper
+import com.f19.call.helpers.SpamHelperProvider
 import com.f19.model.BlockContact
 
 @RequiresApi(Build.VERSION_CODES.N)
@@ -38,8 +39,8 @@ class SimpleCallScreeningService : CallScreeningService() {
         // Parse và standardize số điện thoại (auto-detect country)
         val standardizedNumber = number.toStandardPhoneNumber()
         
-        // Priority 2: Check spam (sync - nhanh nhất)
-        val spamResult = SpamHelper(this).checkSpamSync(standardizedNumber)
+        // Priority 2: Check spam (sync - nhanh nhất với API support)
+        val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(standardizedNumber)
 
         when {
             // Nếu là spam -> Block ngay

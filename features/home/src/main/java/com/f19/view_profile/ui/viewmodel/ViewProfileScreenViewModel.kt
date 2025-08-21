@@ -98,7 +98,7 @@ class ViewProfileScreenViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
-            viewProfileUseCase.execute(phone)
+            viewProfileUseCase.execute(phone,true)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(

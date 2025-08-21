@@ -21,8 +21,17 @@ import kotlinx.coroutines.runBlocking
 import com.f19.model.BlockContact
 import com.f19.call.helpers.ensureBackgroundThread
 import com.f19.call.model.SpamResult
+import com.f19.domain.usecase.search.SearchPhoneUseCase
+import com.f19.model.request.SearchPhoneNumberRequest
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.CancellationException
 
-class SpamHelper(val context: Context) {
+class SpamHelper(
+    val context: Context,
+    private val searchPhoneUseCase: SearchPhoneUseCase? = null
+) {
     
     /**
      * Async check spam với callback (existing API)
@@ -60,45 +69,55 @@ class SpamHelper(val context: Context) {
             try {
                 // Hash số điện thoại với hash key từ server
                 val hashedPhone = hashPhoneNumber(spamPhone)
+//
+//                // TẦNG 1: Lấy status từ baseConfig
+//                val blockStatus = context.baseConfig.blockStatusVlo ?: "OFF"
+//                Log.d("SpamHelper", "Block status: $blockStatus")
+//
+//                // TẦNG 2: Kiểm tra các điều kiện chặn
+//                val tier2Result = checkTier2Conditions(spamPhone, hashedPhone)
+//                if (tier2Result.isBlocked) {
+//                    Log.d("SpamHelper", "Blocked at Tier 2: ${tier2Result.reason}")
+//                    return@withContext SpamResult(
+//                        isBlocked = true,
+//                        isSpam = false,
+//                        reason = tier2Result.reason,
+//                        blockContact = null
+//                    )
+//                }
+//
+//                // TẦNG 3: Kiểm tra theo status và score
+//                val tier3Result = checkTier3Conditions(blockStatus, hashedPhone, spamPhone)
+//                if (tier3Result.isBlocked) {
+//                    Log.d("SpamHelper", "Blocked at Tier 3: ${tier3Result.reason}")
+//                    return@withContext SpamResult(
+//                        isBlocked = true,
+//                        isSpam = tier3Result.isSpam,
+//                        reason = tier3Result.reason,
+//                        blockContact = tier3Result.blockContact
+//                    )
+//                } else if (tier3Result.blockContact != null) {
+//                    // Có thông tin blockContact nhưng không bị chặn
+//                    Log.d("SpamHelper", "Not blocked but has block info: ${tier3Result.reason}")
+//                    return@withContext SpamResult(
+//                        isBlocked = false,
+//                        isSpam = tier3Result.isSpam,
+//                        reason = tier3Result.reason,
+//                        blockContact = tier3Result.blockContact
+//                    )
+//                }
                 
-                // TẦNG 1: Lấy status từ baseConfig
-                val blockStatus = context.baseConfig.blockStatusVlo ?: "OFF"
-                Log.d("SpamHelper", "Block status: $blockStatus")
-                
-                // TẦNG 2: Kiểm tra các điều kiện chặn
-                val tier2Result = checkTier2Conditions(spamPhone, hashedPhone)
-                if (tier2Result.isBlocked) {
-                    Log.d("SpamHelper", "Blocked at Tier 2: ${tier2Result.reason}")
+                // TẦNG 4: Call API để lấy thông tin
+                val tier4Result = checkTier4ApiCall(spamPhone)
+                if (tier4Result.blockContact != null) {
+                    Log.d("SpamHelper", "API response: ${tier4Result.reason}")
                     return@withContext SpamResult(
-                        isBlocked = true,
-                        isSpam = false,
-                        reason = tier2Result.reason,
-                        blockContact = null
+                        isBlocked = tier4Result.isBlocked,
+                        isSpam = tier4Result.isSpam,
+                        reason = tier4Result.reason,
+                        blockContact = tier4Result.blockContact
                     )
                 }
-                
-                // TẦNG 3: Kiểm tra theo status và score
-                val tier3Result = checkTier3Conditions(blockStatus, hashedPhone, spamPhone)
-                if (tier3Result.isBlocked) {
-                    Log.d("SpamHelper", "Blocked at Tier 3: ${tier3Result.reason}")
-                    return@withContext SpamResult(
-                        isBlocked = true,
-                        isSpam = tier3Result.isSpam,
-                        reason = tier3Result.reason,
-                        blockContact = tier3Result.blockContact
-                    )
-                } else if (tier3Result.blockContact != null) {
-                    // Có thông tin blockContact nhưng không bị chặn
-                    Log.d("SpamHelper", "Not blocked but has block info: ${tier3Result.reason}")
-                    return@withContext SpamResult(
-                        isBlocked = false,
-                        isSpam = tier3Result.isSpam,
-                        reason = tier3Result.reason,
-                        blockContact = tier3Result.blockContact
-                    )
-                }
-                
-                // TẦNG 4: Call API để lấy thông tin (chưa implement)
 
                 SpamResult(
                     isBlocked = false,
@@ -233,6 +252,129 @@ class SpamHelper(val context: Context) {
         }
         
         return TierResult(false, false, "Pass Tier 3", null)
+    }
+    
+    /**
+     * TẦNG 4: Call API để lấy thông tin spam với timeout 2 giây
+     */
+    private suspend fun checkTier4ApiCall(originalPhone: String): TierResult {
+        // Kiểm tra nếu không có SearchPhoneUseCase thì skip
+        if (searchPhoneUseCase == null) {
+            Log.d("SpamHelper", "SearchPhoneUseCase not available, skipping API call")
+            return TierResult(false, false, "No API service available", null)
+        }
+        
+        return try {
+            Log.d("SpamHelper", "Calling API for phone: $originalPhone")
+            
+            // Call API với timeout 3 giây để tránh conflict với OkHttp timeout
+            val apiResult = supervisorScope {
+                withTimeoutOrNull(2000L) {
+                    try {
+                        val request = SearchPhoneNumberRequest(
+                            phoneNumber = originalPhone,
+                            searchType = "auto",
+                            page = 0,
+                            pageSize = 1
+                        )
+                        Log.d("SpamHelper", "Making API request: $request")
+                        searchPhoneUseCase.execute(request)
+                    } catch (e: CancellationException) {
+                        Log.w("SpamHelper", "API request was cancelled: ${e.message}")
+                        throw e // Re-throw cancellation to be handled by withTimeoutOrNull
+                    } catch (e: Exception) {
+                        Log.w("SpamHelper", "API request exception: ${e.message}", e)
+                        Result.failure(e)
+                    }
+                }
+            }
+            
+            // Kiểm tra timeout
+            if (apiResult == null) {
+                Log.w("SpamHelper", "API call timeout after 3 seconds")
+                return TierResult(false, false, "API timeout", null)
+            }
+            
+            // Xử lý kết quả API
+            apiResult.fold(
+                onSuccess = { response ->
+                    val phoneInfo = response.data?.content?.firstOrNull()
+                    if (phoneInfo != null) {
+                        Log.d("SpamHelper", "Found phone info from API: ${phoneInfo.name}")
+                        
+                        // Map PhoneNumberInfo sang BlockContact
+                        val blockContact = mapPhoneInfoToBlockContact(phoneInfo, originalPhone)
+                        
+                        // Kiểm tra có phải spam không dựa vào spam_type hoặc classification
+                        val isSpam = if (phoneInfo.classification.toString() in setOf("2", "3", "4")) {
+                            true
+                        } else {
+                            false
+                        }
+                        
+                        // Không block qua API call, chỉ trả về thông tin
+                        TierResult(
+                            isBlocked = false,
+                            isSpam = isSpam,
+                            reason = "Found in API: ${phoneInfo.name ?: "Unknown"}",
+                            blockContact = blockContact
+                        )
+                    } else {
+                        Log.d("SpamHelper", "No phone info found in API response")
+                        TierResult(false, false, "Not found in API", null)
+                    }
+                },
+                onFailure = { error ->
+                    when (error) {
+                        is java.io.IOException -> {
+                            Log.w("SpamHelper", "Network error: ${error.message}")
+                            TierResult(false, false, "Network error", null)
+                        }
+                        is TimeoutCancellationException -> {
+                            Log.w("SpamHelper", "Request timeout: ${error.message}")
+                            TierResult(false, false, "Request timeout", null)
+                        }
+                        else -> {
+                            Log.w("SpamHelper", "API call failed: ${error.message}")
+                            TierResult(false, false, "API error: ${error.message}", null)
+                        }
+                    }
+                }
+            )
+            
+        } catch (e: Exception) {
+            when (e) {
+                is TimeoutCancellationException -> {
+                    Log.w("SpamHelper", "Coroutine timeout in API call: ${e.message}")
+                    TierResult(false, false, "API timeout", null)
+                }
+                is java.io.IOException -> {
+                    Log.w("SpamHelper", "IO exception in API call: ${e.message}")
+                    TierResult(false, false, "Network error", null)
+                }
+                else -> {
+                    Log.e("SpamHelper", "Unexpected error in API call", e)
+                    TierResult(false, false, "API call exception: ${e.message}", null)
+                }
+            }
+        }
+    }
+    
+    /**
+     * Map PhoneNumberInfo từ API response sang BlockContact
+     */
+    private fun mapPhoneInfoToBlockContact(phoneInfo: com.f19.model.response.PhoneNumberInfo, originalPhone: String): BlockContact {
+        return BlockContact(
+            phone = originalPhone,
+            name = phoneInfo.name,
+            spamType = if (phoneInfo.classification.toString() in setOf("2", "3", "4")) {
+                "SPAM"
+            } else {
+                "NORMAL"
+            },
+            countryCode = "",
+            score = phoneInfo.spam_score?:0.0
+        )
     }
     
     /**

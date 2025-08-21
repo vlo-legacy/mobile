@@ -21,10 +21,10 @@ class ViewProfileImpl @Inject constructor(
     private val profileLocalRepository: ProfileLocalRepository,
     private val updateCallLogFromProfileUseCase: UpdateCallLogFromProfileUseCase
 ) : ViewProfileUseCase {
-    override suspend fun execute(phoneNumber: String): Result<ViewProfileResponse> {
+    override suspend fun execute(phoneNumber: String,view: Boolean): Result<ViewProfileResponse> {
         return try {
             Log.d("ViewProfileImpl", "Starting API call for $phoneNumber")
-            val response = repo.viewProfile(phoneNumber)
+            val response = repo.viewProfile(phoneNumber,view)
             Log.d("ViewProfileImpl", "API call completed for $phoneNumber - returning response immediately")
             
             // KHÔNG thực hiện database operations ở đây để API response nhanh hơn
