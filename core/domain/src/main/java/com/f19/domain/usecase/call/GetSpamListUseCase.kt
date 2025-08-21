@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface GetSpamListUseCase {
     suspend fun execute(
-        version: String = "1.0",
+        version: String?,
         appVersion: String = "1.0.0",
         protectionLevel:String,
         page: Int = 0,

@@ -7,7 +7,10 @@ import com.f19.model.response.BlockedContactToDB
 enum class Seg { MY_CONTACT, BLOCK_CONTACT }
 
 data class ContactsScreenState(
+    val searchQuery: String = "",
     val allContacts:ArrayList<Contact> =  arrayListOf(),
+    val filteredContacts:ArrayList<Contact> =  arrayListOf(),
+    val filteredBlockContacts: List<BlockedContactToDB> = arrayListOf(),
     val isLoading: Boolean = false,
     var blockContactsVlo : List<BlockedContactToDB> =  arrayListOf(),
     val segFilter: Seg = Seg.MY_CONTACT,

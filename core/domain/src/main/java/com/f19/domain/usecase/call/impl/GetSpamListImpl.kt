@@ -23,7 +23,7 @@ class GetSpamListImpl @Inject constructor(
     private val blockRepo: BlockContactRepository
 ) : GetSpamListUseCase {
     override suspend fun execute(
-        version: String,
+        version: String?,
         appVersion: String,
         protectionLevel: String,
         page: Int,

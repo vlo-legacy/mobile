@@ -39,6 +39,7 @@ class ImportSpamForegroundService : Service() {
         const val KEY_IMPORTED_RECORDS = "imported_records"
         const val KEY_CURRENT_PROTECTION_LEVEL = "current_protection_level"
         const val KEY_IMPORTED_PROTECTION_LEVELS = "imported_protection_levels"
+        const val KEY_VERSION = "imported_version"
 //        const val KEY_IMPORT_DONE = "import_done"
         const val PAGE_SIZE = 10000
         const val BATCH_SIZE = 100 // Số page mỗi batch
@@ -110,6 +111,8 @@ class ImportSpamForegroundService : Service() {
             val totalPages = prefs.getInt(KEY_TOTAL_PAGES, 0)
             val totalRecords = prefs.getLong(KEY_TOTAL_RECORDS, 0)
             val importedRecords = prefs.getLong(KEY_IMPORTED_RECORDS, 0)
+            val importedVersion = prefs.getString(KEY_VERSION, null)
+            var nextImportedVersion=""
             
             // Danh sách các protection level cần import
             val protectionLevels = listOf(ProtectionLevel.OFF, ProtectionLevel.BASIC, ProtectionLevel.MAXIMUM)
@@ -145,23 +148,10 @@ class ImportSpamForegroundService : Service() {
                 (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, notif)
                 
                 // --- 1. Tạo hoặc lấy AES key ---
-                val aesKey = try {
-                    // Kiểm tra xem key hiện tại có hợp lệ không
-                    if (!isKeyValid()) {
-                        Log.w("ImportSpamForegroundService", "Existing keys are invalid, generating new ones for $protectionLevelStr")
-                        generateNewAESKey()
-                    } else {
-                        Log.d("ImportSpamForegroundService", "Using existing valid keys for $protectionLevelStr")
-                        val aesKeyBytes = KeyStoreCrypto.unwrapDH_AESKey(this)
-                        Base64.encodeToString(aesKeyBytes, Base64.NO_WRAP)
-                    }
-                } catch (e: Exception) {
-                    Log.e("ImportSpamForegroundService", "Failed to get/generate AES key for $protectionLevelStr", e)
-                    continue
-                }
+                val aesKey = generateNewAESKey()
 
                 // --- 2. Lấy thông tin pagination từ API cho protection level hiện tại ---
-                val paginationInfo = getPaginationInfo(aesKey, protectionLevelStr)
+                val paginationInfo = getPaginationInfo(aesKey, protectionLevelStr,importedVersion)
                 if (paginationInfo == null) {
                     Log.e("ImportSpamForegroundService", "Failed to get pagination info for $protectionLevelStr")
                     continue
@@ -197,7 +187,7 @@ class ImportSpamForegroundService : Service() {
                         importMutex.withLock {
                             try {
                                 val result = getSpamListUseCase.execute(
-                                    version = "1.0",
+                                    version = importedVersion,
                                     appVersion = "1.0.0",
                                     protectionLevel = protectionLevelStr,
                                     page = page,
@@ -214,7 +204,7 @@ class ImportSpamForegroundService : Service() {
                                                 val importedCount = parseAndSaveSpamList(decryptedJson, protectionLevelStr)
                                                 currentImportedRecords += importedCount
                                                 totalImportedRecords += importedCount
-                                                
+                                                nextImportedVersion=response.data.version
                                                 // Update progress checkpoint
                                                 prefs.edit()
                                                     .putInt(KEY_LAST_PAGE, page + 1)
@@ -316,7 +306,9 @@ class ImportSpamForegroundService : Service() {
             // Update final notification
             val finalNotif = buildNotification(1, 1, totalImportedRecords, "COMPLETED")
             (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, finalNotif)
-            
+            prefs.edit()
+                .putString(KEY_VERSION, nextImportedVersion)
+                .apply()
             // Stop service after completion
             delay(3000) // Show completion notification for 3 seconds
             stopForeground(true)
@@ -342,17 +334,6 @@ class ImportSpamForegroundService : Service() {
         }
     }
 
-//    private suspend fun getOrCreateAESKey(): String {
-//        return try {
-//            val aesKeyByte = KeyStoreCrypto.unwrapDH_AESKey(this)
-//            val aesKeyBase64 = Base64.encodeToString(aesKeyByte, Base64.NO_WRAP)
-//            Log.d("SpamListImporter", "AES key retrieved from KeyStore successfully")
-//            aesKeyBase64
-//        } catch (e: Exception) {
-//            Log.w("SpamListImporter", "No AES key found in KeyStore, generating new key...", e)
-//            generateNewAESKey()
-//        }
-//    }
 
     private suspend fun generateNewAESKey(): String {
         try {
@@ -423,10 +404,10 @@ class ImportSpamForegroundService : Service() {
         }
     }
 
-    private suspend fun getPaginationInfo(aesKey: String, protectionLevel: String): Triple<Long, Int, Int>? {
+    private suspend fun getPaginationInfo(aesKey: String, protectionLevel: String,importedVersion: String?): Triple<Long, Int, Int>? {
         return try {
             val result = getSpamListUseCase.execute(
-                version = "1.0",
+                version = importedVersion,
                 appVersion = "1.0.0",
                 protectionLevel = protectionLevel,
                 page = 0,

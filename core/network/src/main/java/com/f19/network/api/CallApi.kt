@@ -28,7 +28,7 @@ interface CallApi {
 
     @GET("v1/spam-list/hmac")
     suspend fun getSpamList(
-        @Query("version") version: String,
+        @Query("version") version: String?,
         @Query("appVersion") appVersion: String,
         @Query("protectionLevel") protectionLevel: String,
         @Query("page") page: Int,

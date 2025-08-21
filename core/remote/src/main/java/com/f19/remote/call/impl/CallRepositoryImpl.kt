@@ -27,7 +27,7 @@ class CallRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getSpamList(
-        version: String,
+        version: String?,
         appVersion: String,
         protectionLevel: String,
         page: Int,

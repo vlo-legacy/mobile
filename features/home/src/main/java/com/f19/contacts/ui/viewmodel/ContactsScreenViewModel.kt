@@ -75,6 +75,7 @@ class ContactsScreenViewModel @Inject constructor(
                     _uiState.update { 
                         it.copy(
                             blockContactsVlo = contacts ?: emptyList(),
+                            filteredBlockContacts = contacts ?: emptyList(), // Khởi tạo filteredBlockContacts
                             isLoading = false
                         ) 
                     }
@@ -98,7 +99,12 @@ class ContactsScreenViewModel @Inject constructor(
                 }
             }
 
-            _uiState.update { it.copy(allContacts = allContacts) }
+            _uiState.update { 
+                it.copy(
+                    allContacts = allContacts,
+                    filteredContacts = allContacts // Khởi tạo filteredContacts = allContacts
+                ) 
+            }
 
 //            (activity as MainActivity).cacheContacts()
 //
@@ -310,6 +316,99 @@ class ContactsScreenViewModel @Inject constructor(
                 Log.e("createBlockedContact", "Exception creating blocked contact", e)
                 _uiState.update { it.copy(isLoading = false) }
             }
+        }
+    }
+
+    /**
+     * Cập nhật search query và thực hiện tìm kiếm
+     */
+    fun onSearchQueryChange(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
+        performSearch(query)
+    }
+
+    /**
+     * Thực hiện tìm kiếm cho cả MY_CONTACT và BLOCK_CONTACT
+     */
+    private fun performSearch(query: String) {
+        if (query.isBlank()) {
+            // Nếu query rỗng, hiển thị tất cả
+            _uiState.update { 
+                it.copy(
+                    filteredContacts = it.allContacts,
+                    filteredBlockContacts = it.blockContactsVlo
+                ) 
+            }
+        } else {
+            // Tìm kiếm trong MY_CONTACT
+            val filteredContacts = _uiState.value.allContacts.filter { contact ->
+                searchInContact(contact, query)
+            }
+
+            // Tìm kiếm trong BLOCK_CONTACT
+            val filteredBlockContacts = _uiState.value.blockContactsVlo.filter { blockedContact ->
+                searchInBlockedContact(blockedContact, query)
+            }
+
+            _uiState.update { 
+                it.copy(
+                    filteredContacts = ArrayList(filteredContacts),
+                    filteredBlockContacts = filteredBlockContacts
+                ) 
+            }
+        }
+    }
+
+    /**
+     * Tìm kiếm trong Contact (MY_CONTACT)
+     */
+    private fun searchInContact(contact: Contact, query: String): Boolean {
+        val searchQuery = query.lowercase().trim()
+        
+        // Tìm kiếm chính xác theo tên
+        val nameMatches = contact.name.lowercase().contains(searchQuery)
+        
+        // Tìm kiếm chứa theo số điện thoại
+        val phoneMatches = contact.phoneNumbers.any { phoneNumber ->
+            val cleanPhone = phoneNumber.value.replace(Regex("[^0-9+]"), "")
+            cleanPhone.contains(searchQuery)
+        }
+        
+        return nameMatches || phoneMatches
+    }
+
+    /**
+     * Tìm kiếm trong BlockedContact (BLOCK_CONTACT)
+     */
+    private fun searchInBlockedContact(blockedContact: BlockedContactToDB, query: String): Boolean {
+        val searchQuery = query.lowercase().trim()
+        
+        // Tìm kiếm chính xác theo tên
+        val nameMatches = blockedContact.fileAs?.lowercase()?.contains(searchQuery)
+        
+        // Tìm kiếm chứa theo số điện thoại
+        val phoneMatches = blockedContact.primaryPhone?.replace(Regex("[^0-9+]"), "")?.contains(searchQuery) == true
+        
+        return nameMatches == true || phoneMatches
+    }
+
+    /**
+     * Thực hiện tìm kiếm khi nhấn nút search
+     */
+    fun onSearchSubmit() {
+        performSearch(_uiState.value.searchQuery)
+    }
+
+    /**
+     * Xóa tìm kiếm
+     */
+    fun clearSearch() {
+        _uiState.update { 
+            it.copy(
+                searchQuery = "",
+                filteredContacts = it.allContacts,
+                filteredBlockContacts = it.blockContactsVlo
+            ) 
         }
     }
 }

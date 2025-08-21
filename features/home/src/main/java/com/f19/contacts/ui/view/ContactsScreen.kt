@@ -15,16 +15,23 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,10 +45,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
@@ -59,6 +69,7 @@ import com.f19.phone.ui.view.component.UnBlockDialog
 import com.f19.phone.ui.view.component.blocked_contacts.BlockContactCard
 //import coil.ImageLoader
 import com.f19.resource.R
+import com.f19.search_screen.ui.event.SearchScreenEvent
 import fzPoppins
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
@@ -96,7 +107,7 @@ fun ContactsScreen(
 
     if (showUnBlocDialog) {
         UnBlockDialog(
-            title= state.selectBlockedNumber?.primaryPhone.toString(),
+            title = state.selectBlockedNumber?.primaryPhone.toString(),
             onDismiss = { showUnBlocDialog = false },
             onConfirm = {
                 viewModel.unblockPhone()
@@ -116,7 +127,7 @@ fun ContactsScreen(
     }
 
     LaunchedEffect(state.blockSuccess) {
-        if(state.blockSuccess){
+        if (state.blockSuccess) {
             state.blockSuccess.let { errMsg ->
                 snackbarViewModel.showSuccess(
                     message = "Thêm số chặn thành công",
@@ -126,7 +137,7 @@ fun ContactsScreen(
     }
 
     LaunchedEffect(state.unblockSuccess) {
-        if(state.unblockSuccess){
+        if (state.unblockSuccess) {
             state.unblockSuccess.let { errMsg ->
                 snackbarViewModel.showSuccess(
                     message = "Xóa số chặn thành công",
@@ -159,11 +170,71 @@ fun ContactsScreen(
             }
         }
     ) { padding ->
+        val keyboardController = LocalSoftwareKeyboardController.current
         Box(modifier = Modifier.fillMaxSize()) {
-            Column(Modifier
-                .fillMaxSize()
-                .padding(padding)) {
-//                Spacer(modifier = Modifier.height(7.dp))
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+            ) {
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = state.searchQuery,
+                    onValueChange = { query ->
+                        viewModel.onSearchQueryChange(query)
+                    },
+                    singleLine = true,
+                    placeholder = {              // <-- đây là hint text
+                        Text(
+                            maxLines = 1,
+                            text = "Tìm kiếm số điện thoại, tin nhắn, MST...",
+                            overflow = TextOverflow.Ellipsis,
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0x66000000),
+
+                                )
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Search
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onSearch = {
+                            // Ẩn bàn phím khi bấm tìm kiếm
+                            keyboardController?.hide()
+                            viewModel.onSearchSubmit()
+                        }
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp),
+                    trailingIcon = {
+                        if (state.searchQuery.isNotEmpty()) {
+                            IconButton(
+                                onClick = {
+                                    viewModel.clearSearch()
+                                },
+                                modifier = Modifier.size(32.dp)
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_clear_text),
+                                    contentDescription = "Clear",
+                                    tint = Color.Unspecified,
+                                )
+                            }
+                        }
+                    },
+
+                    shape = RoundedCornerShape(100.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color(0xFF24A85D),
+                        unfocusedBorderColor = Color(0x0A000000),
+                    )
+                )
                 Row(
                     modifier = Modifier
                         .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -171,8 +242,14 @@ fun ContactsScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     listOf(
-                        Seg.MY_CONTACT to Pair(state.allContacts.size, "Liên hệ đã lưu"),
-                        Seg.BLOCK_CONTACT to Pair(state.blockContactsVlo.size, "Danh sách đen"),
+                        Seg.MY_CONTACT to Pair(
+                            if (state.searchQuery.isEmpty()) state.allContacts.size else state.filteredContacts.size, 
+                            "Liên hệ đã lưu"
+                        ),
+                        Seg.BLOCK_CONTACT to Pair(
+                            if (state.searchQuery.isEmpty()) state.blockContactsVlo.size else state.filteredBlockContacts.size, 
+                            "Danh sách đen"
+                        ),
                     ).forEach { (seg, pair) ->
                         val (number, label) = pair
                         val isSelected = seg == selectedSeg
@@ -222,15 +299,17 @@ fun ContactsScreen(
                 Spacer(modifier = Modifier.height(20.dp))
                 when (selectedSeg) {
                     Seg.BLOCK_CONTACT -> {
-                        if (state.blockContactsVlo.isNotEmpty()) {
+                        val displayList = if (state.searchQuery.isEmpty()) state.blockContactsVlo else state.filteredBlockContacts
+                        
+                        if (displayList.isNotEmpty()) {
                             LazyColumn(
                                 state = listState,
                             ) {
-                                items(state.blockContactsVlo, key = { it.id }) { blockedContact ->
+                                items(displayList, key = { it.id }) { blockedContact ->
                                     BlockContactCard(
                                         blockedNumber = blockedContact,
                                         actionClick = {
-                                            showUnBlocDialog=true
+                                            showUnBlocDialog = true
                                             viewModel.selectBlock(blockedContact)
                                         }
                                     )
@@ -239,113 +318,182 @@ fun ContactsScreen(
                         } else {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Spacer(modifier = Modifier.height(60.dp))
-                                Image(
-                                    painter = painterResource(id = R.drawable.empty_bloc_call_list),
-                                    contentDescription = null,
-                                )
-                                Spacer(modifier = Modifier.height(40.dp))
-                                Text(
-                                    text = "Bạn chưa chặn số điện thoại nào",
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 24.dp),
-                                    style = TextStyle(
-                                        fontSize = 18.75.sp,
-                                        fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(600),
-                                        color = Color(0xFF4A4A4A),
-                                        textAlign = TextAlign.Center,
-                                    )
-                                )
-                                Text(
-                                    text = "Bắt đầu trải nghiệm chặn ai đó trên VLO",
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 24.dp),
-                                    style = TextStyle(
-                                        fontSize = 14.sp,
-                                        fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(400),
-                                        color = Color(0xFF9E9E9E),
-                                        textAlign = TextAlign.Center,
-                                    )
-                                )
-                                Spacer(modifier = Modifier.weight(1f))
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_add),
-                                    contentDescription = null,
-                                    modifier = Modifier.clickable {
-                                        navController.currentBackStackEntry?.savedStateHandle?.set(
-                                            "blockContactsVlo",
-                                            state.blockContactsVlo
+                                
+                                if (state.searchQuery.isNotEmpty()) {
+                                    // Hiển thị khi không có kết quả tìm kiếm
+                                    Text(
+                                        text = "Không tìm thấy kết quả nào",
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 24.dp),
+                                        style = TextStyle(
+                                            fontSize = 18.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(600),
+                                            color = Color(0xFF4A4A4A),
+                                            textAlign = TextAlign.Center,
                                         )
-                                        navController.navigate(Destination.BlockPhoneVlo.path)
-                                    }
-                                )
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(
-                                    text = "Thêm vào mục chặn",
-                                    style = TextStyle(
-                                        fontSize = 14.sp,
-                                        fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(400),
-                                        color = Color(0xFF374151),
-
-                                        textAlign = TextAlign.Center,
                                     )
-                                )
-                                Spacer(modifier = Modifier.height(54.dp))
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = "Thử tìm kiếm với từ khóa khác",
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 24.dp),
+                                        style = TextStyle(
+                                            fontSize = 14.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(400),
+                                            color = Color(0xFF9E9E9E),
+                                            textAlign = TextAlign.Center,
+                                        )
+                                    )
+                                } else {
+                                    // Hiển thị khi chưa có danh sách chặn
+                                    Image(
+                                        painter = painterResource(id = R.drawable.empty_bloc_call_list),
+                                        contentDescription = null,
+                                    )
+                                    Spacer(modifier = Modifier.height(40.dp))
+                                    Text(
+                                        text = "Bạn chưa chặn số điện thoại nào",
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 24.dp),
+                                        style = TextStyle(
+                                            fontSize = 18.75.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(600),
+                                            color = Color(0xFF4A4A4A),
+                                            textAlign = TextAlign.Center,
+                                        )
+                                    )
+                                    Text(
+                                        text = "Bắt đầu trải nghiệm chặn ai đó trên VLO",
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 24.dp),
+                                        style = TextStyle(
+                                            fontSize = 14.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(400),
+                                            color = Color(0xFF9E9E9E),
+                                            textAlign = TextAlign.Center,
+                                        )
+                                    )
+                                    Spacer(modifier = Modifier.weight(1f))
+                                    Image(
+                                        painter = painterResource(id = R.drawable.ic_add),
+                                        contentDescription = null,
+                                        modifier = Modifier.clickable {
+                                            navController.currentBackStackEntry?.savedStateHandle?.set(
+                                                "blockContactsVlo",
+                                                state.blockContactsVlo
+                                            )
+                                            navController.navigate(Destination.BlockPhoneVlo.path)
+                                        }
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = "Thêm vào mục chặn",
+                                        style = TextStyle(
+                                            fontSize = 14.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(400),
+                                            color = Color(0xFF374151),
+
+                                            textAlign = TextAlign.Center,
+                                        )
+                                    )
+                                    Spacer(modifier = Modifier.height(54.dp))
+                                }
                             }
                         }
                     }
 
                     Seg.MY_CONTACT -> {
-                        val groupedContacts = state.allContacts
+                        val displayContacts = if (state.searchQuery.isEmpty()) state.allContacts else state.filteredContacts
+                        val groupedContacts = displayContacts
                             .groupBy { contact ->
                                 contact.name.firstOrNull()?.uppercaseChar() ?: '#'
                             }
                             .toSortedMap()
 
-                        LazyColumn(
-                            state = listState,
-                        ) {
-                            groupedContacts.forEach { (letter, contacts) ->
-                                // Header chữ cái
-                                item {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(start = 20.dp, bottom = 12.dp)
-                                    ) {
-                                        Text(
-                                            text = letter.toString(),
-                                            style = TextStyle(
-                                                fontSize = 20.sp,
-                                                lineHeight = 24.sp,
-                                                fontFamily = fzPoppins,
-                                                fontWeight = FontWeight(700),
-                                                color = Color.Black,
-                                            )
+                        if (displayContacts.isNotEmpty()) {
+                            LazyColumn(
+                                state = listState,
+                            ) {
+                                groupedContacts.forEach { (letter, contacts) ->
+                                    // Header chữ cái (chỉ hiển thị khi không tìm kiếm hoặc có kết quả)
+                                    if (state.searchQuery.isEmpty()) {
+                                        item {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(start = 20.dp, bottom = 12.dp)
+                                            ) {
+                                                Text(
+                                                    text = letter.toString(),
+                                                    style = TextStyle(
+                                                        fontSize = 20.sp,
+                                                        lineHeight = 24.sp,
+                                                        fontFamily = fzPoppins,
+                                                        fontWeight = FontWeight(700),
+                                                        color = Color.Black,
+                                                    )
+                                                )
+                                            }
+                                        }
+                                    }
+
+                                    // Danh sách liên hệ trong nhóm
+                                    items(contacts, key = { it.id }) { contact ->
+                                        val phoneNumber =
+                                            contact.phoneNumbers.firstOrNull()?.value ?: ""
+                                        val hasProfile = viewModel.checkProfileForContact(phoneNumber)
+
+                                        ContactCard(
+                                            contact,
+                                            {
+                                                navController.navigate(
+                                                    Destination.ViewProfile.withArgs(
+                                                        contact.phoneNumbers[0].value,
+                                                        "false"
+                                                    )
+                                                )
+                                            },
+                                            isInVlo = hasProfile
                                         )
                                     }
                                 }
-
-                                // Danh sách liên hệ trong nhóm
-                                items(contacts, key = { it.id }) { contact ->
-                                    val phoneNumber = contact.phoneNumbers.firstOrNull()?.value ?: ""
-                                    val hasProfile = viewModel.checkProfileForContact(phoneNumber)
-                                    
-                                    ContactCard(
-                                        contact,
-                                        {
-                                            navController.navigate(
-                                                Destination.ViewProfile.withArgs(
-                                                    contact.phoneNumbers[0].value,
-                                                    "false"
-                                                )
-                                            )
-                                        },
-                                        isInVlo = hasProfile
+                            }
+                        } else {
+                            // Hiển thị khi không có kết quả tìm kiếm
+                            if (state.searchQuery.isNotEmpty()) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 60.dp)
+                                ) {
+                                    Text(
+                                        text = "Không tìm thấy kết quả nào",
+                                        style = TextStyle(
+                                            fontSize = 18.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(600),
+                                            color = Color(0xFF4A4A4A),
+                                            textAlign = TextAlign.Center,
+                                        )
+                                    )
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = "Thử tìm kiếm với từ khóa khác",
+                                        style = TextStyle(
+                                            fontSize = 14.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(400),
+                                            color = Color(0xFF9E9E9E),
+                                            textAlign = TextAlign.Center,
+                                        )
                                     )
                                 }
                             }
@@ -353,8 +501,8 @@ fun ContactsScreen(
                     }
                 }
             }
-            // Chỉ hiển thị AlphabetSidebar khi ở tab MY_CONTACT
-            if (selectedSeg == Seg.MY_CONTACT) {
+            // Chỉ hiển thị AlphabetSidebar khi ở tab MY_CONTACT và không tìm kiếm
+            if (selectedSeg == Seg.MY_CONTACT && state.searchQuery.isEmpty()) {
                 val availableLetters = state.allContacts
                     .mapNotNull { contact ->
                         contact.name.firstOrNull()?.uppercaseChar()

@@ -64,6 +64,10 @@ open class BaseConfig(val context: Context) {
         get() = prefs.getBoolean(KEY_IMPORT_DONE, false)
         set(isImportDone) = prefs.edit().putBoolean(KEY_IMPORT_DONE, isImportDone).apply()
 
+    var lastImportTime: Long
+        get() = prefs.getLong(KEY_LAST_IMPORT_TIME, 0L)
+        set(lastImportTime) = prefs.edit().putLong(KEY_LAST_IMPORT_TIME, lastImportTime).apply()
+
     var userCountryVlo: String?
         get() = prefs.getString(USER_COUNTRY_VLO,  null)
         set(userCountryVlo) = prefs.edit().putString(USER_COUNTRY_VLO, userCountryVlo).apply()

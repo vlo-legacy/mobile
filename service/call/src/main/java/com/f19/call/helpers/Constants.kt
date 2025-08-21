@@ -30,6 +30,7 @@ const val BLOCK_UNKNOWN_NUMBERS = "block_unknown_numbers"
 const val BLOCK_HIDDEN_NUMBERS = "block_hidden_numbers"
 const val USE_MAIN_SIM = "use_main_sim"
 const val KEY_IMPORT_DONE = "import_done"
+const val KEY_LAST_IMPORT_TIME = "last_import_time"
 
 // Advanced blocking cache keys
 const val USER_COUNTRY_VLO = "user_country_vlo"

@@ -16,7 +16,7 @@ interface CallRepository {
     suspend fun getServerPublicKey(request: GetServerPublicKeyRequest): GetServerPublicKeyResponse
 
     suspend fun getSpamList(
-        version: String,
+        version: String?,
         appVersion: String,
         protectionLevel: String,
         page: Int,
