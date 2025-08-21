@@ -93,7 +93,7 @@ fun CreatePasswordMessageScreen(
                             textFieldValue = ""
                             viewModel.onEvent(CreatePasswordMessageEvent.ResetPassword)
                         } else {
-                            navController.popBackStack()
+                            navController.navigateUp()
                         }
                     }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -197,7 +197,7 @@ fun CreatePasswordMessageScreen(
                     showBottomSheet = false
                     textFieldValue = ""
                     viewModel.onEvent(CreatePasswordMessageEvent.ResetConfirmPassword)
-                    navController.popBackStack()
+                    navController.navigateUp()
                 },
                 sheetState = sheetState,
                 containerColor = Color.White,
@@ -253,7 +253,7 @@ fun CreatePasswordMessageScreen(
                                         showBottomSheet = false
                                         textFieldValue = ""
                                         viewModel.onEvent(CreatePasswordMessageEvent.ResetConfirmPassword)
-                                        navController.popBackStack()
+                                        navController.navigateUp()
                                     },
                                     onFailure = { error ->
                                         viewModel.onEvent(CreatePasswordMessageEvent.SetError(error))
@@ -282,7 +282,7 @@ fun CreatePasswordMessageScreen(
                         onClick = {
                             showBottomSheet = false
                             textFieldValue = ""
-                            navController.popBackStack()
+                            navController.navigateUp()
                         },
                         modifier = Modifier
                             .fillMaxWidth()

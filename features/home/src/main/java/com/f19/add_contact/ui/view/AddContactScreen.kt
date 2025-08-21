@@ -256,7 +256,7 @@ fun AddContactScreen(
                 // Top Bar
                 TopBar(
                     onBackClick = {
-                        navController.popBackStack()
+                        navController.navigateUp()
                     },
                     onSaveClick = {
                         // Check permission before saving

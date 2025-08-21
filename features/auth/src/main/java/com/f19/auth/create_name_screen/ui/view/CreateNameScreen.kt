@@ -110,7 +110,7 @@ fun CreateNameScreen(
                     modifier = Modifier
                         .height(56.dp)
                         .padding(end = 10.dp)
-                        .clickable { navController.popBackStack() },
+                        .clickable { navController.navigateUp() },
                     contentAlignment = Alignment.CenterStart
                 ) {
                     Image(

@@ -178,7 +178,7 @@ fun MessageScreen(
                         }
                         activity?.finish()
                     } else if (navController.previousBackStackEntry != null) {
-                        navController.popBackStack()
+                        navController.navigateUp()
                     }
                 }) {
                     Icon(
@@ -376,7 +376,7 @@ fun MessageScreen(
                     shortCodeMessage = ShortCodeUtils.getShortCodeMessage(phoneNumber ?: "")
                 }
             } else {
-                navController.popBackStack()
+                navController.navigateUp()
             }
         }
 
@@ -1320,7 +1320,7 @@ fun MessageScreen(
                         EventBus.getDefault().post(Events.RefreshConversations())
                         
                         // Quay lại conversation list
-                        navController.popBackStack()
+                        navController.navigateUp()
                     }
                     showBlockNumberDialog = false
                 }
@@ -1347,7 +1347,7 @@ fun MessageScreen(
                             EventBus.getDefault().post(Events.RefreshConversations())
                             
                             // Quay lại conversation list ngay lập tức
-                            navController.popBackStack()
+                            navController.navigateUp()
                         } else {
                             Toast.makeText(context, "Lỗi khi bỏ chặn số $phoneNumber", Toast.LENGTH_SHORT).show()
                         }
@@ -1398,7 +1398,7 @@ fun MessageScreen(
                                 Toast.makeText(context, "Đã xóa hội thoại thành công", Toast.LENGTH_SHORT).show()
                                 
                                 // Quay lại conversation list
-                                navController.popBackStack()
+                                navController.navigateUp()
                             } else {
                                 Toast.makeText(context, "Không thể xóa hội thoại: ThreadId không hợp lệ", Toast.LENGTH_SHORT).show()
                             }

@@ -28,7 +28,7 @@ fun NavGraphBuilder.message(
         val threadId = backStackEntry.arguments?.getString(Destination.Message.threadId) ?: ""
         if (threadId.isEmpty()) {
             Log.e("MessageNavigation", "ID luồng không hợp lệ, quay lại")
-            navController.popBackStack()
+            navController.navigateUp()
             return@composable
         }
 
