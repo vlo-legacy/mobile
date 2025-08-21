@@ -61,8 +61,8 @@ fun EditBlackListScreen(
         state.successMessage?.let { message ->
             Log.d("EditBlackListScreen", "Success message: $message")
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-            navController.popBackStack()
-            navController.popBackStack()
+            navController.navigateUp()
+            navController.navigateUp()
         }
     }
     LaunchedEffect(state.error) {
@@ -85,7 +85,7 @@ fun EditBlackListScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back",
