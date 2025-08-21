@@ -11,6 +11,6 @@ data class QuoteEntity(
     val id: String,
     @ColumnInfo(name = "author")
     val author: String,
-    @ColumnInfo(name = "quote")
-    val quote: String
+//    @ColumnInfo(name = "quote")
+//    val quote: String
 )

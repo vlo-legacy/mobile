@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun LoadingRingAnimation(
     modifier: Modifier = Modifier,
-    indicatorSize: Dp = 48.dp,           // 👈 đổi tên tránh trùng với DrawScope.size
+    indicatorSize: Dp = 48.dp,
     strokeWidth: Dp = 3.dp,
     color: Color = Color(0xFF24A85D),
     isLoading: Boolean = true,
@@ -29,7 +29,7 @@ fun LoadingRingAnimation(
 ) {
     Box(
         modifier = modifier.size(indicatorSize),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.TopCenter
     ) {
         // Nội dung chính (avatar/ảnh/icon)
         content()

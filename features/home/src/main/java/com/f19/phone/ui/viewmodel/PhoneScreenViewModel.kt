@@ -70,6 +70,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 //import kotlinx.coroutines.suspendCoroutine
 import kotlinx.coroutines.withContext
@@ -612,12 +613,26 @@ class PhoneScreenViewModel @Inject constructor(
 
                 // Sắp xếp recentCalls theo thời gian giảm dần (mới nhất trước)
                 val sortedRecentCalls = recentCalls.sortedByDescending { it.startTS }
+                val groupedCallLogs = groupCallsByDate(sortedRecentCalls)
                 
                 _uiState.update {
                     it.copy(
                         recentCalls = sortedRecentCalls,
-                        allLogs = groupCallsByDate(sortedRecentCalls)
+                        allLogs = groupedCallLogs
                     )
+                }
+                
+                // Sau khi call logs đã load, trigger merge với profile data
+                viewModelScope.launch {
+                    try {
+                        val profiles = profileLocalRepository.getAllProfiles().first()
+                        if (profiles.isNotEmpty() && groupedCallLogs.isNotEmpty()) {
+                            Log.d("ProfileDB", "Call logs loaded, triggering merge with ${profiles.size} profiles")
+                            mergeProfileDataWithCallLogs(profiles)
+                        }
+                    } catch (e: Exception) {
+                        Log.e("ProfileDB", "Error getting profiles for initial merge", e)
+                    }
                 }
             }
         }
@@ -1792,84 +1807,101 @@ class PhoneScreenViewModel @Inject constructor(
             profileLocalRepository.getAllProfiles().collect { profiles ->
                 Log.d("ProfileDB", "Profile database changed: ${profiles.size} profiles")
                 
-                // Merge profile data với current allLogs
-                mergeProfileDataWithCallLogs(profiles)
+                // Chỉ merge nếu đã có call logs để tránh merge với empty list
+                val currentAllLogs = _uiState.value.allLogs
+                if (currentAllLogs.isNotEmpty()) {
+                    // Merge profile data với current allLogs
+                    mergeProfileDataWithCallLogs(profiles)
+                } else {
+                    Log.d("ProfileDB", "Call logs not ready yet, skipping merge. Will merge when call logs are loaded.")
+                }
             }
         }
     }
     
     /**
-     * Merge profile data với call logs trong allLogs
+     * Merge profile data với call logs trong allLogs (optimized version)
      */
     private fun mergeProfileDataWithCallLogs(profiles: List<ProfileEntity>) {
-        try {
-            val currentAllLogs = _uiState.value.allLogs
-            val profileMap = profiles.associateBy { it.phoneNumber }
-            
-            Log.d("ProfileDB", "Merging ${profiles.size} profiles with ${currentAllLogs.size} call log items")
-            
-            val updatedAllLogs = currentAllLogs.map { callLogItem ->
-                when (callLogItem) {
-                    is RecentCall -> {
-                        val profile = profileMap[callLogItem.phoneNumber]
-                        if (profile != null) {
-                            // Merge profile data vào RecentCall
-                            val updatedCall = callLogItem.copy(
-                                name = if (callLogItem.name.isBlank() || callLogItem.name == callLogItem.phoneNumber) {
-                                    profile.name ?: callLogItem.name
-                                } else {
-                                    callLogItem.name
-                                },
-                                // Có thể thêm các field khác từ profile nếu cần
-                                photoUri = if (callLogItem.photoUri.isNullOrBlank()) {
-                                    profile.avatarUrl ?: callLogItem.photoUri
-                                } else {
-                                    callLogItem.photoUri
-                                }
-                            )
-                            
-                            // Cũng update grouped calls nếu có
-                            val updatedGroupedCalls = updatedCall.groupedCalls?.map { groupedCall ->
-                                if (groupedCall.phoneNumber == callLogItem.phoneNumber) {
-                                    groupedCall.copy(
-                                        name = if (groupedCall.name.isBlank() || groupedCall.name == groupedCall.phoneNumber) {
-                                            profile.name ?: groupedCall.name
-                                        } else {
-                                            groupedCall.name
-                                        },
-                                        photoUri = if (groupedCall.photoUri.isNullOrBlank()) {
-                                            profile.avatarUrl ?: groupedCall.photoUri
-                                        } else {
-                                            groupedCall.photoUri
-                                        }
-                                    )
-                                } else {
-                                    groupedCall
-                                }
-                            }?.toMutableList()
-                            
-                            updatedCall.copy(groupedCalls = updatedGroupedCalls)
-                        } else {
-                            callLogItem
-                        }
-                    }
-                    else -> callLogItem // CallLogItem.Date không cần update
+        viewModelScope.launch(Dispatchers.Default) {
+            try {
+                val currentAllLogs = _uiState.value.allLogs
+                if (currentAllLogs.isEmpty()) {
+                    Log.d("ProfileDB", "No call logs to merge with")
+                    return@launch
                 }
+                
+                val profileMap = profiles.associateBy { it.phoneNumber }
+                Log.d("ProfileDB", "Merging ${profiles.size} profiles with ${currentAllLogs.size} call log items")
+                
+                val startTime = System.currentTimeMillis()
+                var mergedCount = 0
+                
+                val updatedAllLogs = currentAllLogs.map { callLogItem ->
+                    when (callLogItem) {
+                        is RecentCall -> {
+                            val profile = profileMap[callLogItem.phoneNumber]
+                            if (profile != null) {
+                                mergedCount++
+                                
+                                // Helper function để merge profile data
+                                fun mergeCallWithProfile(call: RecentCall, profileData: ProfileEntity): RecentCall {
+                                    return call.copy(
+                                        name = if (call.name.isBlank() || call.name == call.phoneNumber) {
+                                            profileData.name ?: call.name
+                                        } else {
+                                            call.name
+                                        },
+                                        photoUri = if (call.photoUri.isNullOrBlank()) {
+                                            profileData.avatarUrl ?: call.photoUri
+                                        } else {
+                                            call.photoUri
+                                        },
+                                        classification = profileData.classification,
+                                        userId = profileData.userId
+                                    )
+                                }
+                                
+                                // Merge main call
+                                val updatedCall = mergeCallWithProfile(callLogItem, profile)
+                                
+                                // Merge grouped calls nếu có (chỉ merge những call cùng phone number)
+                                val updatedGroupedCalls = updatedCall.groupedCalls?.map { groupedCall ->
+                                    if (groupedCall.phoneNumber == callLogItem.phoneNumber) {
+                                        mergeCallWithProfile(groupedCall, profile)
+                                    } else {
+                                        groupedCall
+                                    }
+                                }?.toMutableList()
+                                
+                                updatedCall.copy(groupedCalls = updatedGroupedCalls)
+                            } else {
+                                callLogItem
+                            }
+                        }
+                        else -> callLogItem // CallLogItem.Date không cần update
+                    }
+                }
+                
+                val endTime = System.currentTimeMillis()
+                Log.d("ProfileDB", "Merged $mergedCount call logs in ${endTime - startTime}ms")
+                
+                // Cập nhật state trên Main thread
+                withContext(Dispatchers.Main) {
+                    _uiState.update { currentState ->
+                        val updatedRecentCalls = updatedAllLogs.filterIsInstance<RecentCall>()
+                        currentState.copy(
+                            allLogs = updatedAllLogs,
+                            recentCalls = updatedRecentCalls
+                        )
+                    }
+                }
+                
+                Log.d("ProfileDB", "Successfully merged profile data with call logs")
+                
+            } catch (e: Exception) {
+                Log.e("ProfileDB", "Error merging profile data with call logs", e)
             }
-            
-            // Cập nhật state với merged data
-            _uiState.update { currentState ->
-                val updatedRecentCalls = updatedAllLogs.filterIsInstance<RecentCall>()
-                currentState.copy(
-                    allLogs = updatedAllLogs,
-                    recentCalls = updatedRecentCalls
-                )
-            }
-            
-            Log.d("ProfileDB", "Successfully merged profile data with call logs")
-            
-        } catch (e: Exception) {
-            Log.e("ProfileDB", "Error merging profile data with call logs", e)
         }
     }
     

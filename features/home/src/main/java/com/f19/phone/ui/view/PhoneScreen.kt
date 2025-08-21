@@ -79,7 +79,7 @@ fun PhoneScreen(
     navController: NavController,
     viewModel: PhoneScreenViewModel,
     snackbarViewModel: AppSnackbarViewModel,
-    showKeyBoard:() -> Unit,
+    showKeyBoard: () -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     var filterMenu by remember { mutableStateOf(false) }
@@ -94,7 +94,6 @@ fun PhoneScreen(
     var showConfirmDialog by remember { mutableStateOf(false) }
     var showUnBlocDialog by remember { mutableStateOf(false) }
 
-    // Lắng nghe sự kiện RefreshCallLog từ EventBus
     LaunchedEffect(Unit) {
         EventBus.getDefault().register(object : Any() {
             @Subscribe
@@ -102,7 +101,7 @@ fun PhoneScreen(
                 // Sử dụng hàm mới để xử lý cuộc gọi mới hiệu quả hơn
                 viewModel.handleNewCallFromEventBus()
             }
-            
+
             @Subscribe
             fun onRefreshBlockedContacts(event: Events.RefreshBlockedContacts) {
                 // Refresh danh sách blocked contacts khi có thay đổi
@@ -129,7 +128,7 @@ fun PhoneScreen(
 
     if (showUnBlocDialog) {
         UnBlockDialog(
-            title= state.selectBlockedNumber?.primaryPhone.toString(),
+            title = state.selectBlockedNumber?.primaryPhone.toString(),
             onDismiss = { showUnBlocDialog = false },
             onConfirm = {
                 viewModel.unblockPhone()
@@ -139,7 +138,7 @@ fun PhoneScreen(
     }
 
     LaunchedEffect(state.blockSuccess) {
-        if(state.blockSuccess){
+        if (state.blockSuccess) {
             state.blockSuccess.let { errMsg ->
                 snackbarViewModel.showSuccess(
                     message = "Thêm số chặn thành công",
@@ -149,7 +148,7 @@ fun PhoneScreen(
     }
 
     LaunchedEffect(state.unblockSuccess) {
-        if(state.unblockSuccess){
+        if (state.unblockSuccess) {
             state.unblockSuccess.let { errMsg ->
                 snackbarViewModel.showSuccess(
                     message = "Xóa số chặn thành công",
@@ -181,11 +180,15 @@ fun PhoneScreen(
                         )
                     }
                 }
+
                 Seg.BLOCKED -> {
                     FloatingActionButton(
                         onClick = {
                             // Truyền blockContactsVlo qua savedStateHandle
-                            navController.currentBackStackEntry?.savedStateHandle?.set("blockContactsVlo", state.blockContactsVlo)
+                            navController.currentBackStackEntry?.savedStateHandle?.set(
+                                "blockContactsVlo",
+                                state.blockContactsVlo
+                            )
                             navController.navigate(Destination.BlockPhoneVlo.path)
                         },
                         shape = CircleShape,
@@ -201,6 +204,7 @@ fun PhoneScreen(
                         )
                     }
                 }
+
                 Seg.FAVORITE -> {
                     FloatingActionButton(
                         onClick = {
@@ -435,8 +439,8 @@ fun PhoneScreen(
                 )
             } else {
                 AnimatedSearchField(
-                    searchQuery   = state.searchQuery,
-                    onClick       = {
+                    searchQuery = state.searchQuery,
+                    onClick = {
                         navController.navigate(Destination.Search.path)
                     },
                 )
@@ -545,41 +549,47 @@ fun PhoneScreen(
                                     )
                                 }
 
-                                                                 is RecentCall -> {
-                                     val selected = selectedItems.any { it.id == item.id }
-                                     val profileLoadingState = state.profileLoadingStates[item.phoneNumber] ?: ProfileLoadingState.IDLE
-                                     val isItemLoading = profileLoadingState == ProfileLoadingState.LOADING
-                                     
-                                     // Trigger profile loading khi item xuất hiện
-                                     LaunchedEffect(item.phoneNumber) {
-                                         viewModel.onCallLogItemVisible(item.phoneNumber)
-                                     }
-                                     
-                                     CallLogItemCard(
-                                         item,
-                                         actionLongClick = {
-                                             if (!selectionMode) {
+                                is RecentCall -> {
+                                    val selected = selectedItems.any { it.id == item.id }
+                                    val profileLoadingState =
+                                        state.profileLoadingStates[item.phoneNumber]
+                                            ?: ProfileLoadingState.IDLE
+                                    val isItemLoading =
+                                        profileLoadingState == ProfileLoadingState.LOADING
+
+                                    // Trigger profile loading khi item xuất hiện
+                                    LaunchedEffect(item.phoneNumber) {
+                                        viewModel.onCallLogItemVisible(item.phoneNumber)
+                                    }
+
+                                    CallLogItemCard(
+                                        item,
+                                        actionLongClick = {
+                                            if (!selectionMode) {
 //                                                selectionMode = true
-                                                 viewModel.toggleSelect(item)
-                                             }
-                                         },
-                                         onSelect = {
-                                             if (selectionMode) viewModel.toggleSelect(
-                                                 item
-                                             )
-                                             else {
-                                                 navController.navigate(
-                                                     Destination.ViewProfile.withArgs(
-                                                         item.phoneNumber,
-                                                         "false"
-                                                     )
-                                                 )
-                                             }
-                                         },
-                                         isSelected = selected,
-                                         selectionMode = selectionMode,
-                                         isLoading = isItemLoading
-                                     )
+                                                viewModel.toggleSelect(item)
+                                            }
+                                        },
+                                        onSelect = {
+                                            if (selectionMode) viewModel.toggleSelect(
+                                                item
+                                            )
+                                            else {
+                                                navController.navigate(
+                                                    Destination.ViewProfile.withArgs(
+                                                        item.phoneNumber,
+                                                        "false"
+                                                    )
+                                                )
+                                            }
+                                        },
+                                        isSelected = selected,
+                                        selectionMode = selectionMode,
+                                        isLoading = isItemLoading,
+                                        onCall = {
+                                            viewModel.callHandle(item.phoneNumber)
+                                        }
+                                    )
                                 }
                             }
                         }
@@ -623,8 +633,11 @@ fun PhoneScreen(
                     Image(
                         painter = painterResource(id = R.drawable.ic_add),
                         contentDescription = null,
-                        modifier = Modifier.clickable{
-                            navController.currentBackStackEntry?.savedStateHandle?.set("blockContactsVlo", state.blockContactsVlo)
+                        modifier = Modifier.clickable {
+                            navController.currentBackStackEntry?.savedStateHandle?.set(
+                                "blockContactsVlo",
+                                state.blockContactsVlo
+                            )
                             navController.navigate(Destination.BlockPhoneVlo.path)
                         }
                     )
@@ -647,8 +660,8 @@ fun PhoneScreen(
                         items(state.blockContactsVlo, key = { it.id }) { log ->
                             BlockContactCard(
                                 blockedNumber = log,
-                                actionClick ={
-                                    showUnBlocDialog=true
+                                actionClick = {
+                                    showUnBlocDialog = true
                                     viewModel.selectBlock(log)
                                 }
                             )
