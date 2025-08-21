@@ -22,6 +22,7 @@ import com.f19.model.response.GetContactRequestResponse
 import com.f19.model.response.ContactRequestActionResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import com.f19.model.response.TaxSearchHistoryResponse
+import com.f19.model.response.GetProfilesBasicInfoResponse
 import com.f19.network.api.SearchApi
 import com.f19.remote.search.SearchRepository
 import javax.inject.Inject
@@ -121,5 +122,9 @@ class SearchRepositoryImpl @Inject constructor(
 
     override suspend fun acceptContactRequest(requestId: String): ContactRequestActionResponse {
         return searchApi.acceptContactRequest(requestId)
+    }
+
+    override suspend fun getProfilesBasicInfo(phoneNumbers: List<String>): GetProfilesBasicInfoResponse {
+        return searchApi.getProfilesBasicInfo(phoneNumbers)
     }
 }

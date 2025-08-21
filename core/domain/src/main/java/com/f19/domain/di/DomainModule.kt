@@ -150,6 +150,7 @@ import com.f19.domain.usecase.search.AcceptContactRequestUseCase
 import com.f19.domain.usecase.search.CancelContactRequestUseCase
 import com.f19.domain.usecase.search.CreateSearchHistoryUseCase
 import com.f19.domain.usecase.search.GetContactRequestUseCase
+import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
 import com.f19.domain.usecase.search.RejectContactRequestUseCase
 import com.f19.domain.usecase.search.SearchHotlineUseCase
 import com.f19.domain.usecase.search.SendContactRequestUseCase
@@ -157,6 +158,7 @@ import com.f19.domain.usecase.search.impl.AcceptContactRequestUseCaseImpl
 import com.f19.domain.usecase.search.impl.CancelContactRequestUseCaseImpl
 import com.f19.domain.usecase.search.impl.CreateSearchHistoryUseCaseImpl
 import com.f19.domain.usecase.search.impl.GetContactRequestUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoImpl
 import com.f19.domain.usecase.search.impl.RejectContactRequestUseCaseImpl
 import com.f19.domain.usecase.search.impl.SearchHotlineUseCaseImpl
 import com.f19.domain.usecase.search.impl.SendContactRequestUseCaseImpl
@@ -653,4 +655,10 @@ object DomainModule {
         userRepository: UserRepository,
     ): NotificationViewMeUseCase =
         NotificationViewMeUseCaseImpl(userRepository)
+    @Singleton
+    @Provides
+    fun provideGetProfilesBasicInfoUseCase(
+        searchRepository: SearchRepository,
+    ): GetProfilesBasicInfoUseCase =
+        GetProfilesBasicInfoImpl(searchRepository)
 }

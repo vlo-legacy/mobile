@@ -84,6 +84,7 @@ import kotlin.coroutines.suspendCoroutine
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import androidx.core.net.toUri
+import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
 
@@ -100,45 +101,14 @@ class PhoneScreenViewModel @Inject constructor(
     private val callLogLocalRepository: CallLogLocalRepository,
     private val profileLocalRepository: ProfileLocalRepository,
     private val viewProfileUseCase: ViewProfileUseCase,
+    private val getProfilesBasicInfoUseCase:GetProfilesBasicInfoUseCase
 ) : ViewModel() {
 
     // Profile Helper để quản lý API calls với database integration
     private val profileHelper = PhoneScreenProfileHelper(
         coroutineScope = viewModelScope,
         profileRepository = profileLocalRepository,
-        actualApiCall = { phoneNumber -> 
-            // Gọi ViewProfile API và convert sang ProfileEntity
-            try {
-                val result = viewProfileUseCase.execute(phoneNumber)
-                result.getOrNull()?.let { response ->
-                    // Convert ViewProfileResponse to ProfileEntity
-                    ProfileEntity(
-                        phoneNumber = phoneNumber,
-                        id = response.data.id,
-                        userId = response.data.userId,
-                        name = response.data.name,
-                        verified = response.data.verified,
-                        type = response.data.type,
-                        classification = response.data.classification,
-                        description = response.data.description,
-                        address = response.data.address,
-                        birthDate = response.data.birthDate,
-                        website = response.data.website,
-                        email = response.data.email,
-                        companyName = response.data.companyName,
-                        avatarUrl = response.data.avatarUrl,
-                        position = response.data.position,
-                        companyAddress = response.data.companyAddress,
-                        companyWebsite = response.data.companyWebsite,
-                        createdAt = System.currentTimeMillis(),
-                        updatedAt = System.currentTimeMillis()
-                    )
-                }
-            } catch (e: Exception) {
-                Log.e("PhoneScreenViewModel", "Error calling ViewProfile API for $phoneNumber", e)
-                null
-            }
-        }
+        getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase
     )
 
     private val _uiState = MutableStateFlow(PhoneScreenState())

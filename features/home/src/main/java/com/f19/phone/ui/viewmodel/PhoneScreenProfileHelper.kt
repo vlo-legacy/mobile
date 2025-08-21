@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import com.f19.local.repository.ProfileLocalRepository
 import com.f19.local.model.ProfileEntity
+import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
 
 /**
  * Helper class để quản lý stream API calls cho profile loading
@@ -15,7 +16,7 @@ import com.f19.local.model.ProfileEntity
 class PhoneScreenProfileHelper(
     private val coroutineScope: CoroutineScope,
     private val profileRepository: ProfileLocalRepository,
-    private val actualApiCall: suspend (String) -> ProfileEntity? = { null } // Inject actual API call function
+    private val getProfilesBasicInfoUseCase: GetProfilesBasicInfoUseCase? = null // Inject UseCase
 ) {
     
     // Queue chứa các phone number cần call API
@@ -23,6 +24,9 @@ class PhoneScreenProfileHelper(
     
     // Set chứa các phone number đang được xử lý để tránh duplicate
     private val processingPhoneNumbers = mutableSetOf<String>()
+    
+    // Batch size cho API call (lấy 5 số đầu tiên)
+    private val BATCH_SIZE = 5
     
     // Flow để emit các kết quả API
     private val _apiResultFlow = MutableSharedFlow<ApiResult>()
@@ -98,7 +102,7 @@ class PhoneScreenProfileHelper(
     }
     
     /**
-     * Start stream để xử lý API calls tuần tự
+     * Start stream để xử lý API calls theo batch
      */
     private fun startStreamIfNeeded() {
         if (isStreamRunning.compareAndSet(false, true)) {
@@ -106,11 +110,18 @@ class PhoneScreenProfileHelper(
                 Log.d("ProfileHelper", "Starting API processing stream")
                 
                 while (isStreamRunning.get()) {
-                    val phoneNumber = phoneNumberQueue.poll()
+                    // Lấy batch phone numbers (tối đa 5 số)
+                    val phoneNumbers = mutableListOf<String>()
+                    repeat(BATCH_SIZE) {
+                        val phoneNumber = phoneNumberQueue.poll()
+                        if (phoneNumber != null) {
+                            phoneNumbers.add(phoneNumber)
+                        }
+                    }
                     
-                    if (phoneNumber != null) {
-                        Log.d("ProfileHelper", "Processing API for phone: $phoneNumber")
-                        processApiCall(phoneNumber)
+                    if (phoneNumbers.isNotEmpty()) {
+                        Log.d("ProfileHelper", "Processing API batch for phones: $phoneNumbers")
+                        processBatchApiCall(phoneNumbers)
                     } else {
                         // Queue rỗng, dừng stream
                         Log.d("ProfileHelper", "Queue is empty, stopping stream")
@@ -128,47 +139,98 @@ class PhoneScreenProfileHelper(
     }
     
     /**
-     * Xử lý API call cho một phone number
+     * Xử lý API call cho batch phone numbers
      */
-    private suspend fun processApiCall(phoneNumber: String) {
+    private suspend fun processBatchApiCall(phoneNumbers: List<String>) {
         try {
-            Log.d("ProfileHelper", "Starting API call for: $phoneNumber")
+            Log.d("ProfileHelper", "Starting batch API call for: $phoneNumbers")
             
-            // Gọi actual API call với timeout
+            // Gọi API với timeout
             val profileData = withTimeoutOrNull(API_TIMEOUT) {
-                actualApiCall(phoneNumber)
+                getProfilesBasicInfoUseCase?.execute(phoneNumbers)
             }
             
+            // Remove tất cả phone numbers khỏi processing set
             synchronized(processingPhoneNumbers) {
-                processingPhoneNumbers.remove(phoneNumber)
+                phoneNumbers.forEach { processingPhoneNumbers.remove(it) }
             }
             
-            if (profileData != null) {
-                Log.d("ProfileHelper", "API call successful for: $phoneNumber")
+            if (profileData != null && profileData.isSuccess) {
+                val response = profileData.getOrNull()
+                val profileInfos = response?.data ?: emptyList()
                 
-                // Lưu data vào database
-                try {
-                    profileRepository.insertProfile(profileData)
-                    Log.d("ProfileHelper", "Profile saved to DB for: $phoneNumber")
-                } catch (dbError: Exception) {
-                    Log.e("ProfileHelper", "Error saving to DB for: $phoneNumber", dbError)
+                Log.d("ProfileHelper", "Batch API call successful, got ${profileInfos.size} profiles")
+                
+                // Process từng profile trong response
+                profileInfos.forEach { profileInfo ->
+                    try {
+                        // Convert ProfileBasicInfo to ProfileEntity
+                        val profileEntity = ProfileEntity(
+                            phoneNumber = profileInfo.phoneNumber,
+                            id = profileInfo.id,
+                            userId = profileInfo.userId,
+                            name = profileInfo.name,
+                            verified = profileInfo.verified,
+                            type = profileInfo.type,
+                            classification = profileInfo.classification,
+                            description = profileInfo.description,
+                            address = profileInfo.address,
+                            birthDate = profileInfo.birthDate,
+                            website = profileInfo.website,
+                            email = profileInfo.email,
+                            companyName = profileInfo.companyName,
+                            avatarUrl = profileInfo.avatarUrl,
+                            position = profileInfo.position,
+                            companyAddress = profileInfo.companyAddress,
+                            companyWebsite = profileInfo.companyWebsite,
+                            createdAt = System.currentTimeMillis(),
+                            updatedAt = System.currentTimeMillis()
+                        )
+                        
+                        // Lưu data vào database
+                        profileRepository.insertProfile(profileEntity)
+                        Log.d("ProfileHelper", "Profile saved to DB for: ${profileInfo.phoneNumber}")
+                        
+                        // Emit success với data từ API
+                        _apiResultFlow.emit(ApiResult.Success(profileInfo.phoneNumber, profileEntity))
+                        
+                    } catch (dbError: Exception) {
+                        Log.e("ProfileHelper", "Error saving to DB for: ${profileInfo.phoneNumber}", dbError)
+                        _apiResultFlow.emit(ApiResult.Error(profileInfo.phoneNumber, "Database error: ${dbError.message}"))
+                    }
                 }
                 
-                // Emit success với data từ API
-                _apiResultFlow.emit(ApiResult.Success(phoneNumber, profileData))
+                // Emit error cho những phone numbers không có trong response
+                val returnedPhoneNumbers = profileInfos.map { it.phoneNumber }.toSet()
+                phoneNumbers.forEach { phoneNumber ->
+                    if (!returnedPhoneNumbers.contains(phoneNumber)) {
+                        Log.w("ProfileHelper", "No profile data returned for: $phoneNumber")
+                        _apiResultFlow.emit(ApiResult.Error(phoneNumber, "No profile data found"))
+                    }
+                }
+                
             } else {
-                Log.w("ProfileHelper", "API call timeout for: $phoneNumber")
-                _apiResultFlow.emit(ApiResult.Timeout(phoneNumber))
+                val error = profileData?.exceptionOrNull()?.message ?: "API call failed"
+                Log.w("ProfileHelper", "Batch API call failed: $error")
+                
+                // Emit error cho tất cả phone numbers trong batch
+                phoneNumbers.forEach { phoneNumber ->
+                    _apiResultFlow.emit(ApiResult.Error(phoneNumber, error))
+                }
             }
             
         } catch (e: Exception) {
-            Log.e("ProfileHelper", "API call error for: $phoneNumber", e)
+            Log.e("ProfileHelper", "Batch API call error", e)
             
+            // Remove tất cả phone numbers khỏi processing set
             synchronized(processingPhoneNumbers) {
-                processingPhoneNumbers.remove(phoneNumber)
+                phoneNumbers.forEach { processingPhoneNumbers.remove(it) }
             }
             
-            _apiResultFlow.emit(ApiResult.Error(phoneNumber, e.message ?: "Unknown error"))
+            // Emit error cho tất cả phone numbers trong batch
+            phoneNumbers.forEach { phoneNumber ->
+                _apiResultFlow.emit(ApiResult.Error(phoneNumber, e.message ?: "Unknown error"))
+            }
         }
     }
     /**

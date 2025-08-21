@@ -15,6 +15,7 @@ import com.f19.model.response.SearchPersonalTaxResponse
 import com.f19.model.response.GetContactRequestResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import com.f19.model.response.TaxSearchHistoryResponse
+import com.f19.model.response.GetProfilesBasicInfoResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PATCH
@@ -119,4 +120,9 @@ interface SearchApi {
     suspend fun acceptContactRequest(
         @Path("requestId") requestId: String
     ): ContactRequestActionResponse
+
+    @GET("v1/profiles/basic-infos")
+    suspend fun getProfilesBasicInfo(
+        @Query("phones") phones: List<String>
+    ): GetProfilesBasicInfoResponse
 }
