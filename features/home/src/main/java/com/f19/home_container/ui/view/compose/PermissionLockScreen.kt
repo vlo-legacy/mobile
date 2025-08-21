@@ -2,35 +2,42 @@ package com.f19.home_container.ui.view.compose
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.ClickableText
-import androidx.compose.material.Text
-import androidx.compose.material3.*
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f19.designsystem.components.button.OutlinedCommonButton
 import com.f19.resource.R
 import fzPoppins
+import com.f19.l10n.R as L10nR
 
 @Composable
 fun PermissionLockScreen(
     modifier: Modifier = Modifier,
     onContinue: () -> Unit,
     privacyPolicyUrl: String,
-    eulaUrl: String
+    eulaUrl: String,
 ) {
     val uriHandler = LocalUriHandler.current
 
@@ -39,12 +46,12 @@ fun PermissionLockScreen(
             .fillMaxSize()
             .background(color = Color.White),
     ) {
-        Column (
+        Column(
             modifier = modifier.padding(horizontal = 24.dp),
-        ){
+        ) {
             Spacer(modifier = Modifier.height(72.dp))
             Image(
-                painter = painterResource(id = R.drawable.ic_lock_2),
+                painter = painterResource(id = R.drawable.ic_lock),
                 contentDescription = null,
             )
             Spacer(modifier = Modifier.height(24.dp))
@@ -54,10 +61,9 @@ fun PermissionLockScreen(
                     fontSize = 28.sp,
                     lineHeight = 36.sp,
                     fontFamily = fzPoppins,
-                    fontWeight = FontWeight(600),
+                    fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF333333),
-
-                    )
+                )
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -66,15 +72,10 @@ fun PermissionLockScreen(
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
                     fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
                     color = Color(0xFF333333),
-
-                    )
+                )
             )
-            Spacer(modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-            )
+            Spacer(modifier = Modifier.weight(1f))
             OutlinedCommonButton(
                 onClick = onContinue,
                 modifier = Modifier
@@ -97,45 +98,84 @@ fun PermissionLockScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             // Dòng cuối với clickable spans
-            val annotated = remember {
-                buildAnnotatedString {
-                    withStyle(style = SpanStyle(color = Color(0xff9A9A9A), fontWeight = FontWeight(400), fontSize = 14.sp, fontFamily = fzPoppins)) {
-                        append("Bằng cách nhấn “Tiếp tục”, bạn đồng ý với ")
+            TermsAndPolicyText(
+                onEulaClick = {
+                    try {
+                        uriHandler.openUri(eulaUrl)
+                    } catch (_: IllegalArgumentException) {
                     }
-                    pushStringAnnotation("privacy", privacyPolicyUrl)
-                    withStyle(style = SpanStyle(color = Color(0xff595959), fontWeight = FontWeight(400), fontSize = 14.sp, fontFamily = fzPoppins)) {
-                        append("Chính sách quyền riêng tư")
+                },
+                onPrivacyClick = {
+                    try {
+                        uriHandler.openUri(privacyPolicyUrl)
+                    } catch (_: IllegalArgumentException) {
                     }
-                    pop()
-                    withStyle(style = SpanStyle(color = Color(0xff595959), fontWeight = FontWeight(400), fontSize = 14.sp, fontFamily = fzPoppins)) {
-                        append(" và ")
-                    }
-                    pushStringAnnotation("eula", eulaUrl)
-                    withStyle(style = SpanStyle(color = Color(0xff595959), fontWeight = FontWeight(400), fontSize = 14.sp, fontFamily = fzPoppins)) {
-                        append("Thỏa thuận cấp phép người dùng cuối.")
-                    }
-                    pop()
-                }
-            }
-            ClickableText(
-                text = annotated,
-                modifier = modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 24.dp),
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, textAlign = TextAlign.Center),
-                onClick = { offset ->
-                    annotated
-                        .getStringAnnotations(start = offset, end = offset)
-                        .firstOrNull()
-                        ?.let { span ->
-                            {
-                                uriHandler.openUri("url")
-                            }
-                        }
                 }
             )
 
             Spacer(Modifier.height(48.dp))
         }
     }
+}
+
+@Composable
+private fun TermsAndPolicyText(
+    onEulaClick: () -> Unit,
+    onPrivacyClick: () -> Unit,
+) {
+    val eulaString = stringResource(id = L10nR.string.all_eula)
+    val privacyPolicyString = stringResource(id = L10nR.string.all_privacy_policy)
+    val baseString = stringResource(
+        id = L10nR.string.permission_lock_term_text,
+        privacyPolicyString,
+        eulaString
+    )
+
+    val firstIndexOfEula = remember(baseString, eulaString) { baseString.indexOf(eulaString) }
+    val lastIndexOfEula = remember(firstIndexOfEula, eulaString) { firstIndexOfEula + eulaString.length }
+
+    val firstIndexOfPrivacy = remember(baseString, privacyPolicyString) { baseString.indexOf(privacyPolicyString) }
+    val lastIndexOfPrivacy = remember(firstIndexOfPrivacy, privacyPolicyString) { firstIndexOfPrivacy + privacyPolicyString.length }
+
+    Text(
+        text = buildAnnotatedString {
+            append(baseString)
+
+            addLink(
+                LinkAnnotation.Clickable(
+                    tag = "PRIVACY",
+                    styles = TextLinkStyles(
+                        style = SpanStyle(
+                            color = Color(0xFF595959),
+                            textDecoration = TextDecoration.Underline
+                        )
+                    ),
+                ) { onPrivacyClick() },
+                start = firstIndexOfPrivacy,
+                end = lastIndexOfPrivacy
+            )
+
+            addLink(
+                LinkAnnotation.Clickable(
+                    tag = "EULA",
+                    styles = TextLinkStyles(
+                        style = SpanStyle(
+                            color = Color(0xFF595959),
+                            textDecoration = TextDecoration.Underline
+                        )
+                    )
+                ) { onEulaClick() },
+                start = firstIndexOfEula,
+                end = lastIndexOfEula
+            )
+        },
+        style = TextStyle(
+            fontWeight = FontWeight.Normal,
+            color = Color(0xFF9A9A9A),
+            textAlign = TextAlign.Center,
+            fontFamily = fzPoppins,
+            fontSize = 14.sp,
+            lineHeight = 20.sp
+        )
+    )
 }

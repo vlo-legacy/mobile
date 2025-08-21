@@ -780,8 +780,8 @@ private fun TermsAndPolicyText(
     onPrivacyClick: () -> Unit,
     onEmailClick: () -> Unit,
 ) {
-    val termsOfServiceString = stringResource(id = L10nR.string.check_phone_terms_of_service)
-    val privacyPolicyString = stringResource(id = L10nR.string.check_phone_privacy_policy)
+    val termsOfServiceString = stringResource(id = L10nR.string.all_terms_of_service)
+    val privacyPolicyString = stringResource(id = L10nR.string.all_privacy_policy)
     val baseString = stringResource(
         id = L10nR.string.check_phone_terms_text,
         termsOfServiceString,
