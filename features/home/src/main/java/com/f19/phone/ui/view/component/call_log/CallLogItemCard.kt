@@ -5,6 +5,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.f19.call.model.RecentCall
+import com.f19.designsystem.constants.AppConstants
 import fzPoppins
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.toProfileTypeCode
@@ -46,6 +48,17 @@ import com.f19.view_profile.ui.state.typeCode
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
+import coil.request.ImageRequest
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -67,6 +80,7 @@ fun CallLogItemCard(
     }
 
     val type = entry.classification.toProfileTypeCode()
+    var loadFailed by remember { mutableStateOf(false) }
 
     Row(
         Modifier
@@ -103,10 +117,21 @@ fun CallLogItemCard(
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(48.dp)
-                            .clip(CircleShape)
+                            .clip(CircleShape),
+                        onError = {loadFailed=true}
                     )
+                    if (loadFailed) {
+                        AsyncImage(
+                            model = AppConstants.BackEndUrl+entry.profileUri,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .clip(CircleShape)
+                        )
+                    }
                 }
-            } else {
+            } else if(type in setOf(2, 3, 4)) {
                 LoadingRingAnimation(
                     isLoading = isLoading
                 ) {
@@ -122,17 +147,18 @@ fun CallLogItemCard(
                             modifier = Modifier
                                 .size(48.dp),
                         )
-                    } else {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                            modifier = Modifier
-                                .size(48.dp),
-                        ) {
-                            Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                                Text(entry.name.firstOrNull()?.toString() ?: "?")
-                            }
-                        }
+                    }
+                }
+            }
+            else{
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                    modifier = Modifier
+                        .size(48.dp),
+                ) {
+                    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                        Text(entry.name.firstOrNull()?.toString() ?: "?")
                     }
                 }
             }
@@ -165,44 +191,6 @@ fun CallLogItemCard(
                                 ),
                             )
                         )
-//                        Spacer(Modifier.width(8.dp))
-//                        Badge(
-//                            containerColor = Color(0x1FE82B2E),
-//                            contentColor = Color.White
-//                        ) {
-//                            Text(
-//                                "Lừa đảo",
-//                                modifier = Modifier.padding(horizontal = 7.dp),
-//                                style = TextStyle(
-//                                    fontSize = 12.sp,
-//                                    lineHeight = 16.sp,
-//                                    fontFamily = fzPoppins,
-//                                    fontWeight = FontWeight(400),
-//                                    color = Color(0xFFE23744),
-//
-//                                    )
-//                            )
-//                        }
-//                        if (entry.isFraud) {
-//                            Spacer(Modifier.width(8.dp))
-//                            Badge(
-//                                containerColor = Color(0x1FE82B2E),
-//                                contentColor = Color.White
-//                            ) {
-//                                Text(
-//                                    "Lừa đảo",
-//                                    modifier = Modifier.padding(horizontal = 7.dp),
-//                                    style = TextStyle(
-//                                        fontSize = 12.sp,
-//                                        lineHeight = 16.sp,
-//                                        fontFamily = fzPoppins,
-//                                        fontWeight = FontWeight(400),
-//                                        color = Color(0xFFE23744),
-//
-//                                        )
-//                                )
-//                            }
-//                        }
                     }
                     Spacer(Modifier.height(4.dp))
                     Row(

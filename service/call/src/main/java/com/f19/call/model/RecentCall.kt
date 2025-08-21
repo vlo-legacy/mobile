@@ -34,6 +34,7 @@ data class RecentCall(
     val position: String? = null,
     val companyAddress: String? = null,
     val companyWebsite: String? = null,
+    val profileUri: String? = null,
 ) : CallLogItem() {
     fun doesContainPhoneNumber(text: String): Boolean {
         return if (text.toIntOrNull() != null) {

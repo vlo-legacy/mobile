@@ -657,7 +657,7 @@ fun PhoneScreen(
                 } else {
                     LazyColumn(
                     ) {
-                        items(state.blockContactsVlo, key = { it.id }) { log ->
+                        items(state.blockContactsVlo, key = { it.primaryPhone!! }) { log ->
                             BlockContactCard(
                                 blockedNumber = log,
                                 actionClick = {
