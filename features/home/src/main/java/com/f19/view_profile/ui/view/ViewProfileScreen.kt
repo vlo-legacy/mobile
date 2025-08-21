@@ -171,7 +171,7 @@ fun ViewProfileScreen(
                             .fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-//                    IconButton(onClick = { navController.popBackStack() }) {
+//                    IconButton(onClick = { navController.navigateUp() }) {
 //                        Icon(
 //                            painter = painterResource(id = R.drawable.ic_back),
 //                            contentDescription = "Back",
@@ -187,7 +187,7 @@ fun ViewProfileScreen(
                             } else {
                                 Log.d("HIASS AEM popBackStack", fromDialog.toString())
                                 // Nếu không, back bình thường
-                                navController.popBackStack()
+                                navController.navigateUp()
                             }
                         }) {
                             Icon(

@@ -112,7 +112,7 @@ fun ReportPhoneLogScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = {
-                        navController.popBackStack()
+                        navController.navigateUp()
                     }) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_back),

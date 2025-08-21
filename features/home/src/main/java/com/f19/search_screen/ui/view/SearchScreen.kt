@@ -218,7 +218,7 @@ fun SearchScreen(
                         leadingIcon = {
                             IconButton(
                                 onClick = {
-                                    navController.popBackStack()
+                                    navController.navigateUp()
                                 },
                                 modifier = Modifier.size(32.dp)
                             ) {

@@ -155,7 +155,7 @@ fun MessageNavHost(navController: NavHostController, viewModel: MessageViewModel
                 }
             } else {
                 Log.e("MessageNavHost", "threadId rỗng, đóng Activity")
-                navController.popBackStack()
+                navController.navigateUp()
             }
         }
         composable(
@@ -172,7 +172,7 @@ fun MessageNavHost(navController: NavHostController, viewModel: MessageViewModel
                 MessageRouter(navController = navController, threadId = threadIdArg, viewModel = viewModel, isFromDeepLink = isFromDeepLink, isFromNotification = isFromNotification)
             } else {
                 Log.e("MessageNavHost", "threadId không hợp lệ, quay lại")
-                navController.popBackStack()
+                navController.navigateUp()
             }
         }
     }
