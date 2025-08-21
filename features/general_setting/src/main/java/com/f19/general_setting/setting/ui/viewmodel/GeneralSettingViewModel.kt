@@ -6,6 +6,7 @@ import android.content.Intent
 import android.media.RingtoneManager
 import android.provider.Settings
 import android.util.Log
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
@@ -18,6 +19,7 @@ import com.f19.domain.usecase.user.GetProfileUseCase
 import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.state.GeneralSettingState
+import com.f19.local.key.AppKey
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.response.DeleteAccountParam
 import com.f19.model.response.DeleteTokenResponse
@@ -227,6 +229,8 @@ class GeneralSettingViewModel @Inject constructor(
                 viewModelScope.launch {
                     try {
                         userSettingRepository.clearSessionToken()
+                        val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
+                        prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, false) }
                         _state.update {
                             it.copy(
                                 isLoading = false,

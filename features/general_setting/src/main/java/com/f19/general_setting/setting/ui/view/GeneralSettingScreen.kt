@@ -28,6 +28,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
 import com.f19.general_setting.setting.ui.view.widget.SettingItem
@@ -114,360 +115,221 @@ fun GeneralSettingScreen(
                 }
             }
         }
+
+        // ====== NỘI DUNG CHÍNH ======
         Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = "Cài đặt chung",
-                            style = TextStyle(
-                                fontSize = 18.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(500),
-                                color = Color(0xFF333333),
-                                letterSpacing = 0.25.sp,
-                            )
+            modifier = Modifier.fillMaxSize()
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFFFFFFFF))
+            ) {
+                Spacer(modifier = Modifier.height(DeviceUtils.statusBarHeight() + 11.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFFFFFFFF))
+                        .padding(horizontal = 16.dp)
+                        .height(IntrinsicSize.Min),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Text(
+                        text = "Cài đặt chung",
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFF333333),
+                            letterSpacing = 0.25.sp,
                         )
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.White,
-                        titleContentColor = Color(0xFF333333)
                     )
-                )
-            },
-            content = { paddingValues ->  // ← paddingValues
-                Column(
+                }
+
+                Spacer(modifier = Modifier.height(19.dp))
+
+                LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(paddingValues)
-                        .imePadding(),
-                    verticalArrangement = Arrangement.SpaceBetween
+                        .padding(bottom = paddingValues.calculateBottomPadding())
+                        .weight(1f),
                 ) {
-                    // PHẦN 1: Danh sách các setting items
-                    Box(modifier = Modifier.weight(1f)) {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(
-                                top = 16.dp
-                            )
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .clickable {
+                                    viewModel.onEvent(GeneralSettingEvent.MyProfileClicked, navController)
+                                }
+                                .padding(horizontal = 24.dp)
                         ) {
-                            item {
+                            Row(
+                                modifier = Modifier
+                                    .border(
+                                        width = 1.dp,
+                                        color = Color(0x1A000000),
+                                        shape = RoundedCornerShape(size = 15.dp)
+                                    )
+                                    .fillMaxWidth()
+                                    .height(88.dp)
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(17.dp, Alignment.Start),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
                                 Box(
                                     modifier = Modifier
-                                        .clickable {
-                                            viewModel.onEvent(
-                                                GeneralSettingEvent.MyProfileClicked,
-                                                navController
-                                            )
-                                        }
-                                        .padding(horizontal = 24.dp)
+                                        .border(
+                                            width = 1.dp,
+                                            color = Color(0xFF24A85D),
+                                            shape = CircleShape
+                                        )
+                                        .size(56.dp),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    Row(
+                                    AsyncImage(
+                                        model = "$BackEndUrl${state.userProfileResponse?.data?.avatarUrl}",
+                                        contentDescription = "Avatar",
+                                        contentScale = ContentScale.Fit,
+                                        placeholder = painterResource(R.drawable.user_default),
+                                        error = painterResource(R.drawable.user_default),
                                         modifier = Modifier
-                                            .border(
-                                                width = 1.dp,
-                                                color = Color(0x1A000000),
-                                                shape = RoundedCornerShape(size = 15.dp)
-                                            )
-                                            .fillMaxWidth()
-                                            .height(88.dp)
-                                            .padding(16.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(
-                                            17.dp,
-                                            Alignment.Start
-                                        ),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .border(
-                                                    width = 1.dp,
-                                                    color = Color(0xFF24A85D),
-                                                    shape = CircleShape
-                                                )
-                                                .size(56.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            AsyncImage(
-                                                model = "$BackEndUrl${state.userProfileResponse?.data?.avatarUrl}",
-                                                contentDescription = "Avatar",
-                                                contentScale = ContentScale.Fit,
-                                                placeholder = painterResource(R.drawable.user_default),
-                                                error = painterResource(R.drawable.user_default),
-                                                modifier = Modifier
-                                                    .fillMaxSize()
-                                                    .clip(CircleShape)
-                                            )
-                                        }
-                                        Column {
-                                            Text(
-                                                text = state.userProfileResponse?.data?.name
-                                                    ?: "Chưa xác định",
-                                                style = TextStyle(
-                                                    fontSize = 20.sp,
-                                                    lineHeight = 26.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(600),
-                                                    color = Color(0xFF131313)
-                                                )
-                                            )
-                                            Spacer(modifier = Modifier.height(4.dp))
-                                            Row {
-                                                Text(
-                                                    text = state.userProfileResponse?.data?.phoneNumber
-                                                        ?: "Chưa xác định",
-                                                    style = TextStyle(
-                                                        fontSize = 14.sp,
-                                                        lineHeight = 20.sp,
-                                                        fontFamily = fzPoppins,
-                                                        fontWeight = FontWeight(400),
-                                                        color = Color(0xFF595959)
-                                                    )
-                                                )
-                                                Image(
-                                                    modifier = Modifier
-                                                        .padding(start = 8.dp)
-                                                        .size(16.dp),
-                                                    painter = painterResource(id = R.drawable.ic_select),
-                                                    contentDescription = "",
-                                                )
-                                            }
-                                        }
-                                        Spacer(modifier = Modifier.weight(1f))
-                                        Image(
-                                            painter = painterResource(id = R.drawable.ic_arrow_right),
-                                            contentDescription = "",
-                                            modifier = Modifier.size(16.dp)
+                                            .fillMaxSize()
+                                            .clip(CircleShape)
+                                    )
+                                }
+                                Column {
+                                    Text(
+                                        text = state.userProfileResponse?.data?.name ?: "Chưa xác định",
+                                        style = TextStyle(
+                                            fontSize = 20.sp,
+                                            lineHeight = 26.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(600),
+                                            color = Color(0xFF131313)
                                         )
-                                    }
-                                }
-                            }
-
-                            item {
-                                SettingItemContactRequest(
-                                    "Yêu cầu liên lạc",
-                                    R.drawable.ic_contact_request,
-                                    state.contactRequestResponse
-                                ) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.ContactRequest,
-                                        navController
                                     )
-                                }
-                            }
-                            item {
-                                SettingItem("Cuộc gọi", R.drawable.ic_call) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.CallClicked,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem("Tin nhắn", R.drawable.messages) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.MessageClicked,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem("Chặn", R.drawable.ic_block) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.CallClicked,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem(
-                                    "Ngôn ngữ",
-                                    R.drawable.ic_language
-                                ) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.ChangeLanguageClicked,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem(
-                                    "Âm lượng",
-                                    R.drawable.ic_volume
-                                ) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.VolumeClicked,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem(
-                                    "Nhạc chuông",
-                                    R.drawable.ic_ring_tone
-                                ) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.RingtoneClicked,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem("Thông báo", R.drawable.ic_bell) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.NotificationClicked,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem(
-                                    "Liên hệ hỗ trợ",
-                                    R.drawable.ic_support
-                                ) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.SupportClicked,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem(
-                                    "Chia sẻ với bạn bè",
-                                    R.drawable.ic_share_3
-                                ) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.ShareClicked,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem(
-                                    "Ai đang tìm kiếm tôi",
-                                    R.drawable.ic_eye
-                                ) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.SearchRegistrationClicked,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem(
-                                    "Quản lý danh sách đen STK",
-                                    R.drawable.ic_card
-                                ) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.ManageSTKClicked,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem(
-                                    "Chính sách bảo mật",
-                                    R.drawable.ic_sercurity
-                                ) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.PrivacyPolicy,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem(
-                                    "Điều khoản sử dụng",
-                                    R.drawable.ic_book
-                                ) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.TermsOfService,
-                                        navController
-                                    )
-                                }
-                            }
-                            item {
-                                SettingItem(
-                                    "Hướng dẫn sử dụng VLO",
-                                    R.drawable.ic_user_manual
-                                ) {
-                                    viewModel.onEvent(
-                                        GeneralSettingEvent.UserGuide,
-                                        navController
-                                    )
-                                }
-                            }
-
-                            // Mở sheet XÓA TÀI KHOẢN
-                            item {
-                                SettingItem("Xóa tài khoản", R.drawable.ic_delete_user) {
-                                    activeSheet = SheetType.Delete
-                                }
-                            }
-
-                            item { Spacer(modifier = Modifier.height(24.dp)) }
-
-                            // Mở sheet ĐĂNG XUẤT
-                            item {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { activeSheet = SheetType.Logout }
-                                        .height(56.dp)
-                                        .padding(horizontal = 24.dp)
-                                        .background(
-                                            color = Color(0xFFEFEFEF),
-                                            shape = RoundedCornerShape(size = 100.dp)
-                                        )
-                                        .padding(vertical = 16.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxSize(),
-                                        horizontalArrangement = Arrangement.Center,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Row {
                                         Text(
-                                            text = "Đăng xuất",
+                                            text = state.userProfileResponse?.data?.phoneNumber
+                                                ?: "Chưa xác định",
                                             style = TextStyle(
-                                                fontSize = 16.sp,
-                                                lineHeight = 24.sp,
+                                                fontSize = 14.sp,
+                                                lineHeight = 20.sp,
                                                 fontFamily = fzPoppins,
-                                                fontWeight = FontWeight(600),
-                                                color = Color(0xFF212121)
+                                                fontWeight = FontWeight(400),
+                                                color = Color(0xFF595959)
                                             )
                                         )
                                         Image(
                                             modifier = Modifier
                                                 .padding(start = 8.dp)
                                                 .size(16.dp),
-                                            painter = painterResource(id = R.drawable.ic_log_out),
+                                            painter = painterResource(id = R.drawable.ic_select),
                                             contentDescription = "",
                                         )
                                     }
                                 }
-                            }
-
-                            item { Spacer(modifier = Modifier.height(40.dp)) }
-
-                            // Snackbar logic của bạn (nếu cần)
-                            item {
-                                LaunchedEffect(state.error) {
-                                    state.error?.let {
-                                        viewModel.clearMessage()
-                                    }
-                                }
-                                LaunchedEffect(state.successMessage) {
-                                    state.successMessage?.let {
-                                        viewModel.clearMessage()
-                                    }
-                                }
+                                Spacer(modifier = Modifier.weight(1f))
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_arrow_right),
+                                    contentDescription = "",
+                                    modifier = Modifier.size(16.dp)
+                                )
                             }
                         }
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                    item { SettingItem("Chặn cuộc gọi", R.drawable.ic_block_call) { viewModel.onEvent(GeneralSettingEvent.CallClicked, navController) } }
+                    item { SettingItem("Tin nhắn", R.drawable.messages) { viewModel.onEvent(GeneralSettingEvent.MessageClicked, navController) } }
+                    item { SettingItem("Thông báo", R.drawable.ic_bell) { viewModel.onEvent(GeneralSettingEvent.NotificationClicked, navController) } }
+                    item { SettingItem("Âm lượng & Nhạc chuông", R.drawable.ic_volume) { viewModel.onEvent(GeneralSettingEvent.VolumeClicked, navController) } }
+                    item {
+                        SettingItemContactRequest(
+                            "Yêu cầu liên lạc",
+                            R.drawable.ic_contact_request,
+                            state.contactRequestResponse
+                        ) {
+                            viewModel.onEvent(GeneralSettingEvent.ContactRequest, navController)
+                        }
+                    }
+                    item { SettingItem("Ai đang tìm kiếm tôi", R.drawable.ic_eye) { viewModel.onEvent(GeneralSettingEvent.SearchRegistrationClicked, navController) } }
+                    item { SettingItem("Quản lý danh sách đen STK", R.drawable.ic_card) { viewModel.onEvent(GeneralSettingEvent.ManageSTKClicked, navController) } }
+                    item { SettingItem("Ngôn ngữ", R.drawable.ic_language) { viewModel.onEvent(GeneralSettingEvent.ChangeLanguageClicked, navController) } }
+                    item { SettingItem("Hướng dẫn sử dụng VLO", R.drawable.ic_user_manual) { viewModel.onEvent(GeneralSettingEvent.UserGuide, navController) } }
+                    item { SettingItem("Liên hệ hỗ trợ", R.drawable.ic_support) { viewModel.onEvent(GeneralSettingEvent.SupportClicked, navController) } }
+                    item { SettingItem("Chia sẻ với bạn bè", R.drawable.ic_share_3) { viewModel.onEvent(GeneralSettingEvent.ShareClicked, navController) } }
+                    item { SettingItem("Chính sách bảo mật", R.drawable.ic_sercurity) { viewModel.onEvent(GeneralSettingEvent.PrivacyPolicy, navController) } }
+                    item { SettingItem("Điều khoản sử dụng", R.drawable.ic_book) { viewModel.onEvent(GeneralSettingEvent.TermsOfService, navController) } }
 
-                        // PHẦN 2: Có thể thêm các action buttons ở đây nếu cần
+
+                    // Mở sheet XÓA TÀI KHOẢN
+                    item {
+                        SettingItem("Xóa tài khoản", R.drawable.ic_delete_user) {
+                            activeSheet = SheetType.Delete
+                        }
+                    }
+
+                    item { Spacer(modifier = Modifier.height(24.dp)) }
+
+                    // Mở sheet ĐĂNG XUẤT
+                    item {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { activeSheet = SheetType.Logout }
+                                .height(56.dp)
+                                .padding(horizontal = 24.dp)
+                                .background(
+                                    color = Color(0xFFEFEFEF),
+                                    shape = RoundedCornerShape(size = 100.dp)
+                                )
+                                .padding(vertical = 16.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Đăng xuất",
+                                    style = TextStyle(
+                                        fontSize = 16.sp,
+                                        lineHeight = 24.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(600),
+                                        color = Color(0xFF212121)
+                                    )
+                                )
+                                Image(
+                                    modifier = Modifier
+                                        .padding(start = 8.dp)
+                                        .size(16.dp),
+                                    painter = painterResource(id = R.drawable.ic_log_out),
+                                    contentDescription = "",
+                                )
+                            }
+                        }
+                    }
+
+                    item { Spacer(modifier = Modifier.height(40.dp)) }
+
+                    // Snackbar logic của bạn (nếu cần)
+                    item {
+                        LaunchedEffect(state.error) {
+                            state.error?.let {
+                                viewModel.clearMessage()
+                            }
+                        }
+                        LaunchedEffect(state.successMessage) {
+                            state.successMessage?.let {
+                                viewModel.clearMessage()
+                            }
+                        }
                     }
                 }
             }
-        )
+        }
     }
 }

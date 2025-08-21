@@ -41,7 +41,7 @@ fun AddFavoriteContactScreen(
 
     LaunchedEffect(uiState.success) {
         if (uiState.success) {
-            navController.popBackStack()
+            navController.navigateUp()
         }
     }
 
@@ -64,7 +64,7 @@ fun AddFavoriteContactScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Quay lại"

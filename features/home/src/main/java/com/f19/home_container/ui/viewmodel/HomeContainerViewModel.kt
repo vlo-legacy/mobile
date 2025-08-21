@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import android.util.Base64
 import android.os.Build
+import android.provider.Settings
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.blockContactDB
 import com.f19.call.extensions.foregroundStartService
@@ -32,6 +33,7 @@ import com.f19.call.handler.ImportSpamForegroundService
 import com.f19.common.utils.HashUtils
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.domain.usecase.user.NotificationUseCase
+import com.f19.local.key.AppKey
 import com.f19.local.model.BlockContactEntity
 import com.f19.local.repository.BlockContactRepository
 import com.f19.model.response.FCMParam
@@ -41,7 +43,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import java.security.MessageDigest
 import java.util.UUID
+import androidx.core.content.edit
 
 @HiltViewModel
 class HomeContainerViewModel @Inject constructor(
@@ -147,7 +151,7 @@ class HomeContainerViewModel @Inject constructor(
             )
             viewModelScope.launch {
                 val phone = blockContactRepository.getBlockStatusForPhones(phones)
-                Log.d("SpamList", phone.toString(),)
+                Log.d("SpamList", phone.toString())
             }
         } catch (e: Exception) {
             Log.e("SpamList", "Error parsing spam list", e)
@@ -299,8 +303,8 @@ class HomeContainerViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 // Only run once per install
-                val prefs = context.getSharedPreferences("notification_prefs", Context.MODE_PRIVATE)
-                val alreadyInitialized = prefs.getBoolean("notification_initialized", false)
+                val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
+                val alreadyInitialized = prefs.getBoolean(AppKey.NOTIFICATION_FCM, false)
                 if (alreadyInitialized) {
                     Log.d("HomeContainerViewModel", "Notification already initialized, skipping")
                     return@launch
@@ -319,7 +323,7 @@ class HomeContainerViewModel @Inject constructor(
                     onSuccess = { response ->
                         Log.d("HomeContainerViewModel", "Notification API call successful: ${response.message}")
                         // Mark as initialized so we won't call it again until app reinstall
-                        prefs.edit().putBoolean("notification_initialized", true).apply()
+                        prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, true) }
                     },
                     onFailure = { throwable ->
                         Log.e("HomeContainerViewModel", "Notification API call failed: ${throwable.message}")
@@ -346,16 +350,7 @@ class HomeContainerViewModel @Inject constructor(
     }
 
     private fun getDeviceId(): String {
-        // Generate a unique device ID or use existing one from SharedPreferences
-        val prefs = context.getSharedPreferences("device_prefs", Context.MODE_PRIVATE)
-        var deviceId = prefs.getString("device_id", null)
-        
-        if (deviceId == null) {
-            deviceId = UUID.randomUUID().toString()
-            prefs.edit().putString("device_id", deviceId).apply()
-        }
-        
-        return deviceId
+        return Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID)
     }
 
     private fun getSessionId(): String {

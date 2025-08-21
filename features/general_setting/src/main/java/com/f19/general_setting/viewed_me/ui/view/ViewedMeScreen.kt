@@ -102,7 +102,7 @@ fun ViewedMeScreen(
                     Box(
                         modifier = Modifier
                             .size(32.dp)
-                            .clickable { navController.popBackStack() },
+                            .clickable { navController.navigateUp() },
                         contentAlignment = Alignment.Center
                     ) {
                         Image(

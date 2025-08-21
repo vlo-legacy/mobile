@@ -42,6 +42,7 @@ import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
 import com.f19.designsystem.components.card.InfoListItem
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.diler_screen.ui.view.compose.SimSelectionDialog
 import com.f19.model.response.PhoneNumberInfo
 import com.f19.search_phone_detail.ui.viewmodel.SearchPhoneDetailViewModel
@@ -97,7 +98,7 @@ fun SearchPhoneDetailScreen(
                     iconColor = Color.Black,
                     iconPainter = painterResource(id = R.drawable.ic_back),
                     iconContentDescription = "Quay lại",
-                    onIconClick = { navController.popBackStack() }
+                    onIconClick = { navController.navigateUp() }
                 )
             }
         ) { innerPadding ->
@@ -113,14 +114,13 @@ fun SearchPhoneDetailScreen(
                 ) {
                     Box(
                         modifier = Modifier
-//                            .size(96.dp)
+                            .size(90.dp)
                             .clip(CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (uiState.dataViewProfile?.avatarUrl?.isNotEmpty() ?: "".isNotEmpty()) {
+                        if (uiState.dataViewProfile?.avatarUrl?.isNotEmpty() == true) {
                             AsyncImage(
-                                model = "https://api6-vlo.osdev.cloud${uiState.dataViewProfile?.avatarUrl}"
-                                    ?: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
+                                model = "${BackEndUrl}${uiState.dataViewProfile?.avatarUrl}",
                                 contentDescription = "Avatar",
                                 contentScale = ContentScale.Fit,
                                 placeholder = painterResource(R.drawable.user_default),
@@ -137,7 +137,8 @@ fun SearchPhoneDetailScreen(
                                     Color(0xFFE23744)
                                 } else {
                                     Color.Gray
-                                }
+                                },
+                                modifier = Modifier.size(90.dp)
                             )
                         }
                     }

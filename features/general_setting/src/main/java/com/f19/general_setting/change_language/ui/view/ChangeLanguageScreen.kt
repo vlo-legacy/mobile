@@ -31,7 +31,7 @@ fun ChangeLanguageScreen(
     // Handle messages - auto navigate back on success
     LaunchedEffect(state.successMessage) {
         state.successMessage?.let {
-            navController.popBackStack()
+            navController.navigateUp()
         }
     }
 
@@ -50,7 +50,7 @@ fun ChangeLanguageScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.popBackStack() }) {
+                    IconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back"
