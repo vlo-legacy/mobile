@@ -45,6 +45,7 @@ import fzPoppins
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.toProfileTypeCode
 import com.f19.view_profile.ui.state.typeCode
+import com.f19.phone.ui.view.component.call_log.LoadingRingAnimation
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -151,14 +152,18 @@ fun CallLogItemCard(
                 }
             }
             else{
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-                    modifier = Modifier
-                        .size(48.dp),
+                LoadingRingAnimation(
+                    isLoading = isLoading
                 ) {
-                    Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                        Text(entry.name.firstOrNull()?.toString() ?: "?")
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                        modifier = Modifier
+                            .size(48.dp),
+                    ) {
+                        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                            Text(entry.name.firstOrNull()?.toString() ?: "?")
+                        }
                     }
                 }
             }

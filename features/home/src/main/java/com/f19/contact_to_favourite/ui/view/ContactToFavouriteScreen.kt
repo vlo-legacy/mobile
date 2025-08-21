@@ -141,7 +141,8 @@ fun ContactToFavouriteScreen(
                                     contact,
                                     {
                                         viewModel.onEvent(ContactToFavouriteEvent.OnContactClick(contact))
-                                    }
+                                    },
+                                    isInVlo = false
                                 )
                             }
                         }

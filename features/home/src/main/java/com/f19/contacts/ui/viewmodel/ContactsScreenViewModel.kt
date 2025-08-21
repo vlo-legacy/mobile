@@ -12,11 +12,13 @@ import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
+import com.f19.call.model.contacts.Contact
 import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.RecentCall
 import com.f19.contacts.ui.state.ContactsScreenState
 import com.f19.contacts.ui.state.Seg
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
+import com.f19.local.repository.ProfileLocalRepository
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
 import com.f19.model.response.GetBlockedContactsResponse
@@ -36,6 +38,7 @@ import kotlin.text.ifEmpty
 class ContactsScreenViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
+    private val profileLocalRepository: ProfileLocalRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ContactsScreenState())
@@ -46,6 +49,10 @@ class ContactsScreenViewModel @Inject constructor(
 
     private val _selectionMode = MutableStateFlow(false)
     val selectionMode = _selectionMode.asStateFlow()
+
+    // Map để lưu trữ thông tin profile cho từng contact
+    private val _contactProfileMap = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    val contactProfileMap = _contactProfileMap.asStateFlow()
 
     val sectionMap = mutableMapOf<Char, Int>()
 
@@ -101,6 +108,9 @@ class ContactsScreenViewModel @Inject constructor(
 //            }
 
             buildSectionMap()
+            
+            // Kiểm tra profile cho tất cả contacts
+            checkProfilesForContacts(allContacts)
         }
     }
 
@@ -210,6 +220,36 @@ class ContactsScreenViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = false) }
             }
         }
+    }
+
+    /**
+     * Kiểm tra profile cho danh sách contacts
+     */
+    private fun checkProfilesForContacts(contacts: List<Contact>) {
+        viewModelScope.launch {
+            try {
+                val profileMap = mutableMapOf<String, Boolean>()
+                
+                for (contact in contacts) {
+                    val phoneNumber = contact.phoneNumbers.firstOrNull()?.value ?: continue
+                    val hasProfile = profileLocalRepository.getProfileByPhoneNumber(phoneNumber) != null
+                    profileMap[phoneNumber] = hasProfile
+                }
+                
+                _contactProfileMap.update { profileMap }
+                Log.d("ContactsScreenViewModel", "Checked profiles for ${contacts.size} contacts, found ${profileMap.values.count { it }} profiles")
+                
+            } catch (e: Exception) {
+                Log.e("ContactsScreenViewModel", "Error checking profiles for contacts", e)
+            }
+        }
+    }
+
+    /**
+     * Kiểm tra profile cho một contact cụ thể
+     */
+    fun checkProfileForContact(phoneNumber: String): Boolean {
+        return _contactProfileMap.value[phoneNumber] ?: false
     }
 
     fun blockSelected() {

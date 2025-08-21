@@ -332,6 +332,9 @@ fun ContactsScreen(
 
                                 // Danh sách liên hệ trong nhóm
                                 items(contacts, key = { it.id }) { contact ->
+                                    val phoneNumber = contact.phoneNumbers.firstOrNull()?.value ?: ""
+                                    val hasProfile = viewModel.checkProfileForContact(phoneNumber)
+                                    
                                     ContactCard(
                                         contact,
                                         {
@@ -341,7 +344,8 @@ fun ContactsScreen(
                                                     "false"
                                                 )
                                             )
-                                        }
+                                        },
+                                        isInVlo = hasProfile
                                     )
                                 }
                             }

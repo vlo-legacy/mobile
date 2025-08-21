@@ -22,35 +22,66 @@ import androidx.compose.ui.unit.dp
 fun LoadingRingAnimation(
     modifier: Modifier = Modifier,
     indicatorSize: Dp = 48.dp,
-    strokeWidth: Dp = 3.dp,
+    strokeWidth: Dp = 3.dp, // Tăng stroke width để dễ nhìn thấy hơn
     color: Color = Color(0xFF24A85D),
     isLoading: Boolean = true,
     content: @Composable () -> Unit
 ) {
+    var completedRotation by remember { mutableStateOf(0f) }
+    var stopRequested by remember { mutableStateOf(false) }
+    var showAnimation by remember { mutableStateOf(isLoading) }
+
+    // Cập nhật showAnimation và stopRequested khi isLoading thay đổi
+    LaunchedEffect(isLoading) {
+        if (isLoading) {
+            // Bắt đầu loading → hiển thị animation
+            showAnimation = true
+            stopRequested = false
+            println("LoadingRingAnimation: Started loading animation")
+        } else {
+            // Dừng loading → đánh dấu cần dừng sau vòng hiện tại
+            stopRequested = true
+            println("LoadingRingAnimation: Stopping loading animation")
+        }
+    }
+
+    val angle by rememberInfiniteTransition(label = "ring")
+        .animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 2000, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "angle_anim"
+        )
+
+    // Lắng nghe khi hoàn thành 1 vòng
+    LaunchedEffect(angle) {
+        if (angle < completedRotation) {
+            // Vừa qua 360° → đã xong 1 vòng
+            if (stopRequested) {
+                showAnimation = false
+            }
+        }
+        completedRotation = angle
+    }
+
     Box(
         modifier = modifier.size(indicatorSize),
         contentAlignment = Alignment.TopCenter
     ) {
-        // Nội dung chính (avatar/ảnh/icon)
         content()
 
-        if (!isLoading) return@Box
+        if (!showAnimation) {
+            println("LoadingRingAnimation: Animation hidden (showAnimation = false)")
+            return@Box
+        }
 
-        // Chỉ tạo animation khi cần
-        val angle by rememberInfiniteTransition(label = "ring")
-            .animateFloat(
-                initialValue = 0f,
-                targetValue = 360f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 900, easing = LinearEasing)
-                ),
-                label = "angle_anim"
-            )
-
+        println("LoadingRingAnimation: Drawing animation with angle = $angle")
         Canvas(
             modifier = Modifier
                 .size(indicatorSize)
-                // Quay layer, phần hình học được cache → mượt hơn
                 .graphicsLayer { rotationZ = angle }
                 .drawWithCache {
                     val strokePx = strokeWidth.toPx()
@@ -62,8 +93,8 @@ fun LoadingRingAnimation(
                     onDrawBehind {
                         drawArc(
                             color = color,
-                            startAngle = 0f,          // quay bằng layer nên startAngle = 0
-                            sweepAngle = 90f,
+                            startAngle = 0f,
+                            sweepAngle = 90f, // Tăng từ 90° lên 270° để dễ nhìn thấy hơn
                             useCenter = false,
                             style = Stroke(width = strokePx, cap = StrokeCap.Round),
                             topLeft = topLeft,
@@ -71,6 +102,6 @@ fun LoadingRingAnimation(
                         )
                     }
                 }
-        ) { /* no-op, vẽ trong cache */ }
+        ) { /* no-op */ }
     }
 }

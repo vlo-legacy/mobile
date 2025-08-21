@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -33,7 +34,7 @@ import fzPoppins
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ContactCard(contact: Contact, onDetail: () -> Unit) {
+fun ContactCard(contact: Contact, onDetail: () -> Unit,isInVlo :Boolean) {
     Column(modifier = Modifier.clickable { onDetail() }) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             Spacer(Modifier.width(20.dp))
@@ -47,23 +48,36 @@ fun ContactCard(contact: Contact, onDetail: () -> Unit) {
                         .clip(CircleShape)
                 )
             }else{
-                // Avatar tròn với chữ cái đầu tiên
                 Box(
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFFE8E8E8)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = contact.name.firstOrNull()?.uppercase() ?: "?",
-                        style = TextStyle(
-                            fontSize = 20.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(600),
-                            color = Color(0xFF666666)
+
+                ){
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFFE8E8E8)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = contact.name.firstOrNull()?.uppercase() ?: "?",
+                            style = TextStyle(
+                                fontSize = 20.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(600),
+                                color = Color(0xFF666666)
+                            )
                         )
-                    )
+                    }
+                    if (isInVlo) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_logo_small), // ảnh bạn up lên
+                            contentDescription = "Verified",
+                            modifier = Modifier
+                                .size(20.dp)
+                                .align(Alignment.BottomEnd)
+                                .offset(y = 6.dp, x = 3.dp)
+                        )
+                    }
                 }
             }
             
