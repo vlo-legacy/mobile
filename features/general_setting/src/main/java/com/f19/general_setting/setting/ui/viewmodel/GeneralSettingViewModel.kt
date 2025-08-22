@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getRegionAuto
 import com.f19.common.constants.Destination
+import com.f19.common.utils.AppConstant
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.search.GetContactRequestUseCase
 import com.f19.domain.usecase.user.DeleteAccountUseCase
@@ -38,6 +39,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import androidx.core.net.toUri
 
 @HiltViewModel
 class GeneralSettingViewModel @Inject constructor(
@@ -316,21 +318,11 @@ class GeneralSettingViewModel @Inject constructor(
             }
 
             is GeneralSettingEvent.SupportClicked -> {
-                navController?.let { controller ->
-                    val phoneNumber = "0386113225"
-                    val callIntent = Intent(Intent.ACTION_CALL).apply {
-                        data = android.net.Uri.parse("tel:$phoneNumber")
-                    }
-                    try {
-                        controller.context.startActivity(callIntent)
-                        Log.d("SupportCall", "Initiating call to: $phoneNumber")
-                    } catch (e: Exception) {
-                        Log.e("SupportCallError", "Error initiating call: ${e.message}")
-                        _state.update { it.copy(error = "Không thể thực hiện cuộc gọi. Vui lòng thử lại!") }
-                    }
-                } ?: run {
-                    _state.update { it.copy(error = "Không thể thực hiện cuộc gọi: navController null") }
+                val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+                    data = "mailto:${AppConstant.SUPPORT_EMAIL}".toUri()
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) // Thêm cờ này
                 }
+                context.startActivity(intent)
             }
         }
     }
@@ -339,7 +331,6 @@ class GeneralSettingViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             getProfileUseCase.execute().onSuccess { response ->
-                Log.d("GeneralSettingViewModel", "API Response: $response")
                 if (response.success) {
                     val country=context.getRegionAuto(response.data?.phoneNumber.toString())
                     context.baseConfig.userCountryVlo=country

@@ -37,6 +37,12 @@ import com.f19.general_setting.setting.ui.viewmodel.GeneralSettingViewModel
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
+import androidx.compose.ui.platform.LocalContext
+import com.f19.call.extensions.getRegionAuto
+import com.f19.local.key.AppKey
+import android.content.Context
+import android.util.Log
+import com.f19.common.utils.PhoneUtil
 
 private enum class SheetType { Logout, Delete }
 
@@ -48,6 +54,7 @@ fun GeneralSettingScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
 
     // 1 sheet cho mọi trường hợp
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -177,11 +184,6 @@ fun GeneralSettingScreen(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .border(
-                                            width = 1.dp,
-                                            color = Color(0xFF24A85D),
-                                            shape = CircleShape
-                                        )
                                         .size(56.dp),
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -189,28 +191,37 @@ fun GeneralSettingScreen(
                                         model = "$BackEndUrl${state.userProfileResponse?.data?.avatarUrl}",
                                         contentDescription = "Avatar",
                                         contentScale = ContentScale.Fit,
-                                        placeholder = painterResource(R.drawable.user_default),
-                                        error = painterResource(R.drawable.user_default),
+                                        placeholder = painterResource(R.drawable.ic_avatar),
+                                        error = painterResource(R.drawable.ic_avatar),
                                         modifier = Modifier
                                             .fillMaxSize()
                                             .clip(CircleShape)
                                     )
                                 }
                                 Column {
-                                    Text(
-                                        text = state.userProfileResponse?.data?.name ?: "Chưa xác định",
-                                        style = TextStyle(
-                                            fontSize = 20.sp,
-                                            lineHeight = 26.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(600),
-                                            color = Color(0xFF131313)
+
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(
+                                            text = state.userProfileResponse?.data?.name ?: "Chưa xác định",
+                                            style = TextStyle(
+                                                fontSize = 20.sp,
+                                                lineHeight = 26.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(600),
+                                                color = Color(0xFF131313)
+                                            )
                                         )
-                                    )
+                                    }
+
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Row {
+                                        val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
+                                        val countryCode = prefs.getString(AppKey.COUNTRY_CODE, "VN") ?: "VN"
                                         Text(
-                                            text = state.userProfileResponse?.data?.phoneNumber
+                                            text = PhoneUtil.formatPhoneToLocal(state.userProfileResponse?.data?.phoneNumber ?:"",countryCode, )
                                                 ?: "Chưa xác định",
                                             style = TextStyle(
                                                 fontSize = 14.sp,
