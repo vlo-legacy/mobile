@@ -18,7 +18,7 @@ object OryMessage {
         INVALID_PHONE to "Sai định dạng số điện thoại.",
         OTP_WRONG to "OTP đã sai hoặc đã được dùng.Vui lòng kiểm tra lại.",
         TO_MANY_OTP to "Quá số lần OTP",
-        NAME_VALID to "Tên chứa ký tự đặc biệt hoặc không hợ lệ.",
+        NAME_VALID to "Tên chứa ký tự đặc biệt hoặc không hợp lệ.",
         NAME_OK to "Xác thực thành công",
         VALID_OTP_LOGIN to "OTP đã sai hoặc đã được dùng.Vui lòng kiểm tra lại.",
         // Thêm các cặp ID - thông điệp lỗi khác tại đây
