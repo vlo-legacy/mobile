@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.runtime.*
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -85,6 +86,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.UUID
+import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.material.ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -98,6 +100,9 @@ fun MyProfileScreen(
     var showDatePickerDialog by remember { mutableStateOf(false) }
     var selectedSocialMediaList by remember { mutableStateOf<List<Pair<SocialMediaItem, String>>>(emptyList()) }
     var currentEditingIndex by remember { mutableStateOf<Int?>(null) }
+    
+    // Delete account bottom sheet state
+    var showDeleteAccountSheet by remember { mutableStateOf(false) }
     
     // Initialize selectedSocialMediaList from API data when state changes
     LaunchedEffect(state.userProfile?.socialNetworks, state.socialMediaItems) {
@@ -264,7 +269,49 @@ fun MyProfileScreen(
                                 contentDescription = "Back",
                                 tint = Color(0xFF333333)
                             )
-                    }
+                        }
+                    },
+                    actions = {
+                        var expanded by remember { mutableStateOf(false) }
+                        
+                        Box {
+                            IconButton(
+                                onClick = { expanded = true }
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_delete_user_2),
+                                    contentDescription = "Xoá tài khoản",
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                            
+                            DropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false },
+                                modifier = Modifier
+                                    .background(Color.White)
+                                    .border(1.dp, Color(0xFFE0E0E0), RoundedCornerShape(8.dp))
+                            ) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = "Xóa tài khoản",
+                                            style = TextStyle(
+                                                fontSize = 14.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(400),
+                                                color = Color(0xFFE82B2E)
+                                            )
+                                        )
+                                    },
+                                    onClick = {
+                                        expanded = false
+                                        showDeleteAccountSheet = true
+                                    },
+                                    modifier = Modifier.background(Color.White)
+                                )
+                            }
+                        }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.White,
@@ -1044,6 +1091,20 @@ fun MyProfileScreen(
                         Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
                     }
                 }
+                
+                // Handle successful account deletion
+                state.isLogoutConfirmed?.let { isConfirmed ->
+                    LaunchedEffect(isConfirmed) {
+                        if (isConfirmed) {
+                            Log.d("MyProfileScreen", "Account deleted successfully, navigating to auth")
+                            navController.navigate("auth_route") {
+                                popUpTo("home_route") { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    }
+                }
+                
                 Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))
             }
         }
@@ -1061,6 +1122,33 @@ fun MyProfileScreen(
                     modifier = Modifier.size(48.dp)
                 )
                 }
+            }
+        }
+        
+        // Delete Account Bottom Sheet
+        if (showDeleteAccountSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showDeleteAccountSheet = false },
+                containerColor = Color.White,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                dragHandle = { BottomSheetDefaults.DragHandle() }
+            ) {
+                FBottomSheetContent(
+                    title = "Xóa tài khoản này?",
+                    description1 = "Các dữ liệu cài đặt, danh sách chặn, lịch sử tìm kiếm của bạn sẽ bị xoá. Tuy nhiên, báo cáo hay hồ sơ của bạn vẫn hiển thị trên ứng dụng.",
+                    description2 = "Bạn có chắc muốn xoá tài khoản này?",
+                    buttonText = "Xóa tài khoản",
+                    buttonIcon = R.drawable.ic_delete_user,
+                    buttonColor = Color(0xFFE53935),
+                    onConfirm = {
+                        // Call the actual delete account logic from ViewModel
+                        viewModel.onEvent(MyProfileEvent.DeleteAccount)
+                        showDeleteAccountSheet = false
+                    },
+                    onClose = {
+                        showDeleteAccountSheet = false
+                    }
+                )
             }
         }
     }

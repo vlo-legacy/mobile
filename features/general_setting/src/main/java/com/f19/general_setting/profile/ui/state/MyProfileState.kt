@@ -9,5 +9,6 @@ data class MyProfileState(
     val socialMediaItems: List<SocialMediaItem> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
-    val successMessage: String? = null
+    val successMessage: String? = null,
+    val isLogoutConfirmed: Boolean = false
 )

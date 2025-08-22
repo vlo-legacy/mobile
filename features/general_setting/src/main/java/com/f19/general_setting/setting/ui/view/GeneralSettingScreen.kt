@@ -265,11 +265,11 @@ fun GeneralSettingScreen(
 
 
                     // Mở sheet XÓA TÀI KHOẢN
-                    item {
-                        SettingItem("Xóa tài khoản", R.drawable.ic_delete_user) {
-                            activeSheet = SheetType.Delete
-                        }
-                    }
+//                    item {
+//                        SettingItem("Xóa tài khoản", R.drawable.ic_delete_user) {
+//                            activeSheet = SheetType.Delete
+//                        }
+//                    }
 
                     item { Spacer(modifier = Modifier.height(24.dp)) }
 

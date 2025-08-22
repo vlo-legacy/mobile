@@ -8,18 +8,22 @@ import com.f19.domain.usecase.user.GetSocialMediaUseCase
 import com.f19.domain.usecase.user.UpdateAvatarUseCase
 import com.f19.domain.usecase.user.UpdatePrivateModeUseCase
 import com.f19.domain.usecase.user.UpdateProfileUseCase
+import com.f19.domain.usecase.user.DeleteAccountUseCase
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
 import com.f19.general_setting.profile.ui.state.MyProfileState
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.RelationshipRequest
 import com.f19.model.request.SocialNetworkRequest
+import com.f19.model.response.DeleteAccountParam
 import com.f19.network.api.ProfileManager
 import com.f19.network.api.UserProfile
+import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
@@ -32,7 +36,9 @@ class MyProfileViewModel @Inject constructor(
     private val updateProfileUseCase: UpdateProfileUseCase,
     private val getSocialMediaUseCase: GetSocialMediaUseCase,
     private val updateAvatarUseCase: UpdateAvatarUseCase,
-    private val updatePrivateModeUseCase: UpdatePrivateModeUseCase
+    private val updatePrivateModeUseCase: UpdatePrivateModeUseCase,
+    private val deleteAccountUseCase: DeleteAccountUseCase,
+    private val userSettingRepository: UserSettingLocalRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(MyProfileState())
     val state = _state.asStateFlow()
@@ -150,6 +156,9 @@ class MyProfileViewModel @Inject constructor(
             is MyProfileEvent.SaveProfile -> {
                 saveProfile()
             }
+            is MyProfileEvent.DeleteAccount -> {
+                deleteAccount()
+            }
         }
     }
     private fun updatePrivateMode(isPrivate: Boolean) {
@@ -239,6 +248,67 @@ class MyProfileViewModel @Inject constructor(
             }.onFailure { err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR) }
                 Log.e("MyProfileViewModel", "Error saving profile: $err")
+            }
+        }
+    }
+
+    private fun deleteAccount() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+            try {
+                // Đọc userId từ userSettingRepository
+                val userSetting = userSettingRepository.getUserSetting().firstOrNull()
+                val userId = userSetting?.userId
+
+                if (userId.isNullOrEmpty()) {
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = "Không tìm thấy thông tin người dùng"
+                        )
+                    }
+                    return@launch
+                }
+
+                Log.d("MyProfileViewModel", "Deleting account for userId: $userId")
+
+                // Call API delete account với userId từ repository
+                deleteAccountUseCase.execute(DeleteAccountParam(userId)).onSuccess { response ->
+                    if (response.code == 200) {
+                        // Xóa thành công -> clear local data và logout
+                        userSettingRepository.clearUserSetting()
+                        ProfileManager.clearProfile()
+
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                successMessage = "Tài khoản đã được xóa thành công",
+                                isLogoutConfirmed = true
+                            )
+                        }
+                        Log.d("MyProfileViewModel", "Delete account successful: code 200")
+                    } else {
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                error = "Lỗi xóa tài khoản (Code: ${response.code})"
+                            )
+                        }
+                    }
+                }.onFailure { error ->
+                    Log.e("MyProfileViewModel", "Delete account error: $error")
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = "Lỗi xóa tài khoản: ${error.message}"
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("MyProfileViewModel", "Delete account exception: $e")
+                _state.update {
+                    it.copy(isLoading = false, error = "Lỗi xóa tài khoản: ${e.message}")
+                }
             }
         }
     }
