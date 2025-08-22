@@ -24,7 +24,7 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = file("/Users/vuluan/Documents/source_project/mobile/app/upload-keystore.jks")
+            storeFile = file("upload-keystore.jks")
    //         storeFile = file("/Volumes/SDCARD/Flutter/upload-keystore-contrast.jks") // Đường dẫn keystore
             storePassword = "contrast24h" // Mật khẩu keystore của bạn
             keyAlias = "upload" // Alias của key
@@ -111,7 +111,7 @@ dependencies {
     implementation("com.google.android.play:app-update-ktx:2.1.0")
 
     // Google AdMob
-    implementation("com.google.android.gms:play-services-ads:22.6.0")
+    implementation(libs.play.services.ads)
 
     // Navigation
     implementation(libs.androidx.navigation.compose)

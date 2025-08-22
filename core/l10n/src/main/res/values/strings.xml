@@ -4,6 +4,9 @@
     <!-- Begin - Common -->
     <string name="message_share">Share your daily quote with friends and family!</string>
     <string name="message_empty_favorite">No favorite quote</string>
+    <string name="all_terms_of_service">Điều khoản dịch vụ</string>
+    <string name="all_privacy_policy">Chính sách bảo mật</string>
+    <string name="all_eula">Thoả thuận cấp phép người dùng cuối</string>
 
     <!-- Begin - Common -->
 
@@ -67,8 +70,6 @@
     <string name="check_phone_access_button">Truy cập ngay</string>
     <string name="check_phone_version">Phiên bản %s</string>
     <string name="check_phone_terms_text">Sử dụng VLO đồng nghĩa bạn đã đồng ý với %1$s và %2$s của chúng tôi. \nLiên hệ hỗ trợ support@vlocorp.com</string>
-    <string name="check_phone_terms_of_service">Điều khoản dịch vụ</string>
-    <string name="check_phone_privacy_policy">Chính sách bảo mật</string>
     <string name="check_phone_placeholder">Vd:912345678</string>
     <string name="check_phone_error_empty">Không để trống số điện thoại, vui lòng nhập</string>
     <string name="check_phone_search_placeholder">Tìm kiếm mã quốc gia</string>
@@ -80,4 +81,7 @@
     <string name="check_phone_cancel">Hủy</string>
     <!-- End - Check Phone Screen -->
 
+    <!--    Begin Permission Lock-->
+    <string name="permission_lock_term_text">Bằng cách nhấn “Tiếp tục", bạn đồng ý với %1$s và %2$s.</string>
+    <!--    End Permission Lock-->
 </resources>
