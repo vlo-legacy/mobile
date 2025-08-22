@@ -1,19 +1,36 @@
 package com.f19.general_setting.edit_black_list_account_number.ui.view
 
-import android.annotation.SuppressLint
-import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,19 +48,21 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.FTextField
-import com.f19.designsystem.constants.DeviceUtils
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.general_setting.edit_black_list_account_number.ui.event.EditBlackListEvent
 import com.f19.general_setting.edit_black_list_account_number.ui.viewmodel.EditBlackListViewModel
 import com.f19.model.response.BankInfo
 import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
-@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun EditBlackListScreen(
     navController: NavController,
@@ -51,27 +70,29 @@ fun EditBlackListScreen(
     id: String,
     bankCode: String,
     accountName: String,
-    accountNumber: String
+    accountNumber: String,
 ) {
-    val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Hiển thị Toast khi successMessage thay đổi và quay lại
-    LaunchedEffect(state.successMessage) {
-        state.successMessage?.let { message ->
-            Log.d("EditBlackListScreen", "Success message: $message")
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-            navController.navigateUp()
-            navController.navigateUp()
-        }
-    }
-    LaunchedEffect(state.error) {
-        state.error?.let { error ->
-            Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        lifecycleOwner.safeCollectFlow(viewModel.state) {
+            it.successMessage?.let { message ->
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                navController.navigateUp()
+                navController.navigateUp()
+            }
+
+            it.error?.let { error ->
+                Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
     Scaffold(
+        modifier = Modifier.outsideClickHideKeyboard(),
         topBar = {
             TopAppBar(
                 title = {
@@ -80,7 +101,8 @@ fun EditBlackListScreen(
                         style = TextStyle(
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color(0xFF333333)
+                            color = Color(0xFF333333),
+                            fontFamily = fzPoppins,
                         )
                     )
                 },
@@ -135,7 +157,7 @@ fun EditBlackListScreen(
             FTextField(
                 value = state.accountNumber ?: "",
                 onValueChange = { viewModel.onEvent(EditBlackListEvent.UpdateAccountNumber(it)) },
-                label = "Số tài khoản",
+                placeholder = "Số tài khoản",
                 keyboardType = KeyboardType.Number
             )
             Spacer(Modifier.height(16.dp))
@@ -153,7 +175,7 @@ fun EditBlackListScreen(
             FTextField(
                 value = state.accountName ?: "",
                 onValueChange = { viewModel.onEvent(EditBlackListEvent.UpdateAccountName(it)) },
-                label = "Tên tài khoản",
+                placeholder = "Tên tài khoản",
                 keyboardType = KeyboardType.Text
             )
             Spacer(modifier = Modifier.weight(1f))
@@ -184,7 +206,6 @@ fun EditBlackListScreen(
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }
-            Spacer(Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))
         }
     }
 }
@@ -194,11 +215,10 @@ fun EditBlackListScreen(
 fun BankDropdown(
     banks: List<BankInfo>,
     selectedBankCode: String?,
-    onBankSelected: (String) -> Unit
+    onBankSelected: (String) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val selectedBank = banks.find { it.code == selectedBankCode }
-    Log.d("EditBlackListScreen", "BankDropdown - selectedBankCode: $selectedBankCode, selectedBank: $selectedBank")
 
     ExposedDropdownMenuBox(
         expanded = expanded,
@@ -262,8 +282,8 @@ fun BankDropdown(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column {
-            banks.forEach { bank ->
-                DropdownMenuItem(
+                    banks.forEach { bank ->
+                        DropdownMenuItem(
                             text = {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -291,11 +311,11 @@ fun BankDropdown(
                                     )
                                 }
                             },
-                    onClick = {
-                        onBankSelected(bank.code)
-                        expanded = false
-                    }
-                )
+                            onClick = {
+                                onBankSelected(bank.code)
+                                expanded = false
+                            }
+                        )
                     }
                 }
             }
