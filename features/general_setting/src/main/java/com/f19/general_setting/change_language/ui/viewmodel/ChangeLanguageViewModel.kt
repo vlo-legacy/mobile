@@ -52,7 +52,7 @@ class ChangeLanguageViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 getConfigUseCase.getAppConfig().collectLatest { appConfig ->
-                    val currentLanguage = appConfig.language ?: "vi"
+                    val currentLanguage = appConfig.language
                     _state.update {
                         it.copy(selectedLanguage = currentLanguage)
                     }
