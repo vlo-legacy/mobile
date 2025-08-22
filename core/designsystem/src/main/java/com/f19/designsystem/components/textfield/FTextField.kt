@@ -24,7 +24,7 @@ fun FTextField(
     placeholder: String? = null,
     label: String? = null,
     modifier: Modifier = Modifier,
-    keyboardType: KeyboardType = KeyboardType.Text
+    keyboardType: KeyboardType = KeyboardType.Text,
 ) {
     OutlinedTextField(
         value = value,
@@ -32,7 +32,12 @@ fun FTextField(
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp),
-        textStyle = TextStyle(fontSize = 18.sp),
+        textStyle = TextStyle(
+            fontSize = 16.sp,
+            lineHeight = 24.sp,
+            fontFamily = fzPoppins,
+            color = Color(0xFF333333)
+        ),
         placeholder = placeholder?.let {
             {
                 Text(
@@ -54,11 +59,12 @@ fun FTextField(
 //                modifier = Modifier.size(17.dp)
 //            )
 //        },
-        label = {
+        label =
             if (label != null) {
-                Text(label)
-            }
-        },
+                {
+                    Text(label)
+                }
+            } else null,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = Color(0xFFF2F3F5),
