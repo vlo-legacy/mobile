@@ -339,31 +339,18 @@ fun MyProfileScreen(
                     .padding(horizontal = 16.dp)
             ) {
                 Spacer(modifier = Modifier.height(16.dp))
-
-                // Avatar
                 Box(
                     modifier = Modifier
-                        .border(
-                            width = 1.dp,
-                            color = Color(0xFF24A85D),
-                            shape = CircleShape
-                        )
                         .size(80.dp)
-                        .align(Alignment.CenterHorizontally),
-                    contentAlignment = Alignment.Center
+                    .align(Alignment.CenterHorizontally),
+                contentAlignment = Alignment.Center
                 ) {
                     AsyncImage(
-                        model = ImageRequest.Builder(LocalContext.current)
-                            .data("https://api6-vlo.osdev.cloud${state.userProfile?.avatarUrl ?: ""}")
-                            .crossfade(true)
-                            .build(),
-                        imageLoader = ImageLoader.Builder(LocalContext.current)
-                            .crossfade(true)
-                            .build(), // Loại bỏ SvgDecoder nếu không cần SVG
+                        model = "$BackEndUrl${state.userProfile?.avatarUrl ?: ""}",
                         contentDescription = "Avatar",
-                        contentScale = ContentScale.Crop,
-                        placeholder = painterResource(R.drawable.user_default),
-                        error = painterResource(R.drawable.user_default),
+                        contentScale = ContentScale.Fit,
+                        placeholder = painterResource(R.drawable.ic_avatar),
+                        error = painterResource(R.drawable.ic_avatar),
                         modifier = Modifier
                             .fillMaxSize()
                             .clip(CircleShape)

@@ -51,8 +51,18 @@ object PhoneUtil {
                 null
             }
         } catch (e: NumberParseException) {
-            AppLogger.d("CheckPhoneVM", "Failed to parse phone number: $phoneNumber with region: $regionCode with error $e")
-            // Fallback to manual concatenation
+            null
+        }
+    }
+    fun formatPhoneToLocal(phoneNumber: String, regionCode: String): String? {
+        return try {
+            val parsedNumber = phoneNumberUtil.parse(phoneNumber, regionCode)
+            if (phoneNumberUtil.isValidNumber(parsedNumber)) {
+                phoneNumberUtil.format(parsedNumber, PhoneNumberUtil.PhoneNumberFormat.NATIONAL)
+            } else {
+                null
+            }
+        } catch (e: NumberParseException) {
             null
         }
     }
