@@ -6,8 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -29,9 +31,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.encode.decodeUrl
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.general_setting.detail_black_list_account_number.ui.event.DetailBlackListEvent
@@ -52,21 +57,21 @@ fun DetailBlackListScreen(
     bankCode: String,
     bankImageUrl: String,
 ) {
-    val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Hiển thị Toast và điều hướng khi xóa thành công
-    LaunchedEffect(state.successMessage, state.isDeleted) {
-        state.successMessage?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-            if (state.isDeleted) {
-                navController.navigateUp()
+    LaunchedEffect(Unit) {
+        lifecycleOwner.safeCollectFlow(viewModel.state) { collectedState ->
+            collectedState.successMessage?.let {
+                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                if (collectedState.isDeleted) {
+                    navController.navigateUp()
+                }
             }
-        }
-    }
-    LaunchedEffect(state.error) {
-        state.error?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+
+            collectedState.error?.let {
+                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -99,6 +104,7 @@ fun DetailBlackListScreen(
     ) { padding ->
         Column(
             modifier = Modifier
+                .verticalScroll(rememberScrollState())
                 .fillMaxSize()
                 .padding(padding)
                 .padding(16.dp)
