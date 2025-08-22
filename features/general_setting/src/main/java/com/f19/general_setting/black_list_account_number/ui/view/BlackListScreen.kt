@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -45,7 +44,6 @@ import com.f19.designsystem.components.encode.encodeUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
 import com.f19.general_setting.black_list_account_number.ui.viewmodel.BlackListViewModel
-import com.f19.general_setting.detail_black_list_account_number.ui.event.DetailBlackListEvent
 import com.f19.model.response.AccountBlocked
 import com.f19.resource.R
 import com.google.accompanist.swiperefresh.SwipeRefresh
@@ -249,8 +247,7 @@ fun BlackListScreen(
         }
 
         if (showDialog != null) {
-            ConfirmDeleteDialog(
-                account = showDialog!!,
+            ConfirmDeleteBlacklistBankDialog(
                 onDismiss = { showDialog = null },
                 onConfirm = {
                     viewModel.onEvent(BlackListEvent.DeleteAccount(showDialog!!.id))
@@ -465,8 +462,7 @@ fun CustomSwipeToDismissItem(
 }
 
 @Composable
-fun ConfirmDeleteDialog(
-    account: AccountBlocked,
+internal fun ConfirmDeleteBlacklistBankDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
