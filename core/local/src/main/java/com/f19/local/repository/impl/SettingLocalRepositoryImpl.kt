@@ -1,6 +1,7 @@
 package com.f19.local.repository.impl
 
 import android.content.Context
+import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import com.f19.local.constants.PreferencesKeys
@@ -56,10 +57,12 @@ class SettingLocalRepositoryImpl @Inject constructor(private val context: Contex
 
     override fun getAppConfig(): Flow<AppConfig> {
         return context.datastore.data.map { preferences ->
+            val currentLanguage = preferences[PreferencesKeys.LANGUAGE] ?: "vi"
+            Log.d("GetConfigUseCase", "Current language: $currentLanguage")
             AppConfig(
                 isDarkMode = preferences[PreferencesKeys.IS_DARK_MODE] ?: false,
                 isCardStyle = preferences[PreferencesKeys.IS_CARD_STYLE] ?: true,
-                language = preferences[PreferencesKeys.LANGUAGE] ?: "",
+                language = preferences[PreferencesKeys.LANGUAGE] ?: "vi",
                 isShowPermission = preferences[PreferencesKeys.IS_SHOW_PERMISSION] ?: true
             )
         }
