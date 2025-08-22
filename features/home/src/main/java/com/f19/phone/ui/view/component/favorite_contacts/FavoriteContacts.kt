@@ -1,6 +1,5 @@
 package com.f19.phone.ui.view.component.favorite_contacts
 
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,10 +17,8 @@ import sh.calvin.reorderable.ReorderableItem
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.navigation.NavController
 import com.f19.common.constants.Destination
-import com.f19.diler_screen.ui.view.compose.SimSelectionDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
 
 @Composable
 fun FavoriteContacts(

@@ -97,14 +97,14 @@ class ViewProfileScreenViewModel @Inject constructor(
     private fun getProfile(phone: String) {
 //        val isInContacts = context.isPhoneInContacts(phone)
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null) }
+//            _uiState.update { it.copy(isLoading = true, error = null) }
 
             viewProfileUseCase.execute(phone,true)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
                             dataViewProfile = response.data,
-                            isLoading = false,
+//                            isLoading = false,
                             success = response.message
                         )
                     }
@@ -113,7 +113,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                     Log.e("ViewProfile", "Failed to fetch profile for phone: $phone", ex)
                     _uiState.update {
                         it.copy(
-                            isLoading = false,
+//                            isLoading = false,
                             error = ex.message ?: "Failed to load profile"
                         )
                     }
@@ -145,23 +145,19 @@ class ViewProfileScreenViewModel @Inject constructor(
     }
 
     fun callHandle(number: String) {
-        CallUtils.handleCall(
-            context = context,
-            number = number,
-            onShowSimSelection = { simAccounts, phoneNumber ->
-                _uiState.update { it.copy(simAccounts = simAccounts) }
-                _uiState.update {
-                    it.copy(
-                        showSelectSim = true,
-                    )
-                }
-            },
-            defaultSimIndex = context.baseConfig.useMainSIM
-        )
+        _uiState.update {
+            it.copy(
+                showCallUiHandle = true,
+            )
+        }
     }
 
     fun onDialogDismiss() {
         _uiState.update { it.copy(showSelectSim = false) }
+    }
+
+    fun onCallUiHandleDismiss() {
+        _uiState.update { it.copy(showCallUiHandle = false) }
     }
 
     fun onSimChosen(simIndex: Int, setDefault: Boolean, pendingNumber: String) {

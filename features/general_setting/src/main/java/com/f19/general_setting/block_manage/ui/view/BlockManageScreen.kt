@@ -33,12 +33,14 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import fzPoppins
 
 @Composable
 fun BlockManageScreen(
     navController: NavController,
-    viewModel: BlockManageViewModel
+    viewModel: BlockManageViewModel,
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
     val state by viewModel.state.collectAsState()
     var selectedTabIndex by remember { mutableStateOf(0) }
@@ -125,6 +127,23 @@ fun BlockManageScreen(
     val tabWidth = remember(config.screenWidthDp) {
         (config.screenWidthDp.dp - 36.dp * 2) / tabTitles.size
     }
+
+    // Hiển thị Snackbar cho lỗi
+    LaunchedEffect(state.error) {
+        state.error?.let { message ->
+            snackbarViewModel.showError(message)
+            viewModel.clearMessage()
+        }
+    }
+
+    // Hiển thị Snackbar cho thành công
+    LaunchedEffect(state.successMessage) {
+        state.successMessage?.let { message ->
+            snackbarViewModel.showSuccess(message)
+            viewModel.clearMessage()
+        }
+    }
+
     LoadingOverlay(isLoading = state.isLoading, title = "Đang tải...") {
         Box(
             modifier = Modifier
@@ -236,7 +255,10 @@ fun BlockManageScreen(
                                     shape = RoundedCornerShape(size = 8.dp)
                                 )
                                 .fillMaxWidth()
-                                .height(33.dp),
+                                .height(33.dp)
+                                .clickable {
+                                    viewModel.onEvent(BlockManageEvent.UpdateSpamList)
+                                },
                             contentAlignment = Alignment.Center
                         ) {
                             Row(
@@ -457,7 +479,10 @@ fun BlockManageScreen(
                                     rightIconResId = R.drawable.ic_arrow_right,
                                     text = "Chặn một số bất kỳ",
                                     onClick = {
-                                        viewModel.onEvent(BlockManageEvent.BlockByKeywordClicked,navController)
+                                        viewModel.onEvent(
+                                            BlockManageEvent.BlockByKeywordClicked,
+                                            navController
+                                        )
                                     }
                                 )
                                 Divider(
@@ -470,7 +495,10 @@ fun BlockManageScreen(
                                     rightIconResId = R.drawable.ic_arrow_right,
                                     text = "Chặn theo mã quốc gia",
                                     onClick = {
-                                        viewModel.onEvent(BlockManageEvent.BlockByCountryClicked,navController)
+                                        viewModel.onEvent(
+                                            BlockManageEvent.BlockByCountryClicked,
+                                            navController
+                                        )
                                     }
                                 )
                                 Divider(
@@ -483,7 +511,10 @@ fun BlockManageScreen(
                                     rightIconResId = R.drawable.ic_arrow_right,
                                     text = "Chặn theo số seri",
                                     onClick = {
-                                        viewModel.onEvent(BlockManageEvent.BlockBySerialClicked,navController)
+                                        viewModel.onEvent(
+                                            BlockManageEvent.BlockBySerialClicked,
+                                            navController
+                                        )
                                     }
                                 )
 //                                Divider(

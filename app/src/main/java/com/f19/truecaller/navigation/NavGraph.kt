@@ -147,7 +147,7 @@ fun NavGraph(
             route = NavRoute.GeneralSetting.route
         ) {
             generalSetting(navController = navHostController)
-            blockManage(navController = navHostController)
+            blockManage(navController = navHostController,snackbarViewModel)
             listBlock(navController = navHostController,snackbarViewModel)
             myProfile(navController = navHostController)
             viewedMe(navController = navHostController)

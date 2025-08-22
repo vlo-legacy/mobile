@@ -288,8 +288,8 @@
             android:enabled="true"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.f19.truecaller.action.ACCEPT_CALL" />
-                <action android:name="com.f19.truecaller.action.DECLINE_CALL" />
+                <action android:name="mobi.vlo.callerid.action.ACCEPT_CALL" />
+                <action android:name="mobi.vlo.callerid.action.DECLINE_CALL" />
             </intent-filter>
         </receiver>
         <service

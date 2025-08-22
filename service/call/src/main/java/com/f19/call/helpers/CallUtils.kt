@@ -33,6 +33,14 @@ object CallUtils {
     ) {
         if (number.isBlank()) return
 
+        // Kiểm tra xem app có phải là app gọi điện mặc định không
+        if (!context.isDefaultDialer()) {
+            // Nếu không phải app mặc định, chuyển sang app gọi điện mặc định của hệ thống
+            launchDefaultDialerCall(context, number)
+            return
+        }
+
+        // Nếu là app mặc định, tiếp tục luồng như cũ
         if (context.areMultipleSIMsAvailable()) {
             // Nếu đã có SIM default lưu trong prefs
             defaultSimIndex?.let { simString ->
@@ -63,6 +71,19 @@ object CallUtils {
             .sortedBy { it.id }
             .getOrNull(wantedSimIndex)?.handle
         launchCallIntent(context, number, handle)
+    }
+
+    /**
+     * Chuyển sang app gọi điện mặc định của hệ thống
+     * @param context Context của ứng dụng
+     * @param number Số điện thoại cần gọi
+     */
+    fun launchDefaultDialerCall(context: Context, number: String) {
+        val intent = Intent(Intent.ACTION_DIAL).apply {
+            data = Uri.fromParts("tel", number, null)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
     }
 
     /**

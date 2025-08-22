@@ -28,7 +28,7 @@ class MyContactsContentProvider {
         fun getSimpleContacts(context: Context, cursor: Cursor?): ArrayList<SimpleContact> {
             val contacts = ArrayList<SimpleContact>()
             val packageName = context.packageName.removeSuffix(".debug")
-            if (packageName != "com.f19.truecaller") {
+            if (packageName != "mobi.vlo.callerid") {
                 return contacts
             }
 
@@ -64,7 +64,7 @@ class MyContactsContentProvider {
         fun getContacts(context: Context, cursor: Cursor?): ArrayList<Contact> {
             val contacts = ArrayList<Contact>()
             val packageName = context.packageName.removeSuffix(".debug")
-            if (packageName != "com.f19.truecaller") {
+            if (packageName != "mobi.vlo.callerid") {
                 return contacts
             }
 

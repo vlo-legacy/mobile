@@ -7,7 +7,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -50,7 +49,7 @@ import fzPoppins
 import androidx.compose.foundation.lazy.grid.items
 import androidx.navigation.NavController
 import com.f19.common.constants.Destination
-import com.f19.diler_screen.ui.view.compose.SimSelectionDialog
+import com.f19.call_ui_handle.view.widget.SimSelectionDialog
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable

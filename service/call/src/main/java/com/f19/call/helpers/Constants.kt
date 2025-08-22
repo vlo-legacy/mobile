@@ -163,7 +163,7 @@ fun getEmptyLocalContact() = LocalContact(
 // sorting
 const val SORT_ORDER = "sort_order"
 
-private const val PATH = "com.f19.truecaller.action."//dinh danh path den man call
+private const val PATH = "mobi.vlo.callerid.action."//dinh danh path den man call
 const val ACCEPT_CALL = PATH + "accept_call"
 const val DECLINE_CALL = PATH + "decline_call"
 

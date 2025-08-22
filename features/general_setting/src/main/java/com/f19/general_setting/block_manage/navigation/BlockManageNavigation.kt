@@ -4,18 +4,19 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.f19.common.constants.Destination
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 
 
 fun NavGraphBuilder.blockManage(
     navController: NavController,
-//    snackbarViewModel: AppSnackbarViewModel,
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
     composable(
         route = Destination.BlockManage.path,
     ) {
         BlockManageRouter(
             navController = navController,
-//            snackbarViewModel = snackbarViewModel
+            snackbarViewModel = snackbarViewModel
         )
     }
 }

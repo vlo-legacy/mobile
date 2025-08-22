@@ -1,4 +1,4 @@
-package com.f19.diler_screen.ui.view.compose
+package com.f19.call_ui_handle.view.widget
 
 import androidx.compose.runtime.Composable
 import com.f19.model.SIMInfo

@@ -16,6 +16,8 @@ data class ViewProfileScreenState(
     val isBlock: Boolean = false,
     val navigationThreadId: Long? = null,
     val showSelectSim: Boolean? = false,
+    val startCall: Boolean? = false,
+    val showCallUiHandle: Boolean = false,
     val simAccounts: List<SIMInfo> = emptyList(),
     val reportCount: Int = 0,
     val dataInContact:ContactInfo?=null

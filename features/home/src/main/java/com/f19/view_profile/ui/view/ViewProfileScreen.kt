@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -25,17 +24,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Button
@@ -65,7 +60,7 @@ import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.diler_screen.ui.view.compose.SimSelectionDialog
+import com.f19.call_ui_handle.view.CallUiHandle
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.typeCode
 import com.f19.view_profile.ui.view.components.CallHistorySection
@@ -667,15 +662,11 @@ fun ViewProfileScreen(
                     }
                 }
 
-                if (state.showSelectSim == true) {
-                    SimSelectionDialog(
-                        simAccounts = state.simAccounts,
+                // Hiển thị CallUiHandle khi showCallUiHandle = true
+                if (state.showCallUiHandle) {
+                    CallUiHandle(
                         phoneNumber = phoneNumber,
-                        currentDefaultSim = 0,
-                        onDismiss = { viewModel.onDialogDismiss() },
-                        onConfirm = { sim, setDefault ->
-                            viewModel.onSimChosen(sim, setDefault, phoneNumber)
-                        }
+                        onDismiss = { viewModel.onCallUiHandleDismiss() }
                     )
                 }
 

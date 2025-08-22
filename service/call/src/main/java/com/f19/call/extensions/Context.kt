@@ -297,9 +297,9 @@ fun Context.isNumberBlockedByPattern(
 }
 
 fun Context.isDefaultDialer(): Boolean {
-    return if (!packageName.startsWith("com.f19.call") && !packageName.startsWith("com.f19.truecaller")) {
+    return if (!packageName.startsWith("com.f19.call") && !packageName.startsWith("mobi.vlo.callerid")) {
         true
-    } else if ((packageName.startsWith("com.f19.call") || packageName.startsWith("com.f19.truecaller")) && isQPlus()) {
+    } else if ((packageName.startsWith("com.f19.call") || packageName.startsWith("mobi.vlo.callerid")) && isQPlus()) {
         val roleManager = getSystemService(RoleManager::class.java)
         roleManager!!.isRoleAvailable(RoleManager.ROLE_DIALER) && roleManager.isRoleHeld(RoleManager.ROLE_DIALER)
     } else {
