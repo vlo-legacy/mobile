@@ -5,16 +5,35 @@ import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,11 +48,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.encode.decodeUrl
+import com.f19.designsystem.components.rememberState
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.general_setting.black_list_account_number.ui.view.ConfirmDeleteBlacklistBankDialog
 import com.f19.general_setting.detail_black_list_account_number.ui.event.DetailBlackListEvent
 import com.f19.general_setting.detail_black_list_account_number.ui.viewmodel.DetailBlackListViewModel
 import com.f19.resource.R
@@ -52,23 +75,33 @@ fun DetailBlackListScreen(
     bankCode: String,
     bankImageUrl: String,
 ) {
-    val state by viewModel.state.collectAsState()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val (isShowConfirmDeleteDialog, setShowConfirmDeleteDialog) = rememberState { false }
 
-    // Hiển thị Toast và điều hướng khi xóa thành công
-    LaunchedEffect(state.successMessage, state.isDeleted) {
-        state.successMessage?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-            if (state.isDeleted) {
-                navController.navigateUp()
+    LaunchedEffect(Unit) {
+        lifecycleOwner.safeCollectFlow(viewModel.state) { collectedState ->
+            collectedState.successMessage?.let {
+                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                if (collectedState.isDeleted) {
+                    navController.navigateUp()
+                }
+            }
+
+            collectedState.error?.let {
+                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
             }
         }
     }
-    LaunchedEffect(state.error) {
-        state.error?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-        }
-    }
+
+    if (isShowConfirmDeleteDialog)
+           ConfirmDeleteBlacklistBankDialog(
+            onDismiss = { setShowConfirmDeleteDialog(false) },
+            onConfirm = {
+                viewModel.onEvent(DetailBlackListEvent.OnDeleteClick(id, navController))
+                setShowConfirmDeleteDialog(false)
+            }
+        )
 
     Scaffold(
         topBar = {
@@ -99,6 +132,7 @@ fun DetailBlackListScreen(
     ) { padding ->
         Column(
             modifier = Modifier
+                .verticalScroll(rememberScrollState())
                 .fillMaxSize()
                 .padding(padding)
                 .padding(16.dp)
@@ -158,7 +192,7 @@ fun DetailBlackListScreen(
                     label = "Chỉnh sửa",
                     color = Color.Black,
                 ) {
-                    viewModel.onEvent(DetailBlackListEvent.OnEditClick(id,bankCode,accountName,accountNumber,navController))
+                    viewModel.onEvent(DetailBlackListEvent.OnEditClick(id, bankCode, accountName, accountNumber, navController))
                 }
                 ActionItem(
                     icon = R.drawable.ic_flag_2,
@@ -172,7 +206,7 @@ fun DetailBlackListScreen(
                     label = "Xoá",
                     color = Color.Red
                 ) {
-                    viewModel.onEvent(DetailBlackListEvent.OnDeleteClick(id,navController))
+                    setShowConfirmDeleteDialog(true)
                 }
             }
 
@@ -260,7 +294,7 @@ fun ActionItem(
     icon: Int,
     label: String,
     color: Color,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
@@ -336,7 +370,7 @@ fun SettingItem(
     title: String,
     iconLeft: Int,
     iconRight: Int,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier

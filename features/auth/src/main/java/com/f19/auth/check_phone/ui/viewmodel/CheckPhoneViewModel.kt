@@ -1,11 +1,14 @@
 package com.f19.auth.check_phone.ui.viewmodel
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.state.CheckPhoneScreenState
 import com.f19.auth.check_phone.ui.view.CountryData
+import com.f19.common.utils.OryMessage
+import com.f19.common.utils.OryMessage.SENT_CODE_SUCCESS_LOGIN
 import com.f19.common.utils.PhoneUtil
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.CheckPhoneUseCase
@@ -14,12 +17,14 @@ import com.f19.domain.usecase.user.CreateRegistrationFlowUseCase
 import com.f19.domain.usecase.user.GetCountryUseCase
 import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
 import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
+import com.f19.local.key.AppKey
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.response.GetCountryResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
@@ -29,6 +34,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CheckPhoneViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val checkPhoneUseCase: CheckPhoneUseCase,
     private val getCountryUseCase: GetCountryUseCase,
     private val createLoginFlowUseCase: CreateLoginFlowUseCase,
@@ -322,13 +328,11 @@ class CheckPhoneViewModel @Inject constructor(
                     updateRegistrationFlowUseCase.execute(updateRegistrationFlowRequest)
                         /// id 1040005.0 là pass
                         .onSuccess { response ->
-                            val messageToShow =
-                                if (response.id == 1040005.0) response.message else ErrorMessages.UNKNOWN_ERROR
                             _uiState.update {
                                 it.copy(
                                     isLoading = false,
                                     sendOtpRegister = response,
-                                    error = messageToShow,
+                                    error = OryMessage.getErrorMessage(response.id ?: 0.0),
                                     updateRegistrationFlowRequest = updateRegistrationFlowRequest
                                 )
                             }
@@ -371,15 +375,18 @@ class CheckPhoneViewModel @Inject constructor(
                     )
 
                     submitLoginFlowUseCase.execute(submitLoginRequest).onSuccess { response ->
-                        val messageToShow =
-                            if (response.id == 1010014.0) response.message else null
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
                                 sendOtpLogin = response,
-                                error = messageToShow,
+                                error = OryMessage.getErrorMessage(response.id ?: 0.0),
                                 updateLoginFlowRequest = submitLoginRequest
                             )
+                        }
+                        val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
+                        with(prefs.edit()) {
+                            putString(AppKey.COUNTRY_CODE, state.value.selectedCountryData.regionCode)
+                            apply()
                         }
                     }.onFailure { err ->
                         Log.e("CheckPhoneVM", "Submit login failed", err)

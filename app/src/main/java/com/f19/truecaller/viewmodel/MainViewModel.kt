@@ -2,6 +2,7 @@ package com.f19.truecaller.viewmodel
 
 import android.content.Context
 import android.os.Build
+import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel

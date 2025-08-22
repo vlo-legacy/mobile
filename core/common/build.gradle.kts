@@ -61,7 +61,7 @@ dependencies {
     implementation(libs.firebase.crashlytics)
     
     // AdMob
-    implementation("com.google.android.gms:play-services-ads:22.6.0")
+    implementation(libs.play.services.ads)
 
     // Phone number santization
     implementation(libs.googlecode.libphonenumber)

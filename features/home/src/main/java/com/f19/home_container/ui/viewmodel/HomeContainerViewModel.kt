@@ -29,7 +29,6 @@ import android.provider.Settings
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.blockContactDB
 import com.f19.call.extensions.foregroundStartService
-import com.f19.call.handler.ImportSpamForegroundService
 import com.f19.common.utils.HashUtils
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.domain.usecase.user.NotificationUseCase
@@ -174,8 +173,8 @@ class HomeContainerViewModel @Inject constructor(
         }
     }
 
-    fun onAcceptClicked() = viewModelScope.launch {
-        _uiEvent.send(UIEvent.RequestPermissions)
+    fun triggerRequestPermission(mandatoryOnly: Boolean = false) = viewModelScope.launch {
+        _uiEvent.send(if (mandatoryOnly) UIEvent.RequestMandatoryPermissions else UIEvent.RequestPermissions)
     }
 
     fun onPermissionsResult(allGranted: Boolean, permanentlyDenied: Boolean) =
@@ -188,7 +187,7 @@ class HomeContainerViewModel @Inject constructor(
             }
         }
 
-    fun onManageClicked() = viewModelScope.launch {
+    fun triggerOpenSetting() = viewModelScope.launch {
         _uiEvent.send(UIEvent.OpenSettings)
     }
 

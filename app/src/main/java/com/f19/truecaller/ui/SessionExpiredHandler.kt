@@ -7,19 +7,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import com.f19.common.constants.NavRoute
+import com.f19.common.extensions.safeCollectFlow
 import com.f19.truecaller.viewmodel.MainViewModel
 
 @Composable
 fun SessionExpiredHandler(
     navHostController: NavHostController,
-    mainViewModel: MainViewModel
+    mainViewModel: MainViewModel,
 ) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+
     val showSessionExpiredDialog = remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        mainViewModel.tokenExpiredFlow.collect {
+        lifecycleOwner.safeCollectFlow(mainViewModel.tokenExpiredFlow) {
+            navHostController.navigate(NavRoute.AuthRoute.route) {
+                popUpTo(0) { inclusive = true }
+            }
             showSessionExpiredDialog.value = true
         }
     }
@@ -32,9 +39,6 @@ fun SessionExpiredHandler(
             confirmButton = {
                 TextButton(onClick = {
                     showSessionExpiredDialog.value = false
-                    navHostController.navigate(NavRoute.AuthRoute.route) {
-                        popUpTo(0) { inclusive = true }
-                    }
                 }) {
                     Text("OK")
                 }
