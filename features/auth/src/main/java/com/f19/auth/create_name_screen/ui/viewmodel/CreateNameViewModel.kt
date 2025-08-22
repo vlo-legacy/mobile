@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.auth.create_name_screen.ui.event.CreateNameScreenEvent
 import com.f19.auth.create_name_screen.ui.state.CreateNameScreenState
+import com.f19.common.utils.OryMessage
 import com.f19.domain.usecase.user.CreateNameUseCase
 import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
 import com.f19.model.request.CreateNameRequest
@@ -55,7 +56,7 @@ class CreateNameViewModel @Inject constructor(
                             )
                         }
                     } else {
-                        val userFriendlyError = "Lỗi cập nhật tên"
+                        val userFriendlyError = "Lỗi cập nhật tên2"
                         _state.update {
                             it.copy(
                                 isLoading = false,
@@ -69,7 +70,7 @@ class CreateNameViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             isLoading = false,
-                            error = err.message ?: "Lỗi cập nhật tên",
+                            error = err.message ?: "Lỗi cập nhật tên1",
                             successMessage = null,
                             code = null
                         )
@@ -99,11 +100,10 @@ class CreateNameViewModel @Inject constructor(
                         )
                     }
                 } else {
-                    val userFriendlyError = "Lỗi cập nhật tên"
                     _state.update {
                         it.copy(
                             isLoading = false,
-                            error = userFriendlyError,
+                            error = OryMessage.getErrorMessage(response.id ?: 0.0),
                             successMessage = null,
                             code = null
                         )
@@ -113,7 +113,7 @@ class CreateNameViewModel @Inject constructor(
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        error = err.message ?: "Lỗi cập nhật tên",
+                        error = err.message ?: "Lỗi cập nhật tên4",
                         successMessage = null,
                         code = null
                     )

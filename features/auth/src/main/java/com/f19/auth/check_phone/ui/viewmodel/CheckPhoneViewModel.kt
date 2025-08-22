@@ -6,6 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.state.CheckPhoneScreenState
 import com.f19.auth.check_phone.ui.view.CountryData
+import com.f19.common.utils.OryMessage
+import com.f19.common.utils.OryMessage.SENT_CODE_SUCCESS_LOGIN
 import com.f19.common.utils.PhoneUtil
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.CheckPhoneUseCase
@@ -322,13 +324,11 @@ class CheckPhoneViewModel @Inject constructor(
                     updateRegistrationFlowUseCase.execute(updateRegistrationFlowRequest)
                         /// id 1040005.0 là pass
                         .onSuccess { response ->
-                            val messageToShow =
-                                if (response.id == 1040005.0) response.message else ErrorMessages.UNKNOWN_ERROR
                             _uiState.update {
                                 it.copy(
                                     isLoading = false,
                                     sendOtpRegister = response,
-                                    error = messageToShow,
+                                    error = OryMessage.getErrorMessage(response.id ?: 0.0),
                                     updateRegistrationFlowRequest = updateRegistrationFlowRequest
                                 )
                             }
@@ -371,13 +371,11 @@ class CheckPhoneViewModel @Inject constructor(
                     )
 
                     submitLoginFlowUseCase.execute(submitLoginRequest).onSuccess { response ->
-                        val messageToShow =
-                            if (response.id == 1010014.0) response.message else null
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
                                 sendOtpLogin = response,
-                                error = messageToShow,
+                                error = OryMessage.getErrorMessage(response.id ?: 0.0),
                                 updateLoginFlowRequest = submitLoginRequest
                             )
                         }

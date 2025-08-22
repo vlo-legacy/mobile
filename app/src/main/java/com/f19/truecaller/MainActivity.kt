@@ -87,9 +87,7 @@ class MainActivity : AppCompatActivity() {
             LaunchedEffect(Unit) {
                 snackbarViewModel.snackbarFlow.collect { msg ->
                     val actionLabel = when (msg) {
-                        is AppSnackbarMessage.Error -> {
-                            if (msg.retryAction != null) "Retry" else null
-                        }
+                        is AppSnackbarMessage.Error -> null
                         else -> null
                     }
 

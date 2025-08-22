@@ -5,6 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.auth.check_otp_screen.ui.event.OtpCheckScreenEvent
 import com.f19.auth.check_otp_screen.ui.state.OtpCheckScreenState
+import com.f19.common.utils.OryMessage
+import com.f19.common.utils.OryMessage.OTP_WRONG
+import com.f19.common.utils.OryMessage.SENT_CODE_SUCCESS_LOGIN
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
 import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
@@ -105,8 +108,7 @@ class OtpCheckViewModel @Inject constructor(
                                     checkOtpLoginResponse = resp,
                                     error = when {
                                         resp.code == 200 -> null
-                                        resp.id == 4010008.0 -> resp.message
-                                        else -> ErrorMessages.UNKNOWN_ERROR// Hoặc null nếu muốn
+                                        else -> OryMessage.getErrorMessage(resp.id ?: 0.0)// Hoặc null nếu muốn
                                     },
                                     successMessage = "Thânh công"
                                 )
@@ -142,11 +144,7 @@ class OtpCheckViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     checkOtpResponse = response,
-                                    error = when {
-                                        response.code == 200 -> null
-                                        response.id == 4040003.0 -> response.message
-                                        else -> ErrorMessages.UNKNOWN_ERROR// Hoặc null nếu muốn
-                                    },
+                                    error = OryMessage.getErrorMessage(response.id ?: 0.0),
                                     successMessage = if (response.id == 400135.0)  "Thành công" else null
                                 )
                             }

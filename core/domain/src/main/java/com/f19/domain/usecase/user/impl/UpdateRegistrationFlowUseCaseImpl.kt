@@ -53,7 +53,15 @@ class UpdateRegistrationFlowUseCaseImpl @Inject constructor(
 
                         // Truy cập mảng "messages" từ "ui"
                         val ui = jsonMap["ui"] as? Map<*, *>
-                        val messages = ui?.get("messages") as? List<Map<String, Any>>
+                        var messages = ui?.get("messages") as? List<Map<String, Any>>
+
+                        // Nếu messages null hoặc rỗng, lấy từ "nodes"
+                        if (messages.isNullOrEmpty()) {
+                            messages = (ui?.get("nodes") as? List<Map<*, *>>)?.firstOrNull { node ->
+                                val nodeMessages = node["messages"] as? List<Map<String, Any>>
+                                nodeMessages?.isNotEmpty() ?: false
+                            }?.get("messages") as? List<Map<String, Any>>
+                        }
                         // Truy cập "identity.id"
                         val identity = jsonMap["identity"] as? Map<*, *>
                         val idCreate = identity?.get("id") as? String
