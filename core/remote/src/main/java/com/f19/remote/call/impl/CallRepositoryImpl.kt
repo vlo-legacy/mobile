@@ -6,6 +6,8 @@ import com.f19.model.request.BlockCountriesRequest
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberResponse
 import com.f19.model.response.BlockCountriesResponse
+import com.f19.model.response.DeleteBlockBySerialPhoneNumberResponse
+import com.f19.model.response.DeleteBlockCountriesResponse
 import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.model.response.GetProfileByUserIdResponse
 import com.f19.model.response.GetServerPublicKeyResponse
@@ -60,6 +62,14 @@ class CallRepositoryImpl @Inject constructor(
     override suspend fun blockCountries(countryCode: String): BlockCountriesResponse {
         val request = BlockCountriesRequest(countryCode = countryCode)
         return callApi.blockCountries(request)
+    }
+
+    override suspend fun deleteBlockCountries(countryCode: String): DeleteBlockCountriesResponse {
+        return callApi.deleteBlockCountries(countryCode)
+    }
+
+    override suspend fun deleteBlockBySerialPhoneNumber(serialId: String): DeleteBlockBySerialPhoneNumberResponse {
+        return callApi.deleteBlockBySerialPhoneNumber(serialId)
     }
 
     override suspend fun getProfileByUserId(userId: String): GetProfileByUserIdResponse {

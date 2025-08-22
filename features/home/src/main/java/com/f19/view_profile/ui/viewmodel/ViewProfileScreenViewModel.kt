@@ -15,6 +15,7 @@ import com.f19.call.extensions.contactVloBlockDB
 import com.f19.call.extensions.favouriteLocalDB
 import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.isPhoneInContacts
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.CallUtils
 import com.f19.domain.usecase.call.ViewProfileUseCase
@@ -273,7 +274,7 @@ class ViewProfileScreenViewModel @Inject constructor(
 
             try {
                 val request = CreateBlockContactRequest(
-                    primaryPhone = phone,
+                    primaryPhone = phone?.toStandardPhoneNumber(),
                     fileAs = name
                 )
 

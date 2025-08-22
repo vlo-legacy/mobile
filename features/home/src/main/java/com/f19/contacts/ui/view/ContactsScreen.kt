@@ -305,7 +305,7 @@ fun ContactsScreen(
                             LazyColumn(
                                 state = listState,
                             ) {
-                                items(displayList, key = { it.id }) { blockedContact ->
+                                items(displayList, key = { it.primaryPhone!! }) { blockedContact ->
                                     BlockContactCard(
                                         blockedNumber = blockedContact,
                                         actionClick = {

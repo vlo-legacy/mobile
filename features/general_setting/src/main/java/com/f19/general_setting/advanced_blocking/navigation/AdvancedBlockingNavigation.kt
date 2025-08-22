@@ -11,7 +11,7 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 
 fun NavGraphBuilder.advancedBlocking(
     navController: NavController,
-//    snackbarViewModel: AppSnackbarViewModel,
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
     composable(
         route = Destination.AdvancedBlocking.withArgsFormat(
@@ -31,6 +31,7 @@ fun NavGraphBuilder.advancedBlocking(
         AdvancedBlockingRouter(
             navController = navController,
             page = page ?: "",
+            snackbarViewModel = snackbarViewModel
         )
     }
 }

@@ -2,12 +2,16 @@ package com.f19.local.di
 
 import CallLogLocalRepositoryImpl
 import android.content.Context
+import com.f19.local.dao.BlockByCountryDAO
+import com.f19.local.dao.BlockBySerialDAO
 import com.f19.local.dao.BlockContactDAO
 import com.f19.local.dao.CallLogDao
 import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.FavoriteContactDAO
 import com.f19.local.dao.ProfileDao
 import com.f19.local.dao.QuoteDAO
+import com.f19.local.repository.BlockByCountryLocalRepository
+import com.f19.local.repository.BlockBySerialLocalRepository
 import com.f19.local.repository.BlockContactRepository
 import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.CallLogRepository
@@ -16,6 +20,8 @@ import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.local.repository.ProfileLocalRepository
 import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
+import com.f19.local.repository.impl.BlockByCountryLocalRepositoryImpl
+import com.f19.local.repository.impl.BlockBySerialLocalRepositoryImpl
 import com.f19.local.repository.impl.BlockContactRepositoryImpl
 import com.f19.local.repository.impl.ContactVloBlockRepositoryImpl
 import com.f19.local.repository.impl.FavoriteContactLocalRepositoryImpl
@@ -83,5 +89,17 @@ object LocalRepoModule {
     @Singleton
     fun provideProfileLocalRepository(profileDao: ProfileDao): ProfileLocalRepository {
         return ProfileLocalRepositoryImpl(profileDao)
+    }
+
+    @Provides
+    @Singleton
+    fun providBlockBySerialLocalRepository(blockBySerialDAO: BlockBySerialDAO): BlockBySerialLocalRepository {
+        return BlockBySerialLocalRepositoryImpl(blockBySerialDAO)
+    }
+
+    @Provides
+    @Singleton
+    fun provideBlockByCountryLocalRepository(blockByCountryDAO: BlockByCountryDAO): BlockByCountryLocalRepository {
+        return BlockByCountryLocalRepositoryImpl(blockByCountryDAO)
     }
 }

@@ -4,6 +4,8 @@ import com.f19.model.SerialType
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberResponse
 import com.f19.model.response.BlockCountriesResponse
+import com.f19.model.response.DeleteBlockBySerialPhoneNumberResponse
+import com.f19.model.response.DeleteBlockCountriesResponse
 import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.model.response.GetProfileByUserIdResponse
 import com.f19.model.response.GetServerPublicKeyResponse
@@ -31,6 +33,10 @@ interface CallRepository {
     ): BlockBySerialPhoneNumberResponse
 
     suspend fun blockCountries(countryCode: String): BlockCountriesResponse
+
+    suspend fun deleteBlockCountries(countryCode: String): DeleteBlockCountriesResponse
+
+    suspend fun deleteBlockBySerialPhoneNumber(serialId: String): DeleteBlockBySerialPhoneNumberResponse
 
     suspend fun getProfileByUserId(userId: String): GetProfileByUserIdResponse
 }

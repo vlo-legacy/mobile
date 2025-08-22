@@ -1385,7 +1385,7 @@ class PhoneScreenViewModel @Inject constructor(
 
             try {
                 val request = CreateBlockContactRequest(
-                    primaryPhone = phone,
+                    primaryPhone = phone?.toStandardPhoneNumber(),
                     fileAs = name,
                 )
 

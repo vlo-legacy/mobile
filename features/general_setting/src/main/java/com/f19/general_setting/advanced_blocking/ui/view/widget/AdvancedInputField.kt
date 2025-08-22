@@ -110,7 +110,11 @@ fun AdvanceInputField(
                         .focusRequester(focusRequester)
                         .onFocusChanged { focusState ->
                             isFocused = focusState.isFocused
-                        },
+                        }
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { expanded = !expanded },
                     textStyle = TextStyle(
                         fontFamily = fzPoppins, fontSize = 16.sp, color = Color.Black
                     ),
@@ -141,7 +145,10 @@ fun AdvanceInputField(
                     modifier = Modifier
                         .padding(start = 8.dp, end = 12.dp)
                         .width(11.dp).height(5.dp)
-                        .clickable { expanded = !expanded },
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { expanded = !expanded },
                     tint = Color(0xFF333333)
                 )
             }
@@ -150,7 +157,7 @@ fun AdvanceInputField(
         // Anchor point cho dropdown menu
         Box(
             modifier = Modifier
-                .padding(start = 24.dp, end = 24.dp)
+                .padding(start = 20.dp, end = 20.dp)
                 .fillMaxWidth()
         ) {
             // DropdownMenu với positioning chính xác

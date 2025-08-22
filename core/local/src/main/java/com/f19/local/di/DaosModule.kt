@@ -1,5 +1,9 @@
 package com.f19.local.di
 
+import com.f19.local.dao.BlockByCountryDAO
+import com.f19.local.dao.BlockByCountryDatabase
+import com.f19.local.dao.BlockBySerialDAO
+import com.f19.local.dao.BlockBySerialDatabase
 import com.f19.local.dao.BlockContactDAO
 import com.f19.local.dao.BlockContactDatabase
 import com.f19.local.dao.CallLogDao
@@ -44,6 +48,18 @@ object DaosModule {
     @Singleton
     fun provideContactVloBlockDAO(database: ContactVloBlockDatabase): ContactVloBlockDAO {
         return database.contactVloBlockDAO()
+    }
+    
+    @Provides
+    @Singleton
+    fun provideBlockBySerialDAO(database: BlockBySerialDatabase): BlockBySerialDAO {
+        return database.blockBySerialDAO()
+    }
+    
+    @Provides
+    @Singleton
+    fun provideBlockByCountryDAO(database: BlockByCountryDatabase): BlockByCountryDAO {
+        return database.blockByCountryDAO()
     }
     
     @Provides

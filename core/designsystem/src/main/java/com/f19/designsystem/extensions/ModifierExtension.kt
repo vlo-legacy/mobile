@@ -86,3 +86,14 @@ fun Modifier.outsideClickHideKeyboard(): Modifier = composed {
         )
     }
 }
+
+//fun Modifier.outsideClickHideKeyboard(): Modifier = composed {
+//    val keyboardController = LocalSoftwareKeyboardController.current
+//    this.pointerInput(Unit) {
+//        detectTapGestures(
+//            onTap = {
+//                keyboardController?.hide()
+//            }
+//        )
+//    }
+//}

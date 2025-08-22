@@ -90,11 +90,11 @@ class HomeContainerViewModel @Inject constructor(
         val currentTime = System.currentTimeMillis()
         val lastImportTime = context.baseConfig.lastImportTime
         val twentyFourHoursInMillis = 24 * 60 * 60 * 1000L // 24 giờ tính bằng milliseconds
-
         // Kiểm tra xem đã qua 24h kể từ lần import cuối cùng chưa
+        context.foregroundStartService("Start")
         if (currentTime - lastImportTime >= twentyFourHoursInMillis) {
             context.foregroundStartService("Start")
-            context.baseConfig.lastImportTime = currentTime
+//            context.baseConfig.lastImportTime = currentTime
         }
     }
 

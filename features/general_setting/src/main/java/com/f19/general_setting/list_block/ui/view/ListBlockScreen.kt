@@ -20,181 +20,292 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
-import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
-import com.f19.general_setting.block_manage.ui.viewmodel.BlockManageViewModel
+import com.f19.general_setting.list_block.ui.event.ListBlockEvent
+import com.f19.general_setting.list_block.ui.viewmodel.ListBlockViewModel
+import com.f19.local.model.BlockByCountryEntity
+import com.f19.local.model.BlockBySerialEntity
+import com.f19.local.model.ContactVloBlockEntity
+import com.f19.model.response.BlockedContactToDB
 import com.f19.resource.R
+import fzPoppins
+import java.text.SimpleDateFormat
+import java.util.*
 
 @Composable
 fun ListBlockScreen(
     navController: NavController,
-    viewModel: BlockManageViewModel
+    viewModel: ListBlockViewModel,
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
     val state by viewModel.state.collectAsState()
-    var blockUnknown by remember { mutableStateOf(false) }
-    var blockForeign by remember { mutableStateOf(false) }
-
-    // Danh sách dữ liệu mẫu dựa trên hình ảnh
-    val blockedNumbers = listOf(
-        BlockedNumber("0226681293", "01/05/2025", isBlocked = true),
-        BlockedNumber("0226681292", "01/05/2025", isBlocked = true),
-        BlockedNumber("0226681291", "01/05/2025", isBlocked = true),
-        BlockedNumber("092216309", "01/05/2025", isBlocked = true, label = "CSKH Viettel"),
-        BlockedNumber("092216309 (2)", "01/05/2025", isBlocked = true, label = "CSKH Viettel"),
-        BlockedNumber("092216309", "01/05/2025", isBlocked = true, label = "Spa Liên Hương"),
-        BlockedNumber("+8426681291", "01/05/2025", isBlocked = true)
-    )
-
-    val serialNumbers = listOf(
-        BlockedNumber("0226681293", "01/05/2025", isSerial = true),
-        BlockedNumber("092216309", "01/05/2025", isSerial = true, label = "CSKH Viettel")
-    )
-
-    val countryCodes = listOf(
-        BlockedNumber("+84", "01/05/2025", isCountryCode = true),
-        BlockedNumber("+8426681291", "01/05/2025", isCountryCode = true)
-    )
-
+    var showUnBlocDialog by remember { mutableStateOf(false) }
     // State cho tab được chọn
-    var selectedTab by remember { mutableStateOf("Các số bị chặn") }
     val tabs = listOf("Các số bị chặn", "Các số seri bị chặn", "Các mã quốc gia")
 
     // Lọc danh sách dựa trên tab được chọn
-    val currentList = when (selectedTab) {
-        "Các số bị chặn" -> blockedNumbers
-        "Các số serin bị chặn" -> serialNumbers
-        "Các mã quốc gia" -> countryCodes
-        else -> blockedNumbers
+    val currentList = when (state.selectedTab) {
+        "Các số bị chặn" -> state.blockedContacts.map { contact ->
+            BlockedNumber(
+                number = contact.primaryPhone.toString(),
+                date = formatDate(contact.updatedAt),
+                isBlocked = true,
+                label = contact.fileAs,
+                entity = contact
+            )
+        }
+        "Các số seri bị chặn" -> state.blockedSerials.map { serial ->
+            BlockedNumber(
+                number = serial.blockValue,
+                date = formatDate(serial.createdAt),
+                isSerial = true,
+                label = serial.serialType,
+                entity = serial
+            )
+        }
+        "Các mã quốc gia" -> state.blockedCountries.map { country ->
+            BlockedNumber(
+                number = country.phoneCode,
+                date = formatDate(country.createdAt),
+                isCountryCode = true,
+                label = country.countryName,
+                entity = country
+            )
+        }
+        else -> emptyList()
+    }
+    val successMessage by remember {
+        derivedStateOf {
+            state.success?.takeIf { it.isNotEmpty() }
+        }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFFFFFFFF))
-    ) {
-        Spacer(modifier = Modifier.height(DeviceUtils.statusBarHeight() + 11.dp))
-        Row(
+    val errorMessage by remember {
+        derivedStateOf {
+            state.error?.takeIf { it.isNotEmpty() }
+        }
+    }
+
+    LaunchedEffect(key1 = successMessage) {
+        successMessage?.let { success ->
+            snackbarViewModel.showSuccess(
+                message = success,
+            )
+            viewModel.clearMessage()
+        }
+    }
+
+    LaunchedEffect(key1 = errorMessage) {
+        errorMessage?.let { errMsg ->
+            snackbarViewModel.showError(
+                message = errMsg,
+            )
+            viewModel.clearMessage()
+        }
+    }
+
+    if (showUnBlocDialog) {
+        val dialogTitle = when {
+            state.selectBlockedContact != null -> state.selectBlockedContact!!.primaryPhone.toString()
+            state.selectBlockedSerial != null -> state.selectBlockedSerial!!.blockValue
+            state.selectBlockedCountry != null -> state.selectBlockedCountry!!.countryName
+            else -> ""
+        }
+        
+        UnBlockDialog(
+            title = dialogTitle,
+            onDismiss = { showUnBlocDialog = false },
+            onConfirm = {
+                viewModel.unblockPhone()
+                showUnBlocDialog = false
+            }
+        )
+    }
+
+    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+        Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxSize()
                 .background(Color(0xFFFFFFFF))
-                .height(IntrinsicSize.Min),
-            verticalAlignment = Alignment.CenterVertically
         ) {
+            Spacer(modifier = Modifier.height(DeviceUtils.statusBarHeight() + 11.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color(0xFFFFFFFF))
-                    .padding(horizontal = 8.dp)
                     .height(IntrinsicSize.Min),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
+                Row(
                     modifier = Modifier
-                        .size(32.dp)
-                        .clickable { navController.navigateUp() },
+                        .fillMaxWidth()
+                        .background(Color(0xFFFFFFFF))
+                        .padding(horizontal = 8.dp)
+                        .height(IntrinsicSize.Min),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clickable { navController.navigateUp() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.arrow_back),
+                            contentDescription = "Back",
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Text(
+                        text = "Quản lý danh sách chặn",
+                        style = TextStyle(
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFF333333),
+                            letterSpacing = 0.25.sp,
+                        )
+                    )
+                }
+            }
+
+            // Tab bar (FilterChip)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+            ) {
+                tabs.forEach { tab ->
+                    val isSelected = state.selectedTab == tab
+                    FilterChip(
+                        selected = isSelected,
+                        onClick = { viewModel.onEvent(ListBlockEvent.TabChanged(tab)) },
+                        label = {
+                            Text(
+                                text = tab,
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight(400),
+                                    color = if (isSelected) Color.White else Color.Black ,
+                                    letterSpacing = 0.25.sp,
+                                )
+                            )
+                        },
+                        shape = RoundedCornerShape(100.dp),
+                        border = BorderStroke(
+                            1.dp,
+                            Color.Transparent
+                        ),
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = Color(0xFF24A85D),
+                            containerColor = Color(0xFFE0E0E0),
+                            disabledContainerColor = Color.Transparent,
+                        )
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Loading indicator
+            if (state.isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.arrow_back),
-                        contentDescription = "Back",
-                        modifier = Modifier.size(16.dp)
-                    )
+                    CircularProgressIndicator(color = Color(0xFF24A85D))
                 }
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(
-                    text = "Quản lý danh sách chặn",
-                    style = TextStyle(
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight(500),
-                        color = Color(0xFF333333),
-                        letterSpacing = 0.25.sp,
-                    )
-                )
-            }
-        }
-
-        // Tab bar (FilterChip)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp)
-        ) {
-            tabs.forEach { tab ->
-                val isSelected = selectedTab == tab
-                FilterChip(
-                    selected = isSelected,
-                    onClick = { selectedTab = tab },
-                    label = {
-                        Text(
-                            text = tab,
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight(400),
-                                color = if (isSelected) Color.White else Color.Black ,
-                                letterSpacing = 0.25.sp,
+            } else {
+                // Danh sách số bị chặn
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (currentList.isEmpty()) {
+                        item {
+                            Spacer(modifier = Modifier.height(60.dp))
+                            Image(
+                                painter = painterResource(id = R.drawable.empty_log_call_list),
+                                contentDescription = null,
                             )
-                        )
-                    },
-                    shape = RoundedCornerShape(100.dp),
-                    border = BorderStroke(
-                        1.dp,
-                        Color.Transparent
-                    ),
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = Color(0xFF24A85D),
-                        containerColor = Color(0xFFE0E0E0),
-                        disabledContainerColor = Color.Transparent,
-                    )
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Danh sách số bị chặn
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp)
-        ) {
-            items(currentList) { number ->
-                BlockedNumberItem(
-                    number = number,
-                    onClick = { /* Xử lý khi click vào số */ }
-                )
-                if (number != currentList.last()) {
-                    Divider(
-                        color = Color(0xFFF5F5F5),
-                        thickness = 1.dp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                    )
+                            Spacer(modifier = Modifier.height(40.dp))
+                            Text(
+                                text = "Bạn chưa chặn gì",
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 24.dp),
+                                style = TextStyle(
+                                    fontSize = 18.75.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(600),
+                                    color = Color(0xFF4A4A4A),
+                                    textAlign = TextAlign.Center,
+                                )
+                            )
+                        }
+                    } else {
+                        items(currentList) { number ->
+                            BlockedNumberItem(
+                                number = number,
+                                onClick = {
+                                    when (number.entity) {
+                                        is BlockedContactToDB -> {
+                                            viewModel.onEvent(ListBlockEvent.SelectBlockedContact(number.entity))
+                                        }
+                                        is BlockBySerialEntity -> {
+                                            viewModel.onEvent(ListBlockEvent.SelectBlockedSerial(number.entity))
+                                        }
+                                        is BlockByCountryEntity -> {
+                                            viewModel.onEvent(ListBlockEvent.SelectBlockedCountry(number.entity))
+                                        }
+                                        else -> {}
+                                    }
+                                    showUnBlocDialog = true
+                                },
+                            )
+                            if (number != currentList.last()) {
+                                Divider(
+                                    color = Color(0xFFF5F5F5),
+                                    thickness = 1.dp,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(40.dp))
+        }
     }
 }
 
-// Dữ liệu mẫu cho số bị chặn
+// Dữ liệu cho số bị chặn
 data class BlockedNumber(
     val number: String,
     val date: String,
     val isBlocked: Boolean = false,
     val isSerial: Boolean = false,
     val isCountryCode: Boolean = false,
-    val label: String? = null
+    val label: String? = null,
+    val entity: Any? = null
 )
 
 @Composable
 fun BlockedNumberItem(
     number: BlockedNumber,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -229,7 +340,7 @@ fun BlockedNumberItem(
                         )
                     )
                     Text(
-                        text = "・ ",
+                        text = "・",
                         style = TextStyle(
                             fontSize = 12.sp,
                             fontWeight = FontWeight(400),
@@ -275,4 +386,10 @@ fun BlockedNumberItem(
                 .fillMaxWidth()
         )
     }
+}
+
+private fun formatDate(timestamp: Long): String {
+    val date = Date(timestamp)
+    val formatter = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+    return formatter.format(date)
 }

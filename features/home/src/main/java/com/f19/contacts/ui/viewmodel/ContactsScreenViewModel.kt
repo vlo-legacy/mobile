@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.isPhoneInContacts
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
@@ -296,7 +297,7 @@ class ContactsScreenViewModel @Inject constructor(
 
             try {
                 val request = CreateBlockContactRequest(
-                    primaryPhone = phone,
+                    primaryPhone = phone?.toStandardPhoneNumber(),
                     fileAs = name,
                 )
 

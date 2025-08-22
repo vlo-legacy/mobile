@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.CallUtils
 import com.f19.call.model.Events
@@ -407,7 +408,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
 
             try {
                 val request = CreateBlockContactRequest(
-                    primaryPhone = phone,
+                    primaryPhone = phone?.toStandardPhoneNumber(),
                     fileAs = name
                 )
 

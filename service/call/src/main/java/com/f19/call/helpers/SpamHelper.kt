@@ -69,43 +69,43 @@ class SpamHelper(
             try {
                 // Hash số điện thoại với hash key từ server
                 val hashedPhone = hashPhoneNumber(spamPhone)
-//
-//                // TẦNG 1: Lấy status từ baseConfig
-//                val blockStatus = context.baseConfig.blockStatusVlo ?: "OFF"
-//                Log.d("SpamHelper", "Block status: $blockStatus")
-//
-//                // TẦNG 2: Kiểm tra các điều kiện chặn
-//                val tier2Result = checkTier2Conditions(spamPhone, hashedPhone)
-//                if (tier2Result.isBlocked) {
-//                    Log.d("SpamHelper", "Blocked at Tier 2: ${tier2Result.reason}")
-//                    return@withContext SpamResult(
-//                        isBlocked = true,
-//                        isSpam = false,
-//                        reason = tier2Result.reason,
-//                        blockContact = null
-//                    )
-//                }
-//
-//                // TẦNG 3: Kiểm tra theo status và score
-//                val tier3Result = checkTier3Conditions(blockStatus, hashedPhone, spamPhone)
-//                if (tier3Result.isBlocked) {
-//                    Log.d("SpamHelper", "Blocked at Tier 3: ${tier3Result.reason}")
-//                    return@withContext SpamResult(
-//                        isBlocked = true,
-//                        isSpam = tier3Result.isSpam,
-//                        reason = tier3Result.reason,
-//                        blockContact = tier3Result.blockContact
-//                    )
-//                } else if (tier3Result.blockContact != null) {
-//                    // Có thông tin blockContact nhưng không bị chặn
-//                    Log.d("SpamHelper", "Not blocked but has block info: ${tier3Result.reason}")
-//                    return@withContext SpamResult(
-//                        isBlocked = false,
-//                        isSpam = tier3Result.isSpam,
-//                        reason = tier3Result.reason,
-//                        blockContact = tier3Result.blockContact
-//                    )
-//                }
+
+                // TẦNG 1: Lấy status từ baseConfig
+                val blockStatus = context.baseConfig.blockStatusVlo ?: "OFF"
+                Log.d("SpamHelper", "Block status: $blockStatus")
+
+                // TẦNG 2: Kiểm tra các điều kiện chặn
+                val tier2Result = checkTier2Conditions(spamPhone, hashedPhone)
+                if (tier2Result.isBlocked) {
+                    Log.d("SpamHelper", "Blocked at Tier 2: ${tier2Result.reason}")
+                    return@withContext SpamResult(
+                        isBlocked = true,
+                        isSpam = false,
+                        reason = tier2Result.reason,
+                        blockContact = null
+                    )
+                }
+
+                // TẦNG 3: Kiểm tra theo status và score
+                val tier3Result = checkTier3Conditions(blockStatus, hashedPhone, spamPhone)
+                if (tier3Result.isBlocked) {
+                    Log.d("SpamHelper", "Blocked at Tier 3: ${tier3Result.reason}")
+                    return@withContext SpamResult(
+                        isBlocked = true,
+                        isSpam = tier3Result.isSpam,
+                        reason = tier3Result.reason,
+                        blockContact = tier3Result.blockContact
+                    )
+                } else if (tier3Result.blockContact != null) {
+                    // Có thông tin blockContact nhưng không bị chặn
+                    Log.d("SpamHelper", "Not blocked but has block info: ${tier3Result.reason}")
+                    return@withContext SpamResult(
+                        isBlocked = false,
+                        isSpam = tier3Result.isSpam,
+                        reason = tier3Result.reason,
+                        blockContact = tier3Result.blockContact
+                    )
+                }
                 
                 // TẦNG 4: Call API để lấy thông tin
                 val tier4Result = checkTier4ApiCall(spamPhone)
@@ -180,7 +180,7 @@ class SpamHelper(
         }
         
         // 2.5: Kiểm tra số có chứa ký tự bị cấm không
-        val isSerialBlocked = context.blockBySerialDB.isBlockValueExists(originalPhone)
+        val isSerialBlocked = context.blockBySerialDB.isPhoneContainsBlockValue(originalPhone)
         if (isSerialBlocked) {
             Log.d("SpamHelper", "Số chứa ký tự bị cấm")
             return TierResult(true, false,"Số chứa ký tự bị cấm", null)

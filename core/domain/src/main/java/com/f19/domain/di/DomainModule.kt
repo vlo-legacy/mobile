@@ -8,6 +8,8 @@ import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.contact.SyncContactsUseCase
 import com.f19.domain.usecase.call.BlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.BlockCountriesUseCase
+import com.f19.domain.usecase.call.DeleteBlockBySerialPhoneNumberUseCase
+import com.f19.domain.usecase.call.DeleteBlockCountriesUseCase
 //import com.f19.domain.usecase.call.GetAllProfilesFromLocalUseCase
 import com.f19.domain.usecase.call.GetProfileByUserIdUseCase
 import com.f19.domain.usecase.call.GetProfileFromLocalUseCase
@@ -23,6 +25,8 @@ import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactImpl
 import com.f19.domain.usecase.contact.impl.SyncContactsUseCaseImpl
 import com.f19.domain.usecase.call.impl.BlockBySerialPhoneNumberImpl
 import com.f19.domain.usecase.call.impl.BlockCountriesImpl
+import com.f19.domain.usecase.call.impl.DeleteBlockBySerialPhoneNumberImpl
+import com.f19.domain.usecase.call.impl.DeleteBlockCountriesImpl
 //import com.f19.domain.usecase.call.impl.GetAllProfilesFromLocalUseCaseImpl
 import com.f19.domain.usecase.call.impl.GetProfileByUserIdImpl
 import com.f19.domain.usecase.call.impl.GetProfileFromLocalUseCaseImpl
@@ -367,6 +371,20 @@ object DomainModule {
         callRepository: CallRepository,
     ): BlockCountriesUseCase =
         BlockCountriesImpl(callRepository)
+
+    @Singleton
+    @Provides
+    fun provideDeleteBlockCountriesUseCase(
+        callRepository: CallRepository,
+    ): DeleteBlockCountriesUseCase =
+        DeleteBlockCountriesImpl(callRepository)
+
+    @Singleton
+    @Provides
+    fun provideDeleteBlockBySerialPhoneNumberUseCase(
+        callRepository: CallRepository,
+    ): DeleteBlockBySerialPhoneNumberUseCase =
+        DeleteBlockBySerialPhoneNumberImpl(callRepository)
 
     @Singleton
     @Provides

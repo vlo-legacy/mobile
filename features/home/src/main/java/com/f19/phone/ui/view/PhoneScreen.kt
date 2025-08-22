@@ -629,31 +629,6 @@ fun PhoneScreen(
                             textAlign = TextAlign.Center,
                         )
                     )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_add),
-                        contentDescription = null,
-                        modifier = Modifier.clickable {
-                            navController.currentBackStackEntry?.savedStateHandle?.set(
-                                "blockContactsVlo",
-                                state.blockContactsVlo
-                            )
-                            navController.navigate(Destination.BlockPhoneVlo.path)
-                        }
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Thêm vào mục chặn",
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = Color(0xFF374151),
-
-                            textAlign = TextAlign.Center,
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(54.dp))
                 } else {
                     LazyColumn(
                     ) {

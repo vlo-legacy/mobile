@@ -148,7 +148,7 @@ fun NavGraph(
         ) {
             generalSetting(navController = navHostController)
             blockManage(navController = navHostController)
-            listBlock(navController = navHostController)
+            listBlock(navController = navHostController,snackbarViewModel)
             myProfile(navController = navHostController)
             viewedMe(navController = navHostController)
             settingNotification(navController = navHostController)
@@ -160,7 +160,7 @@ fun NavGraph(
             privacyPolicy(navController = navHostController)
             termsOfService(navController = navHostController)
             userGuide(navController = navHostController)
-            advancedBlocking(navController = navHostController)
+            advancedBlocking(navController = navHostController,snackbarViewModel)
             contactRequestDetail(navController = navHostController)
         }
         navigation(

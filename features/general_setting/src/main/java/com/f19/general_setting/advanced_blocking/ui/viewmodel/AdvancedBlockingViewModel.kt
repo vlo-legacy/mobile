@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.f19.call.extensions.blockBySerialDB
 import com.f19.call.extensions.blockByCountryDB
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.common.utils.HashUtils
 import com.f19.local.security.KeyStoreCrypto
 import com.f19.local.model.BlockBySerialEntity
@@ -84,6 +85,10 @@ class AdvancedBlockingViewModel @Inject constructor(
                 }
         }
     }
+
+    fun clearMessage() {
+        _uiState.update { it.copy(error = null, success = null) }
+    }
     
     fun executeBlockBySerial() {
         val currentState = _uiState.value
@@ -106,7 +111,7 @@ class AdvancedBlockingViewModel @Inject constructor(
                             // Lưu vào database khi API call thành công
                             try {
                                 val blockBySerialEntity = BlockBySerialEntity(
-                                    id = UUID.randomUUID().toString(),
+                                    id = response.data,
                                     blockValue = currentState.blockValue,
                                     serialType = serialType.name
                                 )
@@ -229,7 +234,7 @@ class AdvancedBlockingViewModel @Inject constructor(
                 }
 
                 val request = CreateBlockContactRequest(
-                    primaryPhone = phoneNumber,
+                    primaryPhone = phoneNumber.toStandardPhoneNumber(),
                     fileAs = phoneNumber
                 )
 

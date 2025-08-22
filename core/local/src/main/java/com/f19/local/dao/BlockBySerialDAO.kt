@@ -20,6 +20,9 @@ interface BlockBySerialDAO {
     @Query("SELECT EXISTS(SELECT * FROM blockBySerial WHERE blockValue = :blockValue)")
     suspend fun isBlockValueExists(blockValue: String): Boolean
     
+    @Query("SELECT EXISTS(SELECT * FROM blockBySerial WHERE :phoneNumber LIKE '%' || blockValue || '%')")
+    suspend fun isPhoneContainsBlockValue(phoneNumber: String): Boolean
+    
     // Insert operations
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(blockBySerial: BlockBySerialEntity)

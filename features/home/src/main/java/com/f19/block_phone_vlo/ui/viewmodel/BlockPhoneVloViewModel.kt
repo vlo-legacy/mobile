@@ -8,6 +8,7 @@ import com.f19.block_phone_vlo.ui.event.BlockPhoneVloEvent
 import com.f19.block_phone_vlo.ui.state.BlockPhoneVloState
 import com.f19.block_phone_vlo.ui.state.CountryData
 import com.f19.call.extensions.formatPhoneNumber
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.model.Events
 import com.f19.common.utils.HashUtils
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
@@ -246,7 +247,7 @@ class BlockPhoneVloViewModel @Inject constructor(
             }
             
             val request = CreateBlockContactRequest(
-                primaryPhone = phoneNumber,
+                primaryPhone = phoneNumber.toStandardPhoneNumber(),
                 fileAs = if(_uiState.value.contactName.isEmpty()) phoneNumber else _uiState.value.contactName,
             )
             

@@ -17,7 +17,7 @@ interface BlockByCountryDAO {
     @Query("SELECT * FROM blockByCountry WHERE phoneCode = :phoneCode")
     suspend fun getByPhoneCode(phoneCode: String): BlockByCountryEntity?
     
-    @Query("SELECT EXISTS(SELECT * FROM blockByCountry WHERE phoneCode = :phoneCode)")
+    @Query("SELECT EXISTS(SELECT * FROM blockByCountry WHERE countryCode = :phoneCode)")
     suspend fun isPhoneCodeExists(phoneCode: String): Boolean
     
     // Insert operations

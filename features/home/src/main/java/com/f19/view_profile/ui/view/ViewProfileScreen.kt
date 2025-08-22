@@ -387,8 +387,8 @@ fun ViewProfileScreen(
                                                 } else {
                                                     viewModel.createBlockedVloContact(
                                                         phone = phoneNumber,
-                                                        name = state.dataViewProfile?.name
-                                                            ?: "UK"
+                                                        name = state.dataInContact?.name ?: state.dataViewProfile?.name ?: "UK"
+
                                                     )
 
                                                 }
