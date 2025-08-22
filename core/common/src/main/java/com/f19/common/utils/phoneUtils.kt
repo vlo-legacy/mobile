@@ -1,5 +1,9 @@
 package com.f19.common.utils
 
+import com.f19.common.logging.AppLogger
+import com.google.i18n.phonenumbers.NumberParseException
+import com.google.i18n.phonenumbers.PhoneNumberUtil
+
 //import android.net.Uri
 //import android.provider.ContactsContract.PhoneLookup
 //import androidx.compose.runtime.Composable
@@ -34,3 +38,23 @@ package com.f19.common.utils
 //        }
 //    }
 //}
+
+object PhoneUtil {
+    private val phoneNumberUtil = PhoneNumberUtil.getInstance()
+
+    fun formatPhoneToE164(phoneNumber: String, regionCode: String): String? {
+        return try {
+            val parsedNumber = phoneNumberUtil.parse(phoneNumber, regionCode)
+            if (phoneNumberUtil.isValidNumber(parsedNumber)) {
+                phoneNumberUtil.format(parsedNumber, PhoneNumberUtil.PhoneNumberFormat.E164)
+            } else {
+                null
+            }
+        } catch (e: NumberParseException) {
+            AppLogger.d("CheckPhoneVM", "Failed to parse phone number: $phoneNumber with region: $regionCode with error $e")
+            // Fallback to manual concatenation
+            null
+        }
+    }
+
+}
