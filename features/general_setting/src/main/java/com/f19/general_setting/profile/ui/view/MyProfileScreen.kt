@@ -70,6 +70,7 @@ import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
+import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.LTextField
 import com.f19.designsystem.constants.DeviceUtils
@@ -87,6 +88,7 @@ import java.text.SimpleDateFormat
 import java.util.*
 import java.util.UUID
 import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
+import com.f19.local.key.AppKey
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.material.ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -338,6 +340,8 @@ fun MyProfileScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
             ) {
+                val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
+                val countryCode = prefs.getString(AppKey.COUNTRY_CODE, "VN") ?: "VN"
                 Spacer(modifier = Modifier.height(16.dp))
                 Box(
                     modifier = Modifier
@@ -453,7 +457,8 @@ fun MyProfileScreen(
 
                 // Số điện thoại
                 LTextField(
-                    value = state.userProfile?.phoneNumber ?: "",
+                    value = PhoneUtil.formatPhoneToLocal(state.userProfile?.phoneNumber ?:"",countryCode, )
+                        ?: "",
                     onValueChange = { viewModel.onEvent(MyProfileEvent.UpdatePhone(it)) },
                     placeholder = "Vd: +84012345678",
                     keyboardOptions = KeyboardOptions.Default.copy(
