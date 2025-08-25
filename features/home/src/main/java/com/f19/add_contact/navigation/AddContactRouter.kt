@@ -11,13 +11,15 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 
 @Composable
 fun AddContactRouter(
+    phoneNumber:String,
     navController: NavController,
     viewModel: AddContactScreenViewModel = hiltViewModel(),
     snackbarViewModel: AppSnackbarViewModel,
 ) {
     AddContactScreen(
+        phoneNumber=phoneNumber,
         navController = navController,
         viewModel = viewModel,
-        snackbarViewModel
+        snackbarViewModel=snackbarViewModel
     )
 } 

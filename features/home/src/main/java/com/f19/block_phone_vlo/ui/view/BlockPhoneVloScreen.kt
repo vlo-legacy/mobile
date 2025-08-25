@@ -267,7 +267,6 @@ fun BlockPhoneVloScreen(
                                 .fillMaxWidth()
                                 .clickable(
                                     onClick = {
-//                                focusManager.clearFocus()
                                     },
                                     indication = null,
                                     interactionSource = remember { MutableInteractionSource() }

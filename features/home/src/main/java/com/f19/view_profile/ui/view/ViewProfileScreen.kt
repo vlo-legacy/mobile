@@ -492,7 +492,9 @@ fun ViewProfileScreen(
                                         Row(
                                             modifier = Modifier
                                                 .padding(horizontal = 20.dp)
-                                                .fillMaxWidth(),
+                                                .fillMaxWidth().clickable{
+                                                    navController.navigate(Destination.AddContact.withArgs(phoneNumber))
+                                                },
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {

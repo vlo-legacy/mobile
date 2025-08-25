@@ -1,5 +1,7 @@
 package com.f19.add_contact.ui.state
 
+import com.f19.block_phone_vlo.ui.state.CountryData
+
 data class AddContactScreenState(
     val firstName: String = "",
     val lastName: String = "",
@@ -12,5 +14,14 @@ data class AddContactScreenState(
     val phoneNumberError: String? = null,
     val showImagePickerBottomSheet: Boolean = false,
     val profileImageUri: String? = null,
-    val showPermissionDeniedDialog: Boolean = false
+    val showPermissionDeniedDialog: Boolean = false,
+    val selectedCountryData: CountryData = CountryData(
+        imageUrl = "https://flagcdn.com/vn.svg",
+        name = "Việt Nam",
+        code = "+84"
+    ),
+    val countrySearchQuery: String = "",
+    val filteredCountries: List<CountryData> = emptyList(),
+    val suggestedCountries: List<CountryData> = emptyList(),
+    val allCountries: List<CountryData> = emptyList(),
 ) 

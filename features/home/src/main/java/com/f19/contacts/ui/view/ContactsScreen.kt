@@ -45,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -152,7 +153,8 @@ fun ContactsScreen(
                 onClick = {
                     when (selectedSeg) {
                         Seg.BLOCK_CONTACT -> navController.navigate(Destination.BlockPhoneVlo.path)
-                        Seg.MY_CONTACT -> navController.navigate(Destination.AddContact.path)
+                        Seg.MY_CONTACT -> navController.navigate(Destination.AddContact.withArgs("",)
+                        )
                     }
 
                 },
@@ -165,7 +167,8 @@ fun ContactsScreen(
                     painter = painterResource(id = R.drawable.ic_add_contact),
                     contentDescription = null,
                     modifier = Modifier
-                        .size(width = 26.dp, height = 22.dp)
+                        .size(width = 26.dp, height = 22.dp),
+                    colorFilter = ColorFilter.tint(Color.White)
                 )
             }
         }
@@ -243,11 +246,11 @@ fun ContactsScreen(
                 ) {
                     listOf(
                         Seg.MY_CONTACT to Pair(
-                            if (state.searchQuery.isEmpty()) state.allContacts.size else state.filteredContacts.size, 
+                            if (state.searchQuery.isEmpty()) state.allContacts.size else state.filteredContacts.size,
                             "Liên hệ đã lưu"
                         ),
                         Seg.BLOCK_CONTACT to Pair(
-                            if (state.searchQuery.isEmpty()) state.blockContactsVlo.size else state.filteredBlockContacts.size, 
+                            if (state.searchQuery.isEmpty()) state.blockContactsVlo.size else state.filteredBlockContacts.size,
                             "Danh sách đen"
                         ),
                     ).forEach { (seg, pair) ->
@@ -299,8 +302,9 @@ fun ContactsScreen(
                 Spacer(modifier = Modifier.height(20.dp))
                 when (selectedSeg) {
                     Seg.BLOCK_CONTACT -> {
-                        val displayList = if (state.searchQuery.isEmpty()) state.blockContactsVlo else state.filteredBlockContacts
-                        
+                        val displayList =
+                            if (state.searchQuery.isEmpty()) state.blockContactsVlo else state.filteredBlockContacts
+
                         if (displayList.isNotEmpty()) {
                             LazyColumn(
                                 state = listState,
@@ -318,7 +322,7 @@ fun ContactsScreen(
                         } else {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Spacer(modifier = Modifier.height(60.dp))
-                                
+
                                 if (state.searchQuery.isNotEmpty()) {
                                     // Hiển thị khi không có kết quả tìm kiếm
                                     Text(
@@ -412,7 +416,8 @@ fun ContactsScreen(
                     }
 
                     Seg.MY_CONTACT -> {
-                        val displayContacts = if (state.searchQuery.isEmpty()) state.allContacts else state.filteredContacts
+                        val displayContacts =
+                            if (state.searchQuery.isEmpty()) state.allContacts else state.filteredContacts
                         val groupedContacts = displayContacts
                             .groupBy { contact ->
                                 contact.name.firstOrNull()?.uppercaseChar() ?: '#'
@@ -450,7 +455,8 @@ fun ContactsScreen(
                                     items(contacts, key = { it.id }) { contact ->
                                         val phoneNumber =
                                             contact.phoneNumbers.firstOrNull()?.value ?: ""
-                                        val hasProfile = viewModel.checkProfileForContact(phoneNumber)
+                                        val hasProfile =
+                                            viewModel.checkProfileForContact(phoneNumber)
 
                                         ContactCard(
                                             contact,
@@ -472,7 +478,9 @@ fun ContactsScreen(
                             if (state.searchQuery.isNotEmpty()) {
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier.fillMaxWidth().padding(top = 60.dp)
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 60.dp)
                                 ) {
                                     Text(
                                         text = "Không tìm thấy kết quả nào",

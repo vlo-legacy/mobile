@@ -60,6 +60,31 @@ object CallUtils {
     }
 
     /**
+     * Xử lý cuộc gọi với SIM được chọn cụ thể
+     * @param context Context của ứng dụng
+     * @param number Số điện thoại cần gọi
+     * @param selectedSim Thông tin SIM được chọn
+     */
+    fun handleCallWithSim(
+        context: Context,
+        number: String,
+        selectedSim: SimCardInfo
+    ) {
+        if (number.isBlank()) return
+
+        // Kiểm tra xem app có phải là app gọi điện mặc định không
+        if (!context.isDefaultDialer()) {
+            // Nếu không phải app mặc định, chuyển sang app gọi điện mặc định của hệ thống
+            // với thông tin SIM được chọn
+            launchDefaultDialerCallWithSim(context, number, selectedSim)
+            return
+        }
+
+        // Nếu là app mặc định, thực hiện cuộc gọi với SIM được chọn
+        callContactWithSelectedSim(context, number, selectedSim)
+    }
+
+    /**
      * Thực hiện cuộc gọi với SIM được chỉ định
      * @param context Context của ứng dụng
      * @param number Số điện thoại cần gọi
@@ -74,6 +99,20 @@ object CallUtils {
     }
 
     /**
+     * Thực hiện cuộc gọi với SIM được chọn cụ thể
+     * @param context Context của ứng dụng
+     * @param number Số điện thoại cần gọi
+     * @param selectedSim Thông tin SIM được chọn
+     */
+    fun callContactWithSelectedSim(context: Context, number: String, selectedSim: SimCardInfo) {
+        // Tìm PhoneAccountHandle tương ứng với SIM được chọn
+        val simAccounts = context.getAvailableSIMCardLabels().sortedBy { it.id }
+        val handle = simAccounts.getOrNull(selectedSim.slotIndex)?.handle
+        
+        launchCallIntent(context, number, handle)
+    }
+
+    /**
      * Chuyển sang app gọi điện mặc định của hệ thống
      * @param context Context của ứng dụng
      * @param number Số điện thoại cần gọi
@@ -82,6 +121,25 @@ object CallUtils {
         val intent = Intent(Intent.ACTION_DIAL).apply {
             data = Uri.fromParts("tel", number, null)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+    }
+
+    /**
+     * Chuyển sang app gọi điện mặc định của hệ thống với thông tin SIM
+     * @param context Context của ứng dụng
+     * @param number Số điện thoại cần gọi
+     * @param selectedSim Thông tin SIM được chọn
+     */
+    fun launchDefaultDialerCallWithSim(context: Context, number: String, selectedSim: SimCardInfo) {
+        val intent = Intent(Intent.ACTION_DIAL).apply {
+            data = Uri.fromParts("tel", number, null)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            
+            // Thêm thông tin SIM vào intent (nếu có thể)
+            // Lưu ý: Không phải tất cả app gọi điện mặc định đều hỗ trợ thông tin SIM
+            putExtra("sim_slot", selectedSim.slotIndex)
+            putExtra("sim_carrier", selectedSim.carrierName)
         }
         context.startActivity(intent)
     }

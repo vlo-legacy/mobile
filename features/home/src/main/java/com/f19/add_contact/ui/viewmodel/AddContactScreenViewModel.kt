@@ -4,9 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.add_contact.ui.state.AddContactScreenState
 import com.f19.add_contact.ui.event.AddContactScreenEvent
+import com.f19.block_phone_vlo.ui.state.CountryData
 import com.f19.call.model.Events
 import com.f19.domain.repository.ContactRepository
 import com.f19.domain.repository.ContactData
+import com.f19.domain.usecase.user.GetCountryUseCase
+import com.f19.model.response.GetCountryResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,11 +21,20 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AddContactScreenViewModel @Inject constructor(
+    private val getCountryUseCase: GetCountryUseCase,
     private val contactRepository: ContactRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AddContactScreenState())
     val state: StateFlow<AddContactScreenState> = _state.asStateFlow()
+
+    fun setPhoneNumber(phone: String) {
+        _state.update { it.copy(phoneNumber = phone) }
+    }
+
+    init {
+        fetchCountries()
+    }
 
     fun handleEvent(event: AddContactScreenEvent) {
         when (event) {
@@ -31,6 +43,30 @@ class AddContactScreenViewModel @Inject constructor(
                     firstName = event.firstName,
                     firstNameError = null // Clear error when user types
                 )
+            }
+            is AddContactScreenEvent.CountrySearchQueryChanged -> {
+                val query = event.query.trim()
+                val filtered = if (query.isEmpty()) {
+                    state.value.allCountries
+                } else {
+                    state.value.allCountries.filter {
+                        it.name.contains(query, ignoreCase = true) ||
+                                it.code.contains(query, ignoreCase = true)
+                    }
+                }
+
+                val suggested = filtered.take(3)
+
+                _state.update {
+                    it.copy(
+                        countrySearchQuery = event.query,
+                        filteredCountries = filtered,
+                        suggestedCountries = suggested
+                    )
+                }
+            }
+            is AddContactScreenEvent.CountrySelected -> {
+                _state.update { it.copy(selectedCountryData = event.country) }
             }
             is AddContactScreenEvent.UpdateLastName -> {
                 _state.value = _state.value.copy(lastName = event.lastName)
@@ -76,6 +112,46 @@ class AddContactScreenViewModel @Inject constructor(
             is AddContactScreenEvent.HidePermissionDeniedDialog -> {
                 _state.value = _state.value.copy(showPermissionDeniedDialog = false)
             }
+        }
+    }
+
+    private fun fetchCountries() {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+
+            getCountryUseCase.execute()
+                .onSuccess { response: GetCountryResponse ->
+                    val countries = response.data?.content?.map { country ->
+                        CountryData(
+                            imageUrl = country.imageUrl,
+                            name = country.name,
+                            code = country.phoneCode
+                        )
+                    } ?: emptyList()
+
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            allCountries = countries,
+                            filteredCountries = countries,
+                            suggestedCountries = countries.take(3),
+                            selectedCountryData = countries.firstOrNull { it.code == "+84" }
+                                ?: CountryData(
+                                    imageUrl = "https://flagcdn.com/vn.svg",
+                                    name = "Việt Nam",
+                                    code = "+84"
+                                )
+                        )
+                    }
+                }
+                .onFailure { exception ->
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            error = exception.message ?: "Lỗi không xác định"
+                        )
+                    }
+                }
         }
     }
 
