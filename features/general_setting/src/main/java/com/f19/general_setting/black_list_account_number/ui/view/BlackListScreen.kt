@@ -2,7 +2,6 @@ package com.f19.general_setting.black_list_account_number.ui.view
 
 import android.annotation.SuppressLint
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,13 +10,11 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Button
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -33,20 +30,19 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.f19.common.constants.Destination
-import com.f19.designsystem.components.MaxWidthColumn
-import com.f19.designsystem.components.MaxWidthRow
 import com.f19.designsystem.components.encode.encodeUrl
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
 import com.f19.general_setting.black_list_account_number.ui.viewmodel.BlackListViewModel
@@ -69,14 +65,6 @@ fun BlackListScreen(
     val lazyListState = rememberLazyListState()
     val context = LocalContext.current
 
-    // Hiển thị Toast khi có successMessage hoặc error
-    LaunchedEffect(state.successMessage) {
-        state.successMessage?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-            // Reset successMessage sau khi hiển thị
-            viewModel.onEvent(BlackListEvent.Refresh)
-        }
-    }
     LaunchedEffect(state.error) {
         state.error?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
@@ -132,7 +120,7 @@ fun BlackListScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "Danh sách đen số tài khoản",
+                            text = stringResource(id = com.f19.l10n.R.string.bl_titile_app),
                             style = TextStyle(
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Medium,
@@ -187,7 +175,7 @@ fun BlackListScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
-                                    text = "Danh sách trống",
+                                    text = stringResource(id = com.f19.l10n.R.string.bl_empty_list),
                                     style = TextStyle(
                                         fontSize = 18.75.sp,
                                         fontFamily = fzPoppins,
@@ -198,7 +186,7 @@ fun BlackListScreen(
                                 )
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
-                                    text = "Bạn có thể thêm và quản lý các số tài khoản ngân hàng đen tại đây",
+                                    text = stringResource(id = com.f19.l10n.R.string.bl_subtitle_empty_list),
                                     style = TextStyle(
                                         fontSize = 14.sp,
                                         fontFamily = fzPoppins,
@@ -259,6 +247,7 @@ fun BlackListScreen(
                     viewModel.onEvent(BlackListEvent.DeleteAccount(showDialog!!.id))
                     showDialog = null
                 }
+
             )
         }
     }
@@ -327,7 +316,7 @@ fun CustomSwipeToDismissItem(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Sửa tên",
+                            text = stringResource(id = com.f19.l10n.R.string.bl_edit_name),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
                             color = Color.White,
@@ -365,7 +354,7 @@ fun CustomSwipeToDismissItem(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Xoá",
+                            text = stringResource(id = com.f19.l10n.R.string.bl_remove),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
                             color = Color.White,
@@ -430,7 +419,7 @@ fun CustomSwipeToDismissItem(
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("https://api6-vlo.osdev.cloud${account.bankImageUrl}")
+                            .data("${BackEndUrl}${account.bankImageUrl}")
                             .crossfade(true)
                             .build(),
                         contentDescription = "Cờ quốc gia",
@@ -467,103 +456,89 @@ fun CustomSwipeToDismissItem(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ConfirmDeleteBlacklistBankDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    BasicAlertDialog(
+    AlertDialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false
-        ),
-        modifier = Modifier
-            .padding(horizontal = 6.dp)
-    ) {
-        MaxWidthColumn(
-            modifier = Modifier
-                .background(
-                    Color.White,
-                    shape = RoundedCornerShape(10.dp)
-                )
-                .padding(
-                    vertical = 10.dp,
-                    horizontal = 20.dp
-                )
-        ) {
+        title = {
             Text(
-                text = "Xóa tài khoản",
+                text = stringResource(id = com.f19.l10n.R.string.bl_remove_account),
                 style = TextStyle(
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight(500),
                     color = Color(0xFF333333)
                 )
             )
-
-            Spacer(Modifier.height(5.dp))
-
+        },
+        text = {
             Text(
-                text = "Bạn có chắc chắn muốn xóa số tài khoản này? Dữ liệu sẽ không thể khôi phục lại",
+                text = stringResource(id = com.f19.l10n.R.string.bl_subtitile_remove_account),
                 style = TextStyle(
                     fontSize = 12.sp,
+                    fontWeight = FontWeight(400),
                     color = Color(0xB2000000)
                 )
             )
-
-            Spacer(Modifier.height(5.dp))
-
-            MaxWidthRow(
-                horizontalArrangement = Arrangement.End
+        },
+        confirmButton = {
+            Box(
+                modifier = Modifier
+                    .width(72.dp)
+                    .height(32.dp)
+                    .background(color = Color(0x33E23744), shape = RoundedCornerShape(20.dp)),
+                contentAlignment = Alignment.Center
             ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    shape = RoundedCornerShape(100.dp),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = Color(0x1A000000)
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Color.Transparent,
-                        contentColor = Color(0xB2333333),
-                    ),
-                    contentPadding = PaddingValues(
-                        vertical = 7.dp,
-                        horizontal = 15.dp
-                    )
-                ) {
-                    Text(
-                        text = "Không",
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                        )
-                    )
-                }
-
-                Spacer(Modifier.width(6.dp))
-
-                Button(
+                TextButton(
                     onClick = onConfirm,
-                    shape = RoundedCornerShape(100.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0x33E23744),
-                        contentColor = Color(0xFFE23744)
-                    ),
-                    contentPadding = PaddingValues(
-                        vertical = 7.dp,
-                        horizontal = 15.dp
-                    )
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
                 ) {
                     Text(
-                        text = "Xóa",
+                        text = stringResource(id = com.f19.l10n.R.string.bl_remove_2),
                         style = TextStyle(
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFFE23744),
+                            textAlign = TextAlign.Center
                         )
                     )
                 }
             }
-        }
-    }
+        },
+        dismissButton = {
+            Box(
+                modifier = Modifier
+                    .border(
+                        width = 1.dp,
+                        color = Color(0x1A000000),
+                        shape = RoundedCornerShape(size = 100.dp)
+                    )
+                    .height(32.dp)
+                    .width(72.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                TextButton(
+                    onClick = onDismiss,
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier
+                        .fillMaxSize()
+                ) {
+                    Text(
+                        text = stringResource(id = com.f19.l10n.R.string.bl_no),
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xB2333333),
+                            textAlign = TextAlign.Center
+                        )
+                    )
+                }
+            }
+        },
+        containerColor = Color.White
+    )
 }

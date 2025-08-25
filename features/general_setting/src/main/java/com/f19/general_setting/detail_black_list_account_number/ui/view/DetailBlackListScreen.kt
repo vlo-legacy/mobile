@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,23 +77,8 @@ fun DetailBlackListScreen(
     bankImageUrl: String,
 ) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
     val (isShowConfirmDeleteDialog, setShowConfirmDeleteDialog) = rememberState { false }
 
-    LaunchedEffect(Unit) {
-        lifecycleOwner.safeCollectFlow(viewModel.state) { collectedState ->
-            collectedState.successMessage?.let {
-                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-                if (collectedState.isDeleted) {
-                    navController.navigateUp()
-                }
-            }
-
-            collectedState.error?.let {
-                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
 
     if (isShowConfirmDeleteDialog)
            ConfirmDeleteBlacklistBankDialog(
@@ -108,7 +94,7 @@ fun DetailBlackListScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Danh sách đen số tài khoản",
+                        text = stringResource(id = com.f19.l10n.R.string.dbl_title_app),
                         style = TextStyle(
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
@@ -189,21 +175,21 @@ fun DetailBlackListScreen(
             ) {
                 ActionItem(
                     icon = R.drawable.ic_edit_2,
-                    label = "Chỉnh sửa",
+                    label = stringResource(id = com.f19.l10n.R.string.dbl_edit),
                     color = Color.Black,
                 ) {
                     viewModel.onEvent(DetailBlackListEvent.OnEditClick(id, bankCode, accountName, accountNumber, navController))
                 }
-                ActionItem(
-                    icon = R.drawable.ic_flag_2,
-                    label = "Báo Cáo",
-                    color = Color.Black,
-                ) {
-                    viewModel.onEvent(DetailBlackListEvent.OnReportClick)
-                }
+//                ActionItem(
+//                    icon = R.drawable.ic_flag_2,
+//                    label = stringResource(id = com.f19.l10n.R.string.dbl_report),
+//                    color = Color.Black,
+//                ) {
+//                    viewModel.onEvent(DetailBlackListEvent.OnReportClick)
+//                }
                 ActionItem(
                     icon = R.drawable.ic_remove,
-                    label = "Xoá",
+                    label = stringResource(id = com.f19.l10n.R.string.dbl_remove),
                     color = Color.Red
                 ) {
                     setShowConfirmDeleteDialog(true)
@@ -230,10 +216,10 @@ fun DetailBlackListScreen(
                     )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    InfoRow("Chủ tài khoản", accountName)
-                    InfoRow("Ngân hàng", bankName)
-                    InfoRow("Số tài khoản", accountNumber)
-                    InfoRow("Quốc Gia", countryName)
+                    InfoRow(stringResource(id = com.f19.l10n.R.string.dbl_account_holder), accountName)
+                    InfoRow(stringResource(id = com.f19.l10n.R.string.dbl_bank), bankName)
+                    InfoRow(stringResource(id = com.f19.l10n.R.string.dbl_bank_number), accountNumber)
+                    InfoRow(stringResource(id = com.f19.l10n.R.string.dbl_nation), countryName)
                 }
             }
 
@@ -266,7 +252,7 @@ fun DetailBlackListScreen(
                             val intent = Intent(Intent.ACTION_VIEW, searchQuery.toUri())
                             context.startActivity(intent)
                         },
-                        title = "Tìm kiếm trên web"
+                        title = stringResource(id = com.f19.l10n.R.string.dbl_search_in_web)
                     )
                     // Chia sẻ
                     SettingItem(
@@ -281,7 +267,7 @@ fun DetailBlackListScreen(
                             }
                             context.startActivity(Intent.createChooser(shareIntent, "Chia sẻ số tài khoản"))
                         },
-                        title = "Chia sẻ số tài khoản"
+                        title = stringResource(id = com.f19.l10n.R.string.dbl_share_number_bank)
                     )
                 }
             }

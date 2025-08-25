@@ -9,5 +9,4 @@ data class BlackListState(
     val hasMore: Boolean = true,
     val blockedAccounts: List<AccountBlocked> = emptyList(),
     val error: String? = null,
-    val successMessage: String? = null // Thêm trường successMessage
 )
