@@ -23,7 +23,7 @@ data class SearchScreenState (
         "MST C.Ty",
     ),
     val selectedSuggestionIdx: Int = 1,
-    var selectedSegment: Seg = Seg.ALL,
+    val selectedSegment: Seg = Seg.ALL,
     val isLoading: Boolean = false,
     val failure: Boolean = false,
 

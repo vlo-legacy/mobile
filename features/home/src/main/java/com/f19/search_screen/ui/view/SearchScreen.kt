@@ -207,7 +207,6 @@ fun SearchScreen(
 
                                     Seg.ALL -> {
                                         viewModel.onEvent(SearchScreenEvent.OnSearchAll)
-                                        viewModel.onEvent(SearchScreenEvent.OnSearchAllVLo)
                                     }
                                 }
                             }
