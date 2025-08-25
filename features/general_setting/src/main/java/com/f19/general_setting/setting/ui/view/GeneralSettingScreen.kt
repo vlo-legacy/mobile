@@ -42,6 +42,7 @@ import com.f19.call.extensions.getRegionAuto
 import com.f19.local.key.AppKey
 import android.content.Context
 import android.util.Log
+import androidx.compose.ui.res.stringResource
 import com.f19.common.utils.PhoneUtil
 
 private enum class SheetType { Logout, Delete }
@@ -73,9 +74,9 @@ fun GeneralSettingScreen(
             ) {
                 when (activeSheet) {
                     SheetType.Logout -> FBottomSheetContent(
-                        title = "Đăng xuất khỏi tài khoản này?",
-                        description1 = "Bạn có chắc muốn đăng xuất khỏi tài khoản này?",
-                        buttonText = "Đăng xuất",
+                        title = stringResource(id = com.f19.l10n.R.string.gs_logout_title),
+                        description1 = stringResource(id = com.f19.l10n.R.string.gs_logout_subtitile),
+                        buttonText = stringResource(id = com.f19.l10n.R.string.gs_logout),
                         buttonIcon = R.drawable.ic_log_out,
                         buttonColor = Color(0xFFE53935),
                         onConfirm = {
@@ -143,7 +144,7 @@ fun GeneralSettingScreen(
                 ) {
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = "Cài đặt chung",
+                        text = stringResource(id = com.f19.l10n.R.string.gs_gsetting),
                         style = TextStyle(
                             fontSize = 18.sp,
                             fontWeight = FontWeight(500),
@@ -165,7 +166,10 @@ fun GeneralSettingScreen(
                         Box(
                             modifier = Modifier
                                 .clickable {
-                                    viewModel.onEvent(GeneralSettingEvent.MyProfileClicked, navController)
+                                    viewModel.onEvent(
+                                        GeneralSettingEvent.MyProfileClicked,
+                                        navController
+                                    )
                                 }
                                 .padding(horizontal = 24.dp)
                         ) {
@@ -252,28 +256,27 @@ fun GeneralSettingScreen(
                     item {
                         Spacer(modifier = Modifier.height(16.dp))
                     }
-                    item { SettingItem("Chặn cuộc gọi", R.drawable.ic_block_call) { viewModel.onEvent(GeneralSettingEvent.CallClicked, navController) } }
-                    item { SettingItem("Tin nhắn", R.drawable.messages) { viewModel.onEvent(GeneralSettingEvent.MessageClicked, navController) } }
-                    item { SettingItem("Thông báo", R.drawable.ic_bell) { viewModel.onEvent(GeneralSettingEvent.NotificationClicked, navController) } }
-                    item { SettingItem("Âm lượng & Nhạc chuông", R.drawable.ic_volume) { viewModel.onEvent(GeneralSettingEvent.VolumeClicked, navController) } }
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_call_blocking), R.drawable.ic_block_call) { viewModel.onEvent(GeneralSettingEvent.CallClicked, navController) } }
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_message),R.drawable.messages) { viewModel.onEvent(GeneralSettingEvent.MessageClicked, navController) } }
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_notification), R.drawable.ic_bell) { viewModel.onEvent(GeneralSettingEvent.NotificationClicked, navController) } }
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_volume_ringtone), R.drawable.ic_volume) { viewModel.onEvent(GeneralSettingEvent.VolumeClicked, navController) } }
                     item {
                         SettingItemContactRequest(
-                            "Yêu cầu liên lạc",
+                            stringResource(id = com.f19.l10n.R.string.gs_contact_request),
                             R.drawable.ic_contact_request,
                             state.contactRequestResponse
                         ) {
                             viewModel.onEvent(GeneralSettingEvent.ContactRequest, navController)
                         }
                     }
-                    item { SettingItem("Ai đang tìm kiếm tôi", R.drawable.ic_eye) { viewModel.onEvent(GeneralSettingEvent.SearchRegistrationClicked, navController) } }
-                    item { SettingItem("Quản lý danh sách đen STK", R.drawable.ic_card) { viewModel.onEvent(GeneralSettingEvent.ManageSTKClicked, navController) } }
-                    item { SettingItem("Ngôn ngữ", R.drawable.ic_language) { viewModel.onEvent(GeneralSettingEvent.ChangeLanguageClicked, navController) } }
-                    item { SettingItem("Hướng dẫn sử dụng VLO", R.drawable.ic_user_manual) { viewModel.onEvent(GeneralSettingEvent.UserGuide, navController) } }
-                    item { SettingItem("Liên hệ hỗ trợ", R.drawable.ic_support) { viewModel.onEvent(GeneralSettingEvent.SupportClicked, navController) } }
-                    item { SettingItem("Chia sẻ với bạn bè", R.drawable.ic_share_3) { viewModel.onEvent(GeneralSettingEvent.ShareClicked, navController) } }
-                    item { SettingItem("Chính sách bảo mật", R.drawable.ic_sercurity) { viewModel.onEvent(GeneralSettingEvent.PrivacyPolicy, navController) } }
-                    item { SettingItem("Điều khoản sử dụng", R.drawable.ic_book) { viewModel.onEvent(GeneralSettingEvent.TermsOfService, navController) } }
-
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_who_is_looking), R.drawable.ic_eye) { viewModel.onEvent(GeneralSettingEvent.SearchRegistrationClicked, navController) } }
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_blacklist_management), R.drawable.ic_card) { viewModel.onEvent(GeneralSettingEvent.ManageSTKClicked, navController) } }
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_lang), R.drawable.ic_language) { viewModel.onEvent(GeneralSettingEvent.ChangeLanguageClicked, navController) } }
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_user_manual), R.drawable.ic_user_manual) { viewModel.onEvent(GeneralSettingEvent.UserGuide, navController) } }
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_contact_support), R.drawable.ic_support) { viewModel.onEvent(GeneralSettingEvent.SupportClicked, navController) } }
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_share_with_friends), R.drawable.ic_share_3) { viewModel.onEvent(GeneralSettingEvent.ShareClicked, navController) } }
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_privac_policy), R.drawable.ic_sercurity) { viewModel.onEvent(GeneralSettingEvent.PrivacyPolicy, navController) } }
+                    item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_terms_of_use), R.drawable.ic_book) { viewModel.onEvent(GeneralSettingEvent.TermsOfService, navController) } }
 
                     // Mở sheet XÓA TÀI KHOẢN
 //                    item {
@@ -304,7 +307,7 @@ fun GeneralSettingScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Đăng xuất",
+                                    text = stringResource(id = com.f19.l10n.R.string.gs_logout),
                                     style = TextStyle(
                                         fontSize = 16.sp,
                                         lineHeight = 24.sp,
