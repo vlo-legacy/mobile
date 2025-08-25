@@ -88,7 +88,15 @@ open class BaseConfig(val context: Context) {
         get() = prefs.getBoolean(FIRST_TIME_SETUP_FAVORITE_CONTACTS_COMPLETE, false)
         set(isFirstTimeSetupFavoriteContactsComplete) = prefs.edit().putBoolean(FIRST_TIME_SETUP_FAVORITE_CONTACTS_COMPLETE, isFirstTimeSetupFavoriteContactsComplete).apply()
 
-    var isContactsSyncVloComplete: Boolean
-        get() = prefs.getBoolean(CONTACTS_SYNC_VLO_COMPLETE, false)
-        set(isContactsSyncVloComplete) = prefs.edit().putBoolean(CONTACTS_SYNC_VLO_COMPLETE, isContactsSyncVloComplete).apply()
+    var hasSyncedContactsBefore: Boolean
+        get() = prefs.getBoolean(HAS_SYNCED_CONTACTS_BEFORE, false)
+        set(hasSyncedContactsBefore) = prefs.edit().putBoolean(HAS_SYNCED_CONTACTS_BEFORE, hasSyncedContactsBefore).apply()
+
+    var lastAppAccessTime: Long
+        get() = prefs.getLong(LAST_APP_ACCESS_TIME, 0L)
+        set(lastAppAccessTime) = prefs.edit().putLong(LAST_APP_ACCESS_TIME, lastAppAccessTime).apply()
+
+    var hasSyncedCallLogBefore: Boolean
+        get() = prefs.getBoolean(HAS_SYNCED_CALL_LOG_BEFORE, false)
+        set(hasSyncedCallLogBefore) = prefs.edit().putBoolean(HAS_SYNCED_CALL_LOG_BEFORE, hasSyncedCallLogBefore).apply()
 }
