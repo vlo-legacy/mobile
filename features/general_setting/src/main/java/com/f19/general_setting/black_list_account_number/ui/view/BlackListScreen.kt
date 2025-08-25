@@ -2,6 +2,7 @@ package com.f19.general_setting.black_list_account_number.ui.view
 
 import android.annotation.SuppressLint
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -10,11 +11,13 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Button
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -36,10 +39,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.f19.common.constants.Destination
+import com.f19.designsystem.components.MaxWidthColumn
+import com.f19.designsystem.components.MaxWidthRow
 import com.f19.designsystem.components.encode.encodeUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
@@ -461,89 +467,103 @@ fun CustomSwipeToDismissItem(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ConfirmDeleteBlacklistBankDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    AlertDialog(
+    BasicAlertDialog(
         onDismissRequest = onDismiss,
-        title = {
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false
+        ),
+        modifier = Modifier
+            .padding(horizontal = 6.dp)
+    ) {
+        MaxWidthColumn(
+            modifier = Modifier
+                .background(
+                    Color.White,
+                    shape = RoundedCornerShape(10.dp)
+                )
+                .padding(
+                    vertical = 10.dp,
+                    horizontal = 20.dp
+                )
+        ) {
             Text(
                 text = "Xóa tài khoản",
                 style = TextStyle(
                     fontSize = 16.sp,
-                    fontWeight = FontWeight(500),
+                    fontWeight = FontWeight.Medium,
                     color = Color(0xFF333333)
                 )
             )
-        },
-        text = {
+
+            Spacer(Modifier.height(5.dp))
+
             Text(
                 text = "Bạn có chắc chắn muốn xóa số tài khoản này? Dữ liệu sẽ không thể khôi phục lại",
                 style = TextStyle(
                     fontSize = 12.sp,
-                    fontWeight = FontWeight(400),
                     color = Color(0xB2000000)
                 )
             )
-        },
-        confirmButton = {
-            Box(
-                modifier = Modifier
-                    .width(72.dp)
-                    .height(32.dp)
-                    .background(color = Color(0x33E23744), shape = RoundedCornerShape(20.dp)),
-                contentAlignment = Alignment.Center
+
+            Spacer(Modifier.height(5.dp))
+
+            MaxWidthRow(
+                horizontalArrangement = Arrangement.End
             ) {
-                TextButton(
-                    onClick = onConfirm,
-                    contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier
-                        .fillMaxSize()
-                ) {
-                    Text(
-                        text = "Xóa",
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight(500),
-                            color = Color(0xFFE23744),
-                            textAlign = TextAlign.Center
-                        )
-                    )
-                }
-            }
-        },
-        dismissButton = {
-            Box(
-                modifier = Modifier
-                    .border(
-                        width = 1.dp,
-                        color = Color(0x1A000000),
-                        shape = RoundedCornerShape(size = 100.dp)
-                    )
-                    .height(32.dp)
-                    .width(72.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                TextButton(
+                OutlinedButton(
                     onClick = onDismiss,
-                    contentPadding = PaddingValues(0.dp),
-                    modifier = Modifier
-                        .fillMaxSize()
+                    shape = RoundedCornerShape(100.dp),
+                    border = BorderStroke(
+                        width = 1.dp,
+                        color = Color(0x1A000000)
+                    ),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = Color(0xB2333333),
+                    ),
+                    contentPadding = PaddingValues(
+                        vertical = 7.dp,
+                        horizontal = 15.dp
+                    )
                 ) {
                     Text(
                         text = "Không",
                         style = TextStyle(
                             fontSize = 12.sp,
-                            fontWeight = FontWeight(500),
-                            color = Color(0xB2333333),
-                            textAlign = TextAlign.Center
+                            fontWeight = FontWeight.Medium,
+                        )
+                    )
+                }
+
+                Spacer(Modifier.width(6.dp))
+
+                Button(
+                    onClick = onConfirm,
+                    shape = RoundedCornerShape(100.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0x33E23744),
+                        contentColor = Color(0xFFE23744)
+                    ),
+                    contentPadding = PaddingValues(
+                        vertical = 7.dp,
+                        horizontal = 15.dp
+                    )
+                ) {
+                    Text(
+                        text = "Xóa",
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
                         )
                     )
                 }
             }
-        },
-        containerColor = Color.White
-    )
+        }
+    }
 }
