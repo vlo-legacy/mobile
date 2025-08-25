@@ -1,7 +1,6 @@
 package com.f19.general_setting.detail_black_list_account_number.ui.view
 
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,11 +47,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.encode.decodeUrl
 import com.f19.designsystem.components.rememberState
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
@@ -81,7 +77,7 @@ fun DetailBlackListScreen(
 
 
     if (isShowConfirmDeleteDialog)
-           ConfirmDeleteBlacklistBankDialog(
+        ConfirmDeleteBlacklistBankDialog(
             onDismiss = { setShowConfirmDeleteDialog(false) },
             onConfirm = {
                 viewModel.onEvent(DetailBlackListEvent.OnDeleteClick(id, navController))
@@ -178,15 +174,17 @@ fun DetailBlackListScreen(
                     label = stringResource(id = com.f19.l10n.R.string.dbl_edit),
                     color = Color.Black,
                 ) {
-                    viewModel.onEvent(DetailBlackListEvent.OnEditClick(id, bankCode, accountName, accountNumber, navController))
+                    viewModel.onEvent(
+                        DetailBlackListEvent.OnEditClick(
+                            id,
+                            bankCode,
+                            accountName,
+                            accountNumber,
+                            navController
+                        )
+                    )
                 }
-//                ActionItem(
-//                    icon = R.drawable.ic_flag_2,
-//                    label = stringResource(id = com.f19.l10n.R.string.dbl_report),
-//                    color = Color.Black,
-//                ) {
-//                    viewModel.onEvent(DetailBlackListEvent.OnReportClick)
-//                }
+
                 ActionItem(
                     icon = R.drawable.ic_remove,
                     label = stringResource(id = com.f19.l10n.R.string.dbl_remove),
@@ -216,9 +214,15 @@ fun DetailBlackListScreen(
                     )
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    InfoRow(stringResource(id = com.f19.l10n.R.string.dbl_account_holder), accountName)
+                    InfoRow(
+                        stringResource(id = com.f19.l10n.R.string.dbl_account_holder),
+                        accountName
+                    )
                     InfoRow(stringResource(id = com.f19.l10n.R.string.dbl_bank), bankName)
-                    InfoRow(stringResource(id = com.f19.l10n.R.string.dbl_bank_number), accountNumber)
+                    InfoRow(
+                        stringResource(id = com.f19.l10n.R.string.dbl_bank_number),
+                        accountNumber
+                    )
                     InfoRow(stringResource(id = com.f19.l10n.R.string.dbl_nation), countryName)
                 }
             }
@@ -262,10 +266,18 @@ fun DetailBlackListScreen(
                             viewModel.onEvent(DetailBlackListEvent.OnShareClick)
                             val shareIntent = Intent().apply {
                                 action = Intent.ACTION_SEND
-                                putExtra(Intent.EXTRA_TEXT, "Số tài khoản: $accountNumber - chủ tài khoản: $accountName")
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "Số tài khoản: $accountNumber - chủ tài khoản: $accountName"
+                                )
                                 type = "text/plain"
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "Chia sẻ số tài khoản"))
+                            context.startActivity(
+                                Intent.createChooser(
+                                    shareIntent,
+                                    "Chia sẻ số tài khoản"
+                                )
+                            )
                         },
                         title = stringResource(id = com.f19.l10n.R.string.dbl_share_number_bank)
                     )

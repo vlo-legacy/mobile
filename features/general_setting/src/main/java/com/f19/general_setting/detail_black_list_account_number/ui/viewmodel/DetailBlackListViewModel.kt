@@ -1,13 +1,10 @@
 package com.f19.general_setting.detail_black_list_account_number.ui.viewmodel
 
 import android.content.Context
-import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.NavController
 import com.f19.common.constants.Destination
-import com.f19.designsystem.components.encode.encodeUrl
 import com.f19.domain.usecase.user.DeleteItemBlackListUseCase
 import com.f19.general_setting.black_list_account_number.ui.event.EventBlacklist
 import com.f19.general_setting.detail_black_list_account_number.ui.event.DetailBlackListEvent

@@ -33,10 +33,10 @@ class EditBlackListViewModel @Inject constructor(
     private val _state = MutableStateFlow(EditBlackListState())
     val state: StateFlow<EditBlackListState> = _state.asStateFlow()
 
-    private val initialBankCode: String = savedStateHandle.get<String>("bankCode")?: ""
-    private val initialId: String = savedStateHandle.get<String>("id")?: ""
-    private val initialAccountName: String = savedStateHandle.get<String>("accountName")?: ""
-    private val initialAccountNumber: String = savedStateHandle.get<String>("accountNumber")?: ""
+    private val initialBankCode: String = savedStateHandle.get<String>("bankCode") ?: ""
+    private val initialId: String = savedStateHandle.get<String>("id") ?: ""
+    private val initialAccountName: String = savedStateHandle.get<String>("accountName") ?: ""
+    private val initialAccountNumber: String = savedStateHandle.get<String>("accountNumber") ?: ""
 
     init {
         _state.update {
@@ -71,7 +71,10 @@ class EditBlackListViewModel @Inject constructor(
                             }
                         )
                     }
-                    Log.d("EditBlackListViewModel", "Fetched banks: ${banks.map { it.code }}, selectedBankCode: ${validBankCode ?: state.value.selectedBankCode}")
+                    Log.d(
+                        "EditBlackListViewModel",
+                        "Fetched banks: ${banks.map { it.code }}, selectedBankCode: ${validBankCode ?: state.value.selectedBankCode}"
+                    )
                 }.onFailure { e ->
                     _state.update {
                         it.copy(
@@ -86,47 +89,56 @@ class EditBlackListViewModel @Inject constructor(
                         error = e.message ?: ErrorMessages.UNKNOWN_ERROR
                     )
                 }
-                Log.e("EditBlackListViewModel", "Error fetching banks: $e")
             }
         }
     }
 
-    fun onEvent(event: EditBlackListEvent,navController: androidx.navigation.NavController? = null) {
+    fun onEvent(
+        event: EditBlackListEvent,
+        navController: androidx.navigation.NavController? = null
+    ) {
         when (event) {
             is EditBlackListEvent.UpdateAccountName -> {
                 _state.update { it.copy(accountName = event.name) }
             }
+
             is EditBlackListEvent.UpdateAccountNumber -> {
                 _state.update { it.copy(accountNumber = event.number) }
             }
+
             is EditBlackListEvent.SelectBank -> {
                 _state.update { it.copy(selectedBankCode = event.bankCode) }
                 Log.d("EditBlackListViewModel", "Selected bank: ${event.bankCode}")
             }
+
             is EditBlackListEvent.UpdateDate -> {
                 _state.update { it.copy(date = event.date) }
             }
+
             is EditBlackListEvent.UpdateTime -> {
                 _state.update { it.copy(time = event.time) }
             }
+
             is EditBlackListEvent.Submit -> {
-                submitForm(event.id,navController)
+                submitForm(event.id, navController)
             }
         }
     }
 
-    private fun submitForm(id: String,navController: androidx.navigation.NavController? = null) {
+    private fun submitForm(id: String, navController: androidx.navigation.NavController? = null) {
         if (_state.value.selectedBankCode.isNullOrBlank() ||
             _state.value.accountNumber.isNullOrBlank() ||
             _state.value.accountName.isNullOrBlank() ||
-            id.isBlank()) {
+            id.isBlank()
+        ) {
             _state.update { it.copy(error = "Vui lòng nhập đầy đủ thông tin") }
             return
         }
         _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             try {
-                val selectedBank = _state.value.banks.find { it.code == _state.value.selectedBankCode }
+                val selectedBank =
+                    _state.value.banks.find { it.code == _state.value.selectedBankCode }
                 val updatedAccount = EditItemListBankParam(
                     id = id,
                     bankCode = selectedBank?.code ?: "",
@@ -144,14 +156,22 @@ class EditBlackListViewModel @Inject constructor(
                     }
                     EventBlacklist.sendEvent(EventBlacklist.BlacklistEvent.RefreshBlackList)
                     navController?.navigateUp()
-                    Toast.makeText(context, context.getString(com.f19.l10n.R.string.dbl_edit_account_bl_success), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        context.getString(com.f19.l10n.R.string.dbl_edit_account_bl_success),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }.onFailure { e ->
                     _state.update {
                         it.copy(
                             isLoading = false,
                         )
                     }
-                    Toast.makeText(context, e.message ?: ErrorMessages.UNKNOWN_ERROR, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        e.message ?: ErrorMessages.UNKNOWN_ERROR,
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             } catch (e: Exception) {
                 _state.update {
@@ -159,10 +179,12 @@ class EditBlackListViewModel @Inject constructor(
                         isLoading = false,
                     )
                 }
-                Toast.makeText(context, e.message ?: ErrorMessages.UNKNOWN_ERROR, Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    context,
+                    e.message ?: ErrorMessages.UNKNOWN_ERROR,
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
 }
-
-// Hàm giải mã URL để xử lý encodeUrl
