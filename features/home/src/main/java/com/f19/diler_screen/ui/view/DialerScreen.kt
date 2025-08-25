@@ -50,6 +50,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.navigation.NavController
 import com.f19.common.constants.Destination
 import com.f19.call_ui_handle.view.widget.SimSelectionDialog
+import com.f19.diler_screen.ui.view.compose.DialPad
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
@@ -97,17 +98,10 @@ fun DialerScreen(
                 DialPad(
                     current = searchPhoneNumber,
                     onKeyPress = { digit ->
-                        val cleaned = searchPhoneNumber.replace(" ", "")
-                        searchPhoneNumber = (cleaned + digit)
-                            .chunked(3).joinToString(" ")
+                        // Legacy callback - không sử dụng khi có onTextChange
                     },
                     onDelete = {
-                        val cleaned = searchPhoneNumber.replace(" ", "")
-                        if (cleaned.isNotEmpty()) {
-                            searchPhoneNumber = cleaned
-                                .dropLast(1)
-                                .chunked(3).joinToString(" ")
-                        }
+                        // Legacy callback - không sử dụng khi có onTextChange
                     },
                     onCall = {
                         viewModel.callHandle(searchPhoneNumber)
@@ -115,6 +109,9 @@ fun DialerScreen(
                     onAddContact = {
 
                     },
+                    onTextChange = { newText ->
+                        searchPhoneNumber = newText
+                    }
                 )
             }
         }
@@ -242,151 +239,151 @@ fun DialerScreen(
 }
 
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun DialPad(
-    current: String,
-    onKeyPress: (String) -> Unit,
-    onDelete: () -> Unit,
-    onCall: () -> Unit,
-    onAddContact: () -> Unit,
-) {
-
-    val keys = listOf(
-        "1" to "",
-        "2" to "ABC",
-        "3" to "DEF",
-        "4" to "GHI",
-        "5" to "JKL",
-        "6" to "MNO",
-        "7" to "PQRS",
-        "8" to "TUV",
-        "9" to "WXYZ",
-        "*" to "",
-        "0" to "+",
-        "#" to ""
-    )
-    Box(
-        modifier = Modifier.height(500.dp)
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.bg_dial_pad),
-            contentDescription = null,
-            modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.Crop
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(Modifier.height(13.dp))
-            Text(
-                maxLines = 1,
-                text = current,
-                style = TextStyle(
-                    fontSize = 34.09.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(500),
-                    color = Color(0xFFFFFFFF),
-                    letterSpacing = 2.05.sp,
-                )
-            )
-            Spacer(Modifier.height(30.dp))
-
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 35.dp),
-                horizontalArrangement = Arrangement.spacedBy(40.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                userScrollEnabled = false
-            ) {
-                items(keys) { (digit, letters) ->
-                    Box(
-                        modifier = Modifier
-                            .size(70.dp)
-                            .aspectRatio(1f)
-                            .clip(CircleShape)
-                            .clickable { onKeyPress(digit) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(70.dp)
-                                .aspectRatio(1f)
-                                .clip(CircleShape)
-
-                                .drawWithContent {
-                                    drawContent()
-                                    drawRect(
-                                        color = Color(0xFFBEC0BE),
-                                        blendMode = BlendMode.Multiply
-                                    )
-                                })
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Text(
-                                text = digit,
-                                style = TextStyle(
-                                    fontSize = 28.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(500),
-                                    color = Color(0xFFFFFFFF),
-                                    textAlign = TextAlign.Center,
-                                )
-                            )
-                            if (letters.isNotEmpty()) {
-                                Text(
-                                    text = letters,
-                                    style = TextStyle(
-                                        fontSize = 9.35.sp,
-                                        fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(590),
-                                        textAlign = TextAlign.Center,
-                                        color = Color(0xFFFFFFFF),
-                                    )
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 60.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_add_contact),
-                    contentDescription = "Add Contact",
-                    modifier = Modifier
-                        .clickable { onAddContact() }
-                        .width(22.dp)
-                        .height(20.dp),
-                    tint = Color.White
-                )
-                Image(
-                    modifier = Modifier
-                        .clickable { onCall() },
-                    painter = painterResource(id = R.drawable.ic_call_dial_pad),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop
-                )
-                Image(
-                    painter = painterResource(id = R.drawable.ic_delete_dial_pad),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .clickable { onDelete() }
-                        .size(width = 30.1.dp, height = 22.dp),
-                )
-            }
-        }
-    }
-}
+//@OptIn(ExperimentalMaterial3Api::class)
+//@Composable
+//fun DialPad(
+//    current: String,
+//    onKeyPress: (String) -> Unit,
+//    onDelete: () -> Unit,
+//    onCall: () -> Unit,
+//    onAddContact: () -> Unit,
+//) {
+//
+//    val keys = listOf(
+//        "1" to "",
+//        "2" to "ABC",
+//        "3" to "DEF",
+//        "4" to "GHI",
+//        "5" to "JKL",
+//        "6" to "MNO",
+//        "7" to "PQRS",
+//        "8" to "TUV",
+//        "9" to "WXYZ",
+//        "*" to "",
+//        "0" to "+",
+//        "#" to ""
+//    )
+//    Box(
+//        modifier = Modifier.height(500.dp)
+//    ) {
+//        Image(
+//            painter = painterResource(id = R.drawable.bg_dial_pad),
+//            contentDescription = null,
+//            modifier = Modifier.matchParentSize(),
+//            contentScale = ContentScale.Crop
+//        )
+//        Column(
+//            modifier = Modifier
+//                .fillMaxSize(),
+//            horizontalAlignment = Alignment.CenterHorizontally
+//        ) {
+//            Spacer(Modifier.height(13.dp))
+//            Text(
+//                maxLines = 1,
+//                text = current,
+//                style = TextStyle(
+//                    fontSize = 34.09.sp,
+//                    fontFamily = fzPoppins,
+//                    fontWeight = FontWeight(500),
+//                    color = Color(0xFFFFFFFF),
+//                    letterSpacing = 2.05.sp,
+//                )
+//            )
+//            Spacer(Modifier.height(30.dp))
+//
+//            LazyVerticalGrid(
+//                columns = GridCells.Fixed(3),
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .padding(horizontal = 35.dp),
+//                horizontalArrangement = Arrangement.spacedBy(40.dp),
+//                verticalArrangement = Arrangement.spacedBy(10.dp),
+//                userScrollEnabled = false
+//            ) {
+//                items(keys) { (digit, letters) ->
+//                    Box(
+//                        modifier = Modifier
+//                            .size(70.dp)
+//                            .aspectRatio(1f)
+//                            .clip(CircleShape)
+//                            .clickable { onKeyPress(digit) },
+//                        contentAlignment = Alignment.Center
+//                    ) {
+//                        Box(
+//                            modifier = Modifier
+//                                .size(70.dp)
+//                                .aspectRatio(1f)
+//                                .clip(CircleShape)
+//
+//                                .drawWithContent {
+//                                    drawContent()
+//                                    drawRect(
+//                                        color = Color(0xFFBEC0BE),
+//                                        blendMode = BlendMode.Multiply
+//                                    )
+//                                })
+//                        Column(
+//                            horizontalAlignment = Alignment.CenterHorizontally,
+//                            verticalArrangement = Arrangement.Center,
+//                        ) {
+//                            Text(
+//                                text = digit,
+//                                style = TextStyle(
+//                                    fontSize = 28.sp,
+//                                    fontFamily = fzPoppins,
+//                                    fontWeight = FontWeight(500),
+//                                    color = Color(0xFFFFFFFF),
+//                                    textAlign = TextAlign.Center,
+//                                )
+//                            )
+//                            if (letters.isNotEmpty()) {
+//                                Text(
+//                                    text = letters,
+//                                    style = TextStyle(
+//                                        fontSize = 9.35.sp,
+//                                        fontFamily = fzPoppins,
+//                                        fontWeight = FontWeight(590),
+//                                        textAlign = TextAlign.Center,
+//                                        color = Color(0xFFFFFFFF),
+//                                    )
+//                                )
+//                            }
+//                        }
+//                    }
+//                }
+//            }
+//            Spacer(Modifier.height(10.dp))
+//            Row(
+//                modifier = Modifier
+//                    .fillMaxWidth()
+//                    .padding(horizontal = 60.dp),
+//                horizontalArrangement = Arrangement.SpaceBetween,
+//                verticalAlignment = Alignment.CenterVertically
+//            ) {
+//                Icon(
+//                    painter = painterResource(id = R.drawable.ic_add_contact),
+//                    contentDescription = "Add Contact",
+//                    modifier = Modifier
+//                        .clickable { onAddContact() }
+//                        .width(22.dp)
+//                        .height(20.dp),
+//                    tint = Color.White
+//                )
+//                Image(
+//                    modifier = Modifier
+//                        .clickable { onCall() },
+//                    painter = painterResource(id = R.drawable.ic_call_dial_pad),
+//                    contentDescription = null,
+//                    contentScale = ContentScale.Crop
+//                )
+//                Image(
+//                    painter = painterResource(id = R.drawable.ic_delete_dial_pad),
+//                    contentDescription = null,
+//                    modifier = Modifier
+//                        .clickable { onDelete() }
+//                        .size(width = 30.1.dp, height = 22.dp),
+//                )
+//            }
+//        }
+//    }
+//}
