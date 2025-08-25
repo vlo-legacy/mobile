@@ -59,7 +59,7 @@ fun SearchAllScreen(
     onDetailSms: (Long) -> Unit = {},
     onDetailTaxPersonal: (SearchDetailInfo?) -> Unit = {},
     onDetailTaxBusiness: (SearchDetailInfo?) -> Unit = {},
-    onSearchVlo:()-> Unit
+    onSearchVlo: () -> Unit,
 ) {
     Box(
         modifier = Modifier.fillMaxSize()
@@ -100,7 +100,7 @@ fun SearchAllScreen(
                                     textAlign = TextAlign.Center,
                                 )
                             )
-                            Spacer(modifier = Modifier.size( 8.dp))
+                            Spacer(modifier = Modifier.size(8.dp))
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -127,7 +127,7 @@ fun SearchAllScreen(
                                     textAlign = TextAlign.Center,
                                 )
                             )
-                            Spacer(modifier = Modifier.size( 8.dp))
+                            Spacer(modifier = Modifier.size(8.dp))
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -154,7 +154,7 @@ fun SearchAllScreen(
                                     textAlign = TextAlign.Center,
                                 )
                             )
-                            Spacer(modifier = Modifier.size( 8.dp))
+                            Spacer(modifier = Modifier.size(8.dp))
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -211,7 +211,7 @@ fun SearchAllScreen(
                                     textAlign = TextAlign.Center,
                                 )
                             )
-                            Spacer(modifier = Modifier.size( 8.dp))
+                            Spacer(modifier = Modifier.size(8.dp))
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -529,9 +529,7 @@ fun SearchAllScreen(
                                 .height(56.dp)
                                 .clip(RoundedCornerShape(100.dp))
                                 .background(Color(0xFFD0FECF))
-                                .clickable {
-                                    onSearchVlo()
-                                }
+                                .clickable(onClick = onSearchVlo)
                                 .padding(horizontal = 16.dp),
                             contentAlignment = Alignment.CenterStart
                         ) {
@@ -594,6 +592,19 @@ fun SearchAllScreen(
                                 result = result,
                                 searchQuery = state.searchQuery,
                                 onItemClick = { onDetailSms(result.threadId) }
+                            )
+                        }
+                    }
+
+                    if (state.searchPhoneResults.isNotEmpty()) {
+                        sectionHeader("Số điện thoại")
+                        items(
+                            items = state.searchPhoneResults,
+                            key = { "phone_${it.user_id ?: it.hashCode()}" }
+                        ) { phone ->
+                            PhoneResultCard(
+                                phoneInfo = phone,
+                                onDetail = { detailInfo -> onDetailProfile(detailInfo) }
                             )
                         }
                     }

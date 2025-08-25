@@ -19,30 +19,30 @@ import com.f19.domain.usecase.search.GetHotlineSearchHistoriesUseCase
 import com.f19.domain.usecase.search.GetPersonalTaxSearchHistoriesUseCase
 import com.f19.domain.usecase.search.GetProfileSearchHistoriesUseCase
 import com.f19.domain.usecase.search.SearchBankAccountUseCase
-import com.f19.domain.usecase.search.SearchPhoneUseCase
 import com.f19.domain.usecase.search.SearchBusinessTaxUseCase
-import com.f19.domain.usecase.search.SearchPersonalTaxUseCase
 import com.f19.domain.usecase.search.SearchHotlineUseCase
+import com.f19.domain.usecase.search.SearchPersonalTaxUseCase
+import com.f19.domain.usecase.search.SearchPhoneUseCase
 import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchBusinessTaxRequest
 import com.f19.model.request.SearchHistoryRequest
 import com.f19.model.request.SearchHotlineRequest
 import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
+import com.f19.model.response.PhoneNumberInfo
 import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.state.Seg
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import javax.inject.Inject
-import kotlin.onSuccess
 
 @HiltViewModel
 class SearchScreenViewModel @Inject constructor(
@@ -57,7 +57,7 @@ class SearchScreenViewModel @Inject constructor(
     private val getHotlineSearchHistoriesUseCase: GetHotlineSearchHistoriesUseCase,
     private val getBusinessTaxSearchHistoriesUseCase: GetBusinessTaxSearchHistoriesUseCase,
     private val getBankAccountSearchHistoriesUseCase: GetBankAccountSearchHistoriesUseCase,
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SearchScreenState())
@@ -213,7 +213,7 @@ class SearchScreenViewModel @Inject constructor(
                 page = page,
                 pageSize = pageSize
             )
-            
+
             getProfileSearchHistoriesUseCase.execute(request)
                 .onSuccess { response ->
                     _uiState.update {
@@ -243,7 +243,7 @@ class SearchScreenViewModel @Inject constructor(
                 page = page,
                 pageSize = pageSize
             )
-            
+
             getBankAccountSearchHistoriesUseCase.execute(request)
                 .onSuccess { response ->
                     _uiState.update {
@@ -273,7 +273,7 @@ class SearchScreenViewModel @Inject constructor(
                 page = page,
                 pageSize = pageSize
             )
-            
+
             getHotlineSearchHistoriesUseCase.execute(request)
                 .onSuccess { response ->
                     _uiState.update {
@@ -303,7 +303,7 @@ class SearchScreenViewModel @Inject constructor(
                 page = page,
                 pageSize = pageSize
             )
-            
+
             getPersonalTaxSearchHistoriesUseCase.execute(request)
                 .onSuccess { response ->
                     _uiState.update {
@@ -333,7 +333,7 @@ class SearchScreenViewModel @Inject constructor(
                 page = page,
                 pageSize = pageSize
             )
-            
+
             getBusinessTaxSearchHistoriesUseCase.execute(request)
                 .onSuccess { response ->
                     _uiState.update {
@@ -426,7 +426,7 @@ class SearchScreenViewModel @Inject constructor(
                     getMatchingContacts(event.query)
                 } else if (_uiState.value.selectedSegment == Seg.SMS) {
                     searchMessagesInDatabase(event.query)
-                }else if(_uiState.value.selectedSegment ==Seg.ALL){
+                } else if (_uiState.value.selectedSegment == Seg.ALL) {
                     searchAllOptimized()
                 }
             }
@@ -459,13 +459,12 @@ class SearchScreenViewModel @Inject constructor(
                 searchAllOptimized()
             }
 
-            is SearchScreenEvent.OnSearchAllVLo ->{
+            is SearchScreenEvent.OnSearchAllVLo -> {
                 searchAllVloOptimized()
             }
 
         }
     }
-
 
 
     fun clearErrorMessage() {
@@ -1054,13 +1053,14 @@ class SearchScreenViewModel @Inject constructor(
     private data class SearchAllResultsOnline(
 //        val matchingContacts: Result<List<Contact>>,
 //        val messageResult: Result<List<MessageSearchResult>>,
+        val phoneResult: Result<List<PhoneNumberInfo>>,
         val hotlineResult: Result<List<com.f19.model.response.HotlineInfo>>,
         val stkResult: Result<List<com.f19.model.response.BankAccountInfo>>,
         val personalTaxResult: Result<List<com.f19.model.response.TaxInfo>>,
-        val businessTaxResult: Result<List<com.f19.model.response.BusinessTaxInfo>>
+        val businessTaxResult: Result<List<com.f19.model.response.BusinessTaxInfo>>,
     )
 
-    private fun searchAllVloOptimized(){
+    private fun searchAllVloOptimized() {
         val currentState = _uiState.value
         if (currentState.searchQuery.isBlank()) return
 
@@ -1070,12 +1070,14 @@ class SearchScreenViewModel @Inject constructor(
             try {
                 // Chạy tất cả API calls song song
                 val results = coroutineScope {
+                    val phoneNumber = async { searchPhoneNumbersAsync() }
                     val hotlineDeferred = async { searchHotlinesAsync() }
                     val stkDeferred = async { searchSTKAsync() }
                     val personalTaxDeferred = async { searchPersonalTaxIdentificationNumberAsync() }
                     val businessTaxDeferred = async { searchBusinessTaxIdentificationNumberAsync() }
 
                     SearchAllResultsOnline(
+                        phoneResult = phoneNumber.await(),
                         hotlineResult = hotlineDeferred.await(),
                         stkResult = stkDeferred.await(),
                         personalTaxResult = personalTaxDeferred.await(),
@@ -1086,6 +1088,7 @@ class SearchScreenViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
+                        searchPhoneResults = results.phoneResult.getOrNull() ?: emptyList(),
                         searchHotlineResults = results.hotlineResult.getOrNull() ?: emptyList(),
                         searchBankAccountResults = results.stkResult.getOrNull() ?: emptyList(),
                         searchPersonalTaxResults = results.personalTaxResult.getOrNull() ?: emptyList(),
@@ -1159,11 +1162,11 @@ class SearchScreenViewModel @Inject constructor(
         }
     }
 
-    private suspend fun getMatchingContactsAsync() : Result<List<Contact>>{
+    private suspend fun getMatchingContactsAsync(): Result<List<Contact>> {
         return try {
             val searchQuery = _uiState.value.searchQuery
             val cleanedQuery = searchQuery.replace(" ", "").lowercase()
-            
+
             val matches = if (cleanedQuery.isBlank()) {
                 emptyList()
             } else {
@@ -1203,7 +1206,7 @@ class SearchScreenViewModel @Inject constructor(
     }
 
     // Các hàm async riêng biệt cho từng loại search
-    private suspend fun searchPhoneNumbersAsync(): Result<List<com.f19.model.response.PhoneNumberInfo>> {
+    private suspend fun searchPhoneNumbersAsync(): Result<List<PhoneNumberInfo>> {
         return try {
             val currentState = _uiState.value
             val request = SearchPhoneNumberRequest(phoneNumber = currentState.searchQuery)
@@ -1218,7 +1221,7 @@ class SearchScreenViewModel @Inject constructor(
         return try {
             val results = mutableListOf<Pair<MessageSearchResult, Int>>()
             val cleanedQuery = query.lowercase()
-            
+
             val cursor = context.contentResolver.query(
                 Telephony.Sms.CONTENT_URI,
                 arrayOf(
@@ -1243,9 +1246,10 @@ class SearchScreenViewModel @Inject constructor(
                 val typeIndex = c.getColumnIndex(Telephony.Sms.TYPE)
 
                 // Kiểm tra các index hợp lệ
-                if (idIndex >= 0 && bodyIndex >= 0 && addressIndex >= 0 && 
-                    dateIndex >= 0 && threadIdIndex >= 0 && typeIndex >= 0) {
-                    
+                if (idIndex >= 0 && bodyIndex >= 0 && addressIndex >= 0 &&
+                    dateIndex >= 0 && threadIdIndex >= 0 && typeIndex >= 0
+                ) {
+
                     while (c.moveToNext()) {
                         val messageId = c.getLong(idIndex).toString()
                         val body = c.getString(bodyIndex) ?: ""
@@ -1271,7 +1275,7 @@ class SearchScreenViewModel @Inject constructor(
                         }
 
                         val totalScore = contentScore + phoneScore
-                        
+
                         if (totalScore > 0) {
                             val searchMatchType = when {
                                 contentScore > phoneScore -> SearchMatchType.MESSAGE_CONTENT
@@ -1289,20 +1293,20 @@ class SearchScreenViewModel @Inject constructor(
                                 isSent = type == Telephony.Sms.MESSAGE_TYPE_SENT,
                                 searchMatchType = searchMatchType
                             )
-                            
+
                             results.add(Pair(messageResult, totalScore))
                         }
                     }
                 }
             }
-            
+
             // Sắp xếp theo điểm khớp giảm dần, sau đó theo thời gian mới nhất, và lấy 5 kết quả đầu tiên
             val sortedResults = results
                 .sortedWith(compareByDescending<Pair<MessageSearchResult, Int>> { it.second }
                     .thenByDescending { it.first.timestamp })
                 .take(5)
                 .map { it.first }
-            
+
             Result.success(sortedResults)
         } catch (e: Exception) {
             Result.failure(e)
