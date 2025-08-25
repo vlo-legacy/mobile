@@ -32,7 +32,9 @@ const val USE_MAIN_SIM = "use_main_sim"
 const val KEY_IMPORT_DONE = "import_done"
 const val KEY_LAST_IMPORT_TIME = "last_import_time"
 const val FIRST_TIME_SETUP_FAVORITE_CONTACTS_COMPLETE = "first_time_setup_favorite_contacts_complete"
-const val CONTACTS_SYNC_VLO_COMPLETE="contacts_sync_vlo_complete"
+const val HAS_SYNCED_CONTACTS_BEFORE="has_synced_contacts_before"
+const val LAST_APP_ACCESS_TIME="last_app_access_time"
+const val HAS_SYNCED_CALL_LOG_BEFORE="has_synced_call_log_before"
 
 // Advanced blocking cache keys
 const val USER_COUNTRY_VLO = "user_country_vlo"
