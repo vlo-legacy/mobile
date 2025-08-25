@@ -1,5 +1,8 @@
 package com.f19.common.utils
 
+import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import java.text.SimpleDateFormat
 import java.time.Duration
 import java.time.LocalDateTime
@@ -7,8 +10,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
-
-fun formatDateTime(input: String): String {
+fun formatDateTime(context: Context, input: String): String {
     val formatter = DateTimeFormatter.ISO_DATE_TIME
     val inputTime = LocalDateTime.parse(input, formatter)
     val now = LocalDateTime.now(ZoneId.systemDefault())
@@ -18,15 +20,15 @@ fun formatDateTime(input: String): String {
     return when {
         duration.toMinutes() < 60 -> {
             val minutes = duration.toMinutes().coerceAtLeast(1)
-            "$minutes phút trước"
+            "$minutes ${context.getString(com.f19.l10n.R.string.vm_minutes_ago)}"
         }
         duration.toHours() < 24 -> {
             val hours = duration.toHours()
-            "$hours giờ trước"
+            "$hours ${context.getString(com.f19.l10n.R.string.vm_hour_ago)}"
         }
         duration.toDays() < 7 -> {
             val days = duration.toDays()
-            "$days ngày trước"
+            "$days ${context.getString(com.f19.l10n.R.string.vm_the_day_before)}"
         }
         else -> {
             val outputFormatter = DateTimeFormatter.ofPattern("d/M/yyyy")

@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -113,7 +114,7 @@ fun ViewedMeScreen(
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = "Ai đang theo dõi tôi",
+                        text = stringResource(id = com.f19.l10n.R.string.vm_who_is_following_me),
                         style = TextStyle(
                             fontSize = 18.sp,
                             fontWeight = FontWeight(500),
@@ -134,12 +135,12 @@ fun ViewedMeScreen(
                 // Tab "Đã xem tôi"
                 Column(
                     modifier = Modifier
-                        .width(99.dp)
+                        .width(120.dp)
                         .height(36.dp)
                         .padding(bottom = 4.dp)
                 ) {
                     Text(
-                        text = "Đã xem tôi",
+                        text = stringResource(id = com.f19.l10n.R.string.vm_watched_me),
                         style = TextStyle(
                             fontSize = 14.sp,
                             lineHeight = 20.sp,
@@ -155,7 +156,6 @@ fun ViewedMeScreen(
                             )
                             .clickable {
                                 viewModel.onEvent(ViewedMeEvent.ChangeTab(ViewedMeTab.VIEWED))
-                                Log.d("ViewedMeScreen", "Clicked 'Đã xem tôi', selectedTab: ${state.value.selectedTab}")
                             },
                         textAlign = TextAlign.Center
                     )
@@ -175,7 +175,7 @@ fun ViewedMeScreen(
                         .padding(bottom = 4.dp)
                 ) {
                     Text(
-                        text = "Đã tìm kiếm tôi",
+                        text = stringResource(id = com.f19.l10n.R.string.vm_searched_for_me),
                         style = TextStyle(
                             fontSize = 14.sp,
                             lineHeight = 20.sp,
@@ -187,7 +187,6 @@ fun ViewedMeScreen(
                             .padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 8.dp)
                             .clickable {
                                 viewModel.onEvent(ViewedMeEvent.ChangeTab(ViewedMeTab.SEARCHED))
-                                Log.d("ViewedMeScreen", "Clicked 'Đã tìm kiếm tôi', selectedTab: ${state.value.selectedTab}")
                             },
                         textAlign = TextAlign.Center
                     )
@@ -228,7 +227,7 @@ fun ViewedMeScreen(
                             )
                             Spacer(modifier = Modifier.height(50.dp))
                             Text(
-                                text = "Chưa phát hiện được hành động nào",
+                                text =stringResource(id = com.f19.l10n.R.string.vm_title_no_action),
                                 style = TextStyle(
                                     fontSize = 18.75.sp,
                                     fontWeight = FontWeight(600),
@@ -238,7 +237,7 @@ fun ViewedMeScreen(
                             )
                             Spacer(modifier = Modifier.height(5.dp))
                             Text(
-                                text = "Bạn chưa được ai đó tìm kiếm và theo dõi",
+                                text = stringResource(id = com.f19.l10n.R.string.vm_subtitle_no_action),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight(400),
@@ -306,6 +305,7 @@ fun ViewedUserItem(
     user: Viewer,
     onClick: () -> Unit
 ) {
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -364,7 +364,7 @@ fun ViewedUserItem(
                 color = Color(0xFF131313)
             )
             Text(
-                text = formatDateTime(user.viewedAt ?: user.timestamp),
+                text = formatDateTime(context,user.viewedAt),
                 style = TextStyle(
                     fontSize = 12.sp,
                     lineHeight = 16.sp,

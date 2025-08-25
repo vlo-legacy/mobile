@@ -81,5 +81,14 @@
     <string name="gs_logout">Đăng xuất</string>
     <string name="gs_logout_title">Đăng xuất khởi tài khoản này?</string>
     <string name="gs_logout_subtitile">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này?</string>
+    <string name="vm_who_is_following_me">Ai đang theo dõi tôi</string>
+    <string name="vm_watched_me">Đã xem tôi</string>
+    <string name="vm_searched_for_me">Đã tìm kiếm tôi</string>
+    <string name="vm_title_no_action">Chưa phát hiện được hành động nào</string>
+    <string name="vm_subtitle_no_action">Bạn chưa được ai đó tìm kiếm và theo dõi</string>
+    <string name="vm_minutes_ago">phút trước</string>
+    <string name="vm_hour_ago">giờ trưóc</string>
+    <string name="vm_the_day_before">ngày trước</string>
+    <string name="lang_language_title">Thay đổi ngôn ngữ</string>
     <!--    End Permission Lock-->
 </resources>

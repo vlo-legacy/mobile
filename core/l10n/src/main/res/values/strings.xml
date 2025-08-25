@@ -78,7 +78,16 @@
     <string name="gs_terms_of_use">Terms of Use</string>
     <string name="gs_undetermined">Undetermined</string>
     <string name="gs_logout">Log out</string>
-    <string name="gs_logout_title">Log out of this account?</string>
+    <string name="gs_logout_title" translatable="false">Log out of this account?</string>
     <string name="gs_logout_subtitile">Are you sure you want to log out of this account?</string>
+    <string name="vm_who_is_following_me">Who is following me</string>
+    <string name="vm_watched_me">Watched me</string>
+    <string name="vm_searched_for_me">Searched for me</string>
+    <string name="vm_title_no_action">No action detected yet</string>
+    <string name="vm_subtitle_no_action">You are not searched and followed by anyone</string>
+    <string name="vm_minutes_ago">minutes ago</string>
+    <string name="vm_hour_ago">hour ago</string>
+    <string name="vm_the_day_before">day ago</string>
+    <string name="lang_language_title">Change language</string>
     <!--    End Permission Lock-->
 </resources>
