@@ -1,6 +1,5 @@
 package com.f19.general_setting.edit_black_list_account_number.ui.view
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -30,7 +29,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,12 +47,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.FTextField
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
@@ -171,7 +167,7 @@ fun EditBlackListScreen(
                 gradient = Brush.horizontalGradient(
                     listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                 ),
-                onClick = { viewModel.onEvent(EditBlackListEvent.Submit(id),navController) },
+                onClick = { viewModel.onEvent(EditBlackListEvent.Submit(id), navController) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),

@@ -8,14 +8,12 @@ import com.f19.common.constants.Destination
 
 fun NavGraphBuilder.listBlock(
     navController: NavController,
-//    snackbarViewModel: AppSnackbarViewModel,
 ) {
     composable(
         route = Destination.ListBlock.path,
     ) {
         ListBlockRouter(
             navController = navController,
-//            snackbarViewModel = snackbarViewModel
         )
     }
 }

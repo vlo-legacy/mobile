@@ -1,7 +1,6 @@
 package com.f19.general_setting.setting.ui.viewmodel
 
 import android.content.Context
-import android.content.*
 import android.content.Intent
 import android.media.RingtoneManager
 import android.provider.Settings
@@ -17,13 +16,11 @@ import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.search.GetContactRequestUseCase
 import com.f19.domain.usecase.user.DeleteAccountUseCase
 import com.f19.domain.usecase.user.GetProfileUseCase
-import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.state.GeneralSettingState
 import com.f19.local.key.AppKey
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.response.DeleteAccountParam
-import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.Relationship
 import com.f19.model.response.SocialNetwork
 import com.f19.model.response.UserProfileData
@@ -381,7 +378,6 @@ class GeneralSettingViewModel @Inject constructor(
                             successMessage = "Tải hồ sơ thành công"
                         )
                     }
-                    Log.d("GeneralSettingViewModel", "Updated state: ${state.value.userProfileResponse?.data}")
                 } else {
                     _state.update {
                         it.copy(
@@ -391,7 +387,6 @@ class GeneralSettingViewModel @Inject constructor(
                     }
                 }
             }.onFailure { err ->
-                Log.e("GeneralSettingViewModel", "API Error: $err")
                 _state.update {
                     it.copy(
                         isLoading = false,

@@ -8,11 +8,9 @@ import com.f19.general_setting.list_block.ui.view.ListBlockScreen
 @Composable
 fun ListBlockRouter(
     navController: NavController,
-//    snackbarViewModel: AppSnackbarViewModel
 ) {
     ListBlockScreen(
         navController = navController,
         viewModel = hiltViewModel()
-//        snackbarViewModel = snackbarViewModel
     )
 }
