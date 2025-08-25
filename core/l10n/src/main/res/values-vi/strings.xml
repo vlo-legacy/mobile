@@ -63,5 +63,32 @@
 
     <!--    Begin Permission Lock-->
     <string name="permission_lock_term_text">Bằng cách nhấn “Tiếp tục", bạn đồng ý với %1$s và %2$s.</string>
+    <string name="gs_gsetting">Cài đặt chung</string>
+    <string name="gs_call_blocking">Chặn cuộc gọi</string>
+    <string name="gs_message">Tin nhắn</string>
+    <string name="gs_notification">Thông báo</string>
+    <string name="gs_volume_ringtone">Âm lương và Nhạc chuông</string>
+    <string name="gs_contact_request">Yêu cầu liên lạc</string>
+    <string name="gs_who_is_looking">Ai đang tìm kiếm tôi</string>
+    <string name="gs_blacklist_management">Quản lý danh sách đen số tài khoản</string>
+    <string name="gs_lang">Ngôn ngữ</string>
+    <string name="gs_user_manual">Hướng dẫn sử dụng VLO</string>
+    <string name="gs_contact_support">Liên hệ hỗ trợ</string>
+    <string name="gs_share_with_friends">Chia sẻ với bạn bè</string>
+    <string name="gs_privac_policy">Chính sách bảo mật</string>
+    <string name="gs_terms_of_use">Điều khoản sử dụng</string>
+    <string name="gs_undetermined">Chưa xác định</string>
+    <string name="gs_logout">Đăng xuất</string>
+    <string name="gs_logout_title">Đăng xuất khởi tài khoản này?</string>
+    <string name="gs_logout_subtitile">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này?</string>
+    <string name="vm_who_is_following_me">Ai đang theo dõi tôi</string>
+    <string name="vm_watched_me">Đã xem tôi</string>
+    <string name="vm_searched_for_me">Đã tìm kiếm tôi</string>
+    <string name="vm_title_no_action">Chưa phát hiện được hành động nào</string>
+    <string name="vm_subtitle_no_action">Bạn chưa được ai đó tìm kiếm và theo dõi</string>
+    <string name="vm_minutes_ago">phút trước</string>
+    <string name="vm_hour_ago">giờ trưóc</string>
+    <string name="vm_the_day_before">ngày trước</string>
+    <string name="lang_language_title">Thay đổi ngôn ngữ</string>
     <!--    End Permission Lock-->
 </resources>

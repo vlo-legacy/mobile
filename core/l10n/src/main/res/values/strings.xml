@@ -42,28 +42,7 @@
     <string name="audio_route_bluetooth">Bluetooth</string>
     <string name="audio_route_wired_headset">Wired Headset</string>
     <string name="audio_route_wired_or_earpiece">Wired or Earpiece</string>
-    <!-- End - Profile Menu -->
 
-    <!-- Begin - Check Phone Screen -->
-<!--    <string name="check_phone_greeting">Hello!</string>-->
-<!--    <string name="check_phone_subtitle">Let VLO become your smart recognition assistant, your safe connection!</string>-->
-<!--    <string name="check_phone_phone_number_label">Phone number</string>-->
-<!--    <string name="check_phone_access_button">Access now</string>-->
-<!--    <string name="check_phone_version">Version %s</string>-->
-<!--    <string name="check_phone_terms_text">By using VLO, you agree to our %1$s and %2$s. C support@vlocorp.com</string>-->
-<!--    <string name="check_phone_terms_of_service">Terms of Service</string>-->
-<!--    <string name="check_phone_privacy_policy">Privacy Policy</string>-->
-<!--    <string name="check_phone_placeholder">E.g: 912345678</string>-->
-<!--    <string name="check_phone_error_empty">Please enter your phone number</string>-->
-<!--    <string name="check_phone_search_placeholder">Search country code</string>-->
-<!--    <string name="check_phone_suggested_countries">Suggested country codes</string>-->
-<!--    <string name="check_phone_all_countries">All countries</string>-->
-<!--    <string name="check_phone_continue_with">Continue with</string>-->
-<!--    <string name="check_phone_enter_other_number">Enter other number</string>-->
-<!--    <string name="check_phone_continue">Continue</string>-->
-<!--    <string name="check_phone_cancel">Cancel</string>-->
-
-<!--    For now we don't use L10N, after have plan L10N we will update to use L10N by uncomment the above code and remove below code-->
     <string name="check_phone_greeting">Xin chào!</string>
     <string name="check_phone_subtitle">Hãy để VLO trở thành trợ thủ nhận diện thông minh, kết nối an toàn của bạn!</string>
     <string name="check_phone_phone_number_label">Số điện thoại</string>
@@ -83,5 +62,32 @@
 
     <!--    Begin Permission Lock-->
     <string name="permission_lock_term_text">Bằng cách nhấn “Tiếp tục", bạn đồng ý với %1$s và %2$s.</string>
+    <string name="gs_gsetting">General settings</string>
+    <string name="gs_call_blocking">Call blocking</string>
+    <string name="gs_message">Message</string>
+    <string name="gs_notification">Notification</string>
+    <string name="gs_volume_ringtone">Volume and Ringtone</string>
+    <string name="gs_contact_request">Contact request</string>
+    <string name="gs_who_is_looking">Who is looking for me</string>
+    <string name="gs_blacklist_management">STK blacklist management</string>
+    <string name="gs_lang">Language</string>
+    <string name="gs_user_manual">"User manual VLO "</string>
+    <string name="gs_contact_support">Contact support</string>
+    <string name="gs_share_with_friends">Share with friends</string>
+    <string name="gs_privac_policy">Privacy policy</string>
+    <string name="gs_terms_of_use">Terms of Use</string>
+    <string name="gs_undetermined">Undetermined</string>
+    <string name="gs_logout">Log out</string>
+    <string name="gs_logout_title" translatable="false">Log out of this account?</string>
+    <string name="gs_logout_subtitile">Are you sure you want to log out of this account?</string>
+    <string name="vm_who_is_following_me">Who is following me</string>
+    <string name="vm_watched_me">Watched me</string>
+    <string name="vm_searched_for_me">Searched for me</string>
+    <string name="vm_title_no_action">No action detected yet</string>
+    <string name="vm_subtitle_no_action">You are not searched and followed by anyone</string>
+    <string name="vm_minutes_ago">minutes ago</string>
+    <string name="vm_hour_ago">hour ago</string>
+    <string name="vm_the_day_before">day ago</string>
+    <string name="lang_language_title">Change language</string>
     <!--    End Permission Lock-->
 </resources>
