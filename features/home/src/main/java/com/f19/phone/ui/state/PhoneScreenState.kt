@@ -24,10 +24,11 @@ data class PhoneScreenState(
 //    var blockContacts : List<BlockedNumber> =  arrayListOf(),
     var blockContactsVlo : List<BlockedContactToDB> =  arrayListOf(),
     val simAccounts: List<SIMInfo> = emptyList(),
-    val showSelectSim: Boolean? = false,
+//    val showSelectSim: Boolean? = false,
     val phoneNumber: String = "",
     // Profile loading states
     val profileLoadingStates: Map<String, ProfileLoadingState> = emptyMap(),
+    val showCallUiHandle: Boolean = false,
 )
 
 /**

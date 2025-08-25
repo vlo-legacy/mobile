@@ -47,6 +47,7 @@ import com.f19.call.extensions.formatDayCode
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.call.model.Events
+import com.f19.call_ui_handle.view.CallUiHandle
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.action_bar.ContextualActionBar
@@ -219,201 +220,201 @@ fun PhoneScreen(
         }
     ) { padding ->
         Column(Modifier.padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(modifier = Modifier.height(5.dp))
-            Box(modifier = Modifier.height(14.dp)) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Box {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_vlo_acc_fitller),
-                            contentDescription = "Filter",
-                            modifier = Modifier
-                                .size(width = 20.dp, height = 14.dp)
-                                .clip(CircleShape)
-                                .clickable {},
-                            tint = Color(0xFF333333)
-                        )
-                        DropdownMenu(
-                            expanded = false,
-                            onDismissRequest = { }
-                        ) {
-                            DropdownMenuItem(
-                                text = { Text("Cuộc gọi đi") },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_outgoing_call),
-                                        contentDescription = "Filter",
-                                        modifier = Modifier
-                                            .size(width = 20.dp, height = 14.dp)
-                                            .clip(CircleShape)
-                                            .clickable {},
-                                    )
-                                },
-                                onClick = { /*...*/ })
-                            DropdownMenuItem(
-                                text = { Text("Cuộc gọi đến") },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_incoming_call),
-                                        contentDescription = "Filter",
-                                        modifier = Modifier
-                                            .size(width = 20.dp, height = 14.dp)
-                                            .clip(CircleShape)
-                                            .clickable {},
-                                    )
-                                },
-                                onClick = { /*...*/ })
-                            DropdownMenuItem(
-                                text = { Text("Cuộc gọi nhỡ") },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_missed_call),
-                                        contentDescription = "Filter",
-                                        modifier = Modifier
-                                            .size(width = 20.dp, height = 14.dp)
-                                            .clip(CircleShape)
-                                            .clickable {},
-                                    )
-                                },
-                                onClick = { /*...*/ })
-                            DropdownMenuItem(
-                                text = { Text("Số đã chặn") },
-                                leadingIcon = {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_number_has_been_blocked),
-                                        contentDescription = "Filter",
-                                        modifier = Modifier
-                                            .size(width = 20.dp, height = 14.dp)
-                                            .clip(CircleShape)
-                                            .clickable {},
-                                    )
-                                },
-                                onClick = { /*...*/ })
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(18.dp))
-
-                    Box {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_filler_phone),
-                            contentDescription = "Phone",
-                            modifier = Modifier
-                                .size(14.dp)
-                                .clickable { filterMenu = true },
-                            tint = Color(0xFF333333)
-                        )
-                        DropdownMenu(
-                            containerColor = Color.White,
-                            expanded = filterMenu,
-                            onDismissRequest = { filterMenu = false }
-                        ) {
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        "Cuộc gọi đi",
-                                        style = TextStyle(
-                                            fontSize = 12.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0xFF333333),
-
-                                            )
-                                    )
-                                },
-                                leadingIcon = {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.ic_outgoing_call),
-                                        contentDescription = null,
-                                        modifier = Modifier
-                                            .size(width = 20.dp, height = 14.dp)
-                                            .clip(CircleShape)
-                                            .clickable {},
-                                    )
-                                },
-                                onClick = { /*...*/ })
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        "Cuộc gọi đến",
-                                        style = TextStyle(
-                                            fontSize = 12.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0xFF333333),
-
-                                            )
-                                    )
-                                },
-                                leadingIcon = {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.ic_incoming_call),
-                                        contentDescription = null,
-                                        modifier = Modifier
-                                            .size(width = 20.dp, height = 14.dp)
-                                            .clip(CircleShape)
-                                            .clickable {},
-                                    )
-                                },
-                                onClick = { /*...*/ })
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        "Cuộc gọi nhỡ",
-                                        style = TextStyle(
-                                            fontSize = 12.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0xFF333333),
-
-                                            )
-                                    )
-                                },
-                                leadingIcon = {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.ic_missed_call),
-                                        contentDescription = null,
-                                        modifier = Modifier
-                                            .size(width = 20.dp, height = 14.dp)
-                                            .clip(CircleShape)
-                                            .clickable {},
-                                    )
-                                },
-                                onClick = { /*...*/ })
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        "Số đã chặn",
-                                        style = TextStyle(
-                                            fontSize = 12.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0xFF333333),
-
-                                            )
-                                    )
-                                },
-                                leadingIcon = {
-                                    Image(
-                                        painter = painterResource(id = R.drawable.ic_number_has_been_blocked),
-                                        contentDescription = null,
-                                        modifier = Modifier
-                                            .size(width = 20.dp, height = 14.dp)
-                                            .clip(CircleShape)
-                                            .clickable {},
-                                    )
-                                },
-                                onClick = { /*...*/ })
-                        }
-                    }
-                    Spacer(modifier = Modifier.width(20.dp))
-                }
-            }
-            Spacer(modifier = Modifier.height(5.dp))
+//            Spacer(modifier = Modifier.height(5.dp))
+//            Box(modifier = Modifier.height(14.dp)) {
+//                Row(
+//                    modifier = Modifier
+//                        .fillMaxSize(),
+//                    verticalAlignment = Alignment.CenterVertically,
+//                    horizontalArrangement = Arrangement.End
+//                ) {
+//                    Box {
+//                        Icon(
+//                            painter = painterResource(id = R.drawable.ic_vlo_acc_fitller),
+//                            contentDescription = "Filter",
+//                            modifier = Modifier
+//                                .size(width = 20.dp, height = 14.dp)
+//                                .clip(CircleShape)
+//                                .clickable {},
+//                            tint = Color(0xFF333333)
+//                        )
+//                        DropdownMenu(
+//                            expanded = false,
+//                            onDismissRequest = { }
+//                        ) {
+//                            DropdownMenuItem(
+//                                text = { Text("Cuộc gọi đi") },
+//                                leadingIcon = {
+//                                    Icon(
+//                                        painter = painterResource(id = R.drawable.ic_outgoing_call),
+//                                        contentDescription = "Filter",
+//                                        modifier = Modifier
+//                                            .size(width = 20.dp, height = 14.dp)
+//                                            .clip(CircleShape)
+//                                            .clickable {},
+//                                    )
+//                                },
+//                                onClick = { /*...*/ })
+//                            DropdownMenuItem(
+//                                text = { Text("Cuộc gọi đến") },
+//                                leadingIcon = {
+//                                    Icon(
+//                                        painter = painterResource(id = R.drawable.ic_incoming_call),
+//                                        contentDescription = "Filter",
+//                                        modifier = Modifier
+//                                            .size(width = 20.dp, height = 14.dp)
+//                                            .clip(CircleShape)
+//                                            .clickable {},
+//                                    )
+//                                },
+//                                onClick = { /*...*/ })
+//                            DropdownMenuItem(
+//                                text = { Text("Cuộc gọi nhỡ") },
+//                                leadingIcon = {
+//                                    Icon(
+//                                        painter = painterResource(id = R.drawable.ic_missed_call),
+//                                        contentDescription = "Filter",
+//                                        modifier = Modifier
+//                                            .size(width = 20.dp, height = 14.dp)
+//                                            .clip(CircleShape)
+//                                            .clickable {},
+//                                    )
+//                                },
+//                                onClick = { /*...*/ })
+//                            DropdownMenuItem(
+//                                text = { Text("Số đã chặn") },
+//                                leadingIcon = {
+//                                    Icon(
+//                                        painter = painterResource(id = R.drawable.ic_number_has_been_blocked),
+//                                        contentDescription = "Filter",
+//                                        modifier = Modifier
+//                                            .size(width = 20.dp, height = 14.dp)
+//                                            .clip(CircleShape)
+//                                            .clickable {},
+//                                    )
+//                                },
+//                                onClick = { /*...*/ })
+//                        }
+//                    }
+//
+//                    Spacer(modifier = Modifier.width(18.dp))
+//
+//                    Box {
+//                        Icon(
+//                            painter = painterResource(id = R.drawable.ic_filler_phone),
+//                            contentDescription = "Phone",
+//                            modifier = Modifier
+//                                .size(14.dp)
+//                                .clickable { filterMenu = true },
+//                            tint = Color(0xFF333333)
+//                        )
+//                        DropdownMenu(
+//                            containerColor = Color.White,
+//                            expanded = filterMenu,
+//                            onDismissRequest = { filterMenu = false }
+//                        ) {
+//                            DropdownMenuItem(
+//                                text = {
+//                                    Text(
+//                                        "Cuộc gọi đi",
+//                                        style = TextStyle(
+//                                            fontSize = 12.sp,
+//                                            fontFamily = fzPoppins,
+//                                            fontWeight = FontWeight(400),
+//                                            color = Color(0xFF333333),
+//
+//                                            )
+//                                    )
+//                                },
+//                                leadingIcon = {
+//                                    Image(
+//                                        painter = painterResource(id = R.drawable.ic_outgoing_call),
+//                                        contentDescription = null,
+//                                        modifier = Modifier
+//                                            .size(width = 20.dp, height = 14.dp)
+//                                            .clip(CircleShape)
+//                                            .clickable {},
+//                                    )
+//                                },
+//                                onClick = { /*...*/ })
+//                            DropdownMenuItem(
+//                                text = {
+//                                    Text(
+//                                        "Cuộc gọi đến",
+//                                        style = TextStyle(
+//                                            fontSize = 12.sp,
+//                                            fontFamily = fzPoppins,
+//                                            fontWeight = FontWeight(400),
+//                                            color = Color(0xFF333333),
+//
+//                                            )
+//                                    )
+//                                },
+//                                leadingIcon = {
+//                                    Image(
+//                                        painter = painterResource(id = R.drawable.ic_incoming_call),
+//                                        contentDescription = null,
+//                                        modifier = Modifier
+//                                            .size(width = 20.dp, height = 14.dp)
+//                                            .clip(CircleShape)
+//                                            .clickable {},
+//                                    )
+//                                },
+//                                onClick = { /*...*/ })
+//                            DropdownMenuItem(
+//                                text = {
+//                                    Text(
+//                                        "Cuộc gọi nhỡ",
+//                                        style = TextStyle(
+//                                            fontSize = 12.sp,
+//                                            fontFamily = fzPoppins,
+//                                            fontWeight = FontWeight(400),
+//                                            color = Color(0xFF333333),
+//
+//                                            )
+//                                    )
+//                                },
+//                                leadingIcon = {
+//                                    Image(
+//                                        painter = painterResource(id = R.drawable.ic_missed_call),
+//                                        contentDescription = null,
+//                                        modifier = Modifier
+//                                            .size(width = 20.dp, height = 14.dp)
+//                                            .clip(CircleShape)
+//                                            .clickable {},
+//                                    )
+//                                },
+//                                onClick = { /*...*/ })
+//                            DropdownMenuItem(
+//                                text = {
+//                                    Text(
+//                                        "Số đã chặn",
+//                                        style = TextStyle(
+//                                            fontSize = 12.sp,
+//                                            fontFamily = fzPoppins,
+//                                            fontWeight = FontWeight(400),
+//                                            color = Color(0xFF333333),
+//
+//                                            )
+//                                    )
+//                                },
+//                                leadingIcon = {
+//                                    Image(
+//                                        painter = painterResource(id = R.drawable.ic_number_has_been_blocked),
+//                                        contentDescription = null,
+//                                        modifier = Modifier
+//                                            .size(width = 20.dp, height = 14.dp)
+//                                            .clip(CircleShape)
+//                                            .clickable {},
+//                                    )
+//                                },
+//                                onClick = { /*...*/ })
+//                        }
+//                    }
+//                    Spacer(modifier = Modifier.width(20.dp))
+//                }
+//            }
+            Spacer(modifier = Modifier.height(20.dp))
             if (selectionMode) {
                 ContextualActionBar(
                     selectedCount = selectedItems.size,
@@ -435,6 +436,7 @@ fun PhoneScreen(
                     onClick = {
                         navController.navigate(Destination.Search.path)
                     },
+                    isSearchAll = state.selectedSegment == Seg.ALL
                 )
             }
             Row(
@@ -542,50 +544,59 @@ fun PhoneScreen(
                                 }
 
                                 is RecentCall -> {
-                                    val selected = selectedItems.any { it.id == item.id }
-                                    val profileLoadingState =
-                                        state.profileLoadingStates[item.phoneNumber]
-                                            ?: ProfileLoadingState.IDLE
-                                    val isItemLoading =
-                                        profileLoadingState == ProfileLoadingState.LOADING
 
-                                    // Trigger profile loading khi item xuất hiện
-                                    LaunchedEffect(item.phoneNumber) {
-                                        viewModel.onCallLogItemVisible(item.phoneNumber)
-                                    }
+                                    // Hiển thị các grouped calls nếu có
+                                    item.groupedCalls?.forEach { groupedCall ->
+                                        val groupedSelected = selectedItems.any { it.id == groupedCall.id }
+                                        val groupedProfileLoadingState =
+                                            state.profileLoadingStates[groupedCall.phoneNumber]
+                                                ?: ProfileLoadingState.IDLE
+                                        val groupedIsItemLoading =
+                                            groupedProfileLoadingState == ProfileLoadingState.LOADING
 
-                                    CallLogItemCard(
-                                        item,
-                                        actionLongClick = {
-                                            if (!selectionMode) {
-//                                                selectionMode = true
-                                                viewModel.toggleSelect(item)
-                                            }
-                                        },
-                                        onSelect = {
-                                            if (selectionMode) viewModel.toggleSelect(
-                                                item
-                                            )
-                                            else {
-                                                navController.navigate(
-                                                    Destination.ViewProfile.withArgs(
-                                                        item.phoneNumber,
-                                                        "false"
-                                                    )
-                                                )
-                                            }
-                                        },
-                                        isSelected = selected,
-                                        selectionMode = selectionMode,
-                                        isLoading = isItemLoading,
-                                        onCall = {
-                                            viewModel.callHandle(item.phoneNumber)
+                                        // Trigger profile loading cho grouped call
+                                        LaunchedEffect(groupedCall.phoneNumber) {
+                                            viewModel.onCallLogItemVisible(groupedCall.phoneNumber)
                                         }
-                                    )
+
+                                        CallLogItemCard(
+                                            groupedCall,
+                                            actionLongClick = {
+                                                if (!selectionMode) {
+                                                    viewModel.toggleSelect(groupedCall)
+                                                }
+                                            },
+                                            onSelect = {
+                                                if (selectionMode) viewModel.toggleSelect(
+                                                    groupedCall
+                                                )
+                                                else {
+                                                    navController.navigate(
+                                                        Destination.ViewProfile.withArgs(
+                                                            groupedCall.phoneNumber,
+                                                            "false"
+                                                        )
+                                                    )
+                                                }
+                                            },
+                                            isSelected = groupedSelected,
+                                            selectionMode = selectionMode,
+                                            isLoading = groupedIsItemLoading,
+                                            onCall = {
+                                                viewModel.callHandle(groupedCall.phoneNumber)
+                                            }
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
+                }
+                if (state.showCallUiHandle) {
+                    CallUiHandle(
+                        phoneNumber = state.phoneNumber,
+                        onDismiss = { viewModel.onCallUiHandleDismiss() }
+                    )
                 }
             } else if (state.selectedSegment == Seg.BLOCKED) {
                 if (state.blockContactsVlo.isEmpty()) {
@@ -679,15 +690,10 @@ fun PhoneScreen(
                         vm = viewModel,
                         navController = navController
                     )
-                    if (state.showSelectSim == true) {
-                        SimSelectionDialog(
-                            simAccounts = state.simAccounts,
+                    if (state.showCallUiHandle) {
+                        CallUiHandle(
                             phoneNumber = state.phoneNumber,
-                            currentDefaultSim = 0,
-                            onDismiss = { viewModel.onDialogDismiss() },
-                            onConfirm = { sim, setDefault ->
-                                viewModel.onSimChosen(sim, setDefault, state.phoneNumber)
-                            }
+                            onDismiss = { viewModel.onCallUiHandleDismiss() }
                         )
                     }
                 }

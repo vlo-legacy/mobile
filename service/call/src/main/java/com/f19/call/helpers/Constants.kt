@@ -31,6 +31,8 @@ const val BLOCK_HIDDEN_NUMBERS = "block_hidden_numbers"
 const val USE_MAIN_SIM = "use_main_sim"
 const val KEY_IMPORT_DONE = "import_done"
 const val KEY_LAST_IMPORT_TIME = "last_import_time"
+const val FIRST_TIME_SETUP_FAVORITE_CONTACTS_COMPLETE = "first_time_setup_favorite_contacts_complete"
+const val CONTACTS_SYNC_VLO_COMPLETE="contacts_sync_vlo_complete"
 
 // Advanced blocking cache keys
 const val USER_COUNTRY_VLO = "user_country_vlo"

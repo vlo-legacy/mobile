@@ -84,6 +84,9 @@ import kotlin.coroutines.suspendCoroutine
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import androidx.core.net.toUri
+import com.f19.call.helpers.BlockedContactManager
+import com.f19.call.helpers.FavoriteContactManager
+import com.f19.call.helpers.ImageHelper.bitmapToBase64
 import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
@@ -101,7 +104,7 @@ class PhoneScreenViewModel @Inject constructor(
     private val callLogLocalRepository: CallLogLocalRepository,
     private val profileLocalRepository: ProfileLocalRepository,
     private val viewProfileUseCase: ViewProfileUseCase,
-    private val getProfilesBasicInfoUseCase: GetProfilesBasicInfoUseCase
+    private val getProfilesBasicInfoUseCase: GetProfilesBasicInfoUseCase,
 ) : ViewModel() {
 
     // Profile Helper để quản lý API calls với database integration
@@ -126,6 +129,15 @@ class PhoneScreenViewModel @Inject constructor(
     private val _selectionMode = MutableStateFlow(false)
     val selectionMode = _selectionMode.asStateFlow()
 
+    private val favoriteContactManager = FavoriteContactManager(
+        context,
+        favoriteContactLocalRepository,
+        createFavoriteContactUseCase,
+        createMultipleFavoriteContactsUseCase,
+        getFavoriteContactsUseCase
+    )
+    private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase)
+
     init {
         // Chỉ refresh call log nếu chưa sync lần đầu
         viewModelScope.launch {
@@ -137,47 +149,21 @@ class PhoneScreenViewModel @Inject constructor(
                 refreshNewCallLogs()
             }
         }
+        //done
         initializeFavoriteContacts()
-        setupBlockedContactsObserver()
         fetchBlockedContactsVlo()
+        setupBlockedContactsObserver()
+        //not done
         observeCallLogsFromDatabase()
 
         // Khởi tạo đồng bộ danh bạ
         initializeContactsSync()
-
-        //EventBus.getDefault().register(this)
 
         // Setup observer cho profile API results
         setupProfileApiObserver()
 
         // Setup observer cho profile database để đồng bộ data
         observeProfileDatabase()
-    }
-
-    /**
-     * Thiết lập observer để lắng nghe thay đổi từ database
-     * UI sẽ tự động cập nhật khi database thay đổi
-     */
-    private fun setupBlockedContactsObserver() {
-        viewModelScope.launch {
-            try {
-                // Lấy Flow từ database để lắng nghe thay đổi
-                getBlockedContactsUseCase.getBlockedContactsFlow().collectLatest { contacts ->
-                    Log.d(
-                        "setupBlockedContactsObserver",
-                        "Database changed: ${contacts?.size ?: 0} contacts"
-                    )
-                    _uiState.update {
-                        it.copy(
-                            blockContactsVlo = contacts ?: emptyList(),
-                            isLoading = false
-                        )
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e("setupBlockedContactsObserver", "Error observing blocked contacts", e)
-            }
-        }
     }
 
 // Phone Log Call Tab
@@ -896,18 +882,6 @@ class PhoneScreenViewModel @Inject constructor(
 
     }
 
-    fun blockSelected() {
-        _uiState.value.recentCallsToBlock.forEach { recentCall ->
-//            context.addBlockedNumber(recentCall.phoneNumber)
-            createBlockedContactFromPhone(
-                phone = recentCall.phoneNumber,
-                name = recentCall.name.ifEmpty { recentCall.phoneNumber }
-            )
-        }
-        _uiState.update { it.copy(blockSuccess = !_uiState.value.blockSuccess) }
-        clearSelection()
-    }
-
     fun selectBlock(blockedNumber: BlockedContactToDB) {
         _uiState.update { it.copy(selectBlockedNumber = blockedNumber) }
     }
@@ -963,91 +937,104 @@ class PhoneScreenViewModel @Inject constructor(
         _selectionMode.value = false
     }
 
-//    /**
-//     * Đồng bộ toàn bộ lịch sử cuộc gọi (lần đầu)
-//     */
-//    fun syncAllCallHistory() {
-//        val queryCount = Int.MAX_VALUE // Lấy tất cả cuộc gọi
-//        val existingRecentCalls = emptyList<RecentCall>() // Không cần existing calls cho lần đầu
-//
-//        if (context.config.groupSubsequentCalls) {
-//            recentsHelper.getGroupedRecentCalls(existingRecentCalls, queryCount) { calls ->
-//                safeCallLogProcessing(calls)
-//            }
-//        } else {
-//            recentsHelper.getRecentCalls(existingRecentCalls, queryCount) { calls ->
-//                safeCallLogProcessing(calls)
-//            }
-//        }
-//    }
-
-
     fun onSegmentChange(seg: Seg) {
         _uiState.update { it.copy(selectedSegment = seg) }
     }
 
+
+    ///Block
     fun fetchBlockedContactsVlo() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-
-            try {
-                // Kiểm tra xem có dữ liệu trong local DB không
-                val localContacts =
-                    getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
-
-                if (localContacts.isEmpty()) {
-                    // Lần đầu: Gọi API và lưu vào DB
-                    Log.d("fetchBlockedContactsVlo", "First time - calling API and saving to DB")
-                    loadBlockedContactsFromAPIAndSaveToDB()
-                } else {
-                    // Những lần sau: Dữ liệu sẽ được cập nhật tự động qua Flow observer
-                    Log.d(
-                        "fetchBlockedContactsVlo",
-                        "Subsequent time - data will be updated via Flow observer"
-                    )
-                    _uiState.update { it.copy(isLoading = false) }
-                }
-            } catch (e: Exception) {
+        blockedContactManager.fetchBlockedContacts(
+            coroutineScope = viewModelScope,
+            onLoading = {
+                _uiState.update { it.copy(isLoading = true) }
+            },
+            onSuccess = {
+                _uiState.update { it.copy(isLoading = false) }
+            },
+            onError = { e ->
                 Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo", e)
                 _uiState.update { it.copy(isLoading = false) }
-            }
-        }
+            })
     }
 
     /**
-     * Lần đầu: Gọi API và lưu vào DB
+     * Thiết lập observer để lắng nghe thay đổi từ database
+     * UI sẽ tự động cập nhật khi database thay đổi
      */
-    private suspend fun loadBlockedContactsFromAPIAndSaveToDB() {
-        try {
-            getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
-                Log.d(
-                    "fetchBlockedContactsVlo",
-                    "API call successful: ${response.data.content.size} contacts"
-                )
-                // Dữ liệu sẽ được cập nhật tự động qua Flow observer sau khi lưu vào DB
-                _uiState.update { it.copy(isLoading = false) }
-            }.onFailure { ex ->
-                Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts from API", ex)
-                _uiState.update { it.copy(isLoading = false) }
-            }
-        } catch (e: Exception) {
-            Log.e(
-                "fetchBlockedContactsVlo",
-                "Exception in loadBlockedContactsFromAPIAndSaveToDB",
-                e
-            )
-            _uiState.update { it.copy(isLoading = false) }
-        }
-    }
-
-    /**
-     * Refresh data từ API (dùng khi cần đồng bộ lại)
-     */
-    fun refreshBlockedContactsFromAPI() {
+    private fun setupBlockedContactsObserver() {
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            loadBlockedContactsFromAPIAndSaveToDB()
+            try {
+                // Lấy Flow từ database để lắng nghe thay đổi
+                getBlockedContactsUseCase.getBlockedContactsFlow().collectLatest { contacts ->
+                    Log.d(
+                        "setupBlockedContactsObserver",
+                        "Database changed: ${contacts?.size ?: 0} contacts"
+                    )
+                    _uiState.update {
+                        it.copy(
+                            blockContactsVlo = contacts ?: emptyList(),
+                            isLoading = false
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e("setupBlockedContactsObserver", "Error observing blocked contacts", e)
+            }
         }
+    }
+
+    fun blockSelected() {
+        _uiState.value.recentCallsToBlock.forEach { recentCall ->
+
+
+
+            blockedContactManager.createBlockedContactFromPhone(
+                phone = recentCall.phoneNumber,
+                name = recentCall.name.ifEmpty { recentCall.phoneNumber },
+                coroutineScope = viewModelScope,
+                onLoading = {
+                    _uiState.update { it.copy(isLoading = true) }
+                },
+                onSuccess = {
+                    _uiState.update { it.copy(isLoading = false) }
+                },
+                onError = { e ->
+                    Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo ${e.toString()}", )
+                    _uiState.update { it.copy(isLoading = false) }
+                }
+            )
+        }
+        _uiState.update { it.copy(blockSuccess = !_uiState.value.blockSuccess) }
+        clearSelection()
+    }
+
+    /**
+     * Bỏ chặn contact
+     */
+    fun removeBlockedContact(phone: String) {
+
+        blockedContactManager.removeBlockedContact(
+            phone = phone,
+            coroutineScope = viewModelScope,
+            onLoading = {
+                _uiState.update { it.copy(isLoading = true) }
+            },
+            onSuccess = {
+                _uiState.update { it.copy(isLoading = false,unblockSuccess = !it.unblockSuccess) }
+            },
+            onError = { e ->
+                Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo",)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        )
+    }
+
+    /**
+     * Bỏ chặn contact từ BlockedContact
+     */
+    fun removeBlockedContactFromContact(contact: BlockedContactToDB?) {
+        removeBlockedContact(contact?.primaryPhone.toString())
     }
 
     /**
@@ -1056,272 +1043,14 @@ class PhoneScreenViewModel @Inject constructor(
      * - Những lần sau: Lấy FavoriteContact từ local DB để đọc
      */
     fun initializeFavoriteContacts() {
+        favoriteContactManager.initializeFavoriteContacts(coroutineScope = viewModelScope)
         viewModelScope.launch {
-            val isFirstTime = favoriteContactLocalRepository.isFirstTimeSetup()
-
-            if (isFirstTime) {
-                // Lần đầu tiên: Lấy từ device, lưu vào DB local, check server và đồng bộ nếu cần
-                Log.d("FavoriteContacts", "First time setup - loading from device contacts")
-                loadFavoriteContactsFromDeviceAndSyncToServer()
-            } else {
-                // Những lần sau: Chỉ lấy từ local DB để đọc
-                Log.d("FavoriteContacts", "Subsequent setup - loading from local DB")
-                loadFavoriteContactsFromLocalDB()
-            }
+            var favoriteContact = favoriteContactManager.loadFavoriteContactsFromLocalDB()
+            _uiState.update { it.copy(favoriteCalls = favoriteContact) }
+            dragFavoriteList = listContactToItemData()
+            _favoriteContacts.clear()
+            _favoriteContacts.addAll(favoriteContact)
         }
-    }
-
-    /**
-     * Lần đầu tiên: Lấy favorite contacts từ device, lưu vào DB local, check server và đồng bộ nếu cần
-     */
-    private suspend fun loadFavoriteContactsFromDeviceAndSyncToServer() {
-        try {
-            // Lấy favorite contacts từ device
-            val deviceFavorites = getFavoriteContactsFromDevice()
-            val contactLocals = deviceFavorites.map { contact ->
-                ContactLocal(
-                    id = contact.id.toString(),
-                    name = contact.name,
-                    phoneNumbers = contact.phoneNumbers.firstOrNull()?.value?.toStandardPhoneNumberWithPlus()
-                        ?: "",
-                    photoUri = contact.photoUri,
-                    starred = contact.starred,
-                    lookupKey = "db local",
-                    contactId = contact.contactId.toLong()
-                )
-            }
-
-            // Lưu vào local database
-            favoriteContactLocalRepository.insertAllFavoriteContacts(contactLocals)
-
-            // Đánh dấu đã setup xong
-            favoriteContactLocalRepository.markFirstTimeSetupComplete()
-
-            // Check server có data không, nếu không có thì đồng bộ lên server
-            checkServerAndSyncIfNeeded(deviceFavorites)
-
-            // Cập nhật UI
-            updateFavoriteContactsUI(contactLocals)
-
-            Log.d("FavoriteContacts", "First time setup completed successfully")
-        } catch (e: Exception) {
-            Log.e("FavoriteContacts", "Error in first time setup", e)
-            // Fallback: load từ local DB nếu có lỗi
-            loadFavoriteContactsFromLocalDB()
-        }
-    }
-
-    /**
-     * Check server có data không, nếu không có thì đồng bộ lên server
-     */
-    private suspend fun checkServerAndSyncIfNeeded(deviceFavorites: List<Contact>) {
-        try {
-            // Check server có data không
-            getFavoriteContactsUseCase.execute().onSuccess { response ->
-                if (response.data.content.isEmpty()) {
-                    // Server không có data, đồng bộ lên server
-                    Log.d("FavoriteContacts", "Server is empty, syncing device favorites to server")
-                    syncFavoriteContactsToServer(deviceFavorites)
-                } else {
-                    Log.d(
-                        "FavoriteContacts",
-                        "Server already has ${response.data.content.size} contacts, skipping sync"
-                    )
-                }
-            }.onFailure { ex ->
-                Log.e("FavoriteContacts", "Failed to check server, syncing to server anyway", ex)
-                // Nếu không check được server, đồng bộ lên server để đảm bảo
-                syncFavoriteContactsToServer(deviceFavorites)
-            }
-        } catch (e: Exception) {
-            Log.e("FavoriteContacts", "Error checking server", e)
-            // Nếu có lỗi, đồng bộ lên server để đảm bảo
-            syncFavoriteContactsToServer(deviceFavorites)
-        }
-    }
-
-
-    /**
-     * Fallback: Load từ local database
-     */
-    private suspend fun loadFavoriteContactsFromLocalDB() {
-        try {
-            favoriteContactLocalRepository.getStarredFavoriteContacts().collect { localFavorites ->
-                updateFavoriteContactsUI(localFavorites)
-                Log.d("FavoriteContacts", "Loaded ${localFavorites.size} favorites from local DB")
-            }
-        } catch (e: Exception) {
-            Log.e("FavoriteContacts", "Error loading from local DB", e)
-            // Final fallback: load từ device
-            val deviceFavorites = getFavoriteContactsFromDevice()
-            val contactLocals = deviceFavorites.map { contact ->
-                ContactLocal(
-                    id = contact.id.toString(),
-                    name = contact.name,
-                    phoneNumbers = contact.phoneNumbers.firstOrNull()?.value ?: "",
-                    photoUri = contact.photoUri,
-                    starred = contact.starred,
-                    lookupKey = "db local",
-                    contactId = contact.contactId.toLong()
-                )
-            }
-            updateFavoriteContactsUI(contactLocals)
-        }
-    }
-
-    /**
-     * Lấy favorite contacts từ device
-     */
-    private suspend fun getFavoriteContactsFromDevice(): List<Contact> {
-        return withContext(Dispatchers.IO) {
-            val contacts = mutableListOf<Contact>()
-
-            ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { allContacts ->
-                var deviceContacts = allContacts
-
-                if (SMT_PRIVATE !in context.baseConfig.ignoredContactSources) {
-                    val privateCursor = context.getMyContactsCursor(
-                        favoritesOnly = true,
-                        withPhoneNumbersOnly = true
-                    )
-                    val privateContacts =
-                        MyContactsContentProvider.getContacts(context, privateCursor).map {
-                            it.copy(starred = 1)
-                        }
-                    if (privateContacts.isNotEmpty()) {
-                        deviceContacts.addAll(privateContacts)
-                        deviceContacts.sort()
-                    }
-                }
-
-                val favorites = deviceContacts.filter { it.starred == 1 }
-//                val contactLocals = favorites.map { contact ->
-//                    ContactLocal(
-//                        id = contact.id.toString(),
-//                        name = contact.name,
-//                        phoneNumbers = contact.phoneNumbers.firstOrNull()?.value ?: "",
-//                        photoUri = contact.photoUri,
-//                        starred = contact.starred,
-//                        lookupKey = "db local",
-//                        contactId = contact.contactId.toLong()
-//                    )
-//                }
-                contacts.addAll(favorites)
-            }
-
-            contacts
-        }
-    }
-
-    /**
-     * Đồng bộ favorite contacts lên server
-     */
-    private suspend fun syncFavoriteContactsToServer(contacts: List<Contact>) {
-        try {
-            val requests = contacts.map { contact ->
-                CreateContactRequest(
-                    contactId = (contact.id).toString(),
-                    primaryPhone = contact.phoneNumbers.toString(),
-                    namePrefix = contact.surname,
-                    firstName = contact.firstName,
-                    phoneticFirstName = null,
-                    middleName = contact.middleName,
-                    phoneticMiddleName = null,
-                    lastName = null,
-                    phoneticLastName = null,
-                    nameSuffix = null,
-                    nickname = contact.nickname,
-                    fileAs = contact.name,
-                    company = contact.organization.company,
-                    department = contact.organization.jobPosition,
-                    title = null,
-                    birthday = contact.birthdays.firstOrNull()?.toString(),
-                    nonGregorianBirthday = null,
-                    website = contact.websites.firstOrNull(),
-                    notes = "Synced from device contacts",
-                    photoData = if (contact.photoUri.isNotEmpty() && contact.photo != null) {
-                        PhotoData(
-                            filename = contact.photoUri + ".bmp",
-                            data = bitmapToBase64(contact.photoUri).toString()
-                        )
-                    } else null,
-                    labels = null,
-                    phoneNumbers = if (contact.phoneNumbers.isNotEmpty()) {
-                        contact.phoneNumbers.map { phoneNumber ->
-                            com.f19.model.request.PhoneNumber(
-                                label = phoneNumber.label,
-                                number = phoneNumber.value
-                            )
-                        }
-                    } else null,
-                    emails = if (contact.emails.isNotEmpty()) {
-                        contact.emails.map { email ->
-                            com.f19.model.request.Email(
-                                label = email.label,
-                                value = email.value
-                            )
-                        }
-                    } else null,
-                    addresses = if (contact.addresses.isNotEmpty()) {
-                        contact.addresses.map { address ->
-                            com.f19.model.request.Address(
-                                detail = address.value,
-                                street = address.street,
-                                city = address.city,
-                                region = address.region,
-                                postalCode = address.postcode,
-                                country = address.country
-                            )
-                        }
-                    } else null,
-                    relatedPersons = null,
-                    relatedPersonsNumber = null,
-                    customFields = null,
-                    socialProfiles = null,
-                    instantMessages = null,
-                    dates = null,
-                    blocked = false,
-                    favorite = true,
-                    organization = false
-                )
-            }
-
-            createMultipleFavoriteContactsUseCase.execute(requests).onSuccess { response ->
-                Log.d("FavoriteContacts", "Successfully synced ${requests.size} contacts to server")
-            }.onFailure { ex ->
-                Log.e("FavoriteContacts", "Failed to sync contacts to server", ex)
-            }
-        } catch (e: Exception) {
-            Log.e("FavoriteContacts", "Error syncing to server", e)
-        }
-    }
-
-    fun getBitmap(photoUri: String): Bitmap? {
-        var bitmap: Bitmap? = null
-        if (photoUri.isNotEmpty() == true) {
-            val photoUri = photoUri.toUri()
-            try {
-                val contentResolver = context.contentResolver
-                bitmap = if (isQPlus()) {
-                    val tmbSize = 40
-                    contentResolver.loadThumbnail(photoUri, Size(tmbSize, tmbSize), null)
-                } else {
-                    MediaStore.Images.Media.getBitmap(contentResolver, photoUri)
-                }
-            } catch (ignored: Exception) {
-                return null
-            }
-        }
-        return bitmap
-    }
-
-    fun bitmapToBase64(photoUri: String): String? {
-        var bitmap = getBitmap(photoUri)
-        if (bitmap == null) return null
-        val outputStream = ByteArrayOutputStream()
-        bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream) // Hoặc JPEG
-        val byteArray = outputStream.toByteArray()
-        return Base64.encodeToString(byteArray, Base64.DEFAULT)
     }
 
     /**
@@ -1346,16 +1075,6 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Cập nhật UI với favorite contacts
-     */
-    private fun updateFavoriteContactsUI(contacts: List<ContactLocal>) {
-        _uiState.update { it.copy(favoriteCalls = contacts) }
-        dragFavoriteList = listContactToItemData()
-        _favoriteContacts.clear()
-        _favoriteContacts.addAll(contacts)
-    }
-
     fun listContactToItemData(): List<ItemData> {
         return _uiState.value.favoriteCalls.mapIndexed { index, contact ->
             ItemData(
@@ -1368,125 +1087,13 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Tạo blocked contact mới
-     */
-    fun createBlockedVloContact(
-        name: String? = null,
-        phone: String? = null,
-        address: String? = null,
-        company: String? = null,
-        birthday: String? = null,
-        email: String? = null,
-        note: String? = null,
-    ) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-
-            try {
-                val request = CreateBlockContactRequest(
-                    primaryPhone = phone?.toStandardPhoneNumber(),
-                    fileAs = name,
-                )
-
-                getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
-
-                    // UI sẽ tự động cập nhật qua Flow observer
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            blockSuccess = !it.blockSuccess  // Trigger UI update
-                        )
-                    }
-                }.onFailure { ex ->
-                    Log.e("createBlockedContact", "Failed to create blocked contact", ex)
-                    _uiState.update { it.copy(isLoading = false) }
-                }
-            } catch (e: Exception) {
-                Log.e("createBlockedContact", "Exception creating blocked contact", e)
-                _uiState.update { it.copy(isLoading = false) }
-            }
-        }
-    }
-
-    /**
-     * Tạo blocked contact từ số điện thoại
-     */
-    fun createBlockedContactFromPhone(phone: String, name: String = "") {
-        createBlockedVloContact(
-            name = name.ifEmpty { phone },
-            phone = phone
-        )
-    }
-
-    /**
-     * Bỏ chặn contact
-     */
-    fun removeBlockedContact(phone: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-
-            try {
-                getBlockedContactsUseCase.removeBlockedContact(phone).onSuccess { response ->
-                    Log.d("removeBlockedContact", "Successfully removed blocked contact: $phone")
-
-                    // UI sẽ tự động cập nhật qua Flow observer
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            unblockSuccess = !it.unblockSuccess  // Trigger UI update
-                        )
-                    }
-                }.onFailure { ex ->
-                    Log.e("removeBlockedContact", "Failed to remove blocked contact: $phone", ex)
-                    _uiState.update { it.copy(isLoading = false) }
-                }
-            } catch (e: Exception) {
-                Log.e("removeBlockedContact", "Exception removing blocked contact: $phone", e)
-                _uiState.update { it.copy(isLoading = false) }
-            }
-        }
-    }
-
-    /**
-     * Bỏ chặn contact từ BlockedContact
-     */
-    fun removeBlockedContactFromContact(contact: BlockedContactToDB?) {
-        removeBlockedContact(contact?.primaryPhone.toString())
-    }
-
     fun callHandle(number: String) {
-        CallUtils.handleCall(
-            context = context,
-            number = number,
-            onShowSimSelection = { simAccounts, phoneNumber ->
-                _uiState.update {
-                    it.copy(
-                        simAccounts = simAccounts,
-                        showSelectSim = true,
-                        phoneNumber = phoneNumber
-                    )
-                }
-            },
-            defaultSimIndex = context.baseConfig.useMainSIM
-        )
-    }
-
-    fun onDialogDismiss() {
-        _uiState.update { it.copy(showSelectSim = false) }
-    }
-
-    fun onSimChosen(simIndex: Int, setDefault: Boolean, pendingNumber: String) {
-        CallUtils.onSimChosen(
-            context = context,
-            simIndex = simIndex,
-            setDefault = setDefault,
-            pendingNumber = pendingNumber,
-            onSaveDefault = { simIndexString ->
-                context.baseConfig.useMainSIM = simIndexString
-            },
-            onDismiss = { onDialogDismiss() }
-        )
+        _uiState.update {
+            it.copy(
+                showCallUiHandle = true,
+                phoneNumber = number
+            )
+        }
     }
 
     suspend fun getOrCreateThreadId(phoneNumber: String): Long {
@@ -1761,7 +1368,7 @@ class PhoneScreenViewModel @Inject constructor(
                 photoData = if (contact.photoUri.isNotEmpty()) {
                     com.f19.model.request.PhotoData(
                         filename = contact.photoUri + ".bmp",
-                        data = bitmapToBase64(contact.photoUri) ?: ""
+                        data = bitmapToBase64(contact.photoUri, context) ?: ""
                     )
                 } else null,
                 labels = null,
@@ -1893,29 +1500,6 @@ class PhoneScreenViewModel @Inject constructor(
     }
 
     /**
-     * Get profile loading state cho một phone number
-     */
-    fun getProfileLoadingState(phoneNumber: String): ProfileLoadingState {
-        return _uiState.value.profileLoadingStates[phoneNumber] ?: ProfileLoadingState.IDLE
-    }
-
-    /**
-     * Clear tất cả profile loading states
-     */
-    fun clearProfileLoadingStates() {
-        _uiState.update { it.copy(profileLoadingStates = emptyMap()) }
-        profileHelper.clearQueue()
-    }
-
-    /**
-     * Retry profile loading cho một phone number
-     */
-    fun retryProfileLoading(phoneNumber: String) {
-        updateProfileLoadingState(phoneNumber, ProfileLoadingState.IDLE)
-        profileHelper.addPhoneNumberToQueue(phoneNumber)
-    }
-
-    /**
      * Observer cho ProfileDatabase để đồng bộ profile data vào allLogs
      */
     private fun observeProfileDatabase() {
@@ -2035,15 +1619,7 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Get profile data cho một phone number từ database
-     */
-    suspend fun getProfileFromDatabase(phoneNumber: String): ProfileEntity? {
-        return try {
-            profileLocalRepository.getProfileByPhoneNumber(phoneNumber)
-        } catch (e: Exception) {
-            Log.e("ProfileDB", "Error getting profile from database for $phoneNumber", e)
-            null
-        }
+    fun onCallUiHandleDismiss() {
+        _uiState.update { it.copy(showCallUiHandle = false) }
     }
 }

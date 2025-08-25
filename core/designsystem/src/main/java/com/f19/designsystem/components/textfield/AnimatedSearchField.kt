@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.DpOffset
 import com.f19.resource.R
 
 @OptIn(ExperimentalAnimationApi::class)
@@ -49,10 +51,13 @@ fun AnimatedSearchField(
         "Tìm kiếm số Hotline",
     ),
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onMenuAction: (SearchMenuAction) -> Unit = {},
+    isSearchAll: Boolean
 ) {
     // state để chọn placeholder
     var currentIdx by remember { mutableStateOf(0) }
+    var menuExpanded by remember { mutableStateOf(false) }
 
     // vòng lặp thay đổi placeholder mỗi 3s
     LaunchedEffect(Unit) {
@@ -67,10 +72,10 @@ fun AnimatedSearchField(
             .fillMaxWidth()
             .height(56.dp)
             .padding(horizontal = 15.dp)
-    ){
+    ) {
         OutlinedTextField(
             value = searchQuery,
-            onValueChange = { /* readOnly: bỏ trống */ },
+            onValueChange = {},
             readOnly = true,
             singleLine = true,
 
@@ -107,6 +112,57 @@ fun AnimatedSearchField(
                     modifier = Modifier.size(17.dp)
                 )
             },
+            trailingIcon = {
+                if (isSearchAll)
+                    Box {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_filter_icon),
+                            contentDescription = "Filter",
+                            modifier = Modifier
+                                .size(17.dp)
+                                .clickable { menuExpanded = true }
+                        )
+
+                        // Dropdown giống ảnh
+                        DropdownMenu(
+                            containerColor = Color.White,
+                            expanded = menuExpanded,
+                            onDismissRequest = { menuExpanded = false },
+                            // đẩy nhẹ xuống cho đúng vị trí
+                            offset = DpOffset(x = 0.dp, y = 8.dp)
+                        ) {
+                            SearchMenuItem(
+                                icon = R.drawable.ic_outgoing_call, // mũi tên lên xanh
+                                text = "Cuộc gọi đi"
+                            ) { onMenuAction(SearchMenuAction.Outgoing); menuExpanded = false }
+
+                            SearchMenuItem(
+                                icon = R.drawable.ic_incoming_call, // mũi tên xuống xanh
+                                text = "Cuộc gọi đến"
+                            ) { onMenuAction(SearchMenuAction.Incoming); menuExpanded = false }
+
+                            SearchMenuItem(
+                                icon = R.drawable.ic_missed_call, // tick đỏ
+                                text = "Cuộc gọi nhỡ"
+                            ) { onMenuAction(SearchMenuAction.Missed); menuExpanded = false }
+
+                            SearchMenuItem(
+                                icon = R.drawable.ic_number_has_been_blocked, // biển cấm
+                                text = "Cuộc gọi bị chặn"
+                            ) { onMenuAction(SearchMenuAction.Blocked); menuExpanded = false }
+
+                            SearchMenuItem(
+                                icon = R.drawable.ic_delete,  // thùng rác
+                                text = "Xóa tất cả cuộc gọi"
+                            ) { onMenuAction(SearchMenuAction.DeleteAll); menuExpanded = false }
+
+                            SearchMenuItem(
+                                icon = com.f19.designsystem.R.drawable.ic_sim, // SIM
+                                text = "Đặt SIM mặc định"
+                            ) { onMenuAction(SearchMenuAction.DefaultSim); menuExpanded = false }
+                        }
+                    }
+            },
 
             shape = RoundedCornerShape(100.dp),
             colors = OutlinedTextFieldDefaults.colors(
@@ -117,7 +173,9 @@ fun AnimatedSearchField(
 
         Box(
             modifier = Modifier
-                .matchParentSize()
+                .fillMaxWidth()
+                .height(56.dp)
+                .padding(end = if(isSearchAll)48.dp else 0.dp) // Padding để tránh leadingIcon và trailingIcon
                 .clickable(
                     // disable ripple highlight nếu muốn: indication = null
                     indication = null,
@@ -128,3 +186,40 @@ fun AnimatedSearchField(
         )
     }
 }
+
+@Composable
+private fun SearchMenuItem(
+    icon: Int,
+    text: String,
+    onClick: () -> Unit
+) {
+    androidx.compose.material3.DropdownMenuItem(
+        leadingIcon = {
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = Color.Unspecified
+            )
+        },
+        text = {
+            Text(
+                text = text,
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xFF333333),
+
+                    )
+            )
+        },
+        onClick = onClick
+    )
+}
+
+/** Các action để bạn handle bên ngoài */
+enum class SearchMenuAction {
+    Outgoing, Incoming, Missed, Blocked, DeleteAll, DefaultSim, Settings
+}
+

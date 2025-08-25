@@ -83,4 +83,12 @@ open class BaseConfig(val context: Context) {
     var isBlockForeignNumbersVlo: Boolean
         get() = prefs.getBoolean(BLOCK_FOREIGN_NUMBERS_VLO, false)
         set(isBlockForeignNumbersVlo) = prefs.edit().putBoolean(BLOCK_FOREIGN_NUMBERS_VLO, isBlockForeignNumbersVlo).apply()
+
+    var isFirstTimeSetupFavoriteContactsComplete: Boolean
+        get() = prefs.getBoolean(FIRST_TIME_SETUP_FAVORITE_CONTACTS_COMPLETE, false)
+        set(isFirstTimeSetupFavoriteContactsComplete) = prefs.edit().putBoolean(FIRST_TIME_SETUP_FAVORITE_CONTACTS_COMPLETE, isFirstTimeSetupFavoriteContactsComplete).apply()
+
+    var isContactsSyncVloComplete: Boolean
+        get() = prefs.getBoolean(CONTACTS_SYNC_VLO_COMPLETE, false)
+        set(isContactsSyncVloComplete) = prefs.edit().putBoolean(CONTACTS_SYNC_VLO_COMPLETE, isContactsSyncVloComplete).apply()
 }

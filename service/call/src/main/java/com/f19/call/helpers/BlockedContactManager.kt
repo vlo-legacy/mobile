@@ -1,0 +1,152 @@
+package com.f19.call.helpers
+
+import android.content.Context
+import android.util.Log
+import com.f19.call.extensions.toStandardPhoneNumber
+import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
+import com.f19.model.request.CreateBlockContactRequest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+
+class BlockedContactManager(
+    private val context: Context,
+    private val getBlockedContactsUseCase: GetBlockedContactsUseCase
+) {
+    /**
+     * Fetch blocked contacts từ server và lưu vào local DB
+     */
+    fun fetchBlockedContacts(
+        coroutineScope: CoroutineScope,
+        onLoading: () -> Unit,
+        onSuccess: () -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        coroutineScope.launch {
+            try {
+                onLoading()
+
+                // Kiểm tra xem có dữ liệu trong local DB không
+                val localContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
+
+                if (localContacts.isEmpty()) {
+                    // Lần đầu: Gọi API và lưu vào DB
+                    Log.d("BlockedContactManager", "First time - calling API and saving to DB")
+                    loadBlockedContactsFromAPIAndSaveToDB()
+                } else {
+                    // Những lần sau: Dữ liệu sẽ được cập nhật tự động qua Flow observer
+                    Log.d("BlockedContactManager", "Subsequent time - data will be updated via Flow observer")
+                    onSuccess()
+                }
+            } catch (e: Exception) {
+                Log.e("BlockedContactManager", "Error in fetchBlockedContacts", e)
+                onError(e)
+            }
+        }
+    }
+
+    /**
+     * Lần đầu: Gọi API và lưu vào DB
+     */
+    private suspend fun loadBlockedContactsFromAPIAndSaveToDB(
+    ) {
+        try {
+            getBlockedContactsUseCase.execute().onSuccess { response ->
+                Log.d("BlockedContactManager", "API call successful: ${response.data.content.size} contacts")
+            }.onFailure { ex ->
+                Log.e("BlockedContactManager", "Failed to fetch blocked contacts from API", ex)
+            }
+        } catch (e: Exception) {
+            Log.e("BlockedContactManager", "Exception in loadBlockedContactsFromAPIAndSaveToDB", e)
+        }
+    }
+
+    /**
+     * Tạo blocked contact mới
+     */
+    fun createBlockedContact(
+        coroutineScope: CoroutineScope,
+        name: String? = null,
+        phone: String? = null,
+        address: String? = null,
+        company: String? = null,
+        birthday: String? = null,
+        email: String? = null,
+        note: String? = null,
+        onLoading: () -> Unit,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        coroutineScope.launch {
+            try {
+                onLoading()
+
+                val request = CreateBlockContactRequest(
+                    primaryPhone = phone?.toStandardPhoneNumber(),
+                    fileAs = name,
+                )
+
+                getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
+                    // UI sẽ tự động cập nhật qua Flow observer
+                    onSuccess()
+                }.onFailure { ex ->
+                    Log.e("BlockedContactManager", "Failed to create blocked contact", ex)
+                    onError("Lỗi: ${ex.message ?: "Không thể chặn số điện thoại"}")
+                }
+            } catch (e: Exception) {
+                Log.e("BlockedContactManager", "Exception creating blocked contact", e)
+                onError("Lỗi: ${e.message ?: "Không thể chặn số điện thoại"}")
+            }
+        }
+    }
+
+    /**
+     * Tạo blocked contact từ số điện thoại
+     */
+    fun createBlockedContactFromPhone(
+        coroutineScope: CoroutineScope,
+        phone: String,
+        name: String = "",
+        onLoading: () -> Unit,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        createBlockedContact(
+            coroutineScope = coroutineScope,
+            name = name.ifEmpty { phone },
+            phone = phone,
+            onLoading = onLoading,
+            onSuccess = onSuccess,
+            onError = onError
+        )
+    }
+
+    /**
+     * Bỏ chặn contact
+     */
+    fun removeBlockedContact(
+        coroutineScope: CoroutineScope,
+        phone: String,
+        onLoading: () -> Unit,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        coroutineScope.launch {
+            try {
+                onLoading()
+
+                getBlockedContactsUseCase.removeBlockedContact(phone).onSuccess { response ->
+                    Log.d("BlockedContactManager", "Successfully removed blocked contact: $phone")
+                    // UI sẽ tự động cập nhật qua Flow observer
+                    onSuccess()
+                }.onFailure { ex ->
+                    Log.e("BlockedContactManager", "Failed to remove blocked contact: $phone", ex)
+                    onError("Lỗi: ${ex.message ?: "Không thể bỏ chặn số điện thoại"}")
+                }
+            } catch (e: Exception) {
+                Log.e("BlockedContactManager", "Exception removing blocked contact: $phone", e)
+                onError("Lỗi: ${e.message ?: "Không thể bỏ chặn số điện thoại"}")
+            }
+        }
+    }
+}
