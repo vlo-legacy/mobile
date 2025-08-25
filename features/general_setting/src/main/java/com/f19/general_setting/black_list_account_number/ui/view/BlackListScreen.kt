@@ -30,6 +30,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +42,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.f19.common.constants.Destination
 import com.f19.designsystem.components.encode.encodeUrl
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
 import com.f19.general_setting.black_list_account_number.ui.viewmodel.BlackListViewModel
@@ -63,14 +65,6 @@ fun BlackListScreen(
     val lazyListState = rememberLazyListState()
     val context = LocalContext.current
 
-    // Hiển thị Toast khi có successMessage hoặc error
-    LaunchedEffect(state.successMessage) {
-        state.successMessage?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-            // Reset successMessage sau khi hiển thị
-            viewModel.onEvent(BlackListEvent.Refresh)
-        }
-    }
     LaunchedEffect(state.error) {
         state.error?.let {
             Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
@@ -126,7 +120,7 @@ fun BlackListScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "Danh sách đen số tài khoản",
+                            text = stringResource(id = com.f19.l10n.R.string.bl_titile_app),
                             style = TextStyle(
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Medium,
@@ -181,7 +175,7 @@ fun BlackListScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
-                                    text = "Danh sách trống",
+                                    text = stringResource(id = com.f19.l10n.R.string.bl_empty_list),
                                     style = TextStyle(
                                         fontSize = 18.75.sp,
                                         fontFamily = fzPoppins,
@@ -192,7 +186,7 @@ fun BlackListScreen(
                                 )
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
-                                    text = "Bạn có thể thêm và quản lý các số tài khoản ngân hàng đen tại đây",
+                                    text = stringResource(id = com.f19.l10n.R.string.bl_subtitle_empty_list),
                                     style = TextStyle(
                                         fontSize = 14.sp,
                                         fontFamily = fzPoppins,
@@ -253,6 +247,7 @@ fun BlackListScreen(
                     viewModel.onEvent(BlackListEvent.DeleteAccount(showDialog!!.id))
                     showDialog = null
                 }
+
             )
         }
     }
@@ -321,7 +316,7 @@ fun CustomSwipeToDismissItem(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Sửa tên",
+                            text = stringResource(id = com.f19.l10n.R.string.bl_edit_name),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
                             color = Color.White,
@@ -359,7 +354,7 @@ fun CustomSwipeToDismissItem(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Xoá",
+                            text = stringResource(id = com.f19.l10n.R.string.bl_remove),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
                             color = Color.White,
@@ -424,7 +419,7 @@ fun CustomSwipeToDismissItem(
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("https://api6-vlo.osdev.cloud${account.bankImageUrl}")
+                            .data("${BackEndUrl}${account.bankImageUrl}")
                             .crossfade(true)
                             .build(),
                         contentDescription = "Cờ quốc gia",
@@ -470,7 +465,7 @@ internal fun ConfirmDeleteBlacklistBankDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = "Xóa tài khoản",
+                text = stringResource(id = com.f19.l10n.R.string.bl_remove_account),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight(500),
@@ -480,7 +475,7 @@ internal fun ConfirmDeleteBlacklistBankDialog(
         },
         text = {
             Text(
-                text = "Bạn có chắc chắn muốn xóa số tài khoản này? Dữ liệu sẽ không thể khôi phục lại",
+                text = stringResource(id = com.f19.l10n.R.string.bl_subtitile_remove_account),
                 style = TextStyle(
                     fontSize = 12.sp,
                     fontWeight = FontWeight(400),
@@ -503,7 +498,7 @@ internal fun ConfirmDeleteBlacklistBankDialog(
                         .fillMaxSize()
                 ) {
                     Text(
-                        text = "Xóa",
+                        text = stringResource(id = com.f19.l10n.R.string.bl_remove_2),
                         style = TextStyle(
                             fontSize = 12.sp,
                             fontWeight = FontWeight(500),
@@ -533,7 +528,7 @@ internal fun ConfirmDeleteBlacklistBankDialog(
                         .fillMaxSize()
                 ) {
                     Text(
-                        text = "Không",
+                        text = stringResource(id = com.f19.l10n.R.string.bl_no),
                         style = TextStyle(
                             fontSize = 12.sp,
                             fontWeight = FontWeight(500),

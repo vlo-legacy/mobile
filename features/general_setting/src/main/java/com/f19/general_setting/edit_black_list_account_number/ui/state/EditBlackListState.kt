@@ -12,6 +12,5 @@ data class EditBlackListState(
     val time: String? = null,
     val isLoading: Boolean = false,
     val isSubmitted: Boolean = false,
-    val successMessage: String? = null,
     val error: String? = null
 )

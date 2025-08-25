@@ -90,5 +90,33 @@
     <string name="vm_hour_ago">giờ trưóc</string>
     <string name="vm_the_day_before">ngày trước</string>
     <string name="lang_language_title">Thay đổi ngôn ngữ</string>
+    <string name="bl_titile_app">Danh sách đen số tài khoản</string>
+    <string name="bl_empty_list">Danh sách trống</string>
+    <string name="bl_subtitle_empty_list">Bạn có thể thêm và quản lý các số tài khoản ngân hàng đen tại đây</string>
+    <string name="bl_edit_name">Sửa tên</string>
+    <string name="bl_remove">Xoá</string>
+    <string name="bl_remove_account">Xoá tài khoản</string>
+    <string name="bl_subtitile_remove_account">Bạn có chắc chắn muốn xóa số tài khoản này?</string>
+    <string name="bl_remove_2">Xoá</string>
+    <string name="bl_no">Không</string>
+    <string name="abl_add_back_list">Thêm tài khoản đen</string>
+    <string name="abl_choose_bank">Chọn ngân hàng</string>
+    <string name="abl_account_number">Số tài khoản</string>
+    <string name="abl_name_account">Tên tài khoản</string>
+    <string name="abl_save">Lưu</string>
+    <string name="abl_message_add_success">Thêm tài khoản đen thành công</string>
+    <string name="dbl_title_app">Danh sách đen số tài khoản</string>
+    <string name="dbl_edit">Chỉnh sửa</string>
+    <string name="dbl_report">Báo cáo</string>
+    <string name="dbl_remove">Xoá</string>
+    <string name="dbl_account_holder">Chủ tài khoản</string>
+    <string name="dbl_bank">Ngân hàng</string>
+    <string name="dbl_bank_number">Số tài khoản</string>
+    <string name="dbl_nation">Quốc gia</string>
+    <string name="dbl_search_in_web">Tìm trên web</string>
+    <string name="dbl_share_number_bank">Chia sẻ số tài khoản này</string>
+    <string name="dbl_edit_blacklist_account">Sửa tài khoản đen</string>
+    <string name="dbl_edit_account_bl_success">Sửa tài khoản đen thành công</string>
+    <string name="dbl_message_success">Thành công</string>
     <!--    End Permission Lock-->
 </resources>

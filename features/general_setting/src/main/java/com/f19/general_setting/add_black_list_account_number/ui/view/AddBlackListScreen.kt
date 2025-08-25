@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -56,6 +57,7 @@ import coil.request.ImageRequest
 import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.FTextField
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.general_setting.add_black_list_account_number.ui.event.AddBlackListEvent
 import com.f19.general_setting.add_black_list_account_number.ui.viewmodel.AddBlackListViewModel
@@ -68,19 +70,10 @@ fun AddBlackListScreen(
     navController: NavController,
     viewModel: AddBlackListViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
 
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(Unit) {
-        lifecycleOwner.safeCollectFlow(viewModel.state) {
-            it.successMessage?.let { message ->
-                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                navController.navigateUp()
-            }
-        }
-    }
+
 
     Column(
         modifier = Modifier
@@ -92,7 +85,7 @@ fun AddBlackListScreen(
         TopAppBar(
             title = {
                 Text(
-                    text = "Thêm tài khoản đen",
+                    text = stringResource(id = com.f19.l10n.R.string.abl_add_back_list),
                     style = TextStyle(
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
@@ -117,7 +110,7 @@ fun AddBlackListScreen(
                 .padding(horizontal = 16.dp, vertical = 24.dp)
         ) {
             Text(
-                text = "Chọn ngân hàng",
+                text = stringResource(id = com.f19.l10n.R.string.abl_choose_bank),
                 style = TextStyle(
                     fontSize = 16.sp,
                     lineHeight = 24.sp,
@@ -133,7 +126,7 @@ fun AddBlackListScreen(
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Số tài khoản",
+                text = stringResource(id = com.f19.l10n.R.string.abl_account_number),
                 style = TextStyle(
                     fontSize = 16.sp,
                     lineHeight = 24.sp,
@@ -145,12 +138,12 @@ fun AddBlackListScreen(
             FTextField(
                 value = state.accountNumber,
                 onValueChange = { viewModel.onEvent(AddBlackListEvent.UpdateAccountNumber(it)) },
-                placeholder = "Số tài khoản",
+                placeholder = stringResource(id = com.f19.l10n.R.string.abl_account_number),
                 keyboardType = KeyboardType.Number
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Tên tài khoản",
+                text = stringResource(id = com.f19.l10n.R.string.abl_name_account),
                 style = TextStyle(
                     fontSize = 16.sp,
                     lineHeight = 24.sp,
@@ -162,16 +155,16 @@ fun AddBlackListScreen(
             FTextField(
                 value = state.accountName,
                 onValueChange = { viewModel.onEvent(AddBlackListEvent.UpdateAccountName(it)) },
-                placeholder = "Tên tài khoản",
+                placeholder = stringResource(id = com.f19.l10n.R.string.abl_name_account),
                 keyboardType = KeyboardType.Text
             )
             Spacer(modifier = Modifier.weight(1f))
             GradientButton(
-                text = "Lưu",
+                text = stringResource(id = com.f19.l10n.R.string.abl_save),
                 gradient = Brush.horizontalGradient(
                     listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                 ),
-                onClick = { viewModel.onEvent(AddBlackListEvent.Submit) },
+                onClick = { viewModel.onEvent(AddBlackListEvent.Submit,navController) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
@@ -182,14 +175,6 @@ fun AddBlackListScreen(
                     lineHeight = 24.sp
                 )
             )
-            state.error?.let { error ->
-                Text(
-                    text = error,
-                    color = Color.Red,
-                    style = TextStyle(fontSize = 12.sp),
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-            }
         }
     }
 }
@@ -209,14 +194,14 @@ fun BankDropdown(
         onExpandedChange = { expanded = !expanded }
     ) {
         OutlinedTextField(
-            value = selectedBank?.name ?: "Chọn ngân hàng",
+            value = selectedBank?.name ?: stringResource(id = com.f19.l10n.R.string.abl_choose_bank),
             onValueChange = {},
             readOnly = true,
             leadingIcon = selectedBank?.let { bank ->
                 {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("https://api6-vlo.osdev.cloud${bank.imageUrl}")
+                            .data("${BackEndUrl}${bank.imageUrl}")
                             .crossfade(true)
                             .build(),
                         contentDescription = "Logo ngân hàng ${bank.name}",
@@ -275,7 +260,7 @@ fun BankDropdown(
                                 ) {
                                     AsyncImage(
                                         model = ImageRequest.Builder(LocalContext.current)
-                                            .data("https://api6-vlo.osdev.cloud${bank.imageUrl}")
+                                            .data("${BackEndUrl}${bank.imageUrl}")
                                             .crossfade(true)
                                             .build(),
                                         contentDescription = "Logo ngân hàng ${bank.name}",

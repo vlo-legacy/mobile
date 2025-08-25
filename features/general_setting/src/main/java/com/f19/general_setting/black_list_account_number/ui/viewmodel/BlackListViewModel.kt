@@ -1,6 +1,8 @@
 package com.f19.general_setting.black_list_account_number.ui.viewmodel
 
+import android.content.Context
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.common.BlockedNumbersManager
@@ -14,6 +16,7 @@ import com.f19.general_setting.black_list_account_number.ui.state.BlackListState
 import com.f19.model.response.AccountBlocked
 import com.f19.model.response.BlackListResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +28,7 @@ import javax.inject.Inject
 class BlackListViewModel @Inject constructor(
     private val getBlackListUseCase: GetBlackListUseCase,
     private val deleteItemBlackListUseCase: DeleteItemBlackListUseCase,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(BlackListState())
@@ -89,7 +93,6 @@ class BlackListViewModel @Inject constructor(
                 hasMore = true,
                 blockedAccounts = emptyList(),
                 error = null,
-                successMessage = null
             )
         }
         viewModelScope.launch {
@@ -121,7 +124,6 @@ class BlackListViewModel @Inject constructor(
                         currentState.blockedAccounts + newItems
                     }
                     val hasMore = (blackListResponse?.data?.content?.size ?: 0) >= 10
-                    Log.d("BlackListViewModel", "Fetched black list for page $page, new items: ${newContent.size}, total: ${newContent.map { it.id }}")
                     currentState.copy(
                         blockedAccounts = newContent.distinctBy { it.id },
                         isLoading = false,
@@ -129,7 +131,6 @@ class BlackListViewModel @Inject constructor(
                         page = page,
                         hasMore = hasMore,
                         error = null,
-                        successMessage = null
                     )
                 }
             } catch (e: Exception) {
@@ -138,10 +139,8 @@ class BlackListViewModel @Inject constructor(
                         error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
                         isLoading = false,
                         isLoadingMore = false,
-                        successMessage = null
                     )
                 }
-                Log.e("BlackListViewModel", "Error fetching black list for page $page: $e")
             }
         }
     }
@@ -154,10 +153,8 @@ class BlackListViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             error = "Không tìm thấy tài khoản chặn với ID: $id",
-                            successMessage = null
                         )
                     }
-                    Log.e("BlackListViewModel", "Không tìm thấy tài khoản chặn với ID: $id")
                     return@launch
                 }
 
@@ -166,56 +163,16 @@ class BlackListViewModel @Inject constructor(
                     _state.update { currentState ->
                         currentState.copy(
                             blockedAccounts = currentState.blockedAccounts.filterNot { it.id == id },
-                            error = null,
-                            successMessage = "Xóa số chặn thành công: ${account.accountNumber}"
                         )
                     }
-                    // Gửi sự kiện xóa tài khoản
-                    EventBlacklist.sendEvent(EventBlacklist.BlacklistEvent.DeleteBlackListAccount(id))
+                    Toast.makeText(context, context.getString(com.f19.l10n.R.string.dbl_message_success), Toast.LENGTH_SHORT).show()
                 }.onFailure { e ->
-                    _state.update {
-                        it.copy(
-                            error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
-                            successMessage = null
-                        )
-                    }
-                    Log.e("BlackListViewModel", "Lỗi khi xóa số chặn ID=$id: ${e.message}")
+                    Toast.makeText(context, e.message, Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
-                _state.update {
-                    it.copy(
-                        error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
-                        successMessage = null
-                    )
-                }
-                Log.e("BlackListViewModel", "Lỗi khi gọi API xóa số chặn: ${e.message}")
+                Toast.makeText(context, e.message, Toast.LENGTH_SHORT).show()
             }
         }
     }
 
-    fun addAccount(account: AccountBlocked) {
-        _state.update { currentState ->
-            currentState.copy(
-                blockedAccounts = currentState.blockedAccounts + account,
-                successMessage = "Thêm số chặn thành công: ${account.accountNumber}"
-            )
-        }
-        // Refresh danh sách để đảm bảo đồng bộ
-        refreshData()
-    }
-
-    fun editAccountName(accountId: String, newName: String) {
-        _state.update { currentState ->
-            currentState.copy(
-                blockedAccounts = currentState.blockedAccounts.map {
-                    if (it.id == accountId) it.copy(accountName = newName) else it
-                },
-                successMessage = "Cập nhật tên thành công"
-            )
-        }
-    }
-
-    fun editAccount(account: AccountBlocked) {
-        // Optional: Navigate or open edit screen
-    }
 }

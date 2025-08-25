@@ -78,7 +78,7 @@
     <string name="gs_terms_of_use">Terms of Use</string>
     <string name="gs_undetermined">Undetermined</string>
     <string name="gs_logout">Log out</string>
-    <string name="gs_logout_title" translatable="false">Log out of this account?</string>
+    <string name="gs_logout_title">Log out of this account?</string>
     <string name="gs_logout_subtitile">Are you sure you want to log out of this account?</string>
     <string name="vm_who_is_following_me">Who is following me</string>
     <string name="vm_watched_me">Watched me</string>
@@ -89,5 +89,33 @@
     <string name="vm_hour_ago">hour ago</string>
     <string name="vm_the_day_before">day ago</string>
     <string name="lang_language_title">Change language</string>
+    <string name="bl_titile_app">Account number blacklist</string>
+    <string name="bl_empty_list">Empty list</string>
+    <string name="bl_subtitle_empty_list">You can add and manage black bank account numbers here</string>
+    <string name="bl_edit_name">Edit</string>
+    <string name="bl_remove">Remove</string>
+    <string name="bl_remove_account">Remove account</string>
+    <string name="bl_subtitile_remove_account">Are you sure you want to delete this account number?</string>
+    <string name="bl_remove_2">Remove</string>
+    <string name="bl_no">No</string>
+    <string name="abl_add_back_list">Add black list</string>
+    <string name="abl_choose_bank">Choose bank</string>
+    <string name="abl_account_number">Account number</string>
+    <string name="abl_name_account">Name account</string>
+    <string name="abl_save">Save</string>
+    <string name="abl_message_add_success">Add black account successfully</string>
+    <string name="dbl_title_app">Account number blacklist</string>
+    <string name="dbl_edit">Edit</string>
+    <string name="dbl_report">Report</string>
+    <string name="dbl_remove">Remove</string>
+    <string name="dbl_account_holder">Account holder</string>
+    <string name="dbl_bank">Bank</string>
+    <string name="dbl_bank_number">Number bank</string>
+    <string name="dbl_nation">Nation</string>
+    <string name="dbl_search_in_web">Search in web</string>
+    <string name="dbl_share_number_bank">Share this number bank</string>
+    <string name="dbl_edit_blacklist_account">Edit black account</string>
+    <string name="dbl_edit_account_bl_success">Black account change successful</string>
+    <string name="dbl_message_success">Successful</string>
     <!--    End Permission Lock-->
 </resources>
