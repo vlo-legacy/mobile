@@ -114,13 +114,14 @@ fun HomeContainerScreen(
         listOf(
             Manifest.permission.CALL_PHONE,
             Manifest.permission.READ_CALL_LOG,
-            Manifest.permission.READ_CONTACTS
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_PHONE_NUMBERS
         )
     }
 
     val nonMandatoryPermissions = remember {
         listOf(
-            Manifest.permission.READ_PHONE_STATE,
             Manifest.permission.READ_SMS,
             Manifest.permission.RECEIVE_SMS,
             Manifest.permission.RECEIVE_MMS,
@@ -129,7 +130,6 @@ fun HomeContainerScreen(
             Manifest.permission.ANSWER_PHONE_CALLS,
             Manifest.permission.SEND_SMS,
             Manifest.permission.FOREGROUND_SERVICE_DATA_SYNC,
-            Manifest.permission.READ_PHONE_NUMBERS
         )
     }
 
