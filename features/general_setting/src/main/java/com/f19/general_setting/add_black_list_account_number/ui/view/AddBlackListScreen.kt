@@ -3,6 +3,9 @@ package com.f19.general_setting.add_black_list_account_number.ui.view
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,6 +45,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -61,6 +65,7 @@ import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.general_setting.add_black_list_account_number.ui.event.AddBlackListEvent
 import com.f19.general_setting.add_black_list_account_number.ui.viewmodel.AddBlackListViewModel
+import com.f19.l10n.R
 import com.f19.model.response.BankInfo
 import fzPoppins
 
@@ -72,8 +77,7 @@ fun AddBlackListScreen(
 ) {
 
     val state by viewModel.state.collectAsStateWithLifecycle()
-
-
+    val focusManager = LocalFocusManager.current
 
     Column(
         modifier = Modifier
@@ -104,77 +108,88 @@ fun AddBlackListScreen(
             },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
         )
-        Column(
+        Box (
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp, vertical = 24.dp)
-        ) {
-            Text(
-                text = stringResource(id = com.f19.l10n.R.string.abl_choose_bank),
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = fzPoppins,
-                    color = Color(0xFF595959)
-                )
-            )
-            Spacer(Modifier.height(10.dp))
-            BankDropdown(
-                banks = state.banks,
-                selectedBankCode = state.selectedBankCode,
-                onBankSelected = { viewModel.onEvent(AddBlackListEvent.SelectBank(it)) }
-            )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = stringResource(id = com.f19.l10n.R.string.abl_account_number),
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = fzPoppins,
-                    color = Color(0xFF595959)
-                )
-            )
-            Spacer(Modifier.height(5.dp))
-            FTextField(
-                value = state.accountNumber,
-                onValueChange = { viewModel.onEvent(AddBlackListEvent.UpdateAccountNumber(it)) },
-                placeholder = stringResource(id = com.f19.l10n.R.string.abl_account_number),
-                keyboardType = KeyboardType.Number
-            )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = stringResource(id = com.f19.l10n.R.string.abl_name_account),
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = fzPoppins,
-                    color = Color(0xFF595959)
-                )
-            )
-            Spacer(Modifier.height(5.dp))
-            FTextField(
-                value = state.accountName,
-                onValueChange = { viewModel.onEvent(AddBlackListEvent.UpdateAccountName(it)) },
-                placeholder = stringResource(id = com.f19.l10n.R.string.abl_name_account),
-                keyboardType = KeyboardType.Text
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            GradientButton(
-                text = stringResource(id = com.f19.l10n.R.string.abl_save),
-                gradient = Brush.horizontalGradient(
-                    listOf(Color(0xFF24A85D), Color(0xFF24A85D))
-                ),
-                onClick = { viewModel.onEvent(AddBlackListEvent.Submit,navController) },
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                ) {
+                    focusManager.clearFocus()
+                }
+        ){
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                textStyle = TextStyle(
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    lineHeight = 24.sp
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp, vertical = 24.dp)
+            ) {
+                Text(
+                    text = stringResource(id = R.string.abl_choose_bank),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = fzPoppins,
+                        color = Color(0xFF595959)
+                    )
                 )
-            )
+                Spacer(Modifier.height(10.dp))
+                BankDropdown(
+                    banks = state.banks,
+                    selectedBankCode = state.selectedBankCode,
+                    onBankSelected = { viewModel.onEvent(AddBlackListEvent.SelectBank(it)) }
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(id = R.string.abl_account_number),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = fzPoppins,
+                        color = Color(0xFF595959)
+                    )
+                )
+                Spacer(Modifier.height(5.dp))
+                FTextField(
+                    value = state.accountNumber,
+                    onValueChange = { viewModel.onEvent(AddBlackListEvent.UpdateAccountNumber(it)) },
+                    placeholder = stringResource(id = R.string.abl_account_number),
+                    keyboardType = KeyboardType.Number
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(id = R.string.abl_name_account),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = fzPoppins,
+                        color = Color(0xFF595959)
+                    )
+                )
+                Spacer(Modifier.height(5.dp))
+                FTextField(
+                    value = state.accountName,
+                    onValueChange = { viewModel.onEvent(AddBlackListEvent.UpdateAccountName(it)) },
+                    placeholder = stringResource(id = R.string.abl_name_account),
+                    keyboardType = KeyboardType.Text
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                GradientButton(
+                    text = stringResource(id = R.string.abl_save),
+                    gradient = Brush.horizontalGradient(
+                        listOf(Color(0xFF24A85D), Color(0xFF24A85D))
+                    ),
+                    onClick = { viewModel.onEvent(AddBlackListEvent.Submit, navController) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    textStyle = TextStyle(
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 24.sp
+                    )
+                )
+            }
         }
     }
 }
