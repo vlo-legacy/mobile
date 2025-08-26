@@ -139,5 +139,9 @@
     <string name="mp_message_upload_image_success">Avatar upload successful</string>
     <string name="mp_message_save_profile_success">Save profile success</string>
     <string name="mp_enter_full_information">Please enter complete information</string>
+    <string name="mp_title_delete_account">Delete this account?</string>
+    <string name="mp_subtitle1_delete_account">Your settings, block lists, and search history will be deleted. However, your reports and profile will still be visible on the app.</string>
+    <string name="mp_subtitle2_delete_account">Are you sure you want to delete this account?</string>
+    <string name="mp_button_delete">Delete account</string>
     <!--    End Permission Lock-->
 </resources>
