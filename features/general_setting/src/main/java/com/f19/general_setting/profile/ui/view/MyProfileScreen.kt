@@ -10,45 +10,70 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.ModalBottomSheetLayout
-import androidx.compose.material.SwipeToDismiss
 import androidx.compose.material.DismissDirection
 import androidx.compose.material.DismissValue
-import androidx.compose.material.rememberDismissState
+import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
-import androidx.compose.material.rememberModalBottomSheetState
+import androidx.compose.material.SwipeToDismiss
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.CalendarToday
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.rememberDismissState
+import androidx.compose.material.rememberModalBottomSheetState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -58,39 +83,42 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
+import com.f19.common.constants.NavRoute
+import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.LTextField
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
 import com.f19.general_setting.profile.ui.viewmodel.MyProfileViewModel
+import com.f19.local.key.AppKey
 import com.f19.model.response.SocialMediaItem
 import com.f19.model.response.SocialNetwork
 import com.f19.resource.R
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.yalantis.ucrop.UCrop
 import fzPoppins
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
-import com.yalantis.ucrop.UCrop
-import androidx.core.graphics.toColorInt
-import com.f19.common.constants.NavRoute
-import com.f19.common.utils.PhoneUtil
-import com.f19.local.key.AppKey
+
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.material.ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun MyProfileScreen(
@@ -103,6 +131,26 @@ fun MyProfileScreen(
     var showDatePickerDialog by remember { mutableStateOf(false) }
     var selectedSocialMediaList by remember { mutableStateOf<List<Pair<SocialMediaItem, String>>>(emptyList()) }
     var currentEditingIndex by remember { mutableStateOf<Int?>(null) }
+    
+    // TextField Controllers (tương tự Flutter)
+    var nameController by remember { mutableStateOf(TextFieldValue("")) }
+    var addressController by remember { mutableStateOf(TextFieldValue("")) }
+    var descriptionController by remember { mutableStateOf(TextFieldValue("")) }
+    var companyNameController by remember { mutableStateOf(TextFieldValue("")) }
+    var positionController by remember { mutableStateOf(TextFieldValue("")) }
+    var companyAddressController by remember { mutableStateOf(TextFieldValue("")) }
+    var companyWebsiteController by remember { mutableStateOf(TextFieldValue("")) }
+
+    // Khởi tạo controllers từ state hiện tại
+    LaunchedEffect(state.userProfile) {
+        nameController = TextFieldValue(state.userProfile?.name ?: "")
+        addressController = TextFieldValue(state.userProfile?.address ?: "")
+        descriptionController = TextFieldValue(state.userProfile?.description ?: "")
+        companyNameController = TextFieldValue(state.userProfile?.companyName ?: "")
+        positionController = TextFieldValue(state.userProfile?.position ?: "")
+        companyAddressController = TextFieldValue(state.userProfile?.companyAddress ?: "")
+        companyWebsiteController = TextFieldValue(state.userProfile?.companyWebsite ?: "")
+    }
 
     LaunchedEffect(state.userProfile?.socialNetworks, state.socialMediaItems) {
         val existingSocialMedia = state.userProfile?.socialNetworks?.mapNotNull { socialNetwork ->
@@ -397,19 +445,21 @@ fun MyProfileScreen(
 
                 // Tên
                 LTextField(
-                    value = state.userProfile?.name ?: "",
-                    onValueChange = { viewModel.onEvent(MyProfileEvent.UpdateName(it)) },
+                    value = nameController.text,
+                    onValueChange = { 
+                        nameController = nameController.copy(text = it)
+                    },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_your_name),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
-                        if (state.userProfile?.name?.isNotEmpty() == true) {
+                        if (nameController.text.isNotEmpty()) {
                             Box(
                                 modifier = Modifier
                                     .size(20.dp)
                                     .background(Color(0xFFE0E0E0), shape = CircleShape)
                                     .clickable {
-                                        viewModel.onEvent(MyProfileEvent.UpdateName(""))
+                                        nameController = nameController.copy(text = "")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -514,19 +564,21 @@ fun MyProfileScreen(
 
                 // Quê quán
                 LTextField(
-                    value = state.userProfile?.address ?: "",
-                    onValueChange = { viewModel.onEvent(MyProfileEvent.UpdateHometown(it)) },
+                    value = addressController.text,
+                    onValueChange = { 
+                        addressController = addressController.copy(text = it)
+                    },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_hometowm2),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
-                        if (state.userProfile?.address?.isNotEmpty() == true) {
+                        if (addressController.text.isNotEmpty()) {
                             Box(
                                 modifier = Modifier
                                     .size(20.dp)
                                     .background(Color(0xFFE0E0E0), shape = CircleShape)
                                     .clickable {
-                                        viewModel.onEvent(MyProfileEvent.UpdateHometown(""))
+                                        addressController = addressController.copy(text = "")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -557,19 +609,21 @@ fun MyProfileScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 LTextField(
-                    value = state.userProfile?.description ?: "",
-                    onValueChange = { viewModel.onEvent(MyProfileEvent.UpdateDescription(it)) },
+                    value = descriptionController.text,
+                    onValueChange = { 
+                        descriptionController = descriptionController.copy(text = it)
+                    },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_introduce),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
-                        if (state.userProfile?.description?.isNotEmpty() == true) {
+                        if (descriptionController.text.isNotEmpty()) {
                             Box(
                                 modifier = Modifier
                                     .size(20.dp)
                                     .background(Color(0xFFE0E0E0), shape = CircleShape)
                                     .clickable {
-                                        viewModel.onEvent(MyProfileEvent.UpdateDescription(""))
+                                        descriptionController = descriptionController.copy(text = "")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -601,37 +655,21 @@ fun MyProfileScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 LTextField(
-                    value = state.userProfile?.companyName ?: "",
-                    onValueChange = {
-                        viewModel.onEvent(
-                            MyProfileEvent.UpdateWork(
-                                companyName = it,
-                                position = state.userProfile?.position ?: "",
-                                companyAddress = state.userProfile?.companyAddress ?: "",
-                                companyWebsite = state.userProfile?.companyWebsite ?: ""
-                            )
-                        )
+                    value = companyNameController.text,
+                    onValueChange = { 
+                        companyNameController = companyNameController.copy(text = it)
                     },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_company_name),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
-                        if (state.userProfile?.companyName?.isNotEmpty() == true) {
+                        if (companyNameController.text.isNotEmpty()) {
                             Box(
                                 modifier = Modifier
                                     .size(20.dp)
                                     .background(Color(0xFFE0E0E0), shape = CircleShape)
                                     .clickable {
-                                        viewModel.onEvent(
-                                            MyProfileEvent.UpdateWork(
-                                                companyName = "",
-                                                position = state.userProfile?.position ?: "",
-                                                companyAddress = state.userProfile?.companyAddress
-                                                    ?: "",
-                                                companyWebsite = state.userProfile?.companyWebsite
-                                                    ?: ""
-                                            )
-                                        )
+                                        companyNameController = companyNameController.copy(text = "")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -650,37 +688,21 @@ fun MyProfileScreen(
 
                 // Chức vụ
                 LTextField(
-                    value = state.userProfile?.position ?: "",
-                    onValueChange = {
-                        viewModel.onEvent(
-                            MyProfileEvent.UpdateWork(
-                                companyName = state.userProfile?.companyName ?: "",
-                                position = it,
-                                companyAddress = state.userProfile?.companyAddress ?: "",
-                                companyWebsite = state.userProfile?.companyWebsite ?: ""
-                            )
-                        )
+                    value = positionController.text,
+                    onValueChange = { 
+                        positionController = positionController.copy(text = it)
                     },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_position),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
-                        if (state.userProfile?.position?.isNotEmpty() == true) {
+                        if (positionController.text.isNotEmpty()) {
                             Box(
                                 modifier = Modifier
                                     .size(20.dp)
                                     .background(Color(0xFFE0E0E0), shape = CircleShape)
                                     .clickable {
-                                        viewModel.onEvent(
-                                            MyProfileEvent.UpdateWork(
-                                                companyName = state.userProfile?.companyName ?: "",
-                                                position = "",
-                                                companyAddress = state.userProfile?.companyAddress
-                                                    ?: "",
-                                                companyWebsite = state.userProfile?.companyWebsite
-                                                    ?: ""
-                                            )
-                                        )
+                                        positionController = positionController.copy(text = "")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -699,36 +721,21 @@ fun MyProfileScreen(
 
                 // Địa chỉ công ty
                 LTextField(
-                    value = state.userProfile?.companyAddress ?: "",
-                    onValueChange = {
-                        viewModel.onEvent(
-                            MyProfileEvent.UpdateWork(
-                                companyName = state.userProfile?.companyName ?: "",
-                                position = state.userProfile?.position ?: "",
-                                companyAddress = it,
-                                companyWebsite = state.userProfile?.companyWebsite ?: ""
-                            )
-                        )
+                    value = companyAddressController.text,
+                    onValueChange = { 
+                        companyAddressController = companyAddressController.copy(text = it)
                     },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_address),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
-                        if (state.userProfile?.companyAddress?.isNotEmpty() == true) {
+                        if (companyAddressController.text.isNotEmpty()) {
                             Box(
                                 modifier = Modifier
                                     .size(20.dp)
                                     .background(Color(0xFFE0E0E0), shape = CircleShape)
                                     .clickable {
-                                        viewModel.onEvent(
-                                            MyProfileEvent.UpdateWork(
-                                                companyName = state.userProfile?.companyName ?: "",
-                                                position = state.userProfile?.position ?: "",
-                                                companyAddress = "",
-                                                companyWebsite = state.userProfile?.companyWebsite
-                                                    ?: ""
-                                            )
-                                        )
+                                        companyAddressController = companyAddressController.copy(text = "")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -747,36 +754,21 @@ fun MyProfileScreen(
 
                 // Website công ty
                 LTextField(
-                    value = state.userProfile?.companyWebsite ?: "",
-                    onValueChange = {
-                        viewModel.onEvent(
-                            MyProfileEvent.UpdateWork(
-                                companyName = state.userProfile?.companyName ?: "",
-                                position = state.userProfile?.position ?: "",
-                                companyAddress = state.userProfile?.companyAddress ?: "",
-                                companyWebsite = it
-                            )
-                        )
+                    value = companyWebsiteController.text,
+                    onValueChange = { 
+                        companyWebsiteController = companyWebsiteController.copy(text = it)
                     },
                     placeholder = "Website",
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
-                        if (state.userProfile?.companyWebsite?.isNotEmpty() == true) {
+                        if (companyWebsiteController.text.isNotEmpty()) {
                             Box(
                                 modifier = Modifier
                                     .size(20.dp)
                                     .background(Color(0xFFE0E0E0), shape = CircleShape)
                                     .clickable {
-                                        viewModel.onEvent(
-                                            MyProfileEvent.UpdateWork(
-                                                companyName = state.userProfile?.companyName ?: "",
-                                                position = state.userProfile?.position ?: "",
-                                                companyAddress = state.userProfile?.companyAddress
-                                                    ?: "",
-                                                companyWebsite = ""
-                                            )
-                                        )
+                                        companyWebsiteController = companyWebsiteController.copy(text = "")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -1002,10 +994,33 @@ fun MyProfileScreen(
                         listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                     ),
                     onClick = {
-                        if(!state.userProfile?.name.isNullOrBlank()) {
+                        // Kiểm tra tên không được trống (sử dụng controller)
+                        if (nameController.text.isBlank()) {
+                            Toast.makeText(
+                                context, 
+                                context.getString(com.f19.l10n.R.string.mp_enter_full_information), 
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            // Cập nhật tất cả các giá trị từ controller vào ViewModel
+                            viewModel.onEvent(MyProfileEvent.UpdateName(nameController.text))
+                            viewModel.onEvent(MyProfileEvent.UpdateHometown(addressController.text))
+                            viewModel.onEvent(MyProfileEvent.UpdateDescription(descriptionController.text))
+                            viewModel.onEvent(
+                                MyProfileEvent.UpdateWork(
+                                    companyName = companyNameController.text,
+                                    position = positionController.text,
+                                    companyAddress = companyAddressController.text,
+                                    companyWebsite = companyWebsiteController.text
+                                )
+                            )
+                            
+                            // Xóa social media cũ
                             state.userProfile?.socialNetworks?.forEach { existingSocialMedia ->
                                 viewModel.onEvent(MyProfileEvent.RemoveSocialMedia(existingSocialMedia))
                             }
+                            
+                            // Thêm social media mới
                             selectedSocialMediaList.forEach { (socialMedia, url) ->
                                 if (url.isNotBlank()) {
                                     viewModel.onEvent(
@@ -1020,11 +1035,9 @@ fun MyProfileScreen(
                                     )
                                 }
                             }
-                            // Save the profile
+                            
+                            // Lưu profile khi đã validate thành công
                             viewModel.onEvent(MyProfileEvent.SaveProfile)
-                        }
-                        else{
-                            Toast.makeText(context, context.getString(com.f19.l10n.R.string.mp_enter_full_information), Toast.LENGTH_SHORT).show()
                         }
                     },
                     modifier = Modifier
@@ -1040,7 +1053,6 @@ fun MyProfileScreen(
                 state.successMessage?.let {
                     LaunchedEffect(it) {
                         Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-                        navController.navigateUp()
                     }
                 }
                 state.error?.let {

@@ -50,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -78,6 +79,17 @@ fun AddBlackListScreen(
 
     val state by viewModel.state.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
+
+    // TextField Controllers (tương tự Flutter)
+    var accountNumberController by remember { mutableStateOf(TextFieldValue("")) }
+    var accountNameController by remember { mutableStateOf(TextFieldValue("")) }
+
+    // Khởi tạo controllers từ state hiện tại
+    LaunchedEffect(state.accountNumber, state.accountName) {
+        accountNumberController = TextFieldValue(state.accountNumber)
+        accountNameController = TextFieldValue(state.accountName)
+    }
 
     Column(
         modifier = Modifier
@@ -150,8 +162,10 @@ fun AddBlackListScreen(
                 )
                 Spacer(Modifier.height(5.dp))
                 FTextField(
-                    value = state.accountNumber,
-                    onValueChange = { viewModel.onEvent(AddBlackListEvent.UpdateAccountNumber(it)) },
+                    value = accountNumberController.text,
+                    onValueChange = { 
+                        accountNumberController = accountNumberController.copy(text = it)
+                    },
                     placeholder = stringResource(id = R.string.abl_account_number),
                     keyboardType = KeyboardType.Number
                 )
@@ -167,8 +181,10 @@ fun AddBlackListScreen(
                 )
                 Spacer(Modifier.height(5.dp))
                 FTextField(
-                    value = state.accountName,
-                    onValueChange = { viewModel.onEvent(AddBlackListEvent.UpdateAccountName(it)) },
+                    value = accountNameController.text,
+                    onValueChange = {
+                        accountNameController = accountNameController.copy(text = it)
+                    },
                     placeholder = stringResource(id = R.string.abl_name_account),
                     keyboardType = KeyboardType.Text
                 )
@@ -178,7 +194,29 @@ fun AddBlackListScreen(
                     gradient = Brush.horizontalGradient(
                         listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                     ),
-                    onClick = { viewModel.onEvent(AddBlackListEvent.Submit, navController) },
+                    onClick = { 
+                        // Kiểm tra validation trước khi cập nhật
+                        if (state.selectedBankCode.isNullOrBlank()) {
+                            Toast.makeText(
+                                context,
+                                "Vui lòng chọn ngân hàng",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else if (accountNumberController.text.isBlank() || accountNameController.text.isBlank()) {
+                            Toast.makeText(
+                                context,
+                                context.getString(com.f19.l10n.R.string.mp_enter_full_information),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            // Cập nhật tất cả giá trị từ controller vào ViewModel trước khi submit
+                            viewModel.onEvent(AddBlackListEvent.UpdateAccountNumber(accountNumberController.text))
+                            viewModel.onEvent(AddBlackListEvent.UpdateAccountName(accountNameController.text))
+                            
+                            // Sau đó mới submit
+                            viewModel.onEvent(AddBlackListEvent.Submit, navController)
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),
