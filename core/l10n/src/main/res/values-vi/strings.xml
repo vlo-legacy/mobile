@@ -118,5 +118,27 @@
     <string name="dbl_edit_blacklist_account">Sửa tài khoản đen</string>
     <string name="dbl_edit_account_bl_success">Sửa tài khoản đen thành công</string>
     <string name="dbl_message_success">Thành công</string>
+    <string name="mp_title_app">Hồ sơ của tôi</string>
+    <string name="mp_your_name">Tên của bạn</string>
+    <string name="mp_phone_number">Phone number</string>
+    <string name="mp_date_of_birth">Ngày sinh</string>
+    <string name="mp_introduce">Giới thiệu</string>
+    <string name="mp_job">Công việc</string>
+    <string name="mp_company_name">Tên công ty</string>
+    <string name="mp_position">Chức vụ</string>
+    <string name="mp_address">Địa chỉ</string>
+    <string name="mp_social_network">Mạng xã hội</string>
+    <string name="mp_incognito_mode">Chế độ ẩn danh</string>
+    <string name="mp_incognito_mode_success">Đã bật chế độ ẩn danh</string>
+    <string name="mp_incognito_mode_disabled">Đã tắt chế độ ẩn danh</string>
+    <string name="mp_search_socail_network">Tìm kiếm nabgj xã hội</string>
+    <string name="mp_list_social_network">Danh sách mạng xã hội</string>
+    <string name="mp_hometown">Quê quán</string>
+    <string name="mp_hometowm2">Quê quán</string>
+    <string name="mp_subtitle_incognito_mode">Bạn có thể tìm kiếm và xem hồ sơ người khác mà không để lộ danh tính.</string>
+    <string name="mp_emty_search_social_network">Không tìm thấy mạng xã hội nào</string>
+    <string name="mp_message_upload_image_success">Tải lên ảnh đại diện thành công</string>
+    <string name="mp_message_save_profile_success">Lưu hồ sơ thành công</string>
+    <string name="mp_enter_full_information">Vui lòng nhập đủ thông tin</string>
     <!--    End Permission Lock-->
 </resources>

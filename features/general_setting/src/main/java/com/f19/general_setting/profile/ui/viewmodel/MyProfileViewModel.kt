@@ -1,5 +1,6 @@
 package com.f19.general_setting.profile.ui.viewmodel
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -19,6 +20,7 @@ import com.f19.network.api.ProfileManager
 import com.f19.network.api.UserProfile
 import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -38,7 +40,8 @@ class MyProfileViewModel @Inject constructor(
     private val updateAvatarUseCase: UpdateAvatarUseCase,
     private val updatePrivateModeUseCase: UpdatePrivateModeUseCase,
     private val deleteAccountUseCase: DeleteAccountUseCase,
-    private val userSettingRepository: UserSettingLocalRepository
+    private val userSettingRepository: UserSettingLocalRepository,
+    @ApplicationContext private val context: Context,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MyProfileState())
     val state = _state.asStateFlow()
@@ -59,15 +62,12 @@ class MyProfileViewModel @Inject constructor(
                 if (response.success) {
                     response.data?.content?.let { socialMediaItems ->
                         _state.update { it.copy(socialMediaItems = socialMediaItems, isLoading = false) }
-                        Log.d("MyProfileViewModel", "Social media fetched: $socialMediaItems")
                     }
                 } else {
                     _state.update { it.copy(error = ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
-                    Log.e("MyProfileViewModel", "Failed to fetch social media: ${response.message}")
                 }
             }.onFailure { err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
-                Log.e("MyProfileViewModel", "Error fetching social media: $err")
             }
         }
     }
@@ -79,16 +79,13 @@ class MyProfileViewModel @Inject constructor(
                 if (response.success) {
                     response.data?.let { avatarUrl ->
                         updateProfile { it.copy(avatarUrl = avatarUrl) }
-                        _state.update { it.copy(successMessage = "Tải ảnh đại diện thành công", isLoading = false) }
-                        Log.d("MyProfileViewModel", "Avatar updated successfully: $avatarUrl")
+                        _state.update { it.copy(successMessage = context.getString(com.f19.l10n.R.string.mp_message_upload_image_success), isLoading = false) }
                     }
                 } else {
-                    _state.update { it.copy(error = response.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
-                    Log.e("MyProfileViewModel", "Failed to update avatar: ${response.message}")
+                    _state.update { it.copy(error = response.message, isLoading = false) }
                 }
             }.onFailure { err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
-                Log.e("MyProfileViewModel", "Error updating avatar: $err")
             }
         }
     }
@@ -124,7 +121,6 @@ class MyProfileViewModel @Inject constructor(
                 updateProfile {
                     it.copy(socialNetworks = it.socialNetworks.filter { net -> net.id != event.socialNetwork.id })
                 }
-                Log.d("MyProfileViewModel", "Removed social media: ${event.socialNetwork.socialMediaLinkName}")
             }
             is MyProfileEvent.AddSocialMedia -> {
                 updateProfile {
@@ -140,12 +136,6 @@ class MyProfileViewModel @Inject constructor(
                         companyWebsite = event.companyWebsite
                     )
                 }
-            }
-            is MyProfileEvent.BlockByGroupClicked -> {
-                _state.update { it.copy(successMessage = "Chuyển đến chặn theo nhóm số") }
-            }
-            is MyProfileEvent.UnblockNumberClicked -> {
-                _state.update { it.copy(successMessage = "Số đã được bỏ chặn") }
             }
             is MyProfileEvent.UpdateAvatar -> {
                 event.avatarUri?.let { uri ->
@@ -169,18 +159,15 @@ class MyProfileViewModel @Inject constructor(
                     updateProfile { it.copy(private = isPrivate) }
                     _state.update {
                         it.copy(
-                            successMessage = if (isPrivate) "Đã bật chế độ ẩn danh" else "Đã tắt chế độ ẩn danh",
+                            successMessage = if (isPrivate) context.getString(com.f19.l10n.R.string.mp_incognito_mode_success) else context.getString(com.f19.l10n.R.string.mp_incognito_mode_disabled),
                             isLoading = false
                         )
                     }
-                    Log.d("MyProfileViewModel", "Private mode updated successfully: $isPrivate")
                 } else {
-                    _state.update { it.copy(error = response.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
-                    Log.e("MyProfileViewModel", "Failed to update private mode: ${response.message}")
+                    _state.update { it.copy(error = response.message, isLoading = false) }
                 }
             }.onFailure { err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
-                Log.e("MyProfileViewModel", "Error updating private mode: $err")
             }
         }
     }
@@ -191,7 +178,6 @@ class MyProfileViewModel @Inject constructor(
             ProfileManager.updateProfile(newProfile)
             _state.update { it.copy(userProfile = newProfile) }
         } else {
-            Log.w("MyProfileViewModel", "Cannot update profile: currentProfile is null")
             _state.update { it.copy(error = "Không thể cập nhật: Hồ sơ trống") }
         }
     }
@@ -205,7 +191,6 @@ class MyProfileViewModel @Inject constructor(
                 val date = inputFormat.parse(birthDate)
                 date?.let { outputFormat.format(it) } ?: birthDate
             } catch (e: Exception) {
-                Log.e("MyProfileViewModel", "Error parsing birthDate: ${e.message}")
                 birthDate
             }
         }
@@ -239,15 +224,12 @@ class MyProfileViewModel @Inject constructor(
             _state.update { it.copy(error = null, successMessage = null) }
             updateProfileUseCase.execute(request).onSuccess { response ->
                 if (response.success) {
-                    _state.update { it.copy(successMessage = "Lưu hồ sơ thành công") }
-                    Log.d("MyProfileViewModel", "Profile saved successfully: $response")
+                    _state.update { it.copy(successMessage = context.getString(com.f19.l10n.R.string.mp_message_save_profile_success)) }
                 } else {
                     _state.update { it.copy(error = ErrorMessages.UNKNOWN_ERROR) }
-                    Log.e("MyProfileViewModel", "Failed to save profile: ${response.message}")
                 }
             }.onFailure { err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR) }
-                Log.e("MyProfileViewModel", "Error saving profile: $err")
             }
         }
     }
@@ -256,7 +238,6 @@ class MyProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             try {
-                // Đọc userId từ userSettingRepository
                 val userSetting = userSettingRepository.getUserSetting().firstOrNull()
                 val userId = userSetting?.userId
 
@@ -270,23 +251,19 @@ class MyProfileViewModel @Inject constructor(
                     return@launch
                 }
 
-                Log.d("MyProfileViewModel", "Deleting account for userId: $userId")
 
-                // Call API delete account với userId từ repository
                 deleteAccountUseCase.execute(DeleteAccountParam(userId)).onSuccess { response ->
                     if (response.code == 200) {
-                        // Xóa thành công -> clear local data và logout
                         userSettingRepository.clearUserSetting()
                         ProfileManager.clearProfile()
 
                         _state.update {
                             it.copy(
                                 isLoading = false,
-                                successMessage = "Tài khoản đã được xóa thành công",
+                                successMessage = context.getString(com.f19.l10n.R.string.dbl_message_success),
                                 isLogoutConfirmed = true
                             )
                         }
-                        Log.d("MyProfileViewModel", "Delete account successful: code 200")
                     } else {
                         _state.update {
                             it.copy(
@@ -296,7 +273,6 @@ class MyProfileViewModel @Inject constructor(
                         }
                     }
                 }.onFailure { error ->
-                    Log.e("MyProfileViewModel", "Delete account error: $error")
                     _state.update {
                         it.copy(
                             isLoading = false,
@@ -305,7 +281,6 @@ class MyProfileViewModel @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-                Log.e("MyProfileViewModel", "Delete account exception: $e")
                 _state.update {
                     it.copy(isLoading = false, error = "Lỗi xóa tài khoản: ${e.message}")
                 }
