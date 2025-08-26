@@ -36,6 +36,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.DismissDirection
 import androidx.compose.material.DismissValue
+import androidx.compose.material.DropdownMenu
 import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.SwipeToDismiss
@@ -48,10 +49,13 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.rememberDismissState
 import androidx.compose.material.rememberModalBottomSheetState
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -105,6 +109,7 @@ import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
 import com.f19.general_setting.profile.ui.viewmodel.MyProfileViewModel
+import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
 import com.f19.local.key.AppKey
 import com.f19.model.response.SocialMediaItem
 import com.f19.model.response.SocialNetwork
@@ -131,7 +136,7 @@ fun MyProfileScreen(
     var showDatePickerDialog by remember { mutableStateOf(false) }
     var selectedSocialMediaList by remember { mutableStateOf<List<Pair<SocialMediaItem, String>>>(emptyList()) }
     var currentEditingIndex by remember { mutableStateOf<Int?>(null) }
-    
+    var showDeleteAccountSheet by remember { mutableStateOf(false) }
     // TextField Controllers (tương tự Flutter)
     var nameController by remember { mutableStateOf(TextFieldValue("")) }
     var addressController by remember { mutableStateOf(TextFieldValue("")) }
@@ -342,6 +347,48 @@ fun MyProfileScreen(
                             )
                         }
                     },
+                    actions = {
+                        var expanded by remember { mutableStateOf(false) }
+
+                        Box {
+                            IconButton(
+                                onClick = { expanded = true }
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_delete_user_2),
+                                    contentDescription = "Xoá tài khoản",
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+
+                            DropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false },
+                                modifier = Modifier
+                                    .background(Color.White)
+                                    .border(1.dp, Color(0xFFE0E0E0), )
+                            ) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = stringResource(id = com.f19.l10n.R.string.mp_button_delete),
+                                            style = TextStyle(
+                                                fontSize = 14.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(400),
+                                                color = Color(0xFFE82B2E)
+                                            )
+                                        )
+                                    },
+                                    onClick = {
+                                        expanded = false
+                                        showDeleteAccountSheet = true
+                                    },
+                                    modifier = Modifier.background(Color.White)
+                                )
+                            }
+                        }
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.White,
                         titleContentColor = Color(0xFF333333)
@@ -374,11 +421,6 @@ fun MyProfileScreen(
                     // Avatar
                     Box(
                         modifier = Modifier
-                            .border(
-                                width = 1.dp,
-                                color = Color(0xFF24A85D),
-                                shape = CircleShape
-                            )
                             .size(80.dp)
                             .align(Alignment.CenterHorizontally),
                         contentAlignment = Alignment.Center
@@ -393,8 +435,8 @@ fun MyProfileScreen(
                                 .build(), // Loại bỏ SvgDecoder nếu không cần SVG
                             contentDescription = "Avatar",
                             contentScale = ContentScale.Crop,
-                            placeholder = painterResource(R.drawable.user_default),
-                            error = painterResource(R.drawable.user_default),
+                            placeholder = painterResource(R.drawable.ic_avatar),
+                            error = painterResource(R.drawable.ic_avatar),
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(CircleShape)
@@ -446,7 +488,7 @@ fun MyProfileScreen(
                 // Tên
                 LTextField(
                     value = nameController.text,
-                    onValueChange = { 
+                    onValueChange = {
                         nameController = nameController.copy(text = it)
                     },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_your_name),
@@ -565,7 +607,7 @@ fun MyProfileScreen(
                 // Quê quán
                 LTextField(
                     value = addressController.text,
-                    onValueChange = { 
+                    onValueChange = {
                         addressController = addressController.copy(text = it)
                     },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_hometowm2),
@@ -610,7 +652,7 @@ fun MyProfileScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 LTextField(
                     value = descriptionController.text,
-                    onValueChange = { 
+                    onValueChange = {
                         descriptionController = descriptionController.copy(text = it)
                     },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_introduce),
@@ -656,7 +698,7 @@ fun MyProfileScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 LTextField(
                     value = companyNameController.text,
-                    onValueChange = { 
+                    onValueChange = {
                         companyNameController = companyNameController.copy(text = it)
                     },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_company_name),
@@ -689,7 +731,7 @@ fun MyProfileScreen(
                 // Chức vụ
                 LTextField(
                     value = positionController.text,
-                    onValueChange = { 
+                    onValueChange = {
                         positionController = positionController.copy(text = it)
                     },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_position),
@@ -722,7 +764,7 @@ fun MyProfileScreen(
                 // Địa chỉ công ty
                 LTextField(
                     value = companyAddressController.text,
-                    onValueChange = { 
+                    onValueChange = {
                         companyAddressController = companyAddressController.copy(text = it)
                     },
                     placeholder = stringResource(id = com.f19.l10n.R.string.mp_address),
@@ -755,7 +797,7 @@ fun MyProfileScreen(
                 // Website công ty
                 LTextField(
                     value = companyWebsiteController.text,
-                    onValueChange = { 
+                    onValueChange = {
                         companyWebsiteController = companyWebsiteController.copy(text = it)
                     },
                     placeholder = "Website",
@@ -813,7 +855,7 @@ fun MyProfileScreen(
 
                 // Show input fields for all selected social media
                 if (selectedSocialMediaList.isNotEmpty()) {
-                    
+
                     // Display all selected social media inputs
                     selectedSocialMediaList.forEachIndexed { index, (socialMedia, url) ->
                         val dismissState = rememberDismissState(
@@ -951,7 +993,7 @@ fun MyProfileScreen(
                                 }
                             }
                         )
-                        
+
                         if (index < selectedSocialMediaList.size - 1) {
                             Spacer(modifier = Modifier.height(8.dp))
                         }
@@ -997,8 +1039,8 @@ fun MyProfileScreen(
                         // Kiểm tra tên không được trống (sử dụng controller)
                         if (nameController.text.isBlank()) {
                             Toast.makeText(
-                                context, 
-                                context.getString(com.f19.l10n.R.string.mp_enter_full_information), 
+                                context,
+                                context.getString(com.f19.l10n.R.string.mp_enter_full_information),
                                 Toast.LENGTH_SHORT
                             ).show()
                         } else {
@@ -1014,12 +1056,12 @@ fun MyProfileScreen(
                                     companyWebsite = companyWebsiteController.text
                                 )
                             )
-                            
+
                             // Xóa social media cũ
                             state.userProfile?.socialNetworks?.forEach { existingSocialMedia ->
                                 viewModel.onEvent(MyProfileEvent.RemoveSocialMedia(existingSocialMedia))
                             }
-                            
+
                             // Thêm social media mới
                             selectedSocialMediaList.forEach { (socialMedia, url) ->
                                 if (url.isNotBlank()) {
@@ -1035,7 +1077,7 @@ fun MyProfileScreen(
                                     )
                                 }
                             }
-                            
+
                             // Lưu profile khi đã validate thành công
                             viewModel.onEvent(MyProfileEvent.SaveProfile)
                         }
@@ -1070,7 +1112,7 @@ fun MyProfileScreen(
                             }
                         }
                     }
-                
+
                 Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))
             }
         }
@@ -1087,6 +1129,31 @@ fun MyProfileScreen(
                     modifier = Modifier.size(48.dp)
                 )
                 }
+            }
+        }
+        if (showDeleteAccountSheet) {
+            ModalBottomSheet(
+                onDismissRequest = { showDeleteAccountSheet = false },
+                containerColor = Color.White,
+                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                dragHandle = { BottomSheetDefaults.DragHandle() }
+            ) {
+                FBottomSheetContent(
+                    title = stringResource(id = com.f19.l10n.R.string.mp_title_delete_account),
+                    description1 = stringResource(id = com.f19.l10n.R.string.mp_subtitle1_delete_account),
+                    description2 = stringResource(id = com.f19.l10n.R.string.mp_subtitle2_delete_account),
+                    buttonText = stringResource(id = com.f19.l10n.R.string.mp_button_delete),
+                    buttonIcon = R.drawable.ic_delete_user,
+                    buttonColor = Color(0xFFE53935),
+                    onConfirm = {
+                        // Call the actual delete account logic from ViewModel
+                        viewModel.onEvent(MyProfileEvent.DeleteAccount)
+                        showDeleteAccountSheet = false
+                    },
+                    onClose = {
+                        showDeleteAccountSheet = false
+                    }
+                )
             }
         }
         }

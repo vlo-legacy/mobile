@@ -140,5 +140,9 @@
     <string name="mp_message_upload_image_success">Tải lên ảnh đại diện thành công</string>
     <string name="mp_message_save_profile_success">Lưu hồ sơ thành công</string>
     <string name="mp_enter_full_information">Vui lòng nhập đủ thông tin</string>
+    <string name="mp_title_delete_account">Xóa tài khoản này?</string>
+    <string name="mp_subtitle1_delete_account">Các dữ liệu cài đặt, danh sách chặn, lịch sử tìm kiếm của bạn sẽ bị xoá. Tuy nhiên, báo cáo hay hồ sơ của bạn vẫn hiển thị trên ứng dụng.</string>
+    <string name="mp_subtitle2_delete_account">Bạn có chắc muốn xoá tài khoản này?</string>
+    <string name="mp_button_delete">Xóa tài khoản</string>
     <!--    End Permission Lock-->
 </resources>
