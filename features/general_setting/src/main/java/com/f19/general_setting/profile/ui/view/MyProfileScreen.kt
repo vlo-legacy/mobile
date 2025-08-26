@@ -87,7 +87,8 @@ import java.util.*
 import java.util.UUID
 import com.yalantis.ucrop.UCrop
 import androidx.core.graphics.toColorInt
-
+import com.f19.common.utils.PhoneUtil
+import com.f19.local.key.AppKey
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.material.ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun MyProfileScreen(
@@ -333,6 +334,8 @@ fun MyProfileScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp)
                 ) {
+                    val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
+                    val countryCode = prefs.getString(AppKey.COUNTRY_CODE, "VN") ?: "VN"
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // Avatar
@@ -461,7 +464,8 @@ fun MyProfileScreen(
 
                     // Số điện thoại
                     LTextField(
-                        value = state.userProfile?.phoneNumber ?: "",
+                        value = PhoneUtil.formatPhoneToLocal(state.userProfile?.phoneNumber ?:"",countryCode, )
+                            ?: "",
                         onValueChange = { viewModel.onEvent(MyProfileEvent.UpdatePhone(it)) },
                         placeholder = "Vd: +84012345678",
                         keyboardOptions = KeyboardOptions.Default.copy(
