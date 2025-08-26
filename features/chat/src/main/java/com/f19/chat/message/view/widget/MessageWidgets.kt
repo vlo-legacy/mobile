@@ -75,7 +75,7 @@ fun MessageDropdownMenuItems(
             Text(
                 text = title, 
                 style = TextStyle(
-                    fontSize = 12.sp,
+                    fontSize = 15.sp,
                     fontFamily = fzPoppins,
                     fontWeight = FontWeight(400),
                     color = Color(0xFF333333)
@@ -85,7 +85,7 @@ fun MessageDropdownMenuItems(
             Icon(
                 painter = painterResource(id = icon),
                 contentDescription = title,
-                modifier = Modifier.size(16.dp),
+                modifier = Modifier.size(20.dp),
                 tint = Color(0xFF333333)
             )
         }, onClick = {
