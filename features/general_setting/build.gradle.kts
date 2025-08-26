@@ -104,4 +104,5 @@ dependencies {
     
     // Google AdMob
     implementation(libs.play.services.ads)
+    implementation("com.github.yalantis:ucrop:2.2.11")
 }

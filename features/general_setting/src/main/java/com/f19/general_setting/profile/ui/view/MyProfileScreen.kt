@@ -38,7 +38,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.runtime.*
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -70,7 +69,6 @@ import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
-import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.LTextField
 import com.f19.designsystem.constants.DeviceUtils
@@ -87,8 +85,8 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.*
 import java.util.UUID
-import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
-import com.f19.local.key.AppKey
+import com.yalantis.ucrop.UCrop
+import androidx.core.graphics.toColorInt
 
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.material.ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
 @Composable
@@ -102,20 +100,17 @@ fun MyProfileScreen(
     var showDatePickerDialog by remember { mutableStateOf(false) }
     var selectedSocialMediaList by remember { mutableStateOf<List<Pair<SocialMediaItem, String>>>(emptyList()) }
     var currentEditingIndex by remember { mutableStateOf<Int?>(null) }
-    
-    // Delete account bottom sheet state
-    var showDeleteAccountSheet by remember { mutableStateOf(false) }
-    
+
     // Initialize selectedSocialMediaList from API data when state changes
     LaunchedEffect(state.userProfile?.socialNetworks, state.socialMediaItems) {
         Log.d("MyProfileScreen", "LaunchedEffect triggered - socialNetworks: ${state.userProfile?.socialNetworks?.size}, socialMediaItems: ${state.socialMediaItems.size}")
-        
+
         val existingSocialMedia = state.userProfile?.socialNetworks?.mapNotNull { socialNetwork ->
             Log.d("MyProfileScreen", "Processing socialNetwork: ${socialNetwork.socialMediaLinkCode} - ${socialNetwork.socialMediaLinkName}")
-            
+
             // Find the corresponding SocialMediaItem from state.socialMediaItems
             val socialMediaItem = state.socialMediaItems.find { it.code == socialNetwork.socialMediaLinkCode }
-            
+
             if (socialMediaItem != null) {
                 Log.d("MyProfileScreen", "Found matching socialMediaItem: ${socialMediaItem.name}")
                 // Handle null link by providing empty string
@@ -125,16 +120,16 @@ fun MyProfileScreen(
                 null
             }
         } ?: emptyList()
-        
+
         Log.d("MyProfileScreen", "existingSocialMedia size: ${existingSocialMedia.size}")
-        
+
         if (existingSocialMedia.isNotEmpty() && selectedSocialMediaList.isEmpty()) {
             selectedSocialMediaList = existingSocialMedia
             Log.d("MyProfileScreen", "Updated selectedSocialMediaList with ${existingSocialMedia.size} items")
         }
     }
     val scope = rememberCoroutineScope()
-    
+
     // ModalBottomSheet setup
     val configuration = LocalConfiguration.current
     val screenHeightDp = configuration.screenHeightDp
@@ -147,24 +142,64 @@ fun MyProfileScreen(
         skipHalfExpanded = skipHalfExpanded
     )
 
+    // UCrop launcher for image cropping
+    val cropImageLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val resultUri = UCrop.getOutput(result.data!!)
+            resultUri?.let { uri ->
+                val file = uriToFile(context, uri)
+                if (file != null) {
+                    viewModel.onEvent(MyProfileEvent.UpdateAvatar(file.absolutePath))
+                    Log.d("MyProfileScreen", "Cropped image saved: ${file.absolutePath}")
+                } else {
+                    Log.e("MyProfileScreen", "Failed to convert cropped URI to File")
+                    Toast.makeText(
+                        context,
+                        "Không thể tải file ảnh đã cắt",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        } else if (result.resultCode == UCrop.RESULT_ERROR) {
+            val cropError = UCrop.getError(result.data!!)
+            Log.e("MyProfileScreen", "Crop error: ${cropError?.message}")
+            Toast.makeText(
+                context,
+                "Lỗi khi cắt ảnh: ${cropError?.message}",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     // Launcher để chọn ảnh từ thiết bị
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri ->
         uri?.let {
-            val file = uriToFile(context, it)
-            if (file != null) {
-                viewModel.onEvent(MyProfileEvent.UpdateAvatar(file.absolutePath))
-            } else {
-                Log.e("MyProfileScreen", "Failed to convert URI to File")
-                Toast.makeText(
-                    context,
-                    "Không thể tải file ảnh",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
+            val destinationFileName = "cropped_avatar_${System.currentTimeMillis()}.jpg"
+            val destinationUri = Uri.fromFile(File(context.cacheDir, destinationFileName))
+            val uCrop = UCrop.of(it, destinationUri)
+                .withAspectRatio(1f, 1f) // Square aspect ratio for avatar
+                .withMaxResultSize(800, 800) // Maximum size for cropped image
+                .withOptions(UCrop.Options().apply {
+                    setCompressionQuality(80)
+                    setHideBottomControls(false)
+                    setFreeStyleCropEnabled(true)
+                    setShowCropFrame(true)
+                    setShowCropGrid(true)
+                    setToolbarTitle("")
+//                    setStatusBarColor(android.graphics.Color.parseColor("#24A85D"))
+                    setToolbarColor("#24A85D".toColorInt())
+                    setActiveControlsWidgetColor("#24A85D".toColorInt())
+                    setToolbarWidgetColor(android.graphics.Color.WHITE)
+                    setRootViewBackgroundColor("#F5F5F5".toColorInt())
+                })
+
+            cropImageLauncher.launch(uCrop.getIntent(context))
         }
-        Log.d("MyProfileScreen", "Selected image URI: $uri")
+
     }
 
     // Launcher để yêu cầu quyền READ_EXTERNAL_STORAGE (cho Android API < 29)
@@ -273,48 +308,6 @@ fun MyProfileScreen(
                             )
                         }
                     },
-                    actions = {
-                        var expanded by remember { mutableStateOf(false) }
-                        
-                        Box {
-                            IconButton(
-                                onClick = { expanded = true }
-                            ) {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_delete_user_2),
-                                    contentDescription = "Xoá tài khoản",
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                            
-                            DropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false },
-                                modifier = Modifier
-                                    .background(Color.White)
-                                    .border(1.dp, Color(0xFFE0E0E0), RoundedCornerShape(8.dp))
-                            ) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = "Xóa tài khoản",
-                                            style = TextStyle(
-                                                fontSize = 14.sp,
-                                                fontFamily = fzPoppins,
-                                                fontWeight = FontWeight(400),
-                                                color = Color(0xFFE82B2E)
-                                            )
-                                        )
-                                    },
-                                    onClick = {
-                                        expanded = false
-                                        showDeleteAccountSheet = true
-                                    },
-                                    modifier = Modifier.background(Color.White)
-                                )
-                            }
-                        }
-                    },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.White,
                         titleContentColor = Color(0xFF333333)
@@ -323,68 +316,79 @@ fun MyProfileScreen(
             },
             containerColor = Color.White
         ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() }
-                ) {
-                    focusManager.clearFocus()
-                }
-        ) {
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(paddingValues)
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() }
+                    ) {
+                        focusManager.clearFocus()
+                    }
             ) {
-                val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
-                val countryCode = prefs.getString(AppKey.COUNTRY_CODE, "VN") ?: "VN"
-                Spacer(modifier = Modifier.height(16.dp))
-                Box(
+                Column(
                     modifier = Modifier
-                        .size(80.dp)
-                    .align(Alignment.CenterHorizontally),
-                contentAlignment = Alignment.Center
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp)
                 ) {
-                    AsyncImage(
-                        model = "$BackEndUrl${state.userProfile?.avatarUrl ?: ""}",
-                        contentDescription = "Avatar",
-                        contentScale = ContentScale.Fit,
-                        placeholder = painterResource(R.drawable.ic_avatar),
-                        error = painterResource(R.drawable.ic_avatar),
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape)
-                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    // Avatar
                     Box(
                         modifier = Modifier
-                            .size(24.dp)
-                            .align(Alignment.BottomEnd)
-                            .offset(x = 4.dp, y = 4.dp)
-                            .background( Color(0xFFEAEAEA), shape = CircleShape)
-                            .border(2.dp, Color.White, shape = CircleShape)
-                            .clickable {
-                                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                                    permissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
-                                } else {
-                                    imagePickerLauncher.launch("image/*")
-                                }
-                            },
+                            .border(
+                                width = 1.dp,
+                                color = Color(0xFF24A85D),
+                                shape = CircleShape
+                            )
+                            .size(80.dp)
+                            .align(Alignment.CenterHorizontally),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.camera),
-                            contentDescription = "Thay đổi hình đại diện",
-                            tint = Color(0xFF24A85D),
-                            modifier = Modifier.size(14.dp)
+                        AsyncImage(
+                            model = ImageRequest.Builder(LocalContext.current)
+                                .data("$BackEndUrl${state.userProfile?.avatarUrl ?: ""}")
+                                .crossfade(true)
+                                .build(),
+                            imageLoader = ImageLoader.Builder(LocalContext.current)
+                                .crossfade(true)
+                                .build(), // Loại bỏ SvgDecoder nếu không cần SVG
+                            contentDescription = "Avatar",
+                            contentScale = ContentScale.Crop,
+                            placeholder = painterResource(R.drawable.user_default),
+                            error = painterResource(R.drawable.user_default),
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape)
                         )
+                        Box(
+                            modifier = Modifier
+                                .size(24.dp)
+                                .align(Alignment.BottomEnd)
+                                .offset(x = 4.dp, y = 4.dp)
+                                .background( Color(0xFFEAEAEA), shape = CircleShape)
+                                .border(2.dp, Color.White, shape = CircleShape)
+                                .clickable {
+                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                                        permissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+                                    } else {
+                                        imagePickerLauncher.launch("image/*")
+                                    }
+                                },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = painterResource(id = R.drawable.camera),
+                                contentDescription = "Thay đổi hình đại diện",
+                                tint = Color(0xFF24A85D),
+                                modifier = Modifier.size(14.dp)
+                            )
+                        }
                     }
-                }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
                     text = buildAnnotatedString {
@@ -455,20 +459,19 @@ fun MyProfileScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Số điện thoại
-                LTextField(
-                    value = PhoneUtil.formatPhoneToLocal(state.userProfile?.phoneNumber ?:"",countryCode, )
-                        ?: "",
-                    onValueChange = { viewModel.onEvent(MyProfileEvent.UpdatePhone(it)) },
-                    placeholder = "Vd: +84012345678",
-                    keyboardOptions = KeyboardOptions.Default.copy(
-                        keyboardType = KeyboardType.Phone
-                    ),
-                    enabled = false,
-                    onTap = {
-                        Log.d("MyProfileScreen", "Phone field tapped")
-                    }
-                )
+                    // Số điện thoại
+                    LTextField(
+                        value = state.userProfile?.phoneNumber ?: "",
+                        onValueChange = { viewModel.onEvent(MyProfileEvent.UpdatePhone(it)) },
+                        placeholder = "Vd: +84012345678",
+                        keyboardOptions = KeyboardOptions.Default.copy(
+                            keyboardType = KeyboardType.Phone
+                        ),
+                        enabled = false,
+                        onTap = {
+                            Log.d("MyProfileScreen", "Phone field tapped")
+                        }
+                    )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -1118,33 +1121,8 @@ fun MyProfileScreen(
         }
         
         // Delete Account Bottom Sheet
-        if (showDeleteAccountSheet) {
-            ModalBottomSheet(
-                onDismissRequest = { showDeleteAccountSheet = false },
-                containerColor = Color.White,
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                dragHandle = { BottomSheetDefaults.DragHandle() }
-            ) {
-                FBottomSheetContent(
-                    title = "Xóa tài khoản này?",
-                    description1 = "Các dữ liệu cài đặt, danh sách chặn, lịch sử tìm kiếm của bạn sẽ bị xoá. Tuy nhiên, báo cáo hay hồ sơ của bạn vẫn hiển thị trên ứng dụng.",
-                    description2 = "Bạn có chắc muốn xoá tài khoản này?",
-                    buttonText = "Xóa tài khoản",
-                    buttonIcon = R.drawable.ic_delete_user,
-                    buttonColor = Color(0xFFE53935),
-                    onConfirm = {
-                        // Call the actual delete account logic from ViewModel
-                        viewModel.onEvent(MyProfileEvent.DeleteAccount)
-                        showDeleteAccountSheet = false
-                    },
-                    onClose = {
-                        showDeleteAccountSheet = false
-                    }
-                )
-            }
         }
     }
-}
 
 @Composable
 fun SocialMediaSheetContent(
@@ -1177,8 +1155,8 @@ fun SocialMediaSheetContent(
     val filteredItems = if (searchQuery.isEmpty()) {
         availableItems
     } else {
-        availableItems.filter { 
-            it.name.contains(searchQuery, ignoreCase = true) 
+        availableItems.filter {
+            it.name.contains(searchQuery, ignoreCase = true)
         }
     }
 
