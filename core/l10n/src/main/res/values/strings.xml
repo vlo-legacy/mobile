@@ -43,7 +43,7 @@
     <string name="audio_route_wired_headset">Wired Headset</string>
     <string name="audio_route_wired_or_earpiece">Wired or Earpiece</string>
 
-    <string name="check_phone_greeting">Xin chào!</string>
+    <string name="check_phone_greeting">Hello!</string>
     <string name="check_phone_subtitle">Hãy để VLO trở thành trợ thủ nhận diện thông minh, kết nối an toàn của bạn!</string>
     <string name="check_phone_phone_number_label">Số điện thoại</string>
     <string name="check_phone_access_button">Truy cập ngay</string>
@@ -117,5 +117,24 @@
     <string name="dbl_edit_blacklist_account">Edit black account</string>
     <string name="dbl_edit_account_bl_success">Black account change successful</string>
     <string name="dbl_message_success">Successful</string>
+    <string name="mp_title_app">My profile</string>
+    <string name="mp_your_name">Your name</string>
+    <string name="mp_phone_number">Phone number</string>
+    <string name="mp_date_of_birth">Date of birth</string>
+    <string name="mp_introduce">Introduce</string>
+    <string name="mp_job">Job</string>
+    <string name="mp_company_name">Company name</string>
+    <string name="mp_position">Position</string>
+    <string name="mp_address">Address</string>
+    <string name="mp_social_network">Social network</string>
+    <string name="mp_incognito_mode">Incognito mode</string>
+    <string name="mp_incognito_mode_success">Incognito mode enabled</string>
+    <string name="mp_incognito_mode_disabled">Incognito mode disabled</string>
+    <string name="mp_search_socail_network">Search social network</string>
+    <string name="mp_list_social_network">List social network</string>
+    <string name="mp_hometown">Hometown</string>
+    <string name="mp_hometowm2">Hometown</string>
+    <string name="mp_subtitle_incognito_mode">You can search and view other people\'s profiles without revealing your identity.</string>
+    <string name="mp_emty_search_social_network">No social networks found</string>
     <!--    End Permission Lock-->
 </resources>

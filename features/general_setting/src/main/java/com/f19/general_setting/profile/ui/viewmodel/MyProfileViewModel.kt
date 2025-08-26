@@ -59,15 +59,12 @@ class MyProfileViewModel @Inject constructor(
                 if (response.success) {
                     response.data?.content?.let { socialMediaItems ->
                         _state.update { it.copy(socialMediaItems = socialMediaItems, isLoading = false) }
-                        Log.d("MyProfileViewModel", "Social media fetched: $socialMediaItems")
                     }
                 } else {
                     _state.update { it.copy(error = ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
-                    Log.e("MyProfileViewModel", "Failed to fetch social media: ${response.message}")
                 }
             }.onFailure { err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
-                Log.e("MyProfileViewModel", "Error fetching social media: $err")
             }
         }
     }
@@ -80,15 +77,12 @@ class MyProfileViewModel @Inject constructor(
                     response.data?.let { avatarUrl ->
                         updateProfile { it.copy(avatarUrl = avatarUrl) }
                         _state.update { it.copy(successMessage = "Tải ảnh đại diện thành công", isLoading = false) }
-                        Log.d("MyProfileViewModel", "Avatar updated successfully: $avatarUrl")
                     }
                 } else {
-                    _state.update { it.copy(error = response.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
-                    Log.e("MyProfileViewModel", "Failed to update avatar: ${response.message}")
+                    _state.update { it.copy(error = response.message, isLoading = false) }
                 }
             }.onFailure { err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
-                Log.e("MyProfileViewModel", "Error updating avatar: $err")
             }
         }
     }
@@ -240,14 +234,11 @@ class MyProfileViewModel @Inject constructor(
             updateProfileUseCase.execute(request).onSuccess { response ->
                 if (response.success) {
                     _state.update { it.copy(successMessage = "Lưu hồ sơ thành công") }
-                    Log.d("MyProfileViewModel", "Profile saved successfully: $response")
                 } else {
                     _state.update { it.copy(error = ErrorMessages.UNKNOWN_ERROR) }
-                    Log.e("MyProfileViewModel", "Failed to save profile: ${response.message}")
                 }
             }.onFailure { err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR) }
-                Log.e("MyProfileViewModel", "Error saving profile: $err")
             }
         }
     }
@@ -256,7 +247,6 @@ class MyProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             try {
-                // Đọc userId từ userSettingRepository
                 val userSetting = userSettingRepository.getUserSetting().firstOrNull()
                 val userId = userSetting?.userId
 
@@ -272,10 +262,8 @@ class MyProfileViewModel @Inject constructor(
 
                 Log.d("MyProfileViewModel", "Deleting account for userId: $userId")
 
-                // Call API delete account với userId từ repository
                 deleteAccountUseCase.execute(DeleteAccountParam(userId)).onSuccess { response ->
                     if (response.code == 200) {
-                        // Xóa thành công -> clear local data và logout
                         userSettingRepository.clearUserSetting()
                         ProfileManager.clearProfile()
 
@@ -286,7 +274,6 @@ class MyProfileViewModel @Inject constructor(
                                 isLogoutConfirmed = true
                             )
                         }
-                        Log.d("MyProfileViewModel", "Delete account successful: code 200")
                     } else {
                         _state.update {
                             it.copy(

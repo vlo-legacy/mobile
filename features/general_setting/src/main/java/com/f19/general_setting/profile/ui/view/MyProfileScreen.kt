@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -104,29 +105,20 @@ fun MyProfileScreen(
 
     // Initialize selectedSocialMediaList from API data when state changes
     LaunchedEffect(state.userProfile?.socialNetworks, state.socialMediaItems) {
-        Log.d("MyProfileScreen", "LaunchedEffect triggered - socialNetworks: ${state.userProfile?.socialNetworks?.size}, socialMediaItems: ${state.socialMediaItems.size}")
-
         val existingSocialMedia = state.userProfile?.socialNetworks?.mapNotNull { socialNetwork ->
-            Log.d("MyProfileScreen", "Processing socialNetwork: ${socialNetwork.socialMediaLinkCode} - ${socialNetwork.socialMediaLinkName}")
 
-            // Find the corresponding SocialMediaItem from state.socialMediaItems
             val socialMediaItem = state.socialMediaItems.find { it.code == socialNetwork.socialMediaLinkCode }
 
             if (socialMediaItem != null) {
-                Log.d("MyProfileScreen", "Found matching socialMediaItem: ${socialMediaItem.name}")
                 // Handle null link by providing empty string
                 Pair(socialMediaItem, socialNetwork.link ?: "")
             } else {
-                Log.d("MyProfileScreen", "No matching socialMediaItem found for code: ${socialNetwork.socialMediaLinkCode}")
                 null
             }
         } ?: emptyList()
 
-        Log.d("MyProfileScreen", "existingSocialMedia size: ${existingSocialMedia.size}")
-
         if (existingSocialMedia.isNotEmpty() && selectedSocialMediaList.isEmpty()) {
             selectedSocialMediaList = existingSocialMedia
-            Log.d("MyProfileScreen", "Updated selectedSocialMediaList with ${existingSocialMedia.size} items")
         }
     }
     val scope = rememberCoroutineScope()
@@ -153,9 +145,7 @@ fun MyProfileScreen(
                 val file = uriToFile(context, uri)
                 if (file != null) {
                     viewModel.onEvent(MyProfileEvent.UpdateAvatar(file.absolutePath))
-                    Log.d("MyProfileScreen", "Cropped image saved: ${file.absolutePath}")
                 } else {
-                    Log.e("MyProfileScreen", "Failed to convert cropped URI to File")
                     Toast.makeText(
                         context,
                         "Không thể tải file ảnh đã cắt",
@@ -165,7 +155,6 @@ fun MyProfileScreen(
             }
         } else if (result.resultCode == UCrop.RESULT_ERROR) {
             val cropError = UCrop.getError(result.data!!)
-            Log.e("MyProfileScreen", "Crop error: ${cropError?.message}")
             Toast.makeText(
                 context,
                 "Lỗi khi cắt ảnh: ${cropError?.message}",
@@ -210,7 +199,6 @@ fun MyProfileScreen(
         if (granted) {
             imagePickerLauncher.launch("image/*")
         } else {
-            Log.d("MyProfileScreen", "Permission denied for READ_EXTERNAL_STORAGE")
             Toast.makeText(
                 context,
                 "Cần quyền truy cập bộ nhớ để chọn ảnh",
@@ -288,7 +276,7 @@ fun MyProfileScreen(
                 TopAppBar(
                     title = {
                         Text(
-                            text = "Hồ sơ của tôi",
+                            text = stringResource(id = com.f19.l10n.R.string.mp_title_app),
                             style = TextStyle(
                                 fontSize = 18.sp,
                                 fontFamily = fzPoppins,
@@ -371,7 +359,7 @@ fun MyProfileScreen(
                                 .size(24.dp)
                                 .align(Alignment.BottomEnd)
                                 .offset(x = 4.dp, y = 4.dp)
-                                .background( Color(0xFFEAEAEA), shape = CircleShape)
+                                .background(Color(0xFFEAEAEA), shape = CircleShape)
                                 .border(2.dp, Color.White, shape = CircleShape)
                                 .clickable {
                                     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
@@ -395,7 +383,7 @@ fun MyProfileScreen(
 
                 Text(
                     text = buildAnnotatedString {
-                        append("Tên của bạn")
+                        append(stringResource(id = com.f19.l10n.R.string.mp_your_name))
                         withStyle(style = SpanStyle(color = Color.Red)) {
                             append(" *")
                         }
@@ -414,7 +402,7 @@ fun MyProfileScreen(
                 LTextField(
                     value = state.userProfile?.name ?: "",
                     onValueChange = { viewModel.onEvent(MyProfileEvent.UpdateName(it)) },
-                    placeholder = "Nhập tên",
+                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_your_name),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
@@ -425,7 +413,6 @@ fun MyProfileScreen(
                                     .background(Color(0xFFE0E0E0), shape = CircleShape)
                                     .clickable {
                                         viewModel.onEvent(MyProfileEvent.UpdateName(""))
-                                        Log.d("MyProfileScreen", "Clear name")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -438,16 +425,13 @@ fun MyProfileScreen(
                             }
                         }
                     },
-                    onTap = {
-                        Log.d("MyProfileScreen", "Name field tapped")
-                    }
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = buildAnnotatedString {
-                        append("Số điện thoại")
+                        append(stringResource(id = com.f19.l10n.R.string.mp_phone_number))
                         withStyle(style = SpanStyle(color = Color.Red)) {
                             append(" *")
                         }
@@ -472,16 +456,13 @@ fun MyProfileScreen(
                             keyboardType = KeyboardType.Phone
                         ),
                         enabled = false,
-                        onTap = {
-                            Log.d("MyProfileScreen", "Phone field tapped")
-                        }
                     )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = buildAnnotatedString {
-                        append("Ngày sinh")
+                        append(stringResource(id = com.f19.l10n.R.string.mp_date_of_birth))
                     },
                     style = TextStyle(
                         fontSize = 14.sp,
@@ -497,7 +478,7 @@ fun MyProfileScreen(
                 LTextField(
                     value = state.userProfile?.birthDate ?: "",
                     onValueChange = { /* Không cho phép nhập trực tiếp */ },
-                    placeholder = "Nhập ngày sinh",
+                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_date_of_birth),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = false,
                     suffixIcon = {
@@ -514,7 +495,6 @@ fun MyProfileScreen(
                         }
                     },
                     onTap = {
-                        Log.d("MyProfileScreen", "Birth date field tapped")
                         showDatePickerDialog = true
                     }
                 )
@@ -523,7 +503,7 @@ fun MyProfileScreen(
 
                 Text(
                     text = buildAnnotatedString {
-                        append("Quê quán")
+                        append(stringResource(id = com.f19.l10n.R.string.mp_hometowm2))
                     },
                     style = TextStyle(
                         fontSize = 14.sp,
@@ -539,7 +519,7 @@ fun MyProfileScreen(
                 LTextField(
                     value = state.userProfile?.address ?: "",
                     onValueChange = { viewModel.onEvent(MyProfileEvent.UpdateHometown(it)) },
-                    placeholder = "Nhập quê quán",
+                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_hometowm2),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
@@ -550,7 +530,6 @@ fun MyProfileScreen(
                                     .background(Color(0xFFE0E0E0), shape = CircleShape)
                                     .clickable {
                                         viewModel.onEvent(MyProfileEvent.UpdateHometown(""))
-                                        Log.d("MyProfileScreen", "Clear hometown")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -563,16 +542,13 @@ fun MyProfileScreen(
                             }
                         }
                     },
-                    onTap = {
-                        Log.d("MyProfileScreen", "Hometown field tapped")
-                    }
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
                     text = buildAnnotatedString {
-                        append("Giới thiệu")
+                        append(stringResource(id = com.f19.l10n.R.string.mp_introduce))
                     },
                     style = TextStyle(
                         fontSize = 14.sp,
@@ -583,12 +559,10 @@ fun MyProfileScreen(
                     )
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-
-                // Giới thiệu
                 LTextField(
                     value = state.userProfile?.description ?: "",
                     onValueChange = { viewModel.onEvent(MyProfileEvent.UpdateDescription(it)) },
-                    placeholder = "Nhập giới thiệu",
+                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_introduce),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
@@ -599,7 +573,6 @@ fun MyProfileScreen(
                                     .background(Color(0xFFE0E0E0), shape = CircleShape)
                                     .clickable {
                                         viewModel.onEvent(MyProfileEvent.UpdateDescription(""))
-                                        Log.d("MyProfileScreen", "Clear description")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -612,9 +585,6 @@ fun MyProfileScreen(
                             }
                         }
                     },
-                    onTap = {
-                        Log.d("MyProfileScreen", "Description field tapped")
-                    }
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -622,7 +592,7 @@ fun MyProfileScreen(
                 // Công việc
                 Text(
                     text = buildAnnotatedString {
-                        append("Công việc")
+                        append(stringResource(id = com.f19.l10n.R.string.mp_job))
                     },
                     style = TextStyle(
                         fontSize = 14.sp,
@@ -633,8 +603,6 @@ fun MyProfileScreen(
                     )
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-
-                // Tên công ty
                 LTextField(
                     value = state.userProfile?.companyName ?: "",
                     onValueChange = {
@@ -647,7 +615,7 @@ fun MyProfileScreen(
                             )
                         )
                     },
-                    placeholder = "Nhập tên công ty",
+                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_company_name),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
@@ -661,11 +629,12 @@ fun MyProfileScreen(
                                             MyProfileEvent.UpdateWork(
                                                 companyName = "",
                                                 position = state.userProfile?.position ?: "",
-                                                companyAddress = state.userProfile?.companyAddress ?: "",
-                                                companyWebsite = state.userProfile?.companyWebsite ?: ""
+                                                companyAddress = state.userProfile?.companyAddress
+                                                    ?: "",
+                                                companyWebsite = state.userProfile?.companyWebsite
+                                                    ?: ""
                                             )
                                         )
-                                        Log.d("MyProfileScreen", "Clear company")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -678,9 +647,6 @@ fun MyProfileScreen(
                             }
                         }
                     },
-                    onTap = {
-                        Log.d("MyProfileScreen", "Company field tapped")
-                    }
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -698,7 +664,7 @@ fun MyProfileScreen(
                             )
                         )
                     },
-                    placeholder = "Nhập chức vụ",
+                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_position),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
@@ -712,11 +678,12 @@ fun MyProfileScreen(
                                             MyProfileEvent.UpdateWork(
                                                 companyName = state.userProfile?.companyName ?: "",
                                                 position = "",
-                                                companyAddress = state.userProfile?.companyAddress ?: "",
-                                                companyWebsite = state.userProfile?.companyWebsite ?: ""
+                                                companyAddress = state.userProfile?.companyAddress
+                                                    ?: "",
+                                                companyWebsite = state.userProfile?.companyWebsite
+                                                    ?: ""
                                             )
                                         )
-                                        Log.d("MyProfileScreen", "Clear position")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -729,9 +696,6 @@ fun MyProfileScreen(
                             }
                         }
                     },
-                    onTap = {
-                        Log.d("MyProfileScreen", "Position field tapped")
-                    }
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -749,7 +713,7 @@ fun MyProfileScreen(
                             )
                         )
                     },
-                    placeholder = "Nhập địa chỉ",
+                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_address),
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
@@ -764,10 +728,10 @@ fun MyProfileScreen(
                                                 companyName = state.userProfile?.companyName ?: "",
                                                 position = state.userProfile?.position ?: "",
                                                 companyAddress = "",
-                                                companyWebsite = state.userProfile?.companyWebsite ?: ""
+                                                companyWebsite = state.userProfile?.companyWebsite
+                                                    ?: ""
                                             )
                                         )
-                                        Log.d("MyProfileScreen", "Clear address")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -780,9 +744,6 @@ fun MyProfileScreen(
                             }
                         }
                     },
-                    onTap = {
-                        Log.d("MyProfileScreen", "Address field tapped")
-                    }
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -800,7 +761,7 @@ fun MyProfileScreen(
                             )
                         )
                     },
-                    placeholder = "Nhập website",
+                    placeholder = "Website",
                     keyboardOptions = KeyboardOptions.Default,
                     enabled = true,
                     suffixIcon = {
@@ -814,11 +775,11 @@ fun MyProfileScreen(
                                             MyProfileEvent.UpdateWork(
                                                 companyName = state.userProfile?.companyName ?: "",
                                                 position = state.userProfile?.position ?: "",
-                                                companyAddress = state.userProfile?.companyAddress ?: "",
+                                                companyAddress = state.userProfile?.companyAddress
+                                                    ?: "",
                                                 companyWebsite = ""
                                             )
                                         )
-                                        Log.d("MyProfileScreen", "Clear url")
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
@@ -831,9 +792,6 @@ fun MyProfileScreen(
                             }
                         }
                     },
-                    onTap = {
-                        Log.d("MyProfileScreen", "URL field tapped")
-                    }
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -844,7 +802,7 @@ fun MyProfileScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Mạng xã hội",
+                        text = stringResource(id = com.f19.l10n.R.string.mp_social_network),
                         fontWeight = FontWeight.Bold,
                         style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
                     )
@@ -853,7 +811,6 @@ fun MyProfileScreen(
                     onClick = {
                         currentEditingIndex = null // Reset editing index when adding new
                         scope.launch { sheetState.show() }
-                        Log.d("MyProfileScreen", "Add social media clicked")
                     }
                 ) {
                         Icon(
@@ -924,12 +881,12 @@ fun MyProfileScreen(
                                                 // Store current index for replacement
                                                 currentEditingIndex = index
                                                 scope.launch { sheetState.show() }
-                                                Log.d("MyProfileScreen", "Social media selector clicked for index: $index")
                                             },
                                             onLongClick = {
-                                                selectedSocialMediaList = selectedSocialMediaList.toMutableList().apply {
-                                                    removeAt(index)
-                                                }
+                                                selectedSocialMediaList =
+                                                    selectedSocialMediaList.toMutableList().apply {
+                                                        removeAt(index)
+                                                    }
                                             }
                                         )
                                 ) {
@@ -1020,7 +977,7 @@ fun MyProfileScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Chế độ ẩn danh",
+                        text = stringResource(id = com.f19.l10n.R.string.mp_incognito_mode),
                         modifier = Modifier.weight(1f),
                         style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
                     )
@@ -1032,25 +989,25 @@ fun MyProfileScreen(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
-                Text(
-                    text = "Bạn có thể tìm kiếm và xem hồ sơ người khác mà không để lộ danh tính",
-                    modifier = Modifier.weight(1f),
-                    style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
-                )
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
+                    Row (modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically){
+                        Text(
+                            text = stringResource(id = com.f19.l10n.R.string.mp_subtitle_incognito_mode),
+                            modifier = Modifier.weight(1f),
+                            style = TextStyle(fontFamily = fzPoppins, fontSize = 12.sp, color = Color(0xFFA1A1A1))
+                        )
+                    }
+                Spacer(modifier = Modifier.height(24.dp))
                 GradientButton(
-                    text = "Lưu",
+                    text = stringResource(id = com.f19.l10n.R.string.abl_save),
                     gradient = Brush.horizontalGradient(
                         listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                     ),
-                    onClick = { 
-                        // First, remove all existing social media
+                    onClick = {
                         state.userProfile?.socialNetworks?.forEach { existingSocialMedia ->
                             viewModel.onEvent(MyProfileEvent.RemoveSocialMedia(existingSocialMedia))
                         }
-                        
-                        // Then add all selected social media from the UI
                         selectedSocialMediaList.forEach { (socialMedia, url) ->
                             if (url.isNotBlank()) {
                                 viewModel.onEvent(
@@ -1080,13 +1037,12 @@ fun MyProfileScreen(
                 )
                 state.successMessage?.let {
                     LaunchedEffect(it) {
-                        Log.d("MyProfileScreen", "Success: $it")
                         Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                        navController.navigateUp()
                     }
                 }
                 state.error?.let {
                     LaunchedEffect(it) {
-                        Log.d("MyProfileScreen", "Error: $it")
                         Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
                     }
                 }
@@ -1095,7 +1051,6 @@ fun MyProfileScreen(
                 state.isLogoutConfirmed?.let { isConfirmed ->
                     LaunchedEffect(isConfirmed) {
                         if (isConfirmed) {
-                            Log.d("MyProfileScreen", "Account deleted successfully, navigating to auth")
                             navController.navigate("auth_route") {
                                 popUpTo("home_route") { inclusive = true }
                                 launchSingleTop = true
@@ -1139,7 +1094,6 @@ fun SocialMediaSheetContent(
     currentEditingIndex: Int?
 ) {
     var searchQuery by remember { mutableStateOf("") }
-    val context = LocalContext.current
     val scrollState = rememberScrollState()
 
     // Filter out already selected social media, but include the one being edited
@@ -1192,7 +1146,7 @@ fun SocialMediaSheetContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            placeholder = { Text("Tìm kiếm mạng xã hội", color = Color(0xFF8E8E93)) },
+            placeholder = { Text(stringResource(id = com.f19.l10n.R.string.mp_search_socail_network), color = Color(0xFF8E8E93)) },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
@@ -1219,7 +1173,7 @@ fun SocialMediaSheetContent(
 
         // Section header
         Text(
-            "Danh sách mạng xã hội",
+            stringResource(id = com.f19.l10n.R.string.mp_list_social_network),
             style = TextStyle(
                 fontSize = 14.sp,
                 lineHeight = 20.sp,
@@ -1234,7 +1188,7 @@ fun SocialMediaSheetContent(
         // Social media list
         if (filteredItems.isEmpty()) {
             Text(
-                text = "Không tìm thấy mạng xã hội nào",
+                text = stringResource(id = com.f19.l10n.R.string.mp_emty_search_social_network),
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontFamily = fzPoppins,
@@ -1257,7 +1211,6 @@ fun SocialMediaSheetContent(
                             isSelected = false,
                             onClick = {
                                 onSocialMediaSelected(item)
-                                Log.d("SocialMediaSheetContent", "Selected platform: ${item.name}, code: ${item.code}")
                             },
                             imageLoader = imageLoader
                         )
@@ -1346,7 +1299,6 @@ fun uriToFile(context: Context, uri: Uri): File? {
         }
         file
     } catch (e: Exception) {
-        Log.e("MyProfileScreen", "Error converting URI to File: ${e.message}")
         null
     }
 }
