@@ -136,5 +136,8 @@
     <string name="mp_hometowm2">Hometown</string>
     <string name="mp_subtitle_incognito_mode">You can search and view other people\'s profiles without revealing your identity.</string>
     <string name="mp_emty_search_social_network">No social networks found</string>
+    <string name="mp_message_upload_image_success">Avatar upload successful</string>
+    <string name="mp_message_save_profile_success">Save profile success</string>
+    <string name="mp_enter_full_information">Please enter complete information</string>
     <!--    End Permission Lock-->
 </resources>

@@ -88,6 +88,7 @@ import java.util.*
 import java.util.UUID
 import com.yalantis.ucrop.UCrop
 import androidx.core.graphics.toColorInt
+import com.f19.common.constants.NavRoute
 import com.f19.common.utils.PhoneUtil
 import com.f19.local.key.AppKey
 @OptIn(ExperimentalMaterial3Api::class, androidx.compose.material.ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
@@ -103,14 +104,12 @@ fun MyProfileScreen(
     var selectedSocialMediaList by remember { mutableStateOf<List<Pair<SocialMediaItem, String>>>(emptyList()) }
     var currentEditingIndex by remember { mutableStateOf<Int?>(null) }
 
-    // Initialize selectedSocialMediaList from API data when state changes
     LaunchedEffect(state.userProfile?.socialNetworks, state.socialMediaItems) {
         val existingSocialMedia = state.userProfile?.socialNetworks?.mapNotNull { socialNetwork ->
 
             val socialMediaItem = state.socialMediaItems.find { it.code == socialNetwork.socialMediaLinkCode }
 
             if (socialMediaItem != null) {
-                // Handle null link by providing empty string
                 Pair(socialMediaItem, socialNetwork.link ?: "")
             } else {
                 null
@@ -123,7 +122,6 @@ fun MyProfileScreen(
     }
     val scope = rememberCoroutineScope()
 
-    // ModalBottomSheet setup
     val configuration = LocalConfiguration.current
     val screenHeightDp = configuration.screenHeightDp
     val twoThirdsHeight = with(LocalDensity.current) {
@@ -135,7 +133,6 @@ fun MyProfileScreen(
         skipHalfExpanded = skipHalfExpanded
     )
 
-    // UCrop launcher for image cropping
     val cropImageLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -1005,25 +1002,30 @@ fun MyProfileScreen(
                         listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                     ),
                     onClick = {
-                        state.userProfile?.socialNetworks?.forEach { existingSocialMedia ->
-                            viewModel.onEvent(MyProfileEvent.RemoveSocialMedia(existingSocialMedia))
-                        }
-                        selectedSocialMediaList.forEach { (socialMedia, url) ->
-                            if (url.isNotBlank()) {
-                                viewModel.onEvent(
-                                    MyProfileEvent.AddSocialMedia(
-                                        SocialNetwork(
-                                            id = UUID.randomUUID().toString(),
-                                            link = url,
-                                            socialMediaLinkCode = socialMedia.code,
-                                            socialMediaLinkName = socialMedia.name
+                        if(!state.userProfile?.name.isNullOrBlank()) {
+                            state.userProfile?.socialNetworks?.forEach { existingSocialMedia ->
+                                viewModel.onEvent(MyProfileEvent.RemoveSocialMedia(existingSocialMedia))
+                            }
+                            selectedSocialMediaList.forEach { (socialMedia, url) ->
+                                if (url.isNotBlank()) {
+                                    viewModel.onEvent(
+                                        MyProfileEvent.AddSocialMedia(
+                                            SocialNetwork(
+                                                id = UUID.randomUUID().toString(),
+                                                link = url,
+                                                socialMediaLinkCode = socialMedia.code,
+                                                socialMediaLinkName = socialMedia.name
+                                            )
                                         )
                                     )
-                                )
+                                }
                             }
+                            // Save the profile
+                            viewModel.onEvent(MyProfileEvent.SaveProfile)
                         }
-                        // Save the profile
-                        viewModel.onEvent(MyProfileEvent.SaveProfile) 
+                        else{
+                            Toast.makeText(context, context.getString(com.f19.l10n.R.string.mp_enter_full_information), Toast.LENGTH_SHORT).show()
+                        }
                     },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1046,24 +1048,21 @@ fun MyProfileScreen(
                         Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
                     }
                 }
-                
-                // Handle successful account deletion
-                state.isLogoutConfirmed?.let { isConfirmed ->
-                    LaunchedEffect(isConfirmed) {
-                        if (isConfirmed) {
-                            navController.navigate("auth_route") {
-                                popUpTo("home_route") { inclusive = true }
-                                launchSingleTop = true
+                    state.isLogoutConfirmed.let { isConfirmed ->
+                        LaunchedEffect(isConfirmed) {
+                            if (isConfirmed) {
+                                navController.navigate(NavRoute.AuthRoute) {
+                                    popUpTo(NavRoute.HomeRoute) { inclusive = true }
+                                    launchSingleTop = true
+                                }
                             }
                         }
                     }
-                }
                 
                 Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))
             }
         }
 
-        // Hiển thị loading nếu đang gửi file
         if (state.isLoading) {
             Box(
                 modifier = Modifier
@@ -1078,8 +1077,6 @@ fun MyProfileScreen(
                 }
             }
         }
-        
-        // Delete Account Bottom Sheet
         }
     }
 
@@ -1096,20 +1093,16 @@ fun SocialMediaSheetContent(
     var searchQuery by remember { mutableStateOf("") }
     val scrollState = rememberScrollState()
 
-    // Filter out already selected social media, but include the one being edited
     val availableItems = socialMediaItems.filter { socialMedia ->
         if (currentEditingIndex != null && currentEditingIndex < selectedSocialMediaList.size) {
-            // When editing, show all items except the ones not being edited
             !selectedSocialMediaList.withIndex().any { (index, item) ->
                 index != currentEditingIndex && item.first.code == socialMedia.code
             }
         } else {
-            // When adding new, filter out all selected
             !selectedSocialMediaList.any { it.first.code == socialMedia.code }
         }
     }
 
-    // Filter social media items based on search query
     val filteredItems = if (searchQuery.isEmpty()) {
         availableItems
     } else {
@@ -1138,8 +1131,6 @@ fun SocialMediaSheetContent(
         )
 
         Spacer(Modifier.height(24.dp))
-
-        // Search field
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
@@ -1170,8 +1161,6 @@ fun SocialMediaSheetContent(
         )
 
         Spacer(Modifier.height(24.dp))
-
-        // Section header
         Text(
             stringResource(id = com.f19.l10n.R.string.mp_list_social_network),
             style = TextStyle(
@@ -1184,8 +1173,6 @@ fun SocialMediaSheetContent(
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
-
-        // Social media list
         if (filteredItems.isEmpty()) {
             Text(
                 text = stringResource(id = com.f19.l10n.R.string.mp_emty_search_social_network),
@@ -1219,11 +1206,7 @@ fun SocialMediaSheetContent(
             }
         }
 
-        Spacer(Modifier.height(24.dp))
-
-
-
-        Spacer(Modifier.height(48.dp))
+        Spacer(Modifier.height(64.dp))
     }
 }
 

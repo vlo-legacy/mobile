@@ -137,5 +137,8 @@
     <string name="mp_hometowm2">Quê quán</string>
     <string name="mp_subtitle_incognito_mode">Bạn có thể tìm kiếm và xem hồ sơ người khác mà không để lộ danh tính.</string>
     <string name="mp_emty_search_social_network">Không tìm thấy mạng xã hội nào</string>
+    <string name="mp_message_upload_image_success">Tải lên ảnh đại diện thành công</string>
+    <string name="mp_message_save_profile_success">Lưu hồ sơ thành công</string>
+    <string name="mp_enter_full_information">Vui lòng nhập đủ thông tin</string>
     <!--    End Permission Lock-->
 </resources>
