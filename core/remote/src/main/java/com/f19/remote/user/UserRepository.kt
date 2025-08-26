@@ -1,5 +1,6 @@
 package com.f19.remote.user
 
+import androidx.paging.PagingData
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
@@ -31,11 +32,12 @@ import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.UpdateAvatarResponse
 import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
-import com.f19.model.response.ViewerResponse
+import com.f19.model.response.Viewer
+import kotlinx.coroutines.flow.Flow
 import java.io.File
 
 interface UserRepository {
-//    suspend fun register(request: RegisterRequest): RegisterResponse
+    //    suspend fun register(request: RegisterRequest): RegisterResponse
     suspend fun login(request: LoginRequest): VerifyOtpResponse
     suspend fun register(request: LoginRequest): VerifyOtpResponse
     suspend fun resendOtp(request: LoginRequest): VerifyOtpResponse
@@ -57,8 +59,8 @@ interface UserRepository {
     suspend fun getSocialMedia(): SocialMediaResponse
     suspend fun updateAvatar(imageFile: File): UpdateAvatarResponse
     suspend fun updateUpdatePrivateMode(private: Boolean): UpdateAvatarResponse
-    suspend fun getViewedUser(page: Int, size: Int): ViewerResponse
-    suspend fun getSearchedUser(page: Int, pageSize: Int): ViewerResponse
+    fun getViewedUserPaginated(): Flow<PagingData<Viewer>>
+    fun getSearchedUserPaginated(): Flow<PagingData<Viewer>>
     suspend fun getBlackList(page: Int, size: Int): BlackListResponse
     suspend fun deleteItemBlackList(id: String): UpdateAvatarResponse
     suspend fun getListBank(page: Int, size: Int): GetListBankResponse
