@@ -18,6 +18,8 @@ import retrofit2.converter.scalars.ScalarsConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 import okhttp3.logging.HttpLoggingInterceptor
+import java.security.cert.X509Certificate
+import javax.net.ssl.*
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -38,7 +40,7 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideBaseUrl(): String {
-        return "https://api6-vlo.osdev.cloud/"
+        return "https://api.vlo.mobi/"
     }
 
     @Singleton
@@ -51,12 +53,28 @@ object NetworkModule {
             level = HttpLoggingInterceptor.Level.BODY // Luôn log header và body
         }
 
+        // Tạo TrustManager chấp nhận tất cả certificates (CHỈ CHO DEVELOPMENT)
+        val trustAllCerts = arrayOf<TrustManager>(object : X509TrustManager {
+            override fun checkClientTrusted(chain: Array<X509Certificate>, authType: String) {}
+            override fun checkServerTrusted(chain: Array<X509Certificate>, authType: String) {}
+            override fun getAcceptedIssuers(): Array<X509Certificate> = arrayOf()
+        })
+
+        // Tạo SSLContext với TrustManager
+        val sslContext = SSLContext.getInstance("TLS")
+        sslContext.init(null, trustAllCerts, java.security.SecureRandom())
+
+        // Tạo HostnameVerifier chấp nhận tất cả hostnames
+        val hostnameVerifier = HostnameVerifier { _, _ -> true }
+
         return OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor) // Log request/response
             .readTimeout(15, TimeUnit.SECONDS)
             .addInterceptor(authInterceptor)
             .addInterceptor(unauthorizedInterceptor)
             .connectTimeout(15, TimeUnit.SECONDS)
+            .sslSocketFactory(sslContext.socketFactory, trustAllCerts[0] as X509TrustManager)
+            .hostnameVerifier(hostnameVerifier)
             .build()
     }
 

@@ -1,10 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Cấu hình cho tất cả host -->
-    <base-config cleartextTrafficPermitted="false" />
-
-    <!-- Cho phép clear-text chỉ với host 192.168.24.101 -->
+    <!-- Cấu hình cơ bản - cho phép cả HTTP và HTTPS -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+    
+    <!-- Cấu hình đặc biệt cho api.vlo.mobi -->
     <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="true">192.168.24.101</domain>
+        <domain includeSubdomains="true">api.vlo.mobi</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+        <!-- Disable certificate validation -->
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </domain-config>
+    
+    <!-- Cấu hình cho tất cả domain - trust tất cả certificates -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">*</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
     </domain-config>
 </network-security-config>
