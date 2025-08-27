@@ -70,7 +70,10 @@ fun CallScreen(
     val uiController = rememberSystemUiController()
 
     SideEffect {
+        // Ẩn status bar và navigation bar để full screen
         uiController.setStatusBarColor(Color.Transparent, darkIcons = false)
+        uiController.setNavigationBarColor(Color.Transparent)
+        uiController.isSystemBarsVisible = false
     }
 
     LaunchedEffect(state.callState) {

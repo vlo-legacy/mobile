@@ -42,16 +42,20 @@ class CallService : InCallService() {
         call.registerCallback(callListener)
 
         val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
-        if (!powerManager.isInteractive || call.isOutgoing() || isScreenLocked || config.alwaysShowFullscreen) {
+        
+        // Luôn mở CallActivity full screen cho cuộc gọi đến
+        if (call.isOutgoing()) {
+            // Cuộc gọi đi: chỉ hiển thị notification
+            callNotificationManager.setupNotification()
+        } else {
+            // Cuộc gọi đến: luôn mở full screen
             try {
                 callNotificationManager.setupNotification(true)
                 startActivity(CallActivity.getStartIntent(this))
             } catch (e: Exception) {
-                // seems like startActivity can throw AndroidRuntimeException and ActivityNotFoundException, not yet sure when and why, lets show a notification
+                // Fallback: hiển thị notification nếu không thể mở activity
                 callNotificationManager.setupNotification()
             }
-        } else {
-            callNotificationManager.setupNotification()
         }
     }
 
