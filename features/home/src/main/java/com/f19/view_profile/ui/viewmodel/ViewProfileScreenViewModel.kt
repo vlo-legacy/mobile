@@ -5,6 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.provider.ContactsContract
 import android.provider.Telephony
 import android.util.Log
 import androidx.core.content.ContextCompat
@@ -413,6 +416,166 @@ class ViewProfileScreenViewModel @Inject constructor(
                 context.startActivity(chooser)
             } catch (e: Exception) {
                 Log.e("ViewProfileViewModel", "Error sharing phone number: ${e.message}")
+            }
+        }
+    }
+    
+    fun copyContactName() {
+        val contactName = state.value.dataViewProfile?.name ?: phoneNumber
+        if (contactName.isNotEmpty()) {
+            try {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clip = ClipData.newPlainText("Contact Name", contactName)
+                clipboard.setPrimaryClip(clip)
+                
+                _uiState.update { it.copy(success = "Đã sao chép tên liên hệ") }
+            } catch (e: Exception) {
+                Log.e("ViewProfileViewModel", "Error copying contact name: ${e.message}")
+                _uiState.update { it.copy(error = "Không thể sao chép tên liên hệ") }
+            }
+        }
+    }
+    
+    fun copyPhoneNumber() {
+        val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: phoneNumber
+        if (currentPhoneNumber.isNotEmpty()) {
+            try {
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clip = ClipData.newPlainText("Phone Number", currentPhoneNumber)
+                clipboard.setPrimaryClip(clip)
+                
+                _uiState.update { it.copy(success = "Đã sao chép số điện thoại") }
+            } catch (e: Exception) {
+                Log.e("ViewProfileViewModel", "Error copying phone number: ${e.message}")
+                _uiState.update { it.copy(error = "Không thể sao chép số điện thoại") }
+            }
+        }
+    }
+    
+    fun copyContactInfo() {
+        val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: phoneNumber
+        val contactName = state.value.dataViewProfile?.name ?: currentPhoneNumber
+        
+        if (currentPhoneNumber.isNotEmpty()) {
+            try {
+                val contactInfo = "Tên: $contactName\nSố điện thoại: $currentPhoneNumber"
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clip = ClipData.newPlainText("Contact Info", contactInfo)
+                clipboard.setPrimaryClip(clip)
+                
+                _uiState.update { it.copy(success = "Đã sao chép thông tin liên hệ") }
+            } catch (e: Exception) {
+                Log.e("ViewProfileViewModel", "Error copying contact info: ${e.message}")
+                _uiState.update { it.copy(error = "Không thể sao chép thông tin liên hệ") }
+            }
+        }
+    }
+    
+    fun deleteContactFromPhoneBook() {
+        val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: phoneNumber
+        
+        if (currentPhoneNumber.isNotEmpty()) {
+            viewModelScope.launch {
+                _uiState.update { it.copy(isLoading = true) }
+                
+                try {
+                    // Kiểm tra quyền truy cập danh bạ
+                    if (!hasContactsPermission()) {
+                        _uiState.update { 
+                            it.copy(
+                                isLoading = false, 
+                                error = "Cần quyền truy cập danh bạ để xóa liên hệ"
+                            ) 
+                        }
+                        return@launch
+                    }
+                    
+                    // Kiểm tra xem số có trong danh bạ không
+                    if (!context.isPhoneInContacts(currentPhoneNumber)) {
+                        _uiState.update { 
+                            it.copy(
+                                isLoading = false, 
+                                error = "Số điện thoại này không có trong danh bạ"
+                            ) 
+                        }
+                        return@launch
+                    }
+                    
+                    // Xóa liên hệ khỏi danh bạ
+                    val deleted = deleteContactByPhoneNumber(currentPhoneNumber)
+                    
+                    if (deleted) {
+                        // Cập nhật state sau khi xóa thành công
+                        _uiState.update { 
+                            it.copy(
+                                isLoading = false,
+                                isInContacts = false,
+                                success = "Đã xóa liên hệ khỏi danh bạ"
+                            ) 
+                        }
+                    } else {
+                        _uiState.update { 
+                            it.copy(
+                                isLoading = false, 
+                                error = "Không thể xóa liên hệ khỏi danh bạ"
+                            ) 
+                        }
+                    }
+                } catch (e: Exception) {
+                    Log.e("ViewProfileViewModel", "Error deleting contact: ${e.message}")
+                    _uiState.update { 
+                        it.copy(
+                            isLoading = false, 
+                            error = "Lỗi khi xóa liên hệ: ${e.message}"
+                        ) 
+                    }
+                }
+            }
+        }
+    }
+    
+    private fun hasContactsPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.WRITE_CONTACTS
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+    
+    private suspend fun deleteContactByPhoneNumber(phoneNumber: String): Boolean {
+        return withContext(Dispatchers.IO) {
+            try {
+                val uri = Uri.parse("content://com.android.contacts/contacts")
+                val selection = "${ContactsContract.CommonDataKinds.Phone.NUMBER} = ?"
+                val selectionArgs = arrayOf(phoneNumber)
+                
+                // Tìm contact ID dựa trên số điện thoại
+                val cursor = context.contentResolver.query(
+                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    arrayOf(ContactsContract.CommonDataKinds.Phone.CONTACT_ID),
+                    selection,
+                    selectionArgs,
+                    null
+                )
+                
+                cursor?.use { c ->
+                    if (c.moveToFirst()) {
+                        val contactId = c.getLong(c.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.Phone.CONTACT_ID))
+                        
+                        // Xóa contact
+                        val deleteUri = Uri.withAppendedPath(
+                            ContactsContract.Contacts.CONTENT_URI,
+                            contactId.toString()
+                        )
+                        
+                        val deletedRows = context.contentResolver.delete(deleteUri, null, null)
+                        return@withContext deletedRows > 0
+                    }
+                }
+                
+                return@withContext false
+            } catch (e: Exception) {
+                Log.e("ViewProfileViewModel", "Error in deleteContactByPhoneNumber: ${e.message}")
+                return@withContext false
             }
         }
     }

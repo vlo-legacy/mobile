@@ -117,15 +117,140 @@ fun Context.getContactInfo(phoneNumber: String): ContactInfo? {
     
     contentResolver.query(uri, projection, null, null, null).use { cursor ->
         if (cursor != null && cursor.moveToFirst()) {
+            val contactId = cursor.getLong(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup._ID))
+            
+            // Lấy thông tin chi tiết từ contact
+            val firstName = getContactFirstName(contactId)
+            val lastName = getContactLastName(contactId)
+            val countryCode = getContactCountryCode(contactId, phoneNumber)
+            val profileImageUri = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.PHOTO_URI))
+            
             return ContactInfo(
-                id = cursor.getLong(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup._ID)),
+                id = contactId,
                 name = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.DISPLAY_NAME)) ?: "",
                 phoneNumber = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.NUMBER)) ?: phoneNumber,
-                photoUri = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.PHOTO_URI)),
-                starred = cursor.getInt(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.STARRED)) == 1
+                photoUri = profileImageUri,
+                starred = cursor.getInt(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.STARRED)) == 1,
+                firstName = firstName,
+                lastName = lastName,
+                countryCode = countryCode,
             )
         }
         return null
+    }
+}
+
+/**
+ * Lấy firstName của contact
+ */
+private fun Context.getContactFirstName(contactId: Long): String? {
+    val uri = ContactsContract.Data.CONTENT_URI
+    val projection = arrayOf(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME)
+    val selection = "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?"
+    val selectionArgs = arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
+    
+    contentResolver.query(uri, projection, selection, selectionArgs, null).use { cursor ->
+        if (cursor != null && cursor.moveToFirst()) {
+            return cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME))
+        }
+    }
+    return null
+}
+
+/**
+ * Lấy lastName của contact
+ */
+private fun Context.getContactLastName(contactId: Long): String? {
+    val uri = ContactsContract.Data.CONTENT_URI
+    val projection = arrayOf(ContactsContract.CommonDataKinds.StructuredName.FAMILY_NAME)
+    val selection = "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?"
+    val selectionArgs = arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
+    
+    contentResolver.query(uri, projection, selection, selectionArgs, null).use { cursor ->
+        if (cursor != null && cursor.moveToFirst()) {
+            return cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.StructuredName.FAMILY_NAME))
+        }
+    }
+    return null
+}
+
+/**
+ * Lấy country code từ số điện thoại hoặc từ contact data
+ */
+private fun Context.getContactCountryCode(contactId: Long, phoneNumber: String): String? {
+    // Thử lấy country code từ số điện thoại trước
+    val phoneUtil = PhoneNumberUtil.getInstance()
+    try {
+        val phoneNumberProto = phoneUtil.parse(phoneNumber, "VN")
+        val countryCode = "+${phoneNumberProto.countryCode}"
+        return countryCode
+    } catch (e: NumberParseException) {
+        // Nếu không parse được, thử lấy từ contact data
+        val uri = ContactsContract.Data.CONTENT_URI
+        val projection = arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER)
+        val selection = "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?"
+        val selectionArgs = arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
+        
+        contentResolver.query(uri, projection, selection, selectionArgs, null).use { cursor ->
+            if (cursor != null && cursor.moveToFirst()) {
+                val fullNumber = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.Phone.NUMBER))
+                try {
+                    val phoneNumberProto = phoneUtil.parse(fullNumber, "VN")
+                    return "+${phoneNumberProto.countryCode}"
+                } catch (e: NumberParseException) {
+                    // Fallback: thử đoán country code từ số điện thoại
+                    return getCountryCodeFromNumber(phoneNumber)
+                }
+            }
+        }
+    }
+    return getCountryCodeFromNumber(phoneNumber)
+}
+
+/**
+ * Helper function để đoán country code từ số điện thoại
+ */
+private fun getCountryCodeFromNumber(phoneNumber: String): String {
+    return when {
+        phoneNumber.startsWith("+84") || phoneNumber.startsWith("84") -> "+84"
+        phoneNumber.startsWith("+1") || phoneNumber.startsWith("1") -> "+1"
+        phoneNumber.startsWith("+44") || phoneNumber.startsWith("44") -> "+44"
+        phoneNumber.startsWith("+33") || phoneNumber.startsWith("33") -> "+33"
+        phoneNumber.startsWith("+49") || phoneNumber.startsWith("49") -> "+49"
+        phoneNumber.startsWith("+39") || phoneNumber.startsWith("39") -> "+39"
+        phoneNumber.startsWith("+34") || phoneNumber.startsWith("34") -> "+34"
+        phoneNumber.startsWith("+81") || phoneNumber.startsWith("81") -> "+81"
+        phoneNumber.startsWith("+86") || phoneNumber.startsWith("86") -> "+86"
+        phoneNumber.startsWith("+91") || phoneNumber.startsWith("91") -> "+91"
+        phoneNumber.startsWith("+61") || phoneNumber.startsWith("61") -> "+61"
+        phoneNumber.startsWith("+55") || phoneNumber.startsWith("55") -> "+55"
+        phoneNumber.startsWith("+7") || phoneNumber.startsWith("7") -> "+7"
+        phoneNumber.startsWith("+82") || phoneNumber.startsWith("82") -> "+82"
+        phoneNumber.startsWith("+52") || phoneNumber.startsWith("52") -> "+52"
+        phoneNumber.startsWith("+31") || phoneNumber.startsWith("31") -> "+31"
+        phoneNumber.startsWith("+46") || phoneNumber.startsWith("46") -> "+46"
+        phoneNumber.startsWith("+41") || phoneNumber.startsWith("41") -> "+41"
+        phoneNumber.startsWith("+32") || phoneNumber.startsWith("32") -> "+32"
+        phoneNumber.startsWith("+47") || phoneNumber.startsWith("47") -> "+47"
+        phoneNumber.startsWith("+45") || phoneNumber.startsWith("45") -> "+45"
+        phoneNumber.startsWith("+48") || phoneNumber.startsWith("48") -> "+48"
+        phoneNumber.startsWith("+420") || phoneNumber.startsWith("420") -> "+420"
+        phoneNumber.startsWith("+36") || phoneNumber.startsWith("36") -> "+36"
+        phoneNumber.startsWith("+30") || phoneNumber.startsWith("30") -> "+30"
+        phoneNumber.startsWith("+351") || phoneNumber.startsWith("351") -> "+351"
+        phoneNumber.startsWith("+353") || phoneNumber.startsWith("353") -> "+353"
+        phoneNumber.startsWith("+358") || phoneNumber.startsWith("358") -> "+358"
+        phoneNumber.startsWith("+372") || phoneNumber.startsWith("372") -> "+372"
+        phoneNumber.startsWith("+371") || phoneNumber.startsWith("371") -> "+371"
+        phoneNumber.startsWith("+370") || phoneNumber.startsWith("370") -> "+370"
+        phoneNumber.startsWith("+421") || phoneNumber.startsWith("421") -> "+421"
+        phoneNumber.startsWith("+386") || phoneNumber.startsWith("386") -> "+386"
+        phoneNumber.startsWith("+385") || phoneNumber.startsWith("385") -> "+385"
+        phoneNumber.startsWith("+387") || phoneNumber.startsWith("387") -> "+387"
+        phoneNumber.startsWith("+389") || phoneNumber.startsWith("389") -> "+389"
+        phoneNumber.startsWith("+380") || phoneNumber.startsWith("380") -> "+380"
+        phoneNumber.startsWith("+375") || phoneNumber.startsWith("375") -> "+375"
+        else -> "+84" // Default to Vietnam
     }
 }
 

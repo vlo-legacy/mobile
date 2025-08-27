@@ -2,6 +2,10 @@ package com.f19.call.handler
 
 import android.app.KeyguardManager
 import android.content.Context
+import android.content.Intent
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.telecom.InCallService
@@ -22,13 +26,35 @@ import org.greenrobot.eventbus.EventBus
 
 class CallService : InCallService() {
 
+    companion object {
+        private const val TAG = "CallService123"
+        private const val REFRESH_DEBOUNCE_MS = 700L
+    }
+
+    private var lastRefreshPostUptime = 0L
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val refreshPostedForCycle = java.util.concurrent.atomic.AtomicBoolean(false)
+
     private val callNotificationManager by lazy { CallNotificationManager(this) }
+
+    private fun maybePostRefreshWhenIdle(reason: String, delayMs: Long = 400L) {
+        // Chờ chút để CallLog ghi xong
+        mainHandler.postDelayed({
+            if (CallManager.getPhoneState() == NoCall && refreshPostedForCycle.compareAndSet(false, true)) {
+                Log.d(TAG, "Posting RefreshCallLog (reason=$reason)")
+                EventBus.getDefault().post(Events.RefreshCallLog)
+            } else {
+                Log.d(TAG, "Skip RefreshCallLog (reason=$reason), state=${CallManager.getPhoneState()}, posted=${refreshPostedForCycle.get()}")
+            }
+        }, delayMs)
+    }
 
     private val callListener = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
             super.onStateChanged(call, state)
             if (state == Call.STATE_DISCONNECTED || state == Call.STATE_DISCONNECTING) {
                 callNotificationManager.cancelNotification()
+                maybePostRefreshWhenIdle(reason = "DISCONNECTED")
             } else {
                 callNotificationManager.setupNotification()
             }
@@ -37,6 +63,7 @@ class CallService : InCallService() {
 
     override fun onCallAdded(call: Call) {
         super.onCallAdded(call)
+        refreshPostedForCycle.set(false)
         CallManager.onCallAdded(call)
         CallManager.inCallService = this
         call.registerCallback(callListener)
@@ -57,9 +84,19 @@ class CallService : InCallService() {
 
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
+        Log.d(TAG, "onCallRemoved called for call: ${call.details.handle?.schemeSpecificPart}")
+
         call.unregisterCallback(callListener)
         val wasPrimaryCall = call == CallManager.getPrimaryCall()
         CallManager.onCallRemoved(call)
+
+        if (CallManager.getPhoneState() == NoCall) {
+            // Chỉ post 1 lần cho cả cycle
+            maybePostRefreshWhenIdle(reason = "onCallRemoved", delayMs = 200)
+        }
+
+        Log.d(TAG, "CallManager phone state after removal: ${CallManager.getPhoneState()}")
+
         if (CallManager.getPhoneState() == NoCall) {
             CallManager.inCallService = null
             callNotificationManager.cancelNotification()
@@ -82,7 +119,8 @@ class CallService : InCallService() {
             }
         }
 
-        EventBus.getDefault().post(Events.RefreshCallLog)
+        Log.d(TAG, "Posting RefreshCallLog event from onCallRemoved")
+//        EventBus.getDefault().post(Events.RefreshCallLog)
     }
 
     override fun onCallAudioStateChanged(audioState: CallAudioState?) {
@@ -92,8 +130,23 @@ class CallService : InCallService() {
         }
     }
 
+    override fun onUnbind(intent: Intent?): Boolean {
+        // Fallback #2: Telecom UNBIND_ICS (thấy rất rõ trong log của bạn) nhưng có thể không gọi onCallRemoved
+        // Thêm một phát refresh nhỏ (delay để CallLog kịp ghi)
+        if (CallManager.getPhoneState() == NoCall) {
+            // Chỉ post 1 lần cho cả cycle
+            maybePostRefreshWhenIdle(reason = "onCallRemoved", delayMs = 200)
+        }
+        return super.onUnbind(intent)
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         callNotificationManager.cancelNotification()
+
+        if (CallManager.getPhoneState() == NoCall) {
+            maybePostRefreshWhenIdle(reason = "onDestroy", delayMs = 600)
+        }
+        Log.d(TAG, "Service destroyed, posting RefreshCallLog event as fallback")
     }
 }

@@ -4,30 +4,45 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import android.content.Context
 import android.util.Log
+import com.f19.call.extensions.hasPhonePermissions
+import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.call.extensions.toDayCode
 import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.BlockedContactManager
+import com.f19.call.helpers.ContactsHelper
+import com.f19.call.helpers.MyContactsContentProvider
+import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.domain.usecase.contact.CreatePhoneReportUseCase
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
+import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
 import com.f19.local.repository.CallLogLocalRepository
+import com.f19.local.repository.ProfileLocalRepository
 import com.f19.filtered_call_list.ui.state.FilteredCallListState
+import com.f19.local.model.ProfileEntity
 import com.f19.phone.ui.state.ProfileLoadingState
+import com.f19.phone.ui.viewmodel.PhoneScreenProfileHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.text.ifEmpty
 
 @HiltViewModel
 class FilteredCallListViewModel @Inject constructor(
     private val callLogLocalRepository: CallLogLocalRepository,
+    private val profileLocalRepository: ProfileLocalRepository,
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
+    private val getProfilesBasicInfoUseCase: GetProfilesBasicInfoUseCase,
     private val context: Context
 ) : ViewModel() {
 
@@ -37,28 +52,95 @@ class FilteredCallListViewModel @Inject constructor(
     private val callLogManager = CallLogManager(context, callLogLocalRepository)
     private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase)
 
+    // Profile Helper để quản lý API calls với database integration
+    private val profileHelper = PhoneScreenProfileHelper(
+        coroutineScope = viewModelScope,
+        profileRepository = profileLocalRepository,
+        getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase
+    )
+
+    init {
+        loadAllContacts()
+        // Khởi tạo CallLogManager nếu có quyền
+        if (hasPhonePermissions()) {
+            initCallLog()
+        }
+        
+        // Setup observer cho profile API results
+        setupProfileApiObserver()
+        
+        // Setup observer cho profile database để đồng bộ data
+        observeProfileDatabase()
+    }
+
+    fun hasPhonePermissions(): Boolean {
+        return context.hasPhonePermissions()
+    }
+
+    /**
+     * Khởi tạo call log khi có đủ quyền
+     * Có thể gọi từ bên ngoài khi người dùng cấp quyền
+     */
+    fun initCallLogIfPermissionGranted() {
+        Log.d("FilteredCallListViewModel", "initCallLogIfPermissionGranted called")
+        Log.d("FilteredCallListViewModel", "hasPhonePermissions: ${hasPhonePermissions()}")
+        if (hasPhonePermissions()) {
+            Log.d("FilteredCallListViewModel", "Calling initCallLog()")
+            initCallLog()
+        } else {
+            Log.d("FilteredCallListViewModel", "No phone permissions, skipping initCallLog")
+        }
+    }
+
     fun setUpPage(page: String) {
         _state.update { it.copy(page = page) }
-        // Khởi tạo CallLogManager và lấy dữ liệu
-        initCallLogAndLoadFilteredData(page)
+        // Sử dụng CallLogManager để lấy dữ liệu đã được lọc
+        loadFilteredCallLogs(page)
     }
     
-    private fun initCallLogAndLoadFilteredData(page: String) {
+    /**
+     * Khởi tạo CallLogManager
+     */
+    fun initCallLog() {
+        callLogManager.initCallLog(_state.value.allRecentCalls, viewModelScope)
+    }
+    
+    /**
+     * Load dữ liệu cuộc gọi đã được lọc theo page
+     */
+    private fun loadFilteredCallLogs(page: String) {
         viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
-            
             try {
-                // Kiểm tra xem CallLogManager đã được sync chưa
-                if (!callLogManager.getSyncStatus()) {
-                    // Nếu chưa sync, khởi tạo CallLogManager
-                    callLogManager.initCallLog(emptyList(), viewModelScope)
-                    
-                    // Đợi một chút để CallLogManager hoàn thành việc sync
-                    delay(1000)
+                _state.update { it.copy(isLoading = true) }
+                
+                // Sử dụng CallLogManager để lấy dữ liệu đã được lọc
+                val filteredRecentCalls = callLogManager.getFilteredCallLogsByPage(page)
+                val filteredCalls = convertRecentCallsToCallLogItems(filteredRecentCalls)
+                
+                _state.update { 
+                    it.copy(
+                        allLogs = filteredCalls,
+                        allRecentCalls = filteredRecentCalls,
+                        isLoading = false
+                    ) 
                 }
                 
-                // Sau đó lấy dữ liệu đã được lọc
-                loadFilteredCallLogs(page)
+                // Sau khi call logs đã load, trigger merge với profile data
+                viewModelScope.launch {
+                    try {
+                        val profiles = profileLocalRepository.getAllProfiles().first()
+                        if (profiles.isNotEmpty() && filteredCalls.isNotEmpty()) {
+                            Log.d(
+                                "ProfileDB",
+                                "Call logs loaded, triggering merge with ${profiles.size} profiles"
+                            )
+                            mergeProfileDataWithCallLogs(profiles)
+                        }
+                    } catch (e: Exception) {
+                        Log.e("ProfileDB", "Error getting profiles for initial merge", e)
+                    }
+                }
+                
             } catch (e: Exception) {
                 _state.update { 
                     it.copy(
@@ -69,28 +151,27 @@ class FilteredCallListViewModel @Inject constructor(
             }
         }
     }
-
-    private fun loadFilteredCallLogs(page: String) {
-        viewModelScope.launch {
-            try {
-                // Sử dụng CallLogManager để lấy dữ liệu đã được lọc
-                val filteredRecentCalls = callLogManager.getFilteredCallLogsByPage(page)
-                val filteredCalls = convertRecentCallsToCallLogItems(filteredRecentCalls)
-                
-                _state.update { 
-                    it.copy(
-                        allLogs = filteredCalls,
-                        isLoading = false
-                    ) 
-                }
-            } catch (e: Exception) {
-                _state.update { 
-                    it.copy(
-                        error = e.message,
-                        isLoading = false
-                    ) 
-                }
-            }
+    
+    /**
+     * Filter call logs theo page hiện tại
+     */
+    private fun filterCallLogsByPage(page: String) {
+        val allRecentCalls = _state.value.allRecentCalls
+        val filteredRecentCalls = when (page) {
+            "outgoing" -> allRecentCalls.filter { it.type == 2 }
+            "incoming" -> allRecentCalls.filter { it.type == 1 }
+            "missed" -> allRecentCalls.filter { it.type == 3 }
+            "blocked" -> allRecentCalls.filter { it.type == 6 }
+            else -> allRecentCalls
+        }
+        
+        val filteredCalls = convertRecentCallsToCallLogItems(filteredRecentCalls)
+        
+        _state.update { 
+            it.copy(
+                allLogs = filteredCalls,
+                isLoading = false
+            ) 
         }
     }
     
@@ -106,7 +187,7 @@ class FilteredCallListViewModel @Inject constructor(
             // Thêm date header
             result.add(CallLogItem.Date(calls.first().startTS, dayCode))
             
-            // Thêm các cuộc gọi trong ngày
+            // Thêm các cuộc gọi trong ngày (đã được nhóm theo phone number)
             calls.forEach { recentCall ->
                 result.add(recentCall)
             }
@@ -124,7 +205,7 @@ class FilteredCallListViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 // Sử dụng CallLogManager để refresh dữ liệu
-                callLogManager.refreshCallLog(true, emptyList(), viewModelScope)
+                callLogManager.refreshCallLog(true, _state.value.allRecentCalls, viewModelScope)
                 
                 // Đợi một chút để CallLogManager hoàn thành việc refresh
                 delay(1000)
@@ -252,7 +333,7 @@ class FilteredCallListViewModel @Inject constructor(
                 
                 val currentPage = _state.value.page
                 
-                // Xóa các cuộc gọi đã chọn
+                // Sử dụng CallLogManager để xóa các cuộc gọi đã chọn
                 callLogManager.deleteRecentCalls(_state.value.selectedItems.toList()) {
                     Log.d("FilteredCallListViewModel", "Successfully deleted selected calls")
                     _state.update { it.copy(isLoading = false) }
@@ -278,7 +359,7 @@ class FilteredCallListViewModel @Inject constructor(
                 
                 val currentPage = _state.value.page
                 
-                // Xóa tất cả cuộc gọi theo page hiện tại
+                // Sử dụng CallLogManager để xóa tất cả cuộc gọi theo page
                 callLogManager.deleteAllCallsByPage(_state.value.page) {
                     Log.d("FilteredCallListViewModel", "Successfully deleted all calls for page: ${_state.value.page}")
                     _state.update { it.copy(isLoading = false) }
@@ -290,6 +371,276 @@ class FilteredCallListViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e("FilteredCallListViewModel", "Error deleting all calls", e)
                 _state.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    fun showDefaultSimSelection() {
+        // Hiển thị CallUiHandle dialog để cài đặt sim mặc định
+        _state.update { 
+            it.copy(
+                showCallUiHandle = true,
+                phoneNumber = "" // Không cần số điện thoại cho việc cài đặt sim mặc định
+            ) 
+        }
+    }
+
+    fun hideCallUiHandle() {
+        _state.update { 
+            it.copy(
+                showCallUiHandle = false,
+                phoneNumber = ""
+            ) 
+        }
+    }
+
+    // Dial Pad functions
+    fun updateSearchPhoneNumber(newNumber: String) {
+        _state.update { it.copy(searchPhoneNumber = newNumber) }
+        // Tìm kiếm contact khi số điện thoại thay đổi
+        searchContacts(newNumber)
+    }
+
+    fun clearSearchPhoneNumber() {
+        _state.update { it.copy(searchPhoneNumber = "") }
+        searchContacts("")
+    }
+
+    fun onDialPadKeyPress(digit: String) {
+        val currentNumber = _state.value.searchPhoneNumber
+        val newNumber = currentNumber + digit
+        updateSearchPhoneNumber(newNumber)
+    }
+
+    fun onDialPadDelete() {
+        val currentNumber = _state.value.searchPhoneNumber
+        if (currentNumber.isNotEmpty()) {
+            val newNumber = currentNumber.dropLast(1)
+            updateSearchPhoneNumber(newNumber)
+        }
+    }
+
+    fun onDialPadCall() {
+        val phoneNumber = _state.value.searchPhoneNumber
+        if (phoneNumber.isNotEmpty()) {
+            callHandle(phoneNumber)
+        }
+    }
+
+    fun onDialPadAddContact() {
+        // TODO: Implement add contact functionality
+        // Có thể navigate đến màn hình thêm contact
+    }
+
+    fun onDialPadDismiss() {
+        _state.update { it.copy(showDialPad = false) }
+    }
+
+    fun showDialPad() {
+        _state.update { it.copy(showDialPad = true) }
+    }
+
+    fun searchContacts(query: String) {
+        val cleanedQuery = query.replace(" ", "")
+        val matches = if (cleanedQuery.isBlank()) {
+            emptyList()
+        } else {
+            _state.value.allContacts.filter { contact ->
+                contact.phoneNumbers.any { phone ->
+                    phone.value.contains(cleanedQuery)
+                }
+            }
+        }
+        _state.update { it.copy(matchingContacts = matches) }
+    }
+
+    fun loadAllContacts() {
+        val privateCursor =
+            context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+        ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
+            val allContacts = contacts
+
+            if (SMT_PRIVATE !in context.baseConfig.ignoredContactSources) {
+                val privateContacts = MyContactsContentProvider.getContacts(context, privateCursor)
+                if (privateContacts.isNotEmpty()) {
+                    allContacts.addAll(privateContacts)
+                    allContacts.sort()
+                }
+            }
+
+            _state.update { it.copy(allContacts = allContacts) }
+
+        }
+    }
+
+    /**
+     * Xử lý khi call log item được hiển thị - trigger profile loading
+     */
+    fun onCallLogItemVisible(phoneNumber: String) {
+        // Sử dụng ProfileHelper để load profile data từ server
+        profileHelper.addPhoneNumberToQueue(phoneNumber)
+    }
+
+    private fun setupProfileApiObserver() {
+        viewModelScope.launch {
+            profileHelper.apiResultFlow.collect { result ->
+                when (result) {
+                    is PhoneScreenProfileHelper.ApiResult.Loading -> {
+                        updateProfileLoadingState(result.phoneNumber, ProfileLoadingState.LOADING)
+                        Log.d("ProfileAPI", "Loading profile for: ${result.phoneNumber}")
+                    }
+
+                    is PhoneScreenProfileHelper.ApiResult.Success -> {
+                        updateProfileLoadingState(result.phoneNumber, ProfileLoadingState.SUCCESS)
+                        Log.d(
+                            "ProfileAPI",
+                            "Success profile for: ${result.phoneNumber}, data: ${result.data}"
+                        )
+
+                        // Profile data đã được lưu vào database trong ProfileHelper
+                        // observeProfileDatabase() sẽ tự động trigger merge
+                    }
+
+                    is PhoneScreenProfileHelper.ApiResult.Error -> {
+                        updateProfileLoadingState(result.phoneNumber, ProfileLoadingState.ERROR)
+                        Log.e(
+                            "ProfileAPI",
+                            "Error profile for: ${result.phoneNumber}, error: ${result.error}"
+                        )
+                    }
+
+                    is PhoneScreenProfileHelper.ApiResult.Timeout -> {
+                        updateProfileLoadingState(result.phoneNumber, ProfileLoadingState.TIMEOUT)
+                        Log.w("ProfileAPI", "Timeout profile for: ${result.phoneNumber}")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun updateProfileLoadingState(phoneNumber: String, state: ProfileLoadingState) {
+        _state.update { currentState ->
+            val updatedStates = currentState.profileLoadingStates.toMutableMap()
+            updatedStates[phoneNumber] = state
+            currentState.copy(profileLoadingStates = updatedStates)
+        }
+    }
+    /**
+     * Merge profile data với call logs để cập nhật thông tin hiển thị
+     */
+    private fun mergeProfileDataWithCallLogs(profiles: List<ProfileEntity>) {
+        viewModelScope.launch(Dispatchers.Default) {
+            try {
+                val currentAllLogs = _state.value.allLogs
+                if (currentAllLogs.isEmpty()) {
+                    Log.d("ProfileDB", "No call logs to merge with")
+                    return@launch
+                }
+
+                val profileMap = profiles.associateBy { it.phoneNumber }
+                Log.d(
+                    "ProfileDB",
+                    "Merging ${profiles.size} profiles with ${currentAllLogs.size} call log items"
+                )
+
+                val startTime = System.currentTimeMillis()
+                var mergedCount = 0
+
+                val updatedAllLogs = currentAllLogs.map { callLogItem ->
+                    when (callLogItem) {
+                        is RecentCall -> {
+                            val profile = profileMap[callLogItem.phoneNumber]
+                            if (profile != null) {
+                                mergedCount++
+
+                                // Helper function để merge profile data
+                                fun mergeCallWithProfile(
+                                    call: RecentCall,
+                                    profileData: ProfileEntity
+                                ): RecentCall {
+                                    return call.copy(
+                                        name = if (call.name.isBlank() || call.name == call.phoneNumber) {
+                                            profileData.name ?: call.name
+                                        } else {
+                                            call.name
+                                        },
+                                        photoUri = if (call.photoUri.isNullOrBlank()) {
+                                            profileData.avatarUrl ?: call.photoUri
+                                        } else {
+                                            call.photoUri
+                                        },
+                                        profileUri = if (profileData.avatarUrl != null) {
+                                            profileData.avatarUrl
+                                        } else null,
+                                        classification = profileData.classification,
+                                        userId = profileData.userId
+                                    )
+                                }
+
+                                // Merge main call
+                                val updatedCall = mergeCallWithProfile(callLogItem, profile)
+
+                                // Merge grouped calls nếu có (chỉ merge những call cùng phone number)
+                                val updatedGroupedCalls =
+                                    updatedCall.groupedCalls?.map { groupedCall ->
+                                        if (groupedCall.phoneNumber == callLogItem.phoneNumber) {
+                                            mergeCallWithProfile(groupedCall, profile)
+                                        } else {
+                                            groupedCall
+                                        }
+                                    }?.toMutableList()
+
+                                updatedCall.copy(groupedCalls = updatedGroupedCalls)
+                            } else {
+                                callLogItem
+                            }
+                        }
+
+                        else -> callLogItem // CallLogItem.Date không cần update
+                    }
+                }
+
+                val endTime = System.currentTimeMillis()
+                Log.d("ProfileDB", "Merged $mergedCount call logs in ${endTime - startTime}ms")
+
+                // Cập nhật state trên Main thread
+                withContext(Dispatchers.Main) {
+                    _state.update { currentState ->
+                        val updatedRecentCalls = updatedAllLogs.filterIsInstance<RecentCall>()
+                        currentState.copy(
+                            allLogs = updatedAllLogs,
+                            allRecentCalls = updatedRecentCalls
+                        )
+                    }
+                }
+
+                Log.d("ProfileDB", "Successfully merged profile data with call logs")
+
+            } catch (e: Exception) {
+                Log.e("ProfileDB", "Error merging profile data with call logs", e)
+            }
+        }
+    }
+
+    /**
+     * Observe profile database để đồng bộ data
+     */
+    private fun observeProfileDatabase() {
+        viewModelScope.launch {
+            profileLocalRepository.getAllProfiles().collect { profiles ->
+                Log.d("ProfileDB", "Profile database changed: ${profiles.size} profiles")
+
+                // Chỉ merge nếu đã có call logs để tránh merge với empty list
+                val currentAllLogs = _state.value.allLogs
+                if (currentAllLogs.isNotEmpty()) {
+                    // Merge profile data với current allLogs
+                    mergeProfileDataWithCallLogs(profiles)
+                } else {
+                    Log.d(
+                        "ProfileDB",
+                        "Call logs not ready yet, skipping merge. Will merge when call logs are loaded."
+                    )
+                }
             }
         }
     }

@@ -133,7 +133,7 @@ fun AnimatedSearchField(
                         ) {
                             SearchMenuItem(
                                 icon = R.drawable.ic_outgoing_call, // mũi tên lên xanh
-                                text = "Cuộc gọi đi"
+                                text = "Cuộc gọi đi",
                             ) { onMenuAction(SearchMenuAction.Outgoing); menuExpanded = false }
 
                             SearchMenuItem(
@@ -191,7 +191,8 @@ fun AnimatedSearchField(
 fun SearchMenuItem(
     icon: Int,
     text: String,
-    onClick: () -> Unit
+    iconColor: Color = Color.Unspecified,
+    onClick: () -> Unit,
 ) {
     androidx.compose.material3.DropdownMenuItem(
         leadingIcon = {
@@ -199,7 +200,7 @@ fun SearchMenuItem(
                 painter = painterResource(icon),
                 contentDescription = null,
                 modifier = Modifier.size(24.dp),
-                tint = Color.Unspecified
+                tint = iconColor
             )
         },
         text = {

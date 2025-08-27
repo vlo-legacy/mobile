@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
@@ -35,6 +36,10 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,12 +53,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.PopupProperties
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.f19.common.constants.Destination
@@ -61,6 +70,8 @@ import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.call_ui_handle.view.CallUiHandle
+import com.f19.designsystem.components.textfield.SearchMenuAction
+import com.f19.designsystem.components.textfield.SearchMenuItem
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.typeCode
 import com.f19.view_profile.ui.view.components.CallHistorySection
@@ -130,19 +141,83 @@ fun ViewProfileScreen(
     var showSetPrivateNameSheet by remember { mutableStateOf(false) }
     var privateName by remember { mutableStateOf("Trần Quang Nam") }
     val sheetState = rememberModalBottomSheetState()
+    var menuExpanded by remember { mutableStateOf(false) }
+
+    // State để quản lý dialog xác nhận xóa liên hệ
+    var showDeleteContactConfirmDialog by remember { mutableStateOf(false) }
 
     @DrawableRes val bgRes = when (type) {
         0, 1 -> R.drawable.bg_strange_profile
-        2, 3, 4 -> R.drawable.bg_profile_spam
+        2, 3, 4, 5 -> R.drawable.bg_profile_spam
         else -> R.drawable.bg_strange_profile
     }
 
     @DrawableRes val avatarRes = when (type) {
         0, 1 -> R.drawable.ic_call_test
-        2, 3, 4 -> R.drawable.view_profile_spam
+        2, 3, 4, 5 -> R.drawable.view_profile_spam
         else -> R.drawable.ic_call_test
     }
     LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+        // Dialog xác nhận xóa liên hệ
+        if (showDeleteContactConfirmDialog) {
+            AlertDialog(
+                onDismissRequest = { showDeleteContactConfirmDialog = false },
+                shape = RoundedCornerShape(16.dp),
+                containerColor = Color.White,
+                tonalElevation = 8.dp,
+                title = {
+                    Text(
+                        text = "Xóa liên hệ",
+                        style = TextStyle(
+                            fontSize = 16.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFF333333)
+                        )
+                    )
+                },
+                text = {
+                    Text(
+                        text = "Bạn có chắc chắn muốn xóa liên hệ này khỏi danh bạ?",
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xB2000000)
+                        )
+                    )
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            viewModel.deleteContactFromPhoneBook()
+                            showDeleteContactConfirmDialog = false
+                        },
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = Color(0xFFE23744),
+                            containerColor = Color(0x33E23744)
+                        ),
+                        shape = RoundedCornerShape(100.dp)
+                    ) {
+                        Text("Xóa")
+                    }
+                },
+                dismissButton = {
+                    OutlinedButton(
+                        onClick = { showDeleteContactConfirmDialog = false },
+                        shape = RoundedCornerShape(100.dp),
+                        border = BorderStroke(1.dp, Color(0xB2333333)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = Color(0xB2333333),
+                            containerColor = Color(0xFFFFFFFF)
+                        )
+                    ) {
+                        Text("Hủy")
+                    }
+                }
+            )
+        }
+
         Scaffold(
             contentWindowInsets = WindowInsets(0, 0, 0, 0)
         ) { innerPadding ->
@@ -204,13 +279,151 @@ fun ViewProfileScreen(
                                 textAlign = TextAlign.Center,
                             )
                         )
-                        IconButton(onClick = { /* more */ }) {
-                            Icon(
-                                Icons.Default.MoreVert,
-                                contentDescription = "More",
-                                tint = Color.White
-                            )
+//                        Box(){
+//                            DropdownMenu(
+//                                containerColor = Color.White,
+//                                expanded = menuExpanded,
+//                                onDismissRequest = { menuExpanded = false },
+//                                // đẩy nhẹ xuống cho đúng vị trí
+//                                offset = DpOffset(x = 0.dp, y = 0.dp)
+//                            ) {
+//                                SearchMenuItem(
+//                                    icon = R.drawable.ic_share_3, // mũi tên lên xanh
+//                                    text = "Chia sẻ"
+//                                ) { menuExpanded = false }
+//
+//                                SearchMenuItem(
+//                                    icon = R.drawable.ic_edit_2, // mũi tên xuống xanh
+//                                    text = "Chỉnh sửa"
+//                                ) { menuExpanded = false }
+//
+//                                SearchMenuItem(
+//                                    icon = R.drawable.ic_copy_message, // tick đỏ
+//                                    text = "Sao chép tên"
+//                                ) { menuExpanded = false }
+//
+//                                SearchMenuItem(
+//                                    icon = R.drawable.ic_web_search, // biển cấm
+//                                    text = "Tìm kiếm trang web"
+//                                ) { menuExpanded = false }
+//
+//                                SearchMenuItem(
+//                                    icon = R.drawable.ic_copy_message,  // thùng rác
+//                                    text = "Sao chép số điện thoại"
+//                                ) { menuExpanded = false }
+//
+//                                SearchMenuItem(
+//                                    icon = R.drawable.ic_copy_message, // SIM
+//                                    text = "Sao chép liên hệ"
+//                                ) { menuExpanded = false }
+//                                SearchMenuItem(
+//                                    icon = R.drawable.ic_delete_user, // SIM
+//                                    text = "Xóa bỏ liên hệ"
+//                                ) { menuExpanded = false }
+//                            }
+//                            IconButton(onClick = { menuExpanded = true }) {
+//                                Icon(
+//                                    Icons.Default.MoreVert,
+//                                    contentDescription = "More",
+//                                    tint = Color.White
+//                                )
+//                            }
+//                        }
+                        Box {
+                            var anchorHeightPx by remember { mutableStateOf(0) }
+                            val density = LocalDensity.current
+
+                            IconButton(
+                                modifier = Modifier
+                                    .onGloballyPositioned { anchorHeightPx = it.size.height },
+                                onClick = { menuExpanded = true }
+                            ) {
+                                Icon(
+                                    Icons.Default.MoreVert,
+                                    contentDescription = "More",
+                                    tint = Color.White
+                                )
+                            }
+
+                            DropdownMenu(
+                                containerColor = Color.White,
+                                expanded = menuExpanded,
+                                onDismissRequest = { menuExpanded = false },
+                                // đè lên IconButton: đẩy menu lên bằng chính chiều cao của nút
+                                offset = DpOffset(
+                                    x = 0.dp,
+                                    y = with(density) { -anchorHeightPx.toDp() }
+                                ),
+                                properties = PopupProperties(clippingEnabled = false)
+                            ) {
+                                SearchMenuItem(
+                                    R.drawable.ic_share_3,
+                                    "Chia sẻ",
+                                    iconColor = Color.Black
+                                ) {
+                                    viewModel.sharePhoneNumber()
+                                    menuExpanded = false
+                                }
+                                if (state.isInContacts) SearchMenuItem(
+                                    R.drawable.ic_edit_2,
+                                    "Chỉnh sửa",
+                                    iconColor = Color.Black
+                                ) {
+                                    menuExpanded = false
+                                    navController.navigate(
+                                        Destination.EditContact.withArgs(
+                                            state.dataInContact?.phoneNumber ?: "",
+                                            state.dataInContact?.name ?: "",
+                                            ""
+                                        )
+                                    )
+                                }
+                                SearchMenuItem(
+                                    R.drawable.ic_copy_message,
+                                    "Sao chép tên",
+                                    iconColor = Color.Black
+                                ) {
+                                    viewModel.copyContactName()
+                                    menuExpanded = false
+                                }
+                                SearchMenuItem(
+                                    R.drawable.ic_web_search,
+                                    "Tìm kiếm trang web",
+                                    iconColor = Color.Black
+                                ) {
+                                    viewModel.searchPhoneOnWeb()
+                                    menuExpanded = false
+                                }
+                                SearchMenuItem(
+                                    R.drawable.ic_copy_message,
+                                    "Sao chép số điện thoại",
+                                    iconColor = Color.Black
+                                ) {
+                                    viewModel.copyPhoneNumber()
+                                    menuExpanded = false
+                                }
+                                SearchMenuItem(
+                                    R.drawable.ic_copy_message,
+                                    "Sao chép liên hệ",
+                                    iconColor = Color.Black
+                                ) {
+                                    viewModel.copyContactInfo()
+                                    menuExpanded = false
+                                }
+                                // Chỉ hiển thị nút "Xóa bỏ liên hệ" khi số có trong danh bạ
+                                if (state.isInContacts) {
+                                    SearchMenuItem(
+                                        R.drawable.ic_delete_user,
+                                        "Xóa bỏ liên hệ",
+                                        iconColor = Color.Black
+                                    ) {
+                                        showDeleteContactConfirmDialog = true
+                                        menuExpanded = false
+                                    }
+                                }
+                            }
                         }
+
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Box(
@@ -382,7 +595,8 @@ fun ViewProfileScreen(
                                                 } else {
                                                     viewModel.createBlockedVloContact(
                                                         phone = phoneNumber,
-                                                        name = state.dataInContact?.name ?: state.dataViewProfile?.name ?: "UK"
+                                                        name = state.dataInContact?.name
+                                                            ?: state.dataViewProfile?.name ?: "UK"
 
                                                     )
 
@@ -492,8 +706,13 @@ fun ViewProfileScreen(
                                         Row(
                                             modifier = Modifier
                                                 .padding(horizontal = 20.dp)
-                                                .fillMaxWidth().clickable{
-                                                    navController.navigate(Destination.AddContact.withArgs(phoneNumber))
+                                                .fillMaxWidth()
+                                                .clickable {
+                                                    navController.navigate(
+                                                        Destination.AddContact.withArgs(
+                                                            phoneNumber
+                                                        )
+                                                    )
                                                 },
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             verticalAlignment = Alignment.CenterVertically

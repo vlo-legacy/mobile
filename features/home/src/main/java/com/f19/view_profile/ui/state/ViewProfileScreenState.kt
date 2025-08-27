@@ -28,7 +28,8 @@ enum class ProfileType(val code: Int) {
     NORMAL(1),
     WARNING(2),
     SPAM(3),
-    SCAM(4);
+    SCAM(4),
+    ADVERTISING(5);
 
     companion object {
         /** Chuyển chuỗi (ignoreCase) → enum, mặc định UNKNOWN */

@@ -81,7 +81,7 @@ import javax.inject.Inject
 import kotlin.collections.firstOrNull
 import kotlin.collections.map
 import kotlin.coroutines.resume
-import kotlin.coroutines.suspendCoroutine
+
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import androidx.core.net.toUri
@@ -349,7 +349,7 @@ class PhoneScreenViewModel @Inject constructor(
             callLogLocalRepository.getAllCallLogs().collect { callLogEntities ->
                 val recentCalls = callLogEntities.map { entity ->
                     RecentCall(
-                        id = entity.id.toInt(),
+                        id = entity.recentCallId.toInt(),
                         phoneNumber = entity.phoneNumber,
                         name = entity.name,
                         photoUri = entity.photoUri,
@@ -416,79 +416,8 @@ class PhoneScreenViewModel @Inject constructor(
      * Xử lý cuộc gọi mới từ EventBus
      */
     fun handleNewCallFromEventBus() {
-        viewModelScope.launch {
-            try {
-                Log.d("CallLogDB", "Handling new call from EventBus")
-
-                // Lấy cuộc gọi mới nhất từ device (chỉ lấy 5 cuộc gọi gần nhất)
-                val queryCount = 5
-                val existingRecentCalls = _uiState.value.allLogs.filterIsInstance<RecentCall>()
-
-                // Sử dụng suspendCoroutine để xử lý callback-based functions
-                val latestCall = suspendCoroutine<RecentCall?> { continuation ->
-                    if (context.config.groupSubsequentCalls) {
-                        recentsHelper.getGroupedRecentCalls(
-                            existingRecentCalls,
-                            queryCount
-                        ) { calls ->
-                            val result = calls.firstOrNull()
-                            continuation.resume(result)
-                        }
-                    } else {
-                        recentsHelper.getRecentCalls(existingRecentCalls, queryCount) { calls ->
-                            val groupedCalls = groupCallsByDay(calls)
-                            val result = groupedCalls.firstOrNull()
-                            continuation.resume(result)
-                        }
-                    }
-                }
-
-                if (latestCall != null) {
-                    processSingleNewCall(latestCall)
-                } else {
-                    Log.d("CallLogDB", "No recent calls found from device")
-                }
-
-            } catch (e: Exception) {
-                Log.e("CallLogDB", "Error handling new call from EventBus", e)
-            }
-        }
-    }
-
-    /**
-     * Xử lý một cuộc gọi mới duy nhất
-     */
-    private suspend fun processSingleNewCall(newCall: RecentCall) {
-        try {
-            Log.d(
-                "CallLogDB",
-                "Processing single new call: ${newCall.phoneNumber} at ${newCall.startTS}"
-            )
-
-            // Lấy ngày hôm nay (00:00:00)
-            val today = java.time.LocalDate.now()
-            val todayStart =
-                today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val todayEnd =
-                today.plusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()
-                    .toEpochMilli()
-
-            // Kiểm tra xem đã có cuộc gọi của số này trong ngày hôm nay chưa
-//            val existingCallToday = callLogLocalRepository.getCallLogByPhoneAndDate(
-//                newCall.phoneNumber, todayStart, todayEnd
-//            )
-            val mainCallEntity = createCallLogEntity(newCall)
-//            val groupedCallEntity = createCallLogEntity(newCall)
-//
-////                val callEntityWithGrouped = mainCallEntity.copy(
-////                    groupedCalls = listOf(groupedCallEntity)
-////                )
-
-            callLogLocalRepository.insertCallLog(mainCallEntity)
-
-        } catch (e: Exception) {
-            Log.e("CallLogDB", "Error processing single new call", e)
-        }
+        val existingRecentCalls = _uiState.value.allLogs.filterIsInstance<RecentCall>()
+        callLogManager.handleNewCallFromEventBus(existingRecentCalls, viewModelScope)
     }
 
     fun unblockPhone() {
@@ -974,5 +903,92 @@ class PhoneScreenViewModel @Inject constructor(
 
     fun onCallUiHandleDismiss() {
         _uiState.update { it.copy(showCallUiHandle = false) }
+    }
+
+    /**
+     * Hiển thị CallUiHandle dialog để cài đặt sim mặc định
+     */
+    fun showDefaultSimSelection() {
+        _uiState.update { 
+            it.copy(
+                showCallUiHandle = true,
+                phoneNumber = "" // Không cần số điện thoại cho việc cài đặt sim mặc định
+            ) 
+        }
+    }
+
+    /**
+     * Xóa các cuộc gọi được chọn
+     */
+    fun deleteSelectedCalls() {
+        viewModelScope.launch {
+            try {
+                Log.d("PhoneScreenViewModel", "Deleting ${_selectedItems.value.size} selected calls")
+                
+                _uiState.update { it.copy(isLoading = true) }
+                
+                // Chỉ xóa khi đang ở Seg.ALL và có cuộc gọi được chọn
+                if (_uiState.value.selectedSegment == Seg.ALL && _selectedItems.value.isNotEmpty()) {
+                    // Sử dụng CallLogManager để xóa các cuộc gọi đã chọn
+                    callLogManager.deleteRecentCalls(_selectedItems.value.toList()) {
+                        Log.d("PhoneScreenViewModel", "Successfully deleted selected calls")
+                        _uiState.update { it.copy(isLoading = false) }
+                        
+                        // Clear selection sau khi xóa thành công
+                        clearSelection()
+                        
+                        // Reload dữ liệu sau khi xóa thành công
+                        // Dữ liệu sẽ tự động được cập nhật thông qua observeCallLogsFromDatabase
+                    }
+                } else {
+                    Log.d("PhoneScreenViewModel", "No calls selected or not in Seg.ALL")
+                    _uiState.update { it.copy(isLoading = false) }
+                }
+                
+            } catch (e: Exception) {
+                Log.e("PhoneScreenViewModel", "Error deleting selected calls", e)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    /**
+     * Xóa tất cả cuộc gọi trong Seg.ALL
+     */
+    fun deleteAllCalls() {
+        viewModelScope.launch {
+            try {
+                Log.d("PhoneScreenViewModel", "Deleting all calls for Seg.ALL")
+                
+                _uiState.update { it.copy(isLoading = true) }
+                
+                // Chỉ xóa tất cả cuộc gọi (không phân biệt type) khi đang ở Seg.ALL
+                if (_uiState.value.selectedSegment == Seg.ALL) {
+                    // Lấy tất cả cuộc gọi từ allLogs
+                    val allRecentCalls = _uiState.value.allLogs.filterIsInstance<RecentCall>()
+                    
+                    if (allRecentCalls.isNotEmpty()) {
+                        // Sử dụng CallLogManager để xóa tất cả cuộc gọi
+                        callLogManager.deleteRecentCalls(allRecentCalls) {
+                            Log.d("PhoneScreenViewModel", "Successfully deleted all calls")
+                            _uiState.update { it.copy(isLoading = false) }
+                            
+                            // Reload dữ liệu sau khi xóa thành công
+                            // Dữ liệu sẽ tự động được cập nhật thông qua observeCallLogsFromDatabase
+                        }
+                    } else {
+                        Log.d("PhoneScreenViewModel", "No calls to delete")
+                        _uiState.update { it.copy(isLoading = false) }
+                    }
+                } else {
+                    Log.d("PhoneScreenViewModel", "Not in Seg.ALL, skipping delete all calls")
+                    _uiState.update { it.copy(isLoading = false) }
+                }
+                
+            } catch (e: Exception) {
+                Log.e("PhoneScreenViewModel", "Error deleting all calls", e)
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
     }
 }

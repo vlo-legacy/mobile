@@ -14,13 +14,15 @@ fun SimSelectionDialog(
     phoneNumber: String,
     currentDefaultSim: Int,
     onDismiss: () -> Unit,
-    onConfirm: (chosenSim: Int, setDefault: Boolean) -> Unit
+    onConfirm: (chosenSim: Int, setDefault: Boolean) -> Unit,
+    onSetDefaultOnly: ((simIndex: Int) -> Unit)? = null,
 ) {
     CommonSimSelectionDialog(
         simAccounts = simAccounts,
         phoneNumber = phoneNumber,
         currentDefaultSim = currentDefaultSim,
         onDismiss = onDismiss,
-        onConfirm = onConfirm
+        onConfirm = onConfirm,
+        onSetDefaultOnly = onSetDefaultOnly,
     )
 }

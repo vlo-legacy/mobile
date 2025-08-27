@@ -2,10 +2,8 @@ package com.f19.filtered_call_list.ui.view
 
 import android.os.Build
 import androidx.annotation.RequiresApi
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,47 +14,46 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material.TextFieldDefaults
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material.BottomSheetScaffold
+import androidx.compose.material.BottomSheetValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material.TextField
+import androidx.compose.material.rememberBottomSheetScaffoldState
+import androidx.compose.material.rememberBottomSheetState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.DisposableEffect
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -73,16 +70,19 @@ import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.action_bar.ContextualActionBar
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.designsystem.components.textfield.SearchMenuAction
 import com.f19.designsystem.components.textfield.SearchMenuItem
+import com.f19.diler_screen.ui.view.compose.DialPad
+import com.f19.diler_screen.ui.view.compose.DialerContactCard
 import com.f19.filtered_call_list.ui.viewmodel.FilteredCallListViewModel
 import com.f19.phone.ui.state.ProfileLoadingState
 import com.f19.phone.ui.view.component.ConfirmBlockDialog
 import com.f19.phone.ui.view.component.call_log.CallLogItemCard
-import com.f19.report_phone.ui.event.ReportPhoneEvent
-import com.f19.report_phone.ui.viewmodel.ReportPhoneViewModel
 import com.f19.resource.R
 import fzPoppins
+import org.greenrobot.eventbus.EventBus
+import org.greenrobot.eventbus.Subscribe
+import org.greenrobot.eventbus.ThreadMode
+import com.f19.call.model.Events
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,6 +102,13 @@ fun FilteredCallListScreen(
     }
 
     var showConfirmDialog by remember { mutableStateOf(false) }
+    var showDeleteSelectedConfirmDialog by remember { mutableStateOf(false) }
+    val scaffoldState = rememberBottomSheetScaffoldState(
+        bottomSheetState = rememberBottomSheetState(BottomSheetValue.Collapsed)
+    )
+    val scope = rememberCoroutineScope()
+    // Sử dụng state từ ViewModel thay vì local state
+    var searchPhoneNumber = state.searchPhoneNumber
 
     val titleTopBar = when (state.page) {
         "outgoing" -> "Cuộc gọi đi"
@@ -115,6 +122,36 @@ fun FilteredCallListScreen(
         viewModel.setUpPage(page)
     }
 
+    // Theo dõi trạng thái của bottom sheet
+    LaunchedEffect(scaffoldState.bottomSheetState.currentValue) {
+        if (scaffoldState.bottomSheetState.currentValue == BottomSheetValue.Collapsed) {
+            viewModel.clearSearchPhoneNumber()
+        }
+    }
+
+    // EventBus để xử lý các event từ bên ngoài
+    DisposableEffect(Unit) {
+        val subscriber = object {
+            @Subscribe(threadMode = ThreadMode.MAIN, sticky = true)
+            fun onInitCallLogIfPermissionGranted(e: Events.InitCallLogIfPermissionGranted) {
+                // Xử lý
+                viewModel.initCallLogIfPermissionGranted()
+                // Dọn sticky nếu muốn chỉ nhận 1 lần
+                EventBus.getDefault().removeStickyEvent(Events.InitCallLogIfPermissionGranted::class.java)
+            }
+
+            @Subscribe(threadMode = ThreadMode.MAIN)
+            fun onRefreshCallLog(e: Events.RefreshCallLog) {
+                viewModel.refreshCallLogData()
+            }
+        }
+
+        EventBus.getDefault().register(subscriber)
+        onDispose {
+            EventBus.getDefault().unregister(subscriber)
+        }
+    }
+
     if (showConfirmDialog) {
         ConfirmBlockDialog(
             onDismiss = { showConfirmDialog = false },
@@ -125,249 +162,407 @@ fun FilteredCallListScreen(
         )
     }
 
-    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
-        Scaffold(
-            floatingActionButton = {
-                FloatingActionButton(
+    if (showDeleteSelectedConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { showDeleteSelectedConfirmDialog = false },
+            shape = RoundedCornerShape(16.dp),
+            containerColor = Color.White,
+            tonalElevation = 8.dp,
+            title = {
+                Text(
+                    text = "Xóa cuộc gọi đã chọn",
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500),
+                        color = Color(0xFF333333)
+                    )
+                )
+            },
+            text = {
+                Text(
+                    text = "Bạn có chắc chắn muốn xóa ${state.selectedItems.size} cuộc gọi đã chọn?",
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xB2000000)
+                    )
+                )
+            },
+            confirmButton = {
+                TextButton(
                     onClick = {
-
+                        viewModel.deleteSelected()
+                        showDeleteSelectedConfirmDialog = false
                     },
-                    shape = CircleShape,
-                    containerColor = Color(0xff24A85D),
-                    modifier = Modifier.size(51.dp),
-                    elevation = FloatingActionButtonDefaults.elevation()
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = Color(0xFFE23744),
+                        containerColor = Color(0x33E23744)
+                    ),
+                    shape = RoundedCornerShape(100.dp)
                 ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_keyboard),
-                        contentDescription = "Dial Pad",
-                        modifier = Modifier
-                            .size(width = 26.dp, height = 22.dp)
+                    Text("Xóa")
+                }
+            },
+            dismissButton = {
+                OutlinedButton(
+                    onClick = { showDeleteSelectedConfirmDialog = false },
+                    shape = RoundedCornerShape(100.dp),
+                    border = BorderStroke(1.dp, Color(0xB2333333)),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = Color(0xB2333333),
+                        containerColor = Color(0xFFFFFFFF)
+                    )
+                ) {
+                    Text("Hủy")
+                }
+            }
+        )
+    }
+
+    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+        BottomSheetScaffold(
+            scaffoldState = scaffoldState,
+            sheetPeekHeight = 0.dp,
+            backgroundColor = Color.Transparent,
+            sheetContent = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .wrapContentHeight()
+//                    .align(Alignment.BottomCenter)
+                        .navigationBarsPadding(),
+                    verticalArrangement = Arrangement.Top
+                ) {
+                    DialPad(
+                        current = searchPhoneNumber,
+                        onKeyPress = { digit ->
+                            // Legacy callback - không sử dụng khi có onTextChange
+                        },
+                        onDelete = {
+                            // Legacy callback - không sử dụng khi có onTextChange
+                        },
+                        onCall = {
+                            viewModel.onDialPadCall()
+                        },
+                        onAddContact = {
+                            viewModel.onDialPadAddContact()
+                        },
+                        onTextChange = { newText ->
+                            viewModel.updateSearchPhoneNumber(newText)
+                        }
                     )
                 }
             }
-        ) { paddingValues ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .imePadding(),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                if (state.selectionMode) {
-                    ContextualActionBar(
-                        selectedCount = state.selectedItems.size,
-                        isSelectedAll = isAllSelected,
-                        onClose = {
-                            viewModel.clearSelection()
+
+        ) {
+
+            Scaffold(
+                floatingActionButton = {
+                    FloatingActionButton(
+                        onClick = {
+                            scope.launch {
+                                scaffoldState.bottomSheetState.expand()
+                            }
                         },
-                        onPin = {},
-                        onReport = {},
-                        onBlock = {
-                            showConfirmDialog = true
-                        },
-                        onDelete = {
-                            viewModel.deleteSelected()
-                        },
-                        onSelectAll = { viewModel.selectAllOrClear() },
-                    )
-                } else {
-                    Row(
-                        modifier = Modifier
-                            .height(42.dp)
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        shape = CircleShape,
+                        containerColor = Color(0xff24A85D),
+                        modifier = Modifier.size(51.dp),
+                        elevation = FloatingActionButtonDefaults.elevation()
                     ) {
-                        IconButton(
-                            onClick = {
-                                navController.navigateUp()
-                            },
-                            modifier = Modifier.size(12.dp)
-                        ) {
-                            Image(
-                                painter = painterResource(R.drawable.ic_close),
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(12.dp),
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(16.dp))
-                        Text(
-                            modifier = Modifier.weight(1f),
-                            text = titleTopBar,
-                            style = TextStyle(
-                                fontSize = 18.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(500),
-                                color = Color(0xFF333333),
-
-                                letterSpacing = 0.25.sp,
-                            )
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_keyboard),
+                            contentDescription = "Dial Pad",
+                            modifier = Modifier
+                                .size(width = 26.dp, height = 22.dp)
                         )
-                        Box {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_pagination),
-                                contentDescription = "More options",
-                                tint = Color.Black,
-                                modifier = Modifier
-                                    .clickable { menuExpanded = true }
-                            )
-                            DropdownMenu(
-                                containerColor = Color.White,
-                                expanded = menuExpanded,
-                                onDismissRequest = { menuExpanded = false },
-                                // đẩy nhẹ xuống cho đúng vị trí
-                                offset = DpOffset(x = 0.dp, y = 8.dp)
+                    }
+                }
+            ) { paddingValues ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .imePadding(),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    if (state.selectionMode) {
+                        ContextualActionBar(
+                            selectedCount = state.selectedItems.size,
+                            isSelectedAll = isAllSelected,
+                            onClose = {
+                                viewModel.clearSelection()
+                            },
+                            onPin = {},
+                            onReport = {},
+                            onBlock = {
+                                showConfirmDialog = true
+                            },
+                            onDelete = {
+                                showDeleteSelectedConfirmDialog = true
+                            },
+                            onSelectAll = { viewModel.selectAllOrClear() },
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .height(42.dp)
+                                .padding(horizontal = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(
+                                onClick = {
+                                    navController.navigateUp()
+                                },
+                                modifier = Modifier.size(12.dp)
                             ) {
-                                SearchMenuItem(
-                                    icon = R.drawable.ic_outgoing_call, // mũi tên lên xanh
-                                    text = "Cuộc gọi đi"
-                                ) {
-                                    viewModel.setUpPage("outgoing")
-                                    menuExpanded = false
-                                }
+                                Image(
+                                    painter = painterResource(R.drawable.ic_close),
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .size(12.dp),
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(16.dp))
+                            Text(
+                                modifier = Modifier.weight(1f),
+                                text = titleTopBar,
+                                style = TextStyle(
+                                    fontSize = 18.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(500),
+                                    color = Color(0xFF333333),
 
-                                SearchMenuItem(
-                                    icon = R.drawable.ic_incoming_call, // mũi tên xuống xanh
-                                    text = "Cuộc gọi đến"
+                                    letterSpacing = 0.25.sp,
+                                )
+                            )
+                            Box {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_pagination),
+                                    contentDescription = "More options",
+                                    tint = Color.Black,
+                                    modifier = Modifier
+                                        .clickable { menuExpanded = true }
+                                )
+                                DropdownMenu(
+                                    containerColor = Color.White,
+                                    expanded = menuExpanded,
+                                    onDismissRequest = { menuExpanded = false },
+                                    // đẩy nhẹ xuống cho đúng vị trí
+                                    offset = DpOffset(x = 0.dp, y = 8.dp)
                                 ) {
-                                    viewModel.setUpPage("incoming")
-                                    menuExpanded = false
-                                }
+                                    SearchMenuItem(
+                                        icon = R.drawable.ic_outgoing_call, // mũi tên lên xanh
+                                        text = "Cuộc gọi đi"
+                                    ) {
+                                        viewModel.setUpPage("outgoing")
+                                        menuExpanded = false
+                                    }
 
-                                SearchMenuItem(
-                                    icon = R.drawable.ic_missed_call, // tick đỏ
-                                    text = "Cuộc gọi nhỡ"
-                                ) {
-                                    viewModel.setUpPage("missed")
-                                    menuExpanded = false
-                                }
+                                    SearchMenuItem(
+                                        icon = R.drawable.ic_incoming_call, // mũi tên xuống xanh
+                                        text = "Cuộc gọi đến"
+                                    ) {
+                                        viewModel.setUpPage("incoming")
+                                        menuExpanded = false
+                                    }
 
-                                SearchMenuItem(
-                                    icon = R.drawable.ic_number_has_been_blocked, // biển cấm
-                                    text = "Cuộc gọi bị chặn"
-                                ) {
-                                    viewModel.setUpPage("blocked")
-                                    menuExpanded = false
-                                }
+                                    SearchMenuItem(
+                                        icon = R.drawable.ic_missed_call, // tick đỏ
+                                        text = "Cuộc gọi nhỡ"
+                                    ) {
+                                        viewModel.setUpPage("missed")
+                                        menuExpanded = false
+                                    }
 
-                                SearchMenuItem(
-                                    icon = R.drawable.ic_delete,  // thùng rác
-                                    text = "Xóa tất cả cuộc gọi"
-                                ) {
-                                    viewModel.deleteAllCalls()
-                                    menuExpanded = false
-                                }
+                                    SearchMenuItem(
+                                        icon = R.drawable.ic_number_has_been_blocked, // biển cấm
+                                        text = "Cuộc gọi bị chặn"
+                                    ) {
+                                        viewModel.setUpPage("blocked")
+                                        menuExpanded = false
+                                    }
 
-                                SearchMenuItem(
-                                    icon = com.f19.designsystem.R.drawable.ic_sim, // SIM
-                                    text = "Đặt SIM mặc định"
-                                ) { }
+                                    SearchMenuItem(
+                                        icon = R.drawable.ic_delete,  // thùng rác
+                                        text = "Xóa tất cả cuộc gọi"
+                                    ) {
+                                        viewModel.deleteAllCalls()
+                                        menuExpanded = false
+                                    }
+
+                                    SearchMenuItem(
+                                        icon = com.f19.designsystem.R.drawable.ic_sim, // SIM
+                                        text = "Đặt SIM mặc định"
+                                    ) {
+                                        viewModel.showDefaultSimSelection()
+                                        menuExpanded = false
+                                    }
+                                }
                             }
                         }
                     }
-                }
 
-                // Hiển thị danh sách cuộc gọi được lọc
-                if (state.allLogs.isNotEmpty()) {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(vertical = 8.dp)
-                    ) {
-                        items(state.allLogs) { item ->
-                            when (item) {
-                                is CallLogItem.Date -> {
+                    if (state.searchPhoneNumber.isEmpty() || scaffoldState.bottomSheetState.currentValue != BottomSheetValue.Expanded) {
+                        // Hiển thị empty state
+                        // Hiển thị danh sách cuộc gọi được lọc
+                        if (state.allLogs.isNotEmpty()) {
+                            LazyColumn(
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(vertical = 8.dp)
+                            ) {
+                                items(state.allLogs) { item ->
+                                    when (item) {
+                                        is CallLogItem.Date -> {
+                                            Text(
+                                                text = formatDayCode(item.timestamp),
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(
+                                                        vertical = 8.dp,
+                                                        horizontal = 16.dp
+                                                    ),
+                                                style = TextStyle(
+                                                    fontSize = 16.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color.DarkGray
+                                                )
+                                            )
+                                        }
+
+                                        is RecentCall -> {
+                                            val selected =
+                                                state.selectedItems.any { it.id == item.id }
+                                            val profileLoadingState =
+                                                state.profileLoadingStates[item.phoneNumber]
+                                                    ?: ProfileLoadingState.IDLE
+                                            val isItemLoading =
+                                                profileLoadingState == ProfileLoadingState.LOADING
+
+                                            // Trigger profile loading khi item xuất hiện
+                                            LaunchedEffect(item.phoneNumber) {
+                                                viewModel.onCallLogItemVisible(item.phoneNumber)
+                                            }
+
+                                            CallLogItemCard(
+                                                item,
+                                                actionLongClick = {
+                                                    if (!state.selectionMode) {
+                                                        viewModel.toggleSelect(item)
+                                                    }
+                                                },
+                                                onSelect = {
+                                                    if (state.selectionMode) {
+                                                        viewModel.toggleSelect(item)
+                                                    } else {
+                                                        navController.navigate(
+                                                            Destination.ViewProfile.withArgs(
+                                                                item.phoneNumber,
+                                                                "false"
+                                                            )
+                                                        )
+                                                    }
+                                                },
+                                                isSelected = selected,
+                                                selectionMode = state.selectionMode,
+                                                isLoading = isItemLoading,
+                                                onCall = {
+                                                    viewModel.callHandle(item.phoneNumber)
+                                                }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            // Hiển thị empty state
+                            Box(
+                                modifier = Modifier.fillMaxSize(),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.empty_log_call_list),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(120.dp)
+                                    )
+                                    Spacer(modifier = Modifier.height(16.dp))
                                     Text(
-                                        text = formatDayCode(item.timestamp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(vertical = 8.dp, horizontal = 16.dp),
+                                        text = when (state.page) {
+                                            "outgoing" -> "Không có cuộc gọi đi nào"
+                                            "incoming" -> "Không có cuộc gọi đến nào"
+                                            "missed" -> "Không có cuộc gọi nhỡ nào"
+                                            "blocked" -> "Không có cuộc gọi bị chặn nào"
+                                            else -> "Không có cuộc gọi nào"
+                                        },
                                         style = TextStyle(
                                             fontSize = 16.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color.DarkGray
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(500),
+                                            color = Color(0xFF666666),
+                                            textAlign = TextAlign.Center
                                         )
                                     )
                                 }
+                            }
+                        }
+                    } else if (scaffoldState.bottomSheetState.currentValue == BottomSheetValue.Expanded && state.searchPhoneNumber.isNotEmpty()) {
+                        Column(modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .clickable {
+                                scope.launch {
+                                    scaffoldState.bottomSheetState.collapse()
+                                    viewModel.clearSearchPhoneNumber()
+                                }
+                            }) {
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "DANH BẠ",
+                                style = TextStyle(
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(600),
+                                    color = Color(0xFF606060),
 
-                                is RecentCall -> {
-                                    val selected = state.selectedItems.any { it.id == item.id }
-                                    val profileLoadingState =
-                                        state.profileLoadingStates[item.phoneNumber]
-                                            ?: ProfileLoadingState.IDLE
-                                    val isItemLoading =
-                                        profileLoadingState == ProfileLoadingState.LOADING
-
-                                    CallLogItemCard(
-                                        item,
-                                        actionLongClick = {
-                                            if (!state.selectionMode) {
-                                                viewModel.toggleSelect(item)
-                                            }
+                                    )
+                            )
+                            Spacer(modifier = Modifier.height(17.dp))
+                            LazyColumn(
+                                verticalArrangement = Arrangement.spacedBy(17.dp),
+                            ) {
+                                items(state.matchingContacts, key = { it.id }) { log ->
+                                    DialerContactCard(
+                                        log,
+                                        query = state.searchPhoneNumber,
+                                        onCall = {
+                                            viewModel.callHandle(log.phoneNumbers[0].value)
                                         },
                                         onSelect = {
-                                            if (state.selectionMode) {
-                                                viewModel.toggleSelect(item)
-                                            } else {
-                                                navController.navigate(
-                                                    Destination.ViewProfile.withArgs(
-                                                        item.phoneNumber,
-                                                        "false"
-                                                    )
+                                            navController.navigate(
+                                                Destination.ViewProfile.withArgs(
+                                                    log.phoneNumbers[0].value,
+                                                    "false"
                                                 )
-                                            }
-                                        },
-                                        isSelected = selected,
-                                        selectionMode = state.selectionMode,
-                                        isLoading = isItemLoading,
-                                        onCall = {
-                                            viewModel.callHandle(item.phoneNumber)
+                                            )
                                         }
                                     )
                                 }
                             }
                         }
                     }
-                } else {
-                    // Hiển thị empty state
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.empty_log_call_list),
-                                contentDescription = null,
-                                modifier = Modifier.size(120.dp)
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = when (state.page) {
-                                    "outgoing" -> "Không có cuộc gọi đi nào"
-                                    "incoming" -> "Không có cuộc gọi đến nào"
-                                    "missed" -> "Không có cuộc gọi nhỡ nào"
-                                    "blocked" -> "Không có cuộc gọi bị chặn nào"
-                                    else -> "Không có cuộc gọi nào"
-                                },
-                                style = TextStyle(
-                                    fontSize = 16.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(500),
-                                    color = Color(0xFF666666),
-                                    textAlign = TextAlign.Center
-                                )
-                            )
-                        }
-                    }
                 }
-                if (state.showCallUiHandle) {
-                    CallUiHandle(
-                        phoneNumber = state.phoneNumber,
-                        onDismiss = { viewModel.onCallUiHandleDismiss() }
-                    )
-                }
+            }
+
+            if (state.showCallUiHandle) {
+                CallUiHandle(
+                    phoneNumber = state.phoneNumber,
+                    onDismiss = { viewModel.onCallUiHandleDismiss() }
+                )
             }
         }
     }
-} 
+}

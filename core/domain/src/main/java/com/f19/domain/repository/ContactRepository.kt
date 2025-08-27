@@ -96,4 +96,128 @@ class ContactRepository @Inject constructor(
             false
         }
     }
+    
+    suspend fun deleteContact(phoneNumber: String): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val contentResolver = context.contentResolver
+            
+            // Tìm contact ID dựa trên số điện thoại
+            val uri = Uri.withAppendedPath(
+                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                Uri.encode(phoneNumber)
+            )
+            
+            val projection = arrayOf(ContactsContract.PhoneLookup._ID)
+            val cursor = contentResolver.query(uri, projection, null, null, null)
+            
+            cursor?.use {
+                if (it.moveToFirst()) {
+                    val contactId = it.getLong(0)
+                    
+                    // Xóa contact
+                    val deleteUri = Uri.withAppendedPath(
+                        ContactsContract.Contacts.CONTENT_URI,
+                        contactId.toString()
+                    )
+                    
+                    val deletedRows = contentResolver.delete(deleteUri, null, null)
+                    
+                    if (deletedRows > 0) {
+                        return@withContext Result.success(Unit)
+                    } else {
+                        return@withContext Result.failure(Exception("Không thể xóa liên hệ"))
+                    }
+                } else {
+                    return@withContext Result.failure(Exception("Không tìm thấy liên hệ"))
+                }
+            }
+            
+            Result.failure(Exception("Không tìm thấy liên hệ"))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+    
+    suspend fun updateContact(phoneNumber: String, contactData: ContactData): Result<Unit> = withContext(Dispatchers.IO) {
+        try {
+            val contentResolver = context.contentResolver
+            
+            // Tìm contact ID dựa trên số điện thoại
+            val uri = Uri.withAppendedPath(
+                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                Uri.encode(phoneNumber)
+            )
+            
+            val projection = arrayOf(ContactsContract.PhoneLookup._ID)
+            val cursor = contentResolver.query(uri, projection, null, null, null)
+            
+            cursor?.use {
+                if (it.moveToFirst()) {
+                    val contactId = it.getLong(0)
+                    
+                    // Cập nhật tên
+                    val nameValues = ContentValues().apply {
+                        put(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME, contactData.firstName)
+                        put(ContactsContract.CommonDataKinds.StructuredName.FAMILY_NAME, contactData.lastName)
+                    }
+                    
+                    val nameSelection = "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?"
+                    val nameSelectionArgs = arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
+                    
+                    val updatedNameRows = contentResolver.update(ContactsContract.Data.CONTENT_URI, nameValues, nameSelection, nameSelectionArgs)
+                    
+                    // Nếu không có tên, thêm mới
+                    if (updatedNameRows == 0) {
+                        val insertNameValues = ContentValues().apply {
+                            put(ContactsContract.Data.RAW_CONTACT_ID, contactId)
+                            put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
+                            put(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME, contactData.firstName)
+                            put(ContactsContract.CommonDataKinds.StructuredName.FAMILY_NAME, contactData.lastName)
+                        }
+                        contentResolver.insert(ContactsContract.Data.CONTENT_URI, insertNameValues)
+                    }
+                    
+                    // Cập nhật số điện thoại
+                    val phoneValues = ContentValues().apply {
+                        put(ContactsContract.CommonDataKinds.Phone.NUMBER, contactData.phoneNumber)
+                    }
+                    
+                    val phoneSelection = "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?"
+                    val phoneSelectionArgs = arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
+                    
+                    contentResolver.update(ContactsContract.Data.CONTENT_URI, phoneValues, phoneSelection, phoneSelectionArgs)
+                    
+                    // Cập nhật ảnh đại diện nếu có
+                    contactData.profileImageUri?.let { imageUri ->
+                        val photoValues = ContentValues().apply {
+                            put(ContactsContract.CommonDataKinds.Photo.PHOTO_URI, imageUri)
+                        }
+                        
+                        val photoSelection = "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?"
+                        val photoSelectionArgs = arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
+                        
+                        val updatedPhotoRows = contentResolver.update(ContactsContract.Data.CONTENT_URI, photoValues, photoSelection, photoSelectionArgs)
+                        
+                        // Nếu không có ảnh, thêm mới
+                        if (updatedPhotoRows == 0) {
+                            val insertPhotoValues = ContentValues().apply {
+                                put(ContactsContract.Data.RAW_CONTACT_ID, contactId)
+                                put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
+                                put(ContactsContract.CommonDataKinds.Photo.PHOTO_URI, imageUri)
+                            }
+                            contentResolver.insert(ContactsContract.Data.CONTENT_URI, insertPhotoValues)
+                        }
+                    }
+                    
+                    return@withContext Result.success(Unit)
+                } else {
+                    return@withContext Result.failure(Exception("Không tìm thấy liên hệ"))
+                }
+            }
+            
+            Result.failure(Exception("Không tìm thấy liên hệ"))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }

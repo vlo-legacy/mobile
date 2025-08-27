@@ -5,5 +5,8 @@ data class ContactInfo(
     val name: String,
     val phoneNumber: String,
     val photoUri: String?,
-    val starred: Boolean
+    val starred: Boolean,
+    val firstName: String? = null,
+    val lastName: String? = null,
+    val countryCode: String? = null,
 )

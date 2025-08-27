@@ -103,6 +103,11 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object AddContact : Destination(path = "add_contact"){
         const val phoneNumber = "phoneNumber"
     }
+    data object EditContact : Destination(path = "delete_contact"){
+        const val phoneNumber = "phoneNumber"
+        const val firstName = "firstName"
+        const val lastName = "lastName"
+    }
     data object ReportPhoneLog : Destination(path = "report_phone_log") {
         const val phoneNumber = "phoneNumber"
     }

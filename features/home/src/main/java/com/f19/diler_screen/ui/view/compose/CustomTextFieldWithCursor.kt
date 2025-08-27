@@ -1,6 +1,5 @@
 package com.f19.diler_screen.ui.view.compose
 
-
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
@@ -12,6 +11,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -47,7 +49,9 @@ fun CustomTextFieldWithCursor(
     var showCursor by remember { mutableStateOf(true) }
     var isDragging by remember { mutableStateOf(false) }
     var containerWidth by remember { mutableStateOf(0f) }
+    var lastScrollTime by remember { mutableStateOf(0L) }
     val scope = rememberCoroutineScope()
+    val density = LocalDensity.current
 
     // Cursor blinking animation
     LaunchedEffect(Unit) {
@@ -57,8 +61,13 @@ fun CustomTextFieldWithCursor(
         }
     }
 
-    // Function to scroll to cursor position and center it
-    val scrollToCursor = { targetCursorPosition: Int ->
+    // Tối ưu hóa hàm cuộn con trỏ với debouncing và smooth scrolling
+    fun scrollToCursor(targetCursorPosition: Int) {
+        val currentTime = System.currentTimeMillis()
+        if (currentTime - lastScrollTime < 16) return // Debounce 60fps
+        
+        lastScrollTime = currentTime
+        
         scope.launch {
             val layoutResult = textMeasurer.measure(
                 text = AnnotatedString(text),
@@ -70,19 +79,36 @@ fun CustomTextFieldWithCursor(
             )
             val cursorX = cursorRect.left
             
-            // Tính toán vị trí cuộn để con trỏ ở giữa màn hình
+            // Tính toán vị trí cuộn tối ưu với padding
+            val padding = with(density) { 20.dp.toPx() }
             val targetScrollX = if (containerWidth > 0) {
-                (cursorX - containerWidth / 2).coerceAtLeast(0f)
+                val centerX = containerWidth / 2
+                val scrollX = cursorX - centerX
+                
+                // Thêm padding để con trỏ không sát mép
+                when {
+                    scrollX < padding -> max(0f, cursorX - padding)
+                    scrollX > containerWidth - padding -> min(
+                        layoutResult.size.width - containerWidth,
+                        cursorX - containerWidth + padding
+                    )
+                    else -> scrollX
+                }
             } else {
                 cursorX.coerceAtLeast(0f)
             }
             
-            scrollState.animateScrollTo(targetScrollX.toInt())
+            // Smooth scrolling với animation
+            scrollState.animateScrollTo(
+                targetScrollX.toInt(),
+                animationSpec = androidx.compose.animation.core.tween(150)
+            )
         }
     }
 
-    // Auto-scroll to cursor whenever it changes
+    // Auto-scroll to cursor với debouncing
     LaunchedEffect(cursorPosition, text) {
+        delay(50) // Debounce để tránh scroll quá nhiều
         scrollToCursor(cursorPosition)
     }
 
@@ -104,7 +130,7 @@ fun CustomTextFieldWithCursor(
                         val newCursorPosition = position.coerceIn(0, text.length)
                         onCursorPositionChange(newCursorPosition)
                         
-                        // Cuộn để hiển thị con trỏ ở giữa
+                        // Cuộn mượt đến vị trí con trỏ
                         scrollToCursor(newCursorPosition)
                     }
                 }
@@ -113,7 +139,6 @@ fun CustomTextFieldWithCursor(
                 detectDragGestures(
                     onDragStart = { offset ->
                         isDragging = true
-                        // Khi bắt đầu kéo, đặt con trỏ tại vị trí bắt đầu
                         val layoutResult = textMeasurer.measure(
                             text = AnnotatedString(text),
                             style = textStyle
@@ -121,9 +146,6 @@ fun CustomTextFieldWithCursor(
                         val position = layoutResult.getOffsetForPosition(offset)
                         val newCursorPosition = position.coerceIn(0, text.length)
                         onCursorPositionChange(newCursorPosition)
-                        
-                        // Cuộn theo vị trí kéo thả để con trỏ luôn hiển thị
-                        scrollToCursor(newCursorPosition)
                     },
                     onDragEnd = {
                         isDragging = false
@@ -144,7 +166,7 @@ fun CustomTextFieldWithCursor(
                         val newCursorPosition = position.coerceIn(0, text.length)
                         onCursorPositionChange(newCursorPosition)
                         
-                        // Cuộn theo vị trí kéo thả để con trỏ luôn hiển thị
+                        // Cuộn mượt theo vị trí kéo thả
                         scrollToCursor(newCursorPosition)
                     }
                 )
@@ -152,7 +174,7 @@ fun CustomTextFieldWithCursor(
             .drawWithContent {
                 drawContent()
 
-                if (showCursor && text.isNotEmpty()) {
+                if (showCursor) {
                     val layoutResult = textMeasurer.measure(
                         text = AnnotatedString(text),
                         style = textStyle
@@ -164,20 +186,11 @@ fun CustomTextFieldWithCursor(
                         layoutResult.getCursorRect(text.length)
                     }
 
-                    // Draw cursor
-                    drawLine(
-                        color = Color.White,
-                        start = Offset(cursorOffset.left, cursorOffset.top),
-                        end = Offset(cursorOffset.left, cursorOffset.bottom),
-                        strokeWidth = 2.dp.toPx()
-                    )
-                } else if (showCursor && text.isEmpty()) {
-                    // Draw cursor at beginning when text is empty
-                    drawLine(
-                        color = Color.White,
-                        start = Offset(0f, 0f),
-                        end = Offset(0f, textStyle.fontSize.toPx()),
-                        strokeWidth = 2.dp.toPx()
+                    // Vẽ con trỏ giống hệ thống với hình dạng I-beam
+                    drawSystemCursor(
+                        cursorOffset = cursorOffset,
+                        textStyle = textStyle,
+                        density = density
                     )
                 }
             }
@@ -189,4 +202,48 @@ fun CustomTextFieldWithCursor(
             overflow = TextOverflow.Visible
         )
     }
+}
+
+// Hàm vẽ con trỏ giống hệ thống
+private fun DrawScope.drawSystemCursor(
+    cursorOffset: androidx.compose.ui.geometry.Rect,
+    textStyle: TextStyle,
+    density: androidx.compose.ui.unit.Density
+) {
+    val cursorColor = Color.White
+    val cursorWidth = with(density) { 2.dp.toPx() }
+    val cursorHeight = textStyle.fontSize.toPx() * 1.2f
+    
+    // Vẽ con trỏ I-beam giống hệ thống
+    val centerX = cursorOffset.left
+    val topY = cursorOffset.top
+    val bottomY = cursorOffset.bottom
+    
+    // Vẽ đường thẳng chính
+    drawLine(
+        color = cursorColor,
+        start = Offset(centerX, topY),
+        end = Offset(centerX, bottomY),
+        strokeWidth = cursorWidth
+    )
+    
+    // Vẽ các đường ngang nhỏ ở đầu và cuối để tạo hiệu ứng I-beam
+    val horizontalLineLength = with(density) { 4.dp.toPx() }
+    val horizontalLineWidth = with(density) { 1.dp.toPx() }
+    
+    // Đường ngang ở đầu
+    drawLine(
+        color = cursorColor,
+        start = Offset(centerX - horizontalLineLength / 2, topY),
+        end = Offset(centerX + horizontalLineLength / 2, topY),
+        strokeWidth = horizontalLineWidth
+    )
+    
+    // Đường ngang ở cuối
+    drawLine(
+        color = cursorColor,
+        start = Offset(centerX - horizontalLineLength / 2, bottomY),
+        end = Offset(centerX + horizontalLineLength / 2, bottomY),
+        strokeWidth = horizontalLineWidth
+    )
 }

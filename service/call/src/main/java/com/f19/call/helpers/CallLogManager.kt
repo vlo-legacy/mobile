@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 
 class CallLogManager(
     private val context: Context,
@@ -721,6 +723,67 @@ class CallLogManager(
         } else {
             Log.w("CallLogDB", "Invalid page for deletion: $page")
             onComplete()
+        }
+    }
+
+    /**
+     * Xử lý cuộc gọi mới từ EventBus
+     */
+    @RequiresApi(Build.VERSION_CODES.O)
+    fun handleNewCallFromEventBus(existingRecentCalls: List<RecentCall>, coroutineScope: CoroutineScope) {
+        coroutineScope.launch {
+            try {
+                Log.d("CallLogDB", "Handling new call from EventBus")
+
+                // Lấy cuộc gọi mới nhất từ device (chỉ lấy 5 cuộc gọi gần nhất)
+                val queryCount = 5
+
+                // Sử dụng suspendCoroutine để xử lý callback-based functions
+                val latestCall = suspendCoroutine<RecentCall?> { continuation ->
+                    if (context.config.groupSubsequentCalls) {
+                        recentsHelper.getGroupedRecentCalls(
+                            existingRecentCalls,
+                            queryCount
+                        ) { calls ->
+                            val result = calls.firstOrNull()
+                            continuation.resume(result)
+                        }
+                    } else {
+                        recentsHelper.getRecentCalls(existingRecentCalls, queryCount) { calls ->
+                            val groupedCalls = groupCallsByDay(calls)
+                            val result = groupedCalls.firstOrNull()
+                            continuation.resume(result)
+                        }
+                    }
+                }
+
+                if (latestCall != null) {
+                    processSingleNewCall(latestCall)
+                } else {
+                    Log.d("CallLogDB", "No recent calls found from device")
+                }
+
+            } catch (e: Exception) {
+                Log.e("CallLogDB", "Error handling new call from EventBus", e)
+            }
+        }
+    }
+
+    /**
+     * Xử lý một cuộc gọi mới duy nhất
+     */
+    private suspend fun processSingleNewCall(newCall: RecentCall) {
+        try {
+            Log.d(
+                "CallLogDB",
+                "Processing single new call: ${newCall.phoneNumber} at ${newCall.startTS}"
+            )
+
+            val mainCallEntity = createCallLogEntity(newCall)
+            callLogLocalRepository.insertCallLog(mainCallEntity)
+
+        } catch (e: Exception) {
+            Log.e("CallLogDB", "Error processing single new call", e)
         }
     }
 }

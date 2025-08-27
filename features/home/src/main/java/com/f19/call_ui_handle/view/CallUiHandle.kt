@@ -16,26 +16,34 @@ fun CallUiHandle(
     viewModel: CallUiViewModel = hiltViewModel(),
     phoneNumber: String = "",
     onDismiss: (() -> Unit)? = null
-){
+) {
     val state by viewModel.state.collectAsState()
     LaunchedEffect(phoneNumber) {
         if (phoneNumber.isNotEmpty()) {
             viewModel.setPhoneNumber(phoneNumber)
+        } else {
+            // Nếu không có phoneNumber, hiển thị dialog cài đặt sim mặc định
+            // chỉ khi chưa có sim mặc định được đặt
+            viewModel.showDefaultSimSelection()
         }
     }
     if (state.showSelectSim == true) {
         SimSelectionDialog(
             simAccounts = state.simAccounts,
             phoneNumber = phoneNumber,
-            currentDefaultSim = 0,
-            onDismiss = { 
+            currentDefaultSim = viewModel.getCurrentDefaultSimIndex(),
+            onDismiss = {
                 viewModel.onDialogDismiss()
                 onDismiss?.invoke()
             },
             onConfirm = { sim, setDefault ->
                 viewModel.onSimChosen(sim, setDefault, phoneNumber)
                 onDismiss?.invoke()
-            }
+            },
+            onSetDefaultOnly = if (phoneNumber.isEmpty()) { simIndex ->
+                viewModel.setDefaultSim(simIndex)
+                onDismiss?.invoke()
+            } else null,
         )
     }
 }
