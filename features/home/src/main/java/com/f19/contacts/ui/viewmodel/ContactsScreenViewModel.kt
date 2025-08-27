@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
+import com.f19.call.extensions.hasContactsPermissions
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
@@ -58,9 +59,23 @@ class ContactsScreenViewModel @Inject constructor(
     val sectionMap = mutableMapOf<Char, Int>()
 
     init {
-        getContacts()
-        setupBlockedContactsObserver()
-        fetchBlockedContactsVlo()
+        if(hasContactsPermissions()){
+            getContacts()
+            setupBlockedContactsObserver()
+            fetchBlockedContactsVlo()
+        }
+    }
+
+    fun initWhenHasContactsPermissions(){
+        if(hasContactsPermissions()){
+            getContacts()
+            setupBlockedContactsObserver()
+            fetchBlockedContactsVlo()
+        }
+    }
+
+    fun hasContactsPermissions(): Boolean{
+        return context.hasContactsPermissions()
     }
 
     /**

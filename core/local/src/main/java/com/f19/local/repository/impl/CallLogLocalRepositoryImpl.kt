@@ -41,4 +41,17 @@ class CallLogLocalRepositoryImpl @Inject constructor(
         
     override suspend fun getCallLogByPhoneAndDate(phoneNumber: String, startOfDay: Long, endOfDay: Long): CallLogEntity? = 
         callLogDao.getCallLogByPhoneAndDate(phoneNumber, startOfDay, endOfDay)
+        
+    override fun getCallLogsByType(type: Int): Flow<List<CallLogEntity>> = 
+        callLogDao.getCallLogsByType(type)
+        
+    override suspend fun getCallLogById(id: Long): CallLogEntity? = 
+        callLogDao.getCallLogById(id)
+        
+    override suspend fun getCallLogsByRecentCallId(recentCallId: String): List<CallLogEntity> = 
+        callLogDao.getCallLogsByRecentCallId(recentCallId)
+        
+    override suspend fun deleteCallLogs(callLogEntities: List<CallLogEntity>) {
+        callLogDao.deleteCallLogs(callLogEntities)
+    }
 } 

@@ -56,18 +56,18 @@ fun ContextualActionBar(
                 modifier = Modifier.padding(start = 33.dp)
             )
             Spacer(Modifier.weight(1f))
-            Image(
-                painter = painterResource(R.drawable.ic_pin),
-                contentDescription = null,
-                modifier = Modifier.clickable(onClick = onPin)
-            )
-            Spacer(Modifier.width(18.dp))
-            Image(
-                painter = painterResource(R.drawable.ic_mess_eye),
-                contentDescription = null,
-                modifier = Modifier.clickable(onClick = onReport)
-            )
-            Spacer(Modifier.width(18.dp))
+//            Image(
+//                painter = painterResource(R.drawable.ic_pin),
+//                contentDescription = null,
+//                modifier = Modifier.clickable(onClick = onPin)
+//            )
+//            Spacer(Modifier.width(18.dp))
+//            Image(
+//                painter = painterResource(R.drawable.ic_mess_eye),
+//                contentDescription = null,
+//                modifier = Modifier.clickable(onClick = onReport)
+//            )
+//            Spacer(Modifier.width(18.dp))
             Image(
                 painter = painterResource(R.drawable.ic_block),
                 contentDescription = null,

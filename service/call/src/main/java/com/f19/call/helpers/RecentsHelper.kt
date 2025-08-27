@@ -128,7 +128,7 @@ class RecentsHelper(private val context: Context) {
      * Nhóm tất cả cuộc gọi của cùng một số điện thoại trong cùng một ngày
      * Khác với groupSubsequentCalls chỉ nhóm các cuộc gọi liên tiếp
      */
-    private fun groupCallsByDay(calls: List<RecentCall>): List<RecentCall> {
+    fun groupCallsByDay(calls: List<RecentCall>): List<RecentCall> {
         if (calls.isEmpty()) return calls
 
         android.util.Log.d("RecentsHelper", "Starting groupCallsByDay with ${calls.size} calls")

@@ -12,6 +12,9 @@ data class CallLogEntity(
     @PrimaryKey(autoGenerate = true)
     val id: Long = 0,
 
+    @ColumnInfo(name = "recent_call_id")
+    val recentCallId: String,
+
     @ColumnInfo(name = "phone_number")
     val phoneNumber: String,
 
@@ -44,9 +47,6 @@ data class CallLogEntity(
 
     @ColumnInfo(name = "is_unknown_number")
     val isUnknownNumber: Boolean,
-
-    @ColumnInfo(name = "grouped_calls")
-    val groupedCalls: List<CallLogEntity>? = null,
 
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis(),

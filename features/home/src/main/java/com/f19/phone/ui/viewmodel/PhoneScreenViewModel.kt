@@ -21,6 +21,7 @@ import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.config
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.hasPermission
+import com.f19.call.extensions.hasPhonePermissions
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.CallUtils
@@ -85,8 +86,10 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import androidx.core.net.toUri
 import com.f19.call.helpers.BlockedContactManager
+import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.ImageHelper.bitmapToBase64
+import com.f19.call.helpers.InitializeContactsManager
 import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
@@ -137,27 +140,28 @@ class PhoneScreenViewModel @Inject constructor(
         getFavoriteContactsUseCase
     )
     private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase)
+    private val initializeContactsManager = InitializeContactsManager(context,syncContactsUseCase,getContactsStatusUseCase)
+
+    private val callLogManager = CallLogManager(context,callLogLocalRepository)
 
     init {
-        // Chỉ refresh call log nếu chưa sync lần đầu
-        viewModelScope.launch {
-            val isFirstTime = checkIfFirstTimeSync()
-            if (isFirstTime) {
-                refreshCallLog()
-            } else {
-                // Nếu đã sync rồi, chỉ refresh cuộc gọi mới
-                refreshNewCallLogs()
-            }
-        }
+        // Đăng ký EventBus
+//        EventBus.getDefault().register(this)
+        
         //done
         initializeFavoriteContacts()
         fetchBlockedContactsVlo()
         setupBlockedContactsObserver()
-        //not done
-        observeCallLogsFromDatabase()
-
+        
+        // Chỉ khởi tạo call log khi có đủ quyền
+//        if (context.hasPhonePermissions()) {
+//            initCallLog()
+//        }
+        
         // Khởi tạo đồng bộ danh bạ
         initializeContactsSync()
+        //not done
+        observeCallLogsFromDatabase()
 
         // Setup observer cho profile API results
         setupProfileApiObserver()
@@ -166,21 +170,26 @@ class PhoneScreenViewModel @Inject constructor(
         observeProfileDatabase()
     }
 
-// Phone Log Call Tab
+    fun initCallLog(){
+        callLogManager.initCallLog(_uiState.value.allLogs.filterIsInstance<RecentCall>(),viewModelScope)
+    }
 
-    fun refreshCallLog(loadAll: Boolean = true) {
-        val queryCount = if (loadAll) Int.MAX_VALUE else RecentsHelper.QUERY_LIMIT
-        val existingRecentCalls = _uiState.value.allLogs.filterIsInstance<RecentCall>()
+    fun hasPhonePermissions(): Boolean{
+        return context.hasPhonePermissions()
+    }
 
-        if (context.config.groupSubsequentCalls) {
-            recentsHelper.getGroupedRecentCalls(existingRecentCalls, queryCount) { calls ->
-                safeCallLogProcessing(calls)
-            }
+    /**
+     * Khởi tạo call log khi có đủ quyền
+     * Có thể gọi từ bên ngoài khi người dùng cấp quyền
+     */
+    fun initCallLogIfPermissionGranted() {
+        Log.d("PhoneScreenViewModel", "initCallLogIfPermissionGranted called")
+        Log.d("PhoneScreenViewModel", "hasPhonePermissions: ${context.hasPhonePermissions()}")
+        if (context.hasPhonePermissions()) {
+            Log.d("PhoneScreenViewModel", "Calling initCallLog()")
+            initCallLog()
         } else {
-            recentsHelper.getRecentCalls(existingRecentCalls, queryCount) { calls ->
-                val groupedCalls = groupCallsByDay(calls)
-                safeCallLogProcessing(groupedCalls)
-            }
+            Log.d("PhoneScreenViewModel", "No phone permissions, skipping initCallLog")
         }
     }
 
@@ -266,60 +275,6 @@ class PhoneScreenViewModel @Inject constructor(
         return finalResult
     }
 
-    /**
-     * Helper function để xử lý callback-based functions an toàn
-     */
-    private fun safeCallLogProcessing(calls: List<RecentCall>) {
-        viewModelScope.launch {
-            try {
-                prepareCallLogAndSaveToDatabase(calls)
-            } catch (e: Exception) {
-                Log.e("CallLogDB", "Error in safeCallLogProcessing", e)
-            }
-        }
-    }
-
-    private fun prepareCallLogAndSaveToDatabase(calls: List<RecentCall>) {
-        if (calls.isEmpty()) {
-            Log.d("CallLogDB", "No calls to process")
-            return
-        }
-
-        Log.d("CallLogDB", "Processing ${calls.size} calls")
-
-        ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
-            viewModelScope.launch(Dispatchers.Default) {
-                try {
-//                    val privateContacts = getPrivateContacts()
-//                    val updatedCalls = updateNamesIfEmpty(
-//                        maybeFilterPrivateCalls(calls, privateContacts),
-//                        contacts,
-//                        privateContacts
-//                    )
-
-                    // Kiểm tra xem đây là lần đầu đồng bộ hay cuộc gọi mới
-                    val isFirstTimeSync = checkIfFirstTimeSync()
-                    Log.d("CallLogDB", "Is first time sync: $isFirstTimeSync")
-
-                    if (isFirstTimeSync) {
-                        // Lần đầu: Đồng bộ toàn bộ lịch sử cuộc gọi
-                        Log.d("CallLogDB", "Starting first time sync with ${calls.size} calls")
-                        syncAllCallHistoryToDatabase(calls)
-                    } else {
-                        // Những lần sau: Chỉ xử lý cuộc gọi mới
-                        Log.d("CallLogDB", "Processing new calls: ${calls.size} calls")
-                        processNewCallLogs(calls)
-                    }
-
-                    Log.d("CallLogDB", "Finished processing calls")
-                    // Bỏ phần cập nhật allLogs ở đây, để observeCallLogsFromDatabase() xử lý
-                } catch (e: Exception) {
-                    Log.e("CallLogDB", "Error in prepareCallLogAndSaveToDatabase", e)
-                }
-            }
-        }
-    }
-
     private fun groupCallsByDate(recentCalls: List<RecentCall>): List<CallLogItem> {
         val callLog = mutableListOf<CallLogItem>()
         var lastDayCode = ""
@@ -336,17 +291,6 @@ class PhoneScreenViewModel @Inject constructor(
         return callLog
     }
 
-    /**
-     * Group calls theo số điện thoại và ngày
-     */
-    private fun groupCallsByPhoneAndDate(calls: List<RecentCall>): Map<Pair<String, String>, List<RecentCall>> {
-        return calls.groupBy { call ->
-            val dateKey = call.getDayCode() // Sử dụng getDayCode() để lấy ngày
-            Pair(call.phoneNumber, dateKey)
-        }
-    }
-
-    fun refresh() = refreshCallLog()
 
     /**
      * Kiểm tra xem đây có phải lần đầu đồng bộ không
@@ -359,181 +303,6 @@ class PhoneScreenViewModel @Inject constructor(
         } catch (e: Exception) {
             Log.e("CallLogDB", "Error checking first time sync", e)
             true // Nếu có lỗi, coi như lần đầu
-        }
-    }
-
-    /**
-     * Luồng 1: Đồng bộ toàn bộ lịch sử cuộc gọi vào database (lần đầu)
-     * Calls đã được nhóm theo ngày trước khi gọi function này
-     */
-    private suspend fun syncAllCallHistoryToDatabase(calls: List<RecentCall>) {
-        try {
-            Log.d(
-                "CallLogDB",
-                "First time sync: Processing ${calls.size} calls (already grouped by day)"
-            )
-
-            val callLogEntities = mutableListOf<com.f19.local.entity.CallLogEntity>()
-
-            for (call in calls) {
-                // Tạo entities cho tất cả cuộc gọi (bao gồm cả main call)
-                val allCallEntities = call.groupedCalls?.let { groupedCalls ->
-                    if (groupedCalls.isNotEmpty()) {
-                        // Tạo entity cho main call
-                        val mainCallEntity = createCallLogEntity(call)
-                        // Tạo entities cho grouped calls
-                        val groupedCallEntities = groupedCalls.map { groupedCall ->
-                            createCallLogEntity(groupedCall)
-                        }
-                        // Kết hợp tất cả
-                        listOf(mainCallEntity) + groupedCallEntities
-                    } else {
-                        // Chỉ có main call
-                        listOf(createCallLogEntity(call))
-                    }
-                } ?: listOf(createCallLogEntity(call))
-
-                // Sắp xếp lại theo thời gian giảm dần để đảm bảo main call là mới nhất
-                val sortedCallEntities = allCallEntities.sortedByDescending { it.startTS }
-
-                // Lấy cuộc gọi mới nhất làm main call
-                val newMainCallEntity = sortedCallEntities.first()
-
-                // Tạo main call entity với tất cả cuộc gọi đã sắp xếp
-                val callEntityWithGrouped = newMainCallEntity.copy(
-                    groupedCalls = sortedCallEntities
-                )
-
-                callLogEntities.add(callEntityWithGrouped)
-
-                val totalCount = sortedCallEntities.size
-                Log.d(
-                    "CallLogDB",
-                    "Saved call for ${call.phoneNumber} with $totalCount total calls, main call: ${newMainCallEntity.startTS}"
-                )
-            }
-
-            callLogLocalRepository.insertCallLogs(callLogEntities)
-            Log.d(
-                "CallLogDB",
-                "First time sync: Saved ${callLogEntities.size} call logs to database"
-            )
-
-            // Đánh dấu đã đồng bộ xong
-            markFirstTimeSyncComplete()
-
-        } catch (e: Exception) {
-            Log.e("CallLogDB", "Error in first time sync", e)
-        }
-    }
-
-    /**
-     * Luồng 2: Xử lý cuộc gọi mới (những lần sau)
-     * Calls đã được nhóm theo ngày, nhưng cần xử lý từng cuộc gọi để thêm vào grouped calls hiện có
-     */
-    private suspend fun processNewCallLogs(newCalls: List<RecentCall>) {
-        try {
-            Log.d("CallLogDB", "Processing ${newCalls.size} new calls (already grouped by day)")
-
-            // Flatten tất cả calls (bao gồm cả grouped calls) để xử lý từng cuộc gọi
-            val allCalls = mutableListOf<RecentCall>()
-            for (call in newCalls) {
-                allCalls.add(call)
-                call.groupedCalls?.let { groupedCalls ->
-                    allCalls.addAll(groupedCalls)
-                }
-            }
-
-            Log.d("CallLogDB", "Processing ${allCalls.size} individual calls")
-
-            for (newCall in allCalls) {
-                // Lấy ngày của cuộc gọi này
-                val callDate = java.time.Instant.ofEpochMilli(newCall.startTS)
-                    .atZone(java.time.ZoneId.systemDefault())
-                    .toLocalDate()
-                val dayStart = callDate.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()
-                    .toEpochMilli()
-                val dayEnd =
-                    callDate.plusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()
-                        .toEpochMilli()
-
-                // Kiểm tra xem đã có cuộc gọi của số này trong ngày này chưa
-                val existingCallToday = callLogLocalRepository.getCallLogByPhoneAndDate(
-                    newCall.phoneNumber, dayStart, dayEnd
-                )
-
-                if (existingCallToday == null) {
-                    // Chưa có cuộc gọi nào của số này trong ngày này → thêm row mới
-                    val mainCallEntity = createCallLogEntity(newCall)
-                    val groupedCallEntity = createCallLogEntity(newCall)
-
-                    val callEntityWithGrouped = mainCallEntity.copy(
-                        groupedCalls = listOf(groupedCallEntity)
-                    )
-
-                    callLogLocalRepository.insertCallLog(callEntityWithGrouped)
-                    Log.d(
-                        "CallLogDB",
-                        "Added new call for ${newCall.phoneNumber} on ${callDate} at ${newCall.startTS}"
-                    )
-
-                } else {
-                    // Đã có cuộc gọi của số này trong ngày này → update grouped calls và sắp xếp lại
-                    val updatedGroupedCalls =
-                        (existingCallToday.groupedCalls ?: emptyList()).toMutableList()
-
-                    // Kiểm tra xem cuộc gọi này đã có trong groupedCalls chưa
-                    val callKey = "${newCall.phoneNumber}_${newCall.startTS}_${newCall.duration}"
-                    val isAlreadyInGrouped = updatedGroupedCalls.any { groupedCall ->
-                        "${groupedCall.phoneNumber}_${groupedCall.startTS}_${groupedCall.duration}" == callKey
-                    }
-
-                    if (!isAlreadyInGrouped) {
-                        // Thêm cuộc gọi mới vào groupedCalls
-                        val newCallEntity = createCallLogEntity(newCall)
-                        updatedGroupedCalls.add(newCallEntity)
-
-                        // Sắp xếp lại theo thời gian giảm dần (mới nhất trước)
-                        val sortedGroupedCalls =
-                            updatedGroupedCalls.sortedByDescending { it.startTS }
-
-                        // Lấy cuộc gọi mới nhất làm main call
-                        val newMainCall = sortedGroupedCalls.first()
-
-                        // Xóa record cũ để thay thế bằng record mới
-                        Log.d(
-                            "CallLogDB",
-                            "Deleting old record with main call: ${existingCallToday.startTS}"
-                        )
-                        callLogLocalRepository.deleteCallLog(existingCallToday)
-
-                        // Tạo record mới với cuộc gọi mới nhất làm main call
-                        val newCallEntityWithGrouped = newMainCall.copy(
-                            groupedCalls = sortedGroupedCalls
-                        )
-
-                        // Thêm record mới (sẽ tự động lên đầu do startTS mới nhất)
-                        Log.d(
-                            "CallLogDB",
-                            "Inserting new record with main call: ${newMainCall.startTS}"
-                        )
-                        callLogLocalRepository.insertCallLog(newCallEntityWithGrouped)
-
-                        Log.d(
-                            "CallLogDB",
-                            "Replaced old record with new main call for ${newCall.phoneNumber} on ${callDate}, total calls: ${sortedGroupedCalls.size}, new main call: ${newMainCall.startTS}"
-                        )
-                    } else {
-                        Log.d(
-                            "CallLogDB",
-                            "Call already exists in grouped calls: ${newCall.phoneNumber} at ${newCall.startTS}"
-                        )
-                    }
-                }
-            }
-
-        } catch (e: Exception) {
-            Log.e("CallLogDB", "Error processing new call logs", e)
         }
     }
 
@@ -555,6 +324,7 @@ class PhoneScreenViewModel @Inject constructor(
      */
     private fun createCallLogEntity(call: RecentCall): com.f19.local.entity.CallLogEntity {
         return com.f19.local.entity.CallLogEntity(
+            recentCallId = call.id.toString(),
             phoneNumber = call.phoneNumber,
             name = call.name,
             photoUri = call.photoUri,
@@ -567,7 +337,7 @@ class PhoneScreenViewModel @Inject constructor(
             specificType = call.specificType,
             isUnknownNumber = call.isUnknownNumber,
             // Không set groupedCalls ở đây để tránh recursive call
-            groupedCalls = null
+//            groupedCalls = null
         )
     }
 
@@ -591,24 +361,24 @@ class PhoneScreenViewModel @Inject constructor(
                         specificNumber = entity.specificNumber,
                         specificType = entity.specificType,
                         isUnknownNumber = entity.isUnknownNumber,
-                        groupedCalls = entity.groupedCalls?.let { groupedCalls ->
-                            groupedCalls.map { groupedEntity ->
-                                RecentCall(
-                                    id = groupedEntity.id.toInt(),
-                                    phoneNumber = groupedEntity.phoneNumber,
-                                    name = groupedEntity.name,
-                                    photoUri = groupedEntity.photoUri,
-                                    startTS = groupedEntity.startTS,
-                                    duration = groupedEntity.duration,
-                                    type = groupedEntity.type,
-                                    simID = groupedEntity.simID,
-                                    simColor = groupedEntity.simColor,
-                                    specificNumber = groupedEntity.specificNumber,
-                                    specificType = groupedEntity.specificType,
-                                    isUnknownNumber = groupedEntity.isUnknownNumber
-                                )
-                            }.toMutableList()
-                        }
+//                        groupedCalls = entity.groupedCalls?.let { groupedCalls ->
+//                            groupedCalls.map { groupedEntity ->
+//                                RecentCall(
+//                                    id = groupedEntity.id.toInt(),
+//                                    phoneNumber = groupedEntity.phoneNumber,
+//                                    name = groupedEntity.name,
+//                                    photoUri = groupedEntity.photoUri,
+//                                    startTS = groupedEntity.startTS,
+//                                    duration = groupedEntity.duration,
+//                                    type = groupedEntity.type,
+//                                    simID = groupedEntity.simID,
+//                                    simColor = groupedEntity.simColor,
+//                                    specificNumber = groupedEntity.specificNumber,
+//                                    specificType = groupedEntity.specificType,
+//                                    isUnknownNumber = groupedEntity.isUnknownNumber
+//                                )
+//                            }.toMutableList()
+//                        }
                     )
                 }
 
@@ -638,22 +408,6 @@ class PhoneScreenViewModel @Inject constructor(
                         Log.e("ProfileDB", "Error getting profiles for initial merge", e)
                     }
                 }
-            }
-        }
-    }
-
-    /**
-     * Helper function để xử lý cuộc gọi mới từ device an toàn
-     */
-    private fun safeProcessNewCallsFromDevice(
-        deviceCalls: List<RecentCall>,
-        existingCallKeys: Set<String>
-    ) {
-        viewModelScope.launch {
-            try {
-                processNewCallsFromDevice(deviceCalls, existingCallKeys)
-            } catch (e: Exception) {
-                Log.e("CallLogDB", "Error in safeProcessNewCallsFromDevice", e)
             }
         }
     }
@@ -720,161 +474,22 @@ class PhoneScreenViewModel @Inject constructor(
                     .toEpochMilli()
 
             // Kiểm tra xem đã có cuộc gọi của số này trong ngày hôm nay chưa
-            val existingCallToday = callLogLocalRepository.getCallLogByPhoneAndDate(
-                newCall.phoneNumber, todayStart, todayEnd
-            )
+//            val existingCallToday = callLogLocalRepository.getCallLogByPhoneAndDate(
+//                newCall.phoneNumber, todayStart, todayEnd
+//            )
+            val mainCallEntity = createCallLogEntity(newCall)
+//            val groupedCallEntity = createCallLogEntity(newCall)
+//
+////                val callEntityWithGrouped = mainCallEntity.copy(
+////                    groupedCalls = listOf(groupedCallEntity)
+////                )
 
-            if (existingCallToday == null) {
-                // Chưa có cuộc gọi nào của số này trong ngày hôm nay → thêm mới
-                val mainCallEntity = createCallLogEntity(newCall)
-                val groupedCallEntity = createCallLogEntity(newCall)
-
-                val callEntityWithGrouped = mainCallEntity.copy(
-                    groupedCalls = listOf(groupedCallEntity)
-                )
-
-                callLogLocalRepository.insertCallLog(callEntityWithGrouped)
-                Log.d(
-                    "CallLogDB",
-                    "Added new call for today: ${newCall.phoneNumber} at ${newCall.startTS}"
-                )
-            } else {
-                // Đã có cuộc gọi của số này trong ngày hôm nay → update grouped calls
-                val updatedGroupedCalls =
-                    (existingCallToday.groupedCalls ?: emptyList()).toMutableList()
-
-                // Kiểm tra xem cuộc gọi này đã có trong groupedCalls chưa
-                val callKey = "${newCall.phoneNumber}_${newCall.startTS}_${newCall.duration}"
-                val isAlreadyInGrouped = updatedGroupedCalls.any { groupedCall ->
-                    "${groupedCall.phoneNumber}_${groupedCall.startTS}_${groupedCall.duration}" == callKey
-                }
-
-                if (!isAlreadyInGrouped) {
-                    // Thêm cuộc gọi mới vào groupedCalls
-                    val newCallEntity = createCallLogEntity(newCall)
-                    updatedGroupedCalls.add(newCallEntity)
-
-                    // Sắp xếp lại theo thời gian giảm dần (mới nhất trước)
-                    val sortedGroupedCalls = updatedGroupedCalls.sortedByDescending { it.startTS }
-
-                    // Lấy cuộc gọi mới nhất làm main call
-                    val newMainCall = sortedGroupedCalls.first()
-
-                    // Xóa record cũ để thay thế bằng record mới
-                    Log.d(
-                        "CallLogDB",
-                        "Deleting old record with main call: ${existingCallToday.startTS}"
-                    )
-                    callLogLocalRepository.deleteCallLog(existingCallToday)
-
-                    // Tạo record mới với cuộc gọi mới nhất làm main call
-                    val newCallEntityWithGrouped = newMainCall.copy(
-                        groupedCalls = sortedGroupedCalls
-                    )
-
-                    // Thêm record mới (sẽ tự động lên đầu do startTS mới nhất)
-                    Log.d(
-                        "CallLogDB",
-                        "Inserting new record with main call: ${newMainCall.startTS}"
-                    )
-                    callLogLocalRepository.insertCallLog(newCallEntityWithGrouped)
-
-                    Log.d(
-                        "CallLogDB",
-                        "Replaced old record with new main call for ${newCall.phoneNumber} today, total calls: ${sortedGroupedCalls.size}, new main call: ${newMainCall.startTS}"
-                    )
-                } else {
-                    Log.d(
-                        "CallLogDB",
-                        "Call already exists in grouped calls: ${newCall.phoneNumber} at ${newCall.startTS}"
-                    )
-                }
-            }
+            callLogLocalRepository.insertCallLog(mainCallEntity)
 
         } catch (e: Exception) {
             Log.e("CallLogDB", "Error processing single new call", e)
         }
     }
-
-    /**
-     * Refresh chỉ cuộc gọi mới (hiệu quả hơn)
-     */
-    fun refreshNewCallLogs() {
-        viewModelScope.launch {
-            try {
-                // Lấy danh sách cuộc gọi hiện tại từ database
-                val existingCallLogs = callLogLocalRepository.getAllCallLogs().first()
-
-                // Tạo set các cuộc gọi hiện tại để kiểm tra nhanh
-                val existingCallKeys = existingCallLogs.map { call ->
-                    "${call.phoneNumber}_${call.startTS}_${call.duration}"
-                }.toSet()
-
-                Log.d("CallLogDB", "Existing calls in DB: ${existingCallLogs.size}")
-
-                // Lấy cuộc gọi từ device (không giới hạn số lượng để đảm bảo không bỏ sót)
-                val queryCount = 50 // Tăng lên 50 để đảm bảo không bỏ sót
-                val existingRecentCalls = _uiState.value.allLogs.filterIsInstance<RecentCall>()
-
-                if (context.config.groupSubsequentCalls) {
-                    recentsHelper.getGroupedRecentCalls(existingRecentCalls, queryCount) { calls ->
-                        safeProcessNewCallsFromDevice(calls, existingCallKeys)
-                    }
-                } else {
-                    recentsHelper.getRecentCalls(existingRecentCalls, queryCount) { calls ->
-                        val groupedCalls = groupCallsByDay(calls)
-                        safeProcessNewCallsFromDevice(groupedCalls, existingCallKeys)
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e("CallLogDB", "Error in refreshNewCallLogs", e)
-            }
-        }
-    }
-
-    /**
-     * Xử lý cuộc gọi mới từ device
-     */
-    private suspend fun processNewCallsFromDevice(
-        deviceCalls: List<RecentCall>,
-        existingCallKeys: Set<String>
-    ) {
-        try {
-            val newCalls = mutableListOf<RecentCall>()
-
-            for (call in deviceCalls) {
-                val callKey = "${call.phoneNumber}_${call.startTS}_${call.duration}"
-
-                if (!existingCallKeys.contains(callKey)) {
-                    newCalls.add(call)
-                    Log.d(
-                        "CallLogDB",
-                        "New call found: ${call.phoneNumber} at ${call.startTS} duration ${call.duration}"
-                    )
-                } else {
-                    Log.d(
-                        "CallLogDB",
-                        "Call already exists: ${call.phoneNumber} at ${call.startTS} duration ${call.duration}"
-                    )
-                }
-            }
-
-            Log.d(
-                "CallLogDB",
-                "Found ${newCalls.size} new calls out of ${deviceCalls.size} total calls from device"
-            )
-
-            if (newCalls.isNotEmpty()) {
-                prepareCallLogAndSaveToDatabase(newCalls)
-            } else {
-                Log.d("CallLogDB", "No new calls found")
-            }
-
-        } catch (e: Exception) {
-            Log.e("CallLogDB", "Error processing new calls from device", e)
-        }
-    }
-
 
     fun unblockPhone() {
         removeBlockedContactFromContact(_uiState.value.selectBlockedNumber)
@@ -1163,269 +778,7 @@ class PhoneScreenViewModel @Inject constructor(
      * Khởi tạo đồng bộ danh bạ
      */
     private fun initializeContactsSync() {
-        viewModelScope.launch {
-            try {
-                val isFirstTime = checkIfFirstTimeContactsSync()
-
-                if (isFirstTime) {
-                    // Lần đầu: Đồng bộ toàn bộ danh bạ
-                    Log.d("ContactsSync", "First time sync - syncing all contacts")
-                    syncAllContactsToServer()
-                } else {
-                    // Những lần sau: Kiểm tra xem có cần đồng bộ không (sau 7 ngày)
-                    val shouldSync = checkIfShouldSyncContacts()
-                    if (shouldSync) {
-                        Log.d("ContactsSync", "7 days passed - checking for contacts to sync")
-                        syncContactsBasedOnStatus()
-                    } else {
-                        Log.d("ContactsSync", "No need to sync contacts yet")
-                    }
-                }
-
-                // Cập nhật thời gian truy cập cuối
-                updateLastAppAccessTime()
-
-            } catch (e: Exception) {
-                Log.e("ContactsSync", "Error in initializeContactsSync", e)
-            }
-        }
-    }
-
-    /**
-     * Kiểm tra xem đây có phải lần đầu đồng bộ danh bạ không
-     */
-    private suspend fun checkIfFirstTimeContactsSync(): Boolean {
-        return try {
-            val prefs = context.getSharedPreferences("contacts_sync_prefs", Context.MODE_PRIVATE)
-            val hasSyncedBefore = prefs.getBoolean("has_synced_contacts_before", false)
-            !hasSyncedBefore
-        } catch (e: Exception) {
-            Log.e("ContactsSync", "Error checking first time contacts sync", e)
-            true
-        }
-    }
-
-    /**
-     * Kiểm tra xem có cần đồng bộ danh bạ không (sau 7 ngày)
-     */
-    private suspend fun checkIfShouldSyncContacts(): Boolean {
-        return try {
-            val prefs = context.getSharedPreferences("contacts_sync_prefs", Context.MODE_PRIVATE)
-            val lastAccessTime = prefs.getLong("last_app_access_time", 0L)
-            val currentTime = System.currentTimeMillis()
-            val sevenDaysInMillis = 7 * 24 * 60 * 60 * 1000L
-
-            (currentTime - lastAccessTime) >= sevenDaysInMillis
-        } catch (e: Exception) {
-            Log.e("ContactsSync", "Error checking if should sync contacts", e)
-            true
-        }
-    }
-
-    /**
-     * Cập nhật thời gian truy cập cuối
-     */
-    private suspend fun updateLastAppAccessTime() {
-        try {
-            val prefs = context.getSharedPreferences("contacts_sync_prefs", Context.MODE_PRIVATE)
-            prefs.edit().putLong("last_app_access_time", System.currentTimeMillis()).apply()
-        } catch (e: Exception) {
-            Log.e("ContactsSync", "Error updating last app access time", e)
-        }
-    }
-
-    /**
-     * Đồng bộ toàn bộ danh bạ lên server (lần đầu)
-     */
-    private suspend fun syncAllContactsToServer() {
-        try {
-            Log.d("ContactsSync", "Starting full contacts sync")
-
-            // Lấy toàn bộ danh bạ từ device
-            val allContacts = getAllContactsFromDevice()
-            Log.d("ContactsSync", "Found ${allContacts.size} contacts on device")
-
-            if (allContacts.isNotEmpty()) {
-                // Chuyển đổi thành SyncContactsRequest
-                val syncRequest = createSyncContactsRequest(allContacts)
-
-                // Gọi API đồng bộ
-                syncContactsUseCase.execute(syncRequest).onSuccess { response ->
-                    Log.d(
-                        "ContactsSync",
-                        "Successfully synced ${allContacts.size} contacts to server"
-                    )
-
-                    // Đánh dấu đã đồng bộ lần đầu
-                    markFirstTimeContactsSyncComplete()
-                }.onFailure { ex ->
-                    Log.e("ContactsSync", "Failed to sync contacts to server", ex)
-                }
-            } else {
-                Log.d("ContactsSync", "No contacts found on device")
-                markFirstTimeContactsSyncComplete()
-            }
-
-        } catch (e: Exception) {
-            Log.e("ContactsSync", "Error in syncAllContactsToServer", e)
-        }
-    }
-
-    /**
-     * Đồng bộ danh bạ dựa trên status từ server
-     */
-    private suspend fun syncContactsBasedOnStatus() {
-        try {
-            Log.d("ContactsSync", "Checking contacts status from server")
-
-            // Lấy danh sách skipUpdateIds từ server
-            getContactsStatusUseCase.execute().onSuccess { response ->
-                val skipUpdateIds = response.data.skipUpdateIds
-                Log.d("ContactsSync", "Server skipUpdateIds: $skipUpdateIds")
-
-                // Lấy toàn bộ danh bạ từ device
-                val allContacts = getAllContactsFromDevice()
-                Log.d("ContactsSync", "Found ${allContacts.size} contacts on device")
-
-                // Lọc ra các contact cần đồng bộ (không có trong skipUpdateIds)
-                val contactsToSync = allContacts.filter { contact ->
-                    val contactId = contact.id.toString()
-                    !skipUpdateIds.contains(contactId)
-                }
-
-                Log.d(
-                    "ContactsSync",
-                    "Contacts to sync: ${contactsToSync.size} out of ${allContacts.size}"
-                )
-
-                if (contactsToSync.isNotEmpty()) {
-                    // Chuyển đổi thành SyncContactsRequest
-                    val syncRequest = createSyncContactsRequest(contactsToSync)
-
-                    // Gọi API đồng bộ
-                    syncContactsUseCase.execute(syncRequest).onSuccess { response ->
-                        Log.d(
-                            "ContactsSync",
-                            "Successfully synced ${contactsToSync.size} contacts to server"
-                        )
-                    }.onFailure { ex ->
-                        Log.e("ContactsSync", "Failed to sync contacts to server", ex)
-                    }
-                } else {
-                    Log.d("ContactsSync", "No contacts need to be synced")
-                }
-
-            }.onFailure { ex ->
-                Log.e("ContactsSync", "Failed to get contacts status from server", ex)
-            }
-
-        } catch (e: Exception) {
-            Log.e("ContactsSync", "Error in syncContactsBasedOnStatus", e)
-        }
-    }
-
-    /**
-     * Lấy toàn bộ danh bạ từ device
-     */
-    private suspend fun getAllContactsFromDevice(): List<Contact> {
-        return withContext(Dispatchers.IO) {
-            val contacts = mutableListOf<Contact>()
-
-            ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { allContacts ->
-                contacts.addAll(allContacts)
-            }
-
-            contacts
-        }
-    }
-
-    /**
-     * Tạo SyncContactsRequest từ danh sách contacts
-     */
-    private fun createSyncContactsRequest(contacts: List<Contact>): SyncContactsRequest {
-        val contactSyncDataList = contacts.map { contact ->
-            com.f19.model.request.ContactSyncData(
-                contactId = contact.id.toString(),
-                primaryPhone = contact.phoneNumbers.firstOrNull()?.value,
-                namePrefix = contact.prefix,
-                firstName = contact.firstName,
-                phoneticFirstName = null,
-                middleName = contact.middleName,
-                phoneticMiddleName = null,
-                lastName = contact.surname,
-                phoneticLastName = null,
-                nameSuffix = contact.suffix,
-                nickname = contact.nickname,
-                fileAs = contact.name,
-                givenName = null,
-                company = contact.organization.company,
-                department = contact.organization.jobPosition,
-                title = null,
-                birthday = contact.birthdays.firstOrNull(),
-                nonGregorianBirthday = null,
-                website = contact.websites.firstOrNull(),
-                notes = contact.notes,
-                photoData = if (contact.photoUri.isNotEmpty()) {
-                    com.f19.model.request.PhotoData(
-                        filename = contact.photoUri + ".bmp",
-                        data = bitmapToBase64(contact.photoUri, context) ?: ""
-                    )
-                } else null,
-                labels = null,
-                phoneNumbers = if (contact.phoneNumbers.isNotEmpty()) {
-                    contact.phoneNumbers.map { phoneNumber ->
-                        com.f19.model.request.PhoneNumber(
-                            label = phoneNumber.label,
-                            number = phoneNumber.value
-                        )
-                    }
-                } else null,
-                emails = if (contact.emails.isNotEmpty()) {
-                    contact.emails.map { email ->
-                        com.f19.model.request.Email(
-                            label = email.label,
-                            value = email.value
-                        )
-                    }
-                } else null,
-                addresses = if (contact.addresses.isNotEmpty()) {
-                    contact.addresses.map { address ->
-                        com.f19.model.request.Address(
-                            detail = address.value,
-                            street = address.street,
-                            city = address.city,
-                            region = address.region,
-                            postalCode = address.postcode,
-                            country = address.country
-                        )
-                    }
-                } else null,
-                relatedPersons = null,
-                relatedPersonsNumber = null,
-                customFields = null,
-                socialProfiles = null,
-                instantMessages = null,
-                dates = null,
-                blocked = false,
-                favorite = contact.starred == 1,
-                organization = false
-            )
-        }
-
-        return SyncContactsRequest(contacts = contactSyncDataList)
-    }
-
-    /**
-     * Đánh dấu đã đồng bộ danh bạ lần đầu xong
-     */
-    private suspend fun markFirstTimeContactsSyncComplete() {
-        try {
-            val prefs = context.getSharedPreferences("contacts_sync_prefs", Context.MODE_PRIVATE)
-            prefs.edit().putBoolean("has_synced_contacts_before", true).apply()
-            Log.d("ContactsSync", "First time contacts sync completed and marked")
-        } catch (e: Exception) {
-            Log.e("ContactsSync", "Error marking first time contacts sync complete", e)
-        }
+        initializeContactsManager.initializeContactsSync(viewModelScope)
     }
 
     // ==================== PROFILE LOADING MANAGEMENT ====================

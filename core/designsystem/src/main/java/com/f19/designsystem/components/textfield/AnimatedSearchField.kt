@@ -188,7 +188,7 @@ fun AnimatedSearchField(
 }
 
 @Composable
-private fun SearchMenuItem(
+fun SearchMenuItem(
     icon: Int,
     text: String,
     onClick: () -> Unit
@@ -220,6 +220,6 @@ private fun SearchMenuItem(
 
 /** Các action để bạn handle bên ngoài */
 enum class SearchMenuAction {
-    Outgoing, Incoming, Missed, Blocked, DeleteAll, DefaultSim, Settings
+    Outgoing, Incoming, Missed, Blocked, DeleteAll, DefaultSim
 }
 

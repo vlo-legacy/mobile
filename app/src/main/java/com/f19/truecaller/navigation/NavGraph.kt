@@ -38,6 +38,7 @@ import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.contact_to_favourite.navigation.contactToFavourite
+import com.f19.filtered_call_list.navigation.filteredCallList
 import com.f19.general_setting.add_black_list_account_number.navigation.addBlackListAccountNumber
 import com.f19.general_setting.advanced_blocking.navigation.advancedBlocking
 import com.f19.general_setting.black_list_account_number.navigation.blackListAccountNumber
@@ -141,6 +142,7 @@ fun NavGraph(
             searchHotlineDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
             searchPersonalTaxIdentificationDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
             searchPhoneDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            filteredCallList(navController = navHostController,snackbarViewModel=snackbarViewModel)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,

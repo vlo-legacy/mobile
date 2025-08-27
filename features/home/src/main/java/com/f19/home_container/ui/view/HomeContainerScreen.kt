@@ -81,6 +81,8 @@ import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import kotlinx.coroutines.flow.collectLatest
+import org.greenrobot.eventbus.EventBus
+import com.f19.call.model.Events
 
 @RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
@@ -247,6 +249,8 @@ fun HomeContainerScreen(
                 val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
                 roleLauncher.launch(intent)
             }
+
+            EventBus.getDefault().post(Events.InitCallLogIfPermissionGranted)
         }
     }
 

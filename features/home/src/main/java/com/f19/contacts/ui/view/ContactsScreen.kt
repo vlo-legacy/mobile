@@ -75,6 +75,8 @@ import fzPoppins
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 
 @Composable
 fun ContactsScreen(
@@ -88,6 +90,19 @@ fun ContactsScreen(
     val coroutineScope = rememberCoroutineScope()
     var showConfirmDialog by remember { mutableStateOf(false) }
     var showUnBlocDialog by remember { mutableStateOf(false) }
+
+    // Permission launcher để yêu cầu quyền danh bạ
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions()
+    ) { results ->
+        val hasReadContacts = results[android.Manifest.permission.READ_CONTACTS] == true
+        val hasWriteContacts = results[android.Manifest.permission.WRITE_CONTACTS] == true
+        
+        if (hasReadContacts && hasWriteContacts) {
+            // Gọi function để khởi tạo khi có quyền danh bạ
+            viewModel.initWhenHasContactsPermissions()
+        }
+    }
 
     LaunchedEffect(Unit) {
         EventBus.getDefault().register(object : Any() {
@@ -416,94 +431,147 @@ fun ContactsScreen(
                     }
 
                     Seg.MY_CONTACT -> {
-                        val displayContacts =
-                            if (state.searchQuery.isEmpty()) state.allContacts else state.filteredContacts
-                        val groupedContacts = displayContacts
-                            .groupBy { contact ->
-                                contact.name.firstOrNull()?.uppercaseChar() ?: '#'
-                            }
-                            .toSortedMap()
 
-                        if (displayContacts.isNotEmpty()) {
-                            LazyColumn(
-                                state = listState,
-                            ) {
-                                groupedContacts.forEach { (letter, contacts) ->
-                                    // Header chữ cái (chỉ hiển thị khi không tìm kiếm hoặc có kết quả)
-                                    if (state.searchQuery.isEmpty()) {
-                                        item {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(start = 20.dp, bottom = 12.dp)
-                                            ) {
-                                                Text(
-                                                    text = letter.toString(),
-                                                    style = TextStyle(
-                                                        fontSize = 20.sp,
-                                                        lineHeight = 24.sp,
-                                                        fontFamily = fzPoppins,
-                                                        fontWeight = FontWeight(700),
-                                                        color = Color.Black,
+                        if(viewModel.hasContactsPermissions()){
+                            val displayContacts =
+                                if (state.searchQuery.isEmpty()) state.allContacts else state.filteredContacts
+                            val groupedContacts = displayContacts
+                                .groupBy { contact ->
+                                    contact.name.firstOrNull()?.uppercaseChar() ?: '#'
+                                }
+                                .toSortedMap()
+
+
+
+                            if (displayContacts.isNotEmpty()) {
+                                LazyColumn(
+                                    state = listState,
+                                ) {
+                                    groupedContacts.forEach { (letter, contacts) ->
+                                        // Header chữ cái (chỉ hiển thị khi không tìm kiếm hoặc có kết quả)
+                                        if (state.searchQuery.isEmpty()) {
+                                            item {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(start = 20.dp, bottom = 12.dp)
+                                                ) {
+                                                    Text(
+                                                        text = letter.toString(),
+                                                        style = TextStyle(
+                                                            fontSize = 20.sp,
+                                                            lineHeight = 24.sp,
+                                                            fontFamily = fzPoppins,
+                                                            fontWeight = FontWeight(700),
+                                                            color = Color.Black,
+                                                        )
                                                     )
-                                                )
+                                                }
                                             }
                                         }
-                                    }
 
-                                    // Danh sách liên hệ trong nhóm
-                                    items(contacts, key = { it.id }) { contact ->
-                                        val phoneNumber =
-                                            contact.phoneNumbers.firstOrNull()?.value ?: ""
-                                        val hasProfile =
-                                            viewModel.checkProfileForContact(phoneNumber)
+                                        // Danh sách liên hệ trong nhóm
+                                        items(contacts, key = { it.id }) { contact ->
+                                            val phoneNumber =
+                                                contact.phoneNumbers.firstOrNull()?.value ?: ""
+                                            val hasProfile =
+                                                viewModel.checkProfileForContact(phoneNumber)
 
-                                        ContactCard(
-                                            contact,
-                                            {
-                                                navController.navigate(
-                                                    Destination.ViewProfile.withArgs(
-                                                        contact.phoneNumbers[0].value,
-                                                        "false"
+                                            ContactCard(
+                                                contact,
+                                                {
+                                                    navController.navigate(
+                                                        Destination.ViewProfile.withArgs(
+                                                            contact.phoneNumbers[0].value,
+                                                            "false"
+                                                        )
                                                     )
-                                                )
-                                            },
-                                            isInVlo = hasProfile
+                                                },
+                                                isInVlo = hasProfile
+                                            )
+                                        }
+                                    }
+                                }
+                            } else {
+                                // Hiển thị khi không có kết quả tìm kiếm
+                                if (state.searchQuery.isNotEmpty()) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 20.dp)
+                                    ) {
+                                        Image(
+                                            painter = painterResource(id = R.drawable.empty_bloc_call_list),
+                                            contentDescription = null,
+                                        )
+                                        Spacer(modifier = Modifier.height(40.dp))
+                                        Text(
+                                            text = "Không tìm thấy kết quả nào",
+                                            style = TextStyle(
+                                                fontSize = 18.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(600),
+                                                color = Color(0xFF4A4A4A),
+                                                textAlign = TextAlign.Center,
+                                            )
+                                        )
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Text(
+                                            text = "Thử tìm kiếm với từ khóa khác",
+                                            style = TextStyle(
+                                                fontSize = 14.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(400),
+                                                color = Color(0xFF9E9E9E),
+                                                textAlign = TextAlign.Center,
+                                            )
                                         )
                                     }
                                 }
                             }
-                        } else {
-                            // Hiển thị khi không có kết quả tìm kiếm
-                            if (state.searchQuery.isNotEmpty()) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 60.dp)
-                                ) {
-                                    Text(
-                                        text = "Không tìm thấy kết quả nào",
-                                        style = TextStyle(
-                                            fontSize = 18.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(600),
-                                            color = Color(0xFF4A4A4A),
-                                            textAlign = TextAlign.Center,
-                                        )
+                        }else{
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 20.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.empty_bloc_call_list),
+                                    contentDescription = null,
+                                )
+                                Spacer(modifier = Modifier.height(40.dp))
+                                Text(
+                                    text = "Không thể truy cập danh bạ của bạn",
+                                    style = TextStyle(
+                                        fontSize = 18.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(600),
+                                        color = Color(0xFF4A4A4A),
+                                        textAlign = TextAlign.Center,
                                     )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text(
-                                        text = "Thử tìm kiếm với từ khóa khác",
-                                        style = TextStyle(
-                                            fontSize = 14.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0xFF9E9E9E),
-                                            textAlign = TextAlign.Center,
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "Yêu cầu quyền truy cập",
+                                    modifier = Modifier.clickable {
+                                        // Yêu cầu quyền READ_CONTACTS và WRITE_CONTACTS
+                                        val permissions = arrayOf(
+                                            android.Manifest.permission.READ_CONTACTS,
+                                            android.Manifest.permission.WRITE_CONTACTS
                                         )
+                                        permissionLauncher.launch(permissions)
+                                    },
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xFF0066CC), // Màu xanh để thể hiện có thể click
+                                        textAlign = TextAlign.Center,
+                                        textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
                                     )
-                                }
+                                )
                             }
                         }
                     }

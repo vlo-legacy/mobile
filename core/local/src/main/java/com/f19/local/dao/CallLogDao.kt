@@ -48,4 +48,16 @@ interface CallLogDao {
     
     @Query("SELECT * FROM call_logs WHERE phone_number = :phoneNumber AND start_ts >= :startOfDay AND start_ts < :endOfDay ORDER BY start_ts DESC LIMIT 1")
     suspend fun getCallLogByPhoneAndDate(phoneNumber: String, startOfDay: Long, endOfDay: Long): CallLogEntity?
+    
+    @Query("SELECT * FROM call_logs WHERE type = :type ORDER BY start_ts DESC")
+    fun getCallLogsByType(type: Int): Flow<List<CallLogEntity>>
+    
+    @Query("SELECT * FROM call_logs WHERE id = :id LIMIT 1")
+    suspend fun getCallLogById(id: Long): CallLogEntity?
+    
+    @Query("SELECT * FROM call_logs WHERE recent_call_id = :recentCallId")
+    suspend fun getCallLogsByRecentCallId(recentCallId: String): List<CallLogEntity>
+    
+    @Delete
+    suspend fun deleteCallLogs(callLogEntities: List<CallLogEntity>)
 } 

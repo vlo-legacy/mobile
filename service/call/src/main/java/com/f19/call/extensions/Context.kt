@@ -307,6 +307,34 @@ fun Context.isDefaultDialer(): Boolean {
     }
 }
 
+fun Context.hasPhonePermissions(): Boolean {
+    val hasReadPhoneState = ContextCompat.checkSelfPermission(
+        this,
+        Manifest.permission.READ_PHONE_STATE
+    ) == PackageManager.PERMISSION_GRANTED
+    
+    val hasReadPhoneNumbers = ContextCompat.checkSelfPermission(
+        this,
+        Manifest.permission.READ_PHONE_NUMBERS
+    ) == PackageManager.PERMISSION_GRANTED
+    
+    return hasReadPhoneState && hasReadPhoneNumbers
+}
+
+fun Context.hasContactsPermissions(): Boolean {
+    val hasReadContacts = ContextCompat.checkSelfPermission(
+        this,
+        Manifest.permission.READ_CONTACTS
+    ) == PackageManager.PERMISSION_GRANTED
+    
+    val hasWriteContacts = ContextCompat.checkSelfPermission(
+        this,
+        Manifest.permission.WRITE_CONTACTS
+    ) == PackageManager.PERMISSION_GRANTED
+    
+    return hasReadContacts && hasWriteContacts
+}
+
 @TargetApi(Build.VERSION_CODES.N)
 fun Context.getBlockedNumbers(): ArrayList<BlockedNumber> {
     val blockedNumbers = ArrayList<BlockedNumber>()

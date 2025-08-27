@@ -117,4 +117,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     }
     data object SearchPhoneDetail : Destination(path = "search_phone_detail"){}
     data object ContactRequestDetail : Destination(path = "contact_request_detail"){}
+    data object FilteredCallList : Destination(path = "filtered_call_list"){
+        const val page = "page"
+    }
 }
