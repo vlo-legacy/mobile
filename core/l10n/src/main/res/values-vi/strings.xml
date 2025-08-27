@@ -144,5 +144,12 @@
     <string name="mp_subtitle1_delete_account">Các dữ liệu cài đặt, danh sách chặn, lịch sử tìm kiếm của bạn sẽ bị xoá. Tuy nhiên, báo cáo hay hồ sơ của bạn vẫn hiển thị trên ứng dụng.</string>
     <string name="mp_subtitle2_delete_account">Bạn có chắc muốn xoá tài khoản này?</string>
     <string name="mp_button_delete">Xóa tài khoản</string>
+    <string name="sn_setting_notification">Cài đặt thông báo</string>
+    <string name="sn_call">Cuộc gọi</string>
+    <string name="sn_activity_notification">Thông báo hoạt động</string>
+    <string name="sn_subtitle_voice">Tên người gọi sẽ được đọc lên khi có cuộc gọi đến</string>
+    <string name="sn_title_voice">hông báo bằng giọng nói</string>
+    <string name="sn_title_view_profile">Thông báo xem hồ sơ</string>
+    <string name="sn_subtitle_view_profile">Nhận thông báo khi ai đó xem hồ sơ của bạn</string>
     <!--    End Permission Lock-->
 </resources>

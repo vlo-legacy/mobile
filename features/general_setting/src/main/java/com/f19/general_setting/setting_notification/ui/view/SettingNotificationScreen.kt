@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,7 +35,7 @@ fun SettingNotificationScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Cài đặt thông báo",
+                        text = stringResource(id = com.f19.l10n.R.string.sn_setting_notification),
                         style = TextStyle(
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
@@ -65,10 +66,10 @@ fun SettingNotificationScreen(
                 .padding(top = 16.dp, start = 16.dp, end = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            SettingSection(title = "CUỘC GỌI") {
+            SettingSection(title = stringResource(id = com.f19.l10n.R.string.sn_call)) {
                 SettingToggleRow(
-                    title = "Thông báo bằng giọng nói",
-                    description = "Tên người gọi sẽ được đọc lên khi có cuộc gọi đến",
+                    title = stringResource(id = com.f19.l10n.R.string.sn_title_voice),
+                    description = stringResource(id = com.f19.l10n.R.string.sn_subtitle_voice),
                     checked = state.callAnnouncement,
                     onCheckedChange = {
                         viewModel.onEvent(SettingNotificationEvent.ToggleCallAnnouncement(it))
@@ -109,10 +110,10 @@ fun SettingNotificationScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            SettingSection(title = "THÔNG BÁO HOẠT ĐỘNG") {
+            SettingSection(title = stringResource(id = com.f19.l10n.R.string.sn_activity_notification)) {
                 SettingToggleRow(
-                    title = "Thông báo xem hồ sơ",
-                    description = "Nhận thông báo khi ai đó xem hồ sơ của bạn",
+                    title = stringResource(id = com.f19.l10n.R.string.sn_title_view_profile),
+                    description = stringResource(id = com.f19.l10n.R.string.sn_subtitle_view_profile),
                     checked = state.profileViews,
                     onCheckedChange = {
                         viewModel.onEvent(SettingNotificationEvent.ToggleProfileViews(it))
