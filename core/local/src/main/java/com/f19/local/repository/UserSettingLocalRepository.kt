@@ -13,4 +13,5 @@ interface UserSettingLocalRepository {
     suspend fun updateFingerprintLockSettings(isFingerprintLockEnabled: Boolean)
     suspend fun clearSessionToken()
     suspend fun updateNotificationViewMeSettings(isNotificationViewMe: Boolean)
+    suspend fun updateCallAnnouncementSettings(isCallAnnouncementEnabled: Boolean)
 }

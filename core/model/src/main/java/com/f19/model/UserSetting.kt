@@ -10,5 +10,6 @@ data class UserSetting(
     val isMessageLockEnabled: Boolean = false,
     val passcode: String? = null,
     val isFingerprintLockEnabled: Boolean = false,
-    val isNotificationViewMe: Boolean = true
+    val isNotificationViewMe: Boolean = true,
+    val isCallAnnouncementEnabled: Boolean = true
 )
