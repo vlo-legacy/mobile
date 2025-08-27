@@ -11,6 +11,7 @@ data class SettingNotificationState(
     val profileViews: Boolean = true,
     val reminders: Boolean = true,
     val callAnnouncement: Boolean = true,
+    val fullScreenCall: Boolean = true,
     val isLoading: Boolean = false, // Thêm trường này
     val error: String? = null,
     val successMessage: String? = null

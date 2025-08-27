@@ -39,12 +39,14 @@ class SettingNotificationViewModel @Inject constructor(
 
                 val isNotificationViewMe = userSetting?.isNotificationViewMe ?: true
                 val isCallAnnouncementEnabled = userSetting?.isCallAnnouncementEnabled ?: true
+                val isFullScreenCallEnabled = userSetting?.isFullScreenCallEnabled ?: true
 
                 // Cập nhật state với giá trị mới từ local storage
                 _state.update { currentState ->
                     val newState = currentState.copy(
                         profileViews = isNotificationViewMe,
                         callAnnouncement = isCallAnnouncementEnabled,
+                        fullScreenCall = isFullScreenCallEnabled,
                         voiceAnnouncement = currentState.voiceAnnouncement,
                         blockedCalls = currentState.blockedCalls,
                         missedCalls = currentState.missedCalls,
@@ -91,6 +93,12 @@ class SettingNotificationViewModel @Inject constructor(
                 // Lưu setting vào local storage
                 updateCallAnnouncementInLocal(event.enabled)
             }
+            is SettingNotificationEvent.ToggleFullScreenCall -> {
+                // Cập nhật UI state ngay lập tức
+                _state.update { it.copy(fullScreenCall = event.enabled) }
+                // Lưu setting vào local storage
+                updateFullScreenCallInLocal(event.enabled)
+            }
         }
     }
     private fun updateNotificationViewMeInLocal(isEnabled: Boolean) {
@@ -109,6 +117,17 @@ class SettingNotificationViewModel @Inject constructor(
             try {
                 userSettingRepository.updateCallAnnouncementSettings(isEnabled)
                 Log.d("SettingNotificationViewModel", "Saved isCallAnnouncementEnabled to local: $isEnabled")
+            } catch (e: Exception) {
+                Log.e("SettingNotificationViewModel", "Error saving to local", e)
+            }
+        }
+    }
+
+    private fun updateFullScreenCallInLocal(isEnabled: Boolean) {
+        viewModelScope.launch {
+            try {
+                userSettingRepository.updateFullScreenCallSettings(isEnabled)
+                Log.d("SettingNotificationViewModel", "Saved isFullScreenCallEnabled to local: $isEnabled")
             } catch (e: Exception) {
                 Log.e("SettingNotificationViewModel", "Error saving to local", e)
             }

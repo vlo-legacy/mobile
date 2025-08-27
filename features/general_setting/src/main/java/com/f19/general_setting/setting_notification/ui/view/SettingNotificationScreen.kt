@@ -68,14 +68,23 @@ fun SettingNotificationScreen(
         ) {
             SettingSection(title = stringResource(id = com.f19.l10n.R.string.sn_call)) {
                 SettingToggleRow(
-                    title = stringResource(id = com.f19.l10n.R.string.sn_title_voice),
-                    description = stringResource(id = com.f19.l10n.R.string.sn_subtitle_voice),
+                    title = "Đọc tên người gọi",
+                    description = "Tự động đọc tên người gọi khi có cuộc gọi đến",
                     checked = state.callAnnouncement,
                     onCheckedChange = {
                         viewModel.onEvent(SettingNotificationEvent.ToggleCallAnnouncement(it))
                     }
                 )
-//                Spacer(Modifier.width(20.dp))
+                Spacer(Modifier.width(20.dp))
+                SettingToggleRow(
+                    title = "Màn hình đầy đủ",
+                    description = "Tự động mở màn hình đầy đủ khi có cuộc gọi đến",
+                    checked = state.fullScreenCall,
+                    onCheckedChange = {
+                        viewModel.onEvent(SettingNotificationEvent.ToggleFullScreenCall(it))
+                    }
+                )
+                Spacer(Modifier.width(20.dp))
 //                SettingToggleRow(
 //                    title = "Cuộc gọi bị chặn",
 //                    description = "Nhận thông báo đầy đủ từ các cuộc gọi trong danh sách chặn của bạn",

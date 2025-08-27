@@ -6,7 +6,7 @@ import androidx.room.RoomDatabase
 import com.f19.local.model.UserSettingEntity
 import android.content.Context
 
-@Database(entities = [UserSettingEntity::class], version = 4)
+@Database(entities = [UserSettingEntity::class], version = 5)
 abstract class UserSettingDatabase : RoomDatabase() {
     abstract fun userSettingDao(): UserSettingDAO
     

@@ -10,6 +10,7 @@ import com.f19.call.activity.call.CallActivity
 import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
 import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
 import com.f19.call.extensions.config
+import com.f19.call.extensions.getUserSetting
 import com.f19.call.extensions.isOutgoing
 import com.f19.call.extensions.powerManager
 import com.f19.call.extensions.toStandardPhoneNumber
@@ -43,17 +44,26 @@ class CallService : InCallService() {
 
         val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
         
-        // Luôn mở CallActivity full screen cho cuộc gọi đến
+        // Kiểm tra setting có cho phép full screen không
+        val isFullScreenCallEnabled = getUserSetting()?.isFullScreenCallEnabled ?: true
+        
+        // Luôn mở CallActivity full screen cho cuộc gọi đến (nếu setting cho phép)
         if (call.isOutgoing()) {
             // Cuộc gọi đi: chỉ hiển thị notification
             callNotificationManager.setupNotification()
         } else {
-            // Cuộc gọi đến: luôn mở full screen
-            try {
-                callNotificationManager.setupNotification(true)
-                startActivity(CallActivity.getStartIntent(this))
-            } catch (e: Exception) {
-                // Fallback: hiển thị notification nếu không thể mở activity
+            // Cuộc gọi đến: kiểm tra setting để quyết định có full screen hay không
+            if (isFullScreenCallEnabled) {
+                // Setting cho phép: mở full screen
+                try {
+                    callNotificationManager.setupNotification(true)
+                    startActivity(CallActivity.getStartIntent(this))
+                } catch (e: Exception) {
+                    // Fallback: hiển thị notification nếu không thể mở activity
+                    callNotificationManager.setupNotification()
+                }
+            } else {
+                // Setting không cho phép: chỉ hiển thị notification
                 callNotificationManager.setupNotification()
             }
         }

@@ -10,4 +10,5 @@ sealed class SettingNotificationEvent {
     data class ToggleProfileViews(val enabled: Boolean) : SettingNotificationEvent()
     data class ToggleReminders(val enabled: Boolean) : SettingNotificationEvent()
     data class ToggleCallAnnouncement(val enabled: Boolean) : SettingNotificationEvent()
+    data class ToggleFullScreenCall(val enabled: Boolean) : SettingNotificationEvent()
 }
