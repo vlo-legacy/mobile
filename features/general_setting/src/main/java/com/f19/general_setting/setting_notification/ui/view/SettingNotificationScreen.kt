@@ -69,43 +69,43 @@ fun SettingNotificationScreen(
                 SettingToggleRow(
                     title = "Thông báo bằng giọng nói",
                     description = "Tên người gọi sẽ được đọc lên khi có cuộc gọi đến",
-                    checked = state.voiceAnnouncement,
+                    checked = state.callAnnouncement,
                     onCheckedChange = {
-                        viewModel.onEvent(SettingNotificationEvent.ToggleVoiceAnnouncement(it))
+                        viewModel.onEvent(SettingNotificationEvent.ToggleCallAnnouncement(it))
                     }
                 )
-                Spacer(Modifier.width(20.dp))
-                SettingToggleRow(
-                    title = "Cuộc gọi bị chặn",
-                    description = "Nhận thông báo đầy đủ từ các cuộc gọi trong danh sách chặn của bạn",
-                    checked = state.blockedCalls,
-                    onCheckedChange = {
-                        viewModel.onEvent(SettingNotificationEvent.ToggleBlockedCalls(it))
-                    }
-                )
-                Spacer(Modifier.width(20.dp))
-                SettingToggleRow(
-                    title = "Cuộc gọi bị nhỡ",
-                    description = "Nhận thông báo đầy đủ về cuộc gọi đến bị nhỡ",
-                    checked = state.missedCalls,
-                    onCheckedChange = {
-                        viewModel.onEvent(SettingNotificationEvent.ToggleMissedCalls(it))
-                    }
-                )
+//                Spacer(Modifier.width(20.dp))
+//                SettingToggleRow(
+//                    title = "Cuộc gọi bị chặn",
+//                    description = "Nhận thông báo đầy đủ từ các cuộc gọi trong danh sách chặn của bạn",
+//                    checked = state.blockedCalls,
+//                    onCheckedChange = {
+//                        viewModel.onEvent(SettingNotificationEvent.ToggleBlockedCalls(it))
+//                    }
+//                )
+//                Spacer(Modifier.width(20.dp))
+//                SettingToggleRow(
+//                    title = "Cuộc gọi bị nhỡ",
+//                    description = "Nhận thông báo đầy đủ về cuộc gọi đến bị nhỡ",
+//                    checked = state.missedCalls,
+//                    onCheckedChange = {
+//                        viewModel.onEvent(SettingNotificationEvent.ToggleMissedCalls(it))
+//                    }
+//                )
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            SettingSection(title = "TIN NHẮN") {
-                SettingToggleRow(
-                    title = "Trình nhắn tin thông minh",
-                    description = "Thông báo cho tôi trước ngày đến hạn các hoá đơn, chuyến du lịch hoặc lịch trình sắp tới.",
-                    checked = state.smartMessages,
-                    onCheckedChange = {
-                        viewModel.onEvent(SettingNotificationEvent.ToggleSmartMessages(it))
-                    }
-                )
-            }
+//            Spacer(modifier = Modifier.height(16.dp))
+//
+//            SettingSection(title = "TIN NHẮN") {
+//                SettingToggleRow(
+//                    title = "Trình nhắn tin thông minh",
+//                    description = "Thông báo cho tôi trước ngày đến hạn các hoá đơn, chuyến du lịch hoặc lịch trình sắp tới.",
+//                    checked = state.smartMessages,
+//                    onCheckedChange = {
+//                        viewModel.onEvent(SettingNotificationEvent.ToggleSmartMessages(it))
+//                    }
+//                )
+//            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -119,14 +119,14 @@ fun SettingNotificationScreen(
                     }
                 )
                 Spacer(modifier = Modifier.height(16.dp))
-                SettingToggleRow(
-                    title = "Thông báo nhắc nhở",
-                    description = "Thông báo cho tôi trước ngày đến hạn các hoá đơn, chuyến du lịch hoặc sự kiện.",
-                    checked = state.reminders,
-                    onCheckedChange = {
-                        viewModel.onEvent(SettingNotificationEvent.ToggleReminders(it))
-                    }
-                )
+//                SettingToggleRow(
+//                    title = "Thông báo nhắc nhở",
+//                    description = "Thông báo cho tôi trước ngày đến hạn các hoá đơn, chuyến du lịch hoặc sự kiện.",
+//                    checked = state.reminders,
+//                    onCheckedChange = {
+//                        viewModel.onEvent(SettingNotificationEvent.ToggleReminders(it))
+//                    }
+//                )
             }
         }
     }

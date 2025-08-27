@@ -16,9 +16,11 @@ import android.widget.TextView
 import android.widget.ImageView
 import android.animation.ValueAnimator
 import com.f19.call.extensions.getContactInfo
+import com.f19.call.helpers.TTSHelper
 import com.f19.designsystem.R
 import com.f19.model.BlockContact
 import androidx.core.net.toUri
+import com.f19.call.extensions.getUserSetting
 
 class IncomingCallAlert {
 
@@ -32,6 +34,8 @@ class IncomingCallAlert {
         @SuppressLint("StaticFieldLeak")
         private var windowLayout: ViewGroup? = null
     }
+    
+    private var ttsHelper: TTSHelper? = null
 
     private var params = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -74,6 +78,10 @@ class IncomingCallAlert {
         }
 
     fun showWindow(context: Context, phone: String, isSpamCall: Boolean, blockContact: BlockContact?) {
+        // Khởi tạo TTS
+        if (ttsHelper == null) {
+            ttsHelper = TTSHelper(context)
+        }
         if (windowLayout == null) {
             windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             windowManager?.let { wm ->
@@ -124,7 +132,7 @@ class IncomingCallAlert {
                     } else {
                         typeLabel.setBackgroundResource(R.drawable.bg_label_spam)
                     }
-                    
+
                     // Hiển thị score nếu có
 //                    val scoreTextView = windowLayout!!.findViewById<TextView>(R.id.status)
 //                    val scoreText = "Score: ${String.format("%.2f", contact.score)}"
@@ -190,6 +198,53 @@ class IncomingCallAlert {
                     avatarPhoto.visibility = View.GONE
                     avatarText.visibility = View.GONE
                 }
+                
+                // Đọc tên người gọi bằng TTS (chỉ khi KHÔNG phải spam call)
+                if (!isSpamCall) {
+                    // Kiểm tra setting có cho phép đọc tên người gọi không
+                    val isCallAnnouncementEnabled = context.getUserSetting()?.isCallAnnouncementEnabled ?: true
+                    // Chỉ tiếp tục TTS nếu setting cho phép
+                    if (isCallAnnouncementEnabled) {
+                        // Lấy tên thực tế hiển thị trên màn hình (ưu tiên theo thứ tự hiển thị)
+                        val displayedName = when {
+                            // Nếu có blockContact với tên (ưu tiên cao nhất - từ API)
+                            blockContact?.name != null && blockContact.name != phone -> {
+                                android.util.Log.d("TTS", "Using blockContact name: ${blockContact.name}")
+                                blockContact.name
+                            }
+                            // Nếu có contactInfo (liên hệ trong danh bạ)
+                            contactInfo != null -> {
+                                android.util.Log.d("TTS", "Using contactInfo name: ${contactInfo.name}")
+                                contactInfo.name
+                            }
+                            // Fallback về số điện thoại
+                            else -> {
+                                android.util.Log.d("TTS", "No name found, using phone number")
+                                null
+                            }
+                        }
+                        
+                        android.util.Log.d("TTS", "Final displayed name: $displayedName")
+                        
+                        // Delay nhỏ để đảm bảo TTS sẵn sàng
+                        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                            // Kiểm tra tên thực tế hiển thị trên UI
+                            val actualDisplayedName = windowLayout!!.findViewById<TextView>(R.id.textVlo).text.toString()
+                            android.util.Log.d("TTS", "Actual UI displayed name: $actualDisplayedName")
+                            
+                            // Chỉ đọc TTS khi có tên thực sự (không phải số điện thoại hoặc "VLO")
+                            val isRealName = actualDisplayedName.isNotEmpty() && 
+                                           actualDisplayedName != phone && 
+                                           actualDisplayedName != "VLO" &&
+                                           !actualDisplayedName.matches(Regex("^[0-9+\\-\\s()]+$"))
+                            
+                            if (isRealName) {
+                                // Có tên thực sự hiển thị trên UI (không phải số, không phải "VLO")
+                                ttsHelper?.speakCallerName(actualDisplayedName, phone)
+                            }
+                        }, 500) // Delay 500ms
+                    }
+                }
 
                 // Setup close button
                 val closeButton = windowLayout!!.findViewById<ImageView>(R.id.btnClose)
@@ -215,6 +270,9 @@ class IncomingCallAlert {
 
     fun closeWindow() {
         if (windowLayout != null) {
+            // Dừng TTS trước khi đóng window
+            ttsHelper?.stop()
+            
             windowManager?.removeView(windowLayout)
             windowManager = null
             windowLayout = null
@@ -309,5 +367,13 @@ class IncomingCallAlert {
 
     private fun dpToPx(dp: Int): Int {
         return (dp * Resources.getSystem().displayMetrics.density).toInt()
+    }
+    
+    /**
+     * Cleanup TTS resources
+     */
+    fun cleanupTTS() {
+        ttsHelper?.shutdown()
+        ttsHelper = null
     }
 }

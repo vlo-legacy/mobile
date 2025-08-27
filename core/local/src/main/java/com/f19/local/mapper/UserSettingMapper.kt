@@ -15,7 +15,8 @@ fun UserSettingEntity.toModel(): UserSetting {
         isMessageLockEnabled = isMessageLockEnabled,
         passcode = passcode,
         isFingerprintLockEnabled = isFingerprintLockEnabled,
-        isNotificationViewMe = isNotificationViewMe
+        isNotificationViewMe = isNotificationViewMe,
+        isCallAnnouncementEnabled = isCallAnnouncementEnabled
     )
 }
 
@@ -29,6 +30,7 @@ fun UserSetting.toEntity(): UserSettingEntity {
         isMessageLockEnabled = isMessageLockEnabled,
         passcode = passcode,
         isFingerprintLockEnabled = isFingerprintLockEnabled,
-        isNotificationViewMe = isNotificationViewMe
+        isNotificationViewMe = isNotificationViewMe,
+        isCallAnnouncementEnabled = isCallAnnouncementEnabled
     )
 }

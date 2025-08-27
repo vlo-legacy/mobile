@@ -38,11 +38,13 @@ class SettingNotificationViewModel @Inject constructor(
             userSettingRepository.getUserSetting().collect { userSetting ->
 
                 val isNotificationViewMe = userSetting?.isNotificationViewMe ?: true
+                val isCallAnnouncementEnabled = userSetting?.isCallAnnouncementEnabled ?: true
 
                 // Cập nhật state với giá trị mới từ local storage
                 _state.update { currentState ->
                     val newState = currentState.copy(
                         profileViews = isNotificationViewMe,
+                        callAnnouncement = isCallAnnouncementEnabled,
                         voiceAnnouncement = currentState.voiceAnnouncement,
                         blockedCalls = currentState.blockedCalls,
                         missedCalls = currentState.missedCalls,
@@ -83,6 +85,12 @@ class SettingNotificationViewModel @Inject constructor(
             is SettingNotificationEvent.ToggleReminders -> {
                 _state.update { it.copy(reminders = event.enabled) }
             }
+            is SettingNotificationEvent.ToggleCallAnnouncement -> {
+                // Cập nhật UI state ngay lập tức
+                _state.update { it.copy(callAnnouncement = event.enabled) }
+                // Lưu setting vào local storage
+                updateCallAnnouncementInLocal(event.enabled)
+            }
         }
     }
     private fun updateNotificationViewMeInLocal(isEnabled: Boolean) {
@@ -90,6 +98,17 @@ class SettingNotificationViewModel @Inject constructor(
             try {
                 userSettingRepository.updateNotificationViewMeSettings(isEnabled)
                 Log.d("SettingNotificationViewModel", "Saved isNotificationViewMe to local: $isEnabled")
+            } catch (e: Exception) {
+                Log.e("SettingNotificationViewModel", "Error saving to local", e)
+            }
+        }
+    }
+
+    private fun updateCallAnnouncementInLocal(isEnabled: Boolean) {
+        viewModelScope.launch {
+            try {
+                userSettingRepository.updateCallAnnouncementSettings(isEnabled)
+                Log.d("SettingNotificationViewModel", "Saved isCallAnnouncementEnabled to local: $isEnabled")
             } catch (e: Exception) {
                 Log.e("SettingNotificationViewModel", "Error saving to local", e)
             }
@@ -119,7 +138,7 @@ class SettingNotificationViewModel @Inject constructor(
                         _state.update {
                             it.copy(
                                 profileViews = !isEnabled, // Revert về giá trị cũ
-                                error = response.message ?: "Cập nhật thất bại",
+                                error = response.message,
                                 isLoading = false
                             )
                         }
