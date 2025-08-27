@@ -1,6 +1,7 @@
 package com.f19.general_setting.edit_black_list_account_number.ui.viewmodel
 
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,21 +19,24 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
 
 @HiltViewModel
 class EditBlackListViewModel @Inject constructor(
     private val getListBankUseCase: GetListBankUseCase,
     private val editItemListBankUseCase: EditItemListBankUseCase,
+    @ApplicationContext private val context: Context,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(EditBlackListState())
     val state: StateFlow<EditBlackListState> = _state.asStateFlow()
 
-    private val initialBankCode: String = savedStateHandle.get<String>("bankCode")?: ""
-    private val initialId: String = savedStateHandle.get<String>("id")?: ""
-    private val initialAccountName: String = savedStateHandle.get<String>("accountName")?: ""
-    private val initialAccountNumber: String = savedStateHandle.get<String>("accountNumber")?: ""
+    private val initialBankCode: String = savedStateHandle.get<String>("bankCode") ?: ""
+    private val initialId: String = savedStateHandle.get<String>("id") ?: ""
+    private val initialAccountName: String = savedStateHandle.get<String>("accountName") ?: ""
+    private val initialAccountNumber: String = savedStateHandle.get<String>("accountNumber") ?: ""
 
     init {
         _state.update {
@@ -67,7 +71,10 @@ class EditBlackListViewModel @Inject constructor(
                             }
                         )
                     }
-                    Log.d("EditBlackListViewModel", "Fetched banks: ${banks.map { it.code }}, selectedBankCode: ${validBankCode ?: state.value.selectedBankCode}")
+                    Log.d(
+                        "EditBlackListViewModel",
+                        "Fetched banks: ${banks.map { it.code }}, selectedBankCode: ${validBankCode ?: state.value.selectedBankCode}"
+                    )
                 }.onFailure { e ->
                     _state.update {
                         it.copy(
@@ -82,47 +89,56 @@ class EditBlackListViewModel @Inject constructor(
                         error = e.message ?: ErrorMessages.UNKNOWN_ERROR
                     )
                 }
-                Log.e("EditBlackListViewModel", "Error fetching banks: $e")
             }
         }
     }
 
-    fun onEvent(event: EditBlackListEvent) {
+    fun onEvent(
+        event: EditBlackListEvent,
+        navController: androidx.navigation.NavController? = null
+    ) {
         when (event) {
             is EditBlackListEvent.UpdateAccountName -> {
                 _state.update { it.copy(accountName = event.name) }
             }
+
             is EditBlackListEvent.UpdateAccountNumber -> {
                 _state.update { it.copy(accountNumber = event.number) }
             }
+
             is EditBlackListEvent.SelectBank -> {
                 _state.update { it.copy(selectedBankCode = event.bankCode) }
                 Log.d("EditBlackListViewModel", "Selected bank: ${event.bankCode}")
             }
+
             is EditBlackListEvent.UpdateDate -> {
                 _state.update { it.copy(date = event.date) }
             }
+
             is EditBlackListEvent.UpdateTime -> {
                 _state.update { it.copy(time = event.time) }
             }
+
             is EditBlackListEvent.Submit -> {
-                submitForm(event.id)
+                submitForm(event.id, navController)
             }
         }
     }
 
-    private fun submitForm(id: String) {
+    private fun submitForm(id: String, navController: androidx.navigation.NavController? = null) {
         if (_state.value.selectedBankCode.isNullOrBlank() ||
             _state.value.accountNumber.isNullOrBlank() ||
             _state.value.accountName.isNullOrBlank() ||
-            id.isBlank()) {
+            id.isBlank()
+        ) {
             _state.update { it.copy(error = "Vui lòng nhập đầy đủ thông tin") }
             return
         }
-        _state.update { it.copy(isLoading = true, error = null, successMessage = null) }
+        _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             try {
-                val selectedBank = _state.value.banks.find { it.code == _state.value.selectedBankCode }
+                val selectedBank =
+                    _state.value.banks.find { it.code == _state.value.selectedBankCode }
                 val updatedAccount = EditItemListBankParam(
                     id = id,
                     bankCode = selectedBank?.code ?: "",
@@ -136,34 +152,39 @@ class EditBlackListViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             isSubmitted = true,
-                            successMessage = "Cập nhật tài khoản đen thành công",
-                            error = null
                         )
                     }
                     EventBlacklist.sendEvent(EventBlacklist.BlacklistEvent.RefreshBlackList)
-                    Log.d("EditBlackListViewModel", "API response: $response")
+                    navController?.navigateUp()
+                    Toast.makeText(
+                        context,
+                        context.getString(com.f19.l10n.R.string.dbl_edit_account_bl_success),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }.onFailure { e ->
                     _state.update {
                         it.copy(
                             isLoading = false,
-                            error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
-                            successMessage = null
                         )
                     }
-                    Log.e("EditBlackListViewModel", "API error: ${e.message}")
+                    Toast.makeText(
+                        context,
+                        e.message ?: ErrorMessages.UNKNOWN_ERROR,
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             } catch (e: Exception) {
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        error = e.message ?: ErrorMessages.UNKNOWN_ERROR,
-                        successMessage = null
                     )
                 }
-                Log.e("EditBlackListViewModel", "Error submitting form: $e")
+                Toast.makeText(
+                    context,
+                    e.message ?: ErrorMessages.UNKNOWN_ERROR,
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
     }
 }
-
-// Hàm giải mã URL để xử lý encodeUrl

@@ -1,12 +1,14 @@
 package com.f19.truecaller
 
 import android.animation.ObjectAnimator
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import android.view.animation.AnticipateInterpolator
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -22,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -123,6 +126,16 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         // UpdateViewModel sẽ được khởi tạo trong Compose, ta chỉ cần đảm bảo lifecycle
+    }
+    
+    // Workaround to let Compose know that the configuration has changed
+    // https://issuetracker.google.com/issues/321896385
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val composeView = window.decorView
+            .findViewById<ViewGroup>(android.R.id.content)
+            .getChildAt(0) as? ComposeView
+        composeView?.dispatchConfigurationChanged(newConfig)
     }
 
     override fun onDestroy() {

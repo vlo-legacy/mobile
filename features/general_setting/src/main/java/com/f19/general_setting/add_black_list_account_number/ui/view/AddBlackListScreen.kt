@@ -3,6 +3,9 @@ package com.f19.general_setting.add_black_list_account_number.ui.view
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,9 +45,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -56,9 +62,11 @@ import coil.request.ImageRequest
 import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.FTextField
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.general_setting.add_black_list_account_number.ui.event.AddBlackListEvent
 import com.f19.general_setting.add_black_list_account_number.ui.viewmodel.AddBlackListViewModel
+import com.f19.l10n.R
 import com.f19.model.response.BankInfo
 import fzPoppins
 
@@ -68,18 +76,19 @@ fun AddBlackListScreen(
     navController: NavController,
     viewModel: AddBlackListViewModel = hiltViewModel(),
 ) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
 
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
 
-    LaunchedEffect(Unit) {
-        lifecycleOwner.safeCollectFlow(viewModel.state) {
-            it.successMessage?.let { message ->
-                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                navController.navigateUp()
-            }
-        }
+    // TextField Controllers (tương tự Flutter)
+    var accountNumberController by remember { mutableStateOf(TextFieldValue("")) }
+    var accountNameController by remember { mutableStateOf(TextFieldValue("")) }
+
+    // Khởi tạo controllers từ state hiện tại
+    LaunchedEffect(state.accountNumber, state.accountName) {
+        accountNumberController = TextFieldValue(state.accountNumber)
+        accountNameController = TextFieldValue(state.accountName)
     }
 
     Column(
@@ -92,7 +101,7 @@ fun AddBlackListScreen(
         TopAppBar(
             title = {
                 Text(
-                    text = "Thêm tài khoản đen",
+                    text = stringResource(id = com.f19.l10n.R.string.abl_add_back_list),
                     style = TextStyle(
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
@@ -111,83 +120,112 @@ fun AddBlackListScreen(
             },
             colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
         )
-        Column(
+        Box (
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 16.dp, vertical = 24.dp)
-        ) {
-            Text(
-                text = "Chọn ngân hàng",
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = fzPoppins,
-                    color = Color(0xFF595959)
-                )
-            )
-            Spacer(Modifier.height(10.dp))
-            BankDropdown(
-                banks = state.banks,
-                selectedBankCode = state.selectedBankCode,
-                onBankSelected = { viewModel.onEvent(AddBlackListEvent.SelectBank(it)) }
-            )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = "Số tài khoản",
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = fzPoppins,
-                    color = Color(0xFF595959)
-                )
-            )
-            Spacer(Modifier.height(5.dp))
-            FTextField(
-                value = state.accountNumber,
-                onValueChange = { viewModel.onEvent(AddBlackListEvent.UpdateAccountNumber(it)) },
-                placeholder = "Số tài khoản",
-                keyboardType = KeyboardType.Number
-            )
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = "Tên tài khoản",
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = fzPoppins,
-                    color = Color(0xFF595959)
-                )
-            )
-            Spacer(Modifier.height(5.dp))
-            FTextField(
-                value = state.accountName,
-                onValueChange = { viewModel.onEvent(AddBlackListEvent.UpdateAccountName(it)) },
-                placeholder = "Tên tài khoản",
-                keyboardType = KeyboardType.Text
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            GradientButton(
-                text = "Lưu",
-                gradient = Brush.horizontalGradient(
-                    listOf(Color(0xFF24A85D), Color(0xFF24A85D))
-                ),
-                onClick = { viewModel.onEvent(AddBlackListEvent.Submit) },
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                ) {
+                    focusManager.clearFocus()
+                }
+        ){
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                textStyle = TextStyle(
-                    color = Color.White,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    lineHeight = 24.sp
-                )
-            )
-            state.error?.let { error ->
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp, vertical = 24.dp)
+            ) {
                 Text(
-                    text = error,
-                    color = Color.Red,
-                    style = TextStyle(fontSize = 12.sp),
-                    modifier = Modifier.padding(top = 8.dp)
+                    text = stringResource(id = R.string.abl_choose_bank),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = fzPoppins,
+                        color = Color(0xFF595959)
+                    )
+                )
+                Spacer(Modifier.height(10.dp))
+                BankDropdown(
+                    banks = state.banks,
+                    selectedBankCode = state.selectedBankCode,
+                    onBankSelected = { viewModel.onEvent(AddBlackListEvent.SelectBank(it)) }
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(id = R.string.abl_account_number),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = fzPoppins,
+                        color = Color(0xFF595959)
+                    )
+                )
+                Spacer(Modifier.height(5.dp))
+                FTextField(
+                    value = accountNumberController.text,
+                    onValueChange = { 
+                        accountNumberController = accountNumberController.copy(text = it)
+                    },
+                    placeholder = stringResource(id = R.string.abl_account_number),
+                    keyboardType = KeyboardType.Number
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(id = R.string.abl_name_account),
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontFamily = fzPoppins,
+                        color = Color(0xFF595959)
+                    )
+                )
+                Spacer(Modifier.height(5.dp))
+                FTextField(
+                    value = accountNameController.text,
+                    onValueChange = {
+                        accountNameController = accountNameController.copy(text = it)
+                    },
+                    placeholder = stringResource(id = R.string.abl_name_account),
+                    keyboardType = KeyboardType.Text
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                GradientButton(
+                    text = stringResource(id = R.string.abl_save),
+                    gradient = Brush.horizontalGradient(
+                        listOf(Color(0xFF24A85D), Color(0xFF24A85D))
+                    ),
+                    onClick = { 
+                        // Kiểm tra validation trước khi cập nhật
+                        if (state.selectedBankCode.isNullOrBlank()) {
+                            Toast.makeText(
+                                context,
+                                "Vui lòng chọn ngân hàng",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else if (accountNumberController.text.isBlank() || accountNameController.text.isBlank()) {
+                            Toast.makeText(
+                                context,
+                                context.getString(com.f19.l10n.R.string.mp_enter_full_information),
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        } else {
+                            // Cập nhật tất cả giá trị từ controller vào ViewModel trước khi submit
+                            viewModel.onEvent(AddBlackListEvent.UpdateAccountNumber(accountNumberController.text))
+                            viewModel.onEvent(AddBlackListEvent.UpdateAccountName(accountNameController.text))
+                            
+                            // Sau đó mới submit
+                            viewModel.onEvent(AddBlackListEvent.Submit, navController)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    textStyle = TextStyle(
+                        color = Color.White,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 24.sp
+                    )
                 )
             }
         }
@@ -209,14 +247,14 @@ fun BankDropdown(
         onExpandedChange = { expanded = !expanded }
     ) {
         OutlinedTextField(
-            value = selectedBank?.name ?: "Chọn ngân hàng",
+            value = selectedBank?.name ?: stringResource(id = com.f19.l10n.R.string.abl_choose_bank),
             onValueChange = {},
             readOnly = true,
             leadingIcon = selectedBank?.let { bank ->
                 {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("https://api6-vlo.osdev.cloud${bank.imageUrl}")
+                            .data("${BackEndUrl}${bank.imageUrl}")
                             .crossfade(true)
                             .build(),
                         contentDescription = "Logo ngân hàng ${bank.name}",
@@ -275,7 +313,7 @@ fun BankDropdown(
                                 ) {
                                     AsyncImage(
                                         model = ImageRequest.Builder(LocalContext.current)
-                                            .data("https://api6-vlo.osdev.cloud${bank.imageUrl}")
+                                            .data("${BackEndUrl}${bank.imageUrl}")
                                             .crossfade(true)
                                             .build(),
                                         contentDescription = "Logo ngân hàng ${bank.name}",

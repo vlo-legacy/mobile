@@ -25,6 +25,7 @@ import androidx.navigation.NavController
 import com.f19.chat.message_setting.event.MessageSettingEvent
 import com.f19.chat.message_setting.viewmodel.MessageSettingViewModel
 import com.f19.resource.R
+import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -47,6 +48,7 @@ fun MessageSettingScreen(
                         text = "Cài đặt tin nhắn",
                         style = TextStyle(
                             fontSize = 18.sp,
+                            fontFamily = fzPoppins,
                             fontWeight = FontWeight.Medium,
                             color = Color(0xFF333333),
                             letterSpacing = 0.25.sp,
@@ -190,6 +192,7 @@ fun SettingItem(
             text = label,
             style = TextStyle(
                 fontSize = 16.sp,
+                fontFamily = fzPoppins,
                 fontWeight = FontWeight.Normal,
                 color = Color.Black
             )

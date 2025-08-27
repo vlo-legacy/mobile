@@ -65,4 +65,5 @@ dependencies {
 
     // Phone number santization
     implementation(libs.googlecode.libphonenumber)
+    implementation(project(":core:l10n"))
 }

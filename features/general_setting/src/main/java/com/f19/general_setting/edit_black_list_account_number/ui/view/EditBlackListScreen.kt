@@ -1,6 +1,5 @@
 package com.f19.general_setting.edit_black_list_account_number.ui.view
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Column
@@ -42,20 +41,22 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import android.widget.Toast
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.FTextField
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.general_setting.edit_black_list_account_number.ui.event.EditBlackListEvent
 import com.f19.general_setting.edit_black_list_account_number.ui.viewmodel.EditBlackListViewModel
@@ -72,23 +73,17 @@ fun EditBlackListScreen(
     accountName: String,
     accountNumber: String,
 ) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
 
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // TextField Controllers (tương tự Flutter)
+    var accountNumberController by remember { mutableStateOf(TextFieldValue("")) }
+    var accountNameController by remember { mutableStateOf(TextFieldValue("")) }
 
-    LaunchedEffect(Unit) {
-        lifecycleOwner.safeCollectFlow(viewModel.state) {
-            it.successMessage?.let { message ->
-                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                navController.navigateUp()
-                navController.navigateUp()
-            }
-
-            it.error?.let { error ->
-                Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
-            }
-        }
+    // Khởi tạo controllers từ state hiện tại
+    LaunchedEffect(state.accountNumber, state.accountName) {
+        accountNumberController = TextFieldValue(state.accountNumber ?: "")
+        accountNameController = TextFieldValue(state.accountName ?: "")
     }
 
     Scaffold(
@@ -97,7 +92,7 @@ fun EditBlackListScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Sửa tài khoản đen",
+                        text = stringResource(id = com.f19.l10n.R.string.dbl_edit_blacklist_account),
                         style = TextStyle(
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
@@ -127,7 +122,7 @@ fun EditBlackListScreen(
                 .padding(horizontal = 16.dp, vertical = 24.dp)
         ) {
             Text(
-                text = "Chọn ngân hàng",
+                text = stringResource(id = com.f19.l10n.R.string.abl_choose_bank),
                 style = TextStyle(
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
@@ -144,7 +139,7 @@ fun EditBlackListScreen(
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Số tài khoản",
+                text = stringResource(id = com.f19.l10n.R.string.abl_account_number),
                 style = TextStyle(
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
@@ -155,14 +150,16 @@ fun EditBlackListScreen(
             )
             Spacer(Modifier.height(5.dp))
             FTextField(
-                value = state.accountNumber ?: "",
-                onValueChange = { viewModel.onEvent(EditBlackListEvent.UpdateAccountNumber(it)) },
-                placeholder = "Số tài khoản",
+                value = accountNumberController.text,
+                onValueChange = { 
+                    accountNumberController = accountNumberController.copy(text = it)
+                },
+                placeholder = stringResource(id = com.f19.l10n.R.string.abl_account_number),
                 keyboardType = KeyboardType.Number
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                text = "Tên tài khoản",
+                text = stringResource(id = com.f19.l10n.R.string.abl_name_account),
                 style = TextStyle(
                     fontSize = 14.sp,
                     lineHeight = 20.sp,
@@ -173,24 +170,39 @@ fun EditBlackListScreen(
             )
             Spacer(Modifier.height(5.dp))
             FTextField(
-                value = state.accountName ?: "",
-                onValueChange = { viewModel.onEvent(EditBlackListEvent.UpdateAccountName(it)) },
-                placeholder = "Tên tài khoản",
+                value = accountNameController.text,
+                onValueChange = { 
+                    accountNameController = accountNameController.copy(text = it)
+                },
+                placeholder = stringResource(id = com.f19.l10n.R.string.abl_name_account),
                 keyboardType = KeyboardType.Text
             )
             Spacer(modifier = Modifier.weight(1f))
             GradientButton(
-                text = "Lưu",
+                text = stringResource(id = com.f19.l10n.R.string.abl_save),
                 gradient = Brush.horizontalGradient(
                     listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                 ),
-                onClick = { viewModel.onEvent(EditBlackListEvent.Submit(id)) },
+                onClick = { 
+                    // Kiểm tra validation trước khi cập nhật
+                    if (accountNumberController.text.isBlank() || accountNameController.text.isBlank()) {
+                        Toast.makeText(
+                            context,
+                            context.getString(com.f19.l10n.R.string.mp_enter_full_information),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                    
+                    // Cập nhật tất cả giá trị từ controller vào ViewModel trước khi submit
+                    viewModel.onEvent(EditBlackListEvent.UpdateAccountNumber(accountNumberController.text))
+                    viewModel.onEvent(EditBlackListEvent.UpdateAccountName(accountNameController.text))
+                    
+                    // Sau đó mới submit
+                    viewModel.onEvent(EditBlackListEvent.Submit(id), navController)
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(50.dp),
-//                enabled = state.selectedBankCode != null &&
-//                        !state.accountNumber.isNullOrBlank() &&
-//                        !state.accountName.isNullOrBlank(),
                 textStyle = TextStyle(
                     color = Color.White,
                     fontSize = 16.sp,
@@ -198,14 +210,6 @@ fun EditBlackListScreen(
                     lineHeight = 24.sp
                 )
             )
-            state.error?.let { error ->
-                Text(
-                    text = error,
-                    color = Color.Red,
-                    style = TextStyle(fontSize = 12.sp),
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-            }
         }
     }
 }
@@ -232,7 +236,7 @@ fun BankDropdown(
                 {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("https://api6-vlo.osdev.cloud${bank.imageUrl}")
+                            .data("${BackEndUrl}${bank.imageUrl}")
                             .crossfade(true)
                             .build(),
                         contentDescription = "Logo ngân hàng ${bank.name}",
@@ -291,7 +295,7 @@ fun BankDropdown(
                                 ) {
                                     AsyncImage(
                                         model = ImageRequest.Builder(LocalContext.current)
-                                            .data("https://api6-vlo.osdev.cloud${bank.imageUrl}")
+                                            .data("${BackEndUrl}${bank.imageUrl}")
                                             .crossfade(true)
                                             .build(),
                                         contentDescription = "Logo ngân hàng ${bank.name}",

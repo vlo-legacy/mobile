@@ -19,8 +19,6 @@ sealed class MyProfileEvent {
         val companyAddress: String,
         val companyWebsite: String
     ) : MyProfileEvent()
-    object BlockByGroupClicked : MyProfileEvent()
-    object UnblockNumberClicked : MyProfileEvent()
     data class UpdateAvatar(val avatarUri: String?) : MyProfileEvent()
     object SaveProfile : MyProfileEvent()
     object DeleteAccount : MyProfileEvent()

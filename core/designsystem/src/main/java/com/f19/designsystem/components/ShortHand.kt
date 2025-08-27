@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 
@@ -69,6 +70,9 @@ inline fun <T> rememberDerivedState(crossinline calculation: @DisallowComposable
 inline fun rememberDerivedState(vararg key: Any?, crossinline calculation: @DisallowComposableCalls () -> Any?) =
     remember(key) { derivedStateOf { calculation() } }
 
+@Composable
+inline fun <T> rememberSavableState(crossinline producer: @DisallowComposableCalls () -> T) =
+    rememberSaveable { mutableStateOf(producer()) }
 
 @Composable
 fun MaxSizeBox(

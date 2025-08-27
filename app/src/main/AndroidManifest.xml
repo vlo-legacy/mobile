@@ -82,10 +82,14 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
-
+        <activity
+            android:name="com.yalantis.ucrop.UCropActivity"
+            android:screenOrientation="fullSensor"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar"/>
         <activity
             android:name="com.f19.truecaller.MainActivity"
             android:exported="true"
+            android:configChanges="locale|layoutDirection|screenSize|smallestScreenSize|screenLayout|orientation|uiMode"
             android:theme="@style/Theme.TrueCaller"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

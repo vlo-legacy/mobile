@@ -7,12 +7,10 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.f19.common.constants.Destination
-import com.f19.general_setting.detail_black_list_account_number.navigation.DetailBlackListRouter
 
 
 fun NavGraphBuilder.editBlackListAccountNumber(
     navController: NavController,
-//    snackbarViewModel: AppSnackbarViewModel,
 ) {
     composable(
         route = Destination.DetailBlackList.withArgsFormat(

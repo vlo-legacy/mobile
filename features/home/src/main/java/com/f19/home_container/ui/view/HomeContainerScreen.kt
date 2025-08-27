@@ -66,6 +66,7 @@ import com.f19.chat.conversation.view.ConversationScreen
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.contacts.ui.view.ContactsScreen
+import com.f19.designsystem.components.rememberSavableState
 import com.f19.diler_screen.ui.view.DialerScreen
 import com.f19.general_setting.setting.ui.view.GeneralSettingScreen
 import com.f19.home_container.HomeContainerDestinations
@@ -135,8 +136,10 @@ fun HomeContainerScreen(
         )
     }
 
-    var allMandatoryGranted by remember {
-        mutableStateOf(false)
+    var allMandatoryGranted by rememberSavableState {
+        mandatoryPermissions.all { permission ->
+            ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+        }
     }
 
     // Initialize UpdateManager

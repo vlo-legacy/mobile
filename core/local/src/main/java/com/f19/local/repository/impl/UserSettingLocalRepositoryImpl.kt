@@ -26,7 +26,9 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
             ?: UserSettingEntity(
                 isMessageLockEnabled = false,
                 passcode = null,
-                isFingerprintLockEnabled = false
+                isFingerprintLockEnabled = false,
+                isNotificationViewMe = true,
+                isCallAnnouncementEnabled = true
             )
         val updatedSetting = currentSetting.copy(
             isMessageLockEnabled = isMessageLockEnabled,
@@ -35,7 +37,14 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
         userSettingDao.upsertUserSetting(updatedSetting)
     }
     override suspend fun updateFingerprintLockSettings(isFingerprintLockEnabled: Boolean) {
-        val currentSetting = userSettingDao.getUserSettingSynchronous() ?: UserSettingEntity()
+        val currentSetting = userSettingDao.getUserSettingSynchronous() 
+            ?: UserSettingEntity(
+                isMessageLockEnabled = false,
+                passcode = null,
+                isFingerprintLockEnabled = false,
+                isNotificationViewMe = true,
+                isCallAnnouncementEnabled = true
+            )
         val updatedSetting = currentSetting.copy(
             isFingerprintLockEnabled = isFingerprintLockEnabled
         )
@@ -53,13 +62,23 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
     override suspend fun updateNotificationViewMeSettings(isNotificationViewMe: Boolean) {
         val currentSetting = userSettingDao.getUserSettingSynchronous()
             ?: UserSettingEntity(
-                isMessageLockEnabled = false,
-                passcode = null,
-                isFingerprintLockEnabled = false,
-                isNotificationViewMe = true  // Giá trị mặc định là true
+                isNotificationViewMe = true,
+                isCallAnnouncementEnabled = true
             )
         val updatedSetting = currentSetting.copy(
             isNotificationViewMe = isNotificationViewMe
+        )
+        userSettingDao.upsertUserSetting(updatedSetting)
+    }
+
+    override suspend fun updateCallAnnouncementSettings(isCallAnnouncementEnabled: Boolean) {
+        val currentSetting = userSettingDao.getUserSettingSynchronous()
+            ?: UserSettingEntity(
+                isNotificationViewMe = true,
+                isCallAnnouncementEnabled = true
+            )
+        val updatedSetting = currentSetting.copy(
+            isCallAnnouncementEnabled = isCallAnnouncementEnabled
         )
         userSettingDao.upsertUserSetting(updatedSetting)
     }

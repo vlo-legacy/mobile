@@ -56,7 +56,7 @@ import fzPoppins
                 Text(
                     text = title,
                     style = TextStyle(
-                        fontSize = 12.sp,
+                        fontSize = 14.sp,
                         fontFamily = fzPoppins,
                         fontWeight = FontWeight(400),
                         color = UIConstants.IconTint
@@ -68,7 +68,7 @@ import fzPoppins
                     painter = painterResource(id = icon),
                     contentDescription = title,
                     modifier = Modifier
-                        .size(width = 20.dp, height = 14.dp)
+                        .size(width = 22.dp, height = 16.dp)
                         .clip(CircleShape)
                 )
             },

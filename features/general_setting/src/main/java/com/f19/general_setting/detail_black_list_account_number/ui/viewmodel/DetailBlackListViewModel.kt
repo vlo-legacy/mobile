@@ -1,16 +1,16 @@
 package com.f19.general_setting.detail_black_list_account_number.ui.viewmodel
 
-import android.util.Log
+import android.content.Context
+import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.NavController
 import com.f19.common.constants.Destination
-import com.f19.designsystem.components.encode.encodeUrl
 import com.f19.domain.usecase.user.DeleteItemBlackListUseCase
 import com.f19.general_setting.black_list_account_number.ui.event.EventBlacklist
 import com.f19.general_setting.detail_black_list_account_number.ui.event.DetailBlackListEvent
 import com.f19.general_setting.detail_black_list_account_number.ui.state.DetailBlackListState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,6 +21,7 @@ import javax.inject.Inject
 @HiltViewModel
 class DetailBlackListViewModel @Inject constructor(
     private val deleteItemBlackListUseCase: DeleteItemBlackListUseCase,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DetailBlackListState())
@@ -40,13 +41,11 @@ class DetailBlackListViewModel @Inject constructor(
             }
 
             is DetailBlackListEvent.OnReportClick -> {
-                _state.update {
-                    it.copy(successMessage = "Chức năng đang xây dựng")
-                }
+
             }
 
             is DetailBlackListEvent.OnDeleteClick -> {
-                deleteAccount(event.id)
+                deleteAccount(event.id,event.navController)
             }
 
             is DetailBlackListEvent.OnWebSearchClick -> {
@@ -61,11 +60,11 @@ class DetailBlackListViewModel @Inject constructor(
         }
     }
 
-    private fun deleteAccount(id: String) {
+    private fun deleteAccount(id: String,navController: androidx.navigation.NavController? = null) {
         viewModelScope.launch {
             try {
                 _state.update {
-                    it.copy(isLoading = true, error = null, successMessage = null)
+                    it.copy(isLoading = true, error = null)
                 }
                 val result = deleteItemBlackListUseCase.execute(id)
                 result.onSuccess {
@@ -73,31 +72,17 @@ class DetailBlackListViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             isDeleted = true,
-                            successMessage = "Đã xóa tài khoản khỏi danh sách đen",
                             error = null
                         )
                     }
                     EventBlacklist.sendEvent(EventBlacklist.BlacklistEvent.RefreshBlackList)
-                    Log.d("DetailBlackListViewModel", "Xóa tài khoản thành công: ID=$id")
+                    navController?.navigateUp()
+                    Toast.makeText(context, context.getString(com.f19.l10n.R.string.dbl_message_success), Toast.LENGTH_SHORT).show()
                 }.onFailure { e ->
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            error = e.message ?: "Lỗi không xác định khi xóa tài khoản",
-                            successMessage = null
-                        )
-                    }
-                    Log.e("DetailBlackListViewModel", "Lỗi khi xóa tài khoản ID=$id: ${e.message}")
+                    Toast.makeText(context, e.message, Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
-                _state.update {
-                    it.copy(
-                        isLoading = false,
-                        error = e.message ?: "Lỗi không xác định khi xóa tài khoản",
-                        successMessage = null
-                    )
-                }
-                Log.e("DetailBlackListViewModel", "Lỗi khi gọi API xóa tài khoản: ${e.message}")
+                Toast.makeText(context, e.message, Toast.LENGTH_SHORT).show()
             }
         }
     }

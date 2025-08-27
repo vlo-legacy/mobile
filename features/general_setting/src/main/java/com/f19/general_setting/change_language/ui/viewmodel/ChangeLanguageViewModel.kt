@@ -15,6 +15,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+// Thêm imports cần thiết
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.util.Locale
+
 @HiltViewModel
 class ChangeLanguageViewModel @Inject constructor(
     private val getConfigUseCase: GetConfigUseCase,
@@ -56,10 +63,8 @@ class ChangeLanguageViewModel @Inject constructor(
                     _state.update {
                         it.copy(selectedLanguage = currentLanguage)
                     }
-                    Log.d("ChangeLanguageViewModel", "Current language: $currentLanguage")
                 }
             } catch (e: Exception) {
-                Log.e("ChangeLanguageViewModel", "Error loading current language: $e")
                 _state.update {
                     it.copy(error = "Lỗi tải ngôn ngữ hiện tại: ${e.message}")
                 }
@@ -73,7 +78,12 @@ class ChangeLanguageViewModel @Inject constructor(
                 _state.update { it.copy(isLoading = true) }
 
                 val selectedLanguage = _state.value.selectedLanguage
+                
+                // 1. Lưu ngôn ngữ vào config
                 setConfigUseCase.updateLanguage(selectedLanguage)
+                
+                // 2. Áp dụng ngôn ngữ mới ngay lập tức
+                applyLanguageChange(selectedLanguage)
 
                 _state.update {
                     it.copy(
@@ -82,15 +92,24 @@ class ChangeLanguageViewModel @Inject constructor(
                     )
                 }
 
-                Log.d("ChangeLanguageViewModel", "Language saved: $selectedLanguage")
             } catch (e: Exception) {
-                Log.e("ChangeLanguageViewModel", "Error saving language: $e")
                 _state.update {
                     it.copy(
                         isLoading = false,
                         error = "Lỗi lưu ngôn ngữ: ${e.message}"
                     )
                 }
+            }
+        }
+    }
+    
+    // Thêm function này để áp dụng ngôn ngữ mới
+    private suspend fun applyLanguageChange(languageCode: String) {
+        withContext(Dispatchers.Main) {
+            if (languageCode.isNotEmpty()) {
+                val locale = Locale(languageCode)
+                val localeList = LocaleListCompat.forLanguageTags(locale.toLanguageTag())
+                AppCompatDelegate.setApplicationLocales(localeList)
             }
         }
     }

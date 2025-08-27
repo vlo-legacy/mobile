@@ -62,6 +62,7 @@ import com.f19.call.helpers.isQPlus
 import com.f19.call.model.BlockedNumber
 import com.f19.call.model.ContactInfo
 import com.f19.call.model.SIMAccount
+import com.f19.local.mapper.toModel
 //import com.f19.call.model.SIMInfo
 import com.f19.model.SIMInfo
 import com.google.i18n.phonenumbers.NumberParseException
@@ -95,6 +96,7 @@ fun Context.isPhoneInContacts(phoneNumber: String): Boolean {
         return cursor != null && cursor.moveToFirst()
     }
 }
+
 
 /**
  * Lấy thông tin chi tiết của số điện thoại trong danh bạ
@@ -599,5 +601,23 @@ fun Context.foregroundStartService(command: String) {
 //        intent.putExtra(INTENT_COMMAND, command)
 
         stopService(intent)
+    }
+}
+
+/**
+ * Extension function để lấy UserSetting từ Context
+ * Sử dụng runBlocking để có thể gọi từ non-suspend function
+ */
+fun Context.getUserSetting(): com.f19.model.UserSetting? {
+    return try {
+        val database = com.f19.local.dao.UserSettingDatabase.getInstance(this)
+        val userSettingDao = database.userSettingDao()
+        
+        kotlinx.coroutines.runBlocking {
+            val entity = userSettingDao.getUserSettingSynchronous()
+            entity?.toModel()
+        }
+    } catch (e: Exception) {
+        null
     }
 }
