@@ -23,6 +23,7 @@ import com.f19.domain.usecase.search.SearchBusinessTaxUseCase
 import com.f19.domain.usecase.search.SearchHotlineUseCase
 import com.f19.domain.usecase.search.SearchPersonalTaxUseCase
 import com.f19.domain.usecase.search.SearchPhoneUseCase
+import com.f19.domain.usecase.search.impl.SearchAllUseCase
 import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchBusinessTaxRequest
 import com.f19.model.request.SearchHistoryRequest
@@ -46,6 +47,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchScreenViewModel @Inject constructor(
+    private val searchAllUseCase: SearchAllUseCase,
     private val searchPhoneUseCase: SearchPhoneUseCase,
     private val searchBankAccountUseCase: SearchBankAccountUseCase,
     private val searchPersonalTaxUseCase: SearchPersonalTaxUseCase,
@@ -1050,16 +1052,6 @@ class SearchScreenViewModel @Inject constructor(
 //        val businessTaxResult: Result<List<com.f19.model.response.BusinessTaxInfo>>
     )
 
-    private data class SearchAllResultsOnline(
-//        val matchingContacts: Result<List<Contact>>,
-//        val messageResult: Result<List<MessageSearchResult>>,
-        val phoneResult: Result<List<PhoneNumberInfo>>,
-        val hotlineResult: Result<List<com.f19.model.response.HotlineInfo>>,
-        val stkResult: Result<List<com.f19.model.response.BankAccountInfo>>,
-        val personalTaxResult: Result<List<com.f19.model.response.TaxInfo>>,
-        val businessTaxResult: Result<List<com.f19.model.response.BusinessTaxInfo>>,
-    )
-
     private fun searchAllVloOptimized() {
         val currentState = _uiState.value
         if (currentState.searchQuery.isBlank()) return
@@ -1068,31 +1060,19 @@ class SearchScreenViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             try {
-                // Chạy tất cả API calls song song
-                val results = coroutineScope {
-                    val phoneNumber = async { searchPhoneNumbersAsync() }
-                    val hotlineDeferred = async { searchHotlinesAsync() }
-                    val stkDeferred = async { searchSTKAsync() }
-                    val personalTaxDeferred = async { searchPersonalTaxIdentificationNumberAsync() }
-                    val businessTaxDeferred = async { searchBusinessTaxIdentificationNumberAsync() }
-
-                    SearchAllResultsOnline(
-                        phoneResult = phoneNumber.await(),
-                        hotlineResult = hotlineDeferred.await(),
-                        stkResult = stkDeferred.await(),
-                        personalTaxResult = personalTaxDeferred.await(),
-                        businessTaxResult = businessTaxDeferred.await()
-                    )
-                }
+                val results = searchAllUseCase(
+                    keySearch = currentState.searchQuery,
+                    pageSize = 10
+                ).getOrNull()?.data
 
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        searchPhoneResults = results.phoneResult.getOrNull() ?: emptyList(),
-                        searchHotlineResults = results.hotlineResult.getOrNull() ?: emptyList(),
-                        searchBankAccountResults = results.stkResult.getOrNull() ?: emptyList(),
-                        searchPersonalTaxResults = results.personalTaxResult.getOrNull() ?: emptyList(),
-                        searchBusinessTaxResults = results.businessTaxResult.getOrNull() ?: emptyList(),
+                        searchPhoneResults = results?.phones ?: emptyList(),
+                        searchHotlineResults = results?.hotlines ?: emptyList(),
+                        searchBankAccountResults = results?.accounts ?: emptyList(),
+                        searchPersonalTaxResults = results?.taxs?.person ?: emptyList(),
+                        searchBusinessTaxResults = results?.taxs?.business ?: emptyList(),
                         errorMessage = null
                     )
                 }

@@ -1,6 +1,7 @@
 package com.f19.network.di
 
 import android.util.Log
+import com.f19.common.BuildConfig
 import com.f19.common.navigation.NavControllerHolder
 import com.f19.common.navigation.NavControllerProvider
 import com.f19.network.api.AuthInterceptor
@@ -48,14 +49,14 @@ object NetworkModule {
             Log.d("OkHttp", message)
 
         }.apply {
-            level = HttpLoggingInterceptor.Level.BODY // Luôn log header và body
+            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
         }
 
         return OkHttpClient.Builder()
-            .addInterceptor(loggingInterceptor) // Log request/response
             .readTimeout(15, TimeUnit.SECONDS)
             .addInterceptor(authInterceptor)
             .addInterceptor(unauthorizedInterceptor)
+            .addInterceptor(loggingInterceptor) // Log request/response
             .connectTimeout(15, TimeUnit.SECONDS)
             .build()
     }

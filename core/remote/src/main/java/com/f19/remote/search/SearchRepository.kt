@@ -21,8 +21,14 @@ import com.f19.model.response.ContactRequestActionResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import com.f19.model.response.TaxSearchHistoryResponse
 import com.f19.model.response.GetProfilesBasicInfoResponse
+import com.f19.model.response.SearchAllResponse
 
 interface SearchRepository {
+    suspend fun searchAll(
+        keySearch: String,
+        pageSize: Int,
+    ): SearchAllResponse
+
     suspend fun searchPhoneNumbers(
         request: SearchPhoneNumberRequest,
     ): SearchPhoneNumberResponse
