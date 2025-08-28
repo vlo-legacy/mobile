@@ -16,6 +16,7 @@ import com.f19.model.response.GetContactRequestResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import com.f19.model.response.TaxSearchHistoryResponse
 import com.f19.model.response.GetProfilesBasicInfoResponse
+import com.f19.model.response.SearchAllResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.PATCH
@@ -25,6 +26,12 @@ import retrofit2.http.Query
 import retrofit2.http.QueryMap
 
 interface SearchApi {
+    @GET("/v1/search/all")
+    suspend fun searchAll(
+        @Query ("keySearch") keySearch: String,
+        @Query ("pageSize") pageSize: Int,
+    ): SearchAllResponse
+
     @GET("v1/search/phone-numbers")
     suspend fun searchPhoneNumbers(
         @QueryMap params: Map<String, String>
