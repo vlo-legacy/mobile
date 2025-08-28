@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <!-- Cấu hình cho tất cả host -->
-    <base-config cleartextTrafficPermitted="false" />
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
 
     <!-- Cho phép clear-text chỉ với host 192.168.24.101 -->
     <domain-config cleartextTrafficPermitted="true">

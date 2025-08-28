@@ -50,6 +50,7 @@ import fzPoppins
 fun SearchPhoneScreen(
     state: SearchScreenState,
     onSearchPhone: () -> Unit,
+    onDeleteHistoryClick: () -> Unit,
     onDetail: (SearchDetailInfo?) -> Unit,
     onDetailToViewProfile: (String) -> Unit
 ) {
@@ -109,7 +110,7 @@ fun SearchPhoneScreen(
                                     textAlign = TextAlign.Right,
                                 ),
                                 modifier = Modifier
-                                    .clickable { /* TODO: clear history */ }
+                                    .clickable(onClick = onDeleteHistoryClick)
                             )
                         }
                     }

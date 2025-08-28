@@ -23,13 +23,14 @@ import com.f19.domain.usecase.search.SearchBusinessTaxUseCase
 import com.f19.domain.usecase.search.SearchHotlineUseCase
 import com.f19.domain.usecase.search.SearchPersonalTaxUseCase
 import com.f19.domain.usecase.search.SearchPhoneUseCase
+import com.f19.domain.usecase.search.impl.DeleteSearchHistoryUseCase
+import com.f19.domain.usecase.search.impl.SearchAllUseCase
 import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchBusinessTaxRequest
 import com.f19.model.request.SearchHistoryRequest
 import com.f19.model.request.SearchHotlineRequest
 import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
-import com.f19.model.response.PhoneNumberInfo
 import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.state.Seg
@@ -46,6 +47,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchScreenViewModel @Inject constructor(
+    private val searchAllUseCase: SearchAllUseCase,
     private val searchPhoneUseCase: SearchPhoneUseCase,
     private val searchBankAccountUseCase: SearchBankAccountUseCase,
     private val searchPersonalTaxUseCase: SearchPersonalTaxUseCase,
@@ -57,6 +59,7 @@ class SearchScreenViewModel @Inject constructor(
     private val getHotlineSearchHistoriesUseCase: GetHotlineSearchHistoriesUseCase,
     private val getBusinessTaxSearchHistoriesUseCase: GetBusinessTaxSearchHistoriesUseCase,
     private val getBankAccountSearchHistoriesUseCase: GetBankAccountSearchHistoriesUseCase,
+    private val deleteSearchHistoryUseCase: DeleteSearchHistoryUseCase,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -1040,24 +1043,9 @@ class SearchScreenViewModel @Inject constructor(
         }
     }
 
-    // Data class để lưu kết quả tất cả API calls
     private data class SearchAllResultsOffline(
         val matchingContacts: Result<List<Contact>>,
         val messageResult: Result<List<MessageSearchResult>>,
-//        val hotlineResult: Result<List<com.f19.model.response.HotlineInfo>>,
-//        val stkResult: Result<List<com.f19.model.response.BankAccountInfo>>,
-//        val personalTaxResult: Result<List<com.f19.model.response.TaxInfo>>,
-//        val businessTaxResult: Result<List<com.f19.model.response.BusinessTaxInfo>>
-    )
-
-    private data class SearchAllResultsOnline(
-//        val matchingContacts: Result<List<Contact>>,
-//        val messageResult: Result<List<MessageSearchResult>>,
-        val phoneResult: Result<List<PhoneNumberInfo>>,
-        val hotlineResult: Result<List<com.f19.model.response.HotlineInfo>>,
-        val stkResult: Result<List<com.f19.model.response.BankAccountInfo>>,
-        val personalTaxResult: Result<List<com.f19.model.response.TaxInfo>>,
-        val businessTaxResult: Result<List<com.f19.model.response.BusinessTaxInfo>>,
     )
 
     private fun searchAllVloOptimized() {
@@ -1068,31 +1056,19 @@ class SearchScreenViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             try {
-                // Chạy tất cả API calls song song
-                val results = coroutineScope {
-                    val phoneNumber = async { searchPhoneNumbersAsync() }
-                    val hotlineDeferred = async { searchHotlinesAsync() }
-                    val stkDeferred = async { searchSTKAsync() }
-                    val personalTaxDeferred = async { searchPersonalTaxIdentificationNumberAsync() }
-                    val businessTaxDeferred = async { searchBusinessTaxIdentificationNumberAsync() }
-
-                    SearchAllResultsOnline(
-                        phoneResult = phoneNumber.await(),
-                        hotlineResult = hotlineDeferred.await(),
-                        stkResult = stkDeferred.await(),
-                        personalTaxResult = personalTaxDeferred.await(),
-                        businessTaxResult = businessTaxDeferred.await()
-                    )
-                }
+                val results = searchAllUseCase(
+                    keySearch = currentState.searchQuery,
+                    pageSize = 10
+                ).getOrNull()?.data
 
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        searchPhoneResults = results.phoneResult.getOrNull() ?: emptyList(),
-                        searchHotlineResults = results.hotlineResult.getOrNull() ?: emptyList(),
-                        searchBankAccountResults = results.stkResult.getOrNull() ?: emptyList(),
-                        searchPersonalTaxResults = results.personalTaxResult.getOrNull() ?: emptyList(),
-                        searchBusinessTaxResults = results.businessTaxResult.getOrNull() ?: emptyList(),
+                        searchPhoneResults = results?.phones ?: emptyList(),
+                        searchHotlineResults = results?.hotlines ?: emptyList(),
+                        searchBankAccountResults = results?.accounts ?: emptyList(),
+                        searchPersonalTaxResults = results?.taxs?.person ?: emptyList(),
+                        searchBusinessTaxResults = results?.taxs?.business ?: emptyList(),
                         errorMessage = null
                     )
                 }
@@ -1108,7 +1084,6 @@ class SearchScreenViewModel @Inject constructor(
         }
     }
 
-    // Hàm tối ưu hóa search all - chạy tất cả API calls song song
     private fun searchAllOptimized() {
         val currentState = _uiState.value
         if (currentState.searchQuery.isBlank()) return
@@ -1117,36 +1092,21 @@ class SearchScreenViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
             try {
-                // Chạy tất cả API calls song song
                 val results = coroutineScope {
                     val phoneDeferred = async { getMatchingContactsAsync() }
                     val messageDeferred = async { searchMessagesInDatabaseAsync(currentState.searchQuery) }
-//                    val hotlineDeferred = async { searchHotlinesAsync() }
-//                    val stkDeferred = async { searchSTKAsync() }
-//                    val personalTaxDeferred = async { searchPersonalTaxIdentificationNumberAsync() }
-//                    val businessTaxDeferred = async { searchBusinessTaxIdentificationNumberAsync() }
 
-                    // Đợi tất cả hoàn thành
                     SearchAllResultsOffline(
                         matchingContacts = phoneDeferred.await(),
                         messageResult = messageDeferred.await(),
-//                        hotlineResult = hotlineDeferred.await(),
-//                        stkResult = stkDeferred.await(),
-//                        personalTaxResult = personalTaxDeferred.await(),
-//                        businessTaxResult = businessTaxDeferred.await()
                     )
                 }
 
-                // Cập nhật state với tất cả kết quả
                 _uiState.update {
                     it.copy(
                         isLoading = false,
                         matchingContacts = results.matchingContacts.getOrNull() ?: emptyList(),
                         searchMessageResults = results.messageResult.getOrNull() ?: emptyList(),
-//                        searchHotlineResults = results.hotlineResult.getOrNull() ?: emptyList(),
-//                        searchBankAccountResults = results.stkResult.getOrNull() ?: emptyList(),
-//                        searchPersonalTaxResults = results.personalTaxResult.getOrNull() ?: emptyList(),
-//                        searchBusinessTaxResults = results.businessTaxResult.getOrNull() ?: emptyList(),
                         errorMessage = null
                     )
                 }
@@ -1200,18 +1160,6 @@ class SearchScreenViewModel @Inject constructor(
                     .map { it.first } // Chỉ lấy contact, bỏ điểm
             }
             Result.success(matches)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-    // Các hàm async riêng biệt cho từng loại search
-    private suspend fun searchPhoneNumbersAsync(): Result<List<PhoneNumberInfo>> {
-        return try {
-            val currentState = _uiState.value
-            val request = SearchPhoneNumberRequest(phoneNumber = currentState.searchQuery)
-            val response = searchPhoneUseCase.execute(request)
-            response.map { it.data?.content ?: emptyList() }
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -1313,63 +1261,32 @@ class SearchScreenViewModel @Inject constructor(
         }
     }
 
-    private suspend fun searchHotlinesAsync(): Result<List<com.f19.model.response.HotlineInfo>> {
-        return try {
-            val currentState = _uiState.value
-            val isNumeric =
-                currentState.searchQuery.all { it.isDigit() || it == '+' || it == '-' || it == ' ' || it == '(' || it == ')' }
-            val request = if (isNumeric) {
-                // Nếu là chuỗi số (có thể chứa ký tự đặc biệt của số điện thoại)
-                SearchHotlineRequest(
-                    phoneNumber = currentState.searchQuery,
-                    page = 0,
-                    pageSize = 10
-                )
-            } else {
-                // Nếu là chuỗi ký tự (tên hotline)
-                SearchHotlineRequest(
-                    name = currentState.searchQuery,
-                    page = 0,
-                    pageSize = 10
-                )
-            }
-            val response = searchHotlineUseCase.execute(request)
-            response.map { it.data?.content ?: emptyList() }
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
+    fun deleteAllSearchHistories() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-    private suspend fun searchSTKAsync(): Result<List<com.f19.model.response.BankAccountInfo>> {
-        return try {
-            val currentState = _uiState.value
-            val request = SearchBankAccountRequest(accountNumber = currentState.searchQuery)
-            val response = searchBankAccountUseCase.execute(request)
-            response.map { it.data?.content ?: emptyList() }
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-    private suspend fun searchPersonalTaxIdentificationNumberAsync(): Result<List<com.f19.model.response.TaxInfo>> {
-        return try {
-            val currentState = _uiState.value
-            val request = SearchPersonalTaxRequest(keySearch = currentState.searchQuery)
-            val response = searchPersonalTaxUseCase.execute(request)
-            response.map { it.data?.content ?: emptyList() }
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
-    private suspend fun searchBusinessTaxIdentificationNumberAsync(): Result<List<com.f19.model.response.BusinessTaxInfo>> {
-        return try {
-            val currentState = _uiState.value
-            val request = SearchBusinessTaxRequest(keySearch = currentState.searchQuery)
-            val response = searchBusinessTaxUseCase.execute(request)
-            response.map { it.data?.content ?: emptyList() }
-        } catch (e: Exception) {
-            Result.failure(e)
+            deleteSearchHistoryUseCase()
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            hotlineHistories = emptyList(),
+                            profileHistories = emptyList(),
+                            bankAccountHistories = emptyList(),
+                            businessTaxHistories = emptyList(),
+                            personalTaxHistories = emptyList(),
+                            errorMessage = null
+                        )
+                    }
+                }
+                .onFailure { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = error.message ?: "Đã xảy ra lỗi"
+                        )
+                    }
+                }
         }
     }
 }

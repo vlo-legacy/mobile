@@ -12,12 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.navigation.NavController
-import com.f19.search_screen.ui.viewmodel.SearchScreenViewModel
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.rememberModalBottomSheetState
@@ -27,18 +23,30 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
+import com.f19.call.model.Events
+import com.f19.common.constants.Destination
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.resource.R
 import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.Seg
@@ -50,16 +58,8 @@ import com.f19.search_screen.ui.view.screen.SearchPhoneScreen
 import com.f19.search_screen.ui.view.screen.SearchSmsScreen
 import com.f19.search_screen.ui.view.screen.SearchStkScreen
 import com.f19.search_screen.ui.view.screen.SearchTaxIdentificationNumberScreen
+import com.f19.search_screen.ui.viewmodel.SearchScreenViewModel
 import fzPoppins
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
-import com.f19.call.model.Events
-import com.f19.common.constants.Destination
-import com.f19.common.snackbarhost.AppSnackbarViewModel
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 
@@ -356,7 +356,8 @@ fun SearchScreen(
                             },
                             onSearchVlo = {
                                 viewModel.onEvent(SearchScreenEvent.OnSearchAllVLo)
-                            }
+                            },
+                            onDeleteHistoryClick = viewModel::deleteAllSearchHistories
                         )
 
                         Seg.PHONE_NUMBER -> SearchPhoneScreen(
@@ -376,7 +377,9 @@ fun SearchScreen(
                                 navController.navigate(
                                     Destination.ViewProfile.withArgs(phoneNumber, "false")
                                 )
-                            })
+                            },
+                            onDeleteHistoryClick = viewModel::deleteAllSearchHistories
+                        )
 
                         Seg.SMS -> SearchSmsScreen(
                             state = state,
@@ -400,7 +403,8 @@ fun SearchScreen(
                             },
                             onSearchHotline = {
                                 viewModel.onEvent(SearchScreenEvent.OnSearchHotline)
-                            }
+                            },
+                            onDeleteHistoryClick = viewModel::deleteAllSearchHistories,
                         )
 
                         Seg.STK -> SearchStkScreen(state, onDetail = { detailInfo ->
