@@ -15,12 +15,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.Coil.imageLoader
+import coil3.ImageLoader
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.model.response.ContactRequestItem
+import com.f19.resource.R
+import fzPoppins
 
 @Composable
 fun RequestItem(
@@ -28,89 +37,119 @@ fun RequestItem(
     onAccept: () -> Unit,
     onDecline: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth(),
-    ) {
-        Box(
+    Column {
+        Row(
             modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(Color(0xFFF6F5F5)),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth(),
         ) {
-            Text(
-                text = contactRequest.requesterName.firstOrNull()?.uppercase() ?: "?",
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF333333)
-                )
-            )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column {
-            Text(
-                text = contactRequest.requesterName,
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF333333)
-                )
-            )
-            Text(
-                text = contactRequest.requesterPhone,
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    color = Color.Gray
-                )
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Row(
+            Box(
                 modifier = Modifier
-                    .wrapContentWidth()
-                    .align(Alignment.End)
-                    .height(40.dp),
-                horizontalArrangement = Arrangement.End,
+                    .size(56.dp)
+                    .clip(CircleShape)
             ) {
-                Button(
-                    onClick = onAccept,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF00C853) // xanh lá
-                    ),
-                    shape = RoundedCornerShape(50),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        "Chấp nhận",
-                        color = Color.White,
-                        fontSize = 12.sp
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                OutlinedButton(
-                    onClick = onDecline,
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color(0xFF333333)
-                    ),
-                    shape = RoundedCornerShape(50),
-                    border = BorderStroke(1.dp, Color(0xFFDDDDDD)),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        "Từ chối",
-                        fontSize = 12.sp
-                    )
-                }
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(contactRequest.requesterImg)
+                        .crossfade(true)
+                        .build(),
+                    imageLoader = ImageLoader.Builder(LocalContext.current)
+                        .crossfade(true)
+                        .build(), // Loại bỏ SvgDecoder nếu không cần SVG
+                    contentDescription = "Avatar",
+                    contentScale = ContentScale.Crop,
+                    placeholder = painterResource(R.drawable.ic_avatar),
+                    error = painterResource(R.drawable.ic_avatar),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                )
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            Divider(
-                color = Color(0xfff5f5f5),
-                thickness = 1.dp,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Column (
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .wrapContentHeight(), // Đảm bảo Column chỉ cao vừa đủ với nội dung
+                verticalArrangement = Arrangement.SpaceBetween // Đẩy các Text sát trên và dưới
+            ){
+                Text(
+                    text = contactRequest.requesterName,
+                    style = TextStyle(
+                        fontFamily = fzPoppins,
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight(500),
+                        color = Color(0xFF131313)
+                    ),
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = contactRequest.requesterPhone,
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF595959),
+                    ),
+                )
+            }
         }
+        Row(){
+            Spacer(Modifier.width(80.dp))
+         Column {
+             Spacer(modifier = Modifier.height(8.dp))
+             Row(
+                 modifier = Modifier
+                     .fillMaxWidth()
+                     .height(40.dp),
+                 horizontalArrangement = Arrangement.SpaceEvenly,
+             ) {
+                 Button(
+                     onClick = onAccept,
+                     colors = ButtonDefaults.buttonColors(
+                         containerColor = Color(0xFF24A85D)
+                     ),
+                     shape = RoundedCornerShape(50),
+                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                     modifier = Modifier.weight(1f)
+                 ) {
+                     Text(
+                         "Chấp nhận",
+                         fontSize = 14.sp,
+                         lineHeight = 20.sp,
+                         fontFamily = fzPoppins,
+                         fontWeight = FontWeight(600),
+                         color = Color(0xFFFFFFFF),
+                     )
+                 }
+
+                 Spacer(modifier = Modifier.width(8.dp))
+
+                 Button(
+                     onClick = onDecline,
+                     colors = ButtonDefaults.buttonColors(
+                         containerColor = Color(0xFFF2F3F5)
+                     ),
+                     shape = RoundedCornerShape(50),
+                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                     modifier = Modifier.weight(1f)
+                 ) {
+                     Text(
+                         "Từ chối",
+                         fontSize = 14.sp,
+                         lineHeight = 20.sp,
+                         fontFamily = fzPoppins,
+                         fontWeight = FontWeight(600),
+                         color = Color(0xFF131313),
+                     )
+                 }
+             }
+         }
+        }
+         Spacer(modifier = Modifier.height(16.dp))
+         Divider(
+             color = Color(0xfff5f5f5),
+             thickness = 1.dp,
+             modifier = Modifier.fillMaxWidth()
+         )
     }
 }

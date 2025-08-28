@@ -6,6 +6,7 @@ import com.f19.model.request.SendContactRequestRequest
 import com.f19.model.response.BusinessTaxDetailResponse
 import com.f19.model.response.ContactRequestActionResponse
 import com.f19.model.response.CreateSearchHistoryResponse
+import com.f19.model.response.GetContactHistoryRequestResponse
 import com.f19.model.response.PersonalTaxDetailResponse
 import com.f19.model.response.SearchBankAccountResponse
 import com.f19.model.response.SearchBusinessTaxResponse
@@ -100,6 +101,12 @@ interface SearchApi {
         @Query("page") page: Int,
         @Query("size") size: Int
     ): GetContactRequestResponse
+
+    @GET("v1/contact-request/histories")
+    suspend fun getContactHistoryRequest(
+        @Query("page") page: Int,
+        @Query("size") size: Int
+    ): GetContactHistoryRequestResponse
 
     @POST("v1/contact-request/send")
     suspend fun sendContactRequest(

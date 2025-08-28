@@ -153,6 +153,7 @@ import com.f19.domain.usecase.contact.impl.GetContactsStatusUseCaseImpl
 import com.f19.domain.usecase.search.AcceptContactRequestUseCase
 import com.f19.domain.usecase.search.CancelContactRequestUseCase
 import com.f19.domain.usecase.search.CreateSearchHistoryUseCase
+import com.f19.domain.usecase.search.GetContactHistoryRequestUseCase
 import com.f19.domain.usecase.search.GetContactRequestUseCase
 import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
 import com.f19.domain.usecase.search.RejectContactRequestUseCase
@@ -161,6 +162,7 @@ import com.f19.domain.usecase.search.SendContactRequestUseCase
 import com.f19.domain.usecase.search.impl.AcceptContactRequestUseCaseImpl
 import com.f19.domain.usecase.search.impl.CancelContactRequestUseCaseImpl
 import com.f19.domain.usecase.search.impl.CreateSearchHistoryUseCaseImpl
+import com.f19.domain.usecase.search.impl.GetContactHistoryRequestUseCaseImpl
 import com.f19.domain.usecase.search.impl.GetContactRequestUseCaseImpl
 import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoImpl
 import com.f19.domain.usecase.search.impl.RejectContactRequestUseCaseImpl
@@ -528,6 +530,12 @@ object DomainModule {
         searchRepository: SearchRepository,
     ): GetBusinessTaxByIdUseCase =
         GetBusinessTaxByIdUseCaseImpl(searchRepository)
+    @Singleton
+    @Provides
+    fun provideGetContactHistoryRequestUseCase(
+        searchRepository: SearchRepository,
+    ): GetContactHistoryRequestUseCase =
+        GetContactHistoryRequestUseCaseImpl(searchRepository)
     @Singleton
     @Provides
     fun provideNotificationUseCase(

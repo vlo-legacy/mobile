@@ -20,6 +20,7 @@ import com.f19.model.response.SearchHotlineResponse
 import com.f19.model.response.SearchPersonalTaxResponse
 import com.f19.model.response.GetContactRequestResponse
 import com.f19.model.response.ContactRequestActionResponse
+import com.f19.model.response.GetContactHistoryRequestResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import com.f19.model.response.TaxSearchHistoryResponse
 import com.f19.model.response.GetProfilesBasicInfoResponse
@@ -104,6 +105,13 @@ class SearchRepositoryImpl @Inject constructor(
 
     override suspend fun getContactRequest(page: Int, size: Int): GetContactRequestResponse {
         return searchApi.getContactRequest(page, size)
+    }
+
+    override suspend fun getContactHistoryRequest(
+        page: Int,
+        size: Int
+    ): GetContactHistoryRequestResponse {
+        return searchApi.getContactHistoryRequest(page, size)
     }
 
     override suspend fun sendContactRequest(targetId: String): ContactRequestActionResponse {

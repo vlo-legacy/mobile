@@ -15,15 +15,15 @@ class DialogActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("Thông báo")
             .setMessage(message)
-            .setPositiveButton("Gửi SMS") { dialog, _ ->
-                val smsIntent = Intent(Intent.ACTION_VIEW).apply {
-                    data = Uri.parse("sms:$0389356271")
-                    putExtra("sms_body", message)
-                }
-                startActivity(smsIntent)
-                dialog.dismiss()
-                finish()
-            }
+//            .setPositiveButton("Gửi SMS") { dialog, _ ->
+//                val smsIntent = Intent(Intent.ACTION_VIEW).apply {
+//                    data = Uri.parse("sms:$0389356271")
+//                    putExtra("sms_body", message)
+//                }
+//                startActivity(smsIntent)
+//                dialog.dismiss()
+//                finish()
+//            }
             .setNegativeButton("Đóng") { dialog, _ ->
                 dialog.dismiss()
                 finish()
