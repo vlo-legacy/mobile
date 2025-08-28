@@ -1,21 +1,38 @@
 package com.f19.general_setting.user_guide.ui.view
 
-import android.text.Html
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -23,13 +40,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.general_setting.user_guide.ui.event.UserGuideEvent
 import com.f19.general_setting.user_guide.ui.viewmodel.UserGuideViewModel
-import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserGuideScreen(
     navController: NavController,
-    viewModel: UserGuideViewModel = hiltViewModel()
+    viewModel: UserGuideViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -86,7 +102,7 @@ fun UserGuideScreen(
                         .verticalScroll(rememberScrollState())
                 ) {
                     Spacer(modifier = Modifier.height(16.dp))
-                    
+
                     // User guide content - HTML rendering
                     if (state.guideContent.isNotEmpty()) {
                         AndroidView(
@@ -144,14 +160,14 @@ fun UserGuideScreen(
                                     </body>
                                     </html>
                                 """.trimIndent()
-                                webView.loadDataWithBaseURL(null, htmlContent, "text/html", "UTF-8", null)
+                                webView.loadDataWithBaseURL(viewModel.baseUrl, htmlContent, "text/html", "UTF-8", null)
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 200.dp)
                         )
                     }
-                    
+
                     Spacer(modifier = Modifier.height(32.dp))
                 }
             }
