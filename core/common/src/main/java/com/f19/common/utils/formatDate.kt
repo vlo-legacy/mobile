@@ -1,18 +1,20 @@
 package com.f19.common.utils
 
 import android.content.Context
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import java.text.SimpleDateFormat
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Date
 import java.util.Locale
+
 fun formatDateTime(context: Context, input: String): String {
-    val formatter = DateTimeFormatter.ISO_DATE_TIME
-    val inputTime = LocalDateTime.parse(input, formatter)
+    val inputTime = Instant
+        .parse(input)
+        .atZone(ZoneId.systemDefault())
+        .toLocalDateTime()
     val now = LocalDateTime.now(ZoneId.systemDefault())
 
     val duration = Duration.between(inputTime, now)
@@ -22,20 +24,24 @@ fun formatDateTime(context: Context, input: String): String {
             val minutes = duration.toMinutes().coerceAtLeast(1)
             "$minutes ${context.getString(com.f19.l10n.R.string.vm_minutes_ago)}"
         }
+
         duration.toHours() < 24 -> {
             val hours = duration.toHours()
             "$hours ${context.getString(com.f19.l10n.R.string.vm_hour_ago)}"
         }
+
         duration.toDays() < 7 -> {
             val days = duration.toDays()
             "$days ${context.getString(com.f19.l10n.R.string.vm_the_day_before)}"
         }
+
         else -> {
             val outputFormatter = DateTimeFormatter.ofPattern("d/M/yyyy")
             inputTime.format(outputFormatter)
         }
     }
 }
+
 fun formatDateSeparator(timestamp: Long): String {
     val messageDate = java.util.Calendar.getInstance().apply {
         timeInMillis = timestamp
@@ -81,7 +87,8 @@ fun formatTimeFromSeconds(seconds: Int): String {
         "${seconds}"
     }
 }
- fun formatTime(timestamp: Long): String {
+
+fun formatTime(timestamp: Long): String {
     val date = Date(timestamp)
     val now = Date()
     val diff = now.time - date.time
