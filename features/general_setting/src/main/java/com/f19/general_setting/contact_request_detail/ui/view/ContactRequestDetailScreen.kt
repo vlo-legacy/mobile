@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -76,12 +77,6 @@ fun ContactRequestDetailScreen(
                     .padding(horizontal = 16.dp)
             ) {
                 Spacer(modifier = Modifier.size(8.dp))
-                InfoHintCard(
-                    iconRes = R.drawable.ic_help_circle,
-                    text = "Danh sách những người yêu cầu trao đổi thông tin liên hệ với bạn."
-                )
-                
-                Spacer(modifier = Modifier.height(16.dp))
                 
                 // Tab Row
                 TabRow(
@@ -127,6 +122,14 @@ fun ContactRequestDetailScreen(
                 
                 Spacer(modifier = Modifier.height(16.dp))
                 
+                // InfoHintCard di chuyển xuống dưới tab
+                InfoHintCard(
+                    iconRes = R.drawable.ic_help_circle,
+                    text = "Danh sách những người yêu cầu trao đổi thông tin liên hệ với bạn."
+                )
+                
+                Spacer(modifier = Modifier.height(16.dp))
+                
                 // Tab Content
                 when (selectedTab) {
                     ContactRequestTab.PENDING -> {
@@ -168,7 +171,7 @@ fun ContactRequestDetailScreen(
                                             fontSize = 16.sp,
                                             fontWeight = FontWeight(500),
                                             color = Color(0xFF9E9E9E),
-                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                            textAlign = TextAlign.Center,
                                         )
                                     )
                                 }
@@ -193,7 +196,7 @@ fun ContactRequestDetailScreen(
                                         fontSize = 18.sp,
                                         fontWeight = FontWeight(600),
                                         color = Color(0xFF4A4A4A),
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        textAlign = TextAlign.Center,
                                     )
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
@@ -203,7 +206,7 @@ fun ContactRequestDetailScreen(
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight(400),
                                         color = Color(0xFF9E9E9E),
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        textAlign = TextAlign.Center,
                                     )
                                 )
                             }
