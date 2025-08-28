@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -19,6 +20,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import androidx.compose.animation.core.*
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import com.f19.designsystem.components.loadingcard.LoadingCard
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.general_setting.contact_request_detail.ui.event.ContactRequestDetailEvent
@@ -30,6 +38,7 @@ import com.f19.resource.R
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import fzPoppins
+import kotlinx.coroutines.delay
 
 enum class ContactRequestTab(val tabName: String) {
     PENDING("Đang chờ"),
@@ -201,15 +210,50 @@ fun ContactRequestDetailScreen(
                                         } ?: emptyList(),
                                         key = { it.id } // Thêm key để LazyColumn hoạt động tốt hơn
                                     ) { contactRequest ->
-                                        RequestItem(
-                                            contactRequest = contactRequest,
-                                            onAccept = {
-                                                viewModel.onEvent(ContactRequestDetailEvent.AcceptContactRequest(contactRequest.id))
-                                            },
-                                            onDecline = {
-                                                viewModel.onEvent(ContactRequestDetailEvent.RejectContactRequest(contactRequest.id))
+                                        // State để track item có đang bị xóa không
+                                        var isDeleting by remember(contactRequest.id) { mutableStateOf(false) }
+                                        var pendingAction by remember(contactRequest.id) { mutableStateOf<String?>(null) }
+                                        LaunchedEffect(isDeleting, pendingAction) {
+                                            if (isDeleting && pendingAction != null) {
+                                                delay(400) // Đợi animation hoàn thành
+                                                when (pendingAction) {
+                                                    "accept" -> viewModel.onEvent(ContactRequestDetailEvent.AcceptContactRequest(contactRequest.id))
+                                                    "decline" -> viewModel.onEvent(ContactRequestDetailEvent.RejectContactRequest(contactRequest.id))
+                                                }
+                                                pendingAction = null
                                             }
-                                        )
+                                        }
+                                        
+                                        AnimatedVisibility(
+                                            visible = !isDeleting,
+                                            enter = expandVertically(
+                                                animationSpec = tween(300, easing = EaseOutCubic)
+                                            ) + fadeIn(
+                                                animationSpec = tween(300, easing = EaseOutCubic)
+                                            ),
+                                            exit = shrinkVertically(
+                                                animationSpec = tween(400, easing = EaseInCubic)
+                                            ) + fadeOut(
+                                                animationSpec = tween(400, easing = EaseInCubic)
+                                            ) + slideOutVertically(
+                                                animationSpec = tween(400, easing = EaseInCubic),
+                                                targetOffsetY = { -it }
+                                            )
+                                        ) {
+                                            RequestItem(
+                                                contactRequest = contactRequest,
+                                                onAccept = {
+                                                    // Trigger delete animation first
+                                                    isDeleting = true
+                                                    pendingAction = "accept"
+                                                },
+                                                onDecline = {
+                                                    // Trigger delete animation first
+                                                    isDeleting = true
+                                                    pendingAction = "decline"
+                                                }
+                                            )
+                                        }
                                     }
                                     
                                     // Load more indicator
