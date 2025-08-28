@@ -18,6 +18,7 @@ import com.f19.model.response.TaxSearchHistoryResponse
 import com.f19.model.response.GetProfilesBasicInfoResponse
 import com.f19.model.response.SearchAllResponse
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -132,4 +133,7 @@ interface SearchApi {
     suspend fun getProfilesBasicInfo(
         @Query("phones") phones: List<String>
     ): GetProfilesBasicInfoResponse
+
+    @DELETE("v1/search-histories/mine")
+    suspend fun deleteAllSearchHistories()
 }
