@@ -1,7 +1,5 @@
 package com.f19.general_setting.setting_notification.ui.event
 
-import com.f19.general_setting.viewed_me.ui.state.ViewedMeTab
-
 sealed class SettingNotificationEvent {
     data class ToggleVoiceAnnouncement(val enabled: Boolean) : SettingNotificationEvent()
     data class ToggleBlockedCalls(val enabled: Boolean) : SettingNotificationEvent()

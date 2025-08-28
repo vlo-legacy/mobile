@@ -6,6 +6,7 @@ import com.f19.model.request.SendContactRequestRequest
 import com.f19.model.response.BusinessTaxDetailResponse
 import com.f19.model.response.ContactRequestActionResponse
 import com.f19.model.response.CreateSearchHistoryResponse
+import com.f19.model.response.GetContactHistoryRequestResponse
 import com.f19.model.response.PersonalTaxDetailResponse
 import com.f19.model.response.SearchBankAccountResponse
 import com.f19.model.response.SearchBusinessTaxResponse
@@ -16,7 +17,9 @@ import com.f19.model.response.GetContactRequestResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import com.f19.model.response.TaxSearchHistoryResponse
 import com.f19.model.response.GetProfilesBasicInfoResponse
+import com.f19.model.response.SearchAllResponse
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -25,6 +28,12 @@ import retrofit2.http.Query
 import retrofit2.http.QueryMap
 
 interface SearchApi {
+    @GET("/v1/search/all")
+    suspend fun searchAll(
+        @Query ("keySearch") keySearch: String,
+        @Query ("pageSize") pageSize: Int,
+    ): SearchAllResponse
+
     @GET("v1/search/phone-numbers")
     suspend fun searchPhoneNumbers(
         @QueryMap params: Map<String, String>
@@ -101,6 +110,12 @@ interface SearchApi {
         @Query("size") size: Int
     ): GetContactRequestResponse
 
+    @GET("v1/contact-request/histories")
+    suspend fun getContactHistoryRequest(
+        @Query("page") page: Int,
+        @Query("size") size: Int
+    ): GetContactHistoryRequestResponse
+
     @POST("v1/contact-request/send")
     suspend fun sendContactRequest(
         @Body request: SendContactRequestRequest
@@ -125,4 +140,7 @@ interface SearchApi {
     suspend fun getProfilesBasicInfo(
         @Query("phones") phones: List<String>
     ): GetProfilesBasicInfoResponse
+
+    @DELETE("v1/search-histories/mine")
+    suspend fun deleteAllSearchHistories()
 }

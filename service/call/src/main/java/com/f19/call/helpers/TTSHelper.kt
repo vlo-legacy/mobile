@@ -14,6 +14,7 @@ class TTSHelper(private val context: Context) {
     private var textToSpeech: TextToSpeech? = null
     private var isReady = false
     private var onTTSReady: (() -> Unit)? = null
+    private var isVietnameseSupported = false
     
     companion object {
         private const val TAG = "TTSHelper"
@@ -33,9 +34,15 @@ class TTSHelper(private val context: Context) {
                 // Thử set language tiếng Việt trước
                 var result = textToSpeech?.setLanguage(Locale("vi", "VN"))
                 
-                // Nếu không hỗ trợ tiếng Việt, dùng tiếng Anh
-                if (result == TextToSpeech.LANG_NOT_SUPPORTED || result == TextToSpeech.LANG_MISSING_DATA) {
+                // Kiểm tra xem tiếng Việt có được hỗ trợ không
+                if (result == TextToSpeech.LANG_AVAILABLE || result == TextToSpeech.LANG_COUNTRY_AVAILABLE) {
+                    isVietnameseSupported = true
+                    Log.d(TAG, "Vietnamese TTS supported")
+                } else {
+                    // Nếu không hỗ trợ tiếng Việt, dùng tiếng Anh
                     result = textToSpeech?.setLanguage(Locale.US)
+                    isVietnameseSupported = false
+                    Log.d(TAG, "Vietnamese TTS not supported, using English")
                 }
                 
                 if (result == TextToSpeech.LANG_AVAILABLE || result == TextToSpeech.LANG_COUNTRY_AVAILABLE) {
@@ -78,9 +85,13 @@ class TTSHelper(private val context: Context) {
             callerName != phoneNumber && 
             callerName != "VLO" &&
             !callerName.matches(Regex("^[0-9+\\-\\s()]+$"))) {
-            val textToSpeak = "Cuộc gọi đến từ $callerName được định danh bởi VLO"
-            Log.d(TAG, "Speaking: $textToSpeak")
             
+            val textToSpeak = if (isVietnameseSupported) {
+                "Cuộc gọi đến từ $callerName được định danh bởi VLO"
+            } else {
+                "The call is from $callerName identified by VLO"
+            }
+
             textToSpeech?.speak(
                 textToSpeak,
                 TextToSpeech.QUEUE_FLUSH,
@@ -103,11 +114,20 @@ class TTSHelper(private val context: Context) {
             return
         }
         
-        val textToSpeak = when (spamType?.uppercase()) {
-            "SPAM" -> "Cảnh báo! Cuộc gọi spam"
-            "SCAM" -> "Cảnh báo! Cuộc gọi lừa đảo"
-            "FRAUD" -> "Cảnh báo! Cuộc gọi gian lận"
-            else -> "Cảnh báo! Cuộc gọi đáng ngờ"
+        val textToSpeak = if (isVietnameseSupported) {
+            when (spamType?.uppercase()) {
+                "SPAM" -> "Cảnh báo! Cuộc gọi spam"
+                "SCAM" -> "Cảnh báo! Cuộc gọi lừa đảo"
+                "FRAUD" -> "Cảnh báo! Cuộc gọi gian lận"
+                else -> "Cảnh báo! Cuộc gọi đáng ngờ"
+            }
+        } else {
+            when (spamType?.uppercase()) {
+                "SPAM" -> "Warning! Spam call"
+                "SCAM" -> "Warning! Scam call"
+                "FRAUD" -> "Warning! Fraud call"
+                else -> "Warning! Suspicious call"
+            }
         }
         
         Log.d(TAG, "Speaking spam alert: $textToSpeak")
@@ -131,7 +151,11 @@ class TTSHelper(private val context: Context) {
             return
         }
         
-        val textToSpeak = "Cuộc gọi đến từ liên hệ $contactName"
+        val textToSpeak = if (isVietnameseSupported) {
+            "Cuộc gọi đến từ liên hệ $contactName"
+        } else {
+            "Call from contact $contactName"
+        }
         
         Log.d(TAG, "Speaking contact call: $textToSpeak")
         
@@ -163,4 +187,9 @@ class TTSHelper(private val context: Context) {
      * Kiểm tra TTS có sẵn sàng không
      */
     fun isTTSReady(): Boolean = isReady
+    
+    /**
+     * Kiểm tra xem tiếng Việt có được hỗ trợ không
+     */
+    fun isVietnameseSupported(): Boolean = isVietnameseSupported
 }

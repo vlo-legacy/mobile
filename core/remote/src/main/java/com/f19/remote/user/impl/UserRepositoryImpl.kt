@@ -1,5 +1,8 @@
 package com.f19.remote.user.impl
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
@@ -20,7 +23,6 @@ import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.DeleteAccountParam
 import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.EditItemListBankParam
-import com.f19.model.response.EditItemListBankRequest
 import com.f19.model.response.FCMParam
 import com.f19.model.response.FCMResponse
 import com.f19.model.response.GetCountryResponse
@@ -33,17 +35,21 @@ import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.UpdateAvatarResponse
 import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
+import com.f19.model.response.Viewer
 import com.f19.model.response.ViewerResponse
 import com.f19.network.api.UserApi
 import com.f19.remote.user.UserRepository
+import com.f19.remote.user.UserViewedMePagingSource
+import kotlinx.coroutines.flow.Flow
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import java.io.File
-import javax.inject.Inject
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
+import java.io.File
+import javax.inject.Inject
+
 class UserRepositoryImpl @Inject constructor(
     private val userApi: UserApi,
-    @JvmSuppressWildcards private val baseUrl: String
+    @JvmSuppressWildcards private val baseUrl: String,
 ) : UserRepository {
 //    override suspend fun register(request: RegisterRequest): RegisterResponse =
 //        userApi.registerUser(request)
@@ -122,16 +128,34 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun updateUpdatePrivateMode(private: Boolean): UpdateAvatarResponse =
         userApi.updatePrivateMode(private.toString().uppercase())
 
-    override suspend fun getViewedUser(page: Int, size: Int): ViewerResponse =
-        userApi.getViewedUser(page, size)
+    override fun getViewedUserPaginated(): Flow<PagingData<Viewer>> = Pager(
+        config = PagingConfig(
+            pageSize = 20,
+            prefetchDistance = 10,
+            initialLoadSize = 20,
+        ),
+        pagingSourceFactory = {
+            UserViewedMePagingSource(remoteDataSource = userApi)
+        }
+    ).flow
 
-
-    override suspend fun getSearchedUser(page: Int, pageSize: Int): ViewerResponse =
-        userApi.getSearchedUser(page, pageSize)
+    override fun getSearchedUserPaginated(): Flow<PagingData<Viewer>> = Pager(
+        config = PagingConfig(
+            pageSize = 20,
+            prefetchDistance = 10,
+            initialLoadSize = 20,
+        ),
+        pagingSourceFactory = {
+            UserViewedMePagingSource(
+                remoteDataSource = userApi,
+                type = UserViewedMePagingSource.Type.SEARCHED_ME
+            )
+        }
+    ).flow
 
     override suspend fun getBlackList(
         page: Int,
-        size: Int
+        size: Int,
     ): BlackListResponse =
         userApi.getBlackList(page, size)
 
@@ -140,7 +164,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun getListBank(
         page: Int,
-        size: Int
+        size: Int,
     ): GetListBankResponse =
         userApi.getListBank(page, size)
 

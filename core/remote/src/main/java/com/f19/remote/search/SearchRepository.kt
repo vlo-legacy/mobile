@@ -18,11 +18,18 @@ import com.f19.model.response.SearchHotlineResponse
 import com.f19.model.response.SearchPersonalTaxResponse
 import com.f19.model.response.GetContactRequestResponse
 import com.f19.model.response.ContactRequestActionResponse
+import com.f19.model.response.GetContactHistoryRequestResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import com.f19.model.response.TaxSearchHistoryResponse
 import com.f19.model.response.GetProfilesBasicInfoResponse
+import com.f19.model.response.SearchAllResponse
 
 interface SearchRepository {
+    suspend fun searchAll(
+        keySearch: String,
+        pageSize: Int,
+    ): SearchAllResponse
+
     suspend fun searchPhoneNumbers(
         request: SearchPhoneNumberRequest,
     ): SearchPhoneNumberResponse
@@ -84,6 +91,11 @@ interface SearchRepository {
         size: Int
     ): GetContactRequestResponse
 
+    suspend fun getContactHistoryRequest(
+        page: Int,
+        size: Int
+    ): GetContactHistoryRequestResponse
+
     suspend fun sendContactRequest(targetId: String): ContactRequestActionResponse
 
     suspend fun cancelContactRequest(targetId: String): ContactRequestActionResponse
@@ -93,4 +105,6 @@ interface SearchRepository {
     suspend fun acceptContactRequest(requestId: String): ContactRequestActionResponse
 
     suspend fun getProfilesBasicInfo(phoneNumbers: List<String>): GetProfilesBasicInfoResponse
+
+    suspend fun deleteAllSearchHistories()
 }

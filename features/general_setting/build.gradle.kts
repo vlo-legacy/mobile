@@ -11,7 +11,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        minSdk = 24
+        minSdk = 28
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")
@@ -103,9 +103,12 @@ dependencies {
     implementation(project(":service:call"))
     
     // Google AdMob
-    implementation("com.google.android.gms:play-services-ads:22.6.0")
+    implementation(libs.play.services.ads)
+
 
     implementation(libs.eventbus)
-    implementation(libs.play.services.ads)
     implementation("com.github.yalantis:ucrop:2.2.11")
+
+    // Paging3
+    implementation(libs.paging.compose)
 }

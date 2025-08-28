@@ -16,7 +16,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class UserGuideViewModel @Inject constructor(
-    private val getAboutUseCase: GetAboutUseCase
+    private val getAboutUseCase: GetAboutUseCase,
+    @JvmSuppressWildcards val baseUrl: String,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(UserGuideState())

@@ -20,9 +20,11 @@ import com.f19.model.response.SearchHotlineResponse
 import com.f19.model.response.SearchPersonalTaxResponse
 import com.f19.model.response.GetContactRequestResponse
 import com.f19.model.response.ContactRequestActionResponse
+import com.f19.model.response.GetContactHistoryRequestResponse
 import com.f19.model.response.SearchPhoneNumberResponse
 import com.f19.model.response.TaxSearchHistoryResponse
 import com.f19.model.response.GetProfilesBasicInfoResponse
+import com.f19.model.response.SearchAllResponse
 import com.f19.network.api.SearchApi
 import com.f19.remote.search.SearchRepository
 import javax.inject.Inject
@@ -30,6 +32,9 @@ import javax.inject.Inject
 class SearchRepositoryImpl @Inject constructor(
     private val searchApi: SearchApi
 ) : SearchRepository {
+    override suspend fun searchAll(keySearch: String, pageSize: Int): SearchAllResponse =
+        searchApi.searchAll(keySearch, pageSize)
+
     override suspend fun searchPhoneNumbers(
         request: SearchPhoneNumberRequest,
     ): SearchPhoneNumberResponse {
@@ -106,6 +111,13 @@ class SearchRepositoryImpl @Inject constructor(
         return searchApi.getContactRequest(page, size)
     }
 
+    override suspend fun getContactHistoryRequest(
+        page: Int,
+        size: Int
+    ): GetContactHistoryRequestResponse {
+        return searchApi.getContactHistoryRequest(page, size)
+    }
+
     override suspend fun sendContactRequest(targetId: String): ContactRequestActionResponse {
         val request = SendContactRequestRequest(targetId = targetId)
         return searchApi.sendContactRequest(request)
@@ -127,4 +139,6 @@ class SearchRepositoryImpl @Inject constructor(
     override suspend fun getProfilesBasicInfo(phoneNumbers: List<String>): GetProfilesBasicInfoResponse {
         return searchApi.getProfilesBasicInfo(phoneNumbers)
     }
+
+    override suspend fun deleteAllSearchHistories() = searchApi.deleteAllSearchHistories()
 }

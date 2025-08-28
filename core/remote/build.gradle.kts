@@ -30,6 +30,9 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:network"))
     implementation (libs.squareup.okhttp3)
+
+    //Paging3
+    implementation(libs.paging)
 }
 
 kapt {

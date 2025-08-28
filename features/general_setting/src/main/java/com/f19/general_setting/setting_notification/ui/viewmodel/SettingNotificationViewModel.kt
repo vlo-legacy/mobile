@@ -10,9 +10,6 @@ import com.f19.domain.usecase.user.GetViewedUsersUseCase
 import com.f19.domain.usecase.user.NotificationViewMeUseCase
 import com.f19.general_setting.setting_notification.ui.event.SettingNotificationEvent
 import com.f19.general_setting.setting_notification.ui.state.SettingNotificationState
-import com.f19.general_setting.viewed_me.ui.event.ViewedMeEvent
-import com.f19.general_setting.viewed_me.ui.state.ViewedMeState
-import com.f19.general_setting.viewed_me.ui.state.ViewedMeTab
 import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
