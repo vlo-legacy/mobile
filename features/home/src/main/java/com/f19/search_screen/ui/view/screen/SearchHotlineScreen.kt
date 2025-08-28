@@ -37,6 +37,7 @@ import kotlin.math.abs
 fun SearchHotlineScreen(
     state: SearchScreenState,
     onSearchHotline: () -> Unit,
+    onDeleteHistoryClick: () -> Unit,
     onDetail: (SearchDetailInfo?) -> Unit = {}
 ) {
 
@@ -98,7 +99,7 @@ fun SearchHotlineScreen(
                                         textAlign = TextAlign.Right,
                                     ),
                                     modifier = Modifier
-                                        .clickable { /* TODO: clear history */ }
+                                        .clickable(onClick = onDeleteHistoryClick)
                                 )
                             }
                         }

@@ -131,4 +131,6 @@ class SearchRepositoryImpl @Inject constructor(
     override suspend fun getProfilesBasicInfo(phoneNumbers: List<String>): GetProfilesBasicInfoResponse {
         return searchApi.getProfilesBasicInfo(phoneNumbers)
     }
+
+    override suspend fun deleteAllSearchHistories() = searchApi.deleteAllSearchHistories()
 }

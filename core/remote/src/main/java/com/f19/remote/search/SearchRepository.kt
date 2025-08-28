@@ -99,4 +99,6 @@ interface SearchRepository {
     suspend fun acceptContactRequest(requestId: String): ContactRequestActionResponse
 
     suspend fun getProfilesBasicInfo(phoneNumbers: List<String>): GetProfilesBasicInfoResponse
+
+    suspend fun deleteAllSearchHistories()
 }
