@@ -5,6 +5,9 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -210,7 +213,7 @@ private fun DrawScope.drawSystemCursor(
     textStyle: TextStyle,
     density: androidx.compose.ui.unit.Density
 ) {
-    val cursorColor = Color.White
+    val cursorColor = Color(0xFF24A85D)
     val cursorWidth = with(density) { 2.dp.toPx() }
     val cursorHeight = textStyle.fontSize.toPx() * 1.2f
     

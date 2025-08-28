@@ -202,10 +202,13 @@ fun CallLogItemCard(
                         modifier = Modifier
                             .fillMaxWidth(), verticalAlignment = Alignment.CenterVertically
                     ) {
+                        //1 cuoc goi den 2 cuoc goi di 3 cuoc goi nho 4 thu thoai 5 tu choi 6 chan
                         val icon = when (entry.type) {
                             1 -> R.drawable.ic_incoming_call
                             2 -> R.drawable.ic_outgoing_call
                             3 -> R.drawable.ic_missed_call
+                            4 -> R.drawable.ic_voice_mail
+                            5 -> R.drawable.ic_call_refuse
                             6 -> R.drawable.ic_number_has_been_blocked
                             else -> {
                                 R.drawable.ic_number_has_been_blocked

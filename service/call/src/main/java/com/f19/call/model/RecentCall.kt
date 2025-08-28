@@ -6,7 +6,7 @@ import com.f19.call.extensions.toDayCode
 
 @kotlinx.serialization.Serializable
 data class RecentCall(
-    val id: Int,
+    val id: Long,
     val phoneNumber: String,
     val name: String,
     val photoUri: String,

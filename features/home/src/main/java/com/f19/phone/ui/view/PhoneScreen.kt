@@ -122,6 +122,7 @@ fun PhoneScreen(
                 EventBus.getDefault()
                     .removeStickyEvent(Events.InitCallLogIfPermissionGranted::class.java)
             }
+
             @Subscribe(threadMode = ThreadMode.MAIN)
             fun onRefreshCallLog(e: Events.RefreshCallLog) {
                 viewModel.handleNewCallFromEventBus()
@@ -376,41 +377,46 @@ fun PhoneScreen(
                 when (action) {
                     SearchMenuAction.Outgoing ->
                         navController.navigate(Destination.FilteredCallList.withArgs("outgoing"))
+
                     SearchMenuAction.Incoming ->
                         navController.navigate(Destination.FilteredCallList.withArgs("incoming"))
+
                     SearchMenuAction.Missed ->
                         navController.navigate(Destination.FilteredCallList.withArgs("missed"))
+
                     SearchMenuAction.Blocked ->
                         navController.navigate(Destination.FilteredCallList.withArgs("blocked"))
+
                     SearchMenuAction.DeleteAll ->
                         showDeleteAllConfirmDialog = true
+
                     SearchMenuAction.DefaultSim ->
                         viewModel.showDefaultSimSelection()
                 }
             }
-            if (state.selectedSegment==Seg.ALL && selectionMode) {
+            if (state.selectedSegment == Seg.ALL && selectionMode) {
                 ContextualActionBar(
-                        selectedCount = selectedItems.size,
-                        isSelectedAll = isAllSelected,
-                        onClose = {
-                            viewModel.clearSelection()
-                        },
-                        onPin = {},
-                        onReport = {},
-                        onBlock = {
-                            showConfirmDialog = true
-                        },
-                        onDelete = {
-                            showDeleteSelectedConfirmDialog = true
-                        },
-                        onSelectAll = { viewModel.selectAllOrClear() },
+                    selectedCount = selectedItems.size,
+                    isSelectedAll = isAllSelected,
+                    onClose = {
+                        viewModel.clearSelection()
+                    },
+                    onPin = {},
+                    onReport = {},
+                    onBlock = {
+                        showConfirmDialog = true
+                    },
+                    onDelete = {
+                        showDeleteSelectedConfirmDialog = true
+                    },
+                    onSelectAll = { viewModel.selectAllOrClear() },
                 )
             } else {
                 AnimatedSearchField(
                     searchQuery = state.searchQuery,
                     onClick = { navController.navigate(Destination.Search.path) },
                     onMenuAction = onMenuAction,
-                    isSearchAll = state.selectedSegment==Seg.ALL
+                    isSearchAll = state.selectedSegment == Seg.ALL
                 )
             }
 //            when (state.selectedSegment) {
@@ -719,7 +725,6 @@ fun PhoneScreen(
                                     LaunchedEffect(item.phoneNumber) {
                                         viewModel.onCallLogItemVisible(item.phoneNumber)
                                     }
-
                                     CallLogItemCard(
                                         item,
                                         actionLongClick = {
@@ -749,6 +754,7 @@ fun PhoneScreen(
                                         }
                                     )
                                 }
+
                             }
                         }
                     }

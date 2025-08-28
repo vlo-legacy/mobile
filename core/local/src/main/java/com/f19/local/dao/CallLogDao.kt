@@ -58,6 +58,9 @@ interface CallLogDao {
     @Query("SELECT * FROM call_logs WHERE recent_call_id = :recentCallId")
     suspend fun getCallLogsByRecentCallId(recentCallId: String): List<CallLogEntity>
     
+    @Query("DELETE FROM call_logs WHERE id = :id")
+    suspend fun deleteCallLogById(id: Long)
+    
     @Delete
     suspend fun deleteCallLogs(callLogEntities: List<CallLogEntity>)
 } 

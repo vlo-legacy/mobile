@@ -91,7 +91,6 @@ fun DialerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .wrapContentHeight()
-//                    .align(Alignment.BottomCenter)
                     .navigationBarsPadding(),
                 verticalArrangement = Arrangement.Top
             ) {

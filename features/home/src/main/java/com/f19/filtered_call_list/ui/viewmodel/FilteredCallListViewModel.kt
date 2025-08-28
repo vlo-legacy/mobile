@@ -114,13 +114,13 @@ class FilteredCallListViewModel @Inject constructor(
                 _state.update { it.copy(isLoading = true) }
                 
                 // Sử dụng CallLogManager để lấy dữ liệu đã được lọc
-                val filteredRecentCalls = callLogManager.getFilteredCallLogsByPage(page)
-                val filteredCalls = convertRecentCallsToCallLogItems(filteredRecentCalls)
-                
+                val filteredRecentCalls = callLogManager.getRecentCallsFromDatabaseByPage(page)
+//                val filteredCalls = convertRecentCallsToCallLogItems(filteredRecentCalls)
+                val recentCalls = filteredRecentCalls.filterIsInstance<RecentCall>()
                 _state.update { 
                     it.copy(
-                        allLogs = filteredCalls,
-                        allRecentCalls = filteredRecentCalls,
+                        allLogs = filteredRecentCalls,
+                        allRecentCalls = recentCalls,
                         isLoading = false
                     ) 
                 }
@@ -129,7 +129,7 @@ class FilteredCallListViewModel @Inject constructor(
                 viewModelScope.launch {
                     try {
                         val profiles = profileLocalRepository.getAllProfiles().first()
-                        if (profiles.isNotEmpty() && filteredCalls.isNotEmpty()) {
+                        if (profiles.isNotEmpty() && filteredRecentCalls.isNotEmpty()) {
                             Log.d(
                                 "ProfileDB",
                                 "Call logs loaded, triggering merge with ${profiles.size} profiles"
@@ -151,50 +151,43 @@ class FilteredCallListViewModel @Inject constructor(
             }
         }
     }
-    
-    /**
-     * Filter call logs theo page hiện tại
-     */
-    private fun filterCallLogsByPage(page: String) {
-        val allRecentCalls = _state.value.allRecentCalls
-        val filteredRecentCalls = when (page) {
-            "outgoing" -> allRecentCalls.filter { it.type == 2 }
-            "incoming" -> allRecentCalls.filter { it.type == 1 }
-            "missed" -> allRecentCalls.filter { it.type == 3 }
-            "blocked" -> allRecentCalls.filter { it.type == 6 }
-            else -> allRecentCalls
-        }
-        
-        val filteredCalls = convertRecentCallsToCallLogItems(filteredRecentCalls)
-        
-        _state.update { 
-            it.copy(
-                allLogs = filteredCalls,
-                isLoading = false
-            ) 
-        }
-    }
-    
-    private fun convertRecentCallsToCallLogItems(recentCalls: List<RecentCall>): List<CallLogItem> {
-        if (recentCalls.isEmpty()) return emptyList()
-        
-        val result = mutableListOf<CallLogItem>()
-        
-        // Nhóm cuộc gọi theo ngày
-        val groupedByDay = recentCalls.groupBy { it.startTS.toDayCode() }
-        
-        groupedByDay.forEach { (dayCode, calls) ->
-            // Thêm date header
-            result.add(CallLogItem.Date(calls.first().startTS, dayCode))
-            
-            // Thêm các cuộc gọi trong ngày (đã được nhóm theo phone number)
-            calls.forEach { recentCall ->
-                result.add(recentCall)
+
+    private fun groupCallsByDate(recentCalls: List<RecentCall>): List<CallLogItem> {
+        val callLog = mutableListOf<CallLogItem>()
+        var lastDayCode = ""
+        for (call in recentCalls) {
+            val currentDayCode = call.getDayCode()
+            if (currentDayCode != lastDayCode) {
+                callLog += CallLogItem.Date(timestamp = call.startTS, dayCode = currentDayCode)
+                lastDayCode = currentDayCode
             }
+
+            callLog += call
         }
-        
-        return result
+
+        return callLog
     }
+    
+//    private fun convertRecentCallsToCallLogItems(recentCalls: List<RecentCall>): List<CallLogItem> {
+//        if (recentCalls.isEmpty()) return emptyList()
+//
+//        val result = mutableListOf<CallLogItem>()
+//
+//        // Nhóm cuộc gọi theo ngày
+//        val groupedByDay = recentCalls.groupBy { it.startTS.toDayCode() }
+//
+//        groupedByDay.forEach { (dayCode, calls) ->
+//            // Thêm date header
+//            result.add(CallLogItem.Date(calls.first().startTS, dayCode))
+//
+//            // Thêm các cuộc gọi trong ngày (đã được nhóm theo phone number)
+//            calls.forEach { recentCall ->
+//                result.add(recentCall)
+//            }
+//        }
+//
+//        return result
+//    }
 
 
     
@@ -328,21 +321,15 @@ class FilteredCallListViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 Log.d("FilteredCallListViewModel", "Deleting ${_state.value.selectedItems.size} selected calls")
-                
-                _state.update { it.copy(isLoading = true) }
-                
-                val currentPage = _state.value.page
-                
-                // Sử dụng CallLogManager để xóa các cuộc gọi đã chọn
+
                 callLogManager.deleteRecentCalls(_state.value.selectedItems.toList()) {
-                    Log.d("FilteredCallListViewModel", "Successfully deleted selected calls")
+                    Log.d("PhoneScreenViewModel", "Successfully deleted selected calls")
                     _state.update { it.copy(isLoading = false) }
+
                     clearSelection()
-                    
-                    // Reload dữ liệu sau khi xóa thành công
-                    loadFilteredCallLogs(currentPage)
+                    loadFilteredCallLogs(_state.value.page)
                 }
-                
+
             } catch (e: Exception) {
                 Log.e("FilteredCallListViewModel", "Error deleting selected calls", e)
                 _state.update { it.copy(isLoading = false) }
@@ -354,20 +341,20 @@ class FilteredCallListViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 Log.d("FilteredCallListViewModel", "Deleting all calls for page: ${_state.value.page}")
-                
+
                 _state.update { it.copy(isLoading = true) }
-                
+
                 val currentPage = _state.value.page
-                
+
                 // Sử dụng CallLogManager để xóa tất cả cuộc gọi theo page
                 callLogManager.deleteAllCallsByPage(_state.value.page) {
                     Log.d("FilteredCallListViewModel", "Successfully deleted all calls for page: ${_state.value.page}")
                     _state.update { it.copy(isLoading = false) }
-                    
-                    // Reload dữ liệu sau khi xóa thành công
-                    loadFilteredCallLogs(currentPage)
+
+                    // Force refresh dữ liệu sau khi xóa thành công
+                    forceRefreshFilteredCallLogs(currentPage)
                 }
-                
+
             } catch (e: Exception) {
                 Log.e("FilteredCallListViewModel", "Error deleting all calls", e)
                 _state.update { it.copy(isLoading = false) }
@@ -385,15 +372,6 @@ class FilteredCallListViewModel @Inject constructor(
         }
     }
 
-    fun hideCallUiHandle() {
-        _state.update { 
-            it.copy(
-                showCallUiHandle = false,
-                phoneNumber = ""
-            ) 
-        }
-    }
-
     // Dial Pad functions
     fun updateSearchPhoneNumber(newNumber: String) {
         _state.update { it.copy(searchPhoneNumber = newNumber) }
@@ -406,38 +384,11 @@ class FilteredCallListViewModel @Inject constructor(
         searchContacts("")
     }
 
-    fun onDialPadKeyPress(digit: String) {
-        val currentNumber = _state.value.searchPhoneNumber
-        val newNumber = currentNumber + digit
-        updateSearchPhoneNumber(newNumber)
-    }
-
-    fun onDialPadDelete() {
-        val currentNumber = _state.value.searchPhoneNumber
-        if (currentNumber.isNotEmpty()) {
-            val newNumber = currentNumber.dropLast(1)
-            updateSearchPhoneNumber(newNumber)
-        }
-    }
-
     fun onDialPadCall() {
         val phoneNumber = _state.value.searchPhoneNumber
         if (phoneNumber.isNotEmpty()) {
             callHandle(phoneNumber)
         }
-    }
-
-    fun onDialPadAddContact() {
-        // TODO: Implement add contact functionality
-        // Có thể navigate đến màn hình thêm contact
-    }
-
-    fun onDialPadDismiss() {
-        _state.update { it.copy(showDialPad = false) }
-    }
-
-    fun showDialPad() {
-        _state.update { it.copy(showDialPad = true) }
     }
 
     fun searchContacts(query: String) {
@@ -641,6 +592,31 @@ class FilteredCallListViewModel @Inject constructor(
                         "Call logs not ready yet, skipping merge. Will merge when call logs are loaded."
                     )
                 }
+            }
+        }
+    }
+
+    /**
+     * Force refresh dữ liệu từ database cho filtered call logs
+     */
+    private fun forceRefreshFilteredCallLogs(page: String) {
+        viewModelScope.launch {
+            try {
+                Log.d("FilteredCallListViewModel", "Force refreshing filtered call logs for page: $page")
+                
+                // Thêm delay nhỏ để đảm bảo database transaction hoàn thành
+                delay(200)
+                
+                // Load lại dữ liệu từ database
+                loadFilteredCallLogs(page)
+                
+            } catch (e: Exception) {
+                Log.e("FilteredCallListViewModel", "Error force refreshing filtered call logs", e)
+                
+                // Retry sau 1 giây nếu có lỗi
+                delay(1000)
+                Log.d("FilteredCallListViewModel", "Retrying force refresh after error")
+                forceRefreshFilteredCallLogs(page)
             }
         }
     }

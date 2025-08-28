@@ -8,9 +8,9 @@ sealed class CallLogItem {
         val dayCode: String,
     ) : CallLogItem()
 
-    fun getItemId(): Int {
+    fun getItemId(): Long {
         return when (this) {
-            is Date -> -(timestamp / (DAY_SECONDS * 1000L)).toInt()
+            is Date -> -(timestamp / (DAY_SECONDS * 1000L))
             is RecentCall -> id
         }
     }
