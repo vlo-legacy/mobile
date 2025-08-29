@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,9 +50,9 @@ private fun getStatusIcon(status: String?) = when(status?.uppercase()) {
 }
 
 private fun getStatusText(status: String?) = when(status?.uppercase()) {
-    "ACCEPTED" -> "Đã chấp nhận"
-    "REJECTED" -> "Đã từ chối"
-    else -> "Đã gửi yêu cầu"
+    "ACCEPTED" -> com.f19.l10n.R.string.cr_accepted
+    "REJECTED" -> com.f19.l10n.R.string.cr_refused
+    else -> com.f19.l10n.R.string.cr_request_sented
 }
 
 private fun getStatusColor(status: String?) = when(status?.uppercase()) {
@@ -115,9 +115,9 @@ fun RequestHistoryItem(
             ) {
                 Text(
                     text = if (contactRequest.direction == "INCOMING") {
-                        contactRequest.requesterName ?: "Không có tên"
+                        contactRequest.requesterName
                     } else {
-                        contactRequest.targetName ?: "Không có tên"
+                        contactRequest.targetName
                     },
                     style = TextStyle(
                         fontFamily = fzPoppins,
@@ -152,7 +152,7 @@ fun RequestHistoryItem(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = getStatusText(contactRequest.status),
+                        text = stringResource(id = getStatusText(contactRequest.status)),
                         style = TextStyle(
                             fontFamily = fzPoppins,
                             color = Color(0xFF131313),
