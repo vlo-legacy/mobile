@@ -165,4 +165,11 @@
     <string name="cr_accept">Chấp nhận</string>
     <string name="cr_refuse">Từ chối</string>
     <!--    End Permission Lock-->
+
+    <!--    Start Tax Identification Detail-->
+    <string name="taxIdentification_shareTaxIdentification_title">Chia sẻ mã số thuế</string>
+    <string name="personalTaxIdentification_shareTaxIdentification_body">Mã số thuế của %1$s: %2$s</string>
+    <string name="businessTaxIdentification_shareTaxIdentification_body">Mã số thuế doanh nghiệp của %1$s: %2$s</string>
+    <!--    End Tax Identification Detail-->
+
 </resources>

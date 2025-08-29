@@ -2,7 +2,6 @@ package com.f19.search_business_tax_identification_detail.ui.view
 
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -25,17 +25,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.f19.call.extensions.openOnGoogleSearch
+import com.f19.call.extensions.shareNativeModel
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
 import com.f19.designsystem.components.card.InfoListItem
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.model.response.BusinessTaxInfo
 import com.f19.resource.R
 import com.f19.search_business_tax_identification_detail.ui.viewmodel.SearchBusinessTaxIdentificationDetailViewModel
 import fzPoppins
 import java.text.SimpleDateFormat
 import java.util.*
+import com.f19.l10n.R as L10n
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,12 +45,13 @@ fun SearchBusinessTaxIdentificationDetailScreen(
     navController: NavController,
     viewModel: SearchBusinessTaxIdentificationDetailViewModel,
     taxId: String,
-    snackbarViewModel: AppSnackbarViewModel
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
+    val context = LocalContext.current
 
     val scrollState = rememberScrollState()
     val uiState by viewModel.state.collectAsState()
-    
+
     // Gọi init khi màn hình được tạo
     LaunchedEffect(taxId) {
         viewModel.init(taxId)
@@ -83,11 +86,11 @@ fun SearchBusinessTaxIdentificationDetailScreen(
             viewModel.clearMessage()
         }
     }
-    
+
     // Sử dụng dữ liệu từ API nếu có, nếu không thì dùng dữ liệu truyền vào
     val displayTaxInfo = uiState.taxInfo
 
-    LoadingOverlay(isLoading = uiState.isLoading, title = "Loading ..."){
+    LoadingOverlay(isLoading = uiState.isLoading, title = "Loading ...") {
         Scaffold(
             topBar = {
                 TopBarCustom(
@@ -176,13 +179,24 @@ fun SearchBusinessTaxIdentificationDetailScreen(
                             title = "Tìm kiếm trên web",
                             leadingIcon = painterResource(id = R.drawable.ic_web_search),
                             trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
-                            onClick = { /* xử lý */ }
+                            onClick = {
+                                context.openOnGoogleSearch(displayTaxInfo?.taxNumber ?: "")
+                            }
                         ),
                         InfoListItem(
                             title = "Chia sẻ mã số thuế",
                             leadingIcon = painterResource(id = R.drawable.ic_share),
                             trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
-                            onClick = { /* xử lý */ }
+                            onClick = {
+                                context.shareNativeModel(
+                                    body = context.getString(
+                                        L10n.string.businessTaxIdentification_shareTaxIdentification_body,
+                                        displayTaxInfo?.businessName ?: "",
+                                        displayTaxInfo?.taxNumber ?: ""
+                                    ),
+                                    title = context.getString(L10n.string.taxIdentification_shareTaxIdentification_title)
+                                )
+                            }
                         )
                     ),
                     titleTextStyle = TextStyle(
