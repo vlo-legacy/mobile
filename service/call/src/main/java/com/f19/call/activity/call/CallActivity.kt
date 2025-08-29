@@ -58,13 +58,17 @@ class CallActivity : ComponentActivity() {
 
         audioManager.mode = AudioManager.MODE_IN_CALL
 
+        // Đảm bảo full screen và hiển thị trên lock screen
         addLockScreenFlags()
+        
         CallManager.addListener(callViewModel.callCallback)
         callViewModel.updateCallContactInfo(CallManager.getPrimaryCall())
+        
+        // Ẩn system UI để full screen
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        
         setContent {
             TrueCallerAppTheme {
-//                val vm: CallViewModel = hiltViewModel()
                 Box(modifier = Modifier.fillMaxSize()){
                     CallScreen(
                         viewModel = callViewModel
@@ -111,6 +115,7 @@ class CallActivity : ComponentActivity() {
 
     @SuppressLint("NewApi")
     private fun addLockScreenFlags() {
+        // Luôn hiển thị trên lock screen và bật màn hình
         if (isOreoMr1Plus()) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -123,17 +128,30 @@ class CallActivity : ComponentActivity() {
             )
         }
 
+        // Dismiss keyguard nếu có thể
         if (isOreoPlus()) {
-            (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).requestDismissKeyguard(this, null)
+            try {
+                (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).requestDismissKeyguard(this, null)
+            } catch (e: Exception) {
+                // Ignore nếu không thể dismiss keyguard
+            }
         } else {
             window.addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD)
         }
 
+        // Thêm flags để đảm bảo full screen
+        window.addFlags(
+            WindowManager.LayoutParams.FLAG_FULLSCREEN
+                    or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
+        )
+
+        // Bật màn hình và giữ sáng
         try {
             val powerManager = getSystemService(POWER_SERVICE) as PowerManager
             screenOnWakeLock = powerManager.newWakeLock(PowerManager.FULL_WAKE_LOCK, "org.f19.truecaller:full_wake_lock")
             screenOnWakeLock!!.acquire(5 * 1000L)
         } catch (e: Exception) {
+            // Ignore nếu không thể acquire wake lock
         }
     }
 }

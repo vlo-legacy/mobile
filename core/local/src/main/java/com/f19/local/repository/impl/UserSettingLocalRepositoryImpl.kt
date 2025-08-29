@@ -75,10 +75,24 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
         val currentSetting = userSettingDao.getUserSettingSynchronous()
             ?: UserSettingEntity(
                 isNotificationViewMe = true,
-                isCallAnnouncementEnabled = true
+                isCallAnnouncementEnabled = true,
+                isFullScreenCallEnabled = true
             )
         val updatedSetting = currentSetting.copy(
             isCallAnnouncementEnabled = isCallAnnouncementEnabled
+        )
+        userSettingDao.upsertUserSetting(updatedSetting)
+    }
+
+    override suspend fun updateFullScreenCallSettings(isFullScreenCallEnabled: Boolean) {
+        val currentSetting = userSettingDao.getUserSettingSynchronous()
+            ?: UserSettingEntity(
+                isNotificationViewMe = true,
+                isCallAnnouncementEnabled = true,
+                isFullScreenCallEnabled = true
+            )
+        val updatedSetting = currentSetting.copy(
+            isFullScreenCallEnabled = isFullScreenCallEnabled
         )
         userSettingDao.upsertUserSetting(updatedSetting)
     }
