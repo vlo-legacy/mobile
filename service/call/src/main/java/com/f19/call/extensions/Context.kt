@@ -1,5 +1,7 @@
 package com.f19.call.extensions
 
+//import com.f19.call.handler.INTENT_COMMAND
+//import com.f19.call.model.SIMInfo
 import android.Manifest
 import android.annotation.SuppressLint
 import android.annotation.TargetApi
@@ -13,21 +15,17 @@ import android.database.Cursor
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.os.PowerManager
 import android.provider.BlockedNumberContract.BlockedNumbers
 import android.provider.ContactsContract
-import android.provider.ContactsContract.CommonDataKinds.BaseTypes
-import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.loader.content.CursorLoader
-//import com.f19.call.handler.INTENT_COMMAND
 import com.f19.call.handler.ImportSpamForegroundService
 import com.f19.call.helpers.BaseConfig
 import com.f19.call.helpers.Config
@@ -63,12 +61,9 @@ import com.f19.call.model.BlockedNumber
 import com.f19.call.model.ContactInfo
 import com.f19.call.model.SIMAccount
 import com.f19.local.mapper.toModel
-//import com.f19.call.model.SIMInfo
 import com.f19.model.SIMInfo
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
-import kotlin.compareTo
-import kotlin.toString
 
 //import com.f19.callscreening.helpers.Config
 
@@ -116,17 +111,17 @@ fun Context.getContactInfo(phoneNumber: String): ContactInfo? {
         ContactsContract.PhoneLookup.PHOTO_URI,
         ContactsContract.PhoneLookup.STARRED
     )
-    
+
     contentResolver.query(uri, projection, null, null, null).use { cursor ->
         if (cursor != null && cursor.moveToFirst()) {
             val contactId = cursor.getLong(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup._ID))
-            
+
             // Lấy thông tin chi tiết từ contact
             val firstName = getContactFirstName(contactId)
             val lastName = getContactLastName(contactId)
             val countryCode = getContactCountryCode(contactId, phoneNumber)
             val profileImageUri = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.PHOTO_URI))
-            
+
             return ContactInfo(
                 id = contactId,
                 name = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.DISPLAY_NAME)) ?: "",
@@ -150,7 +145,7 @@ private fun Context.getContactFirstName(contactId: Long): String? {
     val projection = arrayOf(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME)
     val selection = "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?"
     val selectionArgs = arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
-    
+
     contentResolver.query(uri, projection, selection, selectionArgs, null).use { cursor ->
         if (cursor != null && cursor.moveToFirst()) {
             return cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.StructuredName.GIVEN_NAME))
@@ -167,7 +162,7 @@ private fun Context.getContactLastName(contactId: Long): String? {
     val projection = arrayOf(ContactsContract.CommonDataKinds.StructuredName.FAMILY_NAME)
     val selection = "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?"
     val selectionArgs = arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
-    
+
     contentResolver.query(uri, projection, selection, selectionArgs, null).use { cursor ->
         if (cursor != null && cursor.moveToFirst()) {
             return cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.StructuredName.FAMILY_NAME))
@@ -192,7 +187,7 @@ private fun Context.getContactCountryCode(contactId: Long, phoneNumber: String):
         val projection = arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER)
         val selection = "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?"
         val selectionArgs = arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.Phone.CONTENT_ITEM_TYPE)
-        
+
         contentResolver.query(uri, projection, selection, selectionArgs, null).use { cursor ->
             if (cursor != null && cursor.moveToFirst()) {
                 val fullNumber = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.Phone.NUMBER))
@@ -372,7 +367,7 @@ fun Context.queryCursor(
     selectionArgs: Array<String>? = null,
     sortOrder: String? = null,
     showErrors: Boolean = false,
-    callback: (cursor: Cursor) -> Unit
+    callback: (cursor: Cursor) -> Unit,
 ) {
     try {
         val cursor = contentResolver.query(uri, projection, selection, selectionArgs, sortOrder)
@@ -392,7 +387,7 @@ fun Context.queryCursor(
 
 fun Context.isNumberBlocked(
     number: String,
-    blockedNumbers: ArrayList<BlockedNumber> = getBlockedNumbers()
+    blockedNumbers: ArrayList<BlockedNumber> = getBlockedNumbers(),
 ): Boolean {
     if (!isNougatPlus()) {
         return false
@@ -409,7 +404,7 @@ fun Context.isNumberBlocked(
 
 fun Context.isNumberBlockedByPattern(
     number: String,
-    blockedNumbers: ArrayList<BlockedNumber> = getBlockedNumbers()
+    blockedNumbers: ArrayList<BlockedNumber> = getBlockedNumbers(),
 ): Boolean {
     for (blockedNumber in blockedNumbers) {
         val num = blockedNumber.number
@@ -439,12 +434,12 @@ fun Context.hasPhonePermissions(): Boolean {
         this,
         Manifest.permission.READ_PHONE_STATE
     ) == PackageManager.PERMISSION_GRANTED
-    
+
     val hasReadPhoneNumbers = ContextCompat.checkSelfPermission(
         this,
         Manifest.permission.READ_PHONE_NUMBERS
     ) == PackageManager.PERMISSION_GRANTED
-    
+
     return hasReadPhoneState && hasReadPhoneNumbers
 }
 
@@ -453,12 +448,12 @@ fun Context.hasContactsPermissions(): Boolean {
         this,
         Manifest.permission.READ_CONTACTS
     ) == PackageManager.PERMISSION_GRANTED
-    
+
     val hasWriteContacts = ContextCompat.checkSelfPermission(
         this,
         Manifest.permission.WRITE_CONTACTS
     ) == PackageManager.PERMISSION_GRANTED
-    
+
     return hasReadContacts && hasWriteContacts
 }
 
@@ -612,7 +607,7 @@ fun Context.getUserSetting(): com.f19.model.UserSetting? {
     return try {
         val database = com.f19.local.dao.UserSettingDatabase.getInstance(this)
         val userSettingDao = database.userSettingDao()
-        
+
         kotlinx.coroutines.runBlocking {
             val entity = userSettingDao.getUserSettingSynchronous()
             entity?.toModel()
@@ -620,4 +615,23 @@ fun Context.getUserSetting(): com.f19.model.UserSetting? {
     } catch (e: Exception) {
         null
     }
+}
+
+fun Context.shareNativeModel(body: String, title: String? = null) {
+    val intent = Intent(Intent.ACTION_SEND)
+    intent.setType("text/plain")
+    title?.let {
+        intent.putExtra(
+            Intent.EXTRA_SUBJECT,
+            title
+        )
+    }
+    intent.putExtra(Intent.EXTRA_TEXT, body)
+    startActivity(Intent.createChooser(intent, ""))
+}
+
+fun Context.openOnGoogleSearch(queryString: String) {
+    val intent = Intent(Intent.ACTION_VIEW)
+    intent.data = "https://www.google.com/search?q=$queryString".toUri()
+    startActivity(intent)
 }

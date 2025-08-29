@@ -83,6 +83,7 @@ import androidx.core.net.toUri
 import com.f19.common.constants.Destination
 import android.provider.Telephony
 import android.util.Log
+import kotlin.math.max
 
 @SuppressLint("StateFlowValueCalledInComposition")
 @RequiresApi(Build.VERSION_CODES.Q)
@@ -989,6 +990,8 @@ fun MessageScreen(
                     } else {
                         // Luôn hiển thị input field bình thường
                         OutlinedTextField(
+                            maxLines = 3, // Giới hạn tối đa 3 dòng
+                            minLines = 1, // Tối thiểu 1 dòng
                             value = messageText,
                             onValueChange = { newText ->
                                 // Process text with EmojiCompat to ensure proper emoji handling
@@ -1000,8 +1003,7 @@ fun MessageScreen(
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(51.dp)
-                                .padding(horizontal = 12.dp),
+                                .padding(horizontal = 12.dp), // Bỏ .height(51.dp) để tự động điều chỉnh
                             placeholder = {
                                 Text(
                                     "Gửi SMS", 

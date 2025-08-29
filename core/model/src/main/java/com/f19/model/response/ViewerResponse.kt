@@ -30,7 +30,7 @@ data class ViewerData(
 @Parcelize
 data class Viewer(
     val userId: String,
-    val phone: String,
+    val phone: String? = null,
     val name: String? = null,
     val viewedAt: String?,
     val timestamp: String

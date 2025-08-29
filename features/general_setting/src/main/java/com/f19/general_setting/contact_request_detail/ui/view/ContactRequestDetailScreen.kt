@@ -29,8 +29,10 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import com.f19.designsystem.components.loadingcard.LoadingCard
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
+import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.contact_request_detail.ui.event.ContactRequestDetailEvent
 import com.f19.general_setting.contact_request_detail.ui.view.widget.InfoHintCard
 import com.f19.general_setting.contact_request_detail.ui.view.widget.RequestHistoryItem
@@ -42,9 +44,9 @@ import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import fzPoppins
 import kotlinx.coroutines.delay
 
-enum class ContactRequestTab(val tabName: String) {
-    PENDING("Đang chờ"),
-    HISTORY("Lịch sử")
+enum class ContactRequestTab(val stringResId: Int) {
+    PENDING(com.f19.l10n.R.string.cr_waiting),
+    HISTORY(com.f19.l10n.R.string.cr_history)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -110,340 +112,328 @@ fun ContactRequestDetailScreen(
         onRefresh = { swipeRefreshState.isRefreshing = true },
         modifier = Modifier.fillMaxSize()
     ) {
-        LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
-            Scaffold(
-                topBar = {
-                    TopAppBar(
-                        title = {
-                            Text(
-                                text = "Yêu cầu liên lạc",
-                                style = TextStyle(
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = Color(0xFF333333),
-                                    letterSpacing = 0.25.sp,
-                                )
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = stringResource(id = com.f19.l10n.R.string.cr_title_app),
+                            style = TextStyle(
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF333333),
+                                letterSpacing = 0.25.sp,
                             )
-                        },
-                        navigationIcon = {
-                            IconButton(onClick = { navController.navigateUp() }) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Back"
-                                )
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
-                    )
-                },
-                containerColor = Color.White
-            ) { innerPadding ->
-                Column(
-                    modifier = Modifier
-                        .padding(innerPadding)
-                        .padding(horizontal = 16.dp)
-                ) {
-                    // Tab Row
-                    TabRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        selectedTabIndex = selectedTabIndex,
-                        containerColor = Color.Transparent,
-                        indicator = { tabPositions ->
-                            TabRowDefaults.SecondaryIndicator(
-                                modifier = Modifier
-                                    .tabIndicatorOffset(tabPositions[selectedTabIndex]),
-                                color = Color(0xFF24A85D),
-                                height = 1.dp
-                            )
-                        },
-                        divider = {
-                            HorizontalDivider(
-                                color = Color(0x0A000000),
-                                thickness = 1.dp
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { navController.navigateUp() }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back"
                             )
                         }
-                    ) {
-                        ContactRequestTab.entries.forEachIndexed { index, tab ->
-                            Tab(
-                                selected = index == selectedTabIndex,
-                                onClick = {
-                                    selectedTab = tab
-                                },
-                                selectedContentColor = Color(0xFF24A85D),
-                                unselectedContentColor = Color(0xFF595959)
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+                )
+            },
+            containerColor = Color.White
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .padding(innerPadding)
+                    .padding(bottom = DeviceUtils.navigationBarHeight(), start = 16.dp, end = 16.dp)
+            ) {
+                // Tab Row
+                TabRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    selectedTabIndex = selectedTabIndex,
+                    containerColor = Color.Transparent,
+                    indicator = { tabPositions ->
+                        TabRowDefaults.SecondaryIndicator(
+                            modifier = Modifier
+                                .tabIndicatorOffset(tabPositions[selectedTabIndex]),
+                            color = Color(0xFF24A85D),
+                            height = 1.dp
+                        )
+                    },
+                    divider = {
+                        HorizontalDivider(
+                            color = Color(0x0A000000),
+                            thickness = 1.dp
+                        )
+                    }
+                ) {
+                    ContactRequestTab.entries.forEachIndexed { index, tab ->
+                        Tab(
+                            selected = index == selectedTabIndex,
+                            onClick = {
+                                selectedTab = tab
+                            },
+                            selectedContentColor = Color(0xFF24A85D),
+                            unselectedContentColor = Color(0xFF595959)
+                        ) {
+                            Text(
+                                text = stringResource(id = tab.stringResId),
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    lineHeight = 20.sp,
+                                    fontWeight = FontWeight.Medium,
+                                ),
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 12.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Tab Content
+                when (selectedTab) {
+                    ContactRequestTab.PENDING -> {
+                        // Tab "Đang chờ" - hiển thị yêu cầu đang chờ xử lý
+                        if(state.contactRequestResponse?.content?.isNotEmpty() == true) {
+                            LazyColumn(
+                                state = lazyListState,
+                                modifier = Modifier.fillMaxSize(),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
-                                Text(
-                                    text = tab.tabName,
-                                    style = TextStyle(
-                                        fontSize = 14.sp,
-                                        lineHeight = 20.sp,
-                                        fontWeight = FontWeight.Medium,
-                                    ),
-                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 12.dp)
+                                // InfoHintCard ở đầu list, scroll cùng với list
+                                item {
+                                    InfoHintCard(
+                                        iconRes = R.drawable.ic_help_circle,
+                                        text = stringResource(id = com.f19.l10n.R.string.cr_warning_waiting)
+                                    )
+                                }
+
+                                items(
+                                    items = state.contactRequestResponse?.content?.filter {
+                                        // Lọc chỉ những yêu cầu đang chờ (có thể thêm logic lọc theo status)
+                                        true // Tạm thời hiển thị tất cả, có thể cập nhật sau
+                                    } ?: emptyList(),
+                                    key = { it.id } // Thêm key để LazyColumn hoạt động tốt hơn
+                                ) { contactRequest ->
+                                    // State để track item có đang bị xóa không
+                                    var isDeleting by remember(contactRequest.id) { mutableStateOf(false) }
+                                    var pendingAction by remember(contactRequest.id) { mutableStateOf<String?>(null) }
+                                    LaunchedEffect(isDeleting, pendingAction) {
+                                        if (isDeleting && pendingAction != null) {
+                                            delay(400) // Đợi animation hoàn thành
+                                            when (pendingAction) {
+                                                "accept" -> viewModel.onEvent(ContactRequestDetailEvent.AcceptContactRequest(contactRequest.id))
+                                                "decline" -> viewModel.onEvent(ContactRequestDetailEvent.RejectContactRequest(contactRequest.id))
+                                            }
+                                            pendingAction = null
+                                        }
+                                    }
+
+                                    AnimatedVisibility(
+                                        visible = !isDeleting,
+                                        enter = expandVertically(
+                                            animationSpec = tween(300, easing = EaseOutCubic)
+                                        ) + fadeIn(
+                                            animationSpec = tween(300, easing = EaseOutCubic)
+                                        ),
+                                        exit = shrinkVertically(
+                                            animationSpec = tween(400, easing = EaseInCubic)
+                                        ) + fadeOut(
+                                            animationSpec = tween(400, easing = EaseInCubic)
+                                        ) + slideOutVertically(
+                                            animationSpec = tween(400, easing = EaseInCubic),
+                                            targetOffsetY = { -it }
+                                        )
+                                    ) {
+                                        RequestItem(
+                                            contactRequest = contactRequest,
+                                            onAccept = {
+                                                // Trigger delete animation first
+                                                isDeleting = true
+                                                pendingAction = "accept"
+                                            },
+                                            onDecline = {
+                                                // Trigger delete animation first
+                                                isDeleting = true
+                                                pendingAction = "decline"
+                                            }
+                                        )
+                                    }
+                                }
+
+                                // Load more indicator
+                                if (state.isLoadingMore) {
+                                    item {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            CircularProgressIndicator(
+                                                color = Color(0xFF24A85D),
+                                                strokeWidth = 2.dp,
+                                                modifier = Modifier.size(24.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            // Hiển thị khi không có yêu cầu nào hoặc đang loading
+                            Column {
+                                InfoHintCard(
+                                    iconRes = R.drawable.ic_help_circle,
+                                    text = stringResource(id = com.f19.l10n.R.string.cr_warning_waiting)
                                 )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 32.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        if (state.isLoading) {
+                                            Column(
+                                                horizontalAlignment = Alignment.CenterHorizontally
+                                            ) {
+                                                CircularProgressIndicator(
+                                                    color = Color(0xFF24A85D),
+                                                    strokeWidth = 3.dp,
+                                                    modifier = Modifier.size(48.dp)
+                                                )
+                                                Spacer(modifier = Modifier.height(16.dp))
+                                            }
+                                        } else {
+                                            Column(
+                                                modifier = Modifier.fillMaxSize(), // or adjust to the parent container's size
+                                                verticalArrangement = Arrangement.Center,
+                                                horizontalAlignment = Alignment.CenterHorizontally
+                                            ) {
+                                                Image(
+                                                    painter = painterResource(id = R.drawable.empty_contact_request),
+                                                    contentDescription = "Biểu tượng ",
+                                                    modifier = Modifier.size(width = 216.dp, height = 131.dp)
+                                                )
+                                                Spacer(modifier = Modifier.height(41.dp))
+                                                Text(
+                                                    text = stringResource(id = com.f19.l10n.R.string.cr_text_empty_waiting),
+                                                    style = TextStyle(
+                                                        fontFamily = fzPoppins,
+                                                        fontSize = 14.sp,
+                                                        fontWeight = FontWeight(400),
+                                                        color = Color(0xFF9E9E9E),
+                                                        textAlign = TextAlign.Center,
+                                                    )
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
-                    
-                    Spacer(modifier = Modifier.height(16.dp))
-                    
-                    // Tab Content
-                    when (selectedTab) {
-                        ContactRequestTab.PENDING -> {
-                            // Tab "Đang chờ" - hiển thị yêu cầu đang chờ xử lý
-                            if(state.contactRequestResponse?.content?.isNotEmpty() == true) {
-                                LazyColumn(
-                                    state = lazyListState,
-                                    modifier = Modifier.fillMaxSize(),
-                                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                                ) {
-                                    // InfoHintCard ở đầu list, scroll cùng với list
-                                    item {
-                                        InfoHintCard(
-                                            iconRes = R.drawable.ic_help_circle,
-                                            text = "Danh sách những người yêu cầu trao đổi thông tin liên hệ với bạn."
-                                        )
-                                    }
-                                    
-                                    items(
-                                        items = state.contactRequestResponse?.content?.filter { 
-                                            // Lọc chỉ những yêu cầu đang chờ (có thể thêm logic lọc theo status)
-                                            true // Tạm thời hiển thị tất cả, có thể cập nhật sau
-                                        } ?: emptyList(),
-                                        key = { it.id } // Thêm key để LazyColumn hoạt động tốt hơn
-                                    ) { contactRequest ->
-                                        // State để track item có đang bị xóa không
-                                        var isDeleting by remember(contactRequest.id) { mutableStateOf(false) }
-                                        var pendingAction by remember(contactRequest.id) { mutableStateOf<String?>(null) }
-                                        LaunchedEffect(isDeleting, pendingAction) {
-                                            if (isDeleting && pendingAction != null) {
-                                                delay(400) // Đợi animation hoàn thành
-                                                when (pendingAction) {
-                                                    "accept" -> viewModel.onEvent(ContactRequestDetailEvent.AcceptContactRequest(contactRequest.id))
-                                                    "decline" -> viewModel.onEvent(ContactRequestDetailEvent.RejectContactRequest(contactRequest.id))
-                                                }
-                                                pendingAction = null
-                                            }
-                                        }
-                                        
-                                        AnimatedVisibility(
-                                            visible = !isDeleting,
-                                            enter = expandVertically(
-                                                animationSpec = tween(300, easing = EaseOutCubic)
-                                            ) + fadeIn(
-                                                animationSpec = tween(300, easing = EaseOutCubic)
-                                            ),
-                                            exit = shrinkVertically(
-                                                animationSpec = tween(400, easing = EaseInCubic)
-                                            ) + fadeOut(
-                                                animationSpec = tween(400, easing = EaseInCubic)
-                                            ) + slideOutVertically(
-                                                animationSpec = tween(400, easing = EaseInCubic),
-                                                targetOffsetY = { -it }
-                                            )
-                                        ) {
-                                            RequestItem(
-                                                contactRequest = contactRequest,
-                                                onAccept = {
-                                                    // Trigger delete animation first
-                                                    isDeleting = true
-                                                    pendingAction = "accept"
-                                                },
-                                                onDecline = {
-                                                    // Trigger delete animation first
-                                                    isDeleting = true
-                                                    pendingAction = "decline"
-                                                }
-                                            )
-                                        }
-                                    }
-                                    
-                                    // Load more indicator
-                                    if (state.isLoadingMore) {
-                                        item {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(16.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                CircularProgressIndicator(
-                                                    color = Color(0xFF24A85D),
-                                                    strokeWidth = 2.dp,
-                                                    modifier = Modifier.size(24.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            } else {
-                                // Hiển thị khi không có yêu cầu nào hoặc đang loading
-                                Column {
+
+                    ContactRequestTab.HISTORY -> {
+                        // Tab "Lịch sử" - hiển thị lịch sử yêu cầu đã xử lý
+                        if(state.contactHistoryResponse?.content?.isNotEmpty() == true) {
+                            LazyColumn(
+                                state = lazyListState,
+                                modifier = Modifier.fillMaxSize(),
+                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                // InfoHintCard ở đầu list, scroll cùng với list
+                                item {
                                     InfoHintCard(
                                         iconRes = R.drawable.ic_help_circle,
-                                        text = "Danh sách những người yêu cầu trao đổi thông tin liên hệ với bạn."
+                                        text = stringResource(id = com.f19.l10n.R.string.cr_warning_history)
                                     )
-                                    
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(top = 32.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally
+                                }
+
+                                items(
+                                    items = state.contactHistoryResponse?.content ?: emptyList(),
+                                    key = { it.id }
+                                ) { contactHistoryItem ->
+                                    // Hiển thị item lịch sử với RequestHistoryItem widget
+                                    RequestHistoryItem(
+                                        contactRequest = contactHistoryItem,
+                                        onAccept = { /* Không cần action cho lịch sử */ },
+                                        onDecline = { /* Không cần action cho lịch sử */ }
+                                    )
+                                }
+
+                                // Load more indicator cho history
+                                if (state.isLoadingMoreHistory) {
+                                    item {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .padding(16.dp),
+                                            contentAlignment = Alignment.Center
                                         ) {
-                                            if (state.isLoading) {
-                                                Column(
-                                                    horizontalAlignment = Alignment.CenterHorizontally
-                                                ) {
-                                                    CircularProgressIndicator(
-                                                        color = Color(0xFF24A85D),
-                                                        strokeWidth = 3.dp,
-                                                        modifier = Modifier.size(48.dp)
-                                                    )
-                                                    Spacer(modifier = Modifier.height(16.dp))
-                                                    Text(
-                                                        text = "Đang tải dữ liệu...",
-                                                        style = TextStyle(
-                                                            fontSize = 14.sp,
-                                                            fontFamily = fzPoppins,
-                                                            fontWeight = FontWeight(400),
-                                                            color = Color(0xFF9E9E9E),
-                                                            textAlign = TextAlign.Center,
-                                                        )
-                                                    )
-                                                }
-                                            } else {
-                                                Column(
-                                                    modifier = Modifier.fillMaxSize(), // or adjust to the parent container's size
-                                                    verticalArrangement = Arrangement.Center,
-                                                    horizontalAlignment = Alignment.CenterHorizontally
-                                                ) {
-                                                    Image(
-                                                        painter = painterResource(id = R.drawable.empty_contact_request),
-                                                        contentDescription = "Biểu tượng ",
-                                                        modifier = Modifier.size(width = 216.dp, height = 131.dp)
-                                                    )
-                                                    Spacer(modifier = Modifier.height(41.dp))
-                                                    Text(
-                                                        text = "Chưa có yêu cầu liên lạc nào",
-                                                        style = TextStyle(
-                                                            fontFamily = fzPoppins,
-                                                            fontSize = 14.sp,
-                                                            fontWeight = FontWeight(400),
-                                                            color = Color(0xFF9E9E9E),
-                                                            textAlign = TextAlign.Center,
-                                                        )
-                                                    )
-                                                }
-                                            }
+                                            CircularProgressIndicator(
+                                                color = Color(0xFF24A85D),
+                                                strokeWidth = 2.dp,
+                                                modifier = Modifier.size(24.dp)
+                                            )
                                         }
                                     }
                                 }
                             }
-                        }
-                        
-                        ContactRequestTab.HISTORY -> {
-                            // Tab "Lịch sử" - hiển thị lịch sử yêu cầu đã xử lý
-                            if(state.contactHistoryResponse?.content?.isNotEmpty() == true) {
-                                LazyColumn(
-                                    state = lazyListState,
-                                    modifier = Modifier.fillMaxSize(),
-                                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        } else {
+                            // Hiển thị khi không có lịch sử nào
+                            Column {
+                                InfoHintCard(
+                                    iconRes = R.drawable.ic_help_circle,
+                                    text = stringResource(id = com.f19.l10n.R.string.cr_warning_history)
+                                )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 32.dp),
+                                    contentAlignment = Alignment.Center
                                 ) {
-                                    // InfoHintCard ở đầu list, scroll cùng với list
-                                    item {
-                                        InfoHintCard(
-                                            iconRes = R.drawable.ic_help_circle,
-                                            text = "Lịch sử những yêu cầu liên lạc đã được xử lý."
-                                        )
-                                    }
-                                    
-                                    items(
-                                        items = state.contactHistoryResponse?.content ?: emptyList(),
-                                        key = { it.id }
-                                    ) { contactHistoryItem ->
-                                        // Hiển thị item lịch sử với RequestHistoryItem widget
-                                        RequestHistoryItem(
-                                            contactRequest = contactHistoryItem,
-                                            onAccept = { /* Không cần action cho lịch sử */ },
-                                            onDecline = { /* Không cần action cho lịch sử */ }
-                                        )
-                                    }
-                                    
-                                    // Load more indicator cho history
-                                    if (state.isLoadingMoreHistory) {
-                                        item {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(16.dp),
-                                                contentAlignment = Alignment.Center
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        if (state.isLoadingHistory) {
+                                            Column(
+                                                horizontalAlignment = Alignment.CenterHorizontally
                                             ) {
                                                 CircularProgressIndicator(
                                                     color = Color(0xFF24A85D),
-                                                    strokeWidth = 2.dp,
-                                                    modifier = Modifier.size(24.dp)
+                                                    strokeWidth = 3.dp,
+                                                    modifier = Modifier.size(48.dp)
                                                 )
                                             }
-                                        }
-                                    }
-                                }
-                            } else {
-                                // Hiển thị khi không có lịch sử nào
-                                Column {
-                                    InfoHintCard(
-                                        iconRes = R.drawable.ic_help_circle,
-                                        text = "Lịch sử những yêu cầu liên lạc của bạn."
-                                    )
-                                    
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(top = 32.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Column(
-                                            horizontalAlignment = Alignment.CenterHorizontally
-                                        ) {
-                                            if (state.isLoadingHistory) {
-                                                Column(
-                                                    horizontalAlignment = Alignment.CenterHorizontally
-                                                ) {
-                                                    CircularProgressIndicator(
-                                                        color = Color(0xFF24A85D),
-                                                        strokeWidth = 3.dp,
-                                                        modifier = Modifier.size(48.dp)
+                                        } else {
+                                            Column(
+                                                modifier = Modifier.fillMaxSize(), // or adjust to the parent container's size
+                                                verticalArrangement = Arrangement.Center,
+                                                horizontalAlignment = Alignment.CenterHorizontally
+                                            ) {
+                                                Image(
+                                                    painter = painterResource(id = R.drawable.empty_contact_request),
+                                                    contentDescription = "Biểu tượng ",
+                                                    modifier = Modifier.size(width = 216.dp, height = 131.dp)
+                                                )
+                                                Spacer(modifier = Modifier.height(41.dp))
+                                                Text(
+                                                    text = stringResource(id = com.f19.l10n.R.string.cr_text_empty_history),
+                                                    style = TextStyle(
+                                                        fontFamily = fzPoppins,
+                                                        fontSize = 14.sp,
+                                                        fontWeight = FontWeight(400),
+                                                        color = Color(0xFF9E9E9E),
+                                                        textAlign = TextAlign.Center,
                                                     )
-                                                }
-                                            } else {
-                                                Column(
-                                                    modifier = Modifier.fillMaxSize(), // or adjust to the parent container's size
-                                                    verticalArrangement = Arrangement.Center,
-                                                    horizontalAlignment = Alignment.CenterHorizontally
-                                                ) {
-                                                    Image(
-                                                        painter = painterResource(id = R.drawable.empty_contact_request),
-                                                        contentDescription = "Biểu tượng ",
-                                                        modifier = Modifier.size(width = 216.dp, height = 131.dp)
-                                                    )
-                                                    Spacer(modifier = Modifier.height(41.dp))
-                                                    Text(
-                                                        text = "Không có lịch sử yêu cầu nào",
-                                                        style = TextStyle(
-                                                            fontFamily = fzPoppins,
-                                                            fontSize = 14.sp,
-                                                            fontWeight = FontWeight(400),
-                                                            color = Color(0xFF9E9E9E),
-                                                            textAlign = TextAlign.Center,
-                                                        )
-                                                    )
-                                                }
+                                                )
                                             }
                                         }
                                     }

@@ -271,7 +271,8 @@ fun SearchScreen(
                         selectedSegment = state.selectedSegment,
                         onSegmentSelected = {
                             viewModel.onEvent(SearchScreenEvent.OnSegmentSelected(it))
-                        }
+                        },
+                        showTaxSearchOptions = state.showTaxSearchOptions
                     )
                     when (state.selectedSegment) {
                         Seg.ALL -> SearchAllScreen(
