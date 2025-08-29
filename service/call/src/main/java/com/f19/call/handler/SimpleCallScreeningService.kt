@@ -40,7 +40,7 @@ class SimpleCallScreeningService : CallScreeningService() {
         val standardizedNumber = number.toStandardPhoneNumber()
         
         // Priority 2: Check spam (sync - nhanh nhất với API support)
-        val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(standardizedNumber)
+        val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(standardizedNumber,number)
 
         when {
             // Nếu là spam -> Block ngay

@@ -58,7 +58,7 @@ class IncomingCallBroadcastReceiver : BroadcastReceiver() {
                 intent.needToShowWindow -> {
                     // Check spam với logic mới
                     standardizedNumber?.let { number ->
-                        SpamHelperProvider.createWithApi(context).checkSpam(number) { spamResult ->
+                        SpamHelperProvider.createWithApi(context).checkSpam(number,phoneNumber) { spamResult ->
                             val isSpamCall = spamResult.isSpam
                             val blockContact = spamResult.blockContact
                             

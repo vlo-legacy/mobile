@@ -148,7 +148,7 @@ class CallViewModel @Inject constructor(
             val callContact = contact
             val standardizedNumber = contact.number.toStandardPhoneNumber()
 
-            val spamResult = SpamHelper(context, searchPhoneUseCase).checkSpamSync(standardizedNumber)
+            val spamResult = SpamHelper(context, searchPhoneUseCase).checkSpamSync(standardizedNumber,contact.number)
 //            val avatar = if (!call.isConference()) contact.photoUri else null
 
             _state.update { it.copy(contact = callContact, isSpamPhone = spamResult.isSpam) }

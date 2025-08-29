@@ -119,7 +119,7 @@ class CallService : InCallService() {
                 .orEmpty()
             val standardizedNumber = number.toStandardPhoneNumber()
 
-            val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(standardizedNumber)
+            val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(standardizedNumber,number)
             if(spamResult.isSpam){
                 startActivity(SpamCallDialogActivity.getStartIntent(this,spamResult))
             }else{
