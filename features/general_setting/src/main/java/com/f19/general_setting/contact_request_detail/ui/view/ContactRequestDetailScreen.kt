@@ -44,9 +44,9 @@ import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import fzPoppins
 import kotlinx.coroutines.delay
 
-enum class ContactRequestTab(val tabName: String) {
-    PENDING("Đang chờ"),
-    HISTORY("Lịch sử")
+enum class ContactRequestTab(val stringResId: Int) {
+    PENDING(com.f19.l10n.R.string.cr_waiting),
+    HISTORY(com.f19.l10n.R.string.cr_history)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -174,7 +174,7 @@ fun ContactRequestDetailScreen(
                             unselectedContentColor = Color(0xFF595959)
                         ) {
                             Text(
-                                text = tab.tabName,
+                                text = stringResource(id = tab.stringResId),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     lineHeight = 20.sp,
