@@ -305,7 +305,7 @@ fun MessageScreen(
                                 isNumberBlocked = isNumberBlocked,
                                 onAddContact = {
                                     try {
-                                        navController.navigate(Destination.AddContact.path)
+                                        navController.navigate(Destination.AddContact.withArgs(phoneNumber?:"",))
                                     } catch (e: Exception) {
                                         Toast.makeText(context, "Navigation failed: ${e.message}", Toast.LENGTH_SHORT).show()
                                     }
@@ -918,7 +918,11 @@ fun MessageScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .clickable {
-                                            Toast.makeText(context, "Chức năng báo cáo đang xây dựng", Toast.LENGTH_SHORT).show()
+                                            navController.navigate(
+                                                Destination.ReportPhone.withArgs(
+                                                    phoneNumber
+                                                )
+                                            )
                                         }
                                         .padding(vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -947,7 +951,12 @@ fun MessageScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .clickable {
-                                            Toast.makeText(context, "Chức năng xem hồ sơ đang xây dựng", Toast.LENGTH_SHORT).show()
+                                            navController.navigate(
+                                                Destination.ViewProfile.withArgs(
+                                                    phoneNumber ?: "",
+                                                    "false"
+                                                )
+                                            )
                                         }
                                         .padding(vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically,
