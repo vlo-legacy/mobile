@@ -154,10 +154,15 @@
     <string name="cr_title_app">Yêu cầu liên lạc</string>
     <string name="cr_waiting">Đang chờ</string>
     <string name="cr_history">Lịch sử</string>
-    <string name="cr_warning_history">Danh sách những người yêu cầu trao đổi thông tin liên hệ với bạn.</string>
+    <string name="cr_warning_history">Danh sách những người bạn đã chấp nhận, từ chối hay đang chờ.</string>
     <string name="cr_text_empty_waiting">Chưa có yêu cầu liên lạc</string>
-    <string name="cr_text_empty_history">Chưa có lịch sử liên lạc nào</string>
+    <string name="cr_text_empty_history">Chưa có lịch sử liên lạc</string>
     <string name="cr_warning_waiting">Danh sách những người yêu cầu trao đổi thông tin liên hệ với bạn.</string>
     <string name="cr_loading">Đang tải dữ liệu</string>
+    <string name="cr_accepted">Đã chấp nhận</string>
+    <string name="cr_refused">Đã từ chối</string>
+    <string name="cr_request_sented">Đã gửi yêu cầu</string>
+    <string name="cr_accept">Chấp nhận</string>
+    <string name="cr_refuse">Từ chối</string>
     <!--    End Permission Lock-->
 </resources>

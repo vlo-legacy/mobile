@@ -154,9 +154,14 @@
     <string name="cr_waiting">Waiting</string>
     <string name="cr_history">History</string>
     <string name="cr_warning_waiting">List of people who have requested to exchange contact information with you.</string>
-    <string name="cr_warning_history">List of people who have requested to exchange contact information with you.</string>
+    <string name="cr_warning_history">List of friends you have accepted, rejected or are waiting for.</string>
     <string name="cr_text_empty_waiting">No contact requests yet</string>
     <string name="cr_text_empty_history">No contact history yet</string>
     <string name="cr_loading">Loading data</string>
+    <string name="cr_accepted">Accepted</string>
+    <string name="cr_refused">Refused</string>
+    <string name="cr_request_sented">Request sented</string>
+    <string name="cr_accept">Accept</string>
+    <string name="cr_refuse">Refuse</string>
     <!--    End Permission Lock-->
 </resources>

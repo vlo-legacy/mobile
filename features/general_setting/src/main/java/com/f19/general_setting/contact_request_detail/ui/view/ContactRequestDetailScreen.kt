@@ -282,7 +282,7 @@ fun ContactRequestDetailScreen(
                             Column {
                                 InfoHintCard(
                                     iconRes = R.drawable.ic_help_circle,
-                                    text = stringResource(id = com.f19.l10n.R.string.cr_warning_history)
+                                    text = stringResource(id = com.f19.l10n.R.string.cr_warning_waiting)
                                 )
 
                                 Spacer(modifier = Modifier.height(16.dp))
@@ -349,7 +349,7 @@ fun ContactRequestDetailScreen(
                                 item {
                                     InfoHintCard(
                                         iconRes = R.drawable.ic_help_circle,
-                                        text = "Lịch sử những yêu cầu liên lạc đã được xử lý."
+                                        text = stringResource(id = com.f19.l10n.R.string.cr_warning_history)
                                     )
                                 }
 

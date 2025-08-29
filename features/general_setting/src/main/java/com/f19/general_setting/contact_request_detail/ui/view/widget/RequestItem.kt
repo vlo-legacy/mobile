@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -113,7 +114,7 @@ fun RequestItem(
                      modifier = Modifier.weight(1f)
                  ) {
                      Text(
-                         "Chấp nhận",
+                         stringResource(id = com.f19.l10n.R.string.cr_accept),
                          fontSize = 14.sp,
                          lineHeight = 20.sp,
                          fontFamily = fzPoppins,
@@ -134,7 +135,7 @@ fun RequestItem(
                      modifier = Modifier.weight(1f)
                  ) {
                      Text(
-                         "Từ chối",
+                         stringResource(id = com.f19.l10n.R.string.cr_refuse),
                          fontSize = 14.sp,
                          lineHeight = 20.sp,
                          fontFamily = fzPoppins,
