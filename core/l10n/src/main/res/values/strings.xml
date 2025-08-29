@@ -170,5 +170,9 @@
     <string name="personalTaxIdentification_shareTaxIdentification_body">Tax identification of %1$s: %2$s</string>
     <string name="businessTaxIdentification_shareTaxIdentification_body">%1$s\'s corporate tax identification number: %2$s</string>
     <!--    End Tax Identification Detail-->
+
+    <!--    Start Search Screen-->
+    <string name="search_reachSearchLimit_description">You have exceeded the number of searches for the day.\nPlease come back tomorrow</string>
+    <!--    End Search Screen-->
     
 </resources>

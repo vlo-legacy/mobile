@@ -26,6 +26,7 @@ data class SearchScreenState (
     val selectedSegment: Seg = Seg.ALL,
     val isLoading: Boolean = false,
     val failure: Boolean = false,
+    val hasReachedSearchLimit: Boolean = false,
 
     val searchPhoneResults: List<PhoneNumberInfo> = emptyList(),
     val searchBankAccountResults: List<BankAccountInfo> = emptyList(),
