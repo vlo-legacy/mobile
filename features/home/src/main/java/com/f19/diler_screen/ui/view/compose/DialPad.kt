@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -52,7 +53,6 @@ import com.f19.call.helpers.CallUtils
 import fzPoppins
 
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DialPad(
@@ -65,12 +65,12 @@ fun DialPad(
 ) {
     val context = LocalContext.current
     var simCards by remember { mutableStateOf<List<SimCardInfo>>(emptyList()) }
-    
+
     // Lấy thông tin SIM khi component được tạo
     LaunchedEffect(Unit) {
         simCards = SimInfoHelper.getSimCardInfo(context)
     }
-    
+
     // Helper function to calculate cursor position in formatted text
     val calculateFormattedCursorPosition = { cleanText: String, cleanCursorPos: Int ->
         if (cleanText.isEmpty() || cleanCursorPos == 0) {
@@ -81,31 +81,33 @@ fun DialPad(
             formattedBeforeCursor.length
         }
     }
-    
+
     // State for managing cursor position and text
     var textValue by remember { mutableStateOf(current) }
     var cursorPosition by remember { mutableIntStateOf(current.length) }
     var pendingCleanCursorPos by remember { mutableIntStateOf(-1) }
-    
+
     // Update text when current changes
     LaunchedEffect(current) {
         if (current != textValue) {
             textValue = current
-            
+
             // If we have a pending cursor position from a recent operation, use it
             if (pendingCleanCursorPos >= 0) {
                 val newCleanText = current.replace(" ", "")
-                cursorPosition = calculateFormattedCursorPosition(newCleanText, pendingCleanCursorPos)
+                cursorPosition =
+                    calculateFormattedCursorPosition(newCleanText, pendingCleanCursorPos)
                 pendingCleanCursorPos = -1 // Reset pending position
             } else {
                 // Otherwise, try to maintain relative cursor position
                 val newCleanText = current.replace(" ", "")
-                val oldCleanCursorPos = textValue.replace(" ", "").length.coerceAtMost(newCleanText.length)
+                val oldCleanCursorPos =
+                    textValue.replace(" ", "").length.coerceAtMost(newCleanText.length)
                 cursorPosition = calculateFormattedCursorPosition(newCleanText, oldCleanCursorPos)
             }
         }
     }
-    
+
     // Function to handle text and cursor updates
     val handleTextChange: (String, Int) -> Unit = { newText: String, newCursorPos: Int ->
         textValue = newText
@@ -113,24 +115,26 @@ fun DialPad(
         // Notify parent about text change if callback is provided
         onTextChange?.invoke(newText)
     }
-    
+
     // Function to handle key press with cursor position
     val handleKeyPress = { key: String ->
         if (onTextChange != null) {
             // If we have onTextChange callback, handle text internally
             val cleanText = textValue.replace(" ", "")
             val cleanCursorPos = textValue.substring(0, cursorPosition).replace(" ", "").length
-            
+
             // Insert the new digit at the clean cursor position
-            val newCleanText = cleanText.substring(0, cleanCursorPos) + key + cleanText.substring(cleanCursorPos)
-            
+            val newCleanText =
+                cleanText.substring(0, cleanCursorPos) + key + cleanText.substring(cleanCursorPos)
+
             // Format the new text
             val formattedText = newCleanText.chunked(3).joinToString(" ")
-            
+
             // Calculate new cursor position in formatted text
             val newCleanCursorPos = cleanCursorPos + 1
-            val newFormattedCursorPos = calculateFormattedCursorPosition(newCleanText, newCleanCursorPos)
-            
+            val newFormattedCursorPos =
+                calculateFormattedCursorPosition(newCleanText, newCleanCursorPos)
+
             // Update text and cursor
             handleTextChange(formattedText, newFormattedCursorPos)
         } else {
@@ -138,12 +142,12 @@ fun DialPad(
             val cleanText = textValue.replace(" ", "")
             val cleanCursorPos = textValue.substring(0, cursorPosition).replace(" ", "").length
             val newCleanCursorPos = cleanCursorPos + 1
-            
+
             pendingCleanCursorPos = newCleanCursorPos
             onKeyPress(key)
         }
     }
-    
+
     // Function to handle delete with cursor position  
     val handleDelete = {
         if (cursorPosition > 0) {
@@ -151,18 +155,23 @@ fun DialPad(
                 // If we have onTextChange callback, handle text internally
                 val cleanText = textValue.replace(" ", "")
                 val cleanCursorPos = textValue.substring(0, cursorPosition).replace(" ", "").length
-                
+
                 if (cleanCursorPos > 0) {
                     // Remove the character before cursor in clean text
-                    val newCleanText = cleanText.substring(0, cleanCursorPos - 1) + cleanText.substring(cleanCursorPos)
-                    
+                    val newCleanText =
+                        cleanText.substring(0, cleanCursorPos - 1) + cleanText.substring(
+                            cleanCursorPos
+                        )
+
                     // Format the new text
-                    val formattedText = if (newCleanText.isEmpty()) "" else newCleanText.chunked(3).joinToString(" ")
-                    
+                    val formattedText = if (newCleanText.isEmpty()) "" else newCleanText.chunked(3)
+                        .joinToString(" ")
+
                     // Calculate new cursor position in formatted text
                     val newCleanCursorPos = cleanCursorPos - 1
-                    val newFormattedCursorPos = calculateFormattedCursorPosition(newCleanText, newCleanCursorPos)
-                    
+                    val newFormattedCursorPos =
+                        calculateFormattedCursorPosition(newCleanText, newCleanCursorPos)
+
                     // Update text and cursor
                     handleTextChange(formattedText, newFormattedCursorPos)
                 }
@@ -170,7 +179,7 @@ fun DialPad(
                 // Old behavior - let parent handle the text
                 val cleanText = textValue.replace(" ", "")
                 val cleanCursorPos = textValue.substring(0, cursorPosition).replace(" ", "").length
-                
+
                 if (cleanCursorPos > 0) {
                     val newCleanCursorPos = cleanCursorPos - 1
                     pendingCleanCursorPos = newCleanCursorPos
@@ -190,19 +199,13 @@ fun DialPad(
         "7" to "PQRS",
         "8" to "TUV",
         "9" to "WXYZ",
-        "*" to "",
+        "*" to " ",
         "0" to "+",
-        "#" to ""
+        "#" to " "
     )
     Box(
         modifier = Modifier.height(500.dp)
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.bg_dial_pad),
-            contentDescription = null,
-            modifier = Modifier.matchParentSize(),
-            contentScale = ContentScale.Crop
-        )
         Column(
             modifier = Modifier
                 .fillMaxSize(),
@@ -214,15 +217,16 @@ fun DialPad(
                 horizontalArrangement = Arrangement.Center
             ) {
                 Spacer(modifier = Modifier.width(20.dp))
-                if(textValue.isNotEmpty())Icon(
-                    painter = painterResource(id = R.drawable.ic_add_contact),
+                if (textValue.isNotEmpty()) Icon(
+                    painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
                     contentDescription = "Add Contact",
                     modifier = Modifier
                         .clickable { onAddContact() }
-                        .width(22.dp)
-                        .height(20.dp),
-                    tint = Color.White
-                )
+                        .size(20.dp),
+                    tint = Color(0x66000000)
+                ) else {
+                    Spacer(modifier = Modifier.size(20.dp))
+                }
                 CustomTextFieldWithCursor(
                     text = textValue,
                     cursorPosition = cursorPosition,
@@ -230,25 +234,32 @@ fun DialPad(
                     onCursorPositionChange = { newPos ->
                         cursorPosition = newPos
                     },
-                    modifier = Modifier.padding(horizontal = 16.dp).weight(1f),
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .weight(1f),
                     textStyle = TextStyle(
                         fontSize = 34.09.sp,
                         fontFamily = fzPoppins,
-                        fontWeight = FontWeight(500),
-                        color = Color(0xFFFFFFFF),
+                        fontWeight = FontWeight(600),
+                        color = Color(0xFF24A85D),
                         letterSpacing = 2.05.sp,
-                        textAlign = TextAlign.Center
                     )
                 )
-                if(textValue.isNotEmpty())Image(
+                if (textValue.isNotEmpty()) Icon(
                     painter = painterResource(id = R.drawable.ic_delete_dial_pad),
                     contentDescription = null,
                     modifier = Modifier
                         .clickable { handleDelete() }
-                        .size(width = 30.1.dp, height = 22.dp),
-                )
+                        .size(20.dp),
+                    tint = Color(0x66000000)
+                ) else {
+                    Spacer(modifier = Modifier.size(20.dp))
+                }
                 Spacer(modifier = Modifier.width(20.dp))
             }
+            HorizontalDivider(
+                color = Color(0xfff4f4f4)
+            )
             Spacer(Modifier.height(30.dp))
 
             LazyVerticalGrid(
@@ -264,8 +275,6 @@ fun DialPad(
                     Box(
                         modifier = Modifier
                             .size(70.dp)
-                            .aspectRatio(1f)
-                            .clip(CircleShape)
                             .clickable { handleKeyPress(digit) },
                         contentAlignment = Alignment.Center
                     ) {
@@ -274,27 +283,32 @@ fun DialPad(
                                 .size(70.dp)
                                 .aspectRatio(1f)
                                 .clip(CircleShape)
-
-                                .drawWithContent {
-                                    drawContent()
-                                    drawRect(
-                                        color = Color(0xFFBEC0BE),
-                                        blendMode = BlendMode.Multiply
-                                    )
-                                })
+                        )
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
                             Text(
                                 text = digit,
-                                style = TextStyle(
-                                    fontSize = 28.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(500),
-                                    color = Color(0xFFFFFFFF),
-                                    textAlign = TextAlign.Center,
-                                )
+                                style = if (digit == "*" || digit == "#") {
+                                    TextStyle(
+                                        fontSize = 34.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0x66000000),
+
+
+                                        textAlign = TextAlign.Center,
+                                    )
+                                } else {
+                                    TextStyle(
+                                        fontSize = 34.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xFF000000),
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
                             )
                             if (letters.isNotEmpty()) {
                                 Text(
@@ -303,9 +317,17 @@ fun DialPad(
                                         fontSize = 9.35.sp,
                                         fontFamily = fzPoppins,
                                         fontWeight = FontWeight(590),
+                                        color = Color(0x66000000),
+
                                         textAlign = TextAlign.Center,
-                                        color = Color(0xFFFFFFFF),
+                                        letterSpacing = 0.06.sp,
                                     )
+                                )
+                            } else if (digit == "1") {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_for_1),
+                                    contentDescription = null,
+                                    tint = Color(0x66000000)
                                 )
                             }
                         }
@@ -313,58 +335,53 @@ fun DialPad(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            
+
             // SIM Selection Buttons
             if (simCards.isNotEmpty()) {
                 Spacer(Modifier.height(20.dp))
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(20.dp)
-                ) {
-                    // SIM 2 Button
-                    val sim2 = simCards.getOrNull(1) ?: SimCardInfo(1, "SIM 2", "Unknown", "", false)
-                    GradientButton(
-                        icon = painterResource(id = R.drawable.ic_sim2_ct),
-                        text = SimInfoHelper.getDisplayName(sim2),
-                        gradient = Brush.horizontalGradient(
-                            listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
-                        ),
-                        onClick = {
+                val sim1 = simCards.getOrNull(0) ?: SimCardInfo(0, "SIM 1", "Unknown", "", false)
+                val sim2 = simCards.getOrNull(1) ?: SimCardInfo(1, "SIM 2", "Unknown", "", false)
+
+                if (simCards.size >= 2) {
+                    // Hiển thị SimSelector khi có 2 SIM trở lên
+                    SimSelector(
+                        onSim1Click = {
                             if (textValue.isNotEmpty()) {
-                                CallUtils.handleCallWithSim(context, textValue.replace(" ", ""), sim2)
+                                CallUtils.handleCallWithSim(
+                                    context,
+                                    textValue.replace(" ", ""),
+                                    sim1
+                                )
                             }
                         },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = Color.Black,
-                        )
+                        onSim2Click = {
+                            if (textValue.isNotEmpty()) {
+                                CallUtils.handleCallWithSim(
+                                    context,
+                                    textValue.replace(" ", ""),
+                                    sim2
+                                )
+                            }
+                        }
                     )
-                    
-                    // SIM 1 Button
-                    val sim1 = simCards.getOrNull(0) ?: SimCardInfo(0, "SIM 1", "Unknown", "", false)
-                    GradientButton(
-                        icon = painterResource(id = R.drawable.ic_sim1_ct),
-                        text = SimInfoHelper.getDisplayName(sim1),
-                        gradient = Brush.horizontalGradient(
-                            listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
-                        ),
-                        onClick = {
+                } else {
+                    // Hiển thị icon gọi điện khi chỉ có 1 SIM
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_call_dial_pad),
+                        contentDescription = null,
+                        tint = Color.Unspecified,
+                        modifier = Modifier.clickable {
                             if (textValue.isNotEmpty()) {
-                                CallUtils.handleCallWithSim(context, textValue.replace(" ", ""), sim1)
+                                CallUtils.handleCallWithSim(
+                                    context,
+                                    textValue.replace(" ", ""),
+                                    sim1
+                                )
                             }
-                        },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(50.dp),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = Color.Black,
-                        )
+                        }
                     )
                 }
+                Spacer(Modifier.height(20.dp))
             }
         }
     }

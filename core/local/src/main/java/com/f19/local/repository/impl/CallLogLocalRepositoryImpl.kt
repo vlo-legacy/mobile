@@ -54,4 +54,6 @@ class CallLogLocalRepositoryImpl @Inject constructor(
     override suspend fun deleteCallLogs(callLogEntities: List<CallLogEntity>) {
         callLogDao.deleteCallLogs(callLogEntities)
     }
+    
+    override suspend fun deleteCallLogById(id: Long) = callLogDao.deleteCallLogById(id)
 } 

@@ -1,44 +1,21 @@
 package com.f19.phone.ui.viewmodel
 
-import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
-import android.graphics.Bitmap
-import android.net.Uri
-import android.provider.MediaStore
 import android.provider.Telephony
-import android.util.Base64
 import android.util.Log
-import android.util.Size
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.call.extensions.baseConfig
-import com.f19.call.extensions.config
-import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.hasPhonePermissions
-import com.f19.call.extensions.toStandardPhoneNumber
-import com.f19.call.extensions.toStandardPhoneNumberWithPlus
-import com.f19.call.helpers.CallUtils
-import com.f19.call.helpers.ContactsHelper
-import com.f19.call.helpers.MyContactsContentProvider
-import com.f19.call.helpers.PERMISSION_READ_CONTACTS
 import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.helpers.RecentsHelper
-import com.f19.call.helpers.SMT_PRIVATE
-import com.f19.call.helpers.isQPlus
-import com.f19.call.model.CallContact
 import com.f19.call.model.CallLogItem
-import com.f19.call.model.Events
 import com.f19.call.model.RecentCall
-import com.f19.call.model.contacts.Contact
 import com.f19.chat.create_message.viewmodel.NewConversationHelper
-import com.f19.common.utils.HashUtils
 import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.CreateMultipleFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
@@ -50,18 +27,6 @@ import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.ProfileLocalRepository
 import com.f19.local.model.ProfileEntity
-import com.f19.local.security.KeyStoreCrypto
-import com.f19.model.ContactLocal
-import com.f19.model.request.CreateContactRequest
-import com.f19.model.request.PhotoData
-import com.f19.model.request.SyncContactsRequest
-import com.f19.model.response.BlockedContact
-import com.f19.model.response.GetBlockedContactsResponse
-import com.f19.model.response.GetFavoriteContactsResponse
-//import com.f19.phone.data.CallLogRepository
-//import com.f19.phone.ui.view.CallLogEntry
-//import com.f19.phone.ui.view.CallType
-//import com.f19.phone.ui.view.Seg
 import com.f19.phone.ui.state.PhoneScreenState
 import com.f19.phone.ui.state.ProfileLoadingState
 import com.f19.phone.ui.state.Seg
@@ -73,18 +38,9 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-//import kotlinx.coroutines.suspendCoroutine
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
-//import org.burnoutcrew.reorderable.ItemPosition
 import javax.inject.Inject
-import kotlin.collections.firstOrNull
 import kotlin.collections.map
-import kotlin.coroutines.resume
-
-import org.greenrobot.eventbus.EventBus
-import org.greenrobot.eventbus.Subscribe
-import androidx.core.net.toUri
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.FavoriteContactManager
@@ -93,6 +49,10 @@ import com.f19.call.helpers.InitializeContactsManager
 import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
+import kotlin.collections.flatMap
+import kotlin.collections.map
+import kotlin.collections.toSet
+import kotlin.coroutines.suspendCoroutine
 
 @HiltViewModel
 class PhoneScreenViewModel @Inject constructor(
@@ -145,18 +105,11 @@ class PhoneScreenViewModel @Inject constructor(
     private val callLogManager = CallLogManager(context,callLogLocalRepository)
 
     init {
-        // Đăng ký EventBus
-//        EventBus.getDefault().register(this)
         
         //done
         initializeFavoriteContacts()
         fetchBlockedContactsVlo()
         setupBlockedContactsObserver()
-        
-        // Chỉ khởi tạo call log khi có đủ quyền
-//        if (context.hasPhonePermissions()) {
-//            initCallLog()
-//        }
         
         // Khởi tạo đồng bộ danh bạ
         initializeContactsSync()
@@ -193,88 +146,6 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Nhóm các RecentCall theo ngày - tất cả cuộc gọi của cùng một số điện thoại trong cùng một ngày
-     * sẽ được nhóm thành một RecentCall duy nhất với groupedCalls chứa tất cả các cuộc gọi đó
-     */
-    private fun groupCallsByDay(calls: List<RecentCall>): List<RecentCall> {
-        if (calls.isEmpty()) return calls
-
-        Log.d("CallLogDB", "Starting groupCallsByDay with ${calls.size} calls")
-
-        // Debug: Log tất cả calls trước khi nhóm
-        calls.forEachIndexed { index, call ->
-            Log.d(
-                "CallLogDB",
-                "Call $index: ${call.phoneNumber} - ${call.name} - ${call.startTS} - ${call.getDayCode()}"
-            )
-        }
-
-        // Nhóm theo số điện thoại và ngày
-        val groupedByPhoneAndDay = calls.groupBy { call ->
-            val dayCode = call.getDayCode()
-            // Chuẩn hóa số điện thoại để tránh vấn đề format khác nhau
-            val normalizedPhone =
-                call.phoneNumber.replace(" ", "").replace("-", "").replace("+84", "0")
-            Pair(normalizedPhone, dayCode)
-        }
-
-        Log.d("CallLogDB", "Grouped into ${groupedByPhoneAndDay.size} groups")
-
-        val result = mutableListOf<RecentCall>()
-
-        for ((key, phoneCalls) in groupedByPhoneAndDay) {
-            val (phoneNumber, dayCode) = key
-
-            Log.d(
-                "CallLogDB",
-                "Processing group: $phoneNumber on $dayCode with ${phoneCalls.size} calls"
-            )
-
-            if (phoneCalls.size == 1) {
-                // Chỉ có 1 cuộc gọi trong ngày, không cần nhóm
-                result.add(phoneCalls.first())
-                Log.d("CallLogDB", "Single call for $phoneNumber on $dayCode")
-            } else {
-                // Có nhiều cuộc gọi trong ngày, nhóm lại
-                // Sắp xếp theo thời gian giảm dần (mới nhất trước)
-                val sortedCalls = phoneCalls.sortedByDescending { it.startTS }
-
-                // Debug: Log tất cả calls trong group này
-                sortedCalls.forEachIndexed { index, call ->
-                    Log.d(
-                        "CallLogDB",
-                        "  Group call $index: ${call.id} - ${call.phoneNumber} - ${call.startTS} - type: ${call.type}"
-                    )
-                }
-
-                // Lấy cuộc gọi đầu tiên (mới nhất) làm main call
-                val mainCall = sortedCalls.first()
-
-                // Tạo grouped calls (tất cả cuộc gọi còn lại)
-                val groupedCalls = sortedCalls.drop(1).toMutableList()
-
-                // Tạo RecentCall mới với grouped calls
-                val groupedRecentCall = mainCall.copy(
-                    groupedCalls = groupedCalls
-                )
-
-                result.add(groupedRecentCall)
-
-                Log.d(
-                    "CallLogDB",
-                    "Grouped ${phoneCalls.size} calls for $phoneNumber on $dayCode (main: ${mainCall.id}, grouped: ${groupedCalls.map { it.id }})"
-                )
-            }
-        }
-
-        // Sắp xếp kết quả theo thời gian giảm dần
-        val finalResult = result.sortedByDescending { it.startTS }
-        Log.d("CallLogDB", "Final result: ${finalResult.size} grouped calls")
-
-        return finalResult
-    }
-
     private fun groupCallsByDate(recentCalls: List<RecentCall>): List<CallLogItem> {
         val callLog = mutableListOf<CallLogItem>()
         var lastDayCode = ""
@@ -291,105 +162,22 @@ class PhoneScreenViewModel @Inject constructor(
         return callLog
     }
 
-
-    /**
-     * Kiểm tra xem đây có phải lần đầu đồng bộ không
-     */
-    private suspend fun checkIfFirstTimeSync(): Boolean {
-        return try {
-            val prefs = context.getSharedPreferences("call_log_prefs", Context.MODE_PRIVATE)
-            val hasSyncedBefore = prefs.getBoolean("has_synced_before", false)
-            !hasSyncedBefore // Nếu chưa sync bao giờ thì đây là lần đầu
-        } catch (e: Exception) {
-            Log.e("CallLogDB", "Error checking first time sync", e)
-            true // Nếu có lỗi, coi như lần đầu
-        }
-    }
-
-    /**
-     * Đánh dấu đã đồng bộ lần đầu xong
-     */
-    private suspend fun markFirstTimeSyncComplete() {
-        try {
-            val prefs = context.getSharedPreferences("call_log_prefs", Context.MODE_PRIVATE)
-            prefs.edit().putBoolean("has_synced_before", true).apply()
-            Log.d("CallLogDB", "First time sync completed and marked")
-        } catch (e: Exception) {
-            Log.e("CallLogDB", "Error marking first time sync complete", e)
-        }
-    }
-
-    /**
-     * Tạo CallLogEntity từ RecentCall
-     */
-    private fun createCallLogEntity(call: RecentCall): com.f19.local.entity.CallLogEntity {
-        return com.f19.local.entity.CallLogEntity(
-            recentCallId = call.id.toString(),
-            phoneNumber = call.phoneNumber,
-            name = call.name,
-            photoUri = call.photoUri,
-            startTS = call.startTS,
-            duration = call.duration,
-            type = call.type,
-            simID = call.simID,
-            simColor = call.simColor,
-            specificNumber = call.specificNumber,
-            specificType = call.specificType,
-            isUnknownNumber = call.isUnknownNumber,
-            // Không set groupedCalls ở đây để tránh recursive call
-//            groupedCalls = null
-        )
-    }
-
     /**
      * Quan sát call logs từ database
      */
     private fun observeCallLogsFromDatabase() {
         viewModelScope.launch {
             callLogLocalRepository.getAllCallLogs().collect { callLogEntities ->
-                val recentCalls = callLogEntities.map { entity ->
-                    RecentCall(
-                        id = entity.recentCallId.toInt(),
-                        phoneNumber = entity.phoneNumber,
-                        name = entity.name,
-                        photoUri = entity.photoUri,
-                        startTS = entity.startTS,
-                        duration = entity.duration,
-                        type = entity.type,
-                        simID = entity.simID,
-                        simColor = entity.simColor,
-                        specificNumber = entity.specificNumber,
-                        specificType = entity.specificType,
-                        isUnknownNumber = entity.isUnknownNumber,
-//                        groupedCalls = entity.groupedCalls?.let { groupedCalls ->
-//                            groupedCalls.map { groupedEntity ->
-//                                RecentCall(
-//                                    id = groupedEntity.id.toInt(),
-//                                    phoneNumber = groupedEntity.phoneNumber,
-//                                    name = groupedEntity.name,
-//                                    photoUri = groupedEntity.photoUri,
-//                                    startTS = groupedEntity.startTS,
-//                                    duration = groupedEntity.duration,
-//                                    type = groupedEntity.type,
-//                                    simID = groupedEntity.simID,
-//                                    simColor = groupedEntity.simColor,
-//                                    specificNumber = groupedEntity.specificNumber,
-//                                    specificType = groupedEntity.specificType,
-//                                    isUnknownNumber = groupedEntity.isUnknownNumber
-//                                )
-//                            }.toMutableList()
-//                        }
-                    )
-                }
-
-                // Sắp xếp recentCalls theo thời gian giảm dần (mới nhất trước)
-                val sortedRecentCalls = recentCalls.sortedByDescending { it.startTS }
-                val groupedCallLogs = groupCallsByDate(sortedRecentCalls)
+                // Sử dụng CallLogManager để lấy và chuyển đổi dữ liệu
+                val callLogItems = callLogManager.getRecentCallsFromDatabase()
+                
+                // Lọc ra RecentCall từ CallLogItem
+                val recentCalls = callLogItems.filterIsInstance<RecentCall>()
 
                 _uiState.update {
                     it.copy(
-                        recentCalls = sortedRecentCalls,
-                        allLogs = groupedCallLogs
+                        recentCalls = recentCalls,
+                        allLogs = callLogItems
                     )
                 }
 
@@ -397,7 +185,7 @@ class PhoneScreenViewModel @Inject constructor(
                 viewModelScope.launch {
                     try {
                         val profiles = profileLocalRepository.getAllProfiles().first()
-                        if (profiles.isNotEmpty() && groupedCallLogs.isNotEmpty()) {
+                        if (profiles.isNotEmpty() && callLogItems.isNotEmpty()) {
                             Log.d(
                                 "ProfileDB",
                                 "Call logs loaded, triggering merge with ${profiles.size} profiles"
@@ -412,6 +200,72 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
+//    /**
+//     * Force refresh dữ liệu từ database
+//     */
+//    private fun forceRefreshCallLogsFromDatabase() {
+//        viewModelScope.launch {
+//            try {
+//                Log.d("PhoneScreenViewModel", "Force refreshing call logs from database")
+//
+//                callLogManager.forceRefreshCallLogs { callLogEntities ->
+//                    val recentCalls = callLogEntities.map { entity ->
+//                        RecentCall(
+//                            id = entity.recentCallId,
+//                            phoneNumber = entity.phoneNumber,
+//                            name = entity.name,
+//                            photoUri = entity.photoUri,
+//                            startTS = entity.startTS,
+//                            duration = entity.duration,
+//                            type = entity.type,
+//                            simID = entity.simID,
+//                            simColor = entity.simColor,
+//                            specificNumber = entity.specificNumber,
+//                            specificType = entity.specificType,
+//                            isUnknownNumber = entity.isUnknownNumber,
+//                        )
+//                    }
+//
+//                    // Sắp xếp recentCalls theo thời gian giảm dần (mới nhất trước)
+//                    val sortedRecentCalls = recentCalls.sortedByDescending { it.startTS }
+//                    val groupedCallLogs = groupCallsByDate(sortedRecentCalls)
+//
+//                    _uiState.update {
+//                        it.copy(
+//                            recentCalls = sortedRecentCalls,
+//                            allLogs = groupedCallLogs
+//                        )
+//                    }
+//
+//                    Log.d("PhoneScreenViewModel", "Force refresh completed: ${sortedRecentCalls.size} calls")
+//
+//                    // Trigger merge với profile data nếu cần
+//                    if (sortedRecentCalls.isNotEmpty()) {
+//                        viewModelScope.launch {
+//                            try {
+//                                val profiles = profileLocalRepository.getAllProfiles().first()
+//                                if (profiles.isNotEmpty()) {
+//                                    Log.d("PhoneScreenViewModel", "Triggering profile merge after force refresh")
+//                                    mergeProfileDataWithCallLogs(profiles)
+//                                }
+//                            } catch (e: Exception) {
+//                                Log.e("PhoneScreenViewModel", "Error merging profiles after force refresh", e)
+//                            }
+//                        }
+//                    }
+//                }
+//
+//            } catch (e: Exception) {
+//                Log.e("PhoneScreenViewModel", "Error force refreshing call logs", e)
+//
+//                // Retry sau 1 giây nếu có lỗi
+//                delay(1000)
+//                Log.d("PhoneScreenViewModel", "Retrying force refresh after error")
+//                forceRefreshCallLogsFromDatabase()
+//            }
+//        }
+//    }
+
     /**
      * Xử lý cuộc gọi mới từ EventBus
      */
@@ -419,6 +273,7 @@ class PhoneScreenViewModel @Inject constructor(
         val existingRecentCalls = _uiState.value.allLogs.filterIsInstance<RecentCall>()
         callLogManager.handleNewCallFromEventBus(existingRecentCalls, viewModelScope)
     }
+
 
     fun unblockPhone() {
         removeBlockedContactFromContact(_uiState.value.selectBlockedNumber)
@@ -926,23 +781,13 @@ class PhoneScreenViewModel @Inject constructor(
                 Log.d("PhoneScreenViewModel", "Deleting ${_selectedItems.value.size} selected calls")
                 
                 _uiState.update { it.copy(isLoading = true) }
-                
-                // Chỉ xóa khi đang ở Seg.ALL và có cuộc gọi được chọn
-                if (_uiState.value.selectedSegment == Seg.ALL && _selectedItems.value.isNotEmpty()) {
-                    // Sử dụng CallLogManager để xóa các cuộc gọi đã chọn
-                    callLogManager.deleteRecentCalls(_selectedItems.value.toList()) {
-                        Log.d("PhoneScreenViewModel", "Successfully deleted selected calls")
-                        _uiState.update { it.copy(isLoading = false) }
-                        
-                        // Clear selection sau khi xóa thành công
-                        clearSelection()
-                        
-                        // Reload dữ liệu sau khi xóa thành công
-                        // Dữ liệu sẽ tự động được cập nhật thông qua observeCallLogsFromDatabase
-                    }
-                } else {
-                    Log.d("PhoneScreenViewModel", "No calls selected or not in Seg.ALL")
+
+                callLogManager.deleteRecentCalls(_selectedItems.value.toList()) {
+                    Log.d("PhoneScreenViewModel", "Successfully deleted selected calls")
                     _uiState.update { it.copy(isLoading = false) }
+
+                    clearSelection()
+
                 }
                 
             } catch (e: Exception) {
@@ -961,28 +806,13 @@ class PhoneScreenViewModel @Inject constructor(
                 Log.d("PhoneScreenViewModel", "Deleting all calls for Seg.ALL")
                 
                 _uiState.update { it.copy(isLoading = true) }
-                
-                // Chỉ xóa tất cả cuộc gọi (không phân biệt type) khi đang ở Seg.ALL
-                if (_uiState.value.selectedSegment == Seg.ALL) {
-                    // Lấy tất cả cuộc gọi từ allLogs
-                    val allRecentCalls = _uiState.value.allLogs.filterIsInstance<RecentCall>()
-                    
-                    if (allRecentCalls.isNotEmpty()) {
-                        // Sử dụng CallLogManager để xóa tất cả cuộc gọi
-                        callLogManager.deleteRecentCalls(allRecentCalls) {
-                            Log.d("PhoneScreenViewModel", "Successfully deleted all calls")
-                            _uiState.update { it.copy(isLoading = false) }
-                            
-                            // Reload dữ liệu sau khi xóa thành công
-                            // Dữ liệu sẽ tự động được cập nhật thông qua observeCallLogsFromDatabase
-                        }
-                    } else {
-                        Log.d("PhoneScreenViewModel", "No calls to delete")
-                        _uiState.update { it.copy(isLoading = false) }
-                    }
-                } else {
-                    Log.d("PhoneScreenViewModel", "Not in Seg.ALL, skipping delete all calls")
+
+                callLogManager.deleteRecentCalls(_selectedItems.value.toList()) {
+                    Log.d("PhoneScreenViewModel", "Successfully deleted selected calls")
                     _uiState.update { it.copy(isLoading = false) }
+
+                    clearSelection()
+
                 }
                 
             } catch (e: Exception) {

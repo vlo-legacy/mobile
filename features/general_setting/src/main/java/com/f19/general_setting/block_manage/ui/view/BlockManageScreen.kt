@@ -162,8 +162,8 @@ fun BlockManageScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .statusBarsPadding()
                     .padding(
-                        top = 20.dp,
                         start = 8.dp
                     ) // Cách mép trên 20 dp và padding ngang 16 dp
                     .height(IntrinsicSize.Min),

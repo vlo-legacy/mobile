@@ -13,7 +13,7 @@ data class CallLogEntity(
     val id: Long = 0,
 
     @ColumnInfo(name = "recent_call_id")
-    val recentCallId: String,
+    val recentCallId: Long,
 
     @ColumnInfo(name = "phone_number")
     val phoneNumber: String,
@@ -81,6 +81,9 @@ data class CallLogEntity(
 
     @ColumnInfo(name = "company_name")
     val companyName: String? = null,
+
+    @ColumnInfo(name = "grouped_calls")
+    val groupedCalls: List<CallLogEntity>? = null,
 
     @ColumnInfo(name = "position")
     val position: String? = null,

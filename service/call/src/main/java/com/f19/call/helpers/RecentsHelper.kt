@@ -247,7 +247,7 @@ class RecentsHelper(private val context: Context) {
             }
 
             do {
-                val id = cursor.getIntValue(Calls._ID)
+                val id = cursor.getLongValue(Calls._ID)
                 var isUnknownNumber = false
                 val number = cursor.getStringValueOrNull(Calls.NUMBER)
                 if (number == null || number == "-1") {
@@ -355,7 +355,7 @@ class RecentsHelper(private val context: Context) {
         return filteredCalls
     }
 
-    fun removeRecentCalls(ids: List<Int>, callback: () -> Unit) {
+    fun removeRecentCalls(ids: List<Long>, callback: () -> Unit) {
         ensureBackgroundThread {
             ids.chunked(30).forEach { chunk ->
                 val selection = "${Calls._ID} IN (${getQuestionMarks(chunk.size)})"
