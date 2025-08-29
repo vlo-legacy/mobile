@@ -150,5 +150,13 @@
     <string name="sn_title_voice">Voice notification</string>
     <string name="sn_title_view_profile">View profile notification</string>
     <string name="sn_subtitle_view_profile">Get notified when someone views your profile</string>
+    <string name="cr_title_app">Contact request</string>
+    <string name="cr_waiting">Waiting</string>
+    <string name="cr_history">History</string>
+    <string name="cr_warning_waiting">List of people who have requested to exchange contact information with you.</string>
+    <string name="cr_warning_history">List of people who have requested to exchange contact information with you.</string>
+    <string name="cr_text_empty_waiting">No contact requests yet</string>
+    <string name="cr_text_empty_history">No contact history yet</string>
+    <string name="cr_loading">Loading data</string>
     <!--    End Permission Lock-->
 </resources>
