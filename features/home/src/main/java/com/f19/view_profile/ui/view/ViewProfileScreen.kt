@@ -888,7 +888,7 @@ fun ViewProfileScreen(
                 if (state.showCallUiHandle) {
                     CallUiHandle(
                         phoneNumber = phoneNumber,
-                        onDismiss = { viewModel.onCallUiHandleDismiss() }
+                        onDismiss = { viewModel.onCallUiHandleDismiss() },
                     )
                 }
 

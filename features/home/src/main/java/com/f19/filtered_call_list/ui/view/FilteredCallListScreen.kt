@@ -392,12 +392,15 @@ fun FilteredCallListScreen(
                                         menuExpanded = false
                                     }
 
-                                    SearchMenuItem(
-                                        icon = com.f19.designsystem.R.drawable.ic_sim, // SIM
-                                        text = "Đặt SIM mặc định"
-                                    ) {
-                                        viewModel.showDefaultSimSelection()
-                                        menuExpanded = false
+                                    // Chỉ hiển thị menu item "Đặt SIM mặc định" khi có ít nhất 2 SIM
+                                    if (state.simAccounts.size >= 2) {
+                                        SearchMenuItem(
+                                            icon = com.f19.designsystem.R.drawable.ic_sim, // SIM
+                                            text = "Đặt SIM mặc định"
+                                        ) {
+                                            viewModel.showDefaultSimSelection()
+                                            menuExpanded = false
+                                        }
                                     }
                                 }
                             }

@@ -23,5 +23,7 @@ data class FilteredCallListState(
     val matchingContacts: List<Contact> = arrayListOf(),
     // Dial Pad data
     val searchPhoneNumber: String = "",
-    val showDialPad: Boolean = false
+    val showDialPad: Boolean = false,
+    // SIM data
+    val simAccounts: List<com.f19.model.SIMInfo> = emptyList()
 ) 

@@ -72,6 +72,9 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.f19.call.extensions.baseConfig
+import com.f19.phone.ui.view.component.ReadonlyDialerFieldWithFakeCaret
 
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -83,6 +86,8 @@ fun PhoneScreen(
     snackbarViewModel: AppSnackbarViewModel,
     showKeyBoard: () -> Unit,
 ) {
+    val context = LocalContext.current
+
     val state by viewModel.state.collectAsState()
     var filterMenu by remember { mutableStateOf(false) }
 
@@ -391,7 +396,7 @@ fun PhoneScreen(
                         showDeleteAllConfirmDialog = true
 
                     SearchMenuAction.DefaultSim ->
-                        viewModel.showDefaultSimSelection()
+                        viewModel.showSetDefaultSim()
                 }
             }
             if (state.selectedSegment == Seg.ALL && selectionMode) {
@@ -416,161 +421,13 @@ fun PhoneScreen(
                     searchQuery = state.searchQuery,
                     onClick = { navController.navigate(Destination.Search.path) },
                     onMenuAction = onMenuAction,
-                    isSearchAll = state.selectedSegment == Seg.ALL
+                    isSearchAll = state.selectedSegment == Seg.ALL,
+                    simCount = state.simCount
+                )
+                ReadonlyDialerFieldWithFakeCaret(
+                    value = "ấhashshash"
                 )
             }
-//            when (state.selectedSegment) {
-//                Seg.ALL -> if (selectionMode) {
-//                    ContextualActionBar(
-//                        selectedCount = selectedItems.size,
-//                        isSelectedAll = isAllSelected,
-//                        onClose = {
-//                            viewModel.clearSelection()
-//                        },
-//                        onPin = {},
-//                        onReport = {},
-//                        onBlock = {
-//                            showConfirmDialog = true
-//                        },
-//                        onDelete = {},
-//                        onSelectAll = { viewModel.selectAllOrClear() },
-//                    )
-//                } else {
-//                    AnimatedSearchField(
-//                        searchQuery = state.searchQuery,
-//                        onClick = {
-//                            navController.navigate(Destination.Search.path)
-//                        },
-//                        onMenuAction = { action ->
-//                            when (action) {
-//                                SearchMenuAction.Outgoing -> {
-//                                    navController.navigate(
-//                                        Destination.FilteredCallList.withArgs("outgoing")
-//                                    )
-//                                }
-//
-//                                SearchMenuAction.Incoming -> {
-//                                    navController.navigate(
-//                                        Destination.FilteredCallList.withArgs("incoming")
-//                                    )
-//                                }
-//
-//                                SearchMenuAction.Missed -> {
-//                                    navController.navigate(
-//                                        Destination.FilteredCallList.withArgs("missed")
-//                                    )
-//                                }
-//
-//                                SearchMenuAction.Blocked -> {
-//                                    navController.navigate(
-//                                        Destination.FilteredCallList.withArgs("blocked")
-//                                    )
-//                                }
-//
-//                                SearchMenuAction.DeleteAll -> {
-//                                    // Xử lý xóa tất cả cuộc gọi
-//                                    showDeleteAllConfirmDialog = true
-//                                }
-//
-//                                SearchMenuAction.DefaultSim -> {
-//                                    // Xử lý đặt SIM mặc định
-//                                    viewModel.showDefaultSimSelection()
-//                                }
-//                            }
-//                        },
-//                        isSearchAll = state.selectedSegment == Seg.ALL
-//                    )
-//                }
-//
-//                Seg.BLOCKED -> AnimatedSearchField(
-//                    searchQuery = state.searchQuery,
-//                    onClick = {
-//                        navController.navigate(Destination.Search.path)
-//                    },
-//                    onMenuAction = { action ->
-//                        when (action) {
-//                            SearchMenuAction.Outgoing -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("outgoing")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Incoming -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("incoming")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Missed -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("missed")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Blocked -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("blocked")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.DeleteAll -> {
-//                                // Xử lý xóa tất cả cuộc gọi
-//                                showDeleteAllConfirmDialog = true
-//                            }
-//
-//                            SearchMenuAction.DefaultSim -> {
-//                                // Xử lý đặt SIM mặc định
-//                                viewModel.showDefaultSimSelection()
-//                            }
-//                        }
-//                    },
-//                    isSearchAll = state.selectedSegment == Seg.ALL
-//                )
-//                Seg.FAVORITE -> AnimatedSearchField(
-//                    searchQuery = state.searchQuery,
-//                    onClick = {
-//                        navController.navigate(Destination.Search.path)
-//                    },
-//                    onMenuAction = { action ->
-//                        when (action) {
-//                            SearchMenuAction.Outgoing -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("outgoing")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Incoming -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("incoming")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Missed -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("missed")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Blocked -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("blocked")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.DeleteAll -> {
-//                                // Xử lý xóa tất cả cuộc gọi
-//                                showDeleteAllConfirmDialog = true
-//                            }
-//
-//                            SearchMenuAction.DefaultSim -> {
-//                                // Xử lý đặt SIM mặc định
-//                                viewModel.showDefaultSimSelection()
-//                            }
-//                        }
-//                    },
-//                    isSearchAll = state.selectedSegment == Seg.ALL
-//                )
-//            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -763,6 +620,13 @@ fun PhoneScreen(
                     CallUiHandle(
                         phoneNumber = state.phoneNumber,
                         onDismiss = { viewModel.onCallUiHandleDismiss() }
+                    )
+                }
+                if (state.showSetDefaultSim) {
+                    CallUiHandle(
+                        phoneNumber = state.phoneNumber,
+                        onDismiss = { viewModel.onSetDefaultSimDismiss() },
+                        showSetDefaultSim = true
                     )
                 }
             } else if (state.selectedSegment == Seg.BLOCKED) {

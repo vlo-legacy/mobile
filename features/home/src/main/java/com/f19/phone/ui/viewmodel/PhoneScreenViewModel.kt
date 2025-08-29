@@ -46,6 +46,7 @@ import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.ImageHelper.bitmapToBase64
 import com.f19.call.helpers.InitializeContactsManager
+import com.f19.call.helpers.SimInfoHelper
 import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
@@ -121,6 +122,9 @@ class PhoneScreenViewModel @Inject constructor(
 
         // Setup observer cho profile database để đồng bộ data
         observeProfileDatabase()
+        
+        // Load số lượng SIM
+        loadSimCount()
     }
 
     fun initCallLog(){
@@ -493,6 +497,23 @@ class PhoneScreenViewModel @Inject constructor(
                 phoneNumber = number
             )
         }
+        Log.d("aa",_uiState.value.showCallUiHandle.toString())
+    }
+
+    fun onCallUiHandleDismiss() {
+        _uiState.update { it.copy(showCallUiHandle = false) }
+    }
+
+    fun showSetDefaultSim() {
+        _uiState.update {
+            it.copy(
+                showSetDefaultSim = true,
+            )
+        }
+    }
+
+    fun onSetDefaultSimDismiss() {
+        _uiState.update { it.copy(showSetDefaultSim = false) }
     }
 
     suspend fun getOrCreateThreadId(phoneNumber: String): Long {
@@ -756,10 +777,6 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
-    fun onCallUiHandleDismiss() {
-        _uiState.update { it.copy(showCallUiHandle = false) }
-    }
-
     /**
      * Hiển thị CallUiHandle dialog để cài đặt sim mặc định
      */
@@ -767,7 +784,7 @@ class PhoneScreenViewModel @Inject constructor(
         _uiState.update { 
             it.copy(
                 showCallUiHandle = true,
-                phoneNumber = "" // Không cần số điện thoại cho việc cài đặt sim mặc định
+                phoneNumber = ""
             ) 
         }
     }
@@ -818,6 +835,26 @@ class PhoneScreenViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.e("PhoneScreenViewModel", "Error deleting all calls", e)
                 _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+    
+    /**
+     * Load số lượng SIM từ thiết bị
+     */
+    private fun loadSimCount() {
+        viewModelScope.launch {
+            try {
+                val simCards = SimInfoHelper.getSimCardInfo(context)
+                val activeSimCount = simCards.count { it.isActive }
+                
+                _uiState.update { it.copy(simCount = activeSimCount) }
+                
+                Log.d("PhoneScreenViewModel", "Loaded SIM count: $activeSimCount")
+            } catch (e: Exception) {
+                Log.e("PhoneScreenViewModel", "Error loading SIM count", e)
+                // Fallback: set simCount = 0 nếu có lỗi
+                _uiState.update { it.copy(simCount = 0) }
             }
         }
     }

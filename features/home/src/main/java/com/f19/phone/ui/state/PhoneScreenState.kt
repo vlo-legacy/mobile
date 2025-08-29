@@ -29,6 +29,8 @@ data class PhoneScreenState(
     // Profile loading states
     val profileLoadingStates: Map<String, ProfileLoadingState> = emptyMap(),
     val showCallUiHandle: Boolean = false,
+    val showSetDefaultSim: Boolean = false,
+    val simCount: Int = 0,
 )
 
 /**

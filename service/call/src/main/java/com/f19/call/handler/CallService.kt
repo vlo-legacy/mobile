@@ -41,11 +41,18 @@ class CallService : InCallService() {
     private fun maybePostRefreshWhenIdle(reason: String, delayMs: Long = 400L) {
         // Chờ chút để CallLog ghi xong
         mainHandler.postDelayed({
-            if (CallManager.getPhoneState() == NoCall && refreshPostedForCycle.compareAndSet(false, true)) {
+            if (CallManager.getPhoneState() == NoCall && refreshPostedForCycle.compareAndSet(
+                    false,
+                    true
+                )
+            ) {
                 Log.d(TAG, "Posting RefreshCallLog (reason=$reason)")
                 EventBus.getDefault().post(Events.RefreshCallLog)
             } else {
-                Log.d(TAG, "Skip RefreshCallLog (reason=$reason), state=${CallManager.getPhoneState()}, posted=${refreshPostedForCycle.get()}")
+                Log.d(
+                    TAG,
+                    "Skip RefreshCallLog (reason=$reason), state=${CallManager.getPhoneState()}, posted=${refreshPostedForCycle.get()}"
+                )
             }
         }, delayMs)
     }
@@ -71,28 +78,19 @@ class CallService : InCallService() {
 
         // Kiểm tra setting có cho phép full screen không
         val isFullScreenCallEnabled = getUserSetting()?.isFullScreenCallEnabled ?: true
-
-        // Luôn mở CallActivity full screen cho cuộc gọi đến (nếu setting cho phép)
-        if (call.isOutgoing()) {
-            // Cuộc gọi đi: chỉ hiển thị notification
-            callNotificationManager.setupNotification()
-        } else {
-            // Cuộc gọi đến: kiểm tra setting để quyết định có full screen hay không
-            if (isFullScreenCallEnabled) {
-                // Setting cho phép: mở full screen
-                try {
-                    callNotificationManager.setupNotification(true)
-                    startActivity(CallActivity.getStartIntent(this))
-                } catch (e: Exception) {
-                    // Fallback: hiển thị notification nếu không thể mở activity
-                    callNotificationManager.setupNotification()
-                }
-            } else {
-                // Setting không cho phép: chỉ hiển thị notification
+        val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
+        if (!powerManager.isInteractive || call.isOutgoing() || isScreenLocked || config.alwaysShowFullscreen) {
+            try {
+                callNotificationManager.setupNotification(true)
+                startActivity(CallActivity.getStartIntent(this))
+            } catch (e: Exception) {
+                // seems like startActivity can throw AndroidRuntimeException and ActivityNotFoundException, not yet sure when and why, lets show a notification
                 callNotificationManager.setupNotification()
             }
+        } else {
+            callNotificationManager.setupNotification()
+            startActivity(CallActivity.getStartIntent(this))
         }
-
     }
 
     override fun onCallRemoved(call: Call) {
@@ -119,11 +117,12 @@ class CallService : InCallService() {
                 .orEmpty()
             val standardizedNumber = number.toStandardPhoneNumber()
 
-            val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(standardizedNumber,number)
-            if(spamResult.isSpam){
-                startActivity(SpamCallDialogActivity.getStartIntent(this,spamResult))
-            }else{
-                startActivity(PostCallDialogActivity.getStartIntent(this,number))
+            val spamResult =
+                SpamHelperProvider.createWithApi(this).checkSpamSync(standardizedNumber, number)
+            if (spamResult.isSpam) {
+                startActivity(SpamCallDialogActivity.getStartIntent(this, spamResult))
+            } else {
+                startActivity(PostCallDialogActivity.getStartIntent(this, number))
             }
         } else {
             callNotificationManager.setupNotification()

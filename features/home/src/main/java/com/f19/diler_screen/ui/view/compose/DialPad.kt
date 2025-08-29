@@ -273,7 +273,7 @@ fun DialPad(
                             painter = painterResource(id = R.drawable.copy_01),
                             contentDescription = "Paste số từ clipboard",
                             modifier = Modifier
-                                .padding(horizontal = 10.dp)
+                                .padding(horizontal = 20.dp)
                                 .clickable { handlePaste() }
                                 .size(20.dp),
                             tint = Color(0x66000000)
@@ -320,7 +320,7 @@ fun DialPad(
                     painter = painterResource(id = R.drawable.ic_delete_dial_pad),
                     contentDescription = "Xóa số",
                     modifier = Modifier
-                        .padding(horizontal = 10.dp)
+                        .padding(horizontal = 20.dp)
                         .clickable {
                             if (textValue.isNotEmpty()) {
                                 handleDelete()
@@ -333,7 +333,7 @@ fun DialPad(
             HorizontalDivider(
                 color = Color(0xfff4f4f4)
             )
-            Spacer(Modifier.height(30.dp))
+            Spacer(Modifier.height(8.dp))
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),

@@ -53,7 +53,8 @@ fun AnimatedSearchField(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onMenuAction: (SearchMenuAction) -> Unit = {},
-    isSearchAll: Boolean
+    isSearchAll: Boolean,
+    simCount: Int = 0
 ) {
     // state để chọn placeholder
     var currentIdx by remember { mutableStateOf(0) }
@@ -156,10 +157,13 @@ fun AnimatedSearchField(
                                 text = "Xóa tất cả cuộc gọi"
                             ) { onMenuAction(SearchMenuAction.DeleteAll); menuExpanded = false }
 
-                            SearchMenuItem(
-                                icon = com.f19.designsystem.R.drawable.ic_sim, // SIM
-                                text = "Đặt SIM mặc định"
-                            ) { onMenuAction(SearchMenuAction.DefaultSim); menuExpanded = false }
+                            // Chỉ hiển thị menu "Đặt SIM mặc định" khi có từ 2 SIM trở lên
+                            if (simCount >= 2) {
+                                SearchMenuItem(
+                                    icon = com.f19.designsystem.R.drawable.ic_sim, // SIM
+                                    text = "Đặt SIM mặc định"
+                                ) { onMenuAction(SearchMenuAction.DefaultSim); menuExpanded = false }
+                            }
                         }
                     }
             },

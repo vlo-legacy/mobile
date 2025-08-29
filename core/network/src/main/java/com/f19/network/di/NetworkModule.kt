@@ -39,8 +39,8 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideBaseUrl(): String {
-//        return "https://api.vlo.mobi/"
-        return "https://api6-vlo.osdev.cloud/"
+        return "https://api.vlo.mobi/"
+//        return "https://api6-vlo.osdev.cloud/"
     }
 
     @Singleton

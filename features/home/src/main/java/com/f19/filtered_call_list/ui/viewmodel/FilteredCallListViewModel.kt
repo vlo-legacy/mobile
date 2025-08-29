@@ -7,6 +7,7 @@ import android.util.Log
 import com.f19.call.extensions.hasPhonePermissions
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
+import com.f19.call.extensions.getSimInfo
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.call.extensions.toDayCode
@@ -61,6 +62,7 @@ class FilteredCallListViewModel @Inject constructor(
 
     init {
         loadAllContacts()
+        loadSimAccounts()
         // Khởi tạo CallLogManager nếu có quyền
         if (hasPhonePermissions()) {
             initCallLog()
@@ -75,6 +77,17 @@ class FilteredCallListViewModel @Inject constructor(
 
     fun hasPhonePermissions(): Boolean {
         return context.hasPhonePermissions()
+    }
+
+    private fun loadSimAccounts() {
+        viewModelScope.launch {
+            try {
+                val simAccounts = context.getSimInfo().sortedBy { it.id }
+                _state.update { it.copy(simAccounts = simAccounts) }
+            } catch (e: Exception) {
+                Log.e("FilteredCallListViewModel", "Error loading SIM accounts", e)
+            }
+        }
     }
 
     /**
