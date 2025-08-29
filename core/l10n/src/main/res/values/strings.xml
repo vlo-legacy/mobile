@@ -164,4 +164,11 @@
     <string name="cr_accept">Accept</string>
     <string name="cr_refuse">Refuse</string>
     <!--    End Permission Lock-->
+    
+    <!--    Start Tax Identification Detail-->
+    <string name="taxIdentification_shareTaxIdentification_title">Share tax identification</string>
+    <string name="personalTaxIdentification_shareTaxIdentification_body">Tax identification of %1$s: %2$s</string>
+    <string name="businessTaxIdentification_shareTaxIdentification_body">%1$s\'s corporate tax identification number: %2$s</string>
+    <!--    End Tax Identification Detail-->
+    
 </resources>

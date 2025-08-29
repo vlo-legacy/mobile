@@ -13,10 +13,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -24,16 +30,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.f19.call.extensions.openOnGoogleSearch
+import com.f19.call.extensions.shareNativeModel
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
 import com.f19.designsystem.components.card.InfoListItem
-import com.f19.model.response.TaxInfo
 import com.f19.resource.R
 import com.f19.search_personal_tax_identification_detail.ui.viewmodel.SearchPersonalTaxIdentificationDetailViewModel
 import fzPoppins
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
+import com.f19.l10n.R as L10n
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,8 +50,10 @@ fun SearchPersonalTaxIdentificationDetailScreen(
     navController: NavController,
     viewModel: SearchPersonalTaxIdentificationDetailViewModel,
     taxId: String?,
-    snackbarViewModel: AppSnackbarViewModel
+    snackbarViewModel: AppSnackbarViewModel,
 ) {
+    val context = LocalContext.current
+
     val scrollState = rememberScrollState()
     val uiState by viewModel.state.collectAsState()
 
@@ -79,10 +90,10 @@ fun SearchPersonalTaxIdentificationDetailScreen(
             viewModel.clearMessage()
         }
     }
-    
+
     // Sử dụng dữ liệu từ API nếu có, nếu không thì dùng dữ liệu truyền vào
     val displayTaxInfo = uiState.taxInfo
-    
+
     Scaffold(
         topBar = {
             TopBarCustom(
@@ -118,7 +129,7 @@ fun SearchPersonalTaxIdentificationDetailScreen(
                 tint = Color.Gray,
             )
             Spacer(modifier = Modifier.size(16.dp))
-            
+
             Text(
                 text = displayTaxInfo?.fullName ?: "...",
                 style = TextStyle(
@@ -130,7 +141,7 @@ fun SearchPersonalTaxIdentificationDetailScreen(
                     textAlign = TextAlign.Center,
                 )
             )
-            
+
             Spacer(modifier = Modifier.size(24.dp))
             InfoListCard(
                 items = listOf(
@@ -172,13 +183,26 @@ fun SearchPersonalTaxIdentificationDetailScreen(
                         title = "Tìm kiếm trên web",
                         leadingIcon = painterResource(id = R.drawable.ic_web_search),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
-                        onClick = { /* xử lý */ }
+                        onClick = {
+                            context.openOnGoogleSearch(
+                                queryString = displayTaxInfo?.taxNumber ?: ""
+                            )
+                        }
                     ),
                     InfoListItem(
                         title = "Chia sẻ mã số thuế",
                         leadingIcon = painterResource(id = R.drawable.ic_share),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
-                        onClick = { /* xử lý */ }
+                        onClick = {
+                            context.shareNativeModel(
+                                body = context.getString(
+                                    L10n.string.personalTaxIdentification_shareTaxIdentification_body,
+                                    displayTaxInfo?.fullName ?: "",
+                                    displayTaxInfo?.taxNumber ?: ""
+                                ),
+                                title = context.getString(L10n.string.taxIdentification_shareTaxIdentification_title)
+                            )
+                        }
                     )
                 ),
                 titleTextStyle = TextStyle(
