@@ -54,6 +54,7 @@ import fzPoppins
 import android.content.Context
 import android.content.ClipboardManager
 import android.widget.Toast
+import com.f19.designsystem.constants.DeviceUtils.screenWidth
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -258,7 +259,7 @@ fun DialPad(
         ) {
             Spacer(Modifier.height(13.dp))
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.width(screenWidth()),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -269,7 +270,7 @@ fun DialPad(
                     // Icon Paste (chỉ hiện khi chưa có số và có số trong clipboard)
                     if (textValue.isEmpty() && hasClipboardNumber) {
                         Icon(
-                            painter = painterResource(id = R.drawable.copy),
+                            painter = painterResource(id = R.drawable.copy_01),
                             contentDescription = "Paste số từ clipboard",
                             modifier = Modifier
                                 .padding(horizontal = 10.dp)
@@ -303,8 +304,7 @@ fun DialPad(
                     onCursorPositionChange = { newPos ->
                         cursorPosition = newPos
                     },
-                    modifier = Modifier
-                        .weight(1f)
+                    modifier =  Modifier.width(screenWidth()-80.dp)
                         .padding(horizontal = 16.dp),
                     textStyle = TextStyle(
                         fontSize = 34.09.sp,

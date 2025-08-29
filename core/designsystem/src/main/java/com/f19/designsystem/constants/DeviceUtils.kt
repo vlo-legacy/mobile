@@ -1,5 +1,6 @@
 package com.f19.designsystem.constants
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
@@ -25,12 +26,14 @@ object DeviceUtils {
         return insets.calculateBottomPadding()
     }
 
+    @SuppressLint("ConfigurationScreenWidthHeight")
     @Composable
     fun screenHeight(): Dp {
         val configuration = LocalConfiguration.current
         return configuration.screenHeightDp.dp
     }
 
+    @SuppressLint("ConfigurationScreenWidthHeight")
     @Composable
     fun screenWidth(): Dp {
         val configuration = LocalConfiguration.current
