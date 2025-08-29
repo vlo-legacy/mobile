@@ -27,6 +27,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import com.f19.designsystem.components.loadingcard.LoadingCard
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.general_setting.contact_request_detail.ui.event.ContactRequestDetailEvent
@@ -307,6 +309,7 @@ fun ContactRequestDetailScreen(
                                                         text = "Đang tải dữ liệu...",
                                                         style = TextStyle(
                                                             fontSize = 14.sp,
+                                                            fontFamily = fzPoppins,
                                                             fontWeight = FontWeight(400),
                                                             color = Color(0xFF9E9E9E),
                                                             textAlign = TextAlign.Center,
@@ -314,15 +317,28 @@ fun ContactRequestDetailScreen(
                                                     )
                                                 }
                                             } else {
-                                                Text(
-                                                    text = "Không có yêu cầu nào đang chờ",
-                                                    style = TextStyle(
-                                                        fontSize = 16.sp,
-                                                        fontWeight = FontWeight(500),
-                                                        color = Color(0xFF9E9E9E),
-                                                        textAlign = TextAlign.Center,
+                                                Column(
+                                                    modifier = Modifier.fillMaxSize(), // or adjust to the parent container's size
+                                                    verticalArrangement = Arrangement.Center,
+                                                    horizontalAlignment = Alignment.CenterHorizontally
+                                                ) {
+                                                    Image(
+                                                        painter = painterResource(id = R.drawable.empty_contact_request),
+                                                        contentDescription = "Biểu tượng ",
+                                                        modifier = Modifier.size(width = 216.dp, height = 131.dp)
                                                     )
-                                                )
+                                                    Spacer(modifier = Modifier.height(41.dp))
+                                                    Text(
+                                                        text = "Chưa có yêu cầu liên lạc nào",
+                                                        style = TextStyle(
+                                                            fontFamily = fzPoppins,
+                                                            fontSize = 14.sp,
+                                                            fontWeight = FontWeight(400),
+                                                            color = Color(0xFF9E9E9E),
+                                                            textAlign = TextAlign.Center,
+                                                        )
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -381,7 +397,7 @@ fun ContactRequestDetailScreen(
                                 Column {
                                     InfoHintCard(
                                         iconRes = R.drawable.ic_help_circle,
-                                        text = "Lịch sử những yêu cầu liên lạc đã được xử lý."
+                                        text = "Lịch sử những yêu cầu liên lạc của bạn."
                                     )
                                     
                                     Spacer(modifier = Modifier.height(16.dp))
@@ -404,10 +420,23 @@ fun ContactRequestDetailScreen(
                                                         strokeWidth = 3.dp,
                                                         modifier = Modifier.size(48.dp)
                                                     )
-                                                    Spacer(modifier = Modifier.height(16.dp))
+                                                }
+                                            } else {
+                                                Column(
+                                                    modifier = Modifier.fillMaxSize(), // or adjust to the parent container's size
+                                                    verticalArrangement = Arrangement.Center,
+                                                    horizontalAlignment = Alignment.CenterHorizontally
+                                                ) {
+                                                    Image(
+                                                        painter = painterResource(id = R.drawable.empty_contact_request),
+                                                        contentDescription = "Biểu tượng ",
+                                                        modifier = Modifier.size(width = 216.dp, height = 131.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.height(41.dp))
                                                     Text(
-                                                        text = "Đang tải lịch sử...",
+                                                        text = "Không có lịch sử yêu cầu nào",
                                                         style = TextStyle(
+                                                            fontFamily = fzPoppins,
                                                             fontSize = 14.sp,
                                                             fontWeight = FontWeight(400),
                                                             color = Color(0xFF9E9E9E),
@@ -415,16 +444,6 @@ fun ContactRequestDetailScreen(
                                                         )
                                                     )
                                                 }
-                                            } else {
-                                                Text(
-                                                    text = "Không có lịch sử yêu cầu nào",
-                                                    style = TextStyle(
-                                                        fontSize = 16.sp,
-                                                        fontWeight = FontWeight(500),
-                                                        color = Color(0xFF9E9E9E),
-                                                        textAlign = TextAlign.Center,
-                                                    )
-                                                )
                                             }
                                         }
                                     }
