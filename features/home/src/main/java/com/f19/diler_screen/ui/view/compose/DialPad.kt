@@ -51,6 +51,9 @@ import com.f19.call.helpers.SimInfoHelper
 import com.f19.call.helpers.SimCardInfo
 import com.f19.call.helpers.CallUtils
 import fzPoppins
+import android.content.Context
+import android.content.ClipboardManager
+import android.widget.Toast
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -65,6 +68,48 @@ fun DialPad(
 ) {
     val context = LocalContext.current
     var simCards by remember { mutableStateOf<List<SimCardInfo>>(emptyList()) }
+    var hasClipboardNumber by remember { mutableStateOf(false) }
+    
+    // Helper functions để kiểm tra clipboard
+    fun hasNumberInClipboard(context: Context): Boolean {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        if (!clipboard.hasPrimaryClip()) return false
+        
+        val clipData = clipboard.primaryClip
+        val text = clipData?.getItemAt(0)?.text?.toString() ?: return false
+        
+        // Kiểm tra text có phải là dãy số thuần túy không (chỉ chứa số, không có chữ cái hay ký tự khác)
+        return text.matches(Regex("^[0-9]+$"))
+    }
+    
+    fun getNumberFromClipboard(context: Context): String? {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        if (!clipboard.hasPrimaryClip()) return null
+        
+        val clipData = clipboard.primaryClip
+        val text = clipData?.getItemAt(0)?.text?.toString() ?: return null
+        
+        // Kiểm tra text có phải là dãy số thuần túy không
+        return if (text.matches(Regex("^[0-9]+$"))) text else null
+    }
+    
+    fun handlePaste() {
+        val clipboardNumber = getNumberFromClipboard(context)
+        clipboardNumber?.let { number ->
+            onTextChange?.invoke(number)
+        }
+    }
+    
+    // Kiểm tra clipboard khi component được tạo và lắng nghe thay đổi
+    LaunchedEffect(Unit) {
+        hasClipboardNumber = hasNumberInClipboard(context)
+        
+        // Lắng nghe thay đổi clipboard
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.addPrimaryClipChangedListener {
+            hasClipboardNumber = hasNumberInClipboard(context)
+        }
+    }
 
     // Lấy thông tin SIM khi component được tạo
     LaunchedEffect(Unit) {
@@ -217,14 +262,31 @@ fun DialPad(
                 horizontalArrangement = Arrangement.Center
             ) {
                 Spacer(modifier = Modifier.width(20.dp))
-                if (textValue.isNotEmpty()) Icon(
-                    painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
-                    contentDescription = "Add Contact",
-                    modifier = Modifier
-                        .clickable { onAddContact() }
-                        .size(20.dp),
-                    tint = Color(0x66000000)
-                ) else {
+                
+                // Icon Paste (hiển thị khi có số trong clipboard và chưa có số nào được nhập)
+                if (hasClipboardNumber && textValue.isEmpty()) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.copy),
+                        contentDescription = "Paste số từ clipboard",
+                        modifier = Modifier
+                            .clickable { handlePaste() }
+                            .size(20.dp),
+                        tint = Color(0x66000000)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
+                
+                // Icon Add Contact
+                if (textValue.isNotEmpty()) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
+                        contentDescription = "Add Contact",
+                        modifier = Modifier
+                            .clickable { onAddContact() }
+                            .size(20.dp),
+                        tint = Color(0x66000000)
+                    )
+                } else {
                     Spacer(modifier = Modifier.size(20.dp))
                 }
                 CustomTextFieldWithCursor(
