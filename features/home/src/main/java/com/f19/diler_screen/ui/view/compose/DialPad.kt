@@ -69,41 +69,41 @@ fun DialPad(
     val context = LocalContext.current
     var simCards by remember { mutableStateOf<List<SimCardInfo>>(emptyList()) }
     var hasClipboardNumber by remember { mutableStateOf(false) }
-    
+
     // Helper functions để kiểm tra clipboard
     fun hasNumberInClipboard(context: Context): Boolean {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         if (!clipboard.hasPrimaryClip()) return false
-        
+
         val clipData = clipboard.primaryClip
         val text = clipData?.getItemAt(0)?.text?.toString() ?: return false
-        
+
         // Kiểm tra text có phải là dãy số thuần túy không (chỉ chứa số, không có chữ cái hay ký tự khác)
         return text.matches(Regex("^[0-9]+$"))
     }
-    
+
     fun getNumberFromClipboard(context: Context): String? {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         if (!clipboard.hasPrimaryClip()) return null
-        
+
         val clipData = clipboard.primaryClip
         val text = clipData?.getItemAt(0)?.text?.toString() ?: return null
-        
+
         // Kiểm tra text có phải là dãy số thuần túy không
         return if (text.matches(Regex("^[0-9]+$"))) text else null
     }
-    
+
     fun handlePaste() {
         val clipboardNumber = getNumberFromClipboard(context)
         clipboardNumber?.let { number ->
             onTextChange?.invoke(number)
         }
     }
-    
+
     // Kiểm tra clipboard khi component được tạo và lắng nghe thay đổi
     LaunchedEffect(Unit) {
         hasClipboardNumber = hasNumberInClipboard(context)
-        
+
         // Lắng nghe thay đổi clipboard
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.addPrimaryClipChangedListener {
@@ -193,7 +193,7 @@ fun DialPad(
         }
     }
 
-    // Function to handle delete with cursor position  
+    // Function to handle delete with cursor position
     val handleDelete = {
         if (cursorPosition > 0) {
             if (onTextChange != null) {
@@ -258,37 +258,44 @@ fun DialPad(
         ) {
             Spacer(Modifier.height(13.dp))
             Row(
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Spacer(modifier = Modifier.width(20.dp))
-                
-                // Icon Paste (hiển thị khi có số trong clipboard và chưa có số nào được nhập)
-                if (hasClipboardNumber && textValue.isEmpty()) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.copy),
-                        contentDescription = "Paste số từ clipboard",
-                        modifier = Modifier
-                            .clickable { handlePaste() }
-                            .size(20.dp),
-                        tint = Color(0x66000000)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
+                // Bên trái: Paste + Add Contact
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Icon Paste (chỉ hiện khi chưa có số và có số trong clipboard)
+                    if (textValue.isEmpty() && hasClipboardNumber) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.copy),
+                            contentDescription = "Paste số từ clipboard",
+                            modifier = Modifier
+                                .padding(horizontal = 10.dp)
+                                .clickable { handlePaste() }
+                                .size(20.dp),
+                            tint = Color(0x66000000)
+                        )
+                    }
+
+                    // Icon Add Contact (chỉ hiện khi có text)
+                    if (textValue.isNotEmpty()) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
+                            contentDescription = "Add Contact",
+                            modifier = Modifier
+                                .padding(horizontal = 10.dp)
+                                .clickable { onAddContact() }
+                                .size(20.dp),
+                            tint = Color(0x66000000)
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.size(20.dp))
+                    }
                 }
-                
-                // Icon Add Contact
-                if (textValue.isNotEmpty()) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
-                        contentDescription = "Add Contact",
-                        modifier = Modifier
-                            .clickable { onAddContact() }
-                            .size(20.dp),
-                        tint = Color(0x66000000)
-                    )
-                } else {
-                    Spacer(modifier = Modifier.size(20.dp))
-                }
+
+                // Giữa: TextField
                 CustomTextFieldWithCursor(
                     text = textValue,
                     cursorPosition = cursorPosition,
@@ -297,27 +304,31 @@ fun DialPad(
                         cursorPosition = newPos
                     },
                     modifier = Modifier
-                        .padding(horizontal = 16.dp)
-                        .weight(1f),
+                        .weight(1f)
+                        .padding(horizontal = 16.dp),
                     textStyle = TextStyle(
                         fontSize = 34.09.sp,
                         fontFamily = fzPoppins,
                         fontWeight = FontWeight(600),
                         color = Color(0xFF24A85D),
-                        letterSpacing = 2.05.sp,
+                        letterSpacing = 2.05.sp
                     )
                 )
-                if (textValue.isNotEmpty()) Icon(
+
+                // Bên phải: Delete
+                Icon(
                     painter = painterResource(id = R.drawable.ic_delete_dial_pad),
-                    contentDescription = null,
+                    contentDescription = "Xóa số",
                     modifier = Modifier
-                        .clickable { handleDelete() }
+                        .padding(horizontal = 10.dp)
+                        .clickable {
+                            if (textValue.isNotEmpty()) {
+                                handleDelete()
+                            }
+                        }
                         .size(20.dp),
-                    tint = Color(0x66000000)
-                ) else {
-                    Spacer(modifier = Modifier.size(20.dp))
-                }
-                Spacer(modifier = Modifier.width(20.dp))
+                    tint = if (textValue.isNotEmpty()) Color(0x66000000) else Color(0x33000000)
+                )
             }
             HorizontalDivider(
                 color = Color(0xfff4f4f4)

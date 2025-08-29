@@ -33,6 +33,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.Text
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalTextToolbar
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.max
@@ -55,6 +58,8 @@ fun CustomTextFieldWithCursor(
     var lastScrollTime by remember { mutableStateOf(0L) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val clipboardManager = LocalClipboardManager.current
+    val textToolbar = LocalTextToolbar.current
 
     // Cursor blinking animation
     LaunchedEffect(Unit) {
@@ -115,95 +120,98 @@ fun CustomTextFieldWithCursor(
         scrollToCursor(cursorPosition)
     }
 
-    Box(
-        modifier = modifier
-            .onGloballyPositioned { coordinates ->
-                containerWidth = coordinates.size.width.toFloat()
-            }
-            .horizontalScroll(scrollState)
-            .pointerInput(text) {
-                detectTapGestures { offset ->
-                    if (!isDragging) {
-                        val layoutResult = textMeasurer.measure(
-                            text = AnnotatedString(text),
-                            style = textStyle
-                        )
+    // Sử dụng SelectionContainer để hỗ trợ copy/paste
+    SelectionContainer {
+        Box(
+            modifier = modifier
+                .onGloballyPositioned { coordinates ->
+                    containerWidth = coordinates.size.width.toFloat()
+                }
+                .horizontalScroll(scrollState)
+                .pointerInput(text) {
+                    detectTapGestures { offset ->
+                        if (!isDragging) {
+                            val layoutResult = textMeasurer.measure(
+                                text = AnnotatedString(text),
+                                style = textStyle
+                            )
 
-                        val position = layoutResult.getOffsetForPosition(offset)
-                        val newCursorPosition = position.coerceIn(0, text.length)
-                        onCursorPositionChange(newCursorPosition)
-                        
-                        // Cuộn mượt đến vị trí con trỏ
-                        scrollToCursor(newCursorPosition)
+                            val position = layoutResult.getOffsetForPosition(offset)
+                            val newCursorPosition = position.coerceIn(0, text.length)
+                            onCursorPositionChange(newCursorPosition)
+                            
+                            // Cuộn mượt đến vị trí con trỏ
+                            scrollToCursor(newCursorPosition)
+                        }
                     }
                 }
-            }
-            .pointerInput(text) {
-                detectDragGestures(
-                    onDragStart = { offset ->
-                        isDragging = true
-                        val layoutResult = textMeasurer.measure(
-                            text = AnnotatedString(text),
-                            style = textStyle
-                        )
-                        val position = layoutResult.getOffsetForPosition(offset)
-                        val newCursorPosition = position.coerceIn(0, text.length)
-                        onCursorPositionChange(newCursorPosition)
-                    },
-                    onDragEnd = {
-                        isDragging = false
-                    },
-                    onDragCancel = {
-                        isDragging = false
-                    },
-                    onDrag = { change, _ ->
-                        change.consume()
-                        val offset = change.position
-                        
-                        val layoutResult = textMeasurer.measure(
-                            text = AnnotatedString(text),
-                            style = textStyle
-                        )
-                        
-                        val position = layoutResult.getOffsetForPosition(offset)
-                        val newCursorPosition = position.coerceIn(0, text.length)
-                        onCursorPositionChange(newCursorPosition)
-                        
-                        // Cuộn mượt theo vị trí kéo thả
-                        scrollToCursor(newCursorPosition)
-                    }
-                )
-            }
-            .drawWithContent {
-                drawContent()
-
-                if (showCursor) {
-                    val layoutResult = textMeasurer.measure(
-                        text = AnnotatedString(text),
-                        style = textStyle
-                    )
-
-                    val cursorOffset = if (cursorPosition <= text.length) {
-                        layoutResult.getCursorRect(cursorPosition)
-                    } else {
-                        layoutResult.getCursorRect(text.length)
-                    }
-
-                    // Vẽ con trỏ giống hệ thống với hình dạng I-beam
-                    drawSystemCursor(
-                        cursorOffset = cursorOffset,
-                        textStyle = textStyle,
-                        density = density
+                .pointerInput(text) {
+                    detectDragGestures(
+                        onDragStart = { offset ->
+                            isDragging = true
+                            val layoutResult = textMeasurer.measure(
+                                text = AnnotatedString(text),
+                                style = textStyle
+                            )
+                            val position = layoutResult.getOffsetForPosition(offset)
+                            val newCursorPosition = position.coerceIn(0, text.length)
+                            onCursorPositionChange(newCursorPosition)
+                        },
+                        onDragEnd = {
+                            isDragging = false
+                        },
+                        onDragCancel = {
+                            isDragging = false
+                        },
+                        onDrag = { change, _ ->
+                            change.consume()
+                            val offset = change.position
+                            
+                            val layoutResult = textMeasurer.measure(
+                                text = AnnotatedString(text),
+                                style = textStyle
+                            )
+                            
+                            val position = layoutResult.getOffsetForPosition(offset)
+                            val newCursorPosition = position.coerceIn(0, text.length)
+                            onCursorPositionChange(newCursorPosition)
+                            
+                            // Cuộn mượt theo vị trí kéo thả
+                            scrollToCursor(newCursorPosition)
+                        }
                     )
                 }
-            }
-    ) {
-        Text(
-            text = text.ifEmpty { " " }, // Show space when empty to maintain height
-            style = textStyle,
-            maxLines = 1,
-            overflow = TextOverflow.Visible
-        )
+                .drawWithContent {
+                    drawContent()
+
+                    if (showCursor) {
+                        val layoutResult = textMeasurer.measure(
+                            text = AnnotatedString(text),
+                            style = textStyle
+                        )
+
+                        val cursorOffset = if (cursorPosition <= text.length) {
+                            layoutResult.getCursorRect(cursorPosition)
+                        } else {
+                            layoutResult.getCursorRect(text.length)
+                        }
+
+                        // Vẽ con trỏ giống hệ thống với hình dạng I-beam
+                        drawSystemCursor(
+                            cursorOffset = cursorOffset,
+                            textStyle = textStyle,
+                            density = density
+                        )
+                    }
+                }
+        ) {
+            Text(
+                text = text.ifEmpty { " " }, // Show space when empty to maintain height
+                style = textStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Visible
+            )
+        }
     }
 }
 
