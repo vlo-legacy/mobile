@@ -24,12 +24,12 @@ class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Confi
         }
         
         // Initialize WorkManager
-        WorkManager.initialize(this, workManagerConfiguration)
-        
+//        WorkManager.initialize(this, workManagerConfiguration)
+//
         // Initialize Google AdMob
-        MobileAds.initialize(this) { initializationStatus ->
-            android.util.Log.d("AdMob", "AdMob initialization completed")
-        }
+//        MobileAds.initialize(this) { initializationStatus ->
+//            android.util.Log.d("AdMob", "AdMob initialization completed")
+//        }
         
         // Initialize Firebase Crashlytics
         FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true)
