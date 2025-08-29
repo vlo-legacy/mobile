@@ -455,17 +455,17 @@ fun HomeContainerScreen(
     }
 
     // Update Snackbar
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        UpdateSnackbar(
-            updateState = updateState,
-            onCompleteUpdate = {
-                updateViewModel.completeUpdate()
-            }
-        )
-    }
+//    Box(
+//        modifier = Modifier.fillMaxSize(),
+//        contentAlignment = Alignment.BottomCenter
+//    ) {
+//        UpdateSnackbar(
+//            updateState = updateState,
+//            onCompleteUpdate = {
+//                updateViewModel.completeUpdate()
+//            }
+//        )
+//    }
 }
 
 class NiaNavigationSuiteScope internal constructor(
