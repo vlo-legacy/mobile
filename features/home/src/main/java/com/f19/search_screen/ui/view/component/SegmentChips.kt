@@ -9,6 +9,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -24,17 +25,22 @@ import fzPoppins
 fun SegmentChips(
     selectedSegment: Seg,
     onSegmentSelected: (Seg) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showTaxSearchOptions: Boolean = true,
 ) {
-    val segments = listOf(
-        Seg.ALL to "Tất cả",
-        Seg.PHONE_NUMBER to "Số điện thoại",
-        Seg.SMS to "Tin nhắn SMS",
-        Seg.HOTLINE to "Hotline",
-        Seg.STK to "STK",
-        Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER to "MST Cá Nhân",
-        Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER to "MST C.Ty"
-    )
+    val segments = remember(showTaxSearchOptions) {
+        buildList {
+            add(Seg.ALL to "Tất cả")
+            add(Seg.PHONE_NUMBER to "Số điện thoại")
+            add(Seg.SMS to "Tin nhắn SMS")
+            add(Seg.HOTLINE to "Hotline")
+            add(Seg.STK to "STK")
+            if (showTaxSearchOptions) {
+                add(Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER to "MST Cá Nhân")
+                add(Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER to "MST C.Ty")
+            }
+        }
+    }
 
     LazyRow(
         modifier = modifier.height(32.dp),

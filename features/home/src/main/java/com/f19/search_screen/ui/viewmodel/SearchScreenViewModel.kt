@@ -34,6 +34,7 @@ import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.state.Seg
+import com.f19.local.key.AppKey
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.async
@@ -67,8 +68,17 @@ class SearchScreenViewModel @Inject constructor(
     val state = _uiState.asStateFlow()
 
     init {
+        initializeTaxSearchVisibility()
         getContacts()
         getSearchHistories()
+    }
+
+    private fun initializeTaxSearchVisibility() {
+        val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
+        val countryCode = prefs.getString(AppKey.COUNTRY_CODE, "VN") ?: "VN"
+        val showTaxOptions = countryCode == "VN"
+        
+        _uiState.update { it.copy(showTaxSearchOptions = showTaxOptions) }
     }
 
     fun getSearchHistories() {
