@@ -72,6 +72,7 @@ import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.call_ui_handle.view.CallUiHandle
 import com.f19.designsystem.components.textfield.SearchMenuAction
 import com.f19.designsystem.components.textfield.SearchMenuItem
+import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.typeCode
 import com.f19.view_profile.ui.view.components.CallHistorySection
@@ -858,7 +859,7 @@ fun ViewProfileScreen(
                         ) {
                             if (state.dataViewProfile?.avatarUrl?.isNotEmpty() ?: "".isNotEmpty()) {
                                 AsyncImage(
-                                    model = "https://api6-vlo.osdev.cloud${state.dataViewProfile?.avatarUrl}"
+                                    model = "${BackEndUrl}${state.dataViewProfile?.avatarUrl}"
                                         ?: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
                                     contentDescription = "Avatar",
                                     contentScale = ContentScale.Fit,

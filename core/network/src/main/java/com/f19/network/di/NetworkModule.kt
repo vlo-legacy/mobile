@@ -57,7 +57,7 @@ object NetworkModule {
             .readTimeout(15, TimeUnit.SECONDS)
             .addInterceptor(authInterceptor)
             .addInterceptor(unauthorizedInterceptor)
-            .addInterceptor(loggingInterceptor) // Log request/response
+            .addInterceptor(loggingInterceptor)
             .connectTimeout(15, TimeUnit.SECONDS)
             .build()
     }

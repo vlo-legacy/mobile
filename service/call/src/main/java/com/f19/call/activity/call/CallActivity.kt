@@ -60,13 +60,13 @@ class CallActivity : ComponentActivity() {
 
         // Đảm bảo full screen và hiển thị trên lock screen
         addLockScreenFlags()
-        
+
         CallManager.addListener(callViewModel.callCallback)
         callViewModel.updateCallContactInfo(CallManager.getPrimaryCall())
-        
+
         // Ẩn system UI để full screen
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        
+
         setContent {
             TrueCallerAppTheme {
                 Box(modifier = Modifier.fillMaxSize()){
