@@ -175,18 +175,20 @@ fun ViewedMeScreen(
                     ) {
                         items(
                             count = viewedMePaginated.itemCount,
-                            key = viewedMePaginated.itemKey { it.userId + it.viewedAt }
+                            key = viewedMePaginated.itemKey { it.userId + (it.viewedAt ?: it.timestamp) }
                         ) {
                             viewedMePaginated[it]?.let { user ->
                                 ViewedUserItem(
                                     user = user,
                                     onClick = {
-                                        navController.navigate(
-                                            Destination.ViewProfile.withArgs(
-                                                user.phone,
-                                                "false"
+                                        user.phone?.let{ phone ->
+                                            navController.navigate(
+                                                Destination.ViewProfile.withArgs(
+                                                    phone,
+                                                    "false"
+                                                )
                                             )
-                                        )
+                                        }
                                     }
                                 )
                             }
@@ -255,18 +257,20 @@ fun ViewedMeScreen(
                     ) {
                         items(
                             count = searchedMePaginated.itemCount,
-                            key = searchedMePaginated.itemKey { it.userId + it.viewedAt }
+                            key = searchedMePaginated.itemKey { it.userId + it.timestamp }
                         ) {
                             searchedMePaginated[it]?.let { user ->
                                 ViewedUserItem(
                                     user = user,
                                     onClick = {
-                                        navController.navigate(
-                                            Destination.ViewProfile.withArgs(
-                                                user.phone,
-                                                "false"
+                                        user.phone?.let { phone ->
+                                            navController.navigate(
+                                                Destination.ViewProfile.withArgs(
+                                                    phone,
+                                                    "false"
+                                                )
                                             )
-                                        )
+                                        }
                                     }
                                 )
                             }
@@ -389,7 +393,7 @@ fun ViewedUserItem(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = user.name ?: user.phone,
+                text = user.name ?: user.phone ?: "Unknown",
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
                 fontWeight = FontWeight(500),
