@@ -37,8 +37,8 @@ import fzPoppins
     
     // Thêm các menu items cơ bản
     menuItems.add(Triple("Danh sách chặn (sđt)", R.drawable.ic_spam, ConversationEvent.NavigateToListMessageSpam(navController)))
-    menuItems.add(Triple("Xoá inbox", R.drawable.ic_mesage_inbox, ConversationEvent.MessageDelete(navController)))
-    menuItems.add(Triple("Tin nhắn đánh dấu sao", R.drawable.ic_mesage_star, ConversationEvent.MessageStar(navController)))
+//    menuItems.add(Triple("Xoá inbox", R.drawable.ic_mesage_inbox, ConversationEvent.MessageDelete(navController)))
+//    menuItems.add(Triple("Tin nhắn đánh dấu sao", R.drawable.ic_mesage_star, ConversationEvent.MessageStar(navController)))
     
     // Chỉ thêm menu "Đổi app nhắn tin mặc định" nếu app chưa phải là SMS mặc định
     if (!isDefaultSms) {
@@ -46,7 +46,7 @@ import fzPoppins
     }
     
     // Thêm các menu items còn lại
-    menuItems.add(Triple("Cuộc trò chuyện lưu trữ", R.drawable.ic_mesage_archive, ConversationEvent.MessageArchive(navController)))
+//    menuItems.add(Triple("Cuộc trò chuyện lưu trữ", R.drawable.ic_mesage_archive, ConversationEvent.MessageArchive(navController)))
     menuItems.add(Triple("Cài đặt khóa trang nhắn tin", R.drawable.ic_lock_2, ConversationEvent.CreatePasswordMessage(navController)))
     menuItems.add(Triple("Cài đặt thêm", R.drawable.ic_setting_2, ConversationEvent.SettingMore))
 

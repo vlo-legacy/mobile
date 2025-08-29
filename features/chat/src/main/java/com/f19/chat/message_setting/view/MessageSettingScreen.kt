@@ -34,7 +34,7 @@ fun MessageSettingScreen(
     viewModel: MessageSettingViewModel,
 ) {
     val items = listOf(
-        Pair("Cuộc trò chuyện lưu trữ", R.drawable.ic_mesage_archive),
+//        Pair("Cuộc trò chuyện lưu trữ", R.drawable.ic_mesage_archive),
 //        Pair("Tin nhắn đánh dấu sao", R.drawable.ic_mesage_star),
         Pair("Khóa trang nhắn tin", R.drawable.ic_lock_2),
 //        Pair("Xóa tin nhắn", R.drawable.ic_mesage_inbox)

@@ -145,21 +145,21 @@ fun MultiSelectTopBar(
                         tint = Color.Black
                     )
                 }
-                IconButton(
-                    modifier = Modifier
-                        .padding(horizontal = 3.dp)
-                        .size(24.dp),
-                    onClick = {
-                        android.util.Log.d("MultiSelectTopBar", "Archive")
-                        onDeleteClick()
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_archive),
-                        contentDescription = "Lưu trữ",
-                        tint = Color.Black
-                    )
-                }
+//                IconButton(
+//                    modifier = Modifier
+//                        .padding(horizontal = 3.dp)
+//                        .size(24.dp),
+//                    onClick = {
+//                        android.util.Log.d("MultiSelectTopBar", "Archive")
+//                        onDeleteClick()
+//                    }
+//                ) {
+//                    Icon(
+//                        painter = painterResource(id = R.drawable.ic_archive),
+//                        contentDescription = "Lưu trữ",
+//                        tint = Color.Black
+//                    )
+//                }
                 IconButton(
                     modifier = Modifier
                         .padding(horizontal = 3.dp)
