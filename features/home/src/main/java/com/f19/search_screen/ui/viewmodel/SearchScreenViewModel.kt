@@ -25,6 +25,7 @@ import com.f19.domain.usecase.search.SearchPersonalTaxUseCase
 import com.f19.domain.usecase.search.SearchPhoneUseCase
 import com.f19.domain.usecase.search.impl.DeleteSearchHistoryUseCase
 import com.f19.domain.usecase.search.impl.SearchAllUseCase
+import com.f19.local.key.AppKey
 import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchBusinessTaxRequest
 import com.f19.model.request.SearchHistoryRequest
@@ -34,7 +35,7 @@ import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.state.Seg
-import com.f19.local.key.AppKey
+import com.google.android.gms.common.api.ApiException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.async
@@ -77,8 +78,15 @@ class SearchScreenViewModel @Inject constructor(
         val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
         val countryCode = prefs.getString(AppKey.COUNTRY_CODE, "VN") ?: "VN"
         val showTaxOptions = countryCode == "VN"
-        
+
         _uiState.update { it.copy(showTaxSearchOptions = showTaxOptions) }
+    }
+
+    private fun isRateLimitError(throwable: Throwable): Boolean {
+        return when (throwable) {
+            is ApiException -> throwable.statusCode == 429
+            else -> false
+        }
     }
 
     fun getSearchHistories() {
@@ -419,7 +427,13 @@ class SearchScreenViewModel @Inject constructor(
             }
 
             is SearchScreenEvent.OnSegmentSelected -> {
-                _uiState.update { it.copy(selectedSegment = event.seg, errorMessage = null) }
+                _uiState.update {
+                    it.copy(
+                        selectedSegment = event.seg,
+                        hasReachedSearchLimit = false,
+                        errorMessage = null
+                    )
+                }
             }
 
             is SearchScreenEvent.OnSearchQueryChange -> {
@@ -427,6 +441,7 @@ class SearchScreenViewModel @Inject constructor(
                     it.copy(
                         searchQuery = event.query,
                         errorMessage = null,
+                        hasReachedSearchLimit = false,
                         searchPhoneResults = emptyList(), // Xóa kết quả tìm kiếm cũ khi thay đổi query
                         searchBankAccountResults = emptyList(), // Xóa kết quả STK cũ
                         searchPersonalTaxResults = emptyList(), // Xóa kết quả MST cá nhân cũ
@@ -489,7 +504,7 @@ class SearchScreenViewModel @Inject constructor(
         if (currentState.searchQuery.isBlank()) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, hasReachedSearchLimit = false, errorMessage = null) }
 
             val request = SearchBankAccountRequest(
                 accountNumber = currentState.searchQuery
@@ -506,11 +521,13 @@ class SearchScreenViewModel @Inject constructor(
                     }
                 }
                 .onFailure { error ->
+                    val isReachLimit = isRateLimitError(error)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            hasReachedSearchLimit = isReachLimit,
                             searchBankAccountResults = emptyList(),
-                            errorMessage = error.message ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else error.message ?: "Đã xảy ra lỗi"
                         )
                     }
                 }
@@ -522,7 +539,7 @@ class SearchScreenViewModel @Inject constructor(
         if (currentState.searchQuery.isBlank()) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, hasReachedSearchLimit = false, errorMessage = null) }
 
             val request = SearchPersonalTaxRequest(
                 keySearch = currentState.searchQuery
@@ -539,11 +556,13 @@ class SearchScreenViewModel @Inject constructor(
                     }
                 }
                 .onFailure { error ->
+                    val isReachLimit = isRateLimitError(error)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            hasReachedSearchLimit = isReachLimit,
                             searchPersonalTaxResults = emptyList(),
-                            errorMessage = error.message ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else error.message ?: "Đã xảy ra lỗi"
                         )
                     }
                 }
@@ -555,7 +574,7 @@ class SearchScreenViewModel @Inject constructor(
         if (currentState.searchQuery.isBlank()) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, hasReachedSearchLimit = false, errorMessage = null) }
 
             val request = SearchBusinessTaxRequest(
                 keySearch = currentState.searchQuery
@@ -572,11 +591,13 @@ class SearchScreenViewModel @Inject constructor(
                     }
                 }
                 .onFailure { error ->
+                    val isReachLimit = isRateLimitError(error)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            hasReachedSearchLimit = isReachLimit,
                             searchBusinessTaxResults = emptyList(),
-                            errorMessage = error.message ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else error.message ?: "Đã xảy ra lỗi"
                         )
                     }
                 }
@@ -588,7 +609,7 @@ class SearchScreenViewModel @Inject constructor(
         if (currentState.searchQuery.isBlank()) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, hasReachedSearchLimit = false, errorMessage = null) }
 
             val request = if (currentState.searchQuery.all { it.isDigit() } || currentState.searchQuery.startsWith("+")) {
                 val formattedPhoneNumber = formatPhoneNumber(currentState.searchQuery)
@@ -608,11 +629,13 @@ class SearchScreenViewModel @Inject constructor(
                     }
                 }
                 .onFailure { error ->
+                    val isReachLimit = isRateLimitError(error)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            hasReachedSearchLimit = isReachLimit,
                             searchPhoneResults = emptyList(),
-                            errorMessage = error.message ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else error.message ?: "Đã xảy ra lỗi"
                         )
                     }
                 }
@@ -1009,7 +1032,7 @@ class SearchScreenViewModel @Inject constructor(
         if (currentState.searchQuery.isBlank()) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update { it.copy(isLoading = true, hasReachedSearchLimit = false, errorMessage = null) }
 
             // Kiểm tra xem searchQuery là chuỗi số hay chuỗi ký tự
             val isNumeric =
@@ -1042,11 +1065,13 @@ class SearchScreenViewModel @Inject constructor(
                     }
                 }
                 .onFailure { error ->
+                    val isReachLimit = isRateLimitError(error)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
+                            hasReachedSearchLimit = isReachLimit,
                             searchHotlineResults = emptyList(),
-                            errorMessage = error.message ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else error.message ?: "Đã xảy ra lỗi"
                         )
                     }
                 }
@@ -1063,7 +1088,13 @@ class SearchScreenViewModel @Inject constructor(
         if (currentState.searchQuery.isBlank()) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    hasReachedSearchLimit = false,
+                    errorMessage = null
+                )
+            }
 
             try {
                 val results = searchAllUseCase(
@@ -1084,10 +1115,12 @@ class SearchScreenViewModel @Inject constructor(
                 }
 
             } catch (e: Exception) {
+                val isReachLimit = isRateLimitError(e)
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = e.message ?: "Có lỗi xảy ra khi tìm kiếm"
+                        hasReachedSearchLimit = isReachLimit,
+                        errorMessage = if (isReachLimit) null else e.message ?: "Có lỗi xảy ra khi tìm kiếm"
                     )
                 }
             }
@@ -1099,7 +1132,13 @@ class SearchScreenViewModel @Inject constructor(
         if (currentState.searchQuery.isBlank()) return
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+            _uiState.update {
+                it.copy(
+                    isLoading = true,
+                    hasReachedSearchLimit = false,
+                    errorMessage = null
+                )
+            }
 
             try {
                 val results = coroutineScope {

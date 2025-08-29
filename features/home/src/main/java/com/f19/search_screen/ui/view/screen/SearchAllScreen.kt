@@ -40,6 +40,7 @@ import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.ContactCard
+import com.f19.search_screen.ui.view.component.NoSearchBox
 import com.f19.search_screen.ui.view.component.SearchHistoryCard
 import com.f19.search_screen.ui.view.component.StkCard
 import com.f19.search_screen.ui.view.component.TaxCodeBusinessCard
@@ -253,6 +254,8 @@ fun SearchAllScreen(
                         }
                     }
                 }
+                else
+                    NoSearchBox()
             }
 
             else -> {

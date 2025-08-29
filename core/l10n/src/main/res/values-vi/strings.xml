@@ -172,4 +172,8 @@
     <string name="businessTaxIdentification_shareTaxIdentification_body">Mã số thuế doanh nghiệp của %1$s: %2$s</string>
     <!--    End Tax Identification Detail-->
 
+    <!--    Start Search Screen-->
+    <string name="search_reachSearchLimit_description">Bạn đã vượt quá số lượt tìm kiếm trong ngày.\nVui lòng quay lại vào ngày mai</string>
+    <!--    End Search Screen-->
+
 </resources>
