@@ -14,4 +14,5 @@ interface UserSettingLocalRepository {
     suspend fun clearSessionToken()
     suspend fun updateNotificationViewMeSettings(isNotificationViewMe: Boolean)
     suspend fun updateCallAnnouncementSettings(isCallAnnouncementEnabled: Boolean)
+    suspend fun updateFullScreenCallSettings(isFullScreenCallEnabled: Boolean)
 }

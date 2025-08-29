@@ -10,5 +10,5 @@ object AppConstants {
     const val SWC_ICON_ROTATE = 180f
     const val CARD_RATIO = 0.7f
     var FIREBASE_TOKEN=""
-    const val BackEndUrl = ""
+    const val BackEndUrl = "https://api6-vlo.osdev.cloud"
 }

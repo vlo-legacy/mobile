@@ -148,7 +148,8 @@
             android:launchMode="singleTask"
             android:turnScreenOn="true"
             android:screenOrientation="portrait"
-            android:showOnLockScreen="true" />
+            android:showOnLockScreen="true"
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
         <activity
             android:name="com.f19.call.activity.dialer.DialerActivity"
             android:exported="true"

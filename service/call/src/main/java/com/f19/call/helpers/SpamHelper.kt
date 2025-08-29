@@ -38,11 +38,12 @@ class SpamHelper(
      */
     fun checkSpam(
         spamPhone: String,
+        spamNotStandardized: String,
         callback: (SpamResult) -> Unit
     ) {
         ensureBackgroundThread {
             val result = runBlocking {
-                checkSpamPhoneSync(spamPhone)
+                checkSpamPhoneSync(spamPhone,spamNotStandardized)
             }
             Handler(Looper.getMainLooper()).post {
                 callback(result)
@@ -54,9 +55,9 @@ class SpamHelper(
      * Sync check spam - nhanh hơn cho call screening 
      * Sử dụng runBlocking để đảm bảo database query chạy trên background thread
      */
-    fun checkSpamSync(spamPhone: String): SpamResult {
+    fun checkSpamSync(spamPhone: String,spamNotStandardized: String,): SpamResult {
         return runBlocking {
-            checkSpamPhoneSync(spamPhone)
+            checkSpamPhoneSync(spamPhone,spamNotStandardized)
         }
     }
     
@@ -64,7 +65,7 @@ class SpamHelper(
      * Core logic: Kiểm tra spam theo 4 tầng
      * Chạy trên background thread để tránh main thread database access
      */
-    private suspend fun checkSpamPhoneSync(spamPhone: String): SpamResult {
+    private suspend fun checkSpamPhoneSync(spamPhone: String,spamNotStandardized: String,): SpamResult {
         return withContext(Dispatchers.IO) {
             try {
                 // Hash số điện thoại với hash key từ server
@@ -75,7 +76,7 @@ class SpamHelper(
                 Log.d("SpamHelper", "Block status: $blockStatus")
 
                 // TẦNG 2: Kiểm tra các điều kiện chặn
-                val tier2Result = checkTier2Conditions(spamPhone, hashedPhone)
+                val tier2Result = checkTier2Conditions(spamPhone, spamNotStandardized)
                 if (tier2Result.isBlocked) {
                     Log.d("SpamHelper", "Blocked at Tier 2: ${tier2Result.reason}")
                     return@withContext SpamResult(
@@ -108,7 +109,7 @@ class SpamHelper(
                 }
                 
                 // TẦNG 4: Call API để lấy thông tin
-                val tier4Result = checkTier4ApiCall(spamPhone)
+                val tier4Result = checkTier4ApiCall(blockStatus,spamPhone)
                 if (tier4Result.blockContact != null) {
                     Log.d("SpamHelper", "API response: ${tier4Result.reason}")
                     return@withContext SpamResult(
@@ -141,7 +142,7 @@ class SpamHelper(
     /**
      * TẦNG 2: Kiểm tra các điều kiện chặn
      */
-    private suspend fun checkTier2Conditions(originalPhone: String, hashedPhone: String): TierResult {
+    private suspend fun checkTier2Conditions(originalPhone: String, spamNotStandardized: String): TierResult {
         // 2.1: Kiểm tra block unknown numbers
         if (context.baseConfig.isBlockUnknownNumbersVlo) {
             val isInContacts = context.isPhoneInContacts(originalPhone)
@@ -180,7 +181,7 @@ class SpamHelper(
         }
         
         // 2.5: Kiểm tra số có chứa ký tự bị cấm không
-        val isSerialBlocked = context.blockBySerialDB.isPhoneContainsBlockValue(originalPhone)
+        val isSerialBlocked = context.blockBySerialDB.isPhoneContainsBlockValue(spamNotStandardized)
         if (isSerialBlocked) {
             Log.d("SpamHelper", "Số chứa ký tự bị cấm")
             return TierResult(true, false,"Số chứa ký tự bị cấm", null)
@@ -257,7 +258,7 @@ class SpamHelper(
     /**
      * TẦNG 4: Call API để lấy thông tin spam với timeout 2 giây
      */
-    private suspend fun checkTier4ApiCall(originalPhone: String): TierResult {
+    private suspend fun checkTier4ApiCall(blockStatus: String,originalPhone: String): TierResult {
         // Kiểm tra nếu không có SearchPhoneUseCase thì skip
         if (searchPhoneUseCase == null) {
             Log.d("SpamHelper", "SearchPhoneUseCase not available, skipping API call")
@@ -301,21 +302,49 @@ class SpamHelper(
                     val phoneInfo = response.data?.content?.firstOrNull()
                     if (phoneInfo != null) {
                         Log.d("SpamHelper", "Found phone info from API: ${phoneInfo.name}")
-                        
+                        var isSpamType=false
+                        var needToBlocked=false
                         // Map PhoneNumberInfo sang BlockContact
                         val blockContact = mapPhoneInfoToBlockContact(phoneInfo, originalPhone)
-                        
-                        // Kiểm tra có phải spam không dựa vào spam_type hoặc classification
-                        val isSpam = if (phoneInfo.classification.toString() in setOf("2", "3", "4")) {
-                            true
-                        } else {
-                            false
+                        when(blockStatus){
+                            "OFF" -> {
+                                isSpamType=if (phoneInfo.classification.toString() in setOf("2", "3", "4","5")) {
+                                    true
+                                } else {
+                                    false
+                                }
+                                needToBlocked=false
+                            }
+                            "BASIC"->{
+                                isSpamType=if (phoneInfo.classification.toString() in setOf("2", "3", "4","5")) {
+                                    true
+                                } else {
+                                    false
+                                }
+                                needToBlocked=if (phoneInfo.classification.toString() in setOf("4","5")) {
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                            "MAXIMUM"->{
+                                isSpamType=if (phoneInfo.classification.toString() in setOf("2", "3", "4","5")) {
+                                    true
+                                } else {
+                                    false
+                                }
+                                needToBlocked=if (phoneInfo.classification.toString() in setOf("2", "3", "4","5")) {
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
                         }
                         
                         // Không block qua API call, chỉ trả về thông tin
                         TierResult(
-                            isBlocked = false,
-                            isSpam = isSpam,
+                            isBlocked = needToBlocked,
+                            isSpam = isSpamType,
                             reason = "Found in API: ${phoneInfo.name ?: "Unknown"}",
                             blockContact = blockContact
                         )
