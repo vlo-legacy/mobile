@@ -45,9 +45,10 @@ import com.f19.resource.R
 import com.f19.call.helpers.SimInfoHelper
 import com.f19.call.helpers.SimCardInfo
 import com.f19.call.helpers.CallUtils
-import fzPoppins
+//import fzPoppins
 import com.f19.designsystem.constants.DeviceUtils.screenWidth
 import android.content.ClipboardManager
+import sfPro
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -272,7 +273,7 @@ fun DialPad(
                                 style = if (digit == "*" || digit == "#") {
                                     TextStyle(
                                         fontSize = 34.sp,
-                                        fontFamily = fzPoppins,
+                                        fontFamily = sfPro,
                                         fontWeight = FontWeight(400),
                                         color = Color(0x66000000),
 
@@ -282,7 +283,7 @@ fun DialPad(
                                 } else {
                                     TextStyle(
                                         fontSize = 34.sp,
-                                        fontFamily = fzPoppins,
+                                        fontFamily = sfPro,
                                         fontWeight = FontWeight(400),
                                         color = Color(0xFF000000),
                                         textAlign = TextAlign.Center,
@@ -294,7 +295,7 @@ fun DialPad(
                                     text = letters,
                                     style = TextStyle(
                                         fontSize = 9.35.sp,
-                                        fontFamily = fzPoppins,
+                                        fontFamily = sfPro,
                                         fontWeight = FontWeight(590),
                                         color = Color(0x66000000),
 
@@ -317,7 +318,6 @@ fun DialPad(
 
             // SIM Selection Buttons
             if (simCards.isNotEmpty()) {
-                Spacer(Modifier.height(20.dp))
                 val sim1 = simCards.getOrNull(0) ?: SimCardInfo(0, "SIM 1", "Unknown", "", false)
                 val sim2 = simCards.getOrNull(1) ?: SimCardInfo(1, "SIM 2", "Unknown", "", false)
 
@@ -360,7 +360,7 @@ fun DialPad(
                         }
                     )
                 }
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(36.dp))
             }
         }
     }
