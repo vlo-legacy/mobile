@@ -1,5 +1,6 @@
 package com.f19.diler_screen.ui.view.compose
 
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,6 +47,7 @@ import com.f19.call.helpers.SimCardInfo
 import com.f19.call.helpers.CallUtils
 import fzPoppins
 import com.f19.designsystem.constants.DeviceUtils.screenWidth
+import android.content.ClipboardManager
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,12 +62,59 @@ fun DialPad(
 ) {
     val context = LocalContext.current
     var simCards by remember { mutableStateOf<List<SimCardInfo>>(emptyList()) }
+    var hasClipboardNumber by remember { mutableStateOf(false) }
 
     // Lấy thông tin SIM khi component được tạo
     LaunchedEffect(Unit) {
         simCards = SimInfoHelper.getSimCardInfo(context)
     }
     var tfv by remember { mutableStateOf(TextFieldValue(current)) }
+
+    fun hasNumberInClipboard(context: Context): Boolean {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        if (!clipboard.hasPrimaryClip()) return false
+
+        val clipData = clipboard.primaryClip
+        val text = clipData?.getItemAt(0)?.text?.toString() ?: return false
+
+        // Kiểm tra text có phải là dãy số thuần túy không (chỉ chứa số, không có chữ cái hay ký tự khác)
+        return text.matches(Regex("^[0-9]+$"))
+    }
+
+    fun getNumberFromClipboard(context: Context): String? {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        if (!clipboard.hasPrimaryClip()) return null
+
+        val clipData = clipboard.primaryClip
+        val text = clipData?.getItemAt(0)?.text?.toString() ?: return null
+
+        // Kiểm tra text có phải là dãy số thuần túy không
+        return if (text.matches(Regex("^[0-9]+$"))) text else null
+    }
+
+    fun handlePaste() {
+        val clipboardNumber = getNumberFromClipboard(context)
+        clipboardNumber?.let { number ->
+            // Cập nhật state local với text mới và đặt con trỏ ở cuối
+            tfv = tfv.copy(
+                text = number,
+                selection = TextRange(number.length)
+            )
+            // Gọi callback để thông báo thay đổi
+            onTextChange?.invoke(number)
+        }
+    }
+
+
+    LaunchedEffect(Unit) {
+        hasClipboardNumber = hasNumberInClipboard(context)
+
+        // Lắng nghe thay đổi clipboard
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.addPrimaryClipChangedListener {
+            hasClipboardNumber = hasNumberInClipboard(context)
+        }
+    }
 
     LaunchedEffect(current) {
         if (current != tfv.text) {
@@ -137,6 +186,18 @@ fun DialPad(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
+                if (tfv.text.isEmpty() && hasClipboardNumber) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.copy_01),
+                        contentDescription = "Paste số từ clipboard",
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .clickable { handlePaste() }
+                            .size(20.dp),
+                        tint = Color.Gray
+                    )
+                }
+
                 if (tfv.text.isNotEmpty()) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
