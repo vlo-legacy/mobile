@@ -149,6 +149,8 @@
             android:turnScreenOn="true"
             android:screenOrientation="portrait"
             android:showOnLockScreen="true"
+            android:supportsPictureInPicture="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
         <activity
             android:name="com.f19.call.activity.dialer.DialerActivity"

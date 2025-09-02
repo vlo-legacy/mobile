@@ -239,4 +239,12 @@ class CallViewModel @Inject constructor(
     fun toggleDialpad() {
         _state.value = _state.value.copy(showDialpad = !_state.value.showDialpad)
     }
+    
+    fun setInPictureInPictureMode(isInPiP: Boolean) {
+        _state.update { it.copy(isInPictureInPictureMode = isInPiP) }
+    }
+    
+    fun getContactName(): String {
+        return _state.value.contact?.name ?: "Unknown"
+    }
 }

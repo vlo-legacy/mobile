@@ -5,9 +5,11 @@ import android.content.Intent
 import android.os.Build
 import android.telecom.Call
 import android.telecom.CallScreeningService
+import android.telephony.SubscriptionManager
 import androidx.annotation.RequiresApi
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
+import com.f19.call.extensions.isDefaultDialer
 import com.f19.call.extensions.isNumberBlocked
 import com.f19.call.extensions.normalizePhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumber
@@ -116,11 +118,16 @@ class SimpleCallScreeningService : CallScreeningService() {
 
 
     private fun showDialog(callDetails: Call.Details, isLockScreen: Boolean, isSpamCall: Boolean, blockContact: BlockContact?) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q&&!this.isDefaultDialer()) {
             if (callDetails.callDirection == Call.Details.DIRECTION_INCOMING && !isLockScreen) {
                 val phoneNumber = callDetails.handle.schemeSpecificPart
+                val accountHandle = callDetails.accountHandle   // <-- đúng tên thuộc tính
+
+                // (Tuỳ chọn) Lấy slot SIM nếu cần:
+                val subId = accountHandle?.id?.toIntOrNull()
+                val slotIndex = subId?.let { SubscriptionManager.getSlotIndex(it) }?:0
                 phoneNumber?.let {
-                    incomingCallAlert.showWindow(this, it, isSpamCall, blockContact)
+                    incomingCallAlert.showWindow(this, it, isSpamCall, blockContact,slotIndex.toString())
                 }
             }
         }

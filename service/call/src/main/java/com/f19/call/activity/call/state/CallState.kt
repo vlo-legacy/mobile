@@ -13,4 +13,5 @@ data class CallUiState(
     var isSpeakerOn: Boolean = false,
     val showDialpad: Boolean = false,
     val contact: CallContact? = null,
+    val isInPictureInPictureMode: Boolean = false,
 )

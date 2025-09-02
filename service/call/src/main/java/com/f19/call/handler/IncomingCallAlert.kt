@@ -77,7 +77,7 @@ class IncomingCallAlert {
             }
         }
 
-    fun showWindow(context: Context, phone: String, isSpamCall: Boolean, blockContact: BlockContact?) {
+    fun showWindow(context: Context, phone: String, isSpamCall: Boolean, blockContact: BlockContact?,simSlot:String?) {
         // Khởi tạo TTS
         if (ttsHelper == null) {
             ttsHelper = TTSHelper(context)
@@ -132,11 +132,9 @@ class IncomingCallAlert {
                     } else {
                         typeLabel.setBackgroundResource(R.drawable.bg_label_spam)
                     }
-
-                    // Hiển thị score nếu có
-//                    val scoreTextView = windowLayout!!.findViewById<TextView>(R.id.status)
-//                    val scoreText = "Score: ${String.format("%.2f", contact.score)}"
-//                    scoreTextView.text = scoreText
+                    val sim = windowLayout!!.findViewById<TextView>(R.id.simLabel)
+                    sim.text=if(simSlot=="0"){"1"}else {"2"}
+                    typeLabel.visibility = View.VISIBLE
                 }
 
                 // Kiểm tra và hiển thị thông tin từ danh bạ
@@ -179,6 +177,9 @@ class IncomingCallAlert {
                         // Hiển thị chữ cái đầu tiên của tên
                         showInitialLetter(avatarText, contactInfo.name)
                     }
+                    val sim = windowLayout!!.findViewById<TextView>(R.id.simLabel)
+                    sim.text=if(simSlot=="0"){"1"}else {"2"}
+                    typeLabel.visibility = View.VISIBLE
                 } else {
                     // Nếu không có trong danh bạ, hiển thị spam type như cũ
                     val typeLabel = windowLayout!!.findViewById<TextView>(R.id.type_label)
@@ -197,6 +198,9 @@ class IncomingCallAlert {
                     avatarBackground.setImageResource(R.drawable.ic_avatar)
                     avatarPhoto.visibility = View.GONE
                     avatarText.visibility = View.GONE
+                    val sim = windowLayout!!.findViewById<TextView>(R.id.simLabel)
+                    sim.text=if(simSlot=="0"){"1"}else {"2"}
+                    typeLabel.visibility = View.VISIBLE
                 }
                 
                 // Đọc tên người gọi bằng TTS (chỉ khi KHÔNG phải spam call)
