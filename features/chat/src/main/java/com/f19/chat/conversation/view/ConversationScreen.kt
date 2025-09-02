@@ -229,6 +229,9 @@ fun ConversationScreen(
                             modifier = Modifier.padding(UIConstants.TextPadding)
                         )
                     }
+                    state.isLoading -> {
+                    ///Khởi tạo ban đầu là true để loading
+                    }
                     else -> {
                         SwipeableConversationContent(
                             state = state,
