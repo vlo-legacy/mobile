@@ -49,6 +49,9 @@ class CallViewModel @Inject constructor(
 
     private val _eventFinishCall = MutableSharedFlow<Unit>()
     val eventFinishCall = _eventFinishCall.asSharedFlow()
+    
+    private val _eventEnterPiP = MutableSharedFlow<Unit>()
+    val eventEnterPiP = _eventEnterPiP.asSharedFlow()
 
     var onEnableProximity: (() -> Unit)? = null
     var onDisableProximity: (() -> Unit)? = null
@@ -219,6 +222,10 @@ class CallViewModel @Inject constructor(
         context.audioManager.isMicrophoneMute = _state.value.isMicrophoneOff
         CallManager.inCallService?.setMuted(_state.value.isMicrophoneOff)
     }
+    
+    fun toggleMute() {
+        toggleMicrophone() // Sử dụng lại logic từ toggleMicrophone
+    }
     fun toggleSpeaker() {
         val supportAudioRoutes = CallManager.getSupportedAudioRoutes()
         if (supportAudioRoutes.contains(AudioRoute.BLUETOOTH)) {
@@ -246,5 +253,13 @@ class CallViewModel @Inject constructor(
     
     fun getContactName(): String {
         return _state.value.contact?.name ?: "Unknown"
+    }
+    
+    /**
+     * Yêu cầu CallActivity vào PiP mode
+     */
+    fun enterPiPMode() {
+        // Gửi event để CallActivity biết cần vào PiP mode
+        _eventEnterPiP.tryEmit(Unit)
     }
 }

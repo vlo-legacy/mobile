@@ -1,5 +1,7 @@
 package com.f19.call.activity.call.view
 
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -64,12 +66,15 @@ import com.f19.call.activity.call.view.components.DragToConfirmCallButton
 import com.f19.call.activity.call.viewmodel.CallViewModel
 import com.f19.call.extensions.getDisplayText
 import com.f19.call.extensions.getFormattedDuration
+import com.f19.common.constants.Destination
 
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.ripplingIcon.RipplingIcon
 import com.f19.resource.R
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import fzPoppins
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun CallScreen(
@@ -77,11 +82,13 @@ fun CallScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val uiController = rememberSystemUiController()
-    val ctx = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
+
 
     // Kiểm tra xem có đang ở PiP mode không
     val isInPiPMode = state.isInPictureInPictureMode
+
+    val coroutineScope = rememberCoroutineScope()
 
     SideEffect {
         // Ẩn status bar và navigation bar để full screen
@@ -187,7 +194,32 @@ fun CallScreen(
                                 listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
                             ),
                             onClick = {
-
+                                // Lấy số điện thoại từ contact
+                                val phoneNumber = state.contact?.number ?: ""
+                                if (phoneNumber.isNotEmpty()) {
+                                    try {
+                                        val deepLinkUri =
+                                            "vlo_app://${Destination.ViewProfile.path}/$phoneNumber/true"
+                                        val intent = Intent(
+                                            Intent.ACTION_VIEW,
+                                            Uri.parse(deepLinkUri)
+                                        ).apply {
+                                            setPackage(context.packageName)
+                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                            // Thêm flag để đảm bảo hoạt động từ PiP mode
+                                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                        }
+                                        context.startActivity(intent)
+                                        Log.d("CallScreen", "Navigating to profile: $deepLinkUri")
+                                    } catch (e: Exception) {
+                                        Log.e(
+                                            "CallScreen",
+                                            "Failed to navigate to profile: ${e.message}"
+                                        )
+                                    }
+                                } else {
+                                    Log.w("CallScreen", "Phone number is empty, cannot navigate")
+                                }
                             },
                             modifier = Modifier
                                 .width(104.dp)
@@ -344,7 +376,7 @@ fun PiPCallScreen(state: CallUiState) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF2E8BFF), Color(0xFF1E5A8A))
+                    listOf(Color(0xFF24A85D), Color(0xFF144621))
                 )
             ),
         contentAlignment = Alignment.Center

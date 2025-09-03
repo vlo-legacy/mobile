@@ -15,6 +15,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.telecom.Call
 import android.util.Log
 import android.util.Rational
 import android.view.WindowManager
@@ -28,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
+import com.f19.call.activity.call.state.CallState
+import kotlinx.coroutines.delay
 import com.f19.call.activity.call.view.CallScreen
 import com.f19.call.activity.call.viewmodel.CallViewModel
 import com.f19.call.extensions.audioManager
@@ -38,6 +41,7 @@ import com.f19.call.helpers.isOreoMr1Plus
 import com.f19.call.helpers.isOreoPlus
 import com.f19.designsystem.theme.TrueCallerAppTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 
 
 @AndroidEntryPoint
@@ -45,7 +49,10 @@ class CallActivity : ComponentActivity() {
     companion object {
         private const val ACTION_ACCEPT_CALL = "ACTION_ACCEPT_CALL"
         private const val ACTION_DECLINE_CALL = "ACTION_DECLINE_CALL"
-        
+        private const val ACTION_TOGGLE_MUTE = "ACTION_TOGGLE_MUTE"
+        private const val ACTION_TOGGLE_SPEAKER = "ACTION_TOGGLE_SPEAKER"
+        private const val ACTION_END_CALL = "ACTION_END_CALL"
+
         fun getStartIntent(context: Context): Intent {
             val openAppIntent = Intent(context, CallActivity::class.java)
             openAppIntent.flags = Intent.FLAG_ACTIVITY_BROUGHT_TO_FRONT or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
@@ -57,9 +64,10 @@ class CallActivity : ComponentActivity() {
     private var screenOnWakeLock: PowerManager.WakeLock? = null
 
     private val callViewModel: CallViewModel by viewModels()
-    
+
     private val pipActionsReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
+            Log.d("CallActivity", "PiP action received: ${intent?.action}")
             when (intent?.action) {
                 ACTION_ACCEPT_CALL -> {
                     Log.d("CallActivity", "Accept call from PiP")
@@ -68,6 +76,26 @@ class CallActivity : ComponentActivity() {
                 ACTION_DECLINE_CALL -> {
                     Log.d("CallActivity", "Decline call from PiP")
                     callViewModel.declineCall()
+                }
+                ACTION_TOGGLE_MUTE -> {
+                    Log.d("CallActivity", "Toggle mute from PiP")
+                    callViewModel.toggleMute()
+                }
+                ACTION_TOGGLE_SPEAKER -> {
+                    Log.d("CallActivity", "Toggle speaker from PiP")
+                    callViewModel.toggleSpeaker()
+                }
+                ACTION_END_CALL -> {
+                    Log.d("CallActivity", "End call from PiP")
+                    callViewModel.endCall()
+                    // Thoát khỏi PiP mode sau khi kết thúc cuộc gọi
+                    lifecycleScope.launch {
+                        delay(500) // Đợi một chút để cuộc gọi kết thúc
+                        exitPiPSafely()
+                    }
+                }
+                else -> {
+                    Log.w("CallActivity", "Unknown PiP action: ${intent?.action}")
                 }
             }
         }
@@ -111,35 +139,88 @@ class CallActivity : ComponentActivity() {
             }
         }
         
-        // Đăng ký receiver cho PiP actions
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val filter = IntentFilter().apply {
-                addAction(ACTION_ACCEPT_CALL)
-                addAction(ACTION_DECLINE_CALL)
+        // Lắng nghe event yêu cầu vào PiP mode
+        lifecycleScope.launchWhenStarted {
+            callViewModel.eventEnterPiP.collect {
+                Log.d("CallActivity", "Received request to enter PiP mode")
+                // Tự động vào PiP mode
+                enterPictureInPictureMode()
             }
-            
-            // Sử dụng ContextCompat để tương thích với tất cả Android versions
-            ContextCompat.registerReceiver(
-                this, 
-                pipActionsReceiver, 
-                filter, 
-                ContextCompat.RECEIVER_NOT_EXPORTED
-            )
         }
+        
+        // Theo dõi thay đổi trạng thái cuộc gọi để cập nhật PiP actions
+        lifecycleScope.launchWhenStarted {
+            callViewModel.state.collect { state ->
+                // Cập nhật PiP actions khi trạng thái thay đổi
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode) {
+                    updatePipActions()
+                }
+                
+                // Thoát khỏi PiP mode khi cuộc gọi kết thúc
+                exitPiPIfNeeded()
+            }
+        }
+
+        // Đăng ký receiver cho PiP actions
+        val filter = IntentFilter().apply {
+            addAction(ACTION_ACCEPT_CALL)
+            addAction(ACTION_DECLINE_CALL)
+            addAction(ACTION_TOGGLE_MUTE)
+            addAction(ACTION_TOGGLE_SPEAKER)
+            addAction(ACTION_END_CALL)
+        }
+
+        // Sử dụng ContextCompat để tương thích với tất cả Android versions
+        ContextCompat.registerReceiver(
+            this,
+            pipActionsReceiver,
+            filter,
+            ContextCompat.RECEIVER_NOT_EXPORTED
+        )
     }
 
     override fun onResume() {
         super.onResume()
         callViewModel.updateState()
+        
+        // Kiểm tra xem có cần thoát PiP mode không
+        exitPiPIfNeeded()
+        
+        // Cập nhật PiP actions nếu đang ở PiP mode
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode) {
+            updatePipActions()
+        }
+    }
+    
+    override fun onPause() {
+        super.onPause()
+        
+        // Tự động vào PiP mode khi activity bị pause (user điều hướng sang màn hình khác)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && 
+            !isInPictureInPictureMode && 
+            callViewModel.state.value.callState != CallState.DISCONNECTED) {
+            Log.d("CallActivity", "Activity paused, entering PiP mode automatically")
+            enterPictureInPictureMode()
+        }
     }
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        // Vào PiP mode khi user rời khỏi app (nhấn home)
-        enterPictureInPictureMode()
+        // Chỉ vào PiP mode nếu cuộc gọi vẫn đang hoạt động
+        if (callViewModel.state.value.callState != CallState.DISCONNECTED) {
+            enterPictureInPictureMode()
+        } else {
+            Log.d("CallActivity", "Call already ended, not entering PiP mode")
+        }
     }
 
     override fun enterPictureInPictureMode() {
+        // Kiểm tra xem cuộc gọi có còn hoạt động không
+        if (callViewModel.state.value.callState == CallState.DISCONNECTED) {
+            Log.d("CallActivity", "Call already ended, not entering PiP mode")
+            return
+        }
+        
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
                 try {
@@ -157,50 +238,193 @@ class CallActivity : ComponentActivity() {
             }
         }
     }
-    
+
     @SuppressLint("NewApi")
     private fun createPipActions(): List<RemoteAction> {
         val actions = mutableListOf<RemoteAction>()
+        val state = callViewModel.state.value.callState
+        val contactName = callViewModel.getContactName()
         
-        // Accept call action
-        val acceptIntent = PendingIntent.getBroadcast(
-            this, 
-            0, 
-            Intent(ACTION_ACCEPT_CALL),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val acceptAction = RemoteAction(
-            Icon.createWithResource(this, com.f19.resource.R.drawable.ic_accept_call_button),
-            "Accept",
-            "Accept call",
-            acceptIntent
-        )
-        actions.add(acceptAction)
-        
-        // Decline call action
-        val declineIntent = PendingIntent.getBroadcast(
-            this, 
-            1, 
-            Intent(ACTION_DECLINE_CALL),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val declineAction = RemoteAction(
-            Icon.createWithResource(this, com.f19.resource.R.drawable.ic_reject_call_button),
-            "Decline",
-            "Decline call",
-            declineIntent
-        )
-        actions.add(declineAction)
-        
-        return actions
+        // Thêm thông tin trạng thái cuộc gọi
+        Log.d("CallActivity", "Creating PiP actions for state: $state, contact: $contactName")
+
+        fun pi(action: String, reqCode: Int): PendingIntent =
+            PendingIntent.getBroadcast(
+                this,
+                reqCode,
+                Intent(action).apply { `package` = packageName },
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+        fun ra(iconRes: Int, title: String, contentDesc: String, intent: PendingIntent): RemoteAction =
+            RemoteAction(
+                Icon.createWithResource(this, iconRes),
+                title,
+                contentDesc,
+                intent
+            )
+
+        when (state) {
+
+            // Có cuộc gọi đến -> Cho phép nhận hoặc từ chối
+            CallState.RINGING -> {
+                actions += ra(
+                    com.f19.resource.R.drawable.ic_accept_call_button,
+                    "Accept",
+                    "Accept incoming call",
+                    pi(ACTION_ACCEPT_CALL, 100)
+                )
+                actions += ra(
+                    com.f19.resource.R.drawable.ic_call_cancel_small,
+                    "Decline",
+                    "Decline incoming call",
+                    pi(ACTION_DECLINE_CALL, 101)
+                )
+            }
+
+            // Đang kết nối/quay số -> Chỉ nên có End/Cancel
+            CallState.CONNECTING -> {
+                actions += ra(
+                    com.f19.resource.R.drawable.ic_call_cancel_small,
+                    "End",
+                    "End connecting call",
+                    pi(ACTION_DECLINE_CALL, 101)
+                )
+            }
+
+            // Đang đàm thoại -> Mute, Speaker, End
+            CallState.ACTIVE -> {
+                // Mute button với icon thay đổi theo trạng thái
+                val muteIcon = if (callViewModel.state.value.isMicrophoneOff) {
+                    com.f19.resource.R.drawable.ic_mic_off
+                } else {
+                    com.f19.resource.R.drawable.ic_mic_on
+                }
+                actions += ra(
+                    muteIcon,
+                    if (callViewModel.state.value.isMicrophoneOff) "Unmute" else "Mute",
+                    if (callViewModel.state.value.isMicrophoneOff) "Turn on microphone" else "Turn off microphone",
+                    pi(ACTION_TOGGLE_MUTE, 300)
+                )
+                
+                // Speaker button với icon thay đổi theo trạng thái
+                actions += ra(
+                    com.f19.resource.R.drawable.ic_call_cancel_small,
+                    "End",
+                    "End call",
+                    pi(ACTION_END_CALL, 301)
+                )
+                val speakerIcon = if (callViewModel.state.value.isSpeakerOn) {
+                    com.f19.resource.R.drawable.ic_volume_up_vector
+                } else {
+                    com.f19.resource.R.drawable.ic_volume_down_vector
+                }
+                actions += ra(
+                    speakerIcon,
+                    if (callViewModel.state.value.isSpeakerOn) "Speaker On" else "Speaker Off",
+                    if (callViewModel.state.value.isSpeakerOn) "Turn off speaker" else "Turn on speaker",
+                    pi( ACTION_TOGGLE_SPEAKER, 302)
+                )
+            }
+
+            // Đã ngắt -> không cần action (tránh hiển thị nút thừa)
+            CallState.DISCONNECTED -> {
+                // No actions
+            }
+        }
+
+        Log.d("CallActivity", "Created PiP actions (${actions.size}) for state=$state")
+        return actions.take(3) // đảm bảo không vượt quá 3 actions
+    }
+    
+    @SuppressLint("NewApi")
+    private fun updatePipActions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode) {
+            try {
+                val params = PictureInPictureParams.Builder()
+                    .setAspectRatio(Rational(9, 16))
+                    .setActions(createPipActions())
+                    .build()
+                setPictureInPictureParams(params)
+                Log.d("CallActivity", "Updated PiP actions")
+            } catch (e: Exception) {
+                Log.e("CallActivity", "Failed to update PiP actions: ${e.message}")
+            }
+        }
+    }
+    
+    /**
+     * Kiểm tra xem có nên thoát khỏi PiP mode không
+     */
+    private fun shouldExitPiP(): Boolean {
+        return callViewModel.state.value.callState == CallState.DISCONNECTED
+    }
+    
+    /**
+     * Thoát khỏi PiP mode nếu cần thiết
+     */
+    private fun exitPiPIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode && shouldExitPiP()) {
+            Log.d("CallActivity", "Exiting PiP mode due to call end")
+            // Thoát khỏi PiP mode một cách an toàn
+            exitPiPSafely()
+        }
+    }
+    
+    /**
+     * Thoát khỏi PiP mode một cách an toàn
+     */
+    private fun exitPiPSafely() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode) {
+            try {
+                // Thử move task to back trước
+                moveTaskToBack(false)
+                Log.d("CallActivity", "Moved task to back to exit PiP mode")
+            } catch (e: Exception) {
+                Log.e("CallActivity", "Failed to move task to back: ${e.message}")
+                // Fallback: finish activity
+                Log.d("CallActivity", "Falling back to finish activity")
+                finish()
+            }
+        }
+    }
+    
+    /**
+     * Thoát khỏi PiP mode và quay lại app
+     */
+    private fun exitPiPAndReturnToApp() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode) {
+            try {
+                // Thoát PiP mode và quay lại app
+                moveTaskToBack(false)
+                Log.d("CallActivity", "Exited PiP mode and returned to app")
+            } catch (e: Exception) {
+                Log.e("CallActivity", "Failed to exit PiP mode: ${e.message}")
+                // Fallback: finish activity
+                finish()
+            }
+        }
     }
 
-    override fun onPictureInPictureModeChanged(
+        override fun onPictureInPictureModeChanged(
         isInPictureInPictureMode: Boolean,
         newConfig: android.content.res.Configuration
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         Log.d("CallActivity", "PiP mode changed: $isInPictureInPictureMode")
+        
+        // Cập nhật PiP actions khi vào PiP mode
+        if (isInPictureInPictureMode) {
+            updatePipActions()
+        }
+        
+        // Thoát khỏi PiP mode nếu cuộc gọi đã kết thúc
+        if (isInPictureInPictureMode && callViewModel.state.value.callState == CallState.DISCONNECTED) {
+            Log.d("CallActivity", "Call already ended, exiting PiP mode immediately")
+            // Thoát khỏi PiP mode một cách an toàn
+            exitPiPSafely()
+            return
+        }
         
         // Có thể thông báo cho CallScreen để thay đổi UI
         callViewModel.setInPictureInPictureMode(isInPictureInPictureMode)
@@ -214,14 +438,12 @@ class CallActivity : ComponentActivity() {
         if (screenOnWakeLock?.isHeld == true) {
             screenOnWakeLock!!.release()
         }
-        
+
         // Unregister receiver
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            try {
-                unregisterReceiver(pipActionsReceiver)
-            } catch (e: Exception) {
-                Log.e("CallActivity", "Failed to unregister receiver: ${e.message}")
-            }
+        try {
+            unregisterReceiver(pipActionsReceiver)
+        } catch (e: Exception) {
+            Log.e("CallActivity", "Failed to unregister receiver: ${e.message}")
         }
     }
 
