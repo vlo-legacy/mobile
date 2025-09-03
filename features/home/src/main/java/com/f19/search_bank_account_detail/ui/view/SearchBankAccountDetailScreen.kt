@@ -28,6 +28,7 @@ import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
 import com.f19.designsystem.components.card.InfoListItem
 import com.f19.model.response.BankAccountInfo
+import com.f19.model.response.SearchBankAccountDomainEntity
 import com.f19.resource.R
 import com.f19.search_bank_account_detail.ui.viewmodel.SearchBankAccountDetailScreenViewModel
 import fzPoppins
@@ -37,7 +38,7 @@ import fzPoppins
 fun SearchBankAccountDetailScreen(
     navController: NavController,
     viewModel: SearchBankAccountDetailScreenViewModel,
-    bankAccountInfo:BankAccountInfo?
+    bankAccountInfo: SearchBankAccountDomainEntity.BankAccountInfoDomainEntity?
 ) {
 
     LaunchedEffect(bankAccountInfo) {

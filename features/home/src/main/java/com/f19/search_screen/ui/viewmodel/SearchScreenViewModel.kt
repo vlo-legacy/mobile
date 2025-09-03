@@ -2,7 +2,6 @@ package com.f19.search_screen.ui.viewmodel
 
 import android.content.Context
 import android.provider.Telephony
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
@@ -13,19 +12,18 @@ import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.contacts.Contact
 import com.f19.chat.search_message.state.MessageSearchResult
 import com.f19.chat.search_message.state.SearchMatchType
-import com.f19.domain.usecase.search.GetBankAccountSearchHistoriesUseCase
-import com.f19.domain.usecase.search.GetBusinessTaxSearchHistoriesUseCase
-import com.f19.domain.usecase.search.GetHotlineSearchHistoriesUseCase
-import com.f19.domain.usecase.search.GetPersonalTaxSearchHistoriesUseCase
-import com.f19.domain.usecase.search.GetProfileSearchHistoriesUseCase
-import com.f19.domain.usecase.search.SearchBankAccountUseCase
-import com.f19.domain.usecase.search.SearchBusinessTaxUseCase
-import com.f19.domain.usecase.search.SearchHotlineUseCase
-import com.f19.domain.usecase.search.SearchPersonalTaxUseCase
-import com.f19.domain.usecase.search.SearchPhoneUseCase
 import com.f19.domain.usecase.search.impl.DeleteSearchHistoryUseCase
+import com.f19.domain.usecase.search.impl.GetSearchHistoriesUseCase
 import com.f19.domain.usecase.search.impl.SearchAllUseCase
+import com.f19.domain.usecase.search.impl.SearchBankAccountUseCase
+import com.f19.domain.usecase.search.impl.SearchBusinessTaxUseCase
+import com.f19.domain.usecase.search.impl.SearchHotlineUseCase
+import com.f19.domain.usecase.search.impl.SearchPersonalTaxUseCase
+import com.f19.domain.usecase.search.impl.SearchPhoneUseCase
 import com.f19.local.key.AppKey
+import com.f19.model.common.ReachLimitException
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchBusinessTaxRequest
 import com.f19.model.request.SearchHistoryRequest
@@ -55,12 +53,7 @@ class SearchScreenViewModel @Inject constructor(
     private val searchPersonalTaxUseCase: SearchPersonalTaxUseCase,
     private val searchBusinessTaxUseCase: SearchBusinessTaxUseCase,
     private val searchHotlineUseCase: SearchHotlineUseCase,
-//    private val getSearchHistoriesUseCase: GetSearchHistoriesUseCase,
-    private val getProfileSearchHistoriesUseCase: GetProfileSearchHistoriesUseCase,
-    private val getPersonalTaxSearchHistoriesUseCase: GetPersonalTaxSearchHistoriesUseCase,
-    private val getHotlineSearchHistoriesUseCase: GetHotlineSearchHistoriesUseCase,
-    private val getBusinessTaxSearchHistoriesUseCase: GetBusinessTaxSearchHistoriesUseCase,
-    private val getBankAccountSearchHistoriesUseCase: GetBankAccountSearchHistoriesUseCase,
+    private val getSearchHistoriesUseCase: GetSearchHistoriesUseCase,
     private val deleteSearchHistoryUseCase: DeleteSearchHistoryUseCase,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
@@ -99,7 +92,7 @@ class SearchScreenViewModel @Inject constructor(
                         page = 0,
                         pageSize = 10
                     )
-                    getProfileSearchHistoriesUseCase.execute(request)
+                    getSearchHistoriesUseCase.execute(request)
                 }
 
                 val personalTaxDeferred = async {
@@ -108,7 +101,7 @@ class SearchScreenViewModel @Inject constructor(
                         page = 0,
                         pageSize = 10
                     )
-                    getPersonalTaxSearchHistoriesUseCase.execute(request)
+                    getSearchHistoriesUseCase.execute(request)
                 }
 
                 val businessTaxDeferred = async {
@@ -117,7 +110,7 @@ class SearchScreenViewModel @Inject constructor(
                         page = 0,
                         pageSize = 10
                     )
-                    getBusinessTaxSearchHistoriesUseCase.execute(request)
+                    getSearchHistoriesUseCase.execute(request)
                 }
 
                 val bankAccountDeferred = async {
@@ -126,7 +119,7 @@ class SearchScreenViewModel @Inject constructor(
                         page = 0,
                         pageSize = 10
                     )
-                    getBankAccountSearchHistoriesUseCase.execute(request)
+                    getSearchHistoriesUseCase.execute(request)
                 }
 
                 val hotlineDeferred = async {
@@ -135,7 +128,7 @@ class SearchScreenViewModel @Inject constructor(
                         page = 0,
                         pageSize = 10
                     )
-                    getHotlineSearchHistoriesUseCase.execute(request)
+                    getSearchHistoriesUseCase.execute(request)
                 }
 
                 // Xử lý kết quả profile
@@ -147,13 +140,6 @@ class SearchScreenViewModel @Inject constructor(
                             )
                         }
                     }
-                    .onFailure { error ->
-                        Log.e(
-                            "SearchViewModel",
-                            "Error getting profile search histories: ${error.message}",
-                            error
-                        )
-                    }
 
                 // Xử lý kết quả personal tax
                 personalTaxDeferred.await()
@@ -163,13 +149,6 @@ class SearchScreenViewModel @Inject constructor(
                                 personalTaxHistories = response.data?.content ?: emptyList()
                             )
                         }
-                    }
-                    .onFailure { error ->
-                        Log.e(
-                            "SearchViewModel",
-                            "Error getting personal tax search histories: ${error.message}",
-                            error
-                        )
                     }
 
                 // Xử lý kết quả business tax
@@ -181,13 +160,6 @@ class SearchScreenViewModel @Inject constructor(
                             )
                         }
                     }
-                    .onFailure { error ->
-                        Log.e(
-                            "SearchViewModel",
-                            "Error getting business tax search histories: ${error.message}",
-                            error
-                        )
-                    }
 
                 // Xử lý kết quả bank account
                 bankAccountDeferred.await()
@@ -198,13 +170,6 @@ class SearchScreenViewModel @Inject constructor(
                             )
                         }
                     }
-                    .onFailure { error ->
-                        Log.e(
-                            "SearchViewModel",
-                            "Error getting bank account search histories: ${error.message}",
-                            error
-                        )
-                    }
 
                 // Xử lý kết quả hotline
                 hotlineDeferred.await()
@@ -214,13 +179,6 @@ class SearchScreenViewModel @Inject constructor(
                                 hotlineHistories = response.data?.content ?: emptyList()
                             )
                         }
-                    }
-                    .onFailure { error ->
-                        Log.e(
-                            "SearchViewModel",
-                            "Error getting hotline search histories: ${error.message}",
-                            error
-                        )
                     }
             }
         }
@@ -235,7 +193,7 @@ class SearchScreenViewModel @Inject constructor(
                 pageSize = pageSize
             )
 
-            getProfileSearchHistoriesUseCase.execute(request)
+            getSearchHistoriesUseCase.execute(request)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
@@ -243,12 +201,7 @@ class SearchScreenViewModel @Inject constructor(
                         )
                     }
                 }
-                .onFailure { error ->
-                    Log.e(
-                        "SearchViewModel",
-                        "Error getting phone search histories: ${error.message}",
-                        error
-                    )
+                .onError { error ->
                     _uiState.update {
                         it.copy(errorMessage = "Lỗi khi tải lịch sử số điện thoại")
                     }
@@ -265,7 +218,7 @@ class SearchScreenViewModel @Inject constructor(
                 pageSize = pageSize
             )
 
-            getBankAccountSearchHistoriesUseCase.execute(request)
+            getSearchHistoriesUseCase.execute(request)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
@@ -273,12 +226,7 @@ class SearchScreenViewModel @Inject constructor(
                         )
                     }
                 }
-                .onFailure { error ->
-                    Log.e(
-                        "SearchViewModel",
-                        "Error getting bank account search histories: ${error.message}",
-                        error
-                    )
+                .onError { error ->
                     _uiState.update {
                         it.copy(errorMessage = "Lỗi khi tải lịch sử tài khoản ngân hàng")
                     }
@@ -295,7 +243,7 @@ class SearchScreenViewModel @Inject constructor(
                 pageSize = pageSize
             )
 
-            getHotlineSearchHistoriesUseCase.execute(request)
+            getSearchHistoriesUseCase.execute(request)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
@@ -303,12 +251,7 @@ class SearchScreenViewModel @Inject constructor(
                         )
                     }
                 }
-                .onFailure { error ->
-                    Log.e(
-                        "SearchViewModel",
-                        "Error getting hotline search histories: ${error.message}",
-                        error
-                    )
+                .onError { error ->
                     _uiState.update {
                         it.copy(errorMessage = "Lỗi khi tải lịch sử hotline")
                     }
@@ -325,7 +268,7 @@ class SearchScreenViewModel @Inject constructor(
                 pageSize = pageSize
             )
 
-            getPersonalTaxSearchHistoriesUseCase.execute(request)
+            getSearchHistoriesUseCase.execute(request)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
@@ -333,12 +276,7 @@ class SearchScreenViewModel @Inject constructor(
                         )
                     }
                 }
-                .onFailure { error ->
-                    Log.e(
-                        "SearchViewModel",
-                        "Error getting personal tax search histories: ${error.message}",
-                        error
-                    )
+                .onError { error ->
                     _uiState.update {
                         it.copy(errorMessage = "Lỗi khi tải lịch sử MST cá nhân")
                     }
@@ -355,7 +293,7 @@ class SearchScreenViewModel @Inject constructor(
                 pageSize = pageSize
             )
 
-            getBusinessTaxSearchHistoriesUseCase.execute(request)
+            getSearchHistoriesUseCase.execute(request)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
@@ -363,12 +301,7 @@ class SearchScreenViewModel @Inject constructor(
                         )
                     }
                 }
-                .onFailure { error ->
-                    Log.e(
-                        "SearchViewModel",
-                        "Error getting business tax search histories: ${error.message}",
-                        error
-                    )
+                .onError { error ->
                     _uiState.update {
                         it.copy(errorMessage = "Lỗi khi tải lịch sử MST doanh nghiệp")
                     }
@@ -510,24 +443,24 @@ class SearchScreenViewModel @Inject constructor(
                 accountNumber = currentState.searchQuery
             )
 
-            searchBankAccountUseCase.execute(request)
+            searchBankAccountUseCase(request)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            searchBankAccountResults = response.data?.content ?: emptyList(),
+                            searchBankAccountResults = response.content,
                             errorMessage = null
                         )
                     }
                 }
-                .onFailure { error ->
-                    val isReachLimit = isRateLimitError(error)
+                .onError { error ->
+                    val isReachLimit = error is ReachLimitException
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchBankAccountResults = emptyList(),
-                            errorMessage = if (isReachLimit) null else error.message ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else error.error?.error ?: "Đã xảy ra lỗi"
                         )
                     }
                 }
@@ -545,24 +478,24 @@ class SearchScreenViewModel @Inject constructor(
                 keySearch = currentState.searchQuery
             )
 
-            searchPersonalTaxUseCase.execute(request)
+            searchPersonalTaxUseCase(request)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            searchPersonalTaxResults = response.data?.content ?: emptyList(),
+                            searchPersonalTaxResults = response.content,
                             errorMessage = null
                         )
                     }
                 }
-                .onFailure { error ->
-                    val isReachLimit = isRateLimitError(error)
+                .onError { error ->
+                    val isReachLimit = error is ReachLimitException
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchPersonalTaxResults = emptyList(),
-                            errorMessage = if (isReachLimit) null else error.message ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else error.error?.error ?: "Đã xảy ra lỗi"
                         )
                     }
                 }
@@ -580,24 +513,24 @@ class SearchScreenViewModel @Inject constructor(
                 keySearch = currentState.searchQuery
             )
 
-            searchBusinessTaxUseCase.execute(request)
+            searchBusinessTaxUseCase(request)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            searchBusinessTaxResults = response.data?.content ?: emptyList(),
+                            searchBusinessTaxResults = response.content,
                             errorMessage = null
                         )
                     }
                 }
-                .onFailure { error ->
-                    val isReachLimit = isRateLimitError(error)
+                .onError { error ->
+                    val isReachLimit = error is ReachLimitException
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchBusinessTaxResults = emptyList(),
-                            errorMessage = if (isReachLimit) null else error.message ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else error.error?.error ?: "Đã xảy ra lỗi"
                         )
                     }
                 }
@@ -618,24 +551,24 @@ class SearchScreenViewModel @Inject constructor(
                 SearchPhoneNumberRequest(name = currentState.searchQuery)
             }
 
-            searchPhoneUseCase.execute(request)
+            searchPhoneUseCase(request)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            searchPhoneResults = response.data?.content ?: emptyList(),
+                            searchPhoneResults = response.content,
                             errorMessage = null
                         )
                     }
                 }
-                .onFailure { error ->
-                    val isReachLimit = isRateLimitError(error)
+                .onError { error ->
+                    val isReachLimit = error is ReachLimitException
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchPhoneResults = emptyList(),
-                            errorMessage = if (isReachLimit) null else error.message ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else error.error?.error ?: "Đã xảy ra lỗi"
                         )
                     }
                 }
@@ -1054,24 +987,24 @@ class SearchScreenViewModel @Inject constructor(
                 )
             }
 
-            searchHotlineUseCase.execute(request)
+            searchHotlineUseCase(request)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            searchHotlineResults = response.data?.content ?: emptyList(),
+                            searchHotlineResults = response.content,
                             errorMessage = null
                         )
                     }
                 }
-                .onFailure { error ->
-                    val isReachLimit = isRateLimitError(error)
+                .onError { error ->
+                    val isReachLimit = error is ReachLimitException
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchHotlineResults = emptyList(),
-                            errorMessage = if (isReachLimit) null else error.message ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else error.error?.error ?: "Đã xảy ra lỗi"
                         )
                     }
                 }
@@ -1096,34 +1029,32 @@ class SearchScreenViewModel @Inject constructor(
                 )
             }
 
-            try {
-                val results = searchAllUseCase(
-                    keySearch = currentState.searchQuery,
-                    pageSize = 10
-                ).getOrNull()?.data
-
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        searchPhoneResults = results?.phones ?: emptyList(),
-                        searchHotlineResults = results?.hotlines ?: emptyList(),
-                        searchBankAccountResults = results?.accounts ?: emptyList(),
-                        searchPersonalTaxResults = results?.taxs?.person ?: emptyList(),
-                        searchBusinessTaxResults = results?.taxs?.business ?: emptyList(),
-                        errorMessage = null
-                    )
+            searchAllUseCase(
+                keySearch = currentState.searchQuery,
+                pageSize = 10
+            )
+                .onSuccess { response ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            searchPhoneResults = response.phones,
+                            searchHotlineResults = response.hotlines,
+                            searchBankAccountResults = response.accounts,
+                            searchPersonalTaxResults = response.person,
+                            searchBusinessTaxResults = response.business,
+                            errorMessage = null
+                        )
+                    }
                 }
-
-            } catch (e: Exception) {
-                val isReachLimit = isRateLimitError(e)
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        hasReachedSearchLimit = isReachLimit,
-                        errorMessage = if (isReachLimit) null else e.message ?: "Có lỗi xảy ra khi tìm kiếm"
-                    )
+                .onError { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            hasReachedSearchLimit = error is ReachLimitException,
+                            errorMessage = error.error?.error ?: "Có lỗi xảy ra khi tìm kiếm"
+                        )
+                    }
                 }
-            }
         }
     }
 

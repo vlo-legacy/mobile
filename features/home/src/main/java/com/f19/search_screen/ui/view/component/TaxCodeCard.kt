@@ -20,12 +20,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.f19.model.response.TaxInfo
+import com.f19.model.response.SearchPersonalTaxDomainEntity
 import fzPoppins
 
 @Composable
 fun TaxCodeCard(
-    onDetail: (String) -> Unit, taxInfo: TaxInfo
+    onDetail: (String) -> Unit, taxInfo: SearchPersonalTaxDomainEntity.TaxInfoDomainEntity
 ) {
     Column(
         modifier = Modifier

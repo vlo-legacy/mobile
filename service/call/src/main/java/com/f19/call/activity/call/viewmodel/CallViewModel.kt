@@ -4,9 +4,6 @@ import android.content.Context
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.util.Log
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.activity.call.state.CallState
@@ -14,7 +11,6 @@ import com.f19.call.activity.call.state.CallUiState
 import com.f19.call.extensions.audioManager
 import com.f19.call.extensions.getCallDuration
 import com.f19.call.extensions.getStateCompat
-import com.f19.call.extensions.isConference
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.CallManagerListener
@@ -23,7 +19,8 @@ import com.f19.call.helpers.SpamHelper
 import com.f19.call.helpers.TwoCalls
 import com.f19.call.helpers.getCallContact
 import com.f19.call.model.AudioRoute
-import com.f19.domain.usecase.search.SearchPhoneUseCase
+import com.f19.domain.usecase.search.impl.SearchPhoneUseCase
+import com.f19.resource.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -36,12 +33,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import com.f19.resource.R
+
 @HiltViewModel
 class CallViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val searchPhoneUseCase: SearchPhoneUseCase
-) : ViewModel(){
+    private val searchPhoneUseCase: SearchPhoneUseCase,
+) : ViewModel() {
     private val _state = MutableStateFlow(CallUiState())
     val state = _state.asStateFlow()
 
@@ -76,11 +73,14 @@ class CallViewModel @Inject constructor(
 //                updateHoldState(null)
 //                updateSingleCallActions(call)
             }
+
             is TwoCalls -> {
                 updateCallState(phoneState.active)
                 updateHoldState(phoneState.onHold)
             }
-            else -> { /* NoCall — bạn có thể finish Activity hoặc reset UI */ }
+
+            else -> { /* NoCall — bạn có thể finish Activity hoặc reset UI */
+            }
         }
 //        _state.value.copy(
 //            showHelpButton = shouldShowHelp(),
@@ -92,14 +92,14 @@ class CallViewModel @Inject constructor(
         return if (state.value.isSpamPhone) {
             when (state.value.callState) {
                 CallState.RINGING -> R.drawable.outgoing_call_spam_background
-                CallState.ACTIVE  -> R.drawable.outgoing_call_spam_background
-                else              -> R.drawable.vlo_call_lock_spam_back_ground
+                CallState.ACTIVE -> R.drawable.outgoing_call_spam_background
+                else -> R.drawable.vlo_call_lock_spam_back_ground
             }
         } else {
             when (state.value.callState) {
                 CallState.RINGING -> R.drawable.outgoing_call_background
-                CallState.ACTIVE  -> R.drawable.outgoing_call_background
-                else              -> R.drawable.vlo_call_lock_back_ground
+                CallState.ACTIVE -> R.drawable.outgoing_call_background
+                else -> R.drawable.vlo_call_lock_back_ground
             }
         }
     }
@@ -111,12 +111,12 @@ class CallViewModel @Inject constructor(
             Call.STATE_ACTIVE -> CallState.ACTIVE
             Call.STATE_DISCONNECTED -> CallState.DISCONNECTED
             Call.STATE_CONNECTING, Call.STATE_DIALING -> CallState.CONNECTING
-            else ->{
+            else -> {
                 CallState.CONNECTING
             }
         }
 
-        _state.value = _state.value.copy(callState = callState,)
+        _state.value = _state.value.copy(callState = callState)
 
         if (callState == CallState.DISCONNECTED) {
             viewModelScope.launch {
@@ -130,7 +130,7 @@ class CallViewModel @Inject constructor(
 
     fun updateCallAudioState(route: AudioRoute?) {
         if (route != null) {
-            _state.update { it.copy(isMicrophoneOff = context.audioManager.isMicrophoneMute,isSpeakerOn=route == AudioRoute.SPEAKER) }
+            _state.update { it.copy(isMicrophoneOff = context.audioManager.isMicrophoneMute, isSpeakerOn = route == AudioRoute.SPEAKER) }
 
             if (route == AudioRoute.SPEAKER) {
                 onDisableProximity
@@ -148,7 +148,7 @@ class CallViewModel @Inject constructor(
             val callContact = contact
             val standardizedNumber = contact.number.toStandardPhoneNumber()
 
-            val spamResult = SpamHelper(context, searchPhoneUseCase).checkSpamSync(standardizedNumber,contact.number)
+            val spamResult = SpamHelper(context, searchPhoneUseCase).checkSpamSync(standardizedNumber, contact.number)
 //            val avatar = if (!call.isConference()) contact.photoUri else null
 
             _state.update { it.copy(contact = callContact, isSpamPhone = spamResult.isSpam) }
@@ -214,11 +214,13 @@ class CallViewModel @Inject constructor(
         CallManager.reject()
         onDisableProximity
     }
+
     fun toggleMicrophone() {
         _state.update { it.copy(isMicrophoneOff = !_state.value.isMicrophoneOff) }
         context.audioManager.isMicrophoneMute = _state.value.isMicrophoneOff
         CallManager.inCallService?.setMuted(_state.value.isMicrophoneOff)
     }
+
     fun toggleSpeaker() {
         val supportAudioRoutes = CallManager.getSupportedAudioRoutes()
         if (supportAudioRoutes.contains(AudioRoute.BLUETOOTH)) {
@@ -229,13 +231,15 @@ class CallViewModel @Inject constructor(
             CallManager.setAudioRoute(newRoute)
         }
     }
+
     fun toggleHold() = Unit // tương tự
     fun mergeCall() = Unit
     fun swapCall() = Unit
     fun addCall() = Unit
-    fun pressDialKey(c: Char){
+    fun pressDialKey(c: Char) {
 //        CallManager.keypad(c)
     }
+
     fun toggleDialpad() {
         _state.value = _state.value.copy(showDialpad = !_state.value.showDialpad)
     }

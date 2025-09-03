@@ -11,26 +11,25 @@ import com.google.gson.Gson
 
 data class SearchHistoryResponse(
     val data: SearchHistoryData?,
-    val code: Int,
-    val message: String,
-    val success: Boolean
+    val code: Int?,
+    val message: String?,
+    val success: Boolean?
 )
 
 data class SearchHistoryData(
-    val content: List<SearchHistoryItem>,
-    val total: Int,
-    val page: Int,
-    val size: Int,
-    val totalPages: Int
+    val content: List<SearchHistoryItem>?,
+    val total: Int?,
+    val page: Int?,
+    val size: Int?,
+    val totalPages: Int?
 )
 
 sealed class SearchHistoryMetadata {
-    data class PhoneNumberMetadata(val data: PhoneNumberInfo?) : SearchHistoryMetadata()
-    data class BankAccountMetadata(val data: BankAccountInfo?) : SearchHistoryMetadata()
-    data class PersonalTaxMetadata(val data: TaxInfo?) : SearchHistoryMetadata()
-    data class BusinessTaxMetadata(val data: BusinessTaxInfo?) : SearchHistoryMetadata()
-    data class HotlineMetadata(val data: HotlineInfo?) : SearchHistoryMetadata()
-    data class RawMetadata(val data: Map<String, Any>?) : SearchHistoryMetadata()
+    data class PhoneNumberMetadata(val data: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity) : SearchHistoryMetadata()
+    data class BankAccountMetadata(val data: SearchBankAccountDomainEntity.BankAccountInfoDomainEntity) : SearchHistoryMetadata()
+    data class PersonalTaxMetadata(val data: SearchPersonalTaxDomainEntity.TaxInfoDomainEntity) : SearchHistoryMetadata()
+    data class BusinessTaxMetadata(val data: SearchBusinessTaxDomainEntity.BusinessTaxInfoDomainEntity) : SearchHistoryMetadata()
+    data class HotlineMetadata(val data: SearchHotlineDomainEntity.HotlineInfoDomainEntity) : SearchHistoryMetadata()
 }
 
 data class SearchHistoryItem(
@@ -69,10 +68,8 @@ fun SearchHistoryItem.getPhoneNumberMetadata(): SearchHistoryMetadata.PhoneNumbe
         try {
             val gson = Gson()
             val jsonString = gson.toJson(map)
-//            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
-//            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
             val data = gson.fromJson(jsonString, PhoneNumberInfo::class.java)
-            SearchHistoryMetadata.PhoneNumberMetadata(data)
+            SearchHistoryMetadata.PhoneNumberMetadata(data.toDomainEntity())
         } catch (e: Exception) {
             null
         }
@@ -84,10 +81,8 @@ fun SearchHistoryItem.getBankAccountMetadata(): SearchHistoryMetadata.BankAccoun
         try {
             val gson = Gson()
             val jsonString = gson.toJson(map)
-//            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
-//            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
             val data = gson.fromJson(jsonString, BankAccountInfo::class.java)
-            SearchHistoryMetadata.BankAccountMetadata(data)
+            SearchHistoryMetadata.BankAccountMetadata(data.toDomainEntity())
         } catch (e: Exception) {
             null
         }
@@ -102,7 +97,7 @@ fun SearchHistoryItem.getPersonalTaxMetadata(): SearchHistoryMetadata.PersonalTa
             val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
             val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
             val data = gson.fromJson(additionalProp1, TaxInfo::class.java)
-            SearchHistoryMetadata.PersonalTaxMetadata(data)
+            SearchHistoryMetadata.PersonalTaxMetadata(data.toDomainEntity())
         } catch (e: Exception) {
             null
         }
@@ -117,7 +112,7 @@ fun SearchHistoryItem.getBusinessTaxMetadata(): SearchHistoryMetadata.BusinessTa
             val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
             val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
             val data = gson.fromJson(additionalProp1, BusinessTaxInfo::class.java)
-            SearchHistoryMetadata.BusinessTaxMetadata(data)
+            SearchHistoryMetadata.BusinessTaxMetadata(data.toDomainEntity())
         } catch (e: Exception) {
             null
         }
@@ -129,18 +124,10 @@ fun SearchHistoryItem.getHotlineMetadata(): SearchHistoryMetadata.HotlineMetadat
         try {
             val gson = Gson()
             val jsonString = gson.toJson(map)
-//            val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
-//            val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
             val data = gson.fromJson(jsonString, HotlineInfo::class.java)
-            SearchHistoryMetadata.HotlineMetadata(data)
+            SearchHistoryMetadata.HotlineMetadata(data.toDomainEntity())
         } catch (e: Exception) {
             null
         }
-    }
-}
-
-fun SearchHistoryItem.getRawMetadata(): SearchHistoryMetadata.RawMetadata? {
-    return metadata?.let { map ->
-        SearchHistoryMetadata.RawMetadata(map)
     }
 }

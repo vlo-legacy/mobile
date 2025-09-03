@@ -1,5 +1,6 @@
 package com.f19.remote.search
 
+import com.f19.model.common.Resource
 import com.f19.model.request.CreateSearchHistoryRequest
 import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchBusinessTaxRequest
@@ -10,65 +11,63 @@ import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.model.response.BusinessTaxDetailResponse
 import com.f19.model.response.CreateSearchHistoryResponse
 import com.f19.model.response.PersonalTaxDetailResponse
-import com.f19.model.response.PhoneNumberInfo
-import com.f19.model.response.SearchBankAccountResponse
-import com.f19.model.response.SearchBusinessTaxResponse
 import com.f19.model.response.SearchHistoryResponse
-import com.f19.model.response.SearchHotlineResponse
-import com.f19.model.response.SearchPersonalTaxResponse
 import com.f19.model.response.GetContactRequestResponse
 import com.f19.model.response.ContactRequestActionResponse
 import com.f19.model.response.GetContactHistoryRequestResponse
-import com.f19.model.response.SearchPhoneNumberResponse
-import com.f19.model.response.TaxSearchHistoryResponse
 import com.f19.model.response.GetProfilesBasicInfoResponse
-import com.f19.model.response.SearchAllResponse
+import com.f19.model.response.SearchAllDomainEntity
+import com.f19.model.response.SearchBankAccountDomainEntity
+import com.f19.model.response.SearchBusinessTaxDomainEntity
+import com.f19.model.response.SearchHotlineDomainEntity
+import com.f19.model.response.SearchPersonalTaxDomainEntity
+import com.f19.model.response.SearchPhoneNumberDomainEntity
 
 interface SearchRepository {
     suspend fun searchAll(
         keySearch: String,
         pageSize: Int,
-    ): SearchAllResponse
+    ): Resource<SearchAllDomainEntity>
 
     suspend fun searchPhoneNumbers(
         request: SearchPhoneNumberRequest,
-    ): SearchPhoneNumberResponse
+    ): Resource<SearchPhoneNumberDomainEntity>
 
     suspend fun searchBankAccounts(
         request: SearchBankAccountRequest,
-    ): SearchBankAccountResponse
+    ): Resource<SearchBankAccountDomainEntity>
 
     suspend fun getSearchHistories(
         request: SearchHistoryRequest
-    ): SearchHistoryResponse
+    ): Resource<SearchHistoryResponse>
 
     suspend fun getProfileSearchHistories(
         request: SearchHistoryRequest
-    ): SearchHistoryResponse
+    ): Resource<SearchHistoryResponse>
 
     suspend fun getBankAccountSearchHistories(
         request: SearchHistoryRequest
-    ): SearchHistoryResponse
+    ): Resource<SearchHistoryResponse>
 
     suspend fun getPersonalTaxSearchHistories(
         request: SearchHistoryRequest
-    ): TaxSearchHistoryResponse
+    ): Resource<SearchHistoryResponse>
 
     suspend fun getBusinessTaxSearchHistories(
         request: SearchHistoryRequest
-    ): TaxSearchHistoryResponse
+    ): Resource<SearchHistoryResponse>
 
     suspend fun getHotlineSearchHistories(
         request: SearchHistoryRequest
-    ): SearchHistoryResponse
+    ): Resource<SearchHistoryResponse>
 
     suspend fun searchPersonalTax(
         request: SearchPersonalTaxRequest
-    ): SearchPersonalTaxResponse
+    ): Resource<SearchPersonalTaxDomainEntity>
 
     suspend fun searchBusinessTax(
         request: SearchBusinessTaxRequest
-    ): SearchBusinessTaxResponse
+    ): Resource<SearchBusinessTaxDomainEntity>
 
     suspend fun getPersonalTaxById(
         id: String
@@ -80,7 +79,7 @@ interface SearchRepository {
 
     suspend fun searchHotlines(
         request: SearchHotlineRequest
-    ): SearchHotlineResponse
+    ): Resource<SearchHotlineDomainEntity>
 
     suspend fun createSearchHistory(
         request: CreateSearchHistoryRequest

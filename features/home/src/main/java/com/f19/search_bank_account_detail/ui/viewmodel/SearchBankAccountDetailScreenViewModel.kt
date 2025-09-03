@@ -6,6 +6,7 @@ import com.f19.call.model.Events
 import com.f19.domain.usecase.search.CreateSearchHistoryUseCase
 import com.f19.model.request.SearchHistoryRequestHelper
 import com.f19.model.response.BankAccountInfo
+import com.f19.model.response.SearchBankAccountDomainEntity
 import com.f19.search_bank_account_detail.ui.state.SearchBankAccountDetailState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -24,14 +25,14 @@ class SearchBankAccountDetailScreenViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SearchBankAccountDetailState())
     val state = _uiState.asStateFlow()
 
-    fun init(bankAccountInfo: BankAccountInfo?) {
+    fun init(bankAccountInfo: SearchBankAccountDomainEntity.BankAccountInfoDomainEntity?) {
         bankAccountInfo?.let { info ->
             _uiState.update { it.copy(bankAccountInfo = info) }
             saveBankAccountToHistory(info)
         }
     }
 
-    private fun saveBankAccountToHistory(bankAccountInfo: BankAccountInfo) {
+    private fun saveBankAccountToHistory(bankAccountInfo: SearchBankAccountDomainEntity.BankAccountInfoDomainEntity) {
         viewModelScope.launch {
             _uiState.update { it.copy(isSavingHistory = true, errorMessage = null, successMessage = null) }
 
