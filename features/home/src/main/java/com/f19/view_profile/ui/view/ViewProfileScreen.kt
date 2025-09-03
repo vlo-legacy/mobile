@@ -1,6 +1,7 @@
 package com.f19.view_profile.ui.view
 
 import android.util.Log
+import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -54,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -89,7 +91,7 @@ fun ViewProfileScreen(
     viewModel: ViewProfileScreenViewModel,
     phoneNumber: String = "",
     fromDialog: Boolean = false,
-    snackbarViewModel: AppSnackbarViewModel,
+//    snackbarViewModel: AppSnackbarViewModel,
 ) {
 
     LaunchedEffect(phoneNumber) {
@@ -99,6 +101,8 @@ fun ViewProfileScreen(
     }
 
     val state by viewModel.state.collectAsState()
+
+    val context = LocalContext.current
 
     // Sử dụng derivedStateOf để chỉ trigger khi message thực sự thay đổi
     val successMessage by remember {
@@ -115,18 +119,21 @@ fun ViewProfileScreen(
 
     LaunchedEffect(key1 = successMessage) {
         successMessage?.let { success ->
-            snackbarViewModel.showSuccess(
-                message = success,
-            )
+//            snackbarViewModel.showSuccess(
+//                message = success,
+//            )
+            Toast.makeText(context, success, Toast.LENGTH_SHORT).show()
+
             viewModel.clearMessage()
         }
     }
 
     LaunchedEffect(key1 = errorMessage) {
         errorMessage?.let { errMsg ->
-            snackbarViewModel.showError(
-                message = errMsg,
-            )
+//            snackbarViewModel.showError(
+//                message = errMsg,
+//            )
+            Toast.makeText(context, errMsg, Toast.LENGTH_SHORT).show()
             viewModel.clearMessage()
         }
     }

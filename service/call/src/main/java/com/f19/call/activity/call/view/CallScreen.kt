@@ -1,7 +1,9 @@
 package com.f19.call.activity.call.view
 
+import android.app.PictureInPictureParams
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -53,10 +55,13 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat.startActivity
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
+import com.f19.call.activity.call.CallActivity
 //import coil.compose.AsyncImage
 import com.f19.call.activity.call.state.CallState
 import com.f19.call.activity.call.state.CallUiState
@@ -64,6 +69,7 @@ import com.f19.call.activity.call.view.components.CallActionsBar
 import com.f19.call.activity.call.view.components.CallDragHandle
 import com.f19.call.activity.call.view.components.DragToConfirmCallButton
 import com.f19.call.activity.call.viewmodel.CallViewModel
+import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
 import com.f19.call.extensions.getDisplayText
 import com.f19.call.extensions.getFormattedDuration
 import com.f19.common.constants.Destination
@@ -71,6 +77,7 @@ import com.f19.common.constants.Destination
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.ripplingIcon.RipplingIcon
 import com.f19.resource.R
+
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import fzPoppins
 import kotlinx.coroutines.delay
@@ -197,26 +204,17 @@ fun CallScreen(
                                 // Lấy số điện thoại từ contact
                                 val phoneNumber = state.contact?.number ?: ""
                                 if (phoneNumber.isNotEmpty()) {
-                                    try {
-                                        val deepLinkUri =
-                                            "vlo_app://${Destination.ViewProfile.path}/$phoneNumber/true"
-                                        val intent = Intent(
-                                            Intent.ACTION_VIEW,
-                                            Uri.parse(deepLinkUri)
-                                        ).apply {
-                                            setPackage(context.packageName)
-                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                            // Thêm flag để đảm bảo hoạt động từ PiP mode
-                                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                                        }
-                                        context.startActivity(intent)
-                                        Log.d("CallScreen", "Navigating to profile: $deepLinkUri")
-                                    } catch (e: Exception) {
-                                        Log.e(
-                                            "CallScreen",
-                                            "Failed to navigate to profile: ${e.message}"
-                                        )
+                                    // Mở ViewProfileActivity - CallActivity sẽ tự động vào PiP mode trong onPause()
+                                    val intent = Intent().apply {
+                                        setClassName(context.packageName, "com.f19.view_profile.ui.view.ViewProfileActivity")
+                                        putExtra("phone_number", phoneNumber)
+                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                                     }
+                                    context.startActivity(intent)
+                                    
+                                    // Thử vào PiP mode ngay lập tức
+                                    val activity = context as? CallActivity
+                                    activity?.enterPictureInPictureMode()
                                 } else {
                                     Log.w("CallScreen", "Phone number is empty, cannot navigate")
                                 }

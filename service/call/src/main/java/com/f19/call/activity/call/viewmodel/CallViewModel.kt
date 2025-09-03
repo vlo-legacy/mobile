@@ -52,6 +52,15 @@ class CallViewModel @Inject constructor(
     
     private val _eventEnterPiP = MutableSharedFlow<Unit>()
     val eventEnterPiP = _eventEnterPiP.asSharedFlow()
+    
+    // Flag để theo dõi việc user đã yêu cầu PiP mode
+    private var _userRequestedPiP = MutableStateFlow(false)
+    val userRequestedPiP = _userRequestedPiP.asStateFlow()
+
+    // Flag để theo dõi việc user đang xem profile
+    private var _isViewingProfile = MutableStateFlow(false)
+    val isViewingProfile = _isViewingProfile.asStateFlow()
+
 
     var onEnableProximity: (() -> Unit)? = null
     var onDisableProximity: (() -> Unit)? = null
@@ -259,7 +268,43 @@ class CallViewModel @Inject constructor(
      * Yêu cầu CallActivity vào PiP mode
      */
     fun enterPiPMode() {
-        // Gửi event để CallActivity biết cần vào PiP mode
-        _eventEnterPiP.tryEmit(Unit)
+        Log.d("CallViewModel", "Request to enter PiP mode - current call state: ${_state.value.callState}")
+        // Chỉ gửi event nếu cuộc gọi vẫn đang hoạt động
+        if (_state.value.callState != CallState.DISCONNECTED) {
+            _userRequestedPiP.value = true
+            Log.d("CallViewModel", "Setting userRequestedPiP flag to true")
+            _eventEnterPiP.tryEmit(Unit)
+            Log.d("CallViewModel", "Emitted PiP event")
+        } else {
+            Log.w("CallViewModel", "Cannot enter PiP mode - call already ended")
+        }
     }
+    
+    /**
+     * Yêu cầu CallActivity vào PiP mode khi navigate đến ViewProfile
+     */
+    fun enterPiPModeForNavigation() {
+        Log.d("CallViewModel", "Request to enter PiP mode for navigation to ViewProfile")
+        Log.d("CallViewModel", "Current call state: ${_state.value.callState}")
+        _isViewingProfile.value = true // Đánh dấu user đang xem profile
+        enterPiPMode()
+    }
+    
+    /**
+     * Reset flag khi PiP mode đã được kích hoạt
+     */
+    fun resetUserRequestedPiP() {
+        Log.d("CallViewModel", "Resetting userRequestedPiP flag to false")
+        _userRequestedPiP.value = false
+    }
+    
+    /**
+     * Reset flag khi user thoát khỏi profile
+     */
+    fun resetViewingProfile() {
+        Log.d("CallViewModel", "Resetting isViewingProfile flag to false")
+        _isViewingProfile.value = false
+    }
+    
+
 }

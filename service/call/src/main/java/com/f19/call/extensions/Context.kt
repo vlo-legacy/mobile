@@ -635,3 +635,7 @@ fun Context.openOnGoogleSearch(queryString: String) {
     intent.data = "https://www.google.com/search?q=$queryString".toUri()
     startActivity(intent)
 }
+
+fun Context.showToast(message: String, duration: Int = Toast.LENGTH_SHORT) {
+    Toast.makeText(this, message, duration).show()
+}

@@ -20,6 +20,6 @@ fun ViewProfileRouter(
         navController = navController,
         phoneNumber = phoneNumber,
         fromDialog = fromDialog,
-                snackbarViewModel=snackbarViewModel
+//                snackbarViewModel=snackbarViewModel
     )
 }
