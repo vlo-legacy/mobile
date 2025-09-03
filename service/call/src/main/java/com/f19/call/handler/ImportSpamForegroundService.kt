@@ -514,8 +514,8 @@ class ImportSpamForegroundService : Service() {
             }
             
             // Check if string contains expected delimiters
-            if (!spamString.contains("|") || !spamString.contains(";")) {
-                Log.w("SpamListImporter", "Spam string missing required delimiters (| or ;)")
+            if (!spamString.contains("|")) {
+                Log.w("SpamListImporter", "Spam string missing required delimiters |")
                 return false
             }
             
