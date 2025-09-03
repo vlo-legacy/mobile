@@ -7,7 +7,7 @@ data class ConversationState(
     val hasSmsPermission: Boolean = false,
     val allConversations: List<ConversationData> = emptyList(),
     val conversations: List<ConversationData> = emptyList(),
-    val isLoading: Boolean = false,
+    val isLoading: Boolean = true,
     val error: String? = null,
     val selectedSeg: Seg = Seg.INBOX,
     val selectionMode: Boolean = false,
