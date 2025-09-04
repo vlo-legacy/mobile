@@ -1,7 +1,5 @@
 package com.f19.network
 
-import com.google.gson.Gson
-import com.f19.network.mapping.toDomainEntity
 import com.f19.model.common.BadRequestException
 import com.f19.model.common.NetworkAuthenticationException
 import com.f19.model.common.NetworkException
@@ -13,6 +11,8 @@ import com.f19.model.common.ReachLimitException
 import com.f19.model.common.RequestTimeoutException
 import com.f19.model.common.Resource
 import com.f19.model.common.UnknownException
+import com.f19.network.mapping.toDomainEntity
+import com.google.gson.Gson
 import okhttp3.Request
 import okhttp3.ResponseBody
 import okio.IOException
@@ -118,14 +118,19 @@ class CallAdapterFactory private constructor(private val gson: Gson) : CallAdapt
                     val code = response.code()
                     val errorBody = response.errorBody()?.string().orEmpty()
 
-                    if (response.isSuccessful && (response.body() != null || code == 204)) {
-                        callback.onResponse(
-                            this@ResourceCall, Response.success(
-                                Resource.success(
-                                    body!!
-                                )
+                    if (response.isSuccessful) {
+                        if (code == 204) {
+                            callback.onResponse(
+                                this@ResourceCall,
+                                Response.success(Resource.success(Unit as S))
                             )
-                        )
+                        }
+                        if (body != null) {
+                            callback.onResponse(
+                                this@ResourceCall,
+                                Response.success(Resource.success(body))
+                            )
+                        }
                     } else {
                         val error: BaseErrorResponse? = try {
                             gson.fromJson(errorBody, BaseErrorResponse::class.java)

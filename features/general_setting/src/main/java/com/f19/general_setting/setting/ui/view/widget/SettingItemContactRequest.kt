@@ -28,7 +28,7 @@ import com.f19.model.response.ContactRequestData
 import fzPoppins
 
 @Composable
-fun SettingItemContactRequest(label: String, iconRes: Int,data:ContactRequestData?, onClick: () -> Unit,) {
+fun SettingItemContactRequest(label: String, iconRes: Int, totalRequest: Long, onClick: () -> Unit,) {
     Column {
         Row(
             modifier = Modifier
@@ -61,7 +61,7 @@ fun SettingItemContactRequest(label: String, iconRes: Int,data:ContactRequestDat
                     color = Color(0xFF333333)
                 )
             )
-            if(data?.total != 0L){
+            if(totalRequest > 0L){
                 Box(
                     modifier = Modifier
                         .size(24.dp)
@@ -69,7 +69,7 @@ fun SettingItemContactRequest(label: String, iconRes: Int,data:ContactRequestDat
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = data?.total.toString(),
+                        text = totalRequest.toString(),
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold

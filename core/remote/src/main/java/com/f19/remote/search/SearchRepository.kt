@@ -9,16 +9,14 @@ import com.f19.model.request.SearchHotlineRequest
 import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.model.response.BusinessTaxDetailResponse
-import com.f19.model.response.CreateSearchHistoryResponse
-import com.f19.model.response.PersonalTaxDetailResponse
-import com.f19.model.response.SearchHistoryResponse
-import com.f19.model.response.GetContactRequestResponse
-import com.f19.model.response.ContactRequestActionResponse
-import com.f19.model.response.GetContactHistoryRequestResponse
+import com.f19.model.response.GetContactHistoryRequestDomainEntity
+import com.f19.model.response.GetContactRequestDomainEntity
 import com.f19.model.response.GetProfilesBasicInfoResponse
+import com.f19.model.response.PersonalTaxDetailResponse
 import com.f19.model.response.SearchAllDomainEntity
 import com.f19.model.response.SearchBankAccountDomainEntity
 import com.f19.model.response.SearchBusinessTaxDomainEntity
+import com.f19.model.response.SearchHistoryResponse
 import com.f19.model.response.SearchHotlineDomainEntity
 import com.f19.model.response.SearchPersonalTaxDomainEntity
 import com.f19.model.response.SearchPhoneNumberDomainEntity
@@ -38,72 +36,72 @@ interface SearchRepository {
     ): Resource<SearchBankAccountDomainEntity>
 
     suspend fun getSearchHistories(
-        request: SearchHistoryRequest
+        request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse>
 
     suspend fun getProfileSearchHistories(
-        request: SearchHistoryRequest
+        request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse>
 
     suspend fun getBankAccountSearchHistories(
-        request: SearchHistoryRequest
+        request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse>
 
     suspend fun getPersonalTaxSearchHistories(
-        request: SearchHistoryRequest
+        request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse>
 
     suspend fun getBusinessTaxSearchHistories(
-        request: SearchHistoryRequest
+        request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse>
 
     suspend fun getHotlineSearchHistories(
-        request: SearchHistoryRequest
+        request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse>
 
     suspend fun searchPersonalTax(
-        request: SearchPersonalTaxRequest
+        request: SearchPersonalTaxRequest,
     ): Resource<SearchPersonalTaxDomainEntity>
 
     suspend fun searchBusinessTax(
-        request: SearchBusinessTaxRequest
+        request: SearchBusinessTaxRequest,
     ): Resource<SearchBusinessTaxDomainEntity>
 
     suspend fun getPersonalTaxById(
-        id: String
+        id: String,
     ): PersonalTaxDetailResponse
 
     suspend fun getBusinessTaxById(
-        id: String
+        id: String,
     ): BusinessTaxDetailResponse
 
     suspend fun searchHotlines(
-        request: SearchHotlineRequest
+        request: SearchHotlineRequest,
     ): Resource<SearchHotlineDomainEntity>
 
     suspend fun createSearchHistory(
-        request: CreateSearchHistoryRequest
-    ): CreateSearchHistoryResponse
+        request: CreateSearchHistoryRequest,
+    ): Resource<Unit>
 
     suspend fun getContactRequest(
         page: Int,
-        size: Int
-    ): GetContactRequestResponse
+        size: Int,
+    ): Resource<GetContactRequestDomainEntity>
 
     suspend fun getContactHistoryRequest(
         page: Int,
-        size: Int
-    ): GetContactHistoryRequestResponse
+        size: Int,
+    ): Resource<GetContactHistoryRequestDomainEntity>
 
-    suspend fun sendContactRequest(targetId: String): ContactRequestActionResponse
+    suspend fun sendContactRequest(targetId: String): Resource<Unit>
 
-    suspend fun cancelContactRequest(targetId: String): ContactRequestActionResponse
+    suspend fun cancelContactRequest(targetId: String): Resource<Unit>
 
-    suspend fun rejectContactRequest(requestId: String): ContactRequestActionResponse
+    suspend fun rejectContactRequest(requestId: String): Resource<Unit>
 
-    suspend fun acceptContactRequest(requestId: String): ContactRequestActionResponse
+    suspend fun acceptContactRequest(requestId: String): Resource<Unit>
 
-    suspend fun getProfilesBasicInfo(phoneNumbers: List<String>): GetProfilesBasicInfoResponse
+    suspend fun getProfilesBasicInfo(phoneNumbers: List<String>): Resource<GetProfilesBasicInfoResponse>
 
-    suspend fun deleteAllSearchHistories()
+    suspend fun deleteAllSearchHistories(): Resource<Unit>
 }

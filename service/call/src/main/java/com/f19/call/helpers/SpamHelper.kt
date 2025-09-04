@@ -338,7 +338,7 @@ class SpamHelper(
                     result = TierResult(isBlocked = false, isSpam = false, reason = "Not found in API", blockContact = null)
                 }
             }.onError { error ->
-                Log.w("SpamHelper", "API call failed: ${error.error?.error}")
+                Log.w("SpamHelper", "API call failed: ${error.error?.errorMsg}")
                 result = TierResult(isBlocked = false, isSpam = false, reason = "API error", blockContact = null)
             }
 

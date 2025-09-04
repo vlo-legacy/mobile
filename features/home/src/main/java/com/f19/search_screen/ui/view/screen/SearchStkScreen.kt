@@ -40,6 +40,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.f19.designsystem.components.encode.decodeUrl
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.model.response.SearchHistoryItem
 import com.f19.model.response.getBankAccountMetadata
 import com.f19.resource.R
@@ -121,9 +122,8 @@ fun SearchStkScreen(
                             .height(56.dp)
                             .clip(RoundedCornerShape(100.dp))
                             .background(Color(0xFFD0FECF))
-                            .clickable {
-                                onSearchStk()
-                            }
+                            .clickable(onClick = onSearchStk)
+                            .outsideClickHideKeyboard()
                             .padding(horizontal = 16.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {

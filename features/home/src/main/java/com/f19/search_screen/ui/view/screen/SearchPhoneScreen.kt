@@ -36,6 +36,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
@@ -146,9 +147,8 @@ fun SearchPhoneScreen(
                                 .height(56.dp)
                                 .clip(RoundedCornerShape(100.dp))
                                 .background(Color(0xFFD0FECF))
-                                .clickable {
-                                    onSearchPhone()
-                                }
+                                .clickable(onClick = onSearchPhone)
+                                .outsideClickHideKeyboard()
                                 .padding(horizontal = 16.dp),
                             contentAlignment = Alignment.CenterStart
                         ) {
