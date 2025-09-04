@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.viewModels
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -23,7 +24,6 @@ class ViewProfileActivity : ComponentActivity() {
 
     companion object {
         private const val EXTRA_PHONE_NUMBER = "EXTRA_PHONE_NUMBER"
-        const val ACTION_VIEW_PROFILE = "com.f19.action.VIEW_PROFILE"
 
         fun start(context: Context, phoneNumber: String) {
             val intent = Intent(context, ViewProfileActivity::class.java).apply {
@@ -38,7 +38,7 @@ class ViewProfileActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        Log.d("TaskCheck", "${this::class.java.simpleName} taskId=$taskId")
         val phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER)
 
         setContent {
@@ -48,7 +48,9 @@ class ViewProfileActivity : ComponentActivity() {
                     ViewProfileScreen(
                         navController = navController,
                         viewModel = viewProfileScreenViewModel,
-                        phoneNumber = phoneNumber ?: ""
+                        phoneNumber = phoneNumber ?: "",
+                        fromDialog = true, // ViewProfileActivity luôn được coi là từ dialog
+                        isInActivity = true // Đang chạy trong ViewProfileActivity
                     )
                 }
             }

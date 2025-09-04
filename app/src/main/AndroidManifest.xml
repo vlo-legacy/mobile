@@ -150,7 +150,7 @@
             android:name="com.f19.view_profile.ui.view.ViewProfileActivity"
             android:exported="true"
             android:launchMode="singleTop"
-            android:taskAffinity="com.f19.view_profile"
+            android:parentActivityName="com.f19.truecaller.MainActivity"
             android:allowTaskReparenting="true">
             <intent-filter android:priority="1000">
                 <action android:name="com.f19.action.VIEW_PROFILE" />
@@ -164,6 +164,7 @@
             android:exported="false"
             android:label="Ongoing Call"
             android:launchMode="singleTask"
+            android:taskAffinity="com.f19.call.activity"
             android:turnScreenOn="true"
             android:screenOrientation="portrait"
             android:showOnLockScreen="true"

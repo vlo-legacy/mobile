@@ -86,6 +86,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun CallScreen(
     viewModel: CallViewModel,
+    onOpenProfile: (String) -> Unit,
 ) {
     val state by viewModel.state.collectAsState()
     val uiController = rememberSystemUiController()
@@ -193,7 +194,7 @@ fun CallScreen(
                         )
                         Spacer(modifier = Modifier.height(38.dp))
                     }
-                    if (state.callState == CallState.ACTIVE || state.callState == CallState.CONNECTING) {
+                    if (state.callState == CallState.ACTIVE || state.callState == CallState.CONNECTING||state.callState == CallState.RINGING) {
                         Spacer(modifier = Modifier.height(53.dp))
                         GradientButton(
                             text = "Xem hồ sơ",
@@ -202,22 +203,25 @@ fun CallScreen(
                             ),
                             onClick = {
                                 // Lấy số điện thoại từ contact
-                                val phoneNumber = state.contact?.number ?: ""
-                                if (phoneNumber.isNotEmpty()) {
-                                    // Mở ViewProfileActivity - CallActivity sẽ tự động vào PiP mode trong onPause()
-                                    val intent = Intent().apply {
-                                        setClassName(context.packageName, "com.f19.view_profile.ui.view.ViewProfileActivity")
-                                        putExtra("phone_number", phoneNumber)
-                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                                    }
-                                    context.startActivity(intent)
-                                    
-                                    // Thử vào PiP mode ngay lập tức
-                                    val activity = context as? CallActivity
-                                    activity?.enterPictureInPictureMode()
-                                } else {
-                                    Log.w("CallScreen", "Phone number is empty, cannot navigate")
-                                }
+//                                val phoneNumber = state.contact?.number ?: ""
+//                                if (phoneNumber.isNotEmpty()) {
+//                                    // Mở ViewProfileActivity - CallActivity sẽ tự động vào PiP mode trong onPause()
+//                                    val intent = Intent().apply {
+//                                        setClassName(context.packageName, "com.f19.view_profile.ui.view.ViewProfileActivity")
+//                                        putExtra("phone_number", phoneNumber)
+////                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+//                                    }
+//                                    context.startActivity(intent)
+//
+//                                    // Thử vào PiP mode ngay lập tức
+//                                    val activity = context as? CallActivity
+//                                    activity?.enterPictureInPictureMode()
+//                                } else {
+//                                    Log.w("CallScreen", "Phone number is empty, cannot navigate")
+//                                }
+
+                                val phone = state.contact?.number ?: return@GradientButton
+                                onOpenProfile(phone)
                             },
                             modifier = Modifier
                                 .width(104.dp)

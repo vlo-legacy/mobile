@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.app.PictureInPictureParams
 import android.app.RemoteAction
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -66,6 +67,29 @@ class CallActivity : ComponentActivity() {
 
     private val callViewModel: CallViewModel by viewModels()
 
+    private var pendingOpenProfileNumber: String? = null
+
+    fun openProfileAfterPiP(phoneNumber: String) {
+        // Lưu pending, vào PiP trước
+        pendingOpenProfileNumber = phoneNumber
+        if (isInPictureInPictureMode) {
+            startViewProfile(phoneNumber)
+            pendingOpenProfileNumber = null
+        } else {
+            enterPictureInPictureMode() // KHÔNG start activity tại đây
+        }
+    }
+
+    private fun startViewProfile(phoneNumber: String) {
+        // Sử dụng NEW_TASK để ViewProfileActivity chạy trong task chính của app
+        val intent = Intent().apply {
+            component = ComponentName(packageName, "com.f19.view_profile.ui.view.ViewProfileActivity")
+            putExtra("phone_number", phoneNumber)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        startActivity(intent)
+    }
+
     private val pipActionsReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             Log.d("CallActivityLog", "PiP action received: ${intent?.action}")
@@ -109,7 +133,7 @@ class CallActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        Log.d("TaskCheck", "${this::class.java.simpleName} taskId=$taskId")
         if (CallManager.getPhoneState() == NoCall) {
             finish()
             return
@@ -133,7 +157,8 @@ class CallActivity : ComponentActivity() {
             TrueCallerAppTheme {
                 Box(modifier = Modifier.fillMaxSize()) {
                     CallScreen(
-                        viewModel = callViewModel
+                        viewModel = callViewModel,
+                        onOpenProfile ={ phone -> openProfileAfterPiP(phone) }
                     )
                 }
             }
@@ -434,23 +459,6 @@ class CallActivity : ComponentActivity() {
         }
     }
 
-    /**
-     * Thoát khỏi PiP mode và quay lại app
-     */
-    private fun exitPiPAndReturnToApp() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode) {
-            try {
-                // Thoát PiP mode và quay lại app
-                moveTaskToBack(false)
-                Log.d("CallActivityLog", "Exited PiP mode and returned to app")
-            } catch (e: Exception) {
-                Log.e("CallActivityLog", "Failed to exit PiP mode: ${e.message}")
-                // Fallback: finish activity
-                finish()
-            }
-        }
-    }
-
     override fun onPictureInPictureModeChanged(
         isInPictureInPictureMode: Boolean,
         newConfig: android.content.res.Configuration
@@ -464,6 +472,13 @@ class CallActivity : ComponentActivity() {
             updatePipActions()
             // Không mở ViewProfileActivity ở đây, để CallActivity vẫn hiển thị trong PiP
             // ViewProfileActivity sẽ được mở từ CallScreen khi user click vào profile
+
+            window.decorView.post {
+                pendingOpenProfileNumber?.let { number ->
+                    startViewProfile(number)
+                    pendingOpenProfileNumber = null
+                }
+            }
         }
 
         // Thoát khỏi PiP mode nếu cuộc gọi đã kết thúc

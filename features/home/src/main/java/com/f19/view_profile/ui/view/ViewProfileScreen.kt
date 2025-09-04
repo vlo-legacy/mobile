@@ -57,6 +57,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -91,6 +93,7 @@ fun ViewProfileScreen(
     viewModel: ViewProfileScreenViewModel,
     phoneNumber: String = "",
     fromDialog: Boolean = false,
+    isInActivity: Boolean = false, // Thêm parameter để biết đang chạy trong activity
 //    snackbarViewModel: AppSnackbarViewModel,
 ) {
 
@@ -103,6 +106,30 @@ fun ViewProfileScreen(
     val state by viewModel.state.collectAsState()
 
     val context = LocalContext.current
+
+    // Xử lý back navigation cho nút back của hệ thống
+    BackHandler {
+        if (isInActivity) {
+            // Nếu đang chạy trong ViewProfileActivity, finish activity một cách an toàn
+            val activity = context as? android.app.Activity
+            try {
+                if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
+                    activity.finish()
+                }
+            } catch (e: Exception) {
+                Log.e("ViewProfileScreen", "Error finishing activity in BackHandler: ${e.message}")
+            }
+        } else {
+            // Nếu đang chạy trong navigation graph, sử dụng navigation
+            if (fromDialog) {
+                navController.navigate(NavRoute.HomeRoute.route) {
+                    popUpTo(0) { inclusive = true }
+                }
+            } else {
+                navController.navigateUp()
+            }
+        }
+    }
 
     // Sử dụng derivedStateOf để chỉ trigger khi message thực sự thay đổi
     val successMessage by remember {
@@ -257,15 +284,26 @@ fun ViewProfileScreen(
 //                        )
 //                    }
                         IconButton(onClick = {
-                            if (fromDialog) {
-                                Log.d("HIASS AEM", fromDialog.toString())
-                                navController.navigate(NavRoute.HomeRoute.route) {
-                                    popUpTo(0) { inclusive = true }
+                            Log.d("HIASS AEM", "fromDialog: $fromDialog, isInActivity: $isInActivity")
+                            if (isInActivity) {
+                                // Nếu đang chạy trong ViewProfileActivity, finish activity một cách an toàn
+                                val activity = context as? android.app.Activity
+                                try {
+                                    if (activity != null && !activity.isFinishing && !activity.isDestroyed) {
+                                        activity.finish()
+                                    }
+                                } catch (e: Exception) {
+                                    Log.e("ViewProfileScreen", "Error finishing activity: ${e.message}")
                                 }
                             } else {
-                                Log.d("HIASS AEM popBackStack", fromDialog.toString())
-                                // Nếu không, back bình thường
-                                navController.navigateUp()
+                                // Nếu đang chạy trong navigation graph, sử dụng navigation
+                                if (fromDialog) {
+                                    navController.navigate(NavRoute.HomeRoute.route) {
+                                        popUpTo(0) { inclusive = true }
+                                    }
+                                } else {
+                                    navController.navigateUp()
+                                }
                             }
                         }) {
                             Icon(

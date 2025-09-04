@@ -20,6 +20,7 @@ fun ViewProfileRouter(
         navController = navController,
         phoneNumber = phoneNumber,
         fromDialog = fromDialog,
+        isInActivity = false, // Đang chạy trong navigation graph
 //                snackbarViewModel=snackbarViewModel
     )
 }
