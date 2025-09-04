@@ -35,7 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.f19.model.response.TaxSearchHistoryItem
+import com.f19.model.response.SearchHistoryItem
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.SearchDetailInfo
@@ -54,8 +54,8 @@ fun SearchAllScreen(
     onDetailProfile: (SearchDetailInfo?) -> Unit,
     onDetailHotline: (SearchDetailInfo?) -> Unit = {},
     onDetailBank: (SearchDetailInfo?) -> Unit = {},
-    onTaxPersonalHistoryDetail: (TaxSearchHistoryItem?) -> Unit = {},
-    onTaxBusinessHistoryDetail: (TaxSearchHistoryItem?) -> Unit = {},
+    onTaxPersonalHistoryDetail: (SearchHistoryItem?) -> Unit = {},
+    onTaxBusinessHistoryDetail: (SearchHistoryItem?) -> Unit = {},
     onDetailToViewProfile: (String) -> Unit,
     onDetailSms: (Long) -> Unit = {},
     onDetailTaxPersonal: (SearchDetailInfo?) -> Unit = {},
@@ -253,8 +253,7 @@ fun SearchAllScreen(
                             )
                         }
                     }
-                }
-                else
+                } else
                     NoSearchBox()
             }
 

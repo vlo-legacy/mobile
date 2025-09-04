@@ -40,7 +40,6 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.f19.designsystem.components.encode.decodeUrl
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
-import com.f19.model.response.BankAccountInfo
 import com.f19.model.response.SearchHistoryItem
 import com.f19.model.response.getBankAccountMetadata
 import com.f19.resource.R
@@ -189,14 +188,16 @@ fun StkCardHistory(onDetail: (SearchDetailInfo?) -> Unit, bankAccount: SearchHis
             .height(64.dp).clickable{
                 // Lấy BankAccountInfo từ metadata
                 val bankInfo = bankAccount.getBankAccountMetadata()
-                onDetail(SearchDetailInfo.BankAccountDetail(bankInfo?.data))
+                bankInfo?.let {
+                    onDetail(SearchDetailInfo.BankAccountDetail(bankInfo.data))
+                }
             },
     ){
         Column {
             Row(){
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data("$BackEndUrl${decodeUrl("/v1/file?filePath=bank/tcb.png")}")
+                        .data(bankAccount.getBankAccountMetadata()?.data?.bank_image_url)
                         .crossfade(true)
                         .build(),
                     contentDescription = "Ngân hàng",

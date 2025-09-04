@@ -23,7 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.f19.model.response.HotlineInfo
+import com.f19.model.response.SearchHotlineDomainEntity
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.SearchDetailInfo
@@ -190,12 +190,12 @@ fun SearchHotlineScreen(
 
 @Composable
 fun HotlineSearchResultItem(
-    hotline: HotlineInfo,
+    hotline: SearchHotlineDomainEntity.HotlineInfoDomainEntity,
     onItemClick: () -> Unit
 ) {
-    val avatarColor = getHotlineAvatarColor(hotline.name ?: "")
-    val displayName = hotline.name ?: "Không có tên"
-    val phoneNumber = hotline.number ?: "Không có số"
+    val avatarColor = getHotlineAvatarColor(hotline.name)
+    val displayName = hotline.name.ifEmpty { "Không có tên" }
+    val phoneNumber = hotline.number.ifEmpty { "Không có số" }
 
     Row(
         modifier = Modifier
@@ -253,13 +253,13 @@ fun HotlineSearchResultItem(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // Spam score
-                hotline.spam_score?.let { score ->
+                if (hotline.spam_score > 0) {
                     Text(
-                        text = "Spam score: ${String.format("%.2f", score)}",
+                        text = "Spam score: ${String.format("%.2f", hotline.spam_score)}",
                         style = TextStyle(
                             fontSize = 11.sp,
                             fontWeight = FontWeight(400),
-                            color = if (score < 0.1) Color(0xFF4CAF50) else Color(0xFFFF5722)
+                            color = if (hotline.spam_score < 0.1) Color(0xFF4CAF50) else Color(0xFFFF5722)
                         )
                     )
                 }
@@ -267,9 +267,9 @@ fun HotlineSearchResultItem(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 // Phone type
-                hotline.phone_type?.let { type ->
+                if (hotline.phone_type.isNotEmpty()) {
                     Text(
-                        text = when (type) {
+                        text = when (hotline.phone_type) {
                             "1" -> "Cá nhân"
                             "2" -> "Doanh nghiệp"
                             "3" -> "Hotline"
@@ -286,8 +286,8 @@ fun HotlineSearchResultItem(
         }
 
         // Icon hoặc badge
-        hotline.type?.let { type ->
-            if (type == "1") {
+        if (hotline.type.isNotEmpty()) {
+            if (hotline.type == "1") {
                 Box(
                     modifier = Modifier
                         .size(24.dp)

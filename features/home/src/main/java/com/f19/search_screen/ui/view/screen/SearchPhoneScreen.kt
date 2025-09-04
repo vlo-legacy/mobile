@@ -36,7 +36,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.f19.model.response.PhoneNumberInfo
+import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.SearchDetailInfo
@@ -239,7 +239,7 @@ fun SearchPhoneScreen(
 
 @Composable
 fun PhoneResultCard(
-    phoneInfo: PhoneNumberInfo, 
+    phoneInfo: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity, 
     onDetail: (SearchDetailInfo) -> Unit
 ) {
             Box(
@@ -262,7 +262,7 @@ fun PhoneResultCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = phoneInfo.name?.get(0).toString(),
+                    text = phoneInfo.name.take(1),
                     style = TextStyle(
                         fontSize = 22.sp,
                         lineHeight = 16.sp,
@@ -281,7 +281,7 @@ fun PhoneResultCard(
                 modifier = Modifier.weight(1f)
             ) {
                 Text(
-                    text = phoneInfo.name.toString(),
+                    text = phoneInfo.name,
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -292,9 +292,9 @@ fun PhoneResultCard(
                         )
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                phoneInfo.number?.let {
+                if (phoneInfo.number.isNotEmpty()) {
                     Text(
-                        text = it,
+                        text = phoneInfo.number,
                         style = TextStyle(
                             fontSize = 12.sp,
                             lineHeight = 16.sp,
@@ -307,7 +307,7 @@ fun PhoneResultCard(
                 }
             }
 
-            phoneInfo.number?.let {
+            if (phoneInfo.number.isNotEmpty()) {
                 IconButton(
                     onClick = {
 

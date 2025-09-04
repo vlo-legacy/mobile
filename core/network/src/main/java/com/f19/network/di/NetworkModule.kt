@@ -4,6 +4,7 @@ import android.util.Log
 import com.f19.common.BuildConfig
 import com.f19.common.navigation.NavControllerHolder
 import com.f19.common.navigation.NavControllerProvider
+import com.f19.network.CallAdapterFactory
 import com.f19.network.api.AuthInterceptor
 import com.f19.network.api.UnauthorizedInterceptor
 import com.google.gson.Gson
@@ -25,14 +26,8 @@ import okhttp3.logging.HttpLoggingInterceptor
 object NetworkModule {
     @Provides
     @Singleton
-    fun provideNavControllerProvider(): NavControllerProvider {
-        return NavControllerHolder
-    }
-    @Provides
-    @Singleton
     fun provideGson(): Gson {
         return GsonBuilder()
-            .setLenient() // Cho phép parse JSON linh hoạt
             .create()
     }
 
@@ -54,18 +49,12 @@ object NetworkModule {
         }
 
         return OkHttpClient.Builder()
-            .readTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(1, TimeUnit.MINUTES)
             .addInterceptor(authInterceptor)
             .addInterceptor(unauthorizedInterceptor)
             .addInterceptor(loggingInterceptor)
-            .connectTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(1, TimeUnit.MINUTES)
             .build()
-    }
-
-    @Provides
-    @Singleton
-    fun provideConverterFactory(): GsonConverterFactory {
-        return GsonConverterFactory.create()
     }
 
     @Provides
@@ -73,13 +62,13 @@ object NetworkModule {
     fun provideRetrofit(
         baseUrl: String,
         okHttpClient: OkHttpClient,
-        gsonConverterFactory: GsonConverterFactory
+        gson: Gson,
     ): Retrofit {
         return Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(okHttpClient)
-            .addConverterFactory(ScalarsConverterFactory.create()) // Thêm converter cho String responses
-            .addConverterFactory(gsonConverterFactory)
+            .addConverterFactory(GsonConverterFactory.create(gson))
+            .addCallAdapterFactory(CallAdapterFactory(gson))
             .build()
     }
 }

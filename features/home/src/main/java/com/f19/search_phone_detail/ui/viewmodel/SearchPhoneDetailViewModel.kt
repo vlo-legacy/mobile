@@ -32,6 +32,7 @@ import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.SearchHistoryRequestHelper
 import com.f19.model.response.PhoneNumberInfo
+import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.search_phone_detail.ui.state.SearchPhoneDetailState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -63,11 +64,11 @@ class SearchPhoneDetailViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(SearchPhoneDetailState())
     val state = _uiState.asStateFlow()
 
-    fun init(phoneInfo: PhoneNumberInfo?) {
+    fun init(phoneInfo: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity?) {
         phoneInfo?.let { info ->
             _uiState.update { it.copy(phoneInfo = info) }
-            if(info.number==null) {
-                getProfileByUserId(info.user_id.toString())
+            if(info.number.isBlank()) {
+                getProfileByUserId(info.user_id)
             }
             else{
                 savePhoneNumberToHistory(info)
@@ -127,7 +128,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
         }
     }
 
-    private fun savePhoneNumberToHistory(phoneNumberInfo: PhoneNumberInfo) {
+    private fun savePhoneNumberToHistory(phoneNumberInfo: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity) {
         viewModelScope.launch {
             _uiState.update { it.copy(errorMessage = null, successMessage = null) }
 

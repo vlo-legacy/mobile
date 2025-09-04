@@ -41,6 +41,7 @@ import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.call_ui_handle.view.widget.SimSelectionDialog
 import com.f19.model.response.PhoneNumberInfo
+import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.search_phone_detail.ui.viewmodel.SearchPhoneDetailViewModel
 import com.f19.resource.R
 import com.f19.search_phone_detail.ui.components.RequestContactCard
@@ -53,7 +54,7 @@ import fzPoppins
 fun SearchPhoneDetailScreen(
     navController: NavController,
     viewModel: SearchPhoneDetailViewModel,
-    phoneInfo: PhoneNumberInfo? = null
+    phoneInfo: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity?
 ) {
 
     LaunchedEffect(phoneInfo) {
