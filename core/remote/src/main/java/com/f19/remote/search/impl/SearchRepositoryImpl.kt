@@ -11,15 +11,12 @@ import com.f19.model.request.SearchHotlineRequest
 import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.model.request.SendContactRequestRequest
-import com.f19.model.response.BusinessTaxDetailResponse
-import com.f19.model.response.GetProfilesBasicInfoResponse
-import com.f19.model.response.PersonalTaxDetailResponse
+import com.f19.model.response.BusinessTaxInfoDomainEntity
+import com.f19.model.response.PersonalTaxInfoDomainEntity
 import com.f19.model.response.SearchAllDomainEntity
 import com.f19.model.response.SearchBankAccountDomainEntity
-import com.f19.model.response.SearchBusinessTaxDomainEntity
 import com.f19.model.response.SearchHistoryResponse
 import com.f19.model.response.SearchHotlineDomainEntity
-import com.f19.model.response.SearchPersonalTaxDomainEntity
 import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.SearchApi
@@ -80,21 +77,17 @@ class SearchRepositoryImpl @Inject constructor(
         return searchApi.getHotlineSearchHistories(request.toQueryMap())
     }
 
-    override suspend fun searchPersonalTax(request: SearchPersonalTaxRequest): Resource<SearchPersonalTaxDomainEntity> {
-        return searchApi.searchPersonalTax(request.toQueryMap()).map { it.toDomainEntity() }
-    }
+    override suspend fun searchPersonalTax(request: SearchPersonalTaxRequest) =
+        searchApi.searchPersonalTax(request.toQueryMap()).map { it.toDomainEntity() }
 
-    override suspend fun searchBusinessTax(request: SearchBusinessTaxRequest): Resource<SearchBusinessTaxDomainEntity> {
-        return searchApi.searchBusinessTax(request.toQueryMap()).map { it.toDomainEntity() }
-    }
+    override suspend fun searchBusinessTax(request: SearchBusinessTaxRequest) =
+        searchApi.searchBusinessTax(request.toQueryMap()).map { it.toDomainEntity() }
 
-    override suspend fun getPersonalTaxById(id: String): PersonalTaxDetailResponse {
-        return searchApi.getPersonalTaxById(id)
-    }
+    override suspend fun getPersonalTaxById(id: String) =
+        searchApi.getPersonalTaxById(id).map { it.data?.toDomainEntity() ?: PersonalTaxInfoDomainEntity() }
 
-    override suspend fun getBusinessTaxById(id: String): BusinessTaxDetailResponse {
-        return searchApi.getBusinessTaxById(id)
-    }
+    override suspend fun getBusinessTaxById(id: String) =
+        searchApi.getBusinessTaxById(id).map { it.data?.toDomainEntity() ?: BusinessTaxInfoDomainEntity() }
 
     override suspend fun searchHotlines(request: SearchHotlineRequest): Resource<SearchHotlineDomainEntity> {
         return searchApi.searchHotlines(request.toQueryMap()).map { it.toDomainEntity() }

@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -52,6 +53,7 @@ fun SearchPersonalTaxCodeScreen(
     onHistoryDetail: (SearchHistoryItem?) -> Unit = {},
     onSearchPersonalTaxCode: () -> Unit,
 ) {
+    val keyboardManager = LocalSoftwareKeyboardController.current
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -118,8 +120,10 @@ fun SearchPersonalTaxCodeScreen(
                             .height(56.dp)
                             .clip(RoundedCornerShape(100.dp))
                             .background(Color(0xFFD0FECF))
-                            .clickable(onClick = onSearchPersonalTaxCode)
-                            .outsideClickHideKeyboard()
+                            .clickable{
+                                keyboardManager?.hide()
+                                onSearchPersonalTaxCode()
+                            }
                             .padding(horizontal = 16.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {

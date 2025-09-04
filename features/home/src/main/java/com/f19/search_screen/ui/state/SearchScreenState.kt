@@ -2,6 +2,8 @@ package com.f19.search_screen.ui.state
 
 import com.f19.call.model.contacts.Contact
 import com.f19.chat.search_message.state.MessageSearchResult
+import com.f19.model.response.BusinessTaxInfoDomainEntity
+import com.f19.model.response.PersonalTaxInfoDomainEntity
 import com.f19.model.response.SearchBankAccountDomainEntity
 import com.f19.model.response.SearchBusinessTaxDomainEntity
 import com.f19.model.response.SearchHistoryItem
@@ -17,8 +19,8 @@ data class SearchScreenState(
 
     val searchPhoneResults: List<SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity> = emptyList(),
     val searchBankAccountResults: List<SearchBankAccountDomainEntity.BankAccountInfoDomainEntity> = emptyList(),
-    val searchPersonalTaxResults: List<SearchPersonalTaxDomainEntity.TaxInfoDomainEntity> = emptyList(),
-    val searchBusinessTaxResults: List<SearchBusinessTaxDomainEntity.BusinessTaxInfoDomainEntity> = emptyList(),
+    val searchPersonalTaxResults: List<PersonalTaxInfoDomainEntity> = emptyList(),
+    val searchBusinessTaxResults: List<BusinessTaxInfoDomainEntity> = emptyList(),
     val searchMessageResults: List<MessageSearchResult> = emptyList(),
     val searchHotlineResults: List<SearchHotlineDomainEntity.HotlineInfoDomainEntity> = emptyList(),
 

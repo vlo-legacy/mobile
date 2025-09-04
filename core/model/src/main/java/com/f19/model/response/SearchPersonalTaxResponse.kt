@@ -11,7 +11,7 @@ data class SearchPersonalTaxResponse(
 )
 
 data class SearchPersonalTaxData(
-    val content: List<TaxInfo>,
+    val content: List<PersonalTaxInfoRemoteDto>,
     val total: Int,
     val page: Int,
     val size: Int,
@@ -19,7 +19,7 @@ data class SearchPersonalTaxData(
 )
 
 @Parcelize
-data class TaxInfo(
+data class PersonalTaxInfoRemoteDto(
     val registeredAddress: String?,
     val contactEmail: String?,
     val contactPhone: String?,
@@ -37,30 +37,30 @@ data class TaxInfo(
 ) : Parcelable
 
 data class SearchPersonalTaxDomainEntity(
-    val content: List<TaxInfoDomainEntity> = emptyList(),
+    val content: List<PersonalTaxInfoDomainEntity> = emptyList(),
     val total: Int = 0,
     val page: Int = 0,
     val size: Int = 0,
     val totalPages: Int = 0,
-) {
-    @Parcelize
-    data class TaxInfoDomainEntity(
-        val registeredAddress: String = "",
-        val contactEmail: String = "",
-        val contactPhone: String = "",
-        val taxOffice: String = "",
-        val status: String = "",
-        val createdAt: String = "",
-        val updatedAt: String = "",
-        val id: String = "",
-        val fullName: String = "",
-        val taxNumber: String = "",
-        val identityNumber: String = "",
-        val birthDate: String = "",
-        val gender: Int = 0,
-        val address: String = "",
-    ): Parcelable
-}
+)
+
+@Parcelize
+data class PersonalTaxInfoDomainEntity(
+    val registeredAddress: String = "",
+    val contactEmail: String = "",
+    val contactPhone: String = "",
+    val taxOffice: String = "",
+    val status: String = "",
+    val createdAt: String = "",
+    val updatedAt: String = "",
+    val id: String = "",
+    val fullName: String = "",
+    val taxNumber: String = "",
+    val identityNumber: String = "",
+    val birthDate: String = "",
+    val gender: Int = 0,
+    val address: String = "",
+): Parcelable
 
 fun SearchPersonalTaxResponse.toDomainEntity(): SearchPersonalTaxDomainEntity {
     return SearchPersonalTaxDomainEntity(
@@ -72,8 +72,7 @@ fun SearchPersonalTaxResponse.toDomainEntity(): SearchPersonalTaxDomainEntity {
     )
 }
 
-fun TaxInfo.toDomainEntity(): SearchPersonalTaxDomainEntity.TaxInfoDomainEntity {
-    return SearchPersonalTaxDomainEntity.TaxInfoDomainEntity(
+fun PersonalTaxInfoRemoteDto.toDomainEntity(): PersonalTaxInfoDomainEntity = PersonalTaxInfoDomainEntity(
         registeredAddress = this.registeredAddress.orEmpty(),
         contactEmail = this.contactEmail.orEmpty(),
         contactPhone = this.contactPhone.orEmpty(),
@@ -89,4 +88,3 @@ fun TaxInfo.toDomainEntity(): SearchPersonalTaxDomainEntity.TaxInfoDomainEntity 
         gender = this.gender ?: 0,
         address = this.address.orEmpty()
     )
-}

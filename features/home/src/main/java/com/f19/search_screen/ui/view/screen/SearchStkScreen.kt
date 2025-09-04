@@ -27,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -38,9 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.f19.designsystem.components.encode.decodeUrl
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
-import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.model.response.SearchHistoryItem
 import com.f19.model.response.getBankAccountMetadata
 import com.f19.resource.R
@@ -54,16 +52,16 @@ import fzPoppins
 fun SearchStkScreen(
     state: SearchScreenState,
     onSearchStk: () -> Unit,
-    onDetail: (SearchDetailInfo?) -> Unit = {}
+    onDetail: (SearchDetailInfo?) -> Unit = {},
 ) {
-
+    val keyboardManager = LocalSoftwareKeyboardController.current
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
         Column {
             when {
                 state.searchQuery.isEmpty() -> {
-                    if(state.bankAccountHistories.isNotEmpty()){
+                    if (state.bankAccountHistories.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(20.dp))
                         Row {
                             Icon(
@@ -97,12 +95,12 @@ fun SearchStkScreen(
                                 )
                             }
                         }
-                    }
-                    else{
+                    } else {
                         Spacer(modifier = Modifier.height(30.dp))
                         NoSearchBox()
                     }
                 }
+
                 else -> {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
@@ -122,8 +120,10 @@ fun SearchStkScreen(
                             .height(56.dp)
                             .clip(RoundedCornerShape(100.dp))
                             .background(Color(0xFFD0FECF))
-                            .clickable(onClick = onSearchStk)
-                            .outsideClickHideKeyboard()
+                            .clickable {
+                                keyboardManager?.hide()
+                                onSearchStk()
+                            }
                             .padding(horizontal = 16.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {
@@ -158,7 +158,7 @@ fun SearchStkScreen(
                             )
                         }
                     }
-                    if(state.searchBankAccountResults.isNotEmpty()){
+                    if (state.searchBankAccountResults.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(20.dp))
                         LazyColumn(
                             modifier = Modifier
@@ -185,16 +185,17 @@ fun StkCardHistory(onDetail: (SearchDetailInfo?) -> Unit, bankAccount: SearchHis
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp).clickable{
+            .height(64.dp)
+            .clickable {
                 // Lấy BankAccountInfo từ metadata
                 val bankInfo = bankAccount.getBankAccountMetadata()
                 bankInfo?.let {
                     onDetail(SearchDetailInfo.BankAccountDetail(bankInfo.data))
                 }
             },
-    ){
+    ) {
         Column {
-            Row(){
+            Row() {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
                         .data(bankAccount.getBankAccountMetadata()?.data?.bank_image_url)

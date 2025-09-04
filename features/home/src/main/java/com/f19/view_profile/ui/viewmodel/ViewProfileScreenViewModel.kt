@@ -21,10 +21,12 @@ import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.CallUtils
-import com.f19.domain.usecase.call.ViewProfileUseCase
 import com.f19.local.repository.CallLogRepository
 import com.f19.view_profile.ui.state.ViewProfileScreenState
 import com.f19.chat.create_message.viewmodel.NewConversationHelper
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
+import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
@@ -102,17 +104,17 @@ class ViewProfileScreenViewModel @Inject constructor(
         viewModelScope.launch {
 //            _uiState.update { it.copy(isLoading = true, error = null) }
 
-            viewProfileUseCase.execute(phone,true)
+            viewProfileUseCase(phone,true)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
-                            dataViewProfile = response.data,
+                            dataViewProfile = response,
 //                            isLoading = false,
-                            success = response.message
+                            success = "Profile loaded successfully"
                         )
                     }
                 }
-                .onFailure { ex ->
+                .onError { ex ->
                     Log.e("ViewProfile", "Failed to fetch profile for phone: $phone", ex)
                     _uiState.update {
                         it.copy(

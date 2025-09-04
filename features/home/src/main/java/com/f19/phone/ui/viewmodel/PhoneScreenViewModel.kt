@@ -20,7 +20,6 @@ import com.f19.call.helpers.RecentsHelper
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.chat.create_message.viewmodel.NewConversationHelper
-import com.f19.domain.usecase.call.ViewProfileUseCase
 import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.CreateMultipleFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
@@ -61,7 +60,6 @@ class PhoneScreenViewModel @Inject constructor(
     private val favoriteContactLocalRepository: FavoriteContactLocalRepository,
     private val callLogLocalRepository: CallLogLocalRepository,
     private val profileLocalRepository: ProfileLocalRepository,
-    private val viewProfileUseCase: ViewProfileUseCase,
     private val getProfilesBasicInfoUseCase: GetProfilesBasicInfoUseCase,
 ) : ViewModel() {
 

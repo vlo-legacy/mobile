@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -27,16 +26,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
@@ -53,15 +52,15 @@ fun SearchPhoneScreen(
     onSearchPhone: () -> Unit,
     onDeleteHistoryClick: () -> Unit,
     onDetail: (SearchDetailInfo?) -> Unit,
-    onDetailToViewProfile: (String) -> Unit
+    onDetailToViewProfile: (String) -> Unit,
 ) {
-
+    val keyboardManager = LocalSoftwareKeyboardController.current
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
         when {
             state.searchQuery.isEmpty() -> {
-                if(state.profileHistories.isNotEmpty()){
+                if (state.profileHistories.isNotEmpty()) {
                     Column {
                         Spacer(modifier = Modifier.height(20.dp))
                         Row {
@@ -85,7 +84,9 @@ fun SearchPhoneScreen(
                         }
                         Spacer(modifier = Modifier.height(20.dp))
                         LazyColumn(
-                            modifier = Modifier.fillMaxWidth().wrapContentHeight(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .wrapContentHeight(),
                             verticalArrangement = Arrangement.spacedBy(20.dp)
                         ) {
                             items(state.profileHistories) { profileHistory ->
@@ -115,13 +116,13 @@ fun SearchPhoneScreen(
                             )
                         }
                     }
-                }
-                else{
-                    Box(modifier = Modifier.padding(vertical = 30.dp)){
+                } else {
+                    Box(modifier = Modifier.padding(vertical = 30.dp)) {
                         NoSearchBox()
                     }
                 }
             }
+
             else -> {
                 Column {
                     Spacer(modifier = Modifier.height(16.dp))
@@ -147,8 +148,10 @@ fun SearchPhoneScreen(
                                 .height(56.dp)
                                 .clip(RoundedCornerShape(100.dp))
                                 .background(Color(0xFFD0FECF))
-                                .clickable(onClick = onSearchPhone)
-                                .outsideClickHideKeyboard()
+                                .clickable {
+                                    keyboardManager?.hide()
+                                    onSearchPhone()
+                                }
                                 .padding(horizontal = 16.dp),
                             contentAlignment = Alignment.CenterStart
                         ) {
@@ -202,7 +205,7 @@ fun SearchPhoneScreen(
                     }
 
                     // Loading indicator
-                    if(state.matchingContacts.isNotEmpty()){
+                    if (state.matchingContacts.isNotEmpty()) {
                         Text(
                             text = "Danh bạ",
                             style = TextStyle(
@@ -239,16 +242,17 @@ fun SearchPhoneScreen(
 
 @Composable
 fun PhoneResultCard(
-    phoneInfo: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity, 
-    onDetail: (SearchDetailInfo) -> Unit
+    phoneInfo: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity,
+    onDetail: (SearchDetailInfo) -> Unit,
 ) {
-            Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(62.dp).clickable{
-                    onDetail(SearchDetailInfo.PhoneNumberDetail(phoneInfo))
-                },
-        ) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(62.dp)
+            .clickable {
+                onDetail(SearchDetailInfo.PhoneNumberDetail(phoneInfo))
+            },
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxSize(),

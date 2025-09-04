@@ -4,26 +4,25 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.model.Events
-import com.f19.domain.usecase.call.DeleteBlockBySerialPhoneNumberUseCase
-import com.f19.domain.usecase.call.DeleteBlockCountriesUseCase
+import com.f19.domain.usecase.call.impl.DeleteBlockBySerialPhoneNumberUseCase
+import com.f19.domain.usecase.call.impl.DeleteBlockCountriesUseCase
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.general_setting.list_block.ui.event.ListBlockEvent
 import com.f19.general_setting.list_block.ui.state.ListBlockState
 import com.f19.local.model.BlockByCountryEntity
 import com.f19.local.model.BlockBySerialEntity
-import com.f19.local.model.ContactVloBlockEntity
 import com.f19.local.repository.BlockByCountryLocalRepository
 import com.f19.local.repository.BlockBySerialLocalRepository
 import com.f19.local.repository.ContactVloBlockRepository
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.response.BlockedContactToDB
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.delay
 import org.greenrobot.eventbus.EventBus
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -31,9 +30,9 @@ class ListBlockViewModel @Inject constructor(
     private val contactVloBlockRepository: ContactVloBlockRepository,
     private val blockBySerialRepository: BlockBySerialLocalRepository,
     private val blockByCountryRepository: BlockByCountryLocalRepository,
-    private val getBlockedContactsUseCase :GetBlockedContactsUseCase,
+    private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
     private val deleteBlockCountriesUseCase: DeleteBlockCountriesUseCase,
-    private val deleteBlockBySerialPhoneNumberUseCase: DeleteBlockBySerialPhoneNumberUseCase
+    private val deleteBlockBySerialPhoneNumberUseCase: DeleteBlockBySerialPhoneNumberUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ListBlockState())
     val state = _state.asStateFlow()
@@ -47,35 +46,35 @@ class ListBlockViewModel @Inject constructor(
             is ListBlockEvent.BlockByGroupClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến chặn theo nhóm số") }
             }
-            
+
             is ListBlockEvent.LoadAllData -> {
                 loadAllData()
             }
-            
+
             is ListBlockEvent.LoadBlockedContacts -> {
                 loadBlockedContacts()
             }
-            
+
             is ListBlockEvent.LoadBlockedSerials -> {
                 loadBlockedSerials()
             }
-            
+
             is ListBlockEvent.LoadBlockedCountries -> {
                 loadBlockedCountries()
             }
-            
+
             is ListBlockEvent.TabChanged -> {
                 _state.update { it.copy(selectedTab = event.tab) }
             }
-            
+
             is ListBlockEvent.DeleteBlockedContact -> {
                 deleteBlockedContact(event.contact)
             }
-            
+
             is ListBlockEvent.DeleteBlockedSerial -> {
                 deleteBlockedSerial(event.serial)
             }
-            
+
             is ListBlockEvent.DeleteBlockedCountry -> {
                 deleteBlockedCountry(event.country)
             }
@@ -100,14 +99,16 @@ class ListBlockViewModel @Inject constructor(
 
     fun unblockPhone() {
         val currentState = _state.value
-        
+
         when {
             currentState.selectBlockedContact != null -> {
                 deleteBlockedContact(currentState.selectBlockedContact)
             }
+
             currentState.selectBlockedSerial != null -> {
                 deleteBlockedSerial(currentState.selectBlockedSerial)
             }
+
             currentState.selectBlockedCountry != null -> {
                 deleteBlockedCountry(currentState.selectBlockedCountry)
             }
@@ -115,7 +116,7 @@ class ListBlockViewModel @Inject constructor(
     }
 
     private fun clearSelectedStates() {
-        _state.update { 
+        _state.update {
             it.copy(
                 selectBlockedContact = null,
                 selectBlockedSerial = null,
@@ -133,7 +134,7 @@ class ListBlockViewModel @Inject constructor(
                 loadBlockedCountries()
                 _state.update { it.copy(isLoading = false) }
             } catch (e: Exception) {
-                _state.update { 
+                _state.update {
                     it.copy(
                         isLoading = false,
                         error = "Lỗi khi tải dữ liệu: ${e.message}"
@@ -151,7 +152,7 @@ class ListBlockViewModel @Inject constructor(
                     _state.update { it.copy(blockedContacts = contactList) }
                 }
             } catch (e: Exception) {
-                _state.update { 
+                _state.update {
                     it.copy(error = "Lỗi khi tải danh sách số bị chặn: ${e.message}")
                 }
             }
@@ -166,7 +167,7 @@ class ListBlockViewModel @Inject constructor(
                     _state.update { it.copy(blockedSerials = serialList) }
                 }
             } catch (e: Exception) {
-                _state.update { 
+                _state.update {
                     it.copy(error = "Lỗi khi tải danh sách seri bị chặn: ${e.message}")
                 }
             }
@@ -181,7 +182,7 @@ class ListBlockViewModel @Inject constructor(
                     _state.update { it.copy(blockedCountries = countryList) }
                 }
             } catch (e: Exception) {
-                _state.update { 
+                _state.update {
                     it.copy(error = "Lỗi khi tải danh sách quốc gia bị chặn: ${e.message}")
                 }
             }
@@ -220,11 +221,11 @@ class ListBlockViewModel @Inject constructor(
             _state.update { it.copy(isLoading = true) }
             try {
                 // Gọi API để xóa trên server trước
-                deleteBlockBySerialPhoneNumberUseCase.execute(serial.id)
+                deleteBlockBySerialPhoneNumberUseCase(serial.id)
                     .onSuccess { response ->
                         // Nếu API thành công, xóa khỏi local database
                         blockBySerialRepository.deleteSerial(serial)
-                        _state.update { 
+                        _state.update {
                             it.copy(
                                 isLoading = false,
                                 successMessage = "Đã xóa seri ${serial.blockValue} khỏi danh sách chặn"
@@ -235,8 +236,8 @@ class ListBlockViewModel @Inject constructor(
                         // Clear selected states sau khi xóa thành công
                         clearSelectedStates()
                     }
-                    .onFailure { exception ->
-                        _state.update { 
+                    .onError { exception ->
+                        _state.update {
                             it.copy(
                                 isLoading = false,
                                 error = "Lỗi khi xóa seri: ${exception.message}"
@@ -244,7 +245,7 @@ class ListBlockViewModel @Inject constructor(
                         }
                     }
             } catch (e: Exception) {
-                _state.update { 
+                _state.update {
                     it.copy(
                         isLoading = false,
                         error = "Lỗi khi xóa seri: ${e.message}"
@@ -259,11 +260,11 @@ class ListBlockViewModel @Inject constructor(
             _state.update { it.copy(isLoading = true) }
             try {
                 // Gọi API để xóa trên server trước
-                deleteBlockCountriesUseCase.execute(country.countryCode)
+                deleteBlockCountriesUseCase(country.countryCode)
                     .onSuccess { response ->
                         // Nếu API thành công, xóa khỏi local database
                         blockByCountryRepository.deleteCountry(country)
-                        _state.update { 
+                        _state.update {
                             it.copy(
                                 isLoading = false,
                                 successMessage = "Đã xóa quốc gia ${country.countryName} khỏi danh sách chặn"
@@ -274,8 +275,8 @@ class ListBlockViewModel @Inject constructor(
                         // Clear selected states sau khi xóa thành công
                         clearSelectedStates()
                     }
-                    .onFailure { exception ->
-                        _state.update { 
+                    .onError { exception ->
+                        _state.update {
                             it.copy(
                                 isLoading = false,
                                 error = "Lỗi khi xóa quốc gia: ${exception.message}"
@@ -283,7 +284,7 @@ class ListBlockViewModel @Inject constructor(
                         }
                     }
             } catch (e: Exception) {
-                _state.update { 
+                _state.update {
                     it.copy(
                         isLoading = false,
                         error = "Lỗi khi xóa quốc gia: ${e.message}"

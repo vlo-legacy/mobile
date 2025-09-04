@@ -8,11 +8,11 @@ import com.f19.model.request.SearchHistoryRequest
 import com.f19.model.request.SearchHotlineRequest
 import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
-import com.f19.model.response.BusinessTaxDetailResponse
+import com.f19.model.response.BusinessTaxInfoDomainEntity
 import com.f19.model.response.GetContactHistoryRequestDomainEntity
 import com.f19.model.response.GetContactRequestDomainEntity
 import com.f19.model.response.GetProfilesBasicInfoResponse
-import com.f19.model.response.PersonalTaxDetailResponse
+import com.f19.model.response.PersonalTaxInfoDomainEntity
 import com.f19.model.response.SearchAllDomainEntity
 import com.f19.model.response.SearchBankAccountDomainEntity
 import com.f19.model.response.SearchBusinessTaxDomainEntity
@@ -69,11 +69,11 @@ interface SearchRepository {
 
     suspend fun getPersonalTaxById(
         id: String,
-    ): PersonalTaxDetailResponse
+    ): Resource<PersonalTaxInfoDomainEntity>
 
     suspend fun getBusinessTaxById(
         id: String,
-    ): BusinessTaxDetailResponse
+    ): Resource<BusinessTaxInfoDomainEntity>
 
     suspend fun searchHotlines(
         request: SearchHotlineRequest,

@@ -371,11 +371,11 @@ fun SearchScreen(
                                 onSearchPhone = { viewModel.onEvent(SearchScreenEvent.OnSearchPhone) },
                                 onDetail = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.PhoneNumberDetail) {
-//                                        val phoneInfo = detailInfo.info
-//                                        navController.currentBackStackEntry?.savedStateHandle?.set(
-//                                            "phoneInfo",
-//                                            phoneInfo
-//                                        )
+                                        val phoneInfo = detailInfo.info
+                                        navController.currentBackStackEntry?.savedStateHandle?.set(
+                                            "phoneInfo",
+                                            phoneInfo
+                                        )
                                         navController.navigate(Destination.SearchPhoneDetail.path)
                                     }
                                 },

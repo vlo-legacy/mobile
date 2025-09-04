@@ -85,12 +85,12 @@ interface SearchApi {
     @GET("v1/tax/search/personal/{id}")
     suspend fun getPersonalTaxById(
         @Path("id") id: String,
-    ): PersonalTaxDetailResponse
+    ): Resource<PersonalTaxDetailResponse>
 
     @GET("v1/tax/search/business/{id}")
     suspend fun getBusinessTaxById(
         @Path("id") id: String,
-    ): BusinessTaxDetailResponse
+    ): Resource<BusinessTaxDetailResponse>
 
     @GET("v1/search/hotlines")
     suspend fun searchHotlines(

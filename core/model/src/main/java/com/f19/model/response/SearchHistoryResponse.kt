@@ -1,12 +1,6 @@
 package com.f19.model.response
 
 import com.google.gson.annotations.SerializedName
-import com.f19.model.response.SearchPhoneNumberData
-import com.f19.model.response.SearchBankAccountData
-import com.f19.model.response.SearchPersonalTaxData
-import com.f19.model.response.SearchHotlineData
-import com.f19.model.response.PhoneNumberInfo
-import com.google.gson.annotations.JsonAdapter
 import com.google.gson.Gson
 
 data class SearchHistoryResponse(
@@ -27,8 +21,8 @@ data class SearchHistoryData(
 sealed class SearchHistoryMetadata {
     data class PhoneNumberMetadata(val data: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity) : SearchHistoryMetadata()
     data class BankAccountMetadata(val data: SearchBankAccountDomainEntity.BankAccountInfoDomainEntity) : SearchHistoryMetadata()
-    data class PersonalTaxMetadata(val data: SearchPersonalTaxDomainEntity.TaxInfoDomainEntity) : SearchHistoryMetadata()
-    data class BusinessTaxMetadata(val data: SearchBusinessTaxDomainEntity.BusinessTaxInfoDomainEntity) : SearchHistoryMetadata()
+    data class PersonalTaxMetadata(val data: PersonalTaxInfoDomainEntity) : SearchHistoryMetadata()
+    data class BusinessTaxMetadata(val data: BusinessTaxInfoDomainEntity) : SearchHistoryMetadata()
     data class HotlineMetadata(val data: SearchHotlineDomainEntity.HotlineInfoDomainEntity) : SearchHistoryMetadata()
 }
 
@@ -96,7 +90,7 @@ fun SearchHistoryItem.getPersonalTaxMetadata(): SearchHistoryMetadata.PersonalTa
             val jsonString = gson.toJson(map)
             val jsonObject = gson.fromJson(jsonString, com.google.gson.JsonObject::class.java)
             val additionalProp1 = jsonObject.getAsJsonObject("additionalProp1")
-            val data = gson.fromJson(additionalProp1, TaxInfo::class.java)
+            val data = gson.fromJson(additionalProp1, PersonalTaxInfoRemoteDto::class.java)
             SearchHistoryMetadata.PersonalTaxMetadata(data.toDomainEntity())
         } catch (e: Exception) {
             null

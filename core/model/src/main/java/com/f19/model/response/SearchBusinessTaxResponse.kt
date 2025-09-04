@@ -7,7 +7,7 @@ data class SearchBusinessTaxResponse(
     val data: SearchBusinessTaxData?,
     val code: Int?,
     val message: String?,
-    val success: Boolean?
+    val success: Boolean?,
 )
 
 data class SearchBusinessTaxData(
@@ -15,8 +15,9 @@ data class SearchBusinessTaxData(
     val total: Int?,
     val page: Int?,
     val size: Int?,
-    val totalPages: Int?
+    val totalPages: Int?,
 )
+
 @Parcelize
 data class BusinessTaxInfo(
     val registeredAddress: String?,
@@ -31,7 +32,7 @@ data class BusinessTaxInfo(
     val taxNumber: String?,
     val businessType: String?,
     val legalRepresentative: String?,
-    val establishmentDate: String?
+    val establishmentDate: String?,
 ) : Parcelable
 
 data class SearchBusinessTaxDomainEntity(
@@ -39,25 +40,25 @@ data class SearchBusinessTaxDomainEntity(
     val total: Int = 0,
     val page: Int = 0,
     val size: Int = 0,
-    val totalPages: Int = 0
-) {
-    @Parcelize
-    data class BusinessTaxInfoDomainEntity(
-        val registeredAddress: String = "",
-        val contactEmail: String = "",
-        val contactPhone: String = "",
-        val taxOffice: String = "",
-        val status: String = "",
-        val createdAt: String = "",
-        val updatedAt: String = "",
-        val id: String = "",
-        val businessName: String = "",
-        val taxNumber: String = "",
-        val businessType: String = "",
-        val legalRepresentative: String = "",
-        val establishmentDate: String = ""
-    ): Parcelable
-}
+    val totalPages: Int = 0,
+)
+
+@Parcelize
+data class BusinessTaxInfoDomainEntity(
+    val registeredAddress: String = "",
+    val contactEmail: String = "",
+    val contactPhone: String = "",
+    val taxOffice: String = "",
+    val status: String = "",
+    val createdAt: String = "",
+    val updatedAt: String = "",
+    val id: String = "",
+    val businessName: String = "",
+    val taxNumber: String = "",
+    val businessType: String = "",
+    val legalRepresentative: String = "",
+    val establishmentDate: String = "",
+) : Parcelable
 
 fun SearchBusinessTaxResponse.toDomainEntity(): SearchBusinessTaxDomainEntity {
     return SearchBusinessTaxDomainEntity(
@@ -69,8 +70,8 @@ fun SearchBusinessTaxResponse.toDomainEntity(): SearchBusinessTaxDomainEntity {
     )
 }
 
-fun BusinessTaxInfo.toDomainEntity(): SearchBusinessTaxDomainEntity.BusinessTaxInfoDomainEntity {
-    return SearchBusinessTaxDomainEntity.BusinessTaxInfoDomainEntity(
+fun BusinessTaxInfo.toDomainEntity(): BusinessTaxInfoDomainEntity {
+    return BusinessTaxInfoDomainEntity(
         registeredAddress = this.registeredAddress.orEmpty(),
         contactEmail = this.contactEmail.orEmpty(),
         contactPhone = this.contactPhone.orEmpty(),
