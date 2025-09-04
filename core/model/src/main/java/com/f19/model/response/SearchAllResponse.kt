@@ -12,7 +12,7 @@ data class SearchAllResponse(
 
     data class TaxData(
         val business: List<BusinessTaxInfo>?,
-        val person: List<TaxInfo>?,
+        val person: List<PersonalTaxInfoRemoteDto>?,
     )
 }
 
@@ -20,8 +20,8 @@ data class SearchAllDomainEntity(
     val accounts: List<SearchBankAccountDomainEntity.BankAccountInfoDomainEntity> = emptyList(),
     val hotlines: List<SearchHotlineDomainEntity.HotlineInfoDomainEntity> = emptyList(),
     val phones: List<SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity> = emptyList(),
-    val business: List<SearchBusinessTaxDomainEntity.BusinessTaxInfoDomainEntity> = emptyList(),
-    val person: List<SearchPersonalTaxDomainEntity.TaxInfoDomainEntity> = emptyList(),
+    val business: List<BusinessTaxInfoDomainEntity> = emptyList(),
+    val person: List<PersonalTaxInfoDomainEntity> = emptyList(),
 )
 
 fun SearchAllResponse.toDomainEntity(): SearchAllDomainEntity {

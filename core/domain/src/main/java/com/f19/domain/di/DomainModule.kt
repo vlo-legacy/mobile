@@ -2,26 +2,12 @@ package com.f19.domain.di
 
 import android.content.Context
 import com.f19.domain.repository.ContactRepository
-import com.f19.domain.usecase.call.BlockBySerialPhoneNumberUseCase
-import com.f19.domain.usecase.call.BlockCountriesUseCase
-import com.f19.domain.usecase.call.DeleteBlockBySerialPhoneNumberUseCase
-import com.f19.domain.usecase.call.DeleteBlockCountriesUseCase
-import com.f19.domain.usecase.call.GetProfileByUserIdUseCase
 import com.f19.domain.usecase.call.GetProfileFromLocalUseCase
-import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
 import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.UpdateCallLogFromProfileUseCase
-import com.f19.domain.usecase.call.ViewProfileUseCase
-import com.f19.domain.usecase.call.impl.BlockBySerialPhoneNumberImpl
-import com.f19.domain.usecase.call.impl.BlockCountriesImpl
-import com.f19.domain.usecase.call.impl.DeleteBlockBySerialPhoneNumberImpl
-import com.f19.domain.usecase.call.impl.DeleteBlockCountriesImpl
-import com.f19.domain.usecase.call.impl.GetProfileByUserIdImpl
 import com.f19.domain.usecase.call.impl.GetProfileFromLocalUseCaseImpl
-import com.f19.domain.usecase.call.impl.GetServerPublicKeyImpl
 import com.f19.domain.usecase.call.impl.GetSpamListImpl
 import com.f19.domain.usecase.call.impl.UpdateCallLogFromProfileUseCaseImpl
-import com.f19.domain.usecase.call.impl.ViewProfileImpl
 import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.CreateMultipleFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
@@ -50,10 +36,6 @@ import com.f19.domain.usecase.contact.impl.SetGivenNameUseCaseImpl
 import com.f19.domain.usecase.contact.impl.SyncContactsUseCaseImpl
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
-import com.f19.domain.usecase.search.GetBusinessTaxByIdUseCase
-import com.f19.domain.usecase.search.GetPersonalTaxByIdUseCase
-import com.f19.domain.usecase.search.impl.GetBusinessTaxByIdUseCaseImpl
-import com.f19.domain.usecase.search.impl.GetPersonalTaxByIdUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
@@ -122,7 +104,6 @@ import com.f19.local.repository.impl.UserSettingLocalRepositoryImpl
 import com.f19.remote.call.CallRepository
 import com.f19.remote.quote.QuoteRepository
 import com.f19.remote.repository.ContactVloRepository
-import com.f19.remote.search.SearchRepository
 import com.f19.remote.user.UserRepository
 import dagger.Module
 import dagger.Provides
@@ -262,12 +243,6 @@ object DomainModule {
     ): RemoveFavoriteContactUseCase =
         RemoveFavoriteContactImpl(contactVloRepository)
 
-    @Singleton
-    @Provides
-    fun provideGetServerPublicKeyUseCase(
-        callRepository: CallRepository,
-    ): GetServerPublicKeyUseCase =
-        GetServerPublicKeyImpl(callRepository)
 
     @Singleton
     @Provides
@@ -328,50 +303,6 @@ object DomainModule {
 
     @Singleton
     @Provides
-    fun provideViewProfileUseCase(
-        callRepository: CallRepository,
-        profileLocalRepository: ProfileLocalRepository,
-        updateCallLogFromProfileUseCase: UpdateCallLogFromProfileUseCase,
-    ): ViewProfileUseCase =
-        ViewProfileImpl(callRepository, profileLocalRepository, updateCallLogFromProfileUseCase)
-
-    @Singleton
-    @Provides
-    fun provideBlockBySerialPhoneNumberUseCase(
-        callRepository: CallRepository,
-    ): BlockBySerialPhoneNumberUseCase =
-        BlockBySerialPhoneNumberImpl(callRepository)
-
-    @Singleton
-    @Provides
-    fun provideBlockCountriesUseCase(
-        callRepository: CallRepository,
-    ): BlockCountriesUseCase =
-        BlockCountriesImpl(callRepository)
-
-    @Singleton
-    @Provides
-    fun provideDeleteBlockCountriesUseCase(
-        callRepository: CallRepository,
-    ): DeleteBlockCountriesUseCase =
-        DeleteBlockCountriesImpl(callRepository)
-
-    @Singleton
-    @Provides
-    fun provideDeleteBlockBySerialPhoneNumberUseCase(
-        callRepository: CallRepository,
-    ): DeleteBlockBySerialPhoneNumberUseCase =
-        DeleteBlockBySerialPhoneNumberImpl(callRepository)
-
-    @Singleton
-    @Provides
-    fun provideGetProfileByUserIdUseCase(
-        callRepository: CallRepository,
-    ): GetProfileByUserIdUseCase =
-        GetProfileByUserIdImpl(callRepository)
-
-    @Singleton
-    @Provides
     fun provideBlackListUseCase(
         userRepository: UserRepository,
     ): GetBlackListUseCase =
@@ -427,21 +358,6 @@ object DomainModule {
         userRepository: UserRepository,
     ): DeleteAccountUseCase =
         DeleteAccountUseCaseImpl(userRepository)
-
-    @Singleton
-    @Provides
-    fun provideGetPersonalTaxByIdUseCase(
-        searchRepository: SearchRepository,
-    ): GetPersonalTaxByIdUseCase =
-        GetPersonalTaxByIdUseCaseImpl(searchRepository)
-
-    @Singleton
-    @Provides
-    fun provideGetBusinessTaxByIdUseCase(
-        searchRepository: SearchRepository,
-    ): GetBusinessTaxByIdUseCase =
-        GetBusinessTaxByIdUseCaseImpl(searchRepository)
-
 
     @Singleton
     @Provides

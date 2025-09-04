@@ -16,8 +16,8 @@ import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.CallUtils
 import com.f19.call.model.Events
 import com.f19.chat.create_message.viewmodel.NewConversationHelper
-import com.f19.domain.usecase.call.GetProfileByUserIdUseCase
-import com.f19.domain.usecase.call.ViewProfileUseCase
+import com.f19.domain.usecase.call.impl.GetProfileByUserIdUseCase
+import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.domain.usecase.contact.GetPhoneReportCountUseCase
@@ -70,28 +70,27 @@ class SearchPhoneDetailViewModel @Inject constructor(
                 getProfileByUserId(info.user_id)
             } else {
                 savePhoneNumberToHistory(info)
-                getProfile(info.number!!)
-                getReportCount(info.number!!)
+                getProfile(info.number)
+                getReportCount(info.number)
             }
         }
     }
 
     private fun getProfile(phone: String) {
-//        val isInContacts = context.isPhoneInContacts(phone)
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
-            viewProfileUseCase.execute(phone, true)
+            viewProfileUseCase(phone, true)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
-                            dataViewProfile = response.data,
+                            dataViewProfile = response,
                             isLoading = false,
-                            successMessage = response.message
+                            successMessage = "Profile loaded successfully"
                         )
                     }
                 }
-                .onFailure { ex ->
+                .onError { ex ->
                     Log.e("ViewProfile", "Failed to fetch profile for phone: $phone", ex)
                     _uiState.update {
                         it.copy(
@@ -107,16 +106,16 @@ class SearchPhoneDetailViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(errorMessage = null, successMessage = null) }
 
-            getProfileByUserIdUseCase.execute(userId)
+            getProfileByUserIdUseCase(userId)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
-                            ukPhoneInfo = response.data,
+                            ukPhoneInfo = response,
                             successMessage = "Lấy thông tin profile thành công"
                         )
                     }
                 }
-                .onFailure { exception ->
+                .onError { exception ->
                     _uiState.update {
                         it.copy(
                             errorMessage = exception.message ?: "Có lỗi xảy ra khi lấy thông tin profile"

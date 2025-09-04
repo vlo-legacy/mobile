@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -36,7 +37,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.model.response.SearchHistoryItem
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
@@ -52,6 +52,7 @@ fun SearchTaxIdentificationNumberScreen(
     onHistoryDetail: (SearchHistoryItem?) -> Unit = {},
     onSearchTaxIdentificationNumber: () -> Unit = {},
 ) {
+    val keyboardManager = LocalSoftwareKeyboardController.current
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -118,8 +119,10 @@ fun SearchTaxIdentificationNumberScreen(
                             .height(56.dp)
                             .clip(RoundedCornerShape(100.dp))
                             .background(Color(0xFFD0FECF))
-                            .clickable(onClick = onSearchTaxIdentificationNumber)
-                            .outsideClickHideKeyboard()
+                            .clickable {
+                                keyboardManager?.hide()
+                                onSearchTaxIdentificationNumber()
+                            }
                             .padding(horizontal = 16.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {

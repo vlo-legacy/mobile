@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -64,6 +65,7 @@ fun SearchAllScreen(
     onSearchVlo: () -> Unit,
     onDeleteHistoryClick: () -> Unit,
 ) {
+    val keyboardManager = LocalSoftwareKeyboardController.current
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -282,8 +284,10 @@ fun SearchAllScreen(
                                 .height(56.dp)
                                 .clip(RoundedCornerShape(100.dp))
                                 .background(Color(0xFFD0FECF))
-                                .clickable(onClick = onSearchVlo)
-                                .outsideClickHideKeyboard()
+                                .clickable{
+                                    keyboardManager?.hide()
+                                    onSearchVlo()
+                                }
                                 .padding(horizontal = 16.dp),
                             contentAlignment = Alignment.CenterStart
                         ) {

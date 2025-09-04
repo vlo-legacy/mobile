@@ -1,42 +1,37 @@
 package com.f19.remote.call
 
 import com.f19.model.SerialType
+import com.f19.model.common.Resource
 import com.f19.model.request.GetServerPublicKeyRequest
-import com.f19.model.response.BlockBySerialPhoneNumberResponse
-import com.f19.model.response.BlockCountriesResponse
-import com.f19.model.response.DeleteBlockBySerialPhoneNumberResponse
-import com.f19.model.response.DeleteBlockCountriesResponse
-import com.f19.model.response.GetFavoriteContactsResponse
-import com.f19.model.response.GetProfileByUserIdResponse
-import com.f19.model.response.GetServerPublicKeyResponse
-import com.f19.model.response.GetSpamListResponse
-import com.f19.model.response.ViewProfileResponse
+import com.f19.model.response.BlockBySerialPhoneNumberDomainEntity
+import com.f19.model.response.ProfileByUserIdDomainEntity
+import com.f19.model.response.ServerPublicKeyDomainEntity
+import com.f19.model.response.SpamListDomainEntity
+import com.f19.model.response.ViewProfileDomainEntity
 
 interface CallRepository {
-//    suspend fun getFavoriteContacts(): GetFavoriteContactsResponse
-
-    suspend fun getServerPublicKey(request: GetServerPublicKeyRequest): GetServerPublicKeyResponse
+    suspend fun getServerPublicKey(request: GetServerPublicKeyRequest): Resource<ServerPublicKeyDomainEntity>
 
     suspend fun getSpamList(
         version: String?,
         appVersion: String,
         protectionLevel: String,
         page: Int,
-        size: Int
-    ): GetSpamListResponse
+        size: Int,
+    ): Resource<SpamListDomainEntity>
 
-    suspend fun viewProfile(phoneNumber:String,view: Boolean): ViewProfileResponse
+    suspend fun viewProfile(phoneNumber: String, view: Boolean): Resource<ViewProfileDomainEntity>
 
     suspend fun blockBySerialPhoneNumber(
         serialType: SerialType,
-        phoneNumberValid: String
-    ): BlockBySerialPhoneNumberResponse
+        phoneNumberValid: String,
+    ): Resource<BlockBySerialPhoneNumberDomainEntity>
 
-    suspend fun blockCountries(countryCode: String): BlockCountriesResponse
+    suspend fun blockCountries(countryCode: String): Resource<Unit>
 
-    suspend fun deleteBlockCountries(countryCode: String): DeleteBlockCountriesResponse
+    suspend fun deleteBlockCountries(countryCode: String): Resource<Unit>
 
-    suspend fun deleteBlockBySerialPhoneNumber(serialId: String): DeleteBlockBySerialPhoneNumberResponse
+    suspend fun deleteBlockBySerialPhoneNumber(serialId: String): Resource<Unit>
 
-    suspend fun getProfileByUserId(userId: String): GetProfileByUserIdResponse
+    suspend fun getProfileByUserId(userId: String): Resource<ProfileByUserIdDomainEntity>
 }

@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -41,7 +42,7 @@ fun SearchHotlineScreen(
     onDeleteHistoryClick: () -> Unit,
     onDetail: (SearchDetailInfo?) -> Unit = {}
 ) {
-
+    val keyboardManager = LocalSoftwareKeyboardController.current
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -129,8 +130,10 @@ fun SearchHotlineScreen(
                             .height(56.dp)
                             .clip(RoundedCornerShape(100.dp))
                             .background(Color(0xFFD0FECF))
-                            .clickable(onClick = onSearchHotline)
-                            .outsideClickHideKeyboard()
+                            .clickable{
+                                keyboardManager?.hide()
+                                onSearchHotline()
+                            }
                             .padding(horizontal = 16.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {

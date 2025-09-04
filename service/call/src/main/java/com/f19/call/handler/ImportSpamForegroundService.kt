@@ -1,6 +1,5 @@
 package com.f19.call.handler
 
-import android.annotation.SuppressLint
 import android.app.*
 import android.content.Context
 import android.content.Intent
@@ -10,21 +9,23 @@ import android.util.Base64
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.f19.call.extensions.baseConfig
-import com.f19.resource.R
-import com.f19.call.extensions.blockContactDB
 import com.f19.call.model.ProtectionLevel
-import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
 import com.f19.domain.usecase.call.GetSpamListUseCase
+import com.f19.domain.usecase.call.impl.GetServerPublicKeyUseCase
 import com.f19.local.model.BlockContactEntity
 import com.f19.local.security.DHKeyExchangeUtils
 import com.f19.local.security.KeyStoreCrypto
 import com.f19.model.BlockContact
+import com.f19.model.common.Resource
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.GetServerPublicKeyRequest
+import com.f19.resource.R
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
-import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class ImportSpamForegroundService : Service() {
@@ -40,7 +41,8 @@ class ImportSpamForegroundService : Service() {
         const val KEY_CURRENT_PROTECTION_LEVEL = "current_protection_level"
         const val KEY_IMPORTED_PROTECTION_LEVELS = "imported_protection_levels"
         const val KEY_VERSION = "imported_version"
-//        const val KEY_IMPORT_DONE = "import_done"
+
+        //        const val KEY_IMPORT_DONE = "import_done"
         const val PAGE_SIZE = 10000
         const val BATCH_SIZE = 100 // Số page mỗi batch
     }
@@ -48,7 +50,7 @@ class ImportSpamForegroundService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var isImporting = false
     private val importMutex = Mutex()
-    
+
     @Inject
     lateinit var getSpamListUseCase: GetSpamListUseCase
 
@@ -71,13 +73,13 @@ class ImportSpamForegroundService : Service() {
 //            stopSelf()
 //            return START_NOT_STICKY
 //        }
-        
+
         // Kiểm tra xem đã có import đang chạy chưa
         if (isImporting) {
             Log.d("ImportSpamForegroundService", "Import already in progress, skipping...")
             return START_STICKY
         }
-        
+
         startForeground(NOTIF_ID, buildNotification(0, 0, 0, "OFF"))
         serviceScope.launch { doImportSpamData() }
         return START_STICKY
@@ -95,16 +97,16 @@ class ImportSpamForegroundService : Service() {
                 Log.d("ImportSpamForegroundService", "Import already in progress, skipping...")
                 return
             }
-            
+
             isImporting = true
         }
-        
+
         try {
             Log.d("ImportSpamForegroundService", "Starting spam data import for all protection levels...")
-            
+
             val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
             val importedProtectionLevels = prefs.getStringSet(KEY_IMPORTED_PROTECTION_LEVELS, setOf())?.toMutableSet() ?: mutableSetOf()
-            
+
             // Lấy thông tin resume từ checkpoint
             val currentProtectionLevel = prefs.getString(KEY_CURRENT_PROTECTION_LEVEL, "OFF")
             val lastPage = prefs.getInt(KEY_LAST_PAGE, 0)
@@ -112,13 +114,13 @@ class ImportSpamForegroundService : Service() {
             val totalRecords = prefs.getLong(KEY_TOTAL_RECORDS, 0)
             val importedRecords = prefs.getLong(KEY_IMPORTED_RECORDS, 0)
             val importedVersion = prefs.getString(KEY_VERSION, null)
-            var nextImportedVersion=""
-            
+            var nextImportedVersion = ""
+
             // Danh sách các protection level cần import
             val protectionLevels = listOf(ProtectionLevel.OFF, ProtectionLevel.BASIC, ProtectionLevel.MAXIMUM)
-            
+
             var totalImportedRecords = importedRecords
-            
+
             // Tìm vị trí bắt đầu từ protection level hiện tại
             val startIndex = protectionLevels.indexOfFirst { it.toString() == currentProtectionLevel }
             val protectionLevelsToProcess = if (startIndex >= 0) {
@@ -126,39 +128,39 @@ class ImportSpamForegroundService : Service() {
             } else {
                 protectionLevels
             }
-            
+
             for (protectionLevel in protectionLevelsToProcess) {
                 val protectionLevelStr = protectionLevel.toString()
-                
+
                 // Kiểm tra xem protection level này đã được import chưa
                 if (importedProtectionLevels.contains(protectionLevelStr)) {
                     Log.d("ImportSpamForegroundService", "Protection level $protectionLevelStr already imported, skipping...")
                     continue
                 }
-                
+
                 Log.d("ImportSpamForegroundService", "Starting import for protection level: $protectionLevelStr")
-                
+
                 // Lưu protection level hiện tại
                 prefs.edit()
                     .putString(KEY_CURRENT_PROTECTION_LEVEL, protectionLevelStr)
                     .apply()
-                
+
                 // Cập nhật notification với protection level hiện tại
                 val notif = buildNotification(0, 0, totalImportedRecords, protectionLevelStr)
                 (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, notif)
-                
+
                 // --- 1. Tạo hoặc lấy AES key ---
                 val aesKey = generateNewAESKey()
 
                 // --- 2. Lấy thông tin pagination từ API cho protection level hiện tại ---
-                val paginationInfo = getPaginationInfo(aesKey, protectionLevelStr,importedVersion)
+                val paginationInfo = getPaginationInfo(aesKey, protectionLevelStr, importedVersion)
                 if (paginationInfo == null) {
                     Log.e("ImportSpamForegroundService", "Failed to get pagination info for $protectionLevelStr")
                     continue
                 }
 
                 val (totalCount, pageSize, totalPagesFromApi) = paginationInfo
-                
+
                 // Lưu thông tin pagination nếu chưa có hoặc đang ở protection level đầu tiên
                 if (totalPages == 0 || protectionLevelStr == currentProtectionLevel) {
                     prefs.edit()
@@ -166,22 +168,28 @@ class ImportSpamForegroundService : Service() {
                         .putLong(KEY_TOTAL_RECORDS, totalCount)
                         .apply()
                 }
-                
+
                 val finalTotalPages = if (totalPages > 0 && protectionLevelStr == currentProtectionLevel) totalPages else totalPagesFromApi
-                
-                Log.d("ImportSpamForegroundService", "Protection level $protectionLevelStr: Total pages: $finalTotalPages, Total records: $totalCount")
+
+                Log.d(
+                    "ImportSpamForegroundService",
+                    "Protection level $protectionLevelStr: Total pages: $finalTotalPages, Total records: $totalCount"
+                )
                 Log.d("ImportSpamForegroundService", "Resuming from page: $lastPage for $protectionLevelStr")
 
                 // --- 2. Import từng batch cho protection level hiện tại ---
                 val totalBatches = (finalTotalPages + BATCH_SIZE - 1) / BATCH_SIZE
                 var currentImportedRecords = 0L
-                
+
                 for (batchIndex in 0 until totalBatches) {
                     val startPage = if (protectionLevelStr == currentProtectionLevel) lastPage + batchIndex * BATCH_SIZE else batchIndex * BATCH_SIZE
                     val endPage = minOf(startPage + BATCH_SIZE, finalTotalPages)
-                    
-                    Log.d("ImportSpamForegroundService", "Processing batch ${batchIndex + 1}/$totalBatches for $protectionLevelStr (pages $startPage-$endPage)")
-                    
+
+                    Log.d(
+                        "ImportSpamForegroundService",
+                        "Processing batch ${batchIndex + 1}/$totalBatches for $protectionLevelStr (pages $startPage-$endPage)"
+                    )
+
                     for (page in startPage until endPage) {
                         // Đảm bảo chỉ có 1 thread xử lý tại một thời điểm
                         importMutex.withLock {
@@ -194,105 +202,128 @@ class ImportSpamForegroundService : Service() {
                                     size = PAGE_SIZE
                                 )
 
-                                result.fold(
-                                    onSuccess = { response ->
-                                        if (response.data.data.isNotEmpty()) {
-                                            try {
-                                                val decryptedJson = DHKeyExchangeUtils.decryptWithUserKey(
-                                                    response.data.data[0].encryptedData, aesKey
+                                result.onSuccess { response ->
+                                    if (response.data.isNotEmpty()) {
+                                        try {
+                                            val decryptedJson = DHKeyExchangeUtils.decryptWithUserKey(
+                                                response.data[0].encryptedData, aesKey
+                                            )
+                                            val importedCount = parseAndSaveSpamList(decryptedJson, protectionLevelStr)
+                                            currentImportedRecords += importedCount
+                                            totalImportedRecords += importedCount
+                                            nextImportedVersion = response.version
+                                            // Update progress checkpoint
+                                            prefs.edit()
+                                                .putInt(KEY_LAST_PAGE, page + 1)
+                                                .putLong(KEY_IMPORTED_RECORDS, totalImportedRecords)
+                                                .apply()
+
+                                            // Update notification
+                                            val notif = buildNotification(page + 1, finalTotalPages, totalImportedRecords, protectionLevelStr)
+                                            (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, notif)
+
+                                            Log.d(
+                                                "ImportSpamForegroundService",
+                                                "$protectionLevelStr - Page $page: imported $importedCount records (total for this level: $currentImportedRecords)"
+                                            )
+                                        } catch (decryptException: Exception) {
+                                            Log.e(
+                                                "ImportSpamForegroundService",
+                                                "Decrypt failed for page $page in $protectionLevelStr",
+                                                decryptException
+                                            )
+
+                                            // Nếu lỗi decrypt, thử tạo lại key và retry
+                                            if (decryptException is javax.crypto.BadPaddingException) {
+                                                Log.w(
+                                                    "ImportSpamForegroundService",
+                                                    "BadPaddingException detected, attempting to regenerate keys and retry..."
                                                 )
-                                                val importedCount = parseAndSaveSpamList(decryptedJson, protectionLevelStr)
-                                                currentImportedRecords += importedCount
-                                                totalImportedRecords += importedCount
-                                                nextImportedVersion=response.data.version
-                                                // Update progress checkpoint
-                                                prefs.edit()
-                                                    .putInt(KEY_LAST_PAGE, page + 1)
-                                                    .putLong(KEY_IMPORTED_RECORDS, totalImportedRecords)
-                                                    .apply()
-                                                
-                                                // Update notification
-                                                val notif = buildNotification(page + 1, finalTotalPages, totalImportedRecords, protectionLevelStr)
-                                                (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, notif)
-                                                
-                                                Log.d("ImportSpamForegroundService", "$protectionLevelStr - Page $page: imported $importedCount records (total for this level: $currentImportedRecords)")
-                                            } catch (decryptException: Exception) {
-                                                Log.e("ImportSpamForegroundService", "Decrypt failed for page $page in $protectionLevelStr", decryptException)
-                                                
-                                                // Nếu lỗi decrypt, thử tạo lại key và retry
-                                                if (decryptException is javax.crypto.BadPaddingException) {
-                                                    Log.w("ImportSpamForegroundService", "BadPaddingException detected, attempting to regenerate keys and retry...")
-                                                    try {
-                                                        // Tạo lại AES key
-                                                        val newAesKey = generateNewAESKey()
-                                                        
-                                                        // Thử decrypt lại với key mới
-                                                        val retryDecryptedJson = DHKeyExchangeUtils.decryptWithUserKey(
-                                                            response.data.data[0].encryptedData, newAesKey
-                                                        )
-                                                        val importedCount = parseAndSaveSpamList(retryDecryptedJson, protectionLevelStr)
-                                                        currentImportedRecords += importedCount
-                                                        totalImportedRecords += importedCount
-                                                        
-                                                        // Update progress checkpoint
-                                                        prefs.edit()
-                                                            .putInt(KEY_LAST_PAGE, page + 1)
-                                                            .putLong(KEY_IMPORTED_RECORDS, totalImportedRecords)
-                                                            .apply()
-                                                        
-                                                        // Update notification
-                                                        val notif = buildNotification(page + 1, finalTotalPages, totalImportedRecords, protectionLevelStr)
-                                                        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, notif)
-                                                        
-                                                        Log.d("ImportSpamForegroundService", "$protectionLevelStr - Page $page: retry successful, imported $importedCount records")
-                                                    } catch (retryException: Exception) {
-                                                        Log.e("ImportSpamForegroundService", "Retry failed for page $page in $protectionLevelStr", retryException)
-                                                        // Bỏ qua page này và tiếp tục với page tiếp theo
-                                                        Log.w("ImportSpamForegroundService", "Skipping page $page in $protectionLevelStr due to decrypt failure")
-                                                    }
-                                                } else {
+                                                try {
+                                                    // Tạo lại AES key
+                                                    val newAesKey = generateNewAESKey()
+
+                                                    // Thử decrypt lại với key mới
+                                                    val retryDecryptedJson = DHKeyExchangeUtils.decryptWithUserKey(
+                                                        response.data[0].encryptedData, newAesKey
+                                                    )
+                                                    val importedCount = parseAndSaveSpamList(retryDecryptedJson, protectionLevelStr)
+                                                    currentImportedRecords += importedCount
+                                                    totalImportedRecords += importedCount
+
+                                                    // Update progress checkpoint
+                                                    prefs.edit()
+                                                        .putInt(KEY_LAST_PAGE, page + 1)
+                                                        .putLong(KEY_IMPORTED_RECORDS, totalImportedRecords)
+                                                        .apply()
+
+                                                    // Update notification
+                                                    val notif = buildNotification(page + 1, finalTotalPages, totalImportedRecords, protectionLevelStr)
+                                                    (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, notif)
+
+                                                    Log.d(
+                                                        "ImportSpamForegroundService",
+                                                        "$protectionLevelStr - Page $page: retry successful, imported $importedCount records"
+                                                    )
+                                                } catch (retryException: Exception) {
+                                                    Log.e(
+                                                        "ImportSpamForegroundService",
+                                                        "Retry failed for page $page in $protectionLevelStr",
+                                                        retryException
+                                                    )
                                                     // Bỏ qua page này và tiếp tục với page tiếp theo
-                                                    Log.w("ImportSpamForegroundService", "Skipping page $page in $protectionLevelStr due to decrypt failure")
+                                                    Log.w(
+                                                        "ImportSpamForegroundService",
+                                                        "Skipping page $page in $protectionLevelStr due to decrypt failure"
+                                                    )
                                                 }
+                                            } else {
+                                                // Bỏ qua page này và tiếp tục với page tiếp theo
+                                                Log.w(
+                                                    "ImportSpamForegroundService",
+                                                    "Skipping page $page in $protectionLevelStr due to decrypt failure"
+                                                )
                                             }
-                                        } else {
-                                            Log.d("ImportSpamForegroundService", "$protectionLevelStr - Page $page: no data")
                                         }
-                                        delay(50) // Rate limiting
-                                    },
-                                    onFailure = { exception ->
-                                        Log.e("ImportSpamForegroundService", "Failed to fetch page $page for $protectionLevelStr", exception)
-                                        // Không throw exception nữa, chỉ log và tiếp tục
-                                        Log.w("ImportSpamForegroundService", "Continuing with next page after fetch failure")
+                                    } else {
+                                        Log.d("ImportSpamForegroundService", "$protectionLevelStr - Page $page: no data")
                                     }
-                                )
+                                    delay(50) // Rate limiting
+                                }.onError { exception ->
+                                    Log.e("ImportSpamForegroundService", "Failed to fetch page $page for $protectionLevelStr", exception)
+                                    // Không throw exception nữa, chỉ log và tiếp tục
+                                    Log.w("ImportSpamForegroundService", "Continuing with next page after fetch failure")
+                                }
                             } catch (e: Exception) {
                                 Log.e("ImportSpamForegroundService", "Exception on page $page for $protectionLevelStr", e)
                                 throw e
                             }
                         }
                     }
-                    
+
                     delay(1000) // Delay between batches
                     Log.d("ImportSpamForegroundService", "Completed batch ${batchIndex + 1}/$totalBatches for $protectionLevelStr")
                 }
-                
+
                 // Đánh dấu protection level này đã được import xong
                 importedProtectionLevels.add(protectionLevelStr)
                 prefs.edit()
                     .putStringSet(KEY_IMPORTED_PROTECTION_LEVELS, importedProtectionLevels)
                     .putInt(KEY_LAST_PAGE, 0) // Reset lastPage cho protection level tiếp theo
                     .apply()
-                
-                Log.d("ImportSpamForegroundService", "Completed import for protection level $protectionLevelStr. Total imported: $currentImportedRecords")
-                
+
+                Log.d(
+                    "ImportSpamForegroundService",
+                    "Completed import for protection level $protectionLevelStr. Total imported: $currentImportedRecords"
+                )
+
                 // Delay giữa các protection level
                 delay(2000)
             }
 
             // --- 3. Hoàn thành import tất cả protection levels ---
             Log.d("ImportSpamForegroundService", "All protection levels import completed! Total imported: $totalImportedRecords")
-            
+
             // Clear checkpoint
             prefs.edit()
                 .remove(KEY_LAST_PAGE)
@@ -302,7 +333,7 @@ class ImportSpamForegroundService : Service() {
                 .remove(KEY_CURRENT_PROTECTION_LEVEL)
                 .remove(KEY_IMPORTED_PROTECTION_LEVELS)
                 .apply()
-            
+
             // Update final notification
             val finalNotif = buildNotification(1, 1, totalImportedRecords, "COMPLETED")
             (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, finalNotif)
@@ -314,7 +345,7 @@ class ImportSpamForegroundService : Service() {
             stopForeground(true)
             stopSelf()
             baseConfig.isImportDone = true
-            
+
         } catch (e: Exception) {
             Log.e("ImportSpamForegroundService", "Error during spam import", e)
             // Keep checkpoint for resume later, but don't stop service immediately
@@ -359,34 +390,32 @@ class ImportSpamForegroundService : Service() {
                 clientPublicKey = keyLocalGen.publicKeyBase64.toString()
             )
 
-            val result = getServerPublicKeyUseCase.execute(request)
+            val result = getServerPublicKeyUseCase(request)
 
-            return result.fold(
-                onSuccess = { response ->
-                    try {
-                        val serverPublicKey = DHKeyExchangeUtils.base64ToBigInteger(response.data.serverPublicKey)
-                        val sharedSecretBytes = DHKeyExchangeUtils.computeSharedSecret(
-                            keyLocalGen.privateKey, serverPublicKey
-                        )
+            return if (result is Resource.Success) {
+                try {
+                    val serverPublicKey = DHKeyExchangeUtils.base64ToBigInteger(result.data.serverPublicKey)
+                    val sharedSecretBytes = DHKeyExchangeUtils.computeSharedSecret(
+                        keyLocalGen.privateKey, serverPublicKey
+                    )
 
-                        val aesKey = DHKeyExchangeUtils.generateAESKeyFromSharedSecret(sharedSecretBytes)
-                        val aesKeyBytes = Base64.decode(aesKey, Base64.DEFAULT)
+                    val aesKey = DHKeyExchangeUtils.generateAESKeyFromSharedSecret(sharedSecretBytes)
+                    val aesKeyBytes = Base64.decode(aesKey, Base64.DEFAULT)
 
-                        KeyStoreCrypto.wrapAndStoreDH_AESKey(this, aesKeyBytes)
+                    KeyStoreCrypto.wrapAndStoreDH_AESKey(this, aesKeyBytes)
 
-                        Log.d("SpamListImporter", "Successfully generated and stored new AES key")
+                    Log.d("SpamListImporter", "Successfully generated and stored new AES key")
 
-                        Base64.encodeToString(aesKeyBytes, Base64.NO_WRAP)
-                    } catch (e: Exception) {
-                        Log.e("SpamListImporter", "Error processing server response", e)
-                        throw Exception("Failed to process server response: ${e.message}")
-                    }
-                },
-                onFailure = { exception ->
-                    Log.e("SpamListImporter", "Failed to get server public key", exception)
-                    throw Exception("Failed to get server public key: ${exception.message}")
+                    Base64.encodeToString(aesKeyBytes, Base64.NO_WRAP)
+                } catch (e: Exception) {
+                    Log.e("SpamListImporter", "Error processing server response", e)
+                    throw Exception("Failed to process server response: ${e.message}")
                 }
-            )
+            } else {
+                val error = if (result is Resource.Error) result.error.message else "Unknown error"
+                throw Exception("Failed to get server public key: $error")
+            }
+
         } catch (e: Exception) {
             Log.e("SpamListImporter", "Error generating new AES key", e)
             throw Exception("Failed to generate new AES key: ${e.message}")
@@ -404,7 +433,7 @@ class ImportSpamForegroundService : Service() {
         }
     }
 
-    private suspend fun getPaginationInfo(aesKey: String, protectionLevel: String,importedVersion: String?): Triple<Long, Int, Int>? {
+    private suspend fun getPaginationInfo(aesKey: String, protectionLevel: String, importedVersion: String?): Triple<Long, Int, Int>? {
         return try {
             val result = getSpamListUseCase.execute(
                 version = importedVersion,
@@ -414,25 +443,26 @@ class ImportSpamForegroundService : Service() {
                 size = PAGE_SIZE
             )
 
-            result.fold(
-                onSuccess = { response ->
-                    val totalCount = response.data.totalCount
-                    val pageSize = response.data.size.toInt()
-                    val totalPages = response.data.totalPages.toInt()
-                    if (response.data.data.size > 1) {
-                        val decryptedHashKey = DHKeyExchangeUtils.decryptWithUserKey(
-                            response.data.data[1].encryptedData, aesKey
-                        )
-                        KeyStoreCrypto.wrapAndStoreHashKey(this, decryptedHashKey)
-                        Log.d("HashKey", "Successfully stored hash key in keystore for $protectionLevel")
-                    }
-                    Triple(totalCount, pageSize, totalPages)
-                },
-                onFailure = {
-                    Log.e("ImportSpamForegroundService", "Failed to get pagination info for $protectionLevel", it)
-                    null
+            var paginationResult: Triple<Long, Int, Int>? = null
+            
+            result.onSuccess { response ->
+                val totalCount = response.totalCount
+                val pageSize = response.size.toInt()
+                val totalPages = response.totalPages.toInt()
+                if (response.data.size > 1) {
+                    val decryptedHashKey = DHKeyExchangeUtils.decryptWithUserKey(
+                        response.data[1].encryptedData, aesKey
+                    )
+                    KeyStoreCrypto.wrapAndStoreHashKey(this, decryptedHashKey)
+                    Log.d("HashKey", "Successfully stored hash key in keystore for $protectionLevel")
                 }
-            )
+                paginationResult = Triple(totalCount, pageSize, totalPages)
+            }.onError {
+                Log.e("ImportSpamForegroundService", "Failed to get pagination info for $protectionLevel", it)
+                paginationResult = null
+            }
+            
+            paginationResult
         } catch (e: Exception) {
             Log.e("ImportSpamForegroundService", "Exception getting pagination info for $protectionLevel", e)
             null
@@ -443,21 +473,21 @@ class ImportSpamForegroundService : Service() {
         return try {
             withContext(Dispatchers.IO) {
                 Log.d("SpamListImporter", "Starting to parse and save spam list for $protectionLevel")
-                
+
                 // Validate spam string first
                 if (!validateSpamString(decrypted)) {
                     Log.e("SpamListImporter", "Spam string validation failed for $protectionLevel")
                     throw IllegalArgumentException("Invalid spam string format")
                 }
-                
+
                 // Parse string format: phone|name|spamType|countryCode|score;phone|name|spamType|countryCode|score;...
                 val blockContactList = parseSpamStringToList(decrypted)
-                
+
                 if (blockContactList.isEmpty()) {
                     Log.w("SpamListImporter", "No valid spam records found for $protectionLevel")
                     return@withContext 0
                 }
-                
+
                 val blockContactEntities = blockContactList.map {
                     BlockContactEntity(
                         phone = it.phone,
@@ -467,12 +497,12 @@ class ImportSpamForegroundService : Service() {
                         score = it.score
                     )
                 }
-                
+
                 // Sử dụng database tương ứng với protection level
                 val database = com.f19.local.dao.BlockContactDatabase.getInstance(this@ImportSpamForegroundService, protectionLevel)
                 val dao = database.BlockContactDAO()
                 dao.insertAll(blockContactEntities)
-                
+
                 Log.d("SpamListImporter", "Successfully saved ${blockContactEntities.size} spam records to database for $protectionLevel")
                 blockContactEntities.size
             }
@@ -481,24 +511,28 @@ class ImportSpamForegroundService : Service() {
             throw e
         }
     }
-    
+
     /**
      * Test function to validate parsing logic with sample data
      */
     private fun testParseFunction() {
-        val testString = "69172e3ae8d21aa4|Bui Thi DD|2|VN|0.30509976;42f3b85f38434125|Tran Thi BB|1|VN|0.24616559;714c28aab102b8b9|null|1|VN|0.7295819"
-        
+        val testString =
+            "69172e3ae8d21aa4|Bui Thi DD|2|VN|0.30509976;42f3b85f38434125|Tran Thi BB|1|VN|0.24616559;714c28aab102b8b9|null|1|VN|0.7295819"
+
         Log.d("SpamListImporter", "Testing parse function with sample data...")
-        
+
         val isValid = validateSpamString(testString)
         Log.d("SpamListImporter", "Validation result: $isValid")
-        
+
         if (isValid) {
             val parsedList = parseSpamStringToList(testString)
             Log.d("SpamListImporter", "Parsed ${parsedList.size} records from test data")
-            
+
             parsedList.forEachIndexed { index, contact ->
-                Log.d("SpamListImporter", "Test record $index: phone=${contact.phone}, name=${contact.name}, type=${contact.spamType}, country=${contact.countryCode}, score=${contact.score}")
+                Log.d(
+                    "SpamListImporter",
+                    "Test record $index: phone=${contact.phone}, name=${contact.name}, type=${contact.spamType}, country=${contact.countryCode}, score=${contact.score}"
+                )
             }
         }
     }
@@ -512,19 +546,19 @@ class ImportSpamForegroundService : Service() {
                 Log.w("SpamListImporter", "Spam string is blank")
                 return false
             }
-            
+
             // Check if string contains expected delimiters
             if (!spamString.contains("|") || !spamString.contains(";")) {
                 Log.w("SpamListImporter", "Spam string missing required delimiters (| or ;)")
                 return false
             }
-            
+
             // Check if string has reasonable length
             if (spamString.length < 10) {
                 Log.w("SpamListImporter", "Spam string too short: ${spamString.length}")
                 return false
             }
-            
+
             // Check first record format
             val firstRecord = spamString.split(";").firstOrNull()
             if (firstRecord != null) {
@@ -533,17 +567,17 @@ class ImportSpamForegroundService : Service() {
                     Log.w("SpamListImporter", "First record has insufficient fields: ${fields.size}")
                     return false
                 }
-                
+
                 // Check if phone field is not empty
                 if (fields[0].trim().isEmpty()) {
                     Log.w("SpamListImporter", "First record has empty phone field")
                     return false
                 }
             }
-            
+
             Log.d("SpamListImporter", "Spam string validation passed")
             true
-            
+
         } catch (e: Exception) {
             Log.e("SpamListImporter", "Error validating spam string", e)
             false
@@ -555,36 +589,36 @@ class ImportSpamForegroundService : Service() {
      */
     private fun parseSpamStringToList(spamString: String): List<BlockContact> {
         val blockContacts = mutableListOf<BlockContact>()
-        
+
         try {
             Log.d("SpamListImporter", "Starting to parse spam string with length: ${spamString.length}")
-            
+
             // Split by semicolon to get individual records
             val records = spamString.split(";")
             Log.d("SpamListImporter", "Found ${records.size} records to parse")
-            
+
             var validRecords = 0
             var invalidRecords = 0
-            
+
             for ((index, record) in records.withIndex()) {
                 if (record.isBlank()) {
                     invalidRecords++
                     continue
                 }
-                
+
                 // Split by pipe to get individual fields
                 val fields = record.split("|")
-                
+
                 if (fields.size >= 5) {
                     val phone = fields[0].trim()
                     val name = fields[1].trim()
                     val spamType = fields[2].trim().toIntOrNull() ?: 0
                     val countryCode = fields[3].trim()
                     val score = fields[4].trim().toDoubleOrNull() ?: 0.0
-                    
+
                     // Handle "null" string values
                     val finalName = if (name == "null") null else name
-                    
+
                     blockContacts.add(
                         BlockContact(
                             phone = phone,
@@ -595,10 +629,13 @@ class ImportSpamForegroundService : Service() {
                         )
                     )
                     validRecords++
-                    
+
                     // Log first few records for debugging
                     if (validRecords <= 3) {
-                        Log.d("SpamListImporter", "Parsed record $validRecords: phone=$phone, name=$finalName, type=$spamType, country=$countryCode, score=$score")
+                        Log.d(
+                            "SpamListImporter",
+                            "Parsed record $validRecords: phone=$phone, name=$finalName, type=$spamType, country=$countryCode, score=$score"
+                        )
                     }
                 } else {
                     invalidRecords++
@@ -606,19 +643,19 @@ class ImportSpamForegroundService : Service() {
                         Log.w("SpamListImporter", "Invalid record format (${fields.size} fields): $record")
                     }
                 }
-                
+
                 // Log progress every 1000 records
                 if ((index + 1) % 1000 == 0) {
                     Log.d("SpamListImporter", "Processed ${index + 1}/${records.size} records...")
                 }
             }
-            
+
             Log.d("SpamListImporter", "Parsing completed: $validRecords valid records, $invalidRecords invalid records")
-            
+
         } catch (e: Exception) {
             Log.e("SpamListImporter", "Error parsing spam string", e)
         }
-        
+
         return blockContacts
     }
 
@@ -655,7 +692,7 @@ class ImportSpamForegroundService : Service() {
                 }
             }
         }
-        
+
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_app_logo)
             .setContentTitle("Đang import spam data...")
@@ -663,27 +700,27 @@ class ImportSpamForegroundService : Service() {
             .setProgress(totalPages, currentPage, totalPages == 0)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-        
+
         // Thêm PendingIntent với FLAG_IMMUTABLE cho Android 12+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val intent = Intent(this, ImportSpamForegroundService::class.java)
             val pendingIntent = PendingIntent.getService(
-                this, 
-                0, 
-                intent, 
+                this,
+                0,
+                intent,
                 PendingIntent.FLAG_IMMUTABLE
             )
             builder.setContentIntent(pendingIntent)
         }
-        
+
         return builder.build()
     }
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
-                CHANNEL_ID, 
-                "Import Spam Data", 
+                CHANNEL_ID,
+                "Import Spam Data",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
                 enableLights(false)
