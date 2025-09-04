@@ -23,6 +23,7 @@ import com.f19.call.helpers.SpamHelper
 import com.f19.call.helpers.TwoCalls
 import com.f19.call.helpers.getCallContact
 import com.f19.call.model.AudioRoute
+import com.f19.common.utils.PhoneUtil
 import com.f19.domain.usecase.search.SearchPhoneUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -162,8 +163,9 @@ class CallViewModel @Inject constructor(
 
             val spamResult = SpamHelper(context, searchPhoneUseCase).checkSpamSync(standardizedNumber,contact.number)
 //            val avatar = if (!call.isConference()) contact.photoUri else null
-
-            _state.update { it.copy(contact = callContact, isSpamPhone = spamResult.isSpam) }
+            val countryName = PhoneUtil.getCountryNameFromPhone(contact.number)
+            _state.update { it.copy(contact = callContact, isSpamPhone = spamResult.isSpam,countryName=countryName) }
+//            _state.update { it.copy(contact = callContact, isSpamPhone = spamResult.isSpam,) }
             Log.d("isSpamPhone", spamResult.isBlocked.toString())
 //            runOnUiThread {
 //                updateOtherPersonsInfo(avatar)

@@ -100,4 +100,5 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:local"))
     implementation(libs.eventbus)
+    implementation(libs.googlecode.libphonenumber)
 }

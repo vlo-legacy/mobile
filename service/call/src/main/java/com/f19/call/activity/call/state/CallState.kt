@@ -14,4 +14,5 @@ data class CallUiState(
     val showDialpad: Boolean = false,
     val contact: CallContact? = null,
     val isInPictureInPictureMode: Boolean = false,
+    val countryName: String?=null
 )

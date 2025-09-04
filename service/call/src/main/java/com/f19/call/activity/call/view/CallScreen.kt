@@ -160,14 +160,13 @@ fun CallScreen(
                             )
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "Việt Nam",
+                    if(state.countryName!=null)Text(
+                        text = state.countryName!!,
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = fzPoppins,
                             fontWeight = FontWeight(400),
                             color = Color(0xCCFFFFFF),
-
                             textAlign = TextAlign.Center,
                         )
                     )
@@ -179,6 +178,27 @@ fun CallScreen(
                             fontFamily = fzPoppins,
                             fontWeight = FontWeight(500),
                             color = Color(0xCCFFFFFF),
+                            textAlign = TextAlign.Center,
+                        )
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    GradientButton(
+                        text = "Xem hồ sơ",
+                        gradient = Brush.horizontalGradient(
+                            listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
+                        ),
+                        onClick = {
+                            val phone = state.contact?.number ?: return@GradientButton
+                            onOpenProfile(phone)
+                        },
+                        modifier = Modifier
+                            .width(104.dp)
+                            .height(38.dp),
+                        textStyle = TextStyle(
+                            fontSize = 12.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFF333333),
                             textAlign = TextAlign.Center,
                         )
                     )
@@ -196,44 +216,6 @@ fun CallScreen(
                     }
                     if (state.callState == CallState.ACTIVE || state.callState == CallState.CONNECTING||state.callState == CallState.RINGING) {
                         Spacer(modifier = Modifier.height(53.dp))
-                        GradientButton(
-                            text = "Xem hồ sơ",
-                            gradient = Brush.horizontalGradient(
-                                listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
-                            ),
-                            onClick = {
-                                // Lấy số điện thoại từ contact
-//                                val phoneNumber = state.contact?.number ?: ""
-//                                if (phoneNumber.isNotEmpty()) {
-//                                    // Mở ViewProfileActivity - CallActivity sẽ tự động vào PiP mode trong onPause()
-//                                    val intent = Intent().apply {
-//                                        setClassName(context.packageName, "com.f19.view_profile.ui.view.ViewProfileActivity")
-//                                        putExtra("phone_number", phoneNumber)
-////                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-//                                    }
-//                                    context.startActivity(intent)
-//
-//                                    // Thử vào PiP mode ngay lập tức
-//                                    val activity = context as? CallActivity
-//                                    activity?.enterPictureInPictureMode()
-//                                } else {
-//                                    Log.w("CallScreen", "Phone number is empty, cannot navigate")
-//                                }
-
-                                val phone = state.contact?.number ?: return@GradientButton
-                                onOpenProfile(phone)
-                            },
-                            modifier = Modifier
-                                .width(104.dp)
-                                .height(38.dp),
-                            textStyle = TextStyle(
-                                fontSize = 12.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(500),
-                                color = Color(0xFF333333),
-                                textAlign = TextAlign.Center,
-                            )
-                        )
                         Spacer(modifier = Modifier.height(38.dp))
                         CallActionsBar(
                             onSpeaker = {
