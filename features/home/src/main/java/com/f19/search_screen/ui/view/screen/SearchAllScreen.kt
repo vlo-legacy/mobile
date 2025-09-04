@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.model.response.SearchHistoryItem
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
@@ -282,6 +283,7 @@ fun SearchAllScreen(
                                 .clip(RoundedCornerShape(100.dp))
                                 .background(Color(0xFFD0FECF))
                                 .clickable(onClick = onSearchVlo)
+                                .outsideClickHideKeyboard()
                                 .padding(horizontal = 16.dp),
                             contentAlignment = Alignment.CenterStart
                         ) {

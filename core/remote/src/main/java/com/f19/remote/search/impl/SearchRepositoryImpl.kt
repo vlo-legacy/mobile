@@ -12,10 +12,6 @@ import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.model.request.SendContactRequestRequest
 import com.f19.model.response.BusinessTaxDetailResponse
-import com.f19.model.response.ContactRequestActionResponse
-import com.f19.model.response.CreateSearchHistoryResponse
-import com.f19.model.response.GetContactHistoryRequestResponse
-import com.f19.model.response.GetContactRequestResponse
 import com.f19.model.response.GetProfilesBasicInfoResponse
 import com.f19.model.response.PersonalTaxDetailResponse
 import com.f19.model.response.SearchAllDomainEntity
@@ -104,42 +100,27 @@ class SearchRepositoryImpl @Inject constructor(
         return searchApi.searchHotlines(request.toQueryMap()).map { it.toDomainEntity() }
     }
 
-    override suspend fun createSearchHistory(request: CreateSearchHistoryRequest): CreateSearchHistoryResponse {
+    override suspend fun createSearchHistory(request: CreateSearchHistoryRequest): Resource<Unit> {
         return searchApi.createSearchHistory(request)
     }
 
-    override suspend fun getContactRequest(page: Int, size: Int): GetContactRequestResponse {
-        return searchApi.getContactRequest(page, size)
-    }
+    override suspend fun getContactRequest(page: Int, size: Int) =
+        searchApi.getContactRequest(page, size).map { it.toDomainEntity() }
 
     override suspend fun getContactHistoryRequest(
         page: Int,
         size: Int,
-    ): GetContactHistoryRequestResponse {
-        return searchApi.getContactHistoryRequest(page, size)
-    }
+    ) = searchApi.getContactHistoryRequest(page, size).map { it.toDomainEntity() }
 
-    override suspend fun sendContactRequest(targetId: String): ContactRequestActionResponse {
-        val request = SendContactRequestRequest(targetId = targetId)
-        return searchApi.sendContactRequest(request)
-    }
+    override suspend fun sendContactRequest(targetId: String) = searchApi.sendContactRequest(SendContactRequestRequest(targetId = targetId))
 
-    override suspend fun cancelContactRequest(targetId: String): ContactRequestActionResponse {
-        val request = CancelContactRequestRequest(targetId = targetId)
-        return searchApi.cancelContactRequest(request)
-    }
+    override suspend fun cancelContactRequest(targetId: String) = searchApi.cancelContactRequest(CancelContactRequestRequest(targetId = targetId))
 
-    override suspend fun rejectContactRequest(requestId: String): ContactRequestActionResponse {
-        return searchApi.rejectContactRequest(requestId)
-    }
+    override suspend fun rejectContactRequest(requestId: String) = searchApi.rejectContactRequest(requestId)
 
-    override suspend fun acceptContactRequest(requestId: String): ContactRequestActionResponse {
-        return searchApi.acceptContactRequest(requestId)
-    }
+    override suspend fun acceptContactRequest(requestId: String) = searchApi.acceptContactRequest(requestId)
 
-    override suspend fun getProfilesBasicInfo(phoneNumbers: List<String>): GetProfilesBasicInfoResponse {
-        return searchApi.getProfilesBasicInfo(phoneNumbers)
-    }
+    override suspend fun getProfilesBasicInfo(phoneNumbers: List<String>) = searchApi.getProfilesBasicInfo(phoneNumbers)
 
     override suspend fun deleteAllSearchHistories() = searchApi.deleteAllSearchHistories()
 }

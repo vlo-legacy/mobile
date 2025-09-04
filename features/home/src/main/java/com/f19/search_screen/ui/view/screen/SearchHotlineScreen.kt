@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.model.response.SearchHotlineDomainEntity
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
@@ -128,9 +129,8 @@ fun SearchHotlineScreen(
                             .height(56.dp)
                             .clip(RoundedCornerShape(100.dp))
                             .background(Color(0xFFD0FECF))
-                            .clickable {
-                                onSearchHotline()
-                            }
+                            .clickable(onClick = onSearchHotline)
+                            .outsideClickHideKeyboard()
                             .padding(horizontal = 16.dp),
                         contentAlignment = Alignment.CenterStart
                     ) {

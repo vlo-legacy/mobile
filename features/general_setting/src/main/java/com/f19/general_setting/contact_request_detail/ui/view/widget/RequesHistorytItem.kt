@@ -1,4 +1,5 @@
 package com.f19.general_setting.contact_request_detail.ui.view.widget
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,30 +39,30 @@ import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.f19.model.response.ContactHistoryRequestItem
+import com.f19.model.response.GetContactHistoryRequestDomainEntity
 import com.f19.resource.R
 import fzPoppins
 
 // Helper functions for status handling
-private fun getStatusIcon(status: String?) = when(status?.uppercase()) {
+private fun getStatusIcon(status: String?) = when (status?.uppercase()) {
     "ACCEPTED" -> Icons.Default.Check
     "REJECTED" -> Icons.Default.Close
     else -> Icons.Default.Send
 }
 
-private fun getStatusText(status: String?) = when(status?.uppercase()) {
+private fun getStatusText(status: String?) = when (status?.uppercase()) {
     "ACCEPTED" -> com.f19.l10n.R.string.cr_accepted
     "REJECTED" -> com.f19.l10n.R.string.cr_refused
     else -> com.f19.l10n.R.string.cr_request_sented
 }
 
-private fun getStatusColor(status: String?) = when(status?.uppercase()) {
+private fun getStatusColor(status: String?) = when (status?.uppercase()) {
     "ACCEPTED" -> Color(0xFF24A85D)
     "REJECTED" -> Color(0xFFE53E3E)
     else -> Color(0xFFFF9800)
 }
 
-private fun getStatusBackgroundColor(status: String?) = when(status?.uppercase()) {
+private fun getStatusBackgroundColor(status: String?) = when (status?.uppercase()) {
     "ACCEPTED" -> Color(0xFFE8F5E8)
     "REJECTED" -> Color(0xFFFEE8E8)
     else -> Color(0xFFFFF8E1)
@@ -69,9 +70,9 @@ private fun getStatusBackgroundColor(status: String?) = when(status?.uppercase()
 
 @Composable
 fun RequestHistoryItem(
-    contactRequest: ContactHistoryRequestItem,
+    contactRequest: GetContactHistoryRequestDomainEntity.ContactHistoryRequestItemDomainEntity,
     onAccept: () -> Unit,
-    onDecline: () -> Unit
+    onDecline: () -> Unit,
 ) {
     Column {
         Row(
@@ -103,9 +104,9 @@ fun RequestHistoryItem(
                         .clip(CircleShape)
                 )
             }
-            
+
             Spacer(modifier = Modifier.width(16.dp))
-            
+
             // Name and Info
             Column(
                 modifier = Modifier
@@ -127,9 +128,9 @@ fun RequestHistoryItem(
                     ),
                 )
             }
-            
+
             Spacer(modifier = Modifier.width(16.dp))
-            
+
             // Status Badge
             Box(
                 modifier = Modifier
@@ -163,7 +164,7 @@ fun RequestHistoryItem(
                 }
             }
         }
-        
+
         Divider(
             color = Color(0xFFF5F5F5),
             thickness = 1.dp,

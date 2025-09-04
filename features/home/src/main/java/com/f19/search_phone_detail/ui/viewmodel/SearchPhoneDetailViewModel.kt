@@ -22,29 +22,28 @@ import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
 import com.f19.domain.usecase.contact.GetPhoneReportCountUseCase
 import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
-import com.f19.domain.usecase.search.AcceptContactRequestUseCase
-import com.f19.domain.usecase.search.CancelContactRequestUseCase
-import com.f19.domain.usecase.search.CreateSearchHistoryUseCase
-import com.f19.domain.usecase.search.SendContactRequestUseCase
+import com.f19.domain.usecase.search.impl.CancelContactRequestUseCase
+import com.f19.domain.usecase.search.impl.CreateSearchHistoryUseCase
+import com.f19.domain.usecase.search.impl.SendContactRequestUseCase
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.model.ContactLocal
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.SearchHistoryRequestHelper
-import com.f19.model.response.PhoneNumberInfo
 import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.search_phone_detail.ui.state.SearchPhoneDetailState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.greenrobot.eventbus.EventBus
+import javax.inject.Inject
 
 @HiltViewModel
 class SearchPhoneDetailViewModel @Inject constructor(
@@ -53,7 +52,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
     private val sendContactRequestUseCase: SendContactRequestUseCase,
     private val cancelContactRequestUseCase: CancelContactRequestUseCase,
     private val viewProfileUseCase: ViewProfileUseCase,
-    private val removeFavoriteContactUseCase:RemoveFavoriteContactUseCase,
+    private val removeFavoriteContactUseCase: RemoveFavoriteContactUseCase,
     private val favoriteContactLocalRepository: FavoriteContactLocalRepository,
     private val createFavoriteContactUseCase: CreateFavoriteContactUseCase,
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
@@ -67,10 +66,9 @@ class SearchPhoneDetailViewModel @Inject constructor(
     fun init(phoneInfo: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity?) {
         phoneInfo?.let { info ->
             _uiState.update { it.copy(phoneInfo = info) }
-            if(info.number.isBlank()) {
+            if (info.number.isBlank()) {
                 getProfileByUserId(info.user_id)
-            }
-            else{
+            } else {
                 savePhoneNumberToHistory(info)
                 getProfile(info.number!!)
                 getReportCount(info.number!!)
@@ -81,9 +79,9 @@ class SearchPhoneDetailViewModel @Inject constructor(
     private fun getProfile(phone: String) {
 //        val isInContacts = context.isPhoneInContacts(phone)
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true,) }
+            _uiState.update { it.copy(isLoading = true) }
 
-            viewProfileUseCase.execute(phone,true)
+            viewProfileUseCase.execute(phone, true)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
@@ -105,24 +103,24 @@ class SearchPhoneDetailViewModel @Inject constructor(
         }
     }
 
-    private fun getProfileByUserId(userId: String){
+    private fun getProfileByUserId(userId: String) {
         viewModelScope.launch {
-            _uiState.update { it.copy( errorMessage = null, successMessage = null) }
+            _uiState.update { it.copy(errorMessage = null, successMessage = null) }
 
             getProfileByUserIdUseCase.execute(userId)
                 .onSuccess { response ->
-                    _uiState.update { 
+                    _uiState.update {
                         it.copy(
                             ukPhoneInfo = response.data,
                             successMessage = "Lấy thông tin profile thành công"
-                        ) 
+                        )
                     }
                 }
                 .onFailure { exception ->
-                    _uiState.update { 
+                    _uiState.update {
                         it.copy(
                             errorMessage = exception.message ?: "Có lỗi xảy ra khi lấy thông tin profile"
-                        ) 
+                        )
                     }
                 }
         }
@@ -137,26 +135,24 @@ class SearchPhoneDetailViewModel @Inject constructor(
                     phoneNumberInfo = phoneNumberInfo
                 )
 
-                val result = createSearchHistoryUseCase.execute(request)
-                result.fold(
-                    onSuccess = { response ->
-                        _uiState.update { 
+                createSearchHistoryUseCase.execute(request)
+                    .onSuccess { response ->
+                        _uiState.update {
                             it.copy(
                                 successMessage = "Đã lưu vào lịch sử tìm kiếm"
                             )
                         }
                         EventBus.getDefault().post(Events.RefreshSearchProfileHistory)
-                    },
-                    onFailure = { exception ->
-                        _uiState.update { 
+                    }
+                    .onError { exception ->
+                        _uiState.update {
                             it.copy(
                                 errorMessage = exception.message ?: "Có lỗi xảy ra khi lưu lịch sử"
                             )
                         }
                     }
-                )
             } catch (e: Exception) {
-                _uiState.update { 
+                _uiState.update {
                     it.copy(
                         errorMessage = e.message ?: "Có lỗi xảy ra khi lưu lịch sử"
                     )
@@ -172,24 +168,24 @@ class SearchPhoneDetailViewModel @Inject constructor(
     fun sendContactRequest(targetId: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, successMessage = null) }
-            
-            sendContactRequestUseCase.execute(targetId)
+
+            sendContactRequestUseCase(targetId)
                 .onSuccess { response ->
-                    _uiState.update { 
+                    _uiState.update {
                         it.copy(
                             isLoading = false,
                             successMessage = "Gửi yêu cầu liên lạc thành công"
-                        ) 
+                        )
                     }
                     // Refresh profile data sau khi gửi yêu cầu
                     getProfileByUserId(targetId)
                 }
-                .onFailure { exception ->
-                    _uiState.update { 
+                .onError { exception ->
+                    _uiState.update {
                         it.copy(
                             isLoading = false,
                             errorMessage = exception.message ?: "Có lỗi xảy ra khi gửi yêu cầu liên lạc"
-                        ) 
+                        )
                     }
                 }
         }
@@ -198,24 +194,24 @@ class SearchPhoneDetailViewModel @Inject constructor(
     fun cancelContactRequest(targetId: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null, successMessage = null) }
-            
-            cancelContactRequestUseCase.execute(targetId)
+
+            cancelContactRequestUseCase(targetId)
                 .onSuccess { response ->
-                    _uiState.update { 
+                    _uiState.update {
                         it.copy(
                             isLoading = false,
                             successMessage = "Hủy yêu cầu liên lạc thành công"
-                        ) 
+                        )
                     }
                     // Refresh profile data sau khi hủy yêu cầu
                     getProfileByUserId(targetId)
                 }
-                .onFailure { exception ->
-                    _uiState.update { 
+                .onError { exception ->
+                    _uiState.update {
                         it.copy(
                             isLoading = false,
                             errorMessage = exception.message ?: "Có lỗi xảy ra khi hủy yêu cầu liên lạc"
-                        ) 
+                        )
                     }
                 }
         }
@@ -240,7 +236,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
     fun navigateToConversationWithCallback(
         phoneNumber: String,
         onSuccess: (Long) -> Unit,
-        onError: (String) -> Unit
+        onError: (String) -> Unit,
     ) {
         viewModelScope.launch {
             android.util.Log.d("ViewProfileScreenViewModel", "Handling navigation with callback for phone: $phoneNumber")
@@ -288,7 +284,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
         }
     }
 
-    fun removeFavoriteVloContact(phone: String? = null,){
+    fun removeFavoriteVloContact(phone: String? = null) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
@@ -337,7 +333,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
                         "Successfully created favorite contact: ${response.data.name}"
                     )
 
-                    val favorite=ContactLocal(
+                    val favorite = ContactLocal(
                         id = response.data.id ?: "",
                         name = response.data.name ?: "",
                         phoneNumbers = response.data.phone?.toStandardPhoneNumberWithPlus().toString(),
@@ -456,10 +452,10 @@ class SearchPhoneDetailViewModel @Inject constructor(
     fun searchPhoneOnWeb() {
         val phoneNumber = _uiState.value.dataViewProfile?.phoneNumber ?: ""
         val name = _uiState.value.dataViewProfile?.phoneNumber ?: ""
-        
+
         if (phoneNumber.isBlank()) {
-            _uiState.update { 
-                it.copy(errorMessage = "Không có số điện thoại để tìm kiếm") 
+            _uiState.update {
+                it.copy(errorMessage = "Không có số điện thoại để tìm kiếm")
             }
             return
         }
@@ -471,30 +467,30 @@ class SearchPhoneDetailViewModel @Inject constructor(
             } else {
                 phoneNumber
             }
-            
+
             // Encode query để sử dụng trong URL
             val encodedQuery = Uri.encode(searchQuery)
             val searchUrl = "https://www.google.com/search?q=$encodedQuery"
-            
+
             // Tạo Intent để mở trình duyệt
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(searchUrl))
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            
+
             // Kiểm tra xem có app nào có thể xử lý intent này không
             if (intent.resolveActivity(context.packageManager) != null) {
                 context.startActivity(intent)
-                _uiState.update { 
-                    it.copy(successMessage = "Đang mở tìm kiếm trên web...") 
+                _uiState.update {
+                    it.copy(successMessage = "Đang mở tìm kiếm trên web...")
                 }
             } else {
-                _uiState.update { 
-                    it.copy(errorMessage = "Không tìm thấy trình duyệt web") 
+                _uiState.update {
+                    it.copy(errorMessage = "Không tìm thấy trình duyệt web")
                 }
             }
         } catch (e: Exception) {
             Log.e("SearchPhoneDetailViewModel", "Error searching on web", e)
-            _uiState.update { 
-                it.copy(errorMessage = "Có lỗi xảy ra khi tìm kiếm trên web") 
+            _uiState.update {
+                it.copy(errorMessage = "Có lỗi xảy ra khi tìm kiếm trên web")
             }
         }
     }
@@ -505,10 +501,10 @@ class SearchPhoneDetailViewModel @Inject constructor(
     fun sharePhoneNumber() {
         val phoneNumber = _uiState.value.dataViewProfile?.phoneNumber ?: ""
         val name = _uiState.value.dataViewProfile?.phoneNumber ?: ""
-        
+
         if (phoneNumber.isBlank()) {
-            _uiState.update { 
-                it.copy(errorMessage = "Không có số điện thoại để chia sẻ") 
+            _uiState.update {
+                it.copy(errorMessage = "Không có số điện thoại để chia sẻ")
             }
             return
         }
@@ -520,7 +516,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
             } else {
                 "Số điện thoại: $phoneNumber"
             }
-            
+
             // Tạo Intent chia sẻ
             val shareIntent = Intent().apply {
                 action = Intent.ACTION_SEND
@@ -528,26 +524,26 @@ class SearchPhoneDetailViewModel @Inject constructor(
                 putExtra(Intent.EXTRA_TEXT, shareText)
                 putExtra(Intent.EXTRA_SUBJECT, "Chia sẻ số điện thoại")
             }
-            
+
             // Kiểm tra xem có app nào có thể xử lý intent này không
             if (shareIntent.resolveActivity(context.packageManager) != null) {
                 // Tạo chooser để user chọn app chia sẻ
                 val chooserIntent = Intent.createChooser(shareIntent, "Chia sẻ số điện thoại")
                 chooserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(chooserIntent)
-                
-                _uiState.update { 
-                    it.copy(successMessage = "Đang mở tùy chọn chia sẻ...") 
+
+                _uiState.update {
+                    it.copy(successMessage = "Đang mở tùy chọn chia sẻ...")
                 }
             } else {
-                _uiState.update { 
-                    it.copy(errorMessage = "Không tìm thấy ứng dụng chia sẻ") 
+                _uiState.update {
+                    it.copy(errorMessage = "Không tìm thấy ứng dụng chia sẻ")
                 }
             }
         } catch (e: Exception) {
             Log.e("SearchPhoneDetailViewModel", "Error sharing phone number", e)
-            _uiState.update { 
-                it.copy(errorMessage = "Có lỗi xảy ra khi chia sẻ số điện thoại") 
+            _uiState.update {
+                it.copy(errorMessage = "Có lỗi xảy ra khi chia sẻ số điện thoại")
             }
         }
     }

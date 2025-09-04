@@ -5,8 +5,6 @@ import com.f19.model.request.CancelContactRequestRequest
 import com.f19.model.request.CreateSearchHistoryRequest
 import com.f19.model.request.SendContactRequestRequest
 import com.f19.model.response.BusinessTaxDetailResponse
-import com.f19.model.response.ContactRequestActionResponse
-import com.f19.model.response.CreateSearchHistoryResponse
 import com.f19.model.response.GetContactHistoryRequestResponse
 import com.f19.model.response.GetContactRequestResponse
 import com.f19.model.response.GetProfilesBasicInfoResponse
@@ -102,45 +100,45 @@ interface SearchApi {
     @POST("v1/search-histories")
     suspend fun createSearchHistory(
         @Body request: CreateSearchHistoryRequest,
-    ): CreateSearchHistoryResponse
+    ): Resource<Unit>
 
     @GET("v1/contact-request")
     suspend fun getContactRequest(
         @Query("page") page: Int,
         @Query("size") size: Int,
-    ): GetContactRequestResponse
+    ): Resource<GetContactRequestResponse>
 
     @GET("v1/contact-request/histories")
     suspend fun getContactHistoryRequest(
         @Query("page") page: Int,
         @Query("size") size: Int,
-    ): GetContactHistoryRequestResponse
+    ): Resource<GetContactHistoryRequestResponse>
 
     @POST("v1/contact-request/send")
     suspend fun sendContactRequest(
         @Body request: SendContactRequestRequest,
-    ): ContactRequestActionResponse
+    ): Resource<Unit>
 
     @POST("v1/contact-request/cancel")
     suspend fun cancelContactRequest(
         @Body request: CancelContactRequestRequest,
-    ): ContactRequestActionResponse
+    ): Resource<Unit>
 
     @PATCH("v1/contact-request/{requestId}/reject")
     suspend fun rejectContactRequest(
         @Path("requestId") requestId: String,
-    ): ContactRequestActionResponse
+    ): Resource<Unit>
 
     @PATCH("v1/contact-request/{requestId}/accept")
     suspend fun acceptContactRequest(
         @Path("requestId") requestId: String,
-    ): ContactRequestActionResponse
+    ): Resource<Unit>
 
     @GET("v1/profiles/basic-infos")
     suspend fun getProfilesBasicInfo(
         @Query("phones") phones: List<String>,
-    ): GetProfilesBasicInfoResponse
+    ): Resource<GetProfilesBasicInfoResponse>
 
     @DELETE("v1/search-histories/mine")
-    suspend fun deleteAllSearchHistories()
+    suspend fun deleteAllSearchHistories(): Resource<Unit>
 }

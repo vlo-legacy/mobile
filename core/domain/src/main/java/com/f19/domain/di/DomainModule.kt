@@ -1,7 +1,5 @@
 package com.f19.domain.di
 
-//import com.f19.domain.usecase.call.GetAllProfilesFromLocalUseCase
-//import com.f19.domain.usecase.call.impl.GetAllProfilesFromLocalUseCaseImpl
 import android.content.Context
 import com.f19.domain.repository.ContactRepository
 import com.f19.domain.usecase.call.BlockBySerialPhoneNumberUseCase
@@ -52,26 +50,10 @@ import com.f19.domain.usecase.contact.impl.SetGivenNameUseCaseImpl
 import com.f19.domain.usecase.contact.impl.SyncContactsUseCaseImpl
 import com.f19.domain.usecase.quote.GetQuotesUseCase
 import com.f19.domain.usecase.quote.impl.GetQuotesUseCaseImpl
-import com.f19.domain.usecase.search.AcceptContactRequestUseCase
-import com.f19.domain.usecase.search.CancelContactRequestUseCase
-import com.f19.domain.usecase.search.CreateSearchHistoryUseCase
 import com.f19.domain.usecase.search.GetBusinessTaxByIdUseCase
-import com.f19.domain.usecase.search.GetContactHistoryRequestUseCase
-import com.f19.domain.usecase.search.GetContactRequestUseCase
 import com.f19.domain.usecase.search.GetPersonalTaxByIdUseCase
-import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
-import com.f19.domain.usecase.search.RejectContactRequestUseCase
-import com.f19.domain.usecase.search.SendContactRequestUseCase
-import com.f19.domain.usecase.search.impl.AcceptContactRequestUseCaseImpl
-import com.f19.domain.usecase.search.impl.CancelContactRequestUseCaseImpl
-import com.f19.domain.usecase.search.impl.CreateSearchHistoryUseCaseImpl
 import com.f19.domain.usecase.search.impl.GetBusinessTaxByIdUseCaseImpl
-import com.f19.domain.usecase.search.impl.GetContactHistoryRequestUseCaseImpl
-import com.f19.domain.usecase.search.impl.GetContactRequestUseCaseImpl
 import com.f19.domain.usecase.search.impl.GetPersonalTaxByIdUseCaseImpl
-import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoImpl
-import com.f19.domain.usecase.search.impl.RejectContactRequestUseCaseImpl
-import com.f19.domain.usecase.search.impl.SendContactRequestUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
@@ -460,12 +442,6 @@ object DomainModule {
     ): GetBusinessTaxByIdUseCase =
         GetBusinessTaxByIdUseCaseImpl(searchRepository)
 
-    @Singleton
-    @Provides
-    fun provideGetContactHistoryRequestUseCase(
-        searchRepository: SearchRepository,
-    ): GetContactHistoryRequestUseCase =
-        GetContactHistoryRequestUseCaseImpl(searchRepository)
 
     @Singleton
     @Provides
@@ -547,48 +523,6 @@ object DomainModule {
 
     @Singleton
     @Provides
-    fun provideCreateSearchHistoryUseCase(
-        searchRepository: SearchRepository,
-    ): CreateSearchHistoryUseCase =
-        CreateSearchHistoryUseCaseImpl(searchRepository)
-
-    @Singleton
-    @Provides
-    fun provideGetContactRequestUseCase(
-        searchRepository: SearchRepository,
-    ): GetContactRequestUseCase =
-        GetContactRequestUseCaseImpl(searchRepository)
-
-    @Singleton
-    @Provides
-    fun provideSendContactRequestUseCase(
-        searchRepository: SearchRepository,
-    ): SendContactRequestUseCase =
-        SendContactRequestUseCaseImpl(searchRepository)
-
-    @Singleton
-    @Provides
-    fun provideCancelContactRequestUseCase(
-        searchRepository: SearchRepository,
-    ): CancelContactRequestUseCase =
-        CancelContactRequestUseCaseImpl(searchRepository)
-
-    @Singleton
-    @Provides
-    fun provideRejectContactRequestUseCase(
-        searchRepository: SearchRepository,
-    ): RejectContactRequestUseCase =
-        RejectContactRequestUseCaseImpl(searchRepository)
-
-    @Singleton
-    @Provides
-    fun provideAcceptContactRequestUseCase(
-        searchRepository: SearchRepository,
-    ): AcceptContactRequestUseCase =
-        AcceptContactRequestUseCaseImpl(searchRepository)
-
-    @Singleton
-    @Provides
     fun provideGetProfileFromLocalUseCase(
         profileLocalRepository: ProfileLocalRepository,
     ): GetProfileFromLocalUseCase =
@@ -607,11 +541,4 @@ object DomainModule {
         userRepository: UserRepository,
     ): NotificationViewMeUseCase =
         NotificationViewMeUseCaseImpl(userRepository)
-
-    @Singleton
-    @Provides
-    fun provideGetProfilesBasicInfoUseCase(
-        searchRepository: SearchRepository,
-    ): GetProfilesBasicInfoUseCase =
-        GetProfilesBasicInfoImpl(searchRepository)
 }
