@@ -170,6 +170,7 @@ const val SORT_ORDER = "sort_order"
 private const val PATH = "mobi.vlo.callerid.action."//dinh danh path den man call
 const val ACCEPT_CALL = PATH + "accept_call"
 const val DECLINE_CALL = PATH + "decline_call"
+const val DIALPAD_TONE_LENGTH_MS = 150L // The length of DTMF tones in milliseconds
 
 val letterBackgroundColors = arrayListOf(
     0xCCD32F2F,
@@ -185,3 +186,4 @@ val letterBackgroundColors = arrayListOf(
 )
 
 fun getQuestionMarks(size: Int) = ("?," * size).trimEnd(',')
+

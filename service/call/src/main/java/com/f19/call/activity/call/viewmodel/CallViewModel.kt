@@ -228,7 +228,7 @@ class CallViewModel @Inject constructor(
         onDisableProximity
     }
     fun toggleMicrophone() {
-        _state.update { it.copy(isMicrophoneOff = !_state.value.isMicrophoneOff) }
+        _state.update { it.copy(isMicrophoneOff = !it.isMicrophoneOff) }
         context.audioManager.isMicrophoneMute = _state.value.isMicrophoneOff
         CallManager.inCallService?.setMuted(_state.value.isMicrophoneOff)
     }
@@ -246,15 +246,57 @@ class CallViewModel @Inject constructor(
             CallManager.setAudioRoute(newRoute)
         }
     }
-    fun toggleHold() = Unit // tương tự
+    fun toggleHold() {
+        val isOnHold = CallManager.toggleHold()
+        _state.value = _state.value.copy(isOnHold = isOnHold,)
+    }
     fun mergeCall() = Unit
     fun swapCall() = Unit
     fun addCall() = Unit
-    fun pressDialKey(c: Char){
-//        CallManager.keypad(c)
+    fun pressDialKey(key: String) {
+        // Gửi phím DTMF
+        CallManager.keypad(key.last())
+        // Cập nhật text trong dialpad
+        _state.update { it.copy(dialpadText = it.dialpadText + key) }
     }
-    fun toggleDialpad() {
-        _state.value = _state.value.copy(showDialpad = !_state.value.showDialpad)
+    
+    fun deleteDialpadText() {
+        val currentText = _state.value.dialpadText
+        if (currentText.isNotEmpty()) {
+            _state.update { it.copy(dialpadText = currentText.dropLast(1)) }
+        }
+    }
+    
+    fun clearDialpadText() {
+        _state.update { it.copy(dialpadText = "") }
+    }
+    
+    fun updateDialpadText(text: String) {
+        _state.update { it.copy(dialpadText = text) }
+    }
+    
+    fun showDialpad() {
+        _state.update { it.copy(showDialpad = true) }
+    }
+    
+    fun hideDialpad() {
+        _state.update { it.copy(showDialpad = false) }
+    }
+    
+    fun showAudioRouteBottomSheet() {
+        _state.update { it.copy(showAudioRouteBottomSheet = true) }
+    }
+    
+    fun hideAudioRouteBottomSheet() {
+        _state.update { it.copy(showAudioRouteBottomSheet = false) }
+    }
+    
+    fun showMoreOptionsBottomSheet() {
+        _state.update { it.copy(showMoreOptionsBottomSheet = true) }
+    }
+    
+    fun hideMoreOptionsBottomSheet() {
+        _state.update { it.copy(showMoreOptionsBottomSheet = false) }
     }
     
     fun setInPictureInPictureMode(isInPiP: Boolean) {
@@ -265,47 +307,47 @@ class CallViewModel @Inject constructor(
         return _state.value.contact?.name ?: "Unknown"
     }
     
-    /**
-     * Yêu cầu CallActivity vào PiP mode
-     */
-    fun enterPiPMode() {
-        Log.d("CallViewModel", "Request to enter PiP mode - current call state: ${_state.value.callState}")
-        // Chỉ gửi event nếu cuộc gọi vẫn đang hoạt động
-        if (_state.value.callState != CallState.DISCONNECTED) {
-            _userRequestedPiP.value = true
-            Log.d("CallViewModel", "Setting userRequestedPiP flag to true")
-            _eventEnterPiP.tryEmit(Unit)
-            Log.d("CallViewModel", "Emitted PiP event")
-        } else {
-            Log.w("CallViewModel", "Cannot enter PiP mode - call already ended")
-        }
-    }
+//    /**
+//     * Yêu cầu CallActivity vào PiP mode
+//     */
+//    fun enterPiPMode() {
+//        Log.d("CallViewModel", "Request to enter PiP mode - current call state: ${_state.value.callState}")
+//        // Chỉ gửi event nếu cuộc gọi vẫn đang hoạt động
+//        if (_state.value.callState != CallState.DISCONNECTED) {
+//            _userRequestedPiP.value = true
+//            Log.d("CallViewModel", "Setting userRequestedPiP flag to true")
+//            _eventEnterPiP.tryEmit(Unit)
+//            Log.d("CallViewModel", "Emitted PiP event")
+//        } else {
+//            Log.w("CallViewModel", "Cannot enter PiP mode - call already ended")
+//        }
+//    }
     
-    /**
-     * Yêu cầu CallActivity vào PiP mode khi navigate đến ViewProfile
-     */
-    fun enterPiPModeForNavigation() {
-        Log.d("CallViewModel", "Request to enter PiP mode for navigation to ViewProfile")
-        Log.d("CallViewModel", "Current call state: ${_state.value.callState}")
-        _isViewingProfile.value = true // Đánh dấu user đang xem profile
-        enterPiPMode()
-    }
-    
-    /**
-     * Reset flag khi PiP mode đã được kích hoạt
-     */
-    fun resetUserRequestedPiP() {
-        Log.d("CallViewModel", "Resetting userRequestedPiP flag to false")
-        _userRequestedPiP.value = false
-    }
-    
-    /**
-     * Reset flag khi user thoát khỏi profile
-     */
-    fun resetViewingProfile() {
-        Log.d("CallViewModel", "Resetting isViewingProfile flag to false")
-        _isViewingProfile.value = false
-    }
-    
+//    /**
+//     * Yêu cầu CallActivity vào PiP mode khi navigate đến ViewProfile
+//     */
+//    fun enterPiPModeForNavigation() {
+//        Log.d("CallViewModel", "Request to enter PiP mode for navigation to ViewProfile")
+//        Log.d("CallViewModel", "Current call state: ${_state.value.callState}")
+//        _isViewingProfile.value = true // Đánh dấu user đang xem profile
+//        enterPiPMode()
+//    }
+//
+//    /**
+//     * Reset flag khi PiP mode đã được kích hoạt
+//     */
+//    fun resetUserRequestedPiP() {
+//        Log.d("CallViewModel", "Resetting userRequestedPiP flag to false")
+//        _userRequestedPiP.value = false
+//    }
+//
+//    /**
+//     * Reset flag khi user thoát khỏi profile
+//     */
+//    fun resetViewingProfile() {
+//        Log.d("CallViewModel", "Resetting isViewingProfile flag to false")
+//        _isViewingProfile.value = false
+//    }
+//
 
 }

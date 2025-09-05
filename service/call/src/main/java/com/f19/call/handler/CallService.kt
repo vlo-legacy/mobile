@@ -259,7 +259,7 @@ class CallService : InCallService() {
     override fun onCallAudioStateChanged(audioState: CallAudioState?) {
         super.onCallAudioStateChanged(audioState)
         if (audioState != null) {
-//            CallManager.onAudioStateChanged(audioState)
+            CallManager.onAudioStateChanged(audioState)
         }
     }
 

@@ -68,6 +68,7 @@ class CallActivity : ComponentActivity() {
     private val callViewModel: CallViewModel by viewModels()
 
     private var pendingOpenProfileNumber: String? = null
+    private var pendingOpenHome: Boolean = false
 
     fun openProfileAfterPiP(phoneNumber: String) {
         // Lưu pending, vào PiP trước
@@ -80,12 +81,32 @@ class CallActivity : ComponentActivity() {
         }
     }
 
+    fun openHomeAfterPiP() {
+        // Lưu pending, vào PiP trước
+        pendingOpenHome = true
+        if (isInPictureInPictureMode) {
+            startHomeContainer()
+            pendingOpenHome = false
+        } else {
+            enterPictureInPictureMode() // KHÔNG start activity tại đây
+        }
+    }
+
     private fun startViewProfile(phoneNumber: String) {
         // Sử dụng NEW_TASK để ViewProfileActivity chạy trong task chính của app
         val intent = Intent().apply {
             component = ComponentName(packageName, "com.f19.view_profile.ui.view.ViewProfileActivity")
             putExtra("phone_number", phoneNumber)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        startActivity(intent)
+    }
+
+    private fun startHomeContainer() {
+        // Sử dụng cách khác để tránh màn trắng và PiP phóng to
+        val intent = Intent().apply {
+            component = ComponentName(packageName, "com.f19.truecaller.MainActivity")
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
         startActivity(intent)
     }
@@ -158,7 +179,8 @@ class CallActivity : ComponentActivity() {
                 Box(modifier = Modifier.fillMaxSize()) {
                     CallScreen(
                         viewModel = callViewModel,
-                        onOpenProfile ={ phone -> openProfileAfterPiP(phone) }
+                        onOpenProfile ={ phone -> openProfileAfterPiP(phone) },
+                        onOpenHome = { openHomeAfterPiP() }
                     )
                 }
             }
@@ -477,6 +499,11 @@ class CallActivity : ComponentActivity() {
                 pendingOpenProfileNumber?.let { number ->
                     startViewProfile(number)
                     pendingOpenProfileNumber = null
+                }
+                
+                if (pendingOpenHome) {
+                    startHomeContainer()
+                    pendingOpenHome = false
                 }
             }
         }

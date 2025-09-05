@@ -27,6 +27,9 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,6 +69,11 @@ import com.f19.call.activity.call.CallActivity
 import com.f19.call.activity.call.state.CallState
 import com.f19.call.activity.call.state.CallUiState
 import com.f19.call.activity.call.view.components.CallActionsBar
+import com.f19.call.activity.call.view.components.AudioRouteBottomSheet
+import com.f19.call.activity.call.view.components.DialPadBottomSheet
+import com.f19.call.activity.call.view.components.MoreOptionsBottomSheet
+import com.f19.call.model.AudioRoute
+import com.f19.call.helpers.CallManager
 import com.f19.call.activity.call.view.components.CallDragHandle
 import com.f19.call.activity.call.view.components.DragToConfirmCallButton
 import com.f19.call.activity.call.viewmodel.CallViewModel
@@ -87,16 +95,16 @@ import kotlinx.coroutines.launch
 fun CallScreen(
     viewModel: CallViewModel,
     onOpenProfile: (String) -> Unit,
+    onOpenHome: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
     val uiController = rememberSystemUiController()
-    val context = LocalContext.current
 
 
     // Kiểm tra xem có đang ở PiP mode không
     val isInPiPMode = state.isInPictureInPictureMode
 
-    val coroutineScope = rememberCoroutineScope()
+    
 
     SideEffect {
         // Ẩn status bar và navigation bar để full screen
@@ -160,8 +168,8 @@ fun CallScreen(
                             )
                     )
                     Spacer(modifier = Modifier.height(2.dp))
-                    if(state.countryName!=null)Text(
-                        text = state.countryName!!,
+                    Text(
+                        text = state.countryName?:"",
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = fzPoppins,
@@ -218,23 +226,95 @@ fun CallScreen(
                         Spacer(modifier = Modifier.height(53.dp))
                         Spacer(modifier = Modifier.height(38.dp))
                         CallActionsBar(
+                            callState = state.callState,
+                            isMicMuted = state.isMicrophoneOff,
+                            isSpeakerOn = state.isSpeakerOn,
+                            isOnHold = state.isOnHold,
+                            currentAudioRoute = CallManager.getCallAudioRoute(),
                             onSpeaker = {
-                                viewModel.toggleSpeaker()
+                                val supportAudioRoutes = CallManager.getSupportedAudioRoutes()
+                                if (supportAudioRoutes.contains(AudioRoute.BLUETOOTH)) {
+                                    viewModel.showAudioRouteBottomSheet()
+                                } else {
+                                    viewModel.toggleSpeaker()
+                                }
                             },
                             onEndCall = {
                                 viewModel.endCall()
                             },
-                            onKeypad = {},
-                            onVoiceCall = {},
-                            onMore = {},
+                            onKeypad = {
+                                viewModel.showDialpad()
+                            },
+//                            onVoiceCall = {},
+                            onMore = {
+                                viewModel.showMoreOptionsBottomSheet()
+                            },
                             onMute = {
                                 viewModel.toggleMicrophone()
+                            },
+                            onPauseCall = {
+                                viewModel.toggleHold()
                             }
                         )
                         Spacer(modifier = Modifier.height(38.dp))
                     }
                 }
             }
+        }
+        
+        // Bottom sheet chọn nguồn âm thanh
+        if (state.showAudioRouteBottomSheet) {
+            val supportAudioRoutes = CallManager.getSupportedAudioRoutes()
+            val currentRoute = CallManager.getCallAudioRoute()
+            
+            AudioRouteBottomSheet(
+                audioRoutes = supportAudioRoutes,
+                currentRoute = currentRoute,
+                onRouteSelected = { route ->
+                    CallManager.setAudioRoute(route.route)
+                },
+                onDismiss = {
+                    viewModel.hideAudioRouteBottomSheet()
+                }
+            )
+        }
+        
+        // Bottom sheet dialpad
+        if (state.showDialpad) {
+            DialPadBottomSheet(
+                current = state.dialpadText,
+                onKeyPress = { key ->
+                    viewModel.pressDialKey(key)
+                },
+                onDelete = {
+                    viewModel.deleteDialpadText()
+                },
+                onEndCall = {
+                    viewModel.endCall()
+                    viewModel.hideDialpad()
+                },
+                onTextChange = { text ->
+                    viewModel.updateDialpadText(text)
+                },
+                onDismiss = {
+                    viewModel.hideDialpad()
+                }
+            )
+        }
+        
+        // Bottom sheet More Options
+        if (state.showMoreOptionsBottomSheet) {
+            MoreOptionsBottomSheet(
+//                onAddCall = {
+//                    // Logic thêm cuộc gọi - có thể implement sau
+//                },
+                onOpenHome = {
+                    onOpenHome()
+                },
+                onDismiss = {
+                    viewModel.hideMoreOptionsBottomSheet()
+                }
+            )
         }
     }
 }
