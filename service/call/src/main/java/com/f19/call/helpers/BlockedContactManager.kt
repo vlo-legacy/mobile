@@ -3,10 +3,11 @@ package com.f19.call.helpers
 import android.content.Context
 import android.util.Log
 import com.f19.call.extensions.toStandardPhoneNumber
-import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class BlockedContactManager(
@@ -53,7 +54,7 @@ class BlockedContactManager(
         try {
             getBlockedContactsUseCase.execute().onSuccess { response ->
                 Log.d("BlockedContactManager", "API call successful: ${response.data.content.size} contacts")
-            }.onFailure { ex ->
+            }.onError { ex ->
                 Log.e("BlockedContactManager", "Failed to fetch blocked contacts from API", ex)
             }
         } catch (e: Exception) {
@@ -89,7 +90,7 @@ class BlockedContactManager(
                 getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
                     // UI sẽ tự động cập nhật qua Flow observer
                     onSuccess()
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("BlockedContactManager", "Failed to create blocked contact", ex)
                     onError("Lỗi: ${ex.message ?: "Không thể chặn số điện thoại"}")
                 }
@@ -139,7 +140,7 @@ class BlockedContactManager(
                     Log.d("BlockedContactManager", "Successfully removed blocked contact: $phone")
                     // UI sẽ tự động cập nhật qua Flow observer
                     onSuccess()
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("BlockedContactManager", "Failed to remove blocked contact: $phone", ex)
                     onError("Lỗi: ${ex.message ?: "Không thể bỏ chặn số điện thoại"}")
                 }

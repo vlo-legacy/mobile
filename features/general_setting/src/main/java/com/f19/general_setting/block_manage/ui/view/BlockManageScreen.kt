@@ -1,5 +1,6 @@
 package com.f19.general_setting.block_manage.ui.view
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,28 +13,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.block_manage.ui.event.BlockManageEvent
 import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
 import com.f19.general_setting.block_manage.ui.viewmodel.BlockManageViewModel
 import com.f19.resource.R
-import android.util.Log
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.style.TextOverflow
-import com.f19.common.snackbarhost.AppSnackbarViewModel
 import fzPoppins
 
 @Composable
@@ -46,8 +44,8 @@ fun BlockManageScreen(
     var selectedTabIndex by remember { mutableStateOf(0) }
 
     // Đồng bộ selectedTabIndex với protectionLevel từ API
-    LaunchedEffect(state.settingBlockResponse?.data?.protectionLevel) {
-        val protectionLevel = state.settingBlockResponse?.data?.protectionLevel
+    LaunchedEffect(state.settingBlockResponse?.protectionLevel) {
+        val protectionLevel = state.settingBlockResponse?.protectionLevel
         if (protectionLevel != "CUSTOM") {
             selectedTabIndex = when (protectionLevel) {
                 "OFF" -> 0
@@ -74,8 +72,8 @@ fun BlockManageScreen(
     }
 
     // Cập nhật selectedTabIndex khi protection level là CUSTOM
-    LaunchedEffect(state.settingBlockResponse?.data?.protectionLevel) {
-        val protectionLevel = state.settingBlockResponse?.data?.protectionLevel
+    LaunchedEffect(state.settingBlockResponse?.protectionLevel) {
+        val protectionLevel = state.settingBlockResponse?.protectionLevel
         if (protectionLevel == "CUSTOM") {
             // Khi protection level là CUSTOM, không thay đổi selectedTabIndex
             // nhưng có thể hiển thị một indicator nào đó
@@ -85,9 +83,9 @@ fun BlockManageScreen(
     // Hàm helper để xác định giá trị switch theo API response
     fun getSwitchValueForProtectionLevel(switchType: String): Boolean {
         return when (switchType) {
-            "blockNonContacts" -> state.settingBlockResponse?.data?.blockNonContacts ?: false
-            "blockUnknownNumbers" -> state.settingBlockResponse?.data?.blockUnknownNumbers ?: false
-            "blockForeignNumbers" -> state.settingBlockResponse?.data?.blockForeignNumbers ?: false
+            "blockNonContacts" -> state.settingBlockResponse?.blockNonContacts ?: false
+            "blockUnknownNumbers" -> state.settingBlockResponse?.blockUnknownNumbers ?: false
+            "blockForeignNumbers" -> state.settingBlockResponse?.blockForeignNumbers ?: false
             else -> false
         }
     }
@@ -105,15 +103,15 @@ fun BlockManageScreen(
     LaunchedEffect(state.settingBlockResponse) {
         Log.d(
             "BlockManageScreen",
-            "blockNonContacts: ${state.settingBlockResponse?.data?.blockNonContacts}"
+            "blockNonContacts: ${state.settingBlockResponse?.blockNonContacts}"
         )
         Log.d(
             "BlockManageScreen",
-            "blockForeignNumbers: ${state.settingBlockResponse?.data?.blockForeignNumbers}"
+            "blockForeignNumbers: ${state.settingBlockResponse?.blockForeignNumbers}"
         )
         Log.d(
             "BlockManageScreen",
-            "blockUnknownNumbers: ${state.settingBlockResponse?.data?.blockUnknownNumbers}"
+            "blockUnknownNumbers: ${state.settingBlockResponse?.blockUnknownNumbers}"
         )
 
         // Reset user interaction flag sau khi API call thành công
@@ -351,7 +349,7 @@ fun BlockManageScreen(
                                         )
                                     )
                                     CustomIOSSwitch(
-                                        checked = state.settingBlockResponse?.data?.blockNonContacts == true,
+                                        checked = state.settingBlockResponse?.blockNonContacts == true,
                                         onCheckedChange = { enabled ->
                                             isUserInteraction =
                                                 false // Tắt flag để tránh gọi API từ LaunchedEffect
@@ -388,7 +386,7 @@ fun BlockManageScreen(
                                         )
                                     )
                                     CustomIOSSwitch(
-                                        checked = state.settingBlockResponse?.data?.blockUnknownNumbers == true,
+                                        checked = state.settingBlockResponse?.blockUnknownNumbers == true,
                                         onCheckedChange = { enabled ->
                                             isUserInteraction =
                                                 false // Tắt flag để tránh gọi API từ LaunchedEffect
@@ -425,7 +423,7 @@ fun BlockManageScreen(
                                         )
                                     )
                                     CustomIOSSwitch(
-                                        checked = state.settingBlockResponse?.data?.blockForeignNumbers == true,
+                                        checked = state.settingBlockResponse?.blockForeignNumbers == true,
                                         onCheckedChange = { enabled ->
                                             isUserInteraction =
                                                 false // Tắt flag để tránh gọi API từ LaunchedEffect

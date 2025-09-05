@@ -1,20 +1,18 @@
 package com.f19.general_setting.black_list_account_number.ui.viewmodel
 
 import android.content.Context
-import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.common.BlockedNumbersManager
 import com.f19.common.constants.Destination
 import com.f19.domain.di.ErrorMessages
-import com.f19.domain.usecase.user.DeleteItemBlackListUseCase
-import com.f19.domain.usecase.user.GetBlackListUseCase
+import com.f19.domain.usecase.user.impl.DeleteItemBlackListUseCase
+import com.f19.domain.usecase.user.impl.GetBlackListUseCase
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
 import com.f19.general_setting.black_list_account_number.ui.event.EventBlacklist
 import com.f19.general_setting.black_list_account_number.ui.state.BlackListState
-import com.f19.model.response.AccountBlocked
-import com.f19.model.response.BlackListResponse
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -113,7 +111,7 @@ class BlackListViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val blackListResult = getBlackListUseCase.execute(page, 10)
-                val blackListResponse = blackListResult.getOrNull()
+                val blackListResponse = blackListResult.dataOrNull
                 _state.update { currentState ->
                     val newContent = if (page == 0) {
                         blackListResponse?.data?.content ?: emptyList()
@@ -166,7 +164,7 @@ class BlackListViewModel @Inject constructor(
                         )
                     }
                     Toast.makeText(context, context.getString(com.f19.l10n.R.string.dbl_message_success), Toast.LENGTH_SHORT).show()
-                }.onFailure { e ->
+                }.onError { e ->
                     Toast.makeText(context, e.message, Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {

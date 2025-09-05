@@ -72,7 +72,7 @@ fun OtpCheckScreen(
     // Điều hướng khi verify OTP thành công
     LaunchedEffect(state.checkOtpResponse, state.successMessage) {
         val otpCode = state.code.joinToString("") { it?.toString() ?: "" }
-        if (state.successMessage != null && state.checkOtpResponse?.code == 200) {
+        if (state.successMessage != null && step == "REGISTER" ) {
             navController.navigate(
                 Destination.CreateName.withArgs(
                     phoneNumber,
@@ -84,7 +84,7 @@ fun OtpCheckScreen(
         }
     }
     LaunchedEffect(state.checkOtpLoginResponse, state.successMessage) {
-        if (state.successMessage != null && state.checkOtpLoginResponse?.code == 200) {
+        if (state.successMessage != null && step == "LOGIN") {
             navController.navigate(Destination.HomeContainer.path) {
                 popUpTo(0) { inclusive = true }
                 launchSingleTop = true

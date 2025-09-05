@@ -1,7 +1,10 @@
 package com.f19.network.api
 
 import com.f19.model.response.Relationship
+import com.f19.model.response.RelationshipDomainEntity
 import com.f19.model.response.SocialNetwork
+import com.f19.model.response.SocialNetworkDomainEntity
+import com.f19.model.response.UserProfileDataDomainEntity
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,35 +18,35 @@ data class UserProfile(
     val name: String,
     val userId: String,
     val verified: Boolean,
-    val description: String?,
-    val address: String?,
-    val birthDate: String?,
-    val website: String?,
-    val email: String?,
-    val companyName: String?,
-    val avatarUrl: String?,
-    val position: String?,
-    val companyAddress: String?,
-    val companyWebsite: String?,
+    val description: String,
+    val address: String,
+    val birthDate: String,
+    val website: String,
+    val email: String,
+    val companyName: String,
+    val avatarUrl: String,
+    val position: String,
+    val companyAddress: String,
+    val companyWebsite: String,
     val voteCount: Int,
-    val lastVotedAt: String?,
-    val relationships: List<Relationship>,
-    val socialNetworks: List<SocialNetwork>,
+    val lastVotedAt: String,
+    val relationships: List<RelationshipDomainEntity>,
+    val socialNetworks: List<SocialNetworkDomainEntity>,
     val private: Boolean
 )
 
 // Singleton để quản lý thông tin người dùng
 object ProfileManager {
-    private val _userProfile = MutableStateFlow<UserProfile?>(null)
-    val userProfile: StateFlow<UserProfile?> = _userProfile.asStateFlow()
+    private val _userProfile = MutableStateFlow<UserProfileDataDomainEntity?>(null)
+    val userProfile: StateFlow<UserProfileDataDomainEntity?> = _userProfile.asStateFlow()
 
     // Cập nhật thông tin người dùng
-    fun updateProfile(newProfile: UserProfile) {
+    fun updateProfile(newProfile: UserProfileDataDomainEntity) {
         _userProfile.value = newProfile
     }
 
     // Lấy thông tin người dùng hiện tại
-    fun getProfile(): UserProfile? {
+    fun getProfile(): UserProfileDataDomainEntity? {
         return _userProfile.value
     }
 

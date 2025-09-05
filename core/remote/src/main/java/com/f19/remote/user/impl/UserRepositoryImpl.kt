@@ -3,6 +3,9 @@ package com.f19.remote.user.impl
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.f19.model.common.Resource
+import com.f19.model.common.map
+import com.f19.model.common.onSuccess
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
@@ -11,32 +14,36 @@ import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.request.toBody
+import com.f19.model.response.AddItemListBankEntity
 import com.f19.model.response.AddItemListBankParam
-import com.f19.model.response.AddItemListBankResponse
 import com.f19.model.response.BaseResponse
+import com.f19.model.response.BlackListDomainEntity
 import com.f19.model.response.BlackListResponse
-import com.f19.model.response.CheckPhoneResponse
+import com.f19.model.response.CheckPhoneDomainEntity
 import com.f19.model.response.CheckTokenParam
-import com.f19.model.response.CheckTokenResponse
-import com.f19.model.response.CreateFlowResponse
-import com.f19.model.response.CreateNameResponse
+import com.f19.model.response.CreateFlowDomainEntity
+import com.f19.model.response.CreateNameDomainEntity
 import com.f19.model.response.DeleteAccountParam
-import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.EditItemListBankParam
 import com.f19.model.response.FCMParam
 import com.f19.model.response.FCMResponse
-import com.f19.model.response.GetCountryResponse
+import com.f19.model.response.GetCountryDomainEntity
+import com.f19.model.response.GetListBankDomainEntity
 import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.InputAbout
-import com.f19.model.response.SendOtpResponse
-import com.f19.model.response.SettingBlockResponse
+import com.f19.model.response.SendOtpDomainEntity
+import com.f19.model.response.SettingBlockEntity
+import com.f19.model.response.SocialMediaDomainEntity
 import com.f19.model.response.SocialMediaResponse
-import com.f19.model.response.SubmitLoginResponse
+import com.f19.model.response.SubmitLoginDomainEntity
+import com.f19.model.response.UpdateAvatarDomainEntity
 import com.f19.model.response.UpdateAvatarResponse
+import com.f19.model.response.UserProfileDomainEntity
 import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
 import com.f19.model.response.Viewer
-import com.f19.model.response.ViewerResponse
+import com.f19.model.response.ViewerItemDomainEntity
+import com.f19.model.response.toDomainEntity
 import com.f19.network.api.UserApi
 import com.f19.remote.user.UserRepository
 import com.f19.remote.user.UserViewedMePagingSource
@@ -64,57 +71,57 @@ class UserRepositoryImpl @Inject constructor(
         userApi.resendOtp(request)
 
 
-    override suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse =
-        userApi.checkPhone(request.identifier)
+    override suspend fun checkPhone(request: CheckPhoneRequest): Resource<CheckPhoneDomainEntity> =
+        userApi.checkPhone(request.identifier).map { it.toDomainEntity() }
 
-    override suspend fun createName(request: CreateNameRequest): CreateNameResponse {
+    override suspend fun createName(request: CreateNameRequest): Resource<CreateNameDomainEntity>{
         return userApi.createName(
             idCreate = request.idCreate,
             body = request
-        )
+        ).map { it.toDomainEntity() }
     }
 
-    override suspend fun getCountry(): GetCountryResponse =
-        userApi.getCountry()
+    override suspend fun getCountry(): Resource<GetCountryDomainEntity> =
+        userApi.getCountry().map { it.toDomainEntity() }
 
-    override suspend fun createLoginFlow(): CreateFlowResponse =
-        userApi.createLoginFlow()
+    override suspend fun createLoginFlow(): Resource<CreateFlowDomainEntity> =
+        userApi.createLoginFlow().map { it.toDomainEntity() }
 
-    override suspend fun createRegistrationFlow(): CreateFlowResponse =
-        userApi.createRegistration()
+    override suspend fun createRegistrationFlow(): Resource<CreateFlowDomainEntity> =
+        userApi.createRegistration().map { it.toDomainEntity() }
 
-    override suspend fun submitLoginFlow(request: SubmitLoginRequest): SubmitLoginResponse {
+    override suspend fun submitLoginFlow(request: SubmitLoginRequest): Resource<SubmitLoginDomainEntity> {
         val body = request.toBody()
         return userApi.submitLogin(
             body = body,
             identifier = request.flow
-        )
+        ).map { it.toDomainEntity() }
     }
 
-    override suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SendOtpResponse {
+    override suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SendOtpDomainEntity {
         val body = request.toBody()
         return userApi.updateRegistrationFlow(
             body = body,
             identifier = request.flow
-        )
+        ).toDomainEntity()
     }
 
-    override suspend fun getBlockSetting(): SettingBlockResponse =
-        userApi.getBlockSetting()
+    override suspend fun getBlockSetting(): Resource<SettingBlockEntity> =
+        userApi.getBlockSetting().map { it.toDomainEntity() }
 
-    override suspend fun updateBlockSetting(request: UpdateBlockSettingRequest): SettingBlockResponse =
-        userApi.updateBlockSetting(request)
+    override suspend fun updateBlockSetting(request: UpdateBlockSettingRequest): Resource<SettingBlockEntity> =
+        userApi.updateBlockSetting(request).map { it.toDomainEntity() }
 
-    override suspend fun getProfile(): UserProfileResponse =
-        userApi.getProfile()
+    override suspend fun getProfile(): Resource<UserProfileDomainEntity> =
+        userApi.getProfile().map { it.toDomainEntity() }
 
-    override suspend fun updateProfile(request: UpdateProfileRequest): UserProfileResponse =
-        userApi.updateProfile(request)
+    override suspend fun updateProfile(request: UpdateProfileRequest): Resource<UserProfileDomainEntity> =
+        userApi.updateProfile(request).map { it.toDomainEntity() }
 
-    override suspend fun getSocialMedia(): SocialMediaResponse =
-        userApi.getSocialMedia()
+    override suspend fun getSocialMedia(): Resource<SocialMediaDomainEntity> =
+        userApi.getSocialMedia().map { it.toDomainEntity() }
 
-    override suspend fun updateAvatar(imageFile: File): UpdateAvatarResponse {
+    override suspend fun updateAvatar(imageFile: File): Resource<UpdateAvatarDomainEntity> {
         if (!imageFile.exists()) {
             throw Exception("File does not exist")
         }
@@ -122,13 +129,13 @@ class UserRepositoryImpl @Inject constructor(
         val requestFile = imageFile.asRequestBody("image/*".toMediaTypeOrNull())
         val imagePart = MultipartBody.Part.createFormData("image", imageFile.name, requestFile)
 
-        return userApi.changeAvatar(imagePart)
+        return userApi.changeAvatar(imagePart).map { it.toDomainEntity() }
     }
 
-    override suspend fun updateUpdatePrivateMode(private: Boolean): UpdateAvatarResponse =
+    override suspend fun updateUpdatePrivateMode(private: Boolean): Resource<Unit> =
         userApi.updatePrivateMode(private.toString().uppercase())
 
-    override fun getViewedUserPaginated(): Flow<PagingData<Viewer>> = Pager(
+    override fun getViewedUserPaginated(): Flow<PagingData<ViewerItemDomainEntity>> = Pager(
         config = PagingConfig(
             pageSize = 20,
             prefetchDistance = 10,
@@ -139,7 +146,7 @@ class UserRepositoryImpl @Inject constructor(
         }
     ).flow
 
-    override fun getSearchedUserPaginated(): Flow<PagingData<Viewer>> = Pager(
+    override fun getSearchedUserPaginated(): Flow<PagingData<ViewerItemDomainEntity>> = Pager(
         config = PagingConfig(
             pageSize = 20,
             prefetchDistance = 10,
@@ -156,49 +163,48 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun getBlackList(
         page: Int,
         size: Int,
-    ): BlackListResponse =
-        userApi.getBlackList(page, size)
+    ): Resource<BlackListDomainEntity> =
+        userApi.getBlackList(page, size).map { it.toDomainEntity() }
 
-    override suspend fun deleteItemBlackList(id: String): UpdateAvatarResponse =
+    override suspend fun deleteItemBlackList(id: String): Resource<Unit> =
         userApi.deleteItemBlackList(id)
 
     override suspend fun getListBank(
         page: Int,
         size: Int,
-    ): GetListBankResponse =
-        userApi.getListBank(page, size)
+    ): Resource<GetListBankDomainEntity> =
+        userApi.getListBank(page, size).map { it.toDomainEntity() }
 
-    override suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): AddItemListBankResponse =
-        userApi.addItemToBankList(addItemListBankParam)
+    override suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): Resource<AddItemListBankEntity> =
+        userApi.addItemToBankList(addItemListBankParam).map { it.toDomainEntity() }
 
-    override suspend fun editAddItemListBank(request: EditItemListBankParam): AddItemListBankResponse {
-        val param = request.toBody()
+    override suspend fun editAddItemListBank(editItemListBankParam: EditItemListBankParam): Resource<Unit> {
+        val param = editItemListBankParam.toBody()
         return userApi.editItemToBankList(
             param = param,
-            id = request.id
+            id = editItemListBankParam.id
         )
     }
 
-    override suspend fun checkToken(checkTokenParam: CheckTokenParam): CheckTokenResponse =
+    override suspend fun checkToken(checkTokenParam: CheckTokenParam): Resource<Unit> =
         userApi.checkToken(checkTokenParam)
 
-    override suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): DeleteTokenResponse =
+    override suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): Resource<Unit> =
         userApi.deleteAccount(deleteAccountParam.userId)
 
-    override suspend fun getNotification(fcmParam: FCMParam): FCMResponse =
+    override suspend fun getNotification(fcmParam: FCMParam): Resource<Unit> =
         userApi.notification(fcmParam)
 
-    override suspend fun getAbout(inputAbout: InputAbout): String {
+    override suspend fun getAbout(inputAbout: InputAbout): Resource<String> {
         val section = when (inputAbout) {
             InputAbout.PRIVACY_POLICY -> "cms/v1/policy/webview/PRIVACY_POLICY"
             InputAbout.TOF -> "cms/v1/policy/webview/TERMS_OF_SERVICE"
             InputAbout.USER_GUIDE -> "cms/v1/policy/webview/TERMS_OF_USE"
         }
-        // Sử dụng base URL từ dependency injection
         val fullUrl = "$baseUrl$section"
         return userApi.getAbout(fullUrl)
     }
 
-    override suspend fun notificationViewMe(notification: Boolean): BaseResponse =
+    override suspend fun notificationViewMe(notification: Boolean): Resource<Unit> =
         userApi.notificationViewMe(if (notification) "ON" else "OFF")
 }

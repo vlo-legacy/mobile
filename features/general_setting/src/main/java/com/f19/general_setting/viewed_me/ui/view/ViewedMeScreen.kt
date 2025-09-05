@@ -56,6 +56,7 @@ import com.f19.designsystem.components.rememberDerivedState
 import com.f19.general_setting.viewed_me.ui.ViewedMeTab
 import com.f19.general_setting.viewed_me.ui.viewmodel.ViewedMeViewModel
 import com.f19.model.response.Viewer
+import com.f19.model.response.ViewerItemDomainEntity
 import com.f19.resource.R
 import com.f19.l10n.R as L10nR
 
@@ -338,7 +339,7 @@ fun ViewedMeScreen(
 
 @Composable
 fun ViewedUserItem(
-    user: Viewer,
+    user: ViewerItemDomainEntity,
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current

@@ -18,10 +18,10 @@ import com.f19.call.model.Events
 import com.f19.chat.create_message.viewmodel.NewConversationHelper
 import com.f19.domain.usecase.call.impl.GetProfileByUserIdUseCase
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
-import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
-import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
-import com.f19.domain.usecase.contact.GetPhoneReportCountUseCase
-import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
+import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
+import com.f19.domain.usecase.contact.impl.GetPhoneReportCountUseCase
+import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.search.impl.CancelContactRequestUseCase
 import com.f19.domain.usecase.search.impl.CreateSearchHistoryUseCase
 import com.f19.domain.usecase.search.impl.SendContactRequestUseCase
@@ -298,10 +298,10 @@ class SearchPhoneDetailViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             isFavourite = !_uiState.value.isFavourite,
-                            successMessage = response.message
+                            successMessage = "success"
                         )
                     }
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("createFavoriteContact", "Failed to create favorite contact", ex)
                     _uiState.update { it.copy(isLoading = false, errorMessage = ex.message) }
                 }
@@ -329,13 +329,13 @@ class SearchPhoneDetailViewModel @Inject constructor(
                 createFavoriteContactUseCase.execute(request).onSuccess { response ->
                     Log.d(
                         "createFavoriteContact",
-                        "Successfully created favorite contact: ${response.data.name}"
+                        "Successfully created favorite contact: ${response.data?.name}"
                     )
 
                     val favorite = ContactLocal(
-                        id = response.data.id ?: "",
-                        name = response.data.name ?: "",
-                        phoneNumbers = response.data.phone?.toStandardPhoneNumberWithPlus().toString(),
+                        id = response.data?.id ?: "",
+                        name = response.data?.name ?: "",
+                        phoneNumbers = response.data?.phone?.toStandardPhoneNumberWithPlus().toString(),
                         photoUri = null,
                         starred = 1,
                         lookupKey = null,
@@ -352,7 +352,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
                             successMessage = response.message
                         )
                     }
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("createFavoriteContact", "Failed to create favorite contact", ex)
                     _uiState.update { it.copy(isLoading = false, errorMessage = ex.message) }
                 }
@@ -376,10 +376,10 @@ class SearchPhoneDetailViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             isBlock = !it.isBlock,
-                            successMessage = response.message// Trigger UI update
+                            successMessage = "success"
                         )
                     }
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("removeBlockedContact", "Failed to remove blocked contact: $phone", ex)
                     _uiState.update { it.copy(isLoading = false, errorMessage = ex.message) }
                 }
@@ -421,7 +421,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
                             successMessage = response.message
                         )
                     }
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("createBlockedContact", "Failed to create blocked contact", ex)
                     _uiState.update { it.copy(isLoading = false, errorMessage = ex.message) }
                 }
@@ -439,7 +439,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
                     val count = res.data?.content ?: 0
                     _uiState.update { it.copy(reportCount = count) }
                 }
-                .onFailure { ex ->
+                .onError { ex ->
                     Log.e("ViewProfile", "Failed to fetch report count for $phone", ex)
                 }
         }

@@ -3,9 +3,11 @@ package com.f19.general_setting.privacy_policy.ui.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.domain.usecase.user.GetAboutUseCase
+import com.f19.domain.usecase.user.impl.GetAboutUseCase
 import com.f19.general_setting.privacy_policy.ui.event.PrivacyPolicyEvent
 import com.f19.general_setting.privacy_policy.ui.state.PrivacyPolicyState
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.response.InputAbout
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,14 +43,12 @@ class PrivacyPolicyViewModel @Inject constructor(
 
     private fun loadPrivacyPolicy() {
         viewModelScope.launch {
-            try {
                 _state.update { it.copy(isLoading = true) }
 
-                // Call GetAboutUseCase with PRIVACY_POLICY enum
                 val result = getAboutUseCase.execute(InputAbout.PRIVACY_POLICY)
                 
-                result.fold(
-                    onSuccess = { content ->
+                result
+                    .onSuccess  { content ->
                         _state.update {
                             it.copy(
                                 isLoading = false,
@@ -56,8 +56,8 @@ class PrivacyPolicyViewModel @Inject constructor(
                             )
                         }
                         Log.d("PrivacyPolicyViewModel", "Privacy policy loaded successfully from API")
-                    },
-                    onFailure = { throwable ->
+                    }
+                    .onError { throwable ->
                         Log.e("PrivacyPolicyViewModel", "Error loading privacy policy from API: $throwable")
                         _state.update {
                             it.copy(
@@ -66,16 +66,6 @@ class PrivacyPolicyViewModel @Inject constructor(
                             )
                         }
                     }
-                )
-            } catch (e: Exception) {
-                Log.e("PrivacyPolicyViewModel", "Error loading privacy policy: $e")
-                _state.update {
-                    it.copy(
-                        isLoading = false,
-                        error = "Lỗi tải chính sách bảo mật: ${e.message}"
-                    )
-                }
-            }
         }
     }
 } 

@@ -58,14 +58,8 @@ fun CreateNameScreen(
     val state by viewModel.state.collectAsState()
     val focusManager = LocalFocusManager.current
 
-    // Debug giá trị đầu vào
-    LaunchedEffect(Unit) {
-        println("CreateNameScreen: phoneNumber=$phoneNumber,verifyOtpData=$verifyOtpData")
-    }
-
-    // Điều hướng khi cập nhật tên thành công
     LaunchedEffect(state.successMessage, state.code) {
-        if (state.successMessage != null && state.code == 200) {
+        if (state.successMessage != null) {
             navController.navigate(Destination.HomeContainer.path) {
                 popUpTo(0) { inclusive = true }
                 launchSingleTop = true
@@ -74,7 +68,6 @@ fun CreateNameScreen(
         }
     }
 
-    // Hiển thị Snackbar cho lỗi
     LaunchedEffect(state.error) {
         state.error?.let { message ->
             snackbarViewModel.showError(message)
@@ -82,7 +75,6 @@ fun CreateNameScreen(
         }
     }
 
-    // Hiển thị Snackbar cho thành công
     LaunchedEffect(state.successMessage) {
         state.successMessage?.let { message ->
             snackbarViewModel.showSuccess(message)
