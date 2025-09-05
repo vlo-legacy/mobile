@@ -133,7 +133,7 @@ class CallActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d("TaskCheck", "${this::class.java.simpleName} taskId=$taskId")
+        Log.d("PhoneSTATECHECK", "${CallManager.getPhoneState()}")
         if (CallManager.getPhoneState() == NoCall) {
             finish()
             return
@@ -501,7 +501,7 @@ class CallActivity : ComponentActivity() {
         if (screenOnWakeLock?.isHeld == true) {
             screenOnWakeLock!!.release()
         }
-
+        Log.d("PhoneSTATECHECK", "da huy")
         // Unregister receiver
         try {
             unregisterReceiver(pipActionsReceiver)

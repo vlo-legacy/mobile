@@ -133,7 +133,6 @@ class CallViewModel @Inject constructor(
 
         if (callState == CallState.DISCONNECTED) {
             viewModelScope.launch {
-                delay(3000)
                 _eventFinishCall.emit(Unit)
             }
         }

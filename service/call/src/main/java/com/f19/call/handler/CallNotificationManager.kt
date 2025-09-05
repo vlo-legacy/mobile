@@ -10,6 +10,7 @@ import android.content.Intent
 import android.telecom.Call
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat.startActivity
 import com.f19.call.activity.call.CallActivity
 import com.f19.call.extensions.notificationManager
 import com.f19.call.extensions.powerManager
@@ -32,15 +33,17 @@ class CallNotificationManager(private val context: Context) {
     private val callContactAvatarHelper = CallContactAvatarHelper(context)
 
     @SuppressLint("NewApi")
-    fun setupNotification(forceLowPriority: Boolean = false) {
+    fun setupNotification(forceLowPriority: Boolean = false, onComplete: (() -> Unit)? = null) {
         getCallContact(context.applicationContext, CallManager.getPrimaryCall()) { callContact ->
             val callContactAvatar = callContactAvatarHelper.getCallContactAvatar(callContact)
             val callState = CallManager.getState()
-            val isHighPriority = context.powerManager.isInteractive && callState == Call.STATE_RINGING && !forceLowPriority
-            val channelId = if (isHighPriority) "simple_dialer_call_high_priority" else "simple_dialer_call"
+            // Luôn sử dụng low priority để chỉ hiển thị trên thanh tiện ích
+            val isHighPriority = false
+            val channelId = "simple_dialer_call"
             if (isOreoPlus()) {
-                val importance = if (isHighPriority) NotificationManager.IMPORTANCE_HIGH else NotificationManager.IMPORTANCE_DEFAULT
-                val name = if (isHighPriority) "call_notification_channel_high_priority" else "call_notification_channel"
+                // Sử dụng IMPORTANCE_DEFAULT để không hiển thị trên màn hình
+                val importance = NotificationManager.IMPORTANCE_DEFAULT
+                val name = "call_notification_channel"
 
                 NotificationChannel(channelId, name, importance).apply {
                     setSound(null, null)
@@ -90,7 +93,7 @@ class CallNotificationManager(private val context: Context) {
             val builder = NotificationCompat.Builder(context, channelId)
                 .setSmallIcon(R.drawable.ic_reply)
                 .setContentIntent(openAppPendingIntent)
-                .setPriority(if (isHighPriority) NotificationManager.IMPORTANCE_HIGH else NotificationCompat.PRIORITY_DEFAULT)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setCategory(Notification.CATEGORY_CALL)
                 .setCustomContentView(collapsedView)
                 .setOngoing(true)
@@ -99,15 +102,16 @@ class CallNotificationManager(private val context: Context) {
                 .setChannelId(channelId)
                 .setStyle(NotificationCompat.DecoratedCustomViewStyle())
 
-            if (isHighPriority) {
-                builder.setFullScreenIntent(openAppPendingIntent, true)
-            }
+            // Loại bỏ fullScreenIntent để không hiển thị trên màn hình
 
             val notification = builder.build()
             // it's rare but possible for the call state to change by now
             if (CallManager.getState() == callState) {
                 notificationManager.notify(CALL_NOTIFICATION_ID, notification)
             }
+            
+            // Gọi callback khi hoàn thành setup notification
+            onComplete?.invoke()
         }
     }
 
