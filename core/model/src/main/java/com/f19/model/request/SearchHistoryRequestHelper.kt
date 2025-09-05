@@ -3,6 +3,9 @@ package com.f19.model.request
 import com.f19.model.response.BankAccountInfo
 import com.f19.model.response.HotlineInfo
 import com.f19.model.response.PhoneNumberInfo
+import com.f19.model.response.SearchBankAccountDomainEntity
+import com.f19.model.response.SearchHotlineDomainEntity
+import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.google.gson.Gson
 
 object SearchHistoryRequestHelper {
@@ -10,7 +13,7 @@ object SearchHistoryRequestHelper {
     private val gson = Gson()
     
     fun createPhoneNumberHistory(
-        phoneNumberInfo: PhoneNumberInfo,
+        phoneNumberInfo: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity,
         avatar: String? = null,
         name: String? = null,
         number: String? = null
@@ -28,7 +31,7 @@ object SearchHistoryRequestHelper {
     }
     
     fun createBankAccountHistory(
-        bankAccountInfo: BankAccountInfo,
+        bankAccountInfo: SearchBankAccountDomainEntity.BankAccountInfoDomainEntity,
         avatar: String? = null,
         name: String? = null,
         number: String? = null
@@ -46,7 +49,7 @@ object SearchHistoryRequestHelper {
     }
     
     fun createHotlineHistory(
-        hotlineInfo: HotlineInfo,
+        hotlineInfo: SearchHotlineDomainEntity.HotlineInfoDomainEntity,
         avatar: String? = null,
         name: String? = null,
         number: String? = null

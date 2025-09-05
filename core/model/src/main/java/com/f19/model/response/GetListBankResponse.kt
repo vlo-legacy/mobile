@@ -1,38 +1,96 @@
 package com.f19.model.response
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
+import com.google.gson.annotations.SerializedName
 
-@Parcelize
 data class GetListBankResponse(
-    override val code: Int,
-    override val message: String,
-    override val success: Boolean,
+    @SerializedName("code")
+    val code: Int,
+    @SerializedName("message")
+    val message: String,
+    @SerializedName("success")
+    val success: Boolean,
+    @SerializedName("data")
     val data: BankListData? = null
-) : BaseResponse, Parcelable {
-    constructor(data: BankListData? = null) : this(
-        code = 0,
-        message = "",
-        success = false,
-        data = data
-    )
-}
+)
 
-@Parcelize
 data class BankListData(
-    val content: List<BankInfo> = emptyList(),
+    @SerializedName("content")
+    val content: List<BankInfo>?,
+    @SerializedName("total")
+    val total: Int?,
+    @SerializedName("page")
+    val page: Int?,
+    @SerializedName("size")
+    val size: Int?,
+    @SerializedName("totalPages")
+    val totalPages: Int?
+)
+
+data class BankInfo(
+    @SerializedName("id")
+    val id: String?,
+    @SerializedName("name")
+    val name: String?,
+    @SerializedName("code")
+    val code: String?,
+    @SerializedName("swiftCode")
+    val swiftCode: String?,
+    @SerializedName("imageUrl")
+    val imageUrl: String?,
+    @SerializedName("status")
+    val status: String?
+)
+
+data class GetListBankDomainEntity(
+    val code: Int = 0,
+    val message: String = "",
+    val success: Boolean = false,
+    val data: BankListDataDomainEntity? = null
+)
+
+data class BankListDataDomainEntity(
+    val content: List<BankInfoDomainEntity> = emptyList(),
     val total: Int = 0,
     val page: Int = 0,
     val size: Int = 0,
     val totalPages: Int = 0
-) : Parcelable
+)
 
-@Parcelize
-data class BankInfo(
-    val id: String,
-    val name: String,
-    val code: String,
-    val swiftCode: String,
-    val imageUrl: String,
-    val status: String
-) : Parcelable
+data class BankInfoDomainEntity(
+    val id: String = "",
+    val name: String = "",
+    val code: String = "",
+    val swiftCode: String = "",
+    val imageUrl: String = "",
+    val status: String = ""
+)
+
+fun GetListBankResponse.toDomainEntity(): GetListBankDomainEntity {
+    return GetListBankDomainEntity(
+        code = this.code,
+        message = this.message,
+        success = this.success,
+        data = this.data?.toDomainEntity()
+    )
+}
+
+fun BankListData.toDomainEntity(): BankListDataDomainEntity {
+    return BankListDataDomainEntity(
+        content = this.content?.map { it.toDomainEntity() } ?: emptyList(),
+        total = this.total ?: 0,
+        page = this.page ?: 0,
+        size = this.size ?: 0,
+        totalPages = this.totalPages ?: 0
+    )
+}
+
+fun BankInfo.toDomainEntity(): BankInfoDomainEntity {
+    return BankInfoDomainEntity(
+        id = this.id ?: "",
+        name = this.name ?: "",
+        code = this.code ?: "",
+        swiftCode = this.swiftCode ?: "",
+        imageUrl = this.imageUrl ?: "",
+        status = this.status ?: ""
+    )
+}

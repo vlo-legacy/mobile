@@ -1,27 +1,64 @@
 package com.f19.model.response
 
-import android.os.Parcelable
 import com.google.gson.annotations.SerializedName
-import kotlinx.parcelize.Parcelize
 
-@Parcelize
 data class SubmitLoginResponse(
-    val code: Int? = null,
-    val id: Double? = null,
-    val message: String? = null,
-    val idCreate: String? = null,
+    val code: Int?,
+    val id: Int?,
+    val message: String?,
+    val idCreate: String?,
     @SerializedName("session_token")
-    val sessionToken: String? = null,
+    val sessionToken: String?,
     @SerializedName("session")
-    val session: Session? = null
-) : Parcelable
-@Parcelize
+    val session: Session?
+)
+
 data class Session(
     @SerializedName("identity")
-    val identity: Identity? = null // Chỉ giữ identity để lấy id
-) : Parcelable
+    val identity: Identity?
+)
 
-@Parcelize
 data class Identity(
-    val id: String? = null // Chỉ giữ id, bỏ các trường khác
-) : Parcelable
+    val id: String?
+)
+
+data class SubmitLoginDomainEntity(
+    val code: Int = 0,
+    val id: Int = 0,
+    val message: String = "",
+    val idCreate: String = "",
+    val sessionToken: String = "",
+    val session: SessionDomainEntity = SessionDomainEntity()
+)
+
+data class SessionDomainEntity(
+    val identity: IdentityDomainEntity = IdentityDomainEntity()
+)
+
+data class IdentityDomainEntity(
+    val id: String = ""
+)
+
+fun SubmitLoginResponse.toDomainEntity(): SubmitLoginDomainEntity {
+    return SubmitLoginDomainEntity(
+        code = this.code ?: 0,
+        id = this.id ?: 0,
+        message = this.message ?: "",
+        idCreate = this.idCreate ?: "",
+        sessionToken = this.sessionToken ?: "",
+        session = this.session?.toDomainEntity() ?: SessionDomainEntity()
+    )
+}
+
+fun Session.toDomainEntity(): SessionDomainEntity {
+    return SessionDomainEntity(
+        identity = this.identity?.toDomainEntity() ?: IdentityDomainEntity()
+    )
+}
+
+fun Identity.toDomainEntity(): IdentityDomainEntity {
+    return IdentityDomainEntity(
+        id = this.id ?: ""
+    )
+}
+

@@ -7,7 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.f19.add_favorite_contact.ui.event.AddFavoriteContactEvent
 import com.f19.add_favorite_contact.ui.state.AddFavoriteContactState
 import com.f19.call.extensions.toStandardPhoneNumber
-import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
+import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateContactRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -88,7 +90,7 @@ class AddFavoriteContactViewModel @Inject constructor(
                 )
                 
                 createFavoriteContactUseCase.execute(request).onSuccess { response ->
-                    Log.d("AddFavoriteContact", "Successfully created favorite contact: ${response.data.id}")
+                    Log.d("AddFavoriteContact", "Successfully created favorite contact: ${response.data?.id}")
                     _uiState.update { 
                         it.copy(
                             isLoading = false,
@@ -96,7 +98,7 @@ class AddFavoriteContactViewModel @Inject constructor(
                             error = null
                         ) 
                     }
-                }.onFailure { exception ->
+                }.onError { exception ->
                     Log.e("AddFavoriteContact", "Failed to create favorite contact", exception)
                     _uiState.update { 
                         it.copy(

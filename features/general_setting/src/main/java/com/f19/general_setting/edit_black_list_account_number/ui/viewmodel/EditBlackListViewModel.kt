@@ -6,8 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.domain.di.ErrorMessages
-import com.f19.domain.usecase.user.EditItemListBankUseCase
-import com.f19.domain.usecase.user.GetListBankUseCase
+import com.f19.domain.usecase.user.impl.EditItemListBankUseCase
+import com.f19.domain.usecase.user.impl.GetListBankUseCase
 import com.f19.general_setting.black_list_account_number.ui.event.EventBlacklist
 import com.f19.general_setting.edit_black_list_account_number.ui.event.EditBlackListEvent
 import com.f19.general_setting.edit_black_list_account_number.ui.state.EditBlackListState
@@ -20,6 +20,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import android.content.Context
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import dagger.hilt.android.qualifiers.ApplicationContext
 
 @HiltViewModel
@@ -75,7 +77,7 @@ class EditBlackListViewModel @Inject constructor(
                         "EditBlackListViewModel",
                         "Fetched banks: ${banks.map { it.code }}, selectedBankCode: ${validBankCode ?: state.value.selectedBankCode}"
                     )
-                }.onFailure { e ->
+                }.onError { e ->
                     _state.update {
                         it.copy(
                             error = e.message ?: ErrorMessages.UNKNOWN_ERROR
@@ -161,7 +163,7 @@ class EditBlackListViewModel @Inject constructor(
                         context.getString(com.f19.l10n.R.string.dbl_edit_account_bl_success),
                         Toast.LENGTH_SHORT
                     ).show()
-                }.onFailure { e ->
+                }.onError { e ->
                     _state.update {
                         it.copy(
                             isLoading = false,

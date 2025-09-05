@@ -3,9 +3,11 @@ package com.f19.general_setting.terms_of_service.ui.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.domain.usecase.user.GetAboutUseCase
+import com.f19.domain.usecase.user.impl.GetAboutUseCase
 import com.f19.general_setting.terms_of_service.ui.event.TermsOfServiceEvent
 import com.f19.general_setting.terms_of_service.ui.state.TermsOfServiceState
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.response.InputAbout
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,14 +43,12 @@ class TermsOfServiceViewModel @Inject constructor(
 
     private fun loadTermsOfService() {
         viewModelScope.launch {
-            try {
                 _state.update { it.copy(isLoading = true) }
 
-                // Call GetAboutUseCase with TOF enum
                 val result = getAboutUseCase.execute(InputAbout.TOF)
                 
-                result.fold(
-                    onSuccess = { content ->
+                result
+                    .onSuccess { content ->
                         _state.update {
                             it.copy(
                                 isLoading = false,
@@ -56,9 +56,9 @@ class TermsOfServiceViewModel @Inject constructor(
                             )
                         }
                         Log.d("TermsOfServiceViewModel", "Terms of service loaded successfully from API")
-                    },
-                    onFailure = { throwable ->
-                        Log.e("TermsOfServiceViewModel", "Error loading terms of service from API: $throwable")
+                    }
+                    .onError { throwable ->
+                        Log.e("TermsOfServiceViewModel", "Errorrr loading terms of service from API: ${throwable}")
                         _state.update {
                             it.copy(
                                 isLoading = false,
@@ -66,16 +66,6 @@ class TermsOfServiceViewModel @Inject constructor(
                             )
                         }
                     }
-                )
-            } catch (e: Exception) {
-                Log.e("TermsOfServiceViewModel", "Error loading terms of service: $e")
-                _state.update {
-                    it.copy(
-                        isLoading = false,
-                        error = "Lỗi tải điều khoản sử dụng: ${e.message}"
-                    )
-                }
-            }
         }
     }
 } 

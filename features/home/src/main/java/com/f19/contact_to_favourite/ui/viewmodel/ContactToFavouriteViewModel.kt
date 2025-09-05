@@ -14,9 +14,11 @@ import com.f19.call.model.Events
 import com.f19.call.model.contacts.Contact
 import com.f19.contact_to_favourite.ui.event.ContactToFavouriteEvent
 import com.f19.contact_to_favourite.ui.state.ContactToFavouriteState
-import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
+import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.model.ContactLocal
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateContactRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -129,9 +131,9 @@ class ContactToFavouriteViewModel @Inject constructor(
                     )
 
                     val favoriteContact = ContactLocal(
-                        id = response.data.id ?: contact.id.toString(),
-                        name = response.data.name ?: contact.name,
-                        phoneNumbers = response.data.phone?.toStandardPhoneNumberWithPlus() ?: phoneNumber,
+                        id = response.data.id,
+                        name = response.data.name,
+                        phoneNumbers = response.data.phone.toStandardPhoneNumberWithPlus(),
                         photoUri = contact.photoUri,
                         starred = 1,
                         lookupKey = "db local",
@@ -148,7 +150,7 @@ class ContactToFavouriteViewModel @Inject constructor(
                         )
                     }
                     EventBus.getDefault().post(Events.RefreshFavouriteContacts)
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("ContactToFavourite", "Failed to create favorite contact", ex)
                     _uiState.update { 
                         it.copy(

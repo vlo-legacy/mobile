@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -35,7 +36,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.f19.model.response.TaxSearchHistoryItem
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
+import com.f19.model.response.SearchHistoryItem
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.SearchDetailInfo
@@ -54,8 +56,8 @@ fun SearchAllScreen(
     onDetailProfile: (SearchDetailInfo?) -> Unit,
     onDetailHotline: (SearchDetailInfo?) -> Unit = {},
     onDetailBank: (SearchDetailInfo?) -> Unit = {},
-    onTaxPersonalHistoryDetail: (TaxSearchHistoryItem?) -> Unit = {},
-    onTaxBusinessHistoryDetail: (TaxSearchHistoryItem?) -> Unit = {},
+    onTaxPersonalHistoryDetail: (SearchHistoryItem?) -> Unit = {},
+    onTaxBusinessHistoryDetail: (SearchHistoryItem?) -> Unit = {},
     onDetailToViewProfile: (String) -> Unit,
     onDetailSms: (Long) -> Unit = {},
     onDetailTaxPersonal: (SearchDetailInfo?) -> Unit = {},
@@ -63,6 +65,7 @@ fun SearchAllScreen(
     onSearchVlo: () -> Unit,
     onDeleteHistoryClick: () -> Unit,
 ) {
+    val keyboardManager = LocalSoftwareKeyboardController.current
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -253,8 +256,7 @@ fun SearchAllScreen(
                             )
                         }
                     }
-                }
-                else
+                } else
                     NoSearchBox()
             }
 
@@ -282,7 +284,10 @@ fun SearchAllScreen(
                                 .height(56.dp)
                                 .clip(RoundedCornerShape(100.dp))
                                 .background(Color(0xFFD0FECF))
-                                .clickable(onClick = onSearchVlo)
+                                .clickable{
+                                    keyboardManager?.hide()
+                                    onSearchVlo()
+                                }
                                 .padding(horizontal = 16.dp),
                             contentAlignment = Alignment.CenterStart
                         ) {

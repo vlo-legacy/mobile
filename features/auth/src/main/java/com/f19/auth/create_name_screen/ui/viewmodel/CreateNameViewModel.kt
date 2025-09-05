@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import com.f19.auth.create_name_screen.ui.event.CreateNameScreenEvent
 import com.f19.auth.create_name_screen.ui.state.CreateNameScreenState
 import com.f19.common.utils.OryMessage
-import com.f19.domain.usecase.user.CreateNameUseCase
-import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
+import com.f19.domain.usecase.user.impl.CreateNameUseCase
+import com.f19.domain.usecase.user.impl.UpdateRegistrationFlowUseCase
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -66,7 +68,7 @@ class CreateNameViewModel @Inject constructor(
                             )
                         }
                     }
-                }.onFailure { err ->
+                }.onError { err ->
                     _state.update {
                         it.copy(
                             isLoading = false,
@@ -89,8 +91,7 @@ class CreateNameViewModel @Inject constructor(
                     "full_name" to fullName
                 ),
                 flow = flow)
-            createNameUseCase2.execute(createName).onSuccess { response ->
-                if (response.code == 200) {
+            createNameUseCase2.execute(createName).onSuccess {
                     _state.update {
                         it.copy(
                             isLoading = false,
@@ -99,16 +100,6 @@ class CreateNameViewModel @Inject constructor(
                             code = 200
                         )
                     }
-                } else {
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            error = OryMessage.getErrorMessage(response.id ?: 0.0),
-                            successMessage = null,
-                            code = null
-                        )
-                    }
-                }
             }.onFailure { err ->
                 _state.update {
                     it.copy(

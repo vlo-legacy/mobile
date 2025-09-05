@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -37,8 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.f19.model.response.SearchHistoryItem
-import com.f19.model.response.TaxSearchHistoryItem
-import com.f19.model.response.getBusinessTaxMetadata
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.SearchDetailInfo
@@ -50,16 +49,17 @@ import fzPoppins
 fun SearchTaxIdentificationNumberScreen(
     state: SearchScreenState,
     onDetail: (SearchDetailInfo?) -> Unit = {},
-    onHistoryDetail:(TaxSearchHistoryItem?) -> Unit = {},
+    onHistoryDetail: (SearchHistoryItem?) -> Unit = {},
     onSearchTaxIdentificationNumber: () -> Unit = {},
 ) {
+    val keyboardManager = LocalSoftwareKeyboardController.current
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
         Column {
             when {
                 state.searchQuery.isEmpty() -> {
-                    if(state.businessTaxHistories.isNotEmpty()){
+                    if (state.businessTaxHistories.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(20.dp))
                         Row {
                             Icon(
@@ -94,12 +94,12 @@ fun SearchTaxIdentificationNumberScreen(
                             }
                         }
                         Spacer(modifier = Modifier.height(20.dp))
-                    }
-                    else{
+                    } else {
                         Spacer(modifier = Modifier.height(30.dp))
                         NoSearchBox()
                     }
                 }
+
                 else -> {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
@@ -120,6 +120,7 @@ fun SearchTaxIdentificationNumberScreen(
                             .clip(RoundedCornerShape(100.dp))
                             .background(Color(0xFFD0FECF))
                             .clickable {
+                                keyboardManager?.hide()
                                 onSearchTaxIdentificationNumber()
                             }
                             .padding(horizontal = 16.dp),
@@ -156,7 +157,7 @@ fun SearchTaxIdentificationNumberScreen(
                             )
                         }
                     }
-                    if(state.searchBusinessTaxResults.isNotEmpty()){
+                    if (state.searchBusinessTaxResults.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(20.dp))
                         LazyColumn(
                             modifier = Modifier
@@ -178,19 +179,20 @@ fun SearchTaxIdentificationNumberScreen(
 }
 
 @Composable
-fun SearchBusinessTaxCodeHistoryCard(searchPersonalTaxCodeHistory: TaxSearchHistoryItem, onDetail: (TaxSearchHistoryItem?) -> Unit) {
+fun SearchBusinessTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistoryItem, onDetail: (SearchHistoryItem?) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp).clickable{
+            .height(48.dp)
+            .clickable {
                 onDetail(searchPersonalTaxCodeHistory)
             },
-    ){
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
-        ){
+        ) {
             Box(
                 modifier = Modifier
                     .size(48.dp)

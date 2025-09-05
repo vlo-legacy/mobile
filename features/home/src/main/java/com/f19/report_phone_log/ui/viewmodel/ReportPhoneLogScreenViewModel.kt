@@ -2,8 +2,10 @@ package com.f19.report_phone_log.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.domain.usecase.contact.GetMyPhoneReportUseCase
-import com.f19.domain.usecase.contact.GetPhoneReportsUseCase
+import com.f19.domain.usecase.contact.impl.GetMyPhoneReportUseCase
+import com.f19.domain.usecase.contact.impl.GetPhoneReportsUseCase
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.report_phone_log.ui.state.ReportPhoneLogScreenState
 import com.f19.report_phone_log.ui.state.Seg
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -35,9 +37,9 @@ class ReportPhoneLogScreenViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true, error = null, success = null) }
             getMyPhoneReportUseCase.execute(phone)
                 .onSuccess { res ->
-                    _uiState.update { it.copy(myReport = res.data?.content, isLoading = false) }
+                    _uiState.update { it.copy(myReport = res.data.content, isLoading = false) }
                 }
-                .onFailure { ex ->
+                .onError { ex ->
                     _uiState.update { it.copy(error = ex.message, isLoading = false) }
                 }
         }
@@ -61,7 +63,7 @@ class ReportPhoneLogScreenViewModel @Inject constructor(
                         )
                     }
                 }
-                .onFailure { ex ->
+                .onError { ex ->
                     _uiState.update { it.copy(error = ex.message, isLoading = false) }
                 }
         }

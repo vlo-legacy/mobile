@@ -1,13 +1,24 @@
 package com.f19.model.response
+import com.google.gson.annotations.SerializedName
 
 data class RegisterResponse(
-    val code: Int,
-    val msg: String,
+    @SerializedName("code")
+    val code: Int?,
+    @SerializedName("msg")
+    val msg: String?,
+    @SerializedName("data")
     val data: RegisterData?
-)
+) {
+    data class RegisterData(
+        @SerializedName("userId")
+        val userId: String?,
+        @SerializedName("otpMethod")
+        val otpMethod: String?,
+        @SerializedName("otpStep")
+        val otpStep: String?
+    )
+}
 
-data class RegisterData(
-    val userId: String,
-    val otpMethod: String,
-    val otpStep: String
-)
+
+
+

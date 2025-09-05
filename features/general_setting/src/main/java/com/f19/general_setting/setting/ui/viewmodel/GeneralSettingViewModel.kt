@@ -6,6 +6,7 @@ import android.media.RingtoneManager
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.edit
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
@@ -13,18 +14,20 @@ import com.f19.call.extensions.getRegionAuto
 import com.f19.common.constants.Destination
 import com.f19.common.utils.AppConstant
 import com.f19.domain.di.ErrorMessages
-import com.f19.domain.usecase.search.GetContactRequestUseCase
-import com.f19.domain.usecase.user.DeleteAccountUseCase
-import com.f19.domain.usecase.user.GetProfileUseCase
+import com.f19.domain.usecase.search.impl.GetContactRequestUseCase
+import com.f19.domain.usecase.user.impl.DeleteAccountUseCase
+import com.f19.domain.usecase.user.impl.GetProfileUseCase
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.state.GeneralSettingState
 import com.f19.local.key.AppKey
 import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.response.DeleteAccountParam
 import com.f19.model.response.Relationship
 import com.f19.model.response.SocialNetwork
-import com.f19.model.response.UserProfileData
-import com.f19.model.response.UserProfileResponse
+import com.f19.model.response.UserProfileDataDomainEntity
+import com.f19.model.response.UserProfileDomainEntity
 import com.f19.network.api.ProfileManager
 import com.f19.network.api.UserProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,7 +39,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import androidx.core.net.toUri
 
 @HiltViewModel
 class GeneralSettingViewModel @Inject constructor(
@@ -44,7 +46,7 @@ class GeneralSettingViewModel @Inject constructor(
     private val userSettingRepository: UserSettingLocalRepository,
     private val getProfileUseCase: GetProfileUseCase,
     private val deleteAccountUseCase: DeleteAccountUseCase,
-    private val getContactRequestUseCase:GetContactRequestUseCase
+    private val getContactRequestUseCase: GetContactRequestUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(GeneralSettingState())
     val state = _state.asStateFlow()
@@ -53,43 +55,36 @@ class GeneralSettingViewModel @Inject constructor(
         getProfile()
         getContactRequest()
         viewModelScope.launch {
-            ProfileManager.userProfile.collectLatest { userProfile ->
-                val userProfileData = mapUserProfileToUserProfileData(userProfile)
+            ProfileManager.userProfile.collectLatest {
                 _state.update {
                     it.copy(
-                        userProfileResponse = it.userProfileResponse?.copy(data = userProfileData)
-                            ?: UserProfileResponse(
-                                code = 200,
-                                message = "Success",
-                                success = true,
-                                data = userProfileData
-                            )
+                        userProfileResponse = it.userProfileResponse
                     )
                 }
             }
         }
     }
 
-    private fun getContactRequest(){
+    private fun getContactRequest() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
-            
-            getContactRequestUseCase.execute(page = 0, size = 10)
+
+            getContactRequestUseCase(page = 0, size = 10)
                 .onSuccess { response ->
-                    _state.update { 
+                    _state.update {
                         it.copy(
-                            contactRequestResponse = response.data,
+                            totalContactRequest = response.total,
                             isLoading = false,
                             successMessage = "Lấy danh sách yêu cầu liên lạc thành công"
-                        ) 
+                        )
                     }
                 }
-                .onFailure { exception ->
-                    _state.update { 
+                .onError { exception ->
+                    _state.update {
                         it.copy(
                             isLoading = false,
                             error = exception.message ?: "Có lỗi xảy ra khi lấy danh sách yêu cầu liên lạc"
-                        ) 
+                        )
                     }
                 }
         }
@@ -99,9 +94,9 @@ class GeneralSettingViewModel @Inject constructor(
         _state.update { it.copy(error = null, successMessage = null) }
     }
 
-    private fun mapUserProfileToUserProfileData(userProfile: UserProfile?): UserProfileData? {
+    private fun mapUserProfileToUserProfileData(userProfile: UserProfile?): UserProfileDataDomainEntity? {
         if (userProfile == null) return null
-        return UserProfileData(
+        return UserProfileDataDomainEntity(
             id = userProfile.id,
             phoneNumber = userProfile.phoneNumber,
             name = userProfile.name,
@@ -127,24 +122,30 @@ class GeneralSettingViewModel @Inject constructor(
 
     fun onEvent(event: GeneralSettingEvent, navController: androidx.navigation.NavController? = null) {
         when (event) {
-            is GeneralSettingEvent.ContactRequest->{
+            is GeneralSettingEvent.ContactRequest -> {
                 navController?.navigate(Destination.ContactRequestDetail.path)
             }
+
             is GeneralSettingEvent.CallClicked -> {
                 navController?.navigate(Destination.BlockManage.path)
             }
+
             is GeneralSettingEvent.MyProfileClicked -> {
                 navController?.navigate(Destination.MyProfile.path)
             }
+
             is GeneralSettingEvent.MessageClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến cài đặt Tin nhắn") }
             }
+
             is GeneralSettingEvent.InsertClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến cài đặt Chèn") }
             }
+
             is GeneralSettingEvent.ChangeLanguageClicked -> {
                 navController?.navigate(Destination.ChangeLanguage.path)
             }
+
             is GeneralSettingEvent.RingtoneClicked -> {
                 navController?.let { controller ->
                     val ringtoneIntent = Intent(Settings.ACTION_SOUND_SETTINGS).apply {
@@ -160,6 +161,7 @@ class GeneralSettingViewModel @Inject constructor(
                     _state.update { it.copy(error = "Không thể mở cài đặt nhạc chuông: navController null") }
                 }
             }
+
             is GeneralSettingEvent.VolumeClicked -> {
                 navController?.let { controller ->
                     val volumeIntent = Intent(Settings.ACTION_SOUND_SETTINGS)
@@ -173,17 +175,23 @@ class GeneralSettingViewModel @Inject constructor(
                     _state.update { it.copy(error = "Không thể mở cài đặt âm lượng: navController null") }
                 }
             }
+
             is GeneralSettingEvent.NotificationClicked -> {
                 navController?.navigate(Destination.SettingNotification.path)
             }
+
             is GeneralSettingEvent.UserGuide -> {
                 navController?.navigate(Destination.UserGuide.path)
             }
+
             is GeneralSettingEvent.ShareClicked -> {
                 navController?.let { controller ->
                     val shareIntent = Intent().apply {
                         action = Intent.ACTION_SEND
-                        putExtra(Intent.EXTRA_TEXT, "Hãy thử ứng dụng tuyệt vời này: https://play.google.com/store/apps/details?id=com.longavtl.vocabulary")
+                        putExtra(
+                            Intent.EXTRA_TEXT,
+                            "Hãy thử ứng dụng tuyệt vời này: https://play.google.com/store/apps/details?id=com.longavtl.vocabulary"
+                        )
                         type = "text/plain"
                     }
                     val chooser = Intent.createChooser(shareIntent, "Chia sẻ ứng dụng qua")
@@ -192,6 +200,7 @@ class GeneralSettingViewModel @Inject constructor(
                     _state.update { it.copy(error = "Không thể chia sẻ: navController null") }
                 }
             }
+
             is GeneralSettingEvent.SearchRegistrationClicked -> {
                 navController?.navigate(Destination.ViewedMe.path)
             }
@@ -199,12 +208,15 @@ class GeneralSettingViewModel @Inject constructor(
             is GeneralSettingEvent.ManageSTKClicked -> {
                 navController?.navigate(Destination.BlackList.path)
             }
+
             is GeneralSettingEvent.PrivacyPolicy -> {
                 navController?.navigate(Destination.PrivacyPolicy.path)
             }
+
             is GeneralSettingEvent.TermsOfService -> {
                 navController?.navigate(Destination.TermsOfService.path)
             }
+
             is GeneralSettingEvent.DeleteAccountClicked -> {
                 _state.update { it.copy(isLoading = true) }
                 viewModelScope.launch {
@@ -223,6 +235,7 @@ class GeneralSettingViewModel @Inject constructor(
                     }
                 }
             }
+
             is GeneralSettingEvent.LogoutClicked -> {
                 _state.update { it.copy(isLoading = true) }
                 viewModelScope.launch {
@@ -248,6 +261,7 @@ class GeneralSettingViewModel @Inject constructor(
                     }
                 }
             }
+
             is GeneralSettingEvent.DeleteAccountWithUserIdFromRepo -> {
                 _state.update { it.copy(isLoading = true) }
                 viewModelScope.launch {
@@ -270,8 +284,7 @@ class GeneralSettingViewModel @Inject constructor(
 
                         // Call API delete account với userId từ repository
                         deleteAccountUseCase.execute(DeleteAccountParam(userId)).onSuccess { response ->
-                            if (response.code == 200) {
-                                // Xóa thành công -> clear local data và logout
+
                                 userSettingRepository.clearUserSetting()
                                 ProfileManager.clearProfile()
 
@@ -282,21 +295,8 @@ class GeneralSettingViewModel @Inject constructor(
                                         isLogoutConfirmed = true
                                     )
                                 }
-                                Log.e("GeneralSettingViewModel", "Delete account error: code 200")
-                                // Điều hướng về màn hình auth
-                                navController?.navigate("auth_route") {
-                                    popUpTo("home_route") { inclusive = true }
-                                    launchSingleTop = true
-                                }
-                            } else {
-                                _state.update {
-                                    it.copy(
-                                        isLoading = false,
-                                        error = "Lỗi xóa tài khoản (Code: ${response.code})"
-                                    )
-                                }
-                            }
-                        }.onFailure { error ->
+
+                        }.onError { error ->
                             Log.e("GeneralSettingViewModel", "Delete account error: $error")
                             _state.update {
                                 it.copy(
@@ -328,48 +328,10 @@ class GeneralSettingViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             getProfileUseCase.execute().onSuccess { response ->
-                if (response.success) {
-                    val country=context.getRegionAuto(response.data?.phoneNumber.toString())
-                    context.baseConfig.userCountryVlo=country
+                    val country = context.getRegionAuto(response.data?.phoneNumber.toString())
+                    context.baseConfig.userCountryVlo = country
                     response.data?.let { data ->
-                        val userProfile = UserProfile(
-                            id = data.id ?: "",
-                            phoneNumber = data.phoneNumber ?: "",
-                            name = data.name ?: "",
-                            userId = data.userId ?: "",
-                            verified = data.verified ?: false,
-                            description = data.description,
-                            address = data.address,
-                            birthDate = data.birthDate,
-                            website = data.website,
-                            email = data.email,
-                            companyName = data.companyName,
-                            avatarUrl = data.avatarUrl,
-                            position = data.position,
-                            companyAddress = data.companyAddress,
-                            companyWebsite = data.companyWebsite,
-                            voteCount = data.voteCount ?: 0,
-                            lastVotedAt = data.lastVotedAt,
-                            relationships = data.relationships?.map { rel ->
-                                Relationship(
-                                    id = rel.id ?: "",
-                                    name = rel.name ?: "",
-                                    phone = rel.phone ?: "",
-                                    familyRelationshipCode = rel.familyRelationshipCode ?: "",
-                                    familyRelationshipName = rel.familyRelationshipName ?: ""
-                                )
-                            } ?: emptyList(),
-                            socialNetworks = data.socialNetworks?.map { net ->
-                                SocialNetwork(
-                                    id = net.id ?: "",
-                                    link = net.link ?: "",
-                                    socialMediaLinkCode = net.socialMediaLinkCode ?: "",
-                                    socialMediaLinkName = net.socialMediaLinkName ?: ""
-                                )
-                            } ?: emptyList(),
-                            private = data.privateView ?: false
-                        )
-                        ProfileManager.updateProfile(userProfile)
+                        ProfileManager.updateProfile(data)
                     }
                     _state.update {
                         it.copy(
@@ -378,15 +340,7 @@ class GeneralSettingViewModel @Inject constructor(
                             successMessage = "Tải hồ sơ thành công"
                         )
                     }
-                } else {
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            error = ErrorMessages.UNKNOWN_ERROR
-                        )
-                    }
-                }
-            }.onFailure { err ->
+            }.onError { err ->
                 _state.update {
                     it.copy(
                         isLoading = false,

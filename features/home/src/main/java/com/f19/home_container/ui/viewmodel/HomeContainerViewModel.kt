@@ -1,61 +1,48 @@
 package com.f19.home_container.ui.viewmodel
 
 import android.content.Context
+import android.os.Build
+import android.provider.Settings
 import android.util.Log
+import androidx.core.content.edit
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.domain.usecase.call.GetServerPublicKeyUseCase
+import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.foregroundStartService
+import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
-import com.f19.domain.usecase.user.CheckTokenUseCase
+import com.f19.domain.usecase.user.impl.CheckTokenUseCase
+import com.f19.domain.usecase.user.impl.NotificationUseCase
 import com.f19.home_container.ui.event.UIEvent
-import com.f19.local.security.DHKeyExchangeUtils
-import com.f19.local.security.KeyStoreCrypto
+import com.f19.local.key.AppKey
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.AppConfig
-import com.f19.model.request.GetServerPublicKeyRequest
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.response.CheckTokenParam
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.launch
-import javax.inject.Inject
-import android.util.Base64
-import android.os.Build
-import android.provider.Settings
-import com.f19.call.extensions.baseConfig
-import com.f19.call.extensions.blockContactDB
-import com.f19.call.extensions.foregroundStartService
-import com.f19.common.utils.HashUtils
-import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
-import com.f19.domain.usecase.user.NotificationUseCase
-import com.f19.local.key.AppKey
-import com.f19.local.model.BlockContactEntity
-import com.f19.local.repository.BlockContactRepository
 import com.f19.model.response.FCMParam
 import com.f19.phone.ui.state.PhoneScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.withContext
-import java.security.MessageDigest
-import java.util.UUID
-import androidx.core.content.edit
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltViewModel
 class HomeContainerViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val getConfigUseCase: GetConfigUseCase,
     private val setConfigUseCase: SetConfigUseCase,
-    private val getServerPublicKeyUseCase:GetServerPublicKeyUseCase,
-    private val blockContactRepository: BlockContactRepository,
     private val userSettingRepository: UserSettingLocalRepository,
     private val checkTokenUseCase: CheckTokenUseCase,
-    private val notificationUseCase: NotificationUseCase
+    private val notificationUseCase: NotificationUseCase,
 ) : ViewModel(), DefaultLifecycleObserver {
 
     private val _uiState = MutableStateFlow(PhoneScreenState())
@@ -127,39 +114,28 @@ class HomeContainerViewModel @Inject constructor(
     }
 
     private suspend fun checkAuthenticationStatus(): Boolean {
-        return try {
-            // Kiểm tra xem có token không
-            val userSetting = userSettingRepository.getUserSetting().firstOrNull()
-            val sessionToken = userSetting?.sessionToken
+        // Kiểm tra xem có token không
+        val userSetting = userSettingRepository.getUserSetting().firstOrNull()
+        val sessionToken = userSetting?.sessionToken
 
-            if (sessionToken.isNullOrEmpty()) {
-                Log.d("HomeContainerViewModel", "No session token found")
-                return false
-            }
-
-            // Validate token bằng API checkToken
-            val checkTokenParam = createCheckTokenParam()
-            val result = checkTokenUseCase.execute(checkTokenParam)
-
-            result.fold(
-                onSuccess = { response ->
-                    Log.d("HomeContainerViewModel", "Token validation successful")
-                    true
-                },
-                onFailure = { throwable ->
-                    Log.e("HomeContainerViewModel", "Token validation failed: ${throwable.message}")
-                    // Nếu token invalid, clear nó và clear cache
-                    if (throwable.message?.contains("401") == true) {
-                        clearInvalidToken()
-//                        clearSpamListCache()
-                    }
-                    false
-                }
-            )
-        } catch (e: Exception) {
-            Log.e("HomeContainerViewModel", "Error checking authentication status", e)
-            false
+        if (sessionToken.isNullOrEmpty()) {
+            Log.d("HomeContainerViewModel", "No session token found")
+            return false
         }
+
+        // Validate token bằng API checkToken
+        val checkTokenParam = createCheckTokenParam()
+        val result = checkTokenUseCase.execute(checkTokenParam)
+
+        var isAuthenticated = false
+
+        result.onSuccess {
+            isAuthenticated = true
+        }.onError { throwable ->
+            isAuthenticated = false
+        }
+
+        return isAuthenticated
     }
 
     private fun clearInvalidToken() {
@@ -211,16 +187,15 @@ class HomeContainerViewModel @Inject constructor(
                 val fcmParam = createFCMParam()
                 val result = notificationUseCase.execute(fcmParam)
                 
-                result.fold(
-                    onSuccess = { response ->
-                        Log.d("HomeContainerViewModel", "Notification API call successful: ${response.message}")
+                result
+                    .onSuccess { response ->
+                        Log.d("HomeContainerViewModel", "Notification API call successful: ${response}")
                         // Mark as initialized so we won't call it again until app reinstall
                         prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, true) }
-                    },
-                    onFailure = { throwable ->
+                    }
+                    .onError { throwable ->
                         Log.e("HomeContainerViewModel", "Notification API call failed: ${throwable.message}")
                     }
-                )
             } catch (e: Exception) {
                 Log.e("HomeContainerViewModel", "Error calling notification API", e)
             }
@@ -249,12 +224,12 @@ class HomeContainerViewModel @Inject constructor(
         // Generate a session ID for this app session
         val prefs = context.getSharedPreferences("session_prefs", Context.MODE_PRIVATE)
         var sessionId = prefs.getString("session_id", null)
-        
+
         if (sessionId == null) {
             sessionId = "session_${System.currentTimeMillis()}"
             prefs.edit().putString("session_id", sessionId).apply()
         }
-        
+
         return sessionId
     }
 }

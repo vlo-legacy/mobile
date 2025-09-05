@@ -1,15 +1,14 @@
 package com.f19.general_setting.profile.ui.viewmodel
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.domain.di.ErrorMessages
-import com.f19.domain.usecase.user.GetSocialMediaUseCase
-import com.f19.domain.usecase.user.UpdateAvatarUseCase
-import com.f19.domain.usecase.user.UpdatePrivateModeUseCase
-import com.f19.domain.usecase.user.UpdateProfileUseCase
-import com.f19.domain.usecase.user.DeleteAccountUseCase
+import com.f19.domain.usecase.user.impl.GetSocialMediaUseCase
+import com.f19.domain.usecase.user.impl.UpdateAvatarUseCase
+import com.f19.domain.usecase.user.impl.UpdatePrivateModeUseCase
+import com.f19.domain.usecase.user.impl.UpdateProfileUseCase
+import com.f19.domain.usecase.user.impl.DeleteAccountUseCase
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
 import com.f19.general_setting.profile.ui.state.MyProfileState
 import com.f19.model.request.UpdateProfileRequest
@@ -19,6 +18,9 @@ import com.f19.model.response.DeleteAccountParam
 import com.f19.network.api.ProfileManager
 import com.f19.network.api.UserProfile
 import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
+import com.f19.model.response.UserProfileDataDomainEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +32,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.UUID
 import javax.inject.Inject
 
 @HiltViewModel
@@ -66,7 +67,7 @@ class MyProfileViewModel @Inject constructor(
                 } else {
                     _state.update { it.copy(error = ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
                 }
-            }.onFailure { err ->
+            }.onError { err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
             }
         }
@@ -76,15 +77,12 @@ class MyProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             updateAvatarUseCase.execute(file).onSuccess { response ->
-                if (response.success) {
                     response.data?.let { avatarUrl ->
                         updateProfile { it.copy(avatarUrl = avatarUrl) }
                         _state.update { it.copy(successMessage = context.getString(com.f19.l10n.R.string.mp_message_upload_image_success), isLoading = false) }
                     }
-                } else {
-                    _state.update { it.copy(error = response.message, isLoading = false) }
-                }
-            }.onFailure { err ->
+
+            }.onError {   err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
             }
         }
@@ -108,7 +106,7 @@ class MyProfileViewModel @Inject constructor(
                 updateProfile { it.copy(description = event.description) }
             }
             is MyProfileEvent.UpdateAnonymous -> {
-                val currentPrivateMode = state.value.userProfile?.private ?: false
+                val currentPrivateMode = state.value.userProfile?.privateView ?: false
                 val newPrivateMode = !currentPrivateMode
                 updatePrivateMode(newPrivateMode)
             }
@@ -155,23 +153,20 @@ class MyProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             updatePrivateModeUseCase.execute(isPrivate).onSuccess { response ->
-                if (response.success) {
-                    updateProfile { it.copy(private = isPrivate) }
+                    updateProfile { it.copy(privateView = isPrivate) }
                     _state.update {
                         it.copy(
                             successMessage = if (isPrivate) context.getString(com.f19.l10n.R.string.mp_incognito_mode_success) else context.getString(com.f19.l10n.R.string.mp_incognito_mode_disabled),
                             isLoading = false
                         )
                     }
-                } else {
-                    _state.update { it.copy(error = response.message, isLoading = false) }
-                }
-            }.onFailure { err ->
+
+            }.onError { err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
             }
         }
     }
-    private fun updateProfile(transform: (UserProfile) -> UserProfile) {
+    private fun updateProfile(transform: (UserProfileDataDomainEntity) -> UserProfileDataDomainEntity) {
         val currentProfile = state.value.userProfile
         if (currentProfile != null) {
             val newProfile = transform(currentProfile)
@@ -228,7 +223,7 @@ class MyProfileViewModel @Inject constructor(
                 } else {
                     _state.update { it.copy(error = ErrorMessages.UNKNOWN_ERROR) }
                 }
-            }.onFailure { err ->
+            }.onError { err ->
                 _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR) }
             }
         }
@@ -253,7 +248,6 @@ class MyProfileViewModel @Inject constructor(
 
 
                 deleteAccountUseCase.execute(DeleteAccountParam(userId)).onSuccess { response ->
-                    if (response.code == 200) {
                         userSettingRepository.clearUserSetting()
                         ProfileManager.clearProfile()
 
@@ -264,15 +258,7 @@ class MyProfileViewModel @Inject constructor(
                                 isLogoutConfirmed = true
                             )
                         }
-                    } else {
-                        _state.update {
-                            it.copy(
-                                isLoading = false,
-                                error = "Lỗi xóa tài khoản (Code: ${response.code})"
-                            )
-                        }
-                    }
-                }.onFailure { error ->
+                }.onError { error ->
                     _state.update {
                         it.copy(
                             isLoading = false,

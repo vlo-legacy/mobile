@@ -1,42 +1,42 @@
 package com.f19.filtered_call_list.ui.viewmodel
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import android.content.Context
 import android.util.Log
-import com.f19.call.extensions.hasPhonePermissions
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
+import com.f19.call.extensions.hasPhonePermissions
+import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.extensions.getSimInfo
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.call.extensions.toDayCode
 import com.f19.call.helpers.CallLogManager
-import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
-import com.f19.domain.usecase.contact.CreatePhoneReportUseCase
-import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
-import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
-import com.f19.local.repository.CallLogLocalRepository
-import com.f19.local.repository.ProfileLocalRepository
+import com.f19.call.model.CallLogItem
+import com.f19.call.model.RecentCall
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
+import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoUseCase
 import com.f19.filtered_call_list.ui.state.FilteredCallListState
 import com.f19.local.model.ProfileEntity
+import com.f19.local.repository.CallLogLocalRepository
+import com.f19.local.repository.ProfileLocalRepository
 import com.f19.phone.ui.state.ProfileLoadingState
 import com.f19.phone.ui.viewmodel.PhoneScreenProfileHelper
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
-import kotlin.text.ifEmpty
 
 @HiltViewModel
 class FilteredCallListViewModel @Inject constructor(
@@ -44,12 +44,12 @@ class FilteredCallListViewModel @Inject constructor(
     private val profileLocalRepository: ProfileLocalRepository,
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
     private val getProfilesBasicInfoUseCase: GetProfilesBasicInfoUseCase,
-    private val context: Context
+    private val context: Context,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(FilteredCallListState())
     val state: StateFlow<FilteredCallListState> = _state.asStateFlow()
-    
+
     private val callLogManager = CallLogManager(context, callLogLocalRepository)
     private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase)
 
@@ -67,10 +67,10 @@ class FilteredCallListViewModel @Inject constructor(
         if (hasPhonePermissions()) {
             initCallLog()
         }
-        
+
         // Setup observer cho profile API results
         setupProfileApiObserver()
-        
+
         // Setup observer cho profile database để đồng bộ data
         observeProfileDatabase()
     }
@@ -110,14 +110,14 @@ class FilteredCallListViewModel @Inject constructor(
         // Sử dụng CallLogManager để lấy dữ liệu đã được lọc
         loadFilteredCallLogs(page)
     }
-    
+
     /**
      * Khởi tạo CallLogManager
      */
     fun initCallLog() {
         callLogManager.initCallLog(_state.value.allRecentCalls, viewModelScope)
     }
-    
+
     /**
      * Load dữ liệu cuộc gọi đã được lọc theo page
      */
@@ -125,19 +125,19 @@ class FilteredCallListViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 _state.update { it.copy(isLoading = true) }
-                
+
                 // Sử dụng CallLogManager để lấy dữ liệu đã được lọc
                 val filteredRecentCalls = callLogManager.getRecentCallsFromDatabaseByPage(page)
 //                val filteredCalls = convertRecentCallsToCallLogItems(filteredRecentCalls)
                 val recentCalls = filteredRecentCalls.filterIsInstance<RecentCall>()
-                _state.update { 
+                _state.update {
                     it.copy(
                         allLogs = filteredRecentCalls,
                         allRecentCalls = recentCalls,
                         isLoading = false
-                    ) 
+                    )
                 }
-                
+
                 // Sau khi call logs đã load, trigger merge với profile data
                 viewModelScope.launch {
                     try {
@@ -153,13 +153,13 @@ class FilteredCallListViewModel @Inject constructor(
                         Log.e("ProfileDB", "Error getting profiles for initial merge", e)
                     }
                 }
-                
+
             } catch (e: Exception) {
-                _state.update { 
+                _state.update {
                     it.copy(
                         error = e.message,
                         isLoading = false
-                    ) 
+                    )
                 }
             }
         }
@@ -180,7 +180,7 @@ class FilteredCallListViewModel @Inject constructor(
 
         return callLog
     }
-    
+
 //    private fun convertRecentCallsToCallLogItems(recentCalls: List<RecentCall>): List<CallLogItem> {
 //        if (recentCalls.isEmpty()) return emptyList()
 //
@@ -203,7 +203,6 @@ class FilteredCallListViewModel @Inject constructor(
 //    }
 
 
-    
     /**
      * Refresh dữ liệu cuộc gọi từ CallLogManager
      */
@@ -212,69 +211,69 @@ class FilteredCallListViewModel @Inject constructor(
             try {
                 // Sử dụng CallLogManager để refresh dữ liệu
                 callLogManager.refreshCallLog(true, _state.value.allRecentCalls, viewModelScope)
-                
+
                 // Đợi một chút để CallLogManager hoàn thành việc refresh
                 delay(1000)
-                
+
                 // Sau đó load lại dữ liệu đã được lọc
                 val currentPage = _state.value.page
                 if (currentPage.isNotEmpty()) {
                     loadFilteredCallLogs(currentPage)
                 }
             } catch (e: Exception) {
-                _state.update { 
+                _state.update {
                     it.copy(
                         error = e.message,
                         isLoading = false
-                    ) 
+                    )
                 }
             }
         }
     }
-    
+
     // Selection mode methods
     fun toggleSelect(item: RecentCall) {
         val currentState = _state.value
         val currentSelected = currentState.selectedItems.toMutableSet()
-        
+
         if (currentSelected.contains(item)) {
             currentSelected.remove(item)
         } else {
             currentSelected.add(item)
         }
-        
-        _state.update { 
+
+        _state.update {
             it.copy(
                 selectedItems = currentSelected,
                 selectionMode = currentSelected.isNotEmpty()
-            ) 
+            )
         }
     }
-    
+
     fun clearSelection() {
-        _state.update { 
+        _state.update {
             it.copy(
                 selectedItems = emptySet(),
                 selectionMode = false
-            ) 
+            )
         }
     }
-    
+
     fun selectAllOrClear() {
         val currentState = _state.value
         val currentLogs = currentState.allLogs.filterIsInstance<RecentCall>()
         val currentSelected = currentState.selectedItems
-        
+
         if (currentSelected.size == currentLogs.size && currentLogs.isNotEmpty()) {
             // Nếu đã chọn tất cả thì bỏ chọn tất cả
             clearSelection()
         } else {
             // Nếu chưa chọn tất cả thì chọn tất cả
-            _state.update { 
+            _state.update {
                 it.copy(
                     selectedItems = currentLogs.toSet(),
                     selectionMode = true
-                ) 
+                )
             }
         }
     }
@@ -294,11 +293,11 @@ class FilteredCallListViewModel @Inject constructor(
 
     fun blockSelected() {
         Log.d("FilteredCallListViewModel", "Blocking ${_state.value.selectedItems.size} selected calls")
-        
+
         val currentPage = _state.value.page
         var completedCount = 0
         val totalCount = _state.value.selectedItems.size
-        
+
         _state.value.selectedItems.forEach { recentCall ->
             blockedContactManager.createBlockedContactFromPhone(
                 phone = recentCall.phoneNumber,
@@ -329,7 +328,7 @@ class FilteredCallListViewModel @Inject constructor(
             )
         }
     }
-    
+
     fun deleteSelected() {
         viewModelScope.launch {
             try {
@@ -349,7 +348,7 @@ class FilteredCallListViewModel @Inject constructor(
             }
         }
     }
-    
+
     fun deleteAllCalls() {
         viewModelScope.launch {
             try {
@@ -377,11 +376,11 @@ class FilteredCallListViewModel @Inject constructor(
 
     fun showDefaultSimSelection() {
         // Hiển thị CallUiHandle dialog để cài đặt sim mặc định
-        _state.update { 
+        _state.update {
             it.copy(
                 showCallUiHandle = true,
                 phoneNumber = "" // Không cần số điện thoại cho việc cài đặt sim mặc định
-            ) 
+            )
         }
     }
 
@@ -489,6 +488,7 @@ class FilteredCallListViewModel @Inject constructor(
             currentState.copy(profileLoadingStates = updatedStates)
         }
     }
+
     /**
      * Merge profile data với call logs để cập nhật thông tin hiển thị
      */
@@ -520,7 +520,7 @@ class FilteredCallListViewModel @Inject constructor(
                                 // Helper function để merge profile data
                                 fun mergeCallWithProfile(
                                     call: RecentCall,
-                                    profileData: ProfileEntity
+                                    profileData: ProfileEntity,
                                 ): RecentCall {
                                     return call.copy(
                                         name = if (call.name.isBlank() || call.name == call.phoneNumber) {
@@ -616,16 +616,16 @@ class FilteredCallListViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 Log.d("FilteredCallListViewModel", "Force refreshing filtered call logs for page: $page")
-                
+
                 // Thêm delay nhỏ để đảm bảo database transaction hoàn thành
                 delay(200)
-                
+
                 // Load lại dữ liệu từ database
                 loadFilteredCallLogs(page)
-                
+
             } catch (e: Exception) {
                 Log.e("FilteredCallListViewModel", "Error force refreshing filtered call logs", e)
-                
+
                 // Retry sau 1 giây nếu có lỗi
                 delay(1000)
                 Log.d("FilteredCallListViewModel", "Retrying force refresh after error")

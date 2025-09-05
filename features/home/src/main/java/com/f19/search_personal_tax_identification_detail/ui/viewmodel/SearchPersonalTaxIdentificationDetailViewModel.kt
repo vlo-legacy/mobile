@@ -3,7 +3,9 @@ package com.f19.search_personal_tax_identification_detail.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.model.Events
-import com.f19.domain.usecase.search.GetPersonalTaxByIdUseCase
+import com.f19.domain.usecase.search.impl.GetPersonalTaxByIdUseCase
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.search_personal_tax_identification_detail.ui.state.SearchPersonalTaxIdentificationDetailState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +17,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SearchPersonalTaxIdentificationDetailViewModel @Inject constructor(
-    private val getPersonalTaxByIdUseCase: GetPersonalTaxByIdUseCase
+    private val getPersonalTaxByIdUseCase: GetPersonalTaxByIdUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SearchPersonalTaxIdentificationDetailState())
@@ -30,20 +32,20 @@ class SearchPersonalTaxIdentificationDetailViewModel @Inject constructor(
     private fun getPersonalTaxById(id: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            
-            getPersonalTaxByIdUseCase.execute(id)
+
+            getPersonalTaxByIdUseCase(id)
                 .onSuccess { response ->
-                    _uiState.update { 
+                    _uiState.update {
                         it.copy(
                             isLoading = false,
-                            taxInfo = response.data,
+                            taxInfo = response,
                             errorMessage = null
                         )
                     }
                     EventBus.getDefault().post(Events.RefreshSearchPersonalTaxHistory)
                 }
-                .onFailure { error ->
-                    _uiState.update { 
+                .onError { error ->
+                    _uiState.update {
                         it.copy(
                             isLoading = false,
                             taxInfo = null,

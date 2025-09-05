@@ -1,5 +1,6 @@
 package com.f19.auth.check_phone.ui.view
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -128,44 +129,45 @@ fun CheckPhoneScreen(
         focusManager.clearFocus()
     }
 
-    LaunchedEffect(state.sendOtpRegister) {
-        state.sendOtpRegister?.let { response ->
-            if (response.id == 1040005.0) {
-                state.updateRegistrationFlowRequest?.let { request ->
+    LaunchedEffect(state.isCreateFlowRegistration) {
+        state.isCreateFlowRegistration.let { bool ->
+            if (bool) {
+                state.createRegistrationFlowResponse?.let {
                     navController.navigate(
                         Destination.OtpCheck.withArgs(
-                            request.phoneNumber,
-                            request.flow,
+                            state.identifier,
+                            it.flow,
                             "REGISTER"
                         )
                     )
                 }
                 viewModel.clearOtpData()
-                viewModel.clearCheckPhoneData() // Xóa dữ liệu để tránh lặp
+                viewModel.clearCheckPhoneData()
             }
         }
     }
-    LaunchedEffect(state.sendOtpLogin) {
-        state.sendOtpLogin?.let { response ->
-            if (response.id == 1010014.0) {
-                state.updateLoginFlowRequest?.let { request ->
+    LaunchedEffect(state.isCreateFlowLogin) {
+        state.isCreateFlowLogin.let { bool ->
+            if (bool) {
+
+                state.createLoginFlowResponse?.let {
+                    Log.d("Chuyen Trang","Login")
                     navController.navigate(
                         Destination.OtpCheck.withArgs(
-                            request.identifier,
-                            request.flow,
+                            state.identifier,
+                            it.flow,
                             "LOGIN"
                         )
                     )
                 }
                 viewModel.clearOtpData()
-                viewModel.clearCheckPhoneData() // Xóa dữ liệu để tránh lặp
+                viewModel.clearCheckPhoneData()
             }
         }
     }
 
     LaunchedEffect(state.error) {
         state.error?.let { errMsg ->
-            // push vào global snackbar kèm callback retry
             snackbarViewModel.showError(
                 message = errMsg,
                 retryAction = {

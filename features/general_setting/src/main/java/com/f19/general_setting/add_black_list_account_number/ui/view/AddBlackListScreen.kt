@@ -68,6 +68,7 @@ import com.f19.general_setting.add_black_list_account_number.ui.event.AddBlackLi
 import com.f19.general_setting.add_black_list_account_number.ui.viewmodel.AddBlackListViewModel
 import com.f19.l10n.R
 import com.f19.model.response.BankInfo
+import com.f19.model.response.BankInfoDomainEntity
 import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -235,7 +236,7 @@ fun AddBlackListScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BankDropdown(
-    banks: List<BankInfo>,
+    banks: List<BankInfoDomainEntity>,
     selectedBankCode: String?,
     onBankSelected: (String) -> Unit,
 ) {
@@ -250,14 +251,14 @@ fun BankDropdown(
             value = selectedBank?.name ?: stringResource(id = com.f19.l10n.R.string.abl_choose_bank),
             onValueChange = {},
             readOnly = true,
-            leadingIcon = selectedBank?.let { bank ->
+            leadingIcon = selectedBank.let { bank ->
                 {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("${BackEndUrl}${bank.imageUrl}")
+                            .data("${BackEndUrl}${bank?.imageUrl}")
                             .crossfade(true)
                             .build(),
-                        contentDescription = "Logo ngân hàng ${bank.name}",
+                        contentDescription = "Logo ngân hàng ${bank?.name}",
                         modifier = Modifier
                             .size(24.dp)
                             .clip(CircleShape),

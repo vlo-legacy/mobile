@@ -1,33 +1,26 @@
 package com.f19.call.helpers
 
 import android.content.Context
-import android.content.SharedPreferences
-import android.graphics.Bitmap
-import android.provider.MediaStore
-import android.util.Base64
 import android.util.Log
-import android.util.Size
-import androidx.core.net.toUri
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.ImageHelper.bitmapToBase64
 import com.f19.call.model.contacts.Contact
-import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
-import com.f19.domain.usecase.contact.CreateMultipleFavoriteContactsUseCase
-import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
+import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsUseCase
+import com.f19.domain.usecase.contact.impl.GetFavoriteContactsUseCase
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.model.ContactLocal
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.PhotoData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.ByteArrayOutputStream
-import javax.inject.Inject
 
 class FavoriteContactManager (
     private val context: Context,
@@ -123,7 +116,7 @@ class FavoriteContactManager (
                         "Server already has ${response.data.content.size} contacts, skipping sync"
                     )
                 }
-            }.onFailure { ex ->
+            }.onError { ex ->
                 Log.e("FavoriteContacts", "Failed to check server, syncing to server anyway", ex)
                 // Nếu không check được server, đồng bộ lên server để đảm bảo
                 syncFavoriteContactsToServer(deviceFavorites)
@@ -281,7 +274,7 @@ class FavoriteContactManager (
 
             createMultipleFavoriteContactsUseCase.execute(requests).onSuccess { response ->
                 Log.d("FavoriteContacts", "Successfully synced ${requests.size} contacts to server")
-            }.onFailure { ex ->
+            }.onError { ex ->
                 Log.e("FavoriteContacts", "Failed to sync contacts to server", ex)
             }
         } catch (e: Exception) {
@@ -309,12 +302,12 @@ class FavoriteContactManager (
                 )
 
                 createFavoriteContactUseCase.execute(request).onSuccess { response ->
-                    Log.d("FavoriteContacts", "Successfully created favorite contact: ${response.data.name}")
+                    Log.d("FavoriteContacts", "Successfully created favorite contact: ${response.data?.name}")
 
                     val favoriteContact = ContactLocal(
-                        id = response.data.id ?: phoneNumber,
-                        name = response.data.name ?: name,
-                        phoneNumbers = response.data.phone?.toStandardPhoneNumberWithPlus() ?: phoneNumber,
+                        id = response.data.id,
+                        name = response.data.name,
+                        phoneNumbers = response.data.phone.toStandardPhoneNumberWithPlus(),
                         photoUri = photoUri,
                         starred = 1,
                         lookupKey = "db local",
@@ -325,7 +318,7 @@ class FavoriteContactManager (
                     favoriteContactLocalRepository.insertFavoriteContact(favoriteContact)
 
                     onSuccess()
-                }.onFailure { ex ->
+                }.onError {   ex ->
                     Log.e("FavoriteContacts", "Failed to create favorite contact", ex)
                     onError("Lỗi: ${ex.message ?: "Không thể thêm vào danh sách yêu thích"}")
                 }

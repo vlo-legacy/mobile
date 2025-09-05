@@ -19,7 +19,13 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,17 +39,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
+import com.f19.call_ui_handle.view.widget.SimSelectionDialog
 import com.f19.common.constants.Destination
 import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
 import com.f19.designsystem.components.card.InfoListItem
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
-import com.f19.call_ui_handle.view.widget.SimSelectionDialog
-import com.f19.model.response.PhoneNumberInfo
-import com.f19.search_phone_detail.ui.viewmodel.SearchPhoneDetailViewModel
+import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.resource.R
 import com.f19.search_phone_detail.ui.components.RequestContactCard
+import com.f19.search_phone_detail.ui.viewmodel.SearchPhoneDetailViewModel
 import com.f19.view_profile.ui.state.typeCode
 import com.f19.view_profile.ui.view.components.ProfileActionButton
 import fzPoppins
@@ -53,7 +59,7 @@ import fzPoppins
 fun SearchPhoneDetailScreen(
     navController: NavController,
     viewModel: SearchPhoneDetailViewModel,
-    phoneInfo: PhoneNumberInfo? = null
+    phoneInfo: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity?,
 ) {
 
     LaunchedEffect(phoneInfo) {
@@ -253,7 +259,7 @@ fun SearchPhoneDetailScreen(
                             InfoListItem("Tên riêng", uiState.dataViewProfile?.name ?: "..."),
                             InfoListItem("Tên đăng ký", uiState.dataViewProfile?.phoneNumber ?: "..."),
                             InfoListItem("Phân Loại", uiState.dataViewProfile?.classification ?: "..."),
-                            InfoListItem("Loại điện thoại", phoneInfo?.phone_type ?: "..."),
+                            InfoListItem("Loại điện thoại", phoneInfo.phone_type),
                             InfoListItem("Loại spam", label)
                         ),
                         titleTextStyle = TextStyle(
@@ -425,7 +431,7 @@ fun SearchPhoneDetailScreen(
                     currentDefaultSim = 0,
                     onDismiss = { viewModel.onDialogDismiss() },
                     onConfirm = { sim, setDefault ->
-                        viewModel.onSimChosen(sim, setDefault, uiState.dataViewProfile?.phoneNumber.toString(),)
+                        viewModel.onSimChosen(sim, setDefault, uiState.dataViewProfile?.phoneNumber.toString())
                     }
                 )
             }

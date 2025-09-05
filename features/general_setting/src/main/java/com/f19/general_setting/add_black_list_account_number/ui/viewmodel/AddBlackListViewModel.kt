@@ -1,17 +1,14 @@
 package com.f19.general_setting.add_black_list_account_number.ui.viewmodel
 
-import android.util.Log
 import android.widget.Toast
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.domain.di.ErrorMessages
-import com.f19.domain.usecase.user.AddItemListBankUseCase
-import com.f19.domain.usecase.user.GetListBankUseCase
+import com.f19.domain.usecase.user.impl.AddItemListBankUseCase
+import com.f19.domain.usecase.user.impl.GetListBankUseCase
 import com.f19.general_setting.add_black_list_account_number.ui.event.AddBlackListEvent
 import com.f19.general_setting.add_black_list_account_number.ui.state.AddBlackListState
 import com.f19.general_setting.black_list_account_number.ui.event.EventBlacklist
-import com.f19.model.response.AccountBlocked
 import com.f19.model.response.AddItemListBankParam
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +18,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import android.content.Context
-import com.f19.common.constants.Destination
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import dagger.hilt.android.qualifiers.ApplicationContext
 
 @HiltViewModel
@@ -48,7 +46,7 @@ class AddBlackListViewModel @Inject constructor(
                             banks = response.data?.content ?: emptyList(),
                         )
                     }
-                }.onFailure { e ->
+                }.onError { e ->
                     _state.update {
                         it.copy(
                             error = e.message ?: ErrorMessages.UNKNOWN_ERROR
@@ -103,7 +101,7 @@ class AddBlackListViewModel @Inject constructor(
                 )
                 // Gọi API để thêm tài khoản bằng addItemListBankUseCase
                 val result = addItemListBankUseCase.execute(newAccount)
-                result.onSuccess { response ->
+                result.onSuccess{ response ->
                     _state.update {
                         it.copy(
                             isLoading = false,
@@ -113,7 +111,7 @@ class AddBlackListViewModel @Inject constructor(
                     Toast.makeText(context, context.getString(com.f19.l10n.R.string.abl_message_add_success), Toast.LENGTH_SHORT).show()
                     EventBlacklist.sendEvent(EventBlacklist.BlacklistEvent.RefreshBlackList)
                     navController?.navigateUp()
-                }.onFailure { e ->
+                }.onError { e ->
                     _state.update {
                         it.copy(
                             isLoading = false,

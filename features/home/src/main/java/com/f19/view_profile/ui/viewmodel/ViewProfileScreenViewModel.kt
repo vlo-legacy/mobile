@@ -1,12 +1,12 @@
 package com.f19.view_profile.ui.viewmodel
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.provider.ContactsContract
 import android.provider.Telephony
 import android.util.Log
@@ -21,29 +21,31 @@ import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.CallUtils
-import com.f19.domain.usecase.call.ViewProfileUseCase
-import com.f19.local.repository.CallLogRepository
-import com.f19.view_profile.ui.state.ViewProfileScreenState
 import com.f19.chat.create_message.viewmodel.NewConversationHelper
-import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
-import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
-import com.f19.domain.usecase.contact.RemoveFavoriteContactUseCase
+import com.f19.domain.usecase.call.impl.ViewProfileUseCase
+import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
+import com.f19.domain.usecase.contact.impl.CreateNotSpamFeedbackUseCase
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
+import com.f19.domain.usecase.contact.impl.GetPhoneReportCountUseCase
+import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
+import com.f19.domain.usecase.contact.impl.SetGivenNameUseCase
+import com.f19.local.repository.CallLogRepository
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.model.ContactLocal
-import com.f19.model.request.CreateContactRequest
-import com.f19.domain.usecase.contact.CreateNotSpamFeedbackUseCase
-import com.f19.domain.usecase.contact.GetPhoneReportCountUseCase
-import com.f19.domain.usecase.contact.SetGivenNameUseCase
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
+import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.SetGivenNameRequest
+import com.f19.view_profile.ui.state.ViewProfileScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
@@ -54,7 +56,7 @@ class ViewProfileScreenViewModel @Inject constructor(
     private val callLogRepository: CallLogRepository,
     private val createFavoriteContactUseCase: CreateFavoriteContactUseCase,
     private val favoriteContactLocalRepository: FavoriteContactLocalRepository,
-    private val removeFavoriteContactUseCase:RemoveFavoriteContactUseCase,
+    private val removeFavoriteContactUseCase: RemoveFavoriteContactUseCase,
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
     private val getPhoneReportCountUseCase: GetPhoneReportCountUseCase,
     private val setGivenNameUseCase: SetGivenNameUseCase,
@@ -102,17 +104,17 @@ class ViewProfileScreenViewModel @Inject constructor(
         viewModelScope.launch {
 //            _uiState.update { it.copy(isLoading = true, error = null) }
 
-            viewProfileUseCase.execute(phone,true)
+            viewProfileUseCase(phone,true)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
-                            dataViewProfile = response.data,
+                            dataViewProfile = response,
 //                            isLoading = false,
-                            success = response.message
+                            success = "Profile loaded successfully"
                         )
                     }
                 }
-                .onFailure { ex ->
+                .onError { ex ->
                     Log.e("ViewProfile", "Failed to fetch profile for phone: $phone", ex)
                     _uiState.update {
                         it.copy(
@@ -198,9 +200,9 @@ class ViewProfileScreenViewModel @Inject constructor(
                     )
 
                     val favorite=ContactLocal(
-                        id = response.data.id ?: "",
+                        id = response.data.id ,
                         name = fileAs ?: "",
-                        phoneNumbers = response.data.phone?.toStandardPhoneNumberWithPlus().toString(),
+                        phoneNumbers = response.data.phone.toStandardPhoneNumberWithPlus().toString(),
                         photoUri = null,
                         starred = 1,
                         lookupKey = null,
@@ -217,7 +219,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                             success = response.message
                         )
                     }
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("createFavoriteContact", "Failed to create favorite contact", ex)
                     _uiState.update { it.copy(isLoading = false, error = ex.message) }
                 }
@@ -243,10 +245,10 @@ class ViewProfileScreenViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             isFavourite = !_uiState.value.isFavourite,
-                            success = response.message
+                            success = "success"
                         )
                     }
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("createFavoriteContact", "Failed to create favorite contact", ex)
                     _uiState.update { it.copy(isLoading = false, error = ex.message) }
                 }
@@ -286,7 +288,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                             success = response.message
                         )
                     }
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("createBlockedContact", "Failed to create blocked contact", ex)
                     _uiState.update { it.copy(isLoading = false, error = ex.message) }
                 }
@@ -310,10 +312,10 @@ class ViewProfileScreenViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             isBlock = !it.isBlock,
-                            success = response.message// Trigger UI update
+                            success = "success"// Trigger UI update
                         )
                     }
-                }.onFailure { ex ->
+                }.onError {  ex ->
                     Log.e("removeBlockedContact", "Failed to remove blocked contact: $phone", ex)
                     _uiState.update { it.copy(isLoading = false, error = ex.message) }
                 }
@@ -378,7 +380,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                     val count = res.data?.content ?: 0
                     _uiState.update { it.copy(reportCount = count) }
                 }
-                .onFailure { ex ->
+                .onError { ex ->
                     Log.e("ViewProfile", "Failed to fetch report count for $phone", ex)
                 }
         }
@@ -596,7 +598,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                         )
                     }
                 }
-                .onFailure { exception ->
+                .onError { exception ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -626,7 +628,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                             )
                         }
                     }
-                    .onFailure { exception ->
+                    .onError { exception ->
                         _uiState.update {
                             it.copy(
                                 isLoading = false,

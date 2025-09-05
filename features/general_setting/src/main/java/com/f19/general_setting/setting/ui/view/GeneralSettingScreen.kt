@@ -38,10 +38,8 @@ import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
-import com.f19.call.extensions.getRegionAuto
 import com.f19.local.key.AppKey
 import android.content.Context
-import android.util.Log
 import androidx.compose.ui.res.stringResource
 import com.f19.common.utils.PhoneUtil
 
@@ -264,7 +262,7 @@ fun GeneralSettingScreen(
                         SettingItemContactRequest(
                             stringResource(id = com.f19.l10n.R.string.gs_contact_request),
                             R.drawable.ic_contact_request,
-                            state.contactRequestResponse
+                            state.totalContactRequest
                         ) {
                             viewModel.onEvent(GeneralSettingEvent.ContactRequest, navController)
                         }

@@ -11,22 +11,27 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.hasPhonePermissions
+import com.f19.call.helpers.BlockedContactManager
+import com.f19.call.helpers.CallLogManager
+import com.f19.call.helpers.FavoriteContactManager
+import com.f19.call.helpers.InitializeContactsManager
 import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.helpers.RecentsHelper
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
 import com.f19.chat.create_message.viewmodel.NewConversationHelper
-import com.f19.domain.usecase.contact.CreateFavoriteContactUseCase
-import com.f19.domain.usecase.contact.CreateMultipleFavoriteContactsUseCase
-import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
-import com.f19.domain.usecase.contact.GetContactsStatusUseCase
-import com.f19.domain.usecase.contact.GetFavoriteContactsUseCase
-import com.f19.domain.usecase.contact.SyncContactsUseCase
-import com.f19.domain.usecase.call.ViewProfileUseCase
-import com.f19.local.repository.FavoriteContactLocalRepository
-import com.f19.local.repository.CallLogLocalRepository
-import com.f19.local.repository.ProfileLocalRepository
+import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
+import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsUseCase
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
+import com.f19.domain.usecase.contact.impl.GetContactsStatusUseCase
+import com.f19.domain.usecase.contact.impl.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.contact.impl.SyncContactsUseCase
+import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoUseCase
 import com.f19.local.model.ProfileEntity
+import com.f19.local.repository.CallLogLocalRepository
+import com.f19.local.repository.FavoriteContactLocalRepository
+import com.f19.local.repository.ProfileLocalRepository
+import com.f19.model.response.BlockedContactToDB
 import com.f19.phone.ui.state.PhoneScreenState
 import com.f19.phone.ui.state.ProfileLoadingState
 import com.f19.phone.ui.state.Seg
@@ -34,9 +39,11 @@ import com.f19.phone.ui.view.component.favorite_contacts.ItemData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -67,7 +74,6 @@ class PhoneScreenViewModel @Inject constructor(
     private val favoriteContactLocalRepository: FavoriteContactLocalRepository,
     private val callLogLocalRepository: CallLogLocalRepository,
     private val profileLocalRepository: ProfileLocalRepository,
-    private val viewProfileUseCase: ViewProfileUseCase,
     private val getProfilesBasicInfoUseCase: GetProfilesBasicInfoUseCase,
 ) : ViewModel() {
 
@@ -101,17 +107,17 @@ class PhoneScreenViewModel @Inject constructor(
         getFavoriteContactsUseCase
     )
     private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase)
-    private val initializeContactsManager = InitializeContactsManager(context,syncContactsUseCase,getContactsStatusUseCase)
+    private val initializeContactsManager = InitializeContactsManager(context, syncContactsUseCase, getContactsStatusUseCase)
 
-    private val callLogManager = CallLogManager(context,callLogLocalRepository)
+    private val callLogManager = CallLogManager(context, callLogLocalRepository)
 
     init {
-        
+
         //done
         initializeFavoriteContacts()
         fetchBlockedContactsVlo()
         setupBlockedContactsObserver()
-        
+
         // Khởi tạo đồng bộ danh bạ
         initializeContactsSync()
         //not done
@@ -122,16 +128,16 @@ class PhoneScreenViewModel @Inject constructor(
 
         // Setup observer cho profile database để đồng bộ data
         observeProfileDatabase()
-        
+
         // Load số lượng SIM
         loadSimCount()
     }
 
-    fun initCallLog(){
-        callLogManager.initCallLog(_uiState.value.allLogs.filterIsInstance<RecentCall>(),viewModelScope)
+    fun initCallLog() {
+        callLogManager.initCallLog(_uiState.value.allLogs.filterIsInstance<RecentCall>(), viewModelScope)
     }
 
-    fun hasPhonePermissions(): Boolean{
+    fun hasPhonePermissions(): Boolean {
         return context.hasPhonePermissions()
     }
 
@@ -174,7 +180,7 @@ class PhoneScreenViewModel @Inject constructor(
             callLogLocalRepository.getAllCallLogs().collect { callLogEntities ->
                 // Sử dụng CallLogManager để lấy và chuyển đổi dữ liệu
                 val callLogItems = callLogManager.getRecentCallsFromDatabase()
-                
+
                 // Lọc ra RecentCall từ CallLogItem
                 val recentCalls = callLogItems.filterIsInstance<RecentCall>()
 
@@ -391,7 +397,6 @@ class PhoneScreenViewModel @Inject constructor(
         _uiState.value.recentCallsToBlock.forEach { recentCall ->
 
 
-
             blockedContactManager.createBlockedContactFromPhone(
                 phone = recentCall.phoneNumber,
                 name = recentCall.name.ifEmpty { recentCall.phoneNumber },
@@ -403,7 +408,7 @@ class PhoneScreenViewModel @Inject constructor(
                     _uiState.update { it.copy(isLoading = false) }
                 },
                 onError = { e ->
-                    Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo ${e.toString()}", )
+                    Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo ${e.toString()}")
                     _uiState.update { it.copy(isLoading = false) }
                 }
             )
@@ -424,10 +429,10 @@ class PhoneScreenViewModel @Inject constructor(
                 _uiState.update { it.copy(isLoading = true) }
             },
             onSuccess = {
-                _uiState.update { it.copy(isLoading = false,unblockSuccess = !it.unblockSuccess) }
+                _uiState.update { it.copy(isLoading = false, unblockSuccess = !it.unblockSuccess) }
             },
             onError = { e ->
-                Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo",)
+                Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo")
                 _uiState.update { it.copy(isLoading = false) }
             }
         )
@@ -543,7 +548,7 @@ class PhoneScreenViewModel @Inject constructor(
     fun navigateToConversationWithCallback(
         phoneNumber: String,
         onSuccess: (Long) -> Unit,
-        onError: (String) -> Unit
+        onError: (String) -> Unit,
     ) {
         viewModelScope.launch {
             android.util.Log.d(
@@ -711,7 +716,7 @@ class PhoneScreenViewModel @Inject constructor(
                                 // Helper function để merge profile data
                                 fun mergeCallWithProfile(
                                     call: RecentCall,
-                                    profileData: ProfileEntity
+                                    profileData: ProfileEntity,
                                 ): RecentCall {
                                     return call.copy(
                                         name = if (call.name.isBlank() || call.name == call.phoneNumber) {
@@ -781,11 +786,11 @@ class PhoneScreenViewModel @Inject constructor(
      * Hiển thị CallUiHandle dialog để cài đặt sim mặc định
      */
     fun showDefaultSimSelection() {
-        _uiState.update { 
+        _uiState.update {
             it.copy(
                 showCallUiHandle = true,
-                phoneNumber = ""
-            ) 
+                phoneNumber = "" // Không cần số điện thoại cho việc cài đặt sim mặc định
+            )
         }
     }
 
@@ -796,7 +801,7 @@ class PhoneScreenViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 Log.d("PhoneScreenViewModel", "Deleting ${_selectedItems.value.size} selected calls")
-                
+
                 _uiState.update { it.copy(isLoading = true) }
 
                 callLogManager.deleteRecentCalls(_selectedItems.value.toList()) {
@@ -806,7 +811,7 @@ class PhoneScreenViewModel @Inject constructor(
                     clearSelection()
 
                 }
-                
+
             } catch (e: Exception) {
                 Log.e("PhoneScreenViewModel", "Error deleting selected calls", e)
                 _uiState.update { it.copy(isLoading = false) }
@@ -821,7 +826,7 @@ class PhoneScreenViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 Log.d("PhoneScreenViewModel", "Deleting all calls for Seg.ALL")
-                
+
                 _uiState.update { it.copy(isLoading = true) }
 
                 callLogManager.deleteRecentCalls(_selectedItems.value.toList()) {
@@ -831,14 +836,14 @@ class PhoneScreenViewModel @Inject constructor(
                     clearSelection()
 
                 }
-                
+
             } catch (e: Exception) {
                 Log.e("PhoneScreenViewModel", "Error deleting all calls", e)
                 _uiState.update { it.copy(isLoading = false) }
             }
         }
     }
-    
+
     /**
      * Load số lượng SIM từ thiết bị
      */
@@ -847,9 +852,9 @@ class PhoneScreenViewModel @Inject constructor(
             try {
                 val simCards = SimInfoHelper.getSimCardInfo(context)
                 val activeSimCount = simCards.count { it.isActive }
-                
+
                 _uiState.update { it.copy(simCount = activeSimCount) }
-                
+
                 Log.d("PhoneScreenViewModel", "Loaded SIM count: $activeSimCount")
             } catch (e: Exception) {
                 Log.e("PhoneScreenViewModel", "Error loading SIM count", e)
