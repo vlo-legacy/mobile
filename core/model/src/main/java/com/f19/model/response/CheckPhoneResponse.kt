@@ -1,14 +1,35 @@
 package com.f19.model.response
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
+import com.google.gson.annotations.SerializedName
 
 data class CheckPhoneResponse(
-    val data: CheckPhoneData? = null,
-    val resultMetadata: Any? = null // Có thể thay bằng kiểu cụ thể nếu cần
+    @SerializedName("data")
+    val data: CheckPhoneData? ,
 )
 
-@Parcelize
 data class CheckPhoneData(
+    @SerializedName("exists")
     val exists: Boolean
-) : Parcelable
+)
+
+data class CheckPhoneDomainEntity(
+    val data: CheckPhoneDataDomainEntity = CheckPhoneDataDomainEntity() ,
+)
+
+data class CheckPhoneDataDomainEntity(
+    val exists: Boolean = false
+)
+
+
+fun CheckPhoneResponse.toDomainEntity(): CheckPhoneDomainEntity {
+    return CheckPhoneDomainEntity(
+        data = this.data?.toDomainEntity() ?: CheckPhoneDataDomainEntity()
+    )
+}
+
+fun CheckPhoneData.toDomainEntity(): CheckPhoneDataDomainEntity {
+    return CheckPhoneDataDomainEntity(
+        exists = this.exists
+    )
+}
+

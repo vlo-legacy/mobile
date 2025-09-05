@@ -1,27 +1,24 @@
 package com.f19.general_setting.advanced_blocking.ui.viewmodel
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.blockByCountryDB
 import com.f19.call.extensions.blockBySerialDB
 import com.f19.call.extensions.formatPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumber
-import com.f19.common.utils.HashUtils
 import com.f19.domain.usecase.call.impl.BlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.impl.BlockCountriesUseCase
-import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
-import com.f19.domain.usecase.user.GetCountryUseCase
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
+import com.f19.domain.usecase.user.impl.GetCountryUseCase
 import com.f19.general_setting.advanced_blocking.ui.state.AdvancedBlockingState
 import com.f19.local.model.BlockByCountryEntity
 import com.f19.local.model.BlockBySerialEntity
-import com.f19.local.security.KeyStoreCrypto
 import com.f19.model.SerialType
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
-import com.f19.model.response.Country
+import com.f19.model.response.CountryDomainEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -56,8 +53,8 @@ class AdvancedBlockingViewModel @Inject constructor(
     fun updateSelectedMatchType(matchType: String) {
         _uiState.update { it.copy(selectedMatchType = matchType) }
     }
-
-    fun updateSelectedCountry(country: Country) {
+    
+    fun updateSelectedCountry(country: CountryDomainEntity) {
         _uiState.update { it.copy(selectedCountry = country) }
     }
 
@@ -67,16 +64,16 @@ class AdvancedBlockingViewModel @Inject constructor(
 
             getCountryUseCase.execute()
                 .onSuccess { response ->
-                    val countries = response.data?.content ?: emptyList()
-                    _uiState.update {
+                    val countries = response.data.content
+                    _uiState.update { 
                         it.copy(
                             countries = countries,
                             isLoading = false
                         )
                     }
                 }
-                .onFailure { exception ->
-                    _uiState.update {
+                .onError { exception ->
+                    _uiState.update { 
                         it.copy(
                             isLoading = false,
                             error = exception.message ?: "Có lỗi xảy ra khi tải danh sách quốc gia"
@@ -224,7 +221,7 @@ class AdvancedBlockingViewModel @Inject constructor(
                             )
                         }
                     }
-                    .onFailure { exception ->
+                    .onError { exception ->
                         _uiState.update {
                             it.copy(
                                 isLoading = false,

@@ -13,12 +13,14 @@ import com.f19.call.extensions.foregroundStartService
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
-import com.f19.domain.usecase.user.CheckTokenUseCase
-import com.f19.domain.usecase.user.NotificationUseCase
+import com.f19.domain.usecase.user.impl.CheckTokenUseCase
+import com.f19.domain.usecase.user.impl.NotificationUseCase
 import com.f19.home_container.ui.event.UIEvent
 import com.f19.local.key.AppKey
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.AppConfig
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.response.CheckTokenParam
 import com.f19.model.response.FCMParam
 import com.f19.phone.ui.state.PhoneScreenState
@@ -112,39 +114,28 @@ class HomeContainerViewModel @Inject constructor(
     }
 
     private suspend fun checkAuthenticationStatus(): Boolean {
-        return try {
-            // Kiểm tra xem có token không
-            val userSetting = userSettingRepository.getUserSetting().firstOrNull()
-            val sessionToken = userSetting?.sessionToken
+        // Kiểm tra xem có token không
+        val userSetting = userSettingRepository.getUserSetting().firstOrNull()
+        val sessionToken = userSetting?.sessionToken
 
-            if (sessionToken.isNullOrEmpty()) {
-                Log.d("HomeContainerViewModel", "No session token found")
-                return false
-            }
-
-            // Validate token bằng API checkToken
-            val checkTokenParam = createCheckTokenParam()
-            val result = checkTokenUseCase.execute(checkTokenParam)
-
-            result.fold(
-                onSuccess = { response ->
-                    Log.d("HomeContainerViewModel", "Token validation successful")
-                    true
-                },
-                onFailure = { throwable ->
-                    Log.e("HomeContainerViewModel", "Token validation failed: ${throwable.message}")
-                    // Nếu token invalid, clear nó và clear cache
-                    if (throwable.message?.contains("401") == true) {
-                        clearInvalidToken()
-//                        clearSpamListCache()
-                    }
-                    false
-                }
-            )
-        } catch (e: Exception) {
-            Log.e("HomeContainerViewModel", "Error checking authentication status", e)
-            false
+        if (sessionToken.isNullOrEmpty()) {
+            Log.d("HomeContainerViewModel", "No session token found")
+            return false
         }
+
+        // Validate token bằng API checkToken
+        val checkTokenParam = createCheckTokenParam()
+        val result = checkTokenUseCase.execute(checkTokenParam)
+
+        var isAuthenticated = false
+
+        result.onSuccess {
+            isAuthenticated = true
+        }.onError { throwable ->
+            isAuthenticated = false
+        }
+
+        return isAuthenticated
     }
 
     private fun clearInvalidToken() {
@@ -195,17 +186,16 @@ class HomeContainerViewModel @Inject constructor(
 
                 val fcmParam = createFCMParam()
                 val result = notificationUseCase.execute(fcmParam)
-
-                result.fold(
-                    onSuccess = { response ->
-                        Log.d("HomeContainerViewModel", "Notification API call successful: ${response.message}")
+                
+                result
+                    .onSuccess { response ->
+                        Log.d("HomeContainerViewModel", "Notification API call successful: ${response}")
                         // Mark as initialized so we won't call it again until app reinstall
                         prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, true) }
-                    },
-                    onFailure = { throwable ->
+                    }
+                    .onError { throwable ->
                         Log.e("HomeContainerViewModel", "Notification API call failed: ${throwable.message}")
                     }
-                )
             } catch (e: Exception) {
                 Log.e("HomeContainerViewModel", "Error calling notification API", e)
             }

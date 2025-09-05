@@ -1,27 +1,41 @@
 package com.f19.model.response
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
 data class SettingBlockResponse(
-    override val code: Int,
-    override val message: String,
-    override val success: Boolean,
-    val data: SettingBlockData? = null
-) : BaseResponse {
-    constructor(data: SettingBlockData? = null) : this(
-        code = 0,
-        message = "",
-        success = false,
-        data = data
+    val code: Int?,
+    val message: String?,
+    val success: Boolean?,
+    val data: SettingBlockData?
+)
+
+data class SettingBlockData(
+    val id: String?,
+    val userId: String?,
+    val protectionLevel: String?,
+    val blockNonContacts: Boolean?,
+    val blockForeignNumbers: Boolean?,
+    val blockUnknownNumbers: Boolean?
+)
+
+data class SettingBlockEntity(
+    val id: String = "",
+    val userId: String = "",
+    val protectionLevel: String = "",
+    val blockNonContacts: Boolean = false,
+    val blockForeignNumbers: Boolean = false,
+    val blockUnknownNumbers: Boolean = false
+)
+
+fun SettingBlockData?.toDomainEntity(): SettingBlockEntity {
+    return SettingBlockEntity(
+        id = this?.id ?: "",
+        userId = this?.userId ?: "",
+        protectionLevel = this?.protectionLevel ?: "",
+        blockNonContacts = this?.blockNonContacts ?: false,
+        blockForeignNumbers = this?.blockForeignNumbers ?: false,
+        blockUnknownNumbers = this?.blockUnknownNumbers ?: false
     )
 }
 
-@Parcelize
-data class SettingBlockData(
-    val id: String? = null,
-    val userId: String? = null,
-    val protectionLevel: String? = null,
-    val blockNonContacts: Boolean? = null,
-    val blockForeignNumbers: Boolean? = null,
-    val blockUnknownNumbers: Boolean? = null
-) : Parcelable
+fun SettingBlockResponse.toDomainEntity(): SettingBlockEntity {
+    return this.data.toDomainEntity()
+}

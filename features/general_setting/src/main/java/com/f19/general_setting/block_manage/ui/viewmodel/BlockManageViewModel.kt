@@ -8,11 +8,13 @@ import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.foregroundStartService
 import com.f19.common.constants.Destination
 import com.f19.domain.di.ErrorMessages
-import com.f19.domain.usecase.user.BlockSettingUseCase
-import com.f19.domain.usecase.user.UpdateBlockSettingUseCase
+import com.f19.domain.usecase.user.impl.BlockSettingUseCase
+import com.f19.domain.usecase.user.impl.UpdateBlockSettingUseCase
 import com.f19.general_setting.advanced_blocking.ui.state.Page
 import com.f19.general_setting.block_manage.ui.event.BlockManageEvent
 import com.f19.general_setting.block_manage.ui.state.BlockManageState
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.UpdateBlockSettingRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -100,31 +102,19 @@ class BlockManageViewModel @Inject constructor(
         viewModelScope.launch {
             blockSettingUseCase.execute().onSuccess { response ->
                 Log.d("BlockManageViewModel", "API Response: $response")
-                if (response.success) {
-                    context.baseConfig.blockStatusVlo = response.data?.protectionLevel
+                    context.baseConfig.blockStatusVlo = response.protectionLevel
                     context.baseConfig.isBlockUnknownNumbersVlo =
-                        response.data?.blockUnknownNumbers == true ||response.data?.blockNonContacts == true
+                        response.blockUnknownNumbers == true ||response.blockNonContacts == true
                     context.baseConfig.isBlockForeignNumbersVlo =
-                        response.data?.blockForeignNumbers == true
+                        response.blockForeignNumbers == true
                     _state.update {
                         it.copy(
                             isLoading = false,
                             settingBlockResponse = response
                         )
                     }
-                    Log.d(
-                        "BlockManageViewModel",
-                        "Updated state: ${state.value.settingBlockResponse?.data}"
-                    )
-                } else {
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            error = ErrorMessages.UNKNOWN_ERROR
-                        )
-                    }
                 }
-            }.onFailure { err ->
+            .onError { err ->
                 Log.e("BlockManageViewModel", "API Error: $err")
                 _state.update {
                     it.copy(
@@ -142,7 +132,7 @@ class BlockManageViewModel @Inject constructor(
         blockUnknownNumbers: Boolean? = null,
         protectionLevel: String? = null
     ) {
-        val currentState = state.value.settingBlockResponse?.data
+        val currentState = state.value.settingBlockResponse
         val update = UpdateBlockSettingRequest(
             protectionLevel = protectionLevel ?: currentState?.protectionLevel,
             blockNonContacts = blockNonContacts ?: currentState?.blockNonContacts ?: false,
@@ -153,13 +143,12 @@ class BlockManageViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             updateBlockSettingUseCase.execute(update).onSuccess { response ->
-                if (response.success) {
-                    context.baseConfig.blockStatusVlo = response.data?.protectionLevel
+                    context.baseConfig.blockStatusVlo = response.protectionLevel
                     context.baseConfig
                     context.baseConfig.isBlockUnknownNumbersVlo =
-                        response.data?.blockUnknownNumbers == true ||response.data?.blockNonContacts == true
+                        response.blockUnknownNumbers == true ||response.blockNonContacts == true
                     context.baseConfig.isBlockForeignNumbersVlo =
-                        response.data?.blockForeignNumbers == true
+                        response.blockForeignNumbers == true
                     _state.update {
                         it.copy(
                             isLoading = false,
@@ -167,16 +156,7 @@ class BlockManageViewModel @Inject constructor(
                             successMessage = "Cập nhật cài đặt chặn thành công"
                         )
                     }
-                    Log.d("BlockManageViewModel", "Update success: ${response.data}")
-                } else {
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            error = ErrorMessages.UNKNOWN_ERROR
-                        )
-                    }
-                }
-            }.onFailure { err ->
+            }.onError { err ->
                 Log.e("BlockManageViewModel", "Update error: $err")
                 _state.update {
                     it.copy(
@@ -206,7 +186,7 @@ class BlockManageViewModel @Inject constructor(
         blockForeignNumbers: Boolean? = null,
         blockUnknownNumbers: Boolean? = null
     ) {
-        val currentState = state.value.settingBlockResponse?.data
+        val currentState = state.value.settingBlockResponse
         val newBlockNonContacts = blockNonContacts ?: currentState?.blockNonContacts ?: false
         val newBlockUnknownNumbers =
             blockUnknownNumbers ?: currentState?.blockUnknownNumbers ?: false

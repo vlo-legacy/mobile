@@ -2,16 +2,17 @@ package com.f19.remote.user
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import com.f19.model.response.Viewer
+import com.f19.model.response.ViewerItemDomainEntity
+import com.f19.model.response.toDomainEntity
 import com.f19.network.api.UserApi
 
 class UserViewedMePagingSource(
     private val remoteDataSource: UserApi,
     private val type: Type = Type.VIEWED_ME,
-) : PagingSource<Int, Viewer>() {
-    override fun getRefreshKey(state: PagingState<Int, Viewer>): Int? = null
+) : PagingSource<Int, ViewerItemDomainEntity>() {
+    override fun getRefreshKey(state: PagingState<Int, ViewerItemDomainEntity>): Int? = null
 
-    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Viewer> {
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ViewerItemDomainEntity> {
         val start = params.key ?: 0
 
         return try {
@@ -30,7 +31,7 @@ class UserViewedMePagingSource(
                     )
                 }
             }
-            val data = response.data?.content ?: emptyList()
+            val data = response.data?.content?.map { it.toDomainEntity() } ?: emptyList()
 
             LoadResult.Page(
                 data = data,

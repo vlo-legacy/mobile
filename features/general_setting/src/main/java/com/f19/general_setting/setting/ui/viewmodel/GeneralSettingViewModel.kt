@@ -15,8 +15,8 @@ import com.f19.common.constants.Destination
 import com.f19.common.utils.AppConstant
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.search.impl.GetContactRequestUseCase
-import com.f19.domain.usecase.user.DeleteAccountUseCase
-import com.f19.domain.usecase.user.GetProfileUseCase
+import com.f19.domain.usecase.user.impl.DeleteAccountUseCase
+import com.f19.domain.usecase.user.impl.GetProfileUseCase
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.state.GeneralSettingState
 import com.f19.local.key.AppKey
@@ -26,8 +26,8 @@ import com.f19.model.common.onSuccess
 import com.f19.model.response.DeleteAccountParam
 import com.f19.model.response.Relationship
 import com.f19.model.response.SocialNetwork
-import com.f19.model.response.UserProfileData
-import com.f19.model.response.UserProfileResponse
+import com.f19.model.response.UserProfileDataDomainEntity
+import com.f19.model.response.UserProfileDomainEntity
 import com.f19.network.api.ProfileManager
 import com.f19.network.api.UserProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -55,17 +55,10 @@ class GeneralSettingViewModel @Inject constructor(
         getProfile()
         getContactRequest()
         viewModelScope.launch {
-            ProfileManager.userProfile.collectLatest { userProfile ->
-                val userProfileData = mapUserProfileToUserProfileData(userProfile)
+            ProfileManager.userProfile.collectLatest {
                 _state.update {
                     it.copy(
-                        userProfileResponse = it.userProfileResponse?.copy(data = userProfileData)
-                            ?: UserProfileResponse(
-                                code = 200,
-                                message = "Success",
-                                success = true,
-                                data = userProfileData
-                            )
+                        userProfileResponse = it.userProfileResponse
                     )
                 }
             }
@@ -101,9 +94,9 @@ class GeneralSettingViewModel @Inject constructor(
         _state.update { it.copy(error = null, successMessage = null) }
     }
 
-    private fun mapUserProfileToUserProfileData(userProfile: UserProfile?): UserProfileData? {
+    private fun mapUserProfileToUserProfileData(userProfile: UserProfile?): UserProfileDataDomainEntity? {
         if (userProfile == null) return null
-        return UserProfileData(
+        return UserProfileDataDomainEntity(
             id = userProfile.id,
             phoneNumber = userProfile.phoneNumber,
             name = userProfile.name,
@@ -291,8 +284,7 @@ class GeneralSettingViewModel @Inject constructor(
 
                         // Call API delete account với userId từ repository
                         deleteAccountUseCase.execute(DeleteAccountParam(userId)).onSuccess { response ->
-                            if (response.code == 200) {
-                                // Xóa thành công -> clear local data và logout
+
                                 userSettingRepository.clearUserSetting()
                                 ProfileManager.clearProfile()
 
@@ -303,21 +295,8 @@ class GeneralSettingViewModel @Inject constructor(
                                         isLogoutConfirmed = true
                                     )
                                 }
-                                Log.e("GeneralSettingViewModel", "Delete account error: code 200")
-                                // Điều hướng về màn hình auth
-                                navController?.navigate("auth_route") {
-                                    popUpTo("home_route") { inclusive = true }
-                                    launchSingleTop = true
-                                }
-                            } else {
-                                _state.update {
-                                    it.copy(
-                                        isLoading = false,
-                                        error = "Lỗi xóa tài khoản (Code: ${response.code})"
-                                    )
-                                }
-                            }
-                        }.onFailure { error ->
+
+                        }.onError { error ->
                             Log.e("GeneralSettingViewModel", "Delete account error: $error")
                             _state.update {
                                 it.copy(
@@ -349,48 +328,10 @@ class GeneralSettingViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             getProfileUseCase.execute().onSuccess { response ->
-                if (response.success) {
                     val country = context.getRegionAuto(response.data?.phoneNumber.toString())
                     context.baseConfig.userCountryVlo = country
                     response.data?.let { data ->
-                        val userProfile = UserProfile(
-                            id = data.id ?: "",
-                            phoneNumber = data.phoneNumber ?: "",
-                            name = data.name ?: "",
-                            userId = data.userId ?: "",
-                            verified = data.verified ?: false,
-                            description = data.description,
-                            address = data.address,
-                            birthDate = data.birthDate,
-                            website = data.website,
-                            email = data.email,
-                            companyName = data.companyName,
-                            avatarUrl = data.avatarUrl,
-                            position = data.position,
-                            companyAddress = data.companyAddress,
-                            companyWebsite = data.companyWebsite,
-                            voteCount = data.voteCount ?: 0,
-                            lastVotedAt = data.lastVotedAt,
-                            relationships = data.relationships?.map { rel ->
-                                Relationship(
-                                    id = rel.id ?: "",
-                                    name = rel.name ?: "",
-                                    phone = rel.phone ?: "",
-                                    familyRelationshipCode = rel.familyRelationshipCode ?: "",
-                                    familyRelationshipName = rel.familyRelationshipName ?: ""
-                                )
-                            } ?: emptyList(),
-                            socialNetworks = data.socialNetworks?.map { net ->
-                                SocialNetwork(
-                                    id = net.id ?: "",
-                                    link = net.link ?: "",
-                                    socialMediaLinkCode = net.socialMediaLinkCode ?: "",
-                                    socialMediaLinkName = net.socialMediaLinkName ?: ""
-                                )
-                            } ?: emptyList(),
-                            private = data.privateView ?: false
-                        )
-                        ProfileManager.updateProfile(userProfile)
+                        ProfileManager.updateProfile(data)
                     }
                     _state.update {
                         it.copy(
@@ -399,15 +340,7 @@ class GeneralSettingViewModel @Inject constructor(
                             successMessage = "Tải hồ sơ thành công"
                         )
                     }
-                } else {
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            error = ErrorMessages.UNKNOWN_ERROR
-                        )
-                    }
-                }
-            }.onFailure { err ->
+            }.onError { err ->
                 _state.update {
                     it.copy(
                         isLoading = false,

@@ -1,5 +1,6 @@
 package com.f19.network.api
 
+import com.f19.model.common.Resource
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.CreateNotSpamFeedbackRequest
@@ -33,48 +34,48 @@ interface ContactVloApi {
     suspend fun getBlockedContacts(
         @Query("page") page: Int = 0,
         @Query("size") size: Int = 10,
-    ): GetBlockedContactsResponse
+    ): Resource<GetBlockedContactsResponse>
 
     @GET("v1/contacts/favorite?page=0&size=1000")
     suspend fun getFavoriteContacts(
-    ): GetFavoriteContactsResponse
+    ): Resource<GetFavoriteContactsResponse>
     
     @POST("v1/contacts/blocked")
     suspend fun createBlockedContact(
         @Body request: CreateBlockContactRequest
-    ): CreateBlockedContactResponse
+    ): Resource<CreateBlockedContactResponse>
     
     @PATCH("v1/contacts/remove-blocked/{phone}")
     suspend fun removeBlockedContact(
         @Path("phone") phone: String
-    ): RemoveBlockedContactResponse
+    ): Resource<Unit>
     
     @POST("v1/contacts/favorite")
     suspend fun createFavoriteContact(
         @Body request: CreateContactRequest
-    ): CreateFavoriteContactResponse
+    ): Resource<CreateFavoriteContactResponse>
     
     @POST("v1/contacts/favorite/multiple")
     suspend fun createMultipleFavoriteContacts(
         @Body requests: List<CreateContactRequest>
-    ): CreateMultipleFavoriteContactsResponse
+    ): Resource<Unit>
     
     @PATCH("v1/contacts/remove-favorite/{phone}")
     suspend fun removeFavoriteContact(
         @Path("phone") phone: String
-    ): RemoveFavoriteContactResponse
+    ): Resource<Unit>
     
     @POST("v1/phone-numbers/{phone}/phone-reports")
     suspend fun createPhoneReport(
         @Path("phone") phone: String,
         @Body request: CreatePhoneReportRequest
-    ): CreatePhoneReportResponse
+    ): Resource<Unit>
 
     // GET: /v1/phone-numbers/{phone}/phone-reports/count
     @GET("v1/phone-numbers/{phone}/phone-reports/count")
     suspend fun getPhoneReportCount(
         @Path("phone") phone: String
-    ): PhoneReportCountResponse
+    ): Resource<PhoneReportCountResponse>
 
     // GET: /v1/phone-numbers/{phone}/phone-reports?page=&pageSize=
     @GET("v1/phone-numbers/{phone}/phone-reports")
@@ -82,30 +83,30 @@ interface ContactVloApi {
         @Path("phone") phone: String,
         @Query("page") page: Int = 0,
         @Query("pageSize") pageSize: Int = 10
-    ): PhoneReportsResponse
+    ): Resource<PhoneReportsResponse>
 
     // GET: /v1/phone-numbers/{phone}/phone-reports/me
     @GET("v1/phone-numbers/{phone}/phone-reports/me")
     suspend fun getMyPhoneReport(
         @Path("phone") phone: String
-    ): PhoneReportMeResponse
+    ): Resource<PhoneReportMeResponse>
 
     @POST("v1/contacts/set-given-name")
     suspend fun setGivenName(
         @Body request: SetGivenNameRequest
-    ): SetGivenNameResponse
+    ): Resource<Unit>
 
     @POST("v1/phone-numbers/{phone}/not-spam-feedback")
     suspend fun createNotSpamFeedback(
         @Path("phone") phone: String,
         @Body request: CreateNotSpamFeedbackRequest
-    ): CreateNotSpamFeedbackResponse
+    ): Resource<Unit>
 
     @GET("v1/contacts/status")
-    suspend fun getContactsStatus(): GetContactsStatusResponse
+    suspend fun getContactsStatus(): Resource<GetContactsStatusResponse>
 
     @POST("v1/contacts/sync")
     suspend fun syncContacts(
         @Body request: SyncContactsRequest
-    ): SyncContactsResponse
+    ): Resource<Unit>
 } 

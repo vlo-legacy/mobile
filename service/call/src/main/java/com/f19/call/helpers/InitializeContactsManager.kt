@@ -5,8 +5,10 @@ import android.util.Log
 import com.f19.call.extensions.baseConfig
 import com.f19.call.helpers.ImageHelper.bitmapToBase64
 import com.f19.call.model.contacts.Contact
-import com.f19.domain.usecase.contact.GetContactsStatusUseCase
-import com.f19.domain.usecase.contact.SyncContactsUseCase
+import com.f19.domain.usecase.contact.impl.GetContactsStatusUseCase
+import com.f19.domain.usecase.contact.impl.SyncContactsUseCase
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.SyncContactsRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -73,7 +75,7 @@ class InitializeContactsManager(
 
                     // Đánh dấu đã đồng bộ lần đầu
                     markFirstTimeContactsSyncComplete()
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("ContactsSync", "Failed to sync contacts to server", ex)
                 }
             } else {
@@ -123,14 +125,14 @@ class InitializeContactsManager(
                             "ContactsSync",
                             "Successfully synced ${contactsToSync.size} contacts to server"
                         )
-                    }.onFailure { ex ->
+                    }.onError { ex ->
                         Log.e("ContactsSync", "Failed to sync contacts to server", ex)
                     }
                 } else {
                     Log.d("ContactsSync", "No contacts need to be synced")
                 }
 
-            }.onFailure { ex ->
+            }.onError { ex ->
                 Log.e("ContactsSync", "Failed to get contacts status from server", ex)
             }
 

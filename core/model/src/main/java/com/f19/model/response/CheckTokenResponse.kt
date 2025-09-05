@@ -1,15 +1,19 @@
 package com.f19.model.response
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
+import com.google.gson.annotations.SerializedName
 
 data class CheckTokenResponse(
-    val data: Any? = null,
-    val resultMetadata: String? = null
+    @SerializedName("data")
+    val data: Any?,
+    @SerializedName("resultMetadata")
+    val resultMetadata: String?
 )
 
 data class DeleteTokenResponse(
-    val code: Int? = null,
-    val data: Any? = null,
-    val resultMetadata: String? = null
+    @SerializedName("code")
+    val code: Int?,
+    @SerializedName("data")
+    val data: Any?,
+    @SerializedName("resultMetadata")
+    val resultMetadata: String?
 )

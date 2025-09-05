@@ -1,12 +1,11 @@
 package com.f19.general_setting.list_block.ui.viewmodel
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.model.Events
 import com.f19.domain.usecase.call.impl.DeleteBlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.impl.DeleteBlockCountriesUseCase
-import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.general_setting.list_block.ui.event.ListBlockEvent
 import com.f19.general_setting.list_block.ui.state.ListBlockState
 import com.f19.local.model.BlockByCountryEntity
@@ -196,16 +195,12 @@ class ListBlockViewModel @Inject constructor(
 
             // Gọi API để xóa số khỏi danh sách chặn
             getBlockedContactsUseCase.removeBlockedContact(contact.primaryPhone.toString())
-                .onSuccess { response ->
-                    // UI sẽ tự động cập nhật qua Flow observer
-                    _state.update { it.copy(isLoading = false, success = response.message) }
-                    // Gửi event để thông báo cho PhoneScreen refresh danh sách
+                .onSuccess {
+                    _state.update { it.copy(isLoading = false) }
                     EventBus.getDefault().post(Events.RefreshBlockedContacts)
-                    Log.d("BlockPhoneVloViewModel", "Posted RefreshBlockedContacts event after removing blocked contact")
-                    // Clear selected states sau khi xóa thành công
                     clearSelectedStates()
                 }
-                .onFailure { exception ->
+                .onError { exception ->
                     _state.update {
                         it.copy(
                             isLoading = false,

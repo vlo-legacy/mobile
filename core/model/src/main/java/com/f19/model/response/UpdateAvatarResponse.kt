@@ -3,20 +3,35 @@ package com.f19.model.response
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 
-@Parcelize
+import com.google.gson.annotations.SerializedName
+
 data class UpdateAvatarResponse(
-    override val code: Int,
-    override val message: String,
-    override val success: Boolean,
-    val data: String? = null // Đường dẫn file ảnh, ví dụ: "/v1/file?filePath=avatar/8f2a784a-2b10-48c5-9d46-0b8f61ee0539.svg"
-) : BaseResponse, Parcelable {
-    constructor(data: String? = null) : this(
-        code = 0,
-        message = "",
-        success = false,
-        data = data
+    @SerializedName("code")
+    val code: Int?,
+    @SerializedName("message")
+    val message: String?,
+    @SerializedName("success")
+    val success: Boolean?,
+    @SerializedName("data")
+    val data: String?
+)
+
+data class UpdateAvatarDomainEntity(
+    val code: Int = 0,
+    val message: String = "",
+    val success: Boolean = false,
+    val data: String = ""
+)
+
+fun UpdateAvatarResponse.toDomainEntity(): UpdateAvatarDomainEntity {
+    return UpdateAvatarDomainEntity(
+        code = this.code ?: 0,
+        message = this.message ?: "",
+        success = this.success ?: false,
+        data = this.data ?: ""
     )
 }
+
 data class AddItemListBankParam(
     val accountNumber: String? = null,
     val bankCode: String? = null, // Ví dụ: "TCB, VIB, ACB"
@@ -41,18 +56,18 @@ data class EditItemListBankRequest(
 )
 
 data class CheckTokenParam(
-    val actionType: Int,              // Bắt buộc
-    val appVersion: String,           // Bắt buộc
-    val deviceModel: String,          // Bắt buộc
-    val osName: String,               // Bắt buộc
-    val osVersion: String,            // Bắt buộc
-    val language: String? = null,     // Không bắt buộc, ví dụ: "en-US"
-    val timezone: String? = null,     // Không bắt buộc, ví dụ: "Asia/Ho_Chi_Minh"
-    val networkType: String? = null,  // Không bắt buộc, ví dụ: "wifi"
-    val carrier: String? = null       // Không bắt buộc, ví dụ: "Viettel"
+    val actionType: Int,
+    val appVersion: String,
+    val deviceModel: String,
+    val osName: String,
+    val osVersion: String,
+    val language: String? = null,
+    val timezone: String? = null,
+    val networkType: String? = null,
+    val carrier: String? = null
 )
 data class DeleteAccountParam(
-    val userId: String,              // Bắt buộc
+    val userId: String,
 )
 
 @Parcelize
@@ -63,15 +78,15 @@ data class FCMResponse(
 ) : Parcelable
 
 data class FCMParam(
-    val deviceId: String,         // Bắt buộc: ID duy nhất của thiết bị
-    val deviceName: String,       // Tên hiển thị của thiết bị (ví dụ: "iPhone 15 Pro")
-    val osVersion: String,        // Phiên bản hệ điều hành (ví dụ: "iOS 17.0")
-    val sessionId: String,        // Phiên làm việc hiện tại của người dùng
-    val deviceType: String,       // Loại thiết bị (phone, tablet, etc.)
-    val deviceModel: String,      // Model thiết bị cụ thể (ví dụ: "iPhone 15 Pro")
-    val appVersion: String,       // Phiên bản ứng dụng đang chạy (ví dụ: "1.0.0")
-    val fcmToken: String,         // FCM token dùng để gửi thông báo
-    val platform: String          // Nền tảng thiết bị (ví dụ: "ios", "android")
+    val deviceId: String,
+    val deviceName: String,
+    val osVersion: String,
+    val sessionId: String,
+    val deviceType: String,
+    val deviceModel: String,
+    val appVersion: String,
+    val fcmToken: String,
+    val platform: String
 )
 enum class InputAbout {
     PRIVACY_POLICY,

@@ -112,7 +112,9 @@ import com.f19.general_setting.profile.ui.viewmodel.MyProfileViewModel
 import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
 import com.f19.local.key.AppKey
 import com.f19.model.response.SocialMediaItem
+import com.f19.model.response.SocialMediaItemDomainEntity
 import com.f19.model.response.SocialNetwork
+import com.f19.model.response.SocialNetworkDomainEntity
 import com.f19.resource.R
 import com.yalantis.ucrop.UCrop
 import fzPoppins
@@ -134,7 +136,7 @@ fun MyProfileScreen(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     var showDatePickerDialog by remember { mutableStateOf(false) }
-    var selectedSocialMediaList by remember { mutableStateOf<List<Pair<SocialMediaItem, String>>>(emptyList()) }
+    var selectedSocialMediaList by remember { mutableStateOf<List<Pair<SocialMediaItemDomainEntity, String>>>(emptyList()) }
     var currentEditingIndex by remember { mutableStateOf<Int?>(null) }
     var showDeleteAccountSheet by remember { mutableStateOf(false) }
     // TextField Controllers (tương tự Flutter)
@@ -1013,7 +1015,7 @@ fun MyProfileScreen(
                         style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
                     )
                     CustomIOSSwitch(
-                        checked = state.userProfile?.private ?: false,
+                        checked = state.userProfile?.privateView ?: false,
                         onCheckedChange = { enabled ->
                             viewModel.onEvent(MyProfileEvent.UpdateAnonymous(enabled))
                         }
@@ -1067,7 +1069,7 @@ fun MyProfileScreen(
                                 if (url.isNotBlank()) {
                                     viewModel.onEvent(
                                         MyProfileEvent.AddSocialMedia(
-                                            SocialNetwork(
+                                            SocialNetworkDomainEntity(
                                                 id = UUID.randomUUID().toString(),
                                                 link = url,
                                                 socialMediaLinkCode = socialMedia.code,
@@ -1161,12 +1163,12 @@ fun MyProfileScreen(
 
 @Composable
 fun SocialMediaSheetContent(
-    socialMediaItems: List<SocialMediaItem>,
+    socialMediaItems: List<SocialMediaItemDomainEntity>,
     onDismiss: () -> Unit,
-    onSocialMediaSelected: (SocialMediaItem) -> Unit,
+    onSocialMediaSelected: (SocialMediaItemDomainEntity) -> Unit,
     sheetHeight: Dp,
     imageLoader: ImageLoader,
-    selectedSocialMediaList: List<Pair<SocialMediaItem, String>>,
+    selectedSocialMediaList: List<Pair<SocialMediaItemDomainEntity, String>>,
     currentEditingIndex: Int?
 ) {
     var searchQuery by remember { mutableStateOf("") }
