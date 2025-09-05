@@ -22,8 +22,12 @@ import fzPoppins
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoreOptionsBottomSheet(
+    controlsSingleCall: Boolean,
+    controlsTwoCalls: Boolean,
     onOpenHome: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onChangeCall: () -> Unit,
+    onMergeCalls: () -> Unit,
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -52,17 +56,36 @@ fun MoreOptionsBottomSheet(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Button Thêm cuộc gọi
-                MoreOptionItem(
-                    icon = R.drawable.ic_add_call_dialer,
-                    label = "Thêm cuộc gọi",
-                    onClick = {
-                        onDismiss()
-                        onOpenHome()
-                    }
-                )
-                
-                // Có thể thêm các button khác ở đây
-                // MoreOptionItem(...)
+                if(controlsSingleCall){
+                    MoreOptionItem(
+                        icon = R.drawable.ic_add_call_dialer,
+                        label = "Thêm cuộc gọi",
+                        onClick = {
+                            onDismiss()
+                            onOpenHome()
+                        }
+                    )
+                }
+
+                if(controlsTwoCalls){
+                    MoreOptionItem(
+                        icon = R.drawable.ic_add_call_dialer,
+                        label = "Đổi cuộc gọi",
+                        onClick = {
+                            onDismiss()
+                            onChangeCall()
+                        }
+                    )
+
+                    MoreOptionItem(
+                        icon = R.drawable.ic_add_call_dialer,
+                        label = "Gộp",
+                        onClick = {
+                            onDismiss()
+                            onMergeCalls()
+                        }
+                    )
+                }
             }
             
             Spacer(modifier = Modifier.height(16.dp))

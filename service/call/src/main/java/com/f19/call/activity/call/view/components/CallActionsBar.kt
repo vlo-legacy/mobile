@@ -43,17 +43,17 @@ fun CallActionsBar(
     isMicMuted: Boolean,
     isSpeakerOn: Boolean,
     isOnHold: Boolean,
+    controlsSingleCall: Boolean,
     currentAudioRoute: AudioRoute?,
     onMute: () -> Unit,
     onKeypad: () -> Unit,
     onSpeaker: () -> Unit,
-//    onVoiceCall: () -> Unit,
     onEndCall: () -> Unit,
     onMore: () -> Unit,
     onPauseCall: () -> Unit,
 ) {
     // Logic để xác định khi nào nút "Giữ máy" được enable
-    val isPauseCallEnabled = callState == CallState.ACTIVE ||callState == CallState.CONNECTING
+    val isPauseCallEnabled = callState == CallState.ACTIVE ||callState == CallState.CONNECTING && controlsSingleCall
     
     Row(
         modifier = Modifier

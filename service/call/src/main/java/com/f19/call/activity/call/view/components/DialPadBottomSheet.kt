@@ -2,6 +2,9 @@ package com.f19.call.activity.call.view.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -59,6 +62,7 @@ fun DialPadBottomSheet(
     onDelete: () -> Unit,
     onEndCall: () -> Unit,
     onTextChange: ((String) -> Unit)? = null,
+    onClear: () -> Unit,
     onDismiss: () -> Unit
 ) {
 
@@ -162,6 +166,13 @@ fun DialPadBottomSheet(
 //                                .padding(horizontal = 20.dp)
                                 .clickable {
                                     handleDelete()
+                                }
+                                .pointerInput(Unit) {
+                                    detectTapGestures(
+                                        onLongPress = {
+                                            onClear()
+                                        }
+                                    )
                                 }
                                 .size(20.dp),
                             tint = Color.Gray

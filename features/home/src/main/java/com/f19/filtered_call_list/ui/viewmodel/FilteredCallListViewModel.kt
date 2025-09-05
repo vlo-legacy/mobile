@@ -16,8 +16,6 @@ import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
-import com.f19.call.model.CallLogItem
-import com.f19.call.model.RecentCall
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoUseCase
 import com.f19.filtered_call_list.ui.state.FilteredCallListState

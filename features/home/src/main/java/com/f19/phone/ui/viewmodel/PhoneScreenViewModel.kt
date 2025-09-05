@@ -11,10 +11,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.hasPhonePermissions
-import com.f19.call.helpers.BlockedContactManager
-import com.f19.call.helpers.CallLogManager
-import com.f19.call.helpers.FavoriteContactManager
-import com.f19.call.helpers.InitializeContactsManager
 import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.helpers.RecentsHelper
 import com.f19.call.model.CallLogItem
@@ -31,7 +27,6 @@ import com.f19.local.model.ProfileEntity
 import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.local.repository.ProfileLocalRepository
-import com.f19.model.response.BlockedContactToDB
 import com.f19.phone.ui.state.PhoneScreenState
 import com.f19.phone.ui.state.ProfileLoadingState
 import com.f19.phone.ui.state.Seg
@@ -54,7 +49,6 @@ import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.ImageHelper.bitmapToBase64
 import com.f19.call.helpers.InitializeContactsManager
 import com.f19.call.helpers.SimInfoHelper
-import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
 import kotlin.collections.flatMap

@@ -18,4 +18,6 @@ data class CallUiState(
     val isInPictureInPictureMode: Boolean = false,
     val countryName: String?=null,
     val isOnHold:Boolean = false,
+    val controlsSingleCall:Boolean = false,
+    val controlsTwoCalls:Boolean = false,
 )

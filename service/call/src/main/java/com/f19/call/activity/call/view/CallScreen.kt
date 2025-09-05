@@ -1,10 +1,5 @@
 package com.f19.call.activity.call.view
 
-import android.app.PictureInPictureParams
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
-import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -26,10 +21,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -44,10 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
@@ -56,16 +45,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat.startActivity
-import androidx.core.net.toUri
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
-import com.f19.call.activity.call.CallActivity
-//import coil.compose.AsyncImage
 import com.f19.call.activity.call.state.CallState
 import com.f19.call.activity.call.state.CallUiState
 import com.f19.call.activity.call.view.components.CallActionsBar
@@ -75,21 +55,14 @@ import com.f19.call.activity.call.view.components.MoreOptionsBottomSheet
 import com.f19.call.model.AudioRoute
 import com.f19.call.helpers.CallManager
 import com.f19.call.activity.call.view.components.CallDragHandle
-import com.f19.call.activity.call.view.components.DragToConfirmCallButton
 import com.f19.call.activity.call.viewmodel.CallViewModel
-import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
 import com.f19.call.extensions.getDisplayText
 import com.f19.call.extensions.getFormattedDuration
-import com.f19.common.constants.Destination
-
 import com.f19.designsystem.components.button.GradientButton
-import com.f19.designsystem.components.ripplingIcon.RipplingIcon
 import com.f19.resource.R
-
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import fzPoppins
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlin.Boolean
 
 @Composable
 fun CallScreen(
@@ -230,6 +203,7 @@ fun CallScreen(
                             isMicMuted = state.isMicrophoneOff,
                             isSpeakerOn = state.isSpeakerOn,
                             isOnHold = state.isOnHold,
+                            controlsSingleCall = state.controlsSingleCall,
                             currentAudioRoute = CallManager.getCallAudioRoute(),
                             onSpeaker = {
                                 val supportAudioRoutes = CallManager.getSupportedAudioRoutes()
@@ -245,7 +219,6 @@ fun CallScreen(
                             onKeypad = {
                                 viewModel.showDialpad()
                             },
-//                            onVoiceCall = {},
                             onMore = {
                                 viewModel.showMoreOptionsBottomSheet()
                             },
@@ -289,6 +262,9 @@ fun CallScreen(
                 onDelete = {
                     viewModel.deleteDialpadText()
                 },
+                onClear= {
+                    viewModel.clearDialpadText()
+                },
                 onEndCall = {
                     viewModel.endCall()
                     viewModel.hideDialpad()
@@ -305,14 +281,19 @@ fun CallScreen(
         // Bottom sheet More Options
         if (state.showMoreOptionsBottomSheet) {
             MoreOptionsBottomSheet(
-//                onAddCall = {
-//                    // Logic thêm cuộc gọi - có thể implement sau
-//                },
+                controlsSingleCall=state.controlsSingleCall,
+                controlsTwoCalls=state.controlsTwoCalls,
                 onOpenHome = {
                     onOpenHome()
                 },
                 onDismiss = {
                     viewModel.hideMoreOptionsBottomSheet()
+                },
+                onChangeCall = {
+                    viewModel.swapCall()
+                },
+                onMergeCalls = {
+                    viewModel.mergeCall()
                 }
             )
         }
