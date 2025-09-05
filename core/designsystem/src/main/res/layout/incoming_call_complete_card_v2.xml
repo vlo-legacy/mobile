@@ -19,7 +19,8 @@
             android:layout_height="wrap_content"
             android:background="#24A85D"
             android:orientation="horizontal"
-            android:padding="16dp"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="16dp"
             android:gravity="center_vertical">
 
             <!-- Avatar với logo overlay -->
@@ -36,6 +37,7 @@
 
                 <!-- Logo overlay ở góc trên cùng bên trái -->
                 <ImageView
+                    android:id="@+id/vloAcc"
                     android:layout_width="20dp"
                     android:layout_height="20dp"
                     android:layout_alignParentTop="true"
@@ -74,11 +76,10 @@
                     android:layout_marginTop="8dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="4dp">
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/tvMissedCall"
+                        android:id="@+id/tvCallInfo"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_centerVertical="true"
@@ -102,20 +103,49 @@
         <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#24A85D"
-            android:padding="12dp">
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="8dp"
+            android:background="#24A85D">
 
-            <Button
+<!--            <Button-->
+<!--                android:id="@+id/btnViewProfile"-->
+<!--                android:layout_width="match_parent"-->
+<!--                android:layout_height="32dp"-->
+<!--                android:layout_weight="1"-->
+<!--                android:text="Xem hồ sơ"-->
+<!--                android:textSize="12sp"-->
+<!--                android:textAllCaps="false"-->
+<!--                android:fontFamily="@font/fz_poppins_medium"-->
+<!--                android:textStyle="normal"-->
+<!--                android:backgroundTint="#FFFFFF"-->
+<!--                android:dra="@drawable/ic_add"-->
+<!--                android:background="@drawable/rounded_button"-->
+<!--                android:textColor="#FF000000" />-->
+            <LinearLayout
                 android:id="@+id/btnViewProfile"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:text="Xem hồ sơ"
-                android:textAllCaps="false"
-                android:fontFamily="@font/fz_poppins_medium"
-                android:textStyle="normal"
-                android:backgroundTint="#FFFFFF"
-                android:textColor="#FF000000" />
+                android:layout_height="42dp"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/rounded_button">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:src="@drawable/ic_viewprofile_dialog"
+                    app:tint="#666666"
+                    android:contentDescription="home"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="Xem hồ sơ"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#666666"/>
+            </LinearLayout>
         </RelativeLayout>
         <!-- Phần chi tiết cuộc gọi với background trắng -->
         <LinearLayout
@@ -123,7 +153,9 @@
             android:layout_height="wrap_content"
             android:background="@android:color/white"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingVertical="8dp"
+            android:paddingHorizontal="16dp"
+            >
 
             <!-- Số điện thoại và nhà mạng -->
             <TextView
@@ -132,8 +164,7 @@
                 android:layout_height="wrap_content"
                 android:text="+84 389 356 271 - Viettel"
                 android:textColor="#333333"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textSize="16sp"/>
 
             <!-- Quốc gia -->
             <TextView
@@ -161,22 +192,22 @@
                     android:layout_weight="1"
                     android:orientation="vertical"
                     android:gravity="center"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:padding="12dp">
+                    android:background="?attr/selectableItemBackgroundBorderless">
 
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
+                        app:tint="#666666"
                         android:src="@drawable/ic_phone_call"
                         android:contentDescription="Gọi" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CUỘC GỌI"
-                        android:textColor="#000000"
+                        android:text="Cuộc Gọi"
+                        android:textColor="#666666"
                         android:textSize="12sp"
-                        android:textStyle="bold"
+                        android:textAlignment="center"
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
 
@@ -188,22 +219,22 @@
                     android:layout_weight="1"
                     android:orientation="vertical"
                     android:gravity="center"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:padding="12dp">
+                    android:background="?attr/selectableItemBackgroundBorderless">
 
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:src="@drawable/ic_mess_eye"
+                        app:tint="#666666"
                         android:contentDescription="Tin nhắn" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="TIN NHẮN"
-                        android:textColor="#000000"
+                        android:text="Tin Nhắn"
+                        android:textColor="#666666"
                         android:textSize="12sp"
-                        android:textStyle="bold"
+                        android:textAlignment="center"
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
 
@@ -215,22 +246,22 @@
                     android:layout_weight="1"
                     android:orientation="vertical"
                     android:gravity="center"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:padding="12dp">
+                    android:background="?attr/selectableItemBackgroundBorderless">
 
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:src="@drawable/ic_add_contact"
+                        app:tint="#666666"
                         android:contentDescription="Lưu" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="LƯU"
-                        android:textColor="#000000"
+                        android:text="Lưu"
+                        android:textColor="#666666"
                         android:textSize="12sp"
-                        android:textStyle="bold"
+                        android:textAlignment="center"
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
 
@@ -242,22 +273,22 @@
                     android:layout_weight="1"
                     android:orientation="vertical"
                     android:gravity="center"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:padding="12dp">
+                    android:background="?attr/selectableItemBackgroundBorderless">
 
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:src="@drawable/ic_block"
+                        app:tint="#666666"
                         android:contentDescription="Chặn" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="CHẶN"
-                        android:textColor="#000000"
+                        android:text="Chặn"
+                        android:textColor="#666666"
                         android:textSize="12sp"
-                        android:textStyle="bold"
+                        android:textAlignment="center"
                         android:layout_marginTop="4dp" />
                 </LinearLayout>
             </LinearLayout>

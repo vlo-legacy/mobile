@@ -65,6 +65,7 @@ dependencies {
     implementation(libs.androidx.benchmark.common)
     implementation(libs.firebase.crashlytics.buildtools)
     implementation(libs.androidx.lifecycle.process)
+    implementation(libs.material)
     kapt(libs.hilt.android.compiler)
 
     // Navigation
