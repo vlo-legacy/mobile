@@ -90,4 +90,19 @@ class GetBlockedContactsUseCase @Inject constructor(
             .onSuccess {
                 contactVloBlockRepo.deleteContactByPhone(phone)
             }
+
+    /**
+     * Kiểm tra xem số điện thoại có bị block hay không
+     * @param phone Số điện thoại đã được chuẩn hóa
+     * @return true nếu số điện thoại bị block, false nếu không
+     */
+    suspend fun isPhoneBlocked(phone: String): Boolean {
+        return try {
+            contactVloBlockRepo.isPhoneBlocked(phone)
+        } catch (e: Exception) {
+            Log.e("GetBlockedContactsUseCase", "Error checking if phone is blocked: $phone", e)
+            false
+        }
+    }
+
 } 

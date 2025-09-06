@@ -23,6 +23,12 @@ import com.f19.call.extensions.getLastCallEndTime
 import com.f19.call.extensions.getLastCallType
 import com.f19.call.extensions.guessVnCarrierByPrefix
 import com.f19.call.model.CallEndDetail
+import com.f19.call.helpers.BlockedContactManager
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.databinding.IncomingCallCompleteCardV2Binding
 import com.f19.resource.R
@@ -42,6 +48,15 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 @AndroidEntryPoint
 class PostCallDialogActivity : AppCompatActivity() {
+
+    @Inject
+    lateinit var getBlockedContactsUseCase: GetBlockedContactsUseCase
+    
+    private lateinit var blockedContactManager: BlockedContactManager
+    private val coroutineScope = CoroutineScope(Dispatchers.Main)
+    
+    // Biến để track trạng thái chặn của số điện thoại
+    private var isPhoneNumberBlocked = false
 
     companion object {
         private val CALL_END_DETAIL :String = "call_end_detail"
@@ -78,6 +93,9 @@ class PostCallDialogActivity : AppCompatActivity() {
 
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
         super.onCreate(savedInstanceState)
+
+        // Khởi tạo BlockedContactManager
+        blockedContactManager = BlockedContactManager(this, getBlockedContactsUseCase)
 
         binding = IncomingCallCompleteCardV2Binding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -179,6 +197,9 @@ class PostCallDialogActivity : AppCompatActivity() {
         binding.btnSave.setOnClickListener {
             handleSaveButtonClick(callEndDetail?.phoneNumber)
         }
+        
+        // Kiểm tra trạng thái chặn của số điện thoại
+        checkBlockedStatus(callEndDetail?.phoneNumber)
         
         // Thêm swipe gesture để đóng dialog
         setupSwipeToDismiss()
@@ -403,28 +424,63 @@ class PostCallDialogActivity : AppCompatActivity() {
      */
     private fun handleSaveButtonClick(phoneNumber: String?) {
         if (phoneNumber?.isNotBlank() ?: false) {
-            val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}/${true}"
-            val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
-            intent.setPackage(packageName)
-            startActivity(intent)
-            finish()
+                val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}"
+                val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
+                intent.setPackage(packageName)
+                startActivity(intent)
+                finish() // Đóng dialog nếu cần
         }
     }
     
     /**
-     * Xử lý khi click nút chặn
+     * Kiểm tra trạng thái chặn của số điện thoại
+     */
+    private fun checkBlockedStatus(phoneNumber: String?) {
+        if (phoneNumber?.isNotBlank() == true) {
+            coroutineScope.launch {
+                try {
+                    val blockedContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
+                    isPhoneNumberBlocked = blockedContacts.any { contact ->
+                        contact.primaryPhone == phoneNumber || 
+                        contact.primaryPhone?.replace("+84", "0") == phoneNumber ||
+                        contact.primaryPhone?.replace("0", "+84") == phoneNumber
+                    }
+                    
+                    // Cập nhật UI dựa trên trạng thái chặn
+                    updateBlockButtonUI()
+                } catch (e: Exception) {
+                    android.util.Log.e("PostCallDialog", "Error checking blocked status", e)
+                    // Mặc định là không bị chặn nếu có lỗi
+                    isPhoneNumberBlocked = false
+                    updateBlockButtonUI()
+                }
+            }
+        }
+    }
+    
+    /**
+     * Cập nhật UI của nút block dựa trên trạng thái chặn
+     */
+    private fun updateBlockButtonUI() {
+        if (isPhoneNumberBlocked) {
+            binding.blockLabel.text = "Bỏ chặn"
+        } else {
+            binding.blockLabel.text = "Chặn"
+        }
+    }
+    
+    /**
+     * Xử lý khi click nút chặn/bỏ chặn
      */
     private fun handleBlockButtonClick(phoneNumber: String?) {
         if (phoneNumber?.isNotBlank() == true) {
-            // Hiển thị dialog xác nhận chặn
-            androidx.appcompat.app.AlertDialog.Builder(this)
-                .setTitle("Chặn số")
-                .setMessage("Bạn có chắc chắn muốn chặn số $phoneNumber?")
-                .setPositiveButton("Chặn") { _, _ ->
-                    blockPhoneNumber(phoneNumber)
-                }
-                .setNegativeButton("Hủy", null)
-                .show()
+            if (isPhoneNumberBlocked) {
+                // Nếu đã bị chặn, hiển thị dialog bỏ chặn
+                hidePostCallDialogAndShowUnblockDialog(phoneNumber)
+            } else {
+                // Nếu chưa bị chặn, hiển thị dialog chặn
+                hidePostCallDialogAndShowBlockDialog(phoneNumber)
+            }
         }
     }
     
@@ -432,24 +488,132 @@ class PostCallDialogActivity : AppCompatActivity() {
      * Thực hiện chặn số điện thoại
      */
     private fun blockPhoneNumber(phoneNumber: String) {
-//        try {
-//            // Sử dụng TelephonyManager để chặn số (cần quyền)
-//            val telephonyManager = getSystemService(Context.TELEPHONY_SERVICE) as android.telephony.TelephonyManager
-//
-//            // Tạo intent để mở cài đặt chặn số
-//            val blockIntent = Intent(android.provider.Settings.ACTION_BLACKLIST_SETTINGS)
-//            startActivity(blockIntent)
-//
-//            // Hoặc có thể sử dụng CallLog để đánh dấu là spam
-//            // TODO: Implement logic chặn số cụ thể theo yêu cầu của app
-//
-//            finish() // Đóng dialog sau khi chặn
-//        } catch (e: Exception) {
-//            // Fallback: mở cài đặt hệ thống
-//            val settingsIntent = Intent(android.provider.Settings.ACTION_SETTINGS)
-//            startActivity(settingsIntent)
-//            finish()
-//        }
+        // Lấy thông tin contact để có tên hiển thị
+        val contactInfo = getContactInfo(phoneNumber)
+        val contactName = contactInfo?.name ?: phoneNumber
+        
+        blockedContactManager.createBlockedContactFromPhone(
+            coroutineScope = coroutineScope,
+            phone = phoneNumber,
+            name = contactName,
+            onLoading = {
+                // Có thể hiển thị loading indicator nếu cần
+                android.util.Log.d("PostCallDialog", "Đang chặn số $phoneNumber...")
+            },
+            onSuccess = {
+                android.util.Log.d("PostCallDialog", "Đã chặn thành công số $phoneNumber")
+                // Hiển thị thông báo thành công
+                showBlockSuccessMessage(phoneNumber)
+                finish() // Đóng dialog sau khi chặn thành công
+            },
+            onError = { errorMessage ->
+                android.util.Log.e("PostCallDialog", "Lỗi khi chặn số $phoneNumber: $errorMessage")
+                // Hiển thị thông báo lỗi
+                showBlockErrorMessage(errorMessage)
+            }
+        )
+    }
+    
+    /**
+     * Hiển thị thông báo chặn thành công
+     */
+    private fun showBlockSuccessMessage(phoneNumber: String) {
+        try {
+            val titleView = TextView(this).apply {
+                text = "Thành công"
+                setPadding(48, 32, 48, 24)
+                setTextColor(Color.BLACK)
+                textSize = 20f
+                setTypeface(null, Typeface.BOLD)
+                setLineSpacing(2f, 1.1f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val messageView = TextView(this).apply {
+                text = "Đã chặn số $phoneNumber"
+                setPadding(48, 24, 48, 32)
+                setTextColor(Color.BLACK)
+                textSize = 16f
+                setTypeface(null, Typeface.NORMAL)
+                setLineSpacing(4f, 1.2f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+                .setCustomTitle(titleView)
+                .setView(messageView)
+                .setPositiveButton("OK", null)
+                .create()
+
+            // Nền trắng cho dialog
+            dialog.setOnShowListener {
+                dialog.window?.setBackgroundDrawableResource(android.R.color.white)
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                    ?.apply {
+                        setTextColor(android.graphics.Color.BLACK)
+                        textSize = 16f
+                        setTypeface(null, android.graphics.Typeface.NORMAL)
+                        setPadding(32, 16, 32, 16)
+                    }
+            }
+
+            if (!isFinishing && !isDestroyed) {
+                dialog.show()
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("PostCallDialog", "Error showing success message", e)
+        }
+    }
+    
+    /**
+     * Hiển thị thông báo lỗi khi chặn
+     */
+    private fun showBlockErrorMessage(errorMessage: String) {
+        try {
+            val titleView = TextView(this).apply {
+                text = "Lỗi"
+                setPadding(48, 32, 48, 24)
+                setTextColor(Color.BLACK)
+                textSize = 20f
+                setTypeface(null, Typeface.BOLD)
+                setLineSpacing(2f, 1.1f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val messageView = TextView(this).apply {
+                text = errorMessage
+                setPadding(48, 24, 48, 32)
+                setTextColor(Color.BLACK)
+                textSize = 16f
+                setTypeface(null, Typeface.NORMAL)
+                setLineSpacing(4f, 1.2f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+                .setCustomTitle(titleView)
+                .setView(messageView)
+                .setPositiveButton("OK", null)
+                .create()
+
+            // Nền trắng cho dialog
+            dialog.setOnShowListener {
+                dialog.window?.setBackgroundDrawableResource(android.R.color.white)
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                    ?.apply {
+                        setTextColor(android.graphics.Color.BLACK)
+                        textSize = 16f
+                        setTypeface(null, android.graphics.Typeface.NORMAL)
+                        setPadding(32, 16, 32, 16)
+                    }
+            }
+
+            if (!isFinishing && !isDestroyed) {
+                dialog.show()
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("PostCallDialog", "Error showing error message", e)
+        }
     }
     
     /**
@@ -475,6 +639,44 @@ class PostCallDialogActivity : AppCompatActivity() {
             .withEndAction {
                 // Sau khi ẩn xong, hiển thị dialog chọn SIM
                 showSimSelectionDialog(simAccounts, phoneNumber)
+            }
+            .start()
+    }
+    
+    /**
+     * Ẩn PostCallDialog và hiển thị dialog chặn
+     */
+    private fun hidePostCallDialogAndShowBlockDialog(phoneNumber: String) {
+        android.util.Log.d("PostCallDialog", "hidePostCallDialogAndShowBlockDialog called")
+        
+        // Ẩn PostCallDialog với animation
+        binding.root.animate()
+            .alpha(0f)
+            .scaleX(0.8f)
+            .scaleY(0.8f)
+            .setDuration(200)
+            .withEndAction {
+                // Sau khi ẩn xong, hiển thị dialog chặn
+                showBlockConfirmationDialog(phoneNumber)
+            }
+            .start()
+    }
+    
+    /**
+     * Ẩn PostCallDialog và hiển thị dialog bỏ chặn
+     */
+    private fun hidePostCallDialogAndShowUnblockDialog(phoneNumber: String) {
+        android.util.Log.d("PostCallDialog", "hidePostCallDialogAndShowUnblockDialog called")
+        
+        // Ẩn PostCallDialog với animation
+        binding.root.animate()
+            .alpha(0f)
+            .scaleX(0.8f)
+            .scaleY(0.8f)
+            .setDuration(200)
+            .withEndAction {
+                // Sau khi ẩn xong, hiển thị dialog bỏ chặn
+                showUnblockConfirmationDialog(phoneNumber)
             }
             .start()
     }
@@ -566,6 +768,286 @@ class PostCallDialogActivity : AppCompatActivity() {
             }
         } catch (e: Exception) {
             android.util.Log.e("PostCallDialog", "Error showing SIM selection dialog", e)
+        }
+    }
+    
+    /**
+     * Hiển thị dialog xác nhận chặn với style giống dialog chọn SIM
+     */
+    private fun showBlockConfirmationDialog(phoneNumber: String) {
+        android.util.Log.d("PostCallDialog", "showBlockConfirmationDialog called for $phoneNumber")
+
+        try {
+            val titleView = TextView(this).apply {
+                text = "Chặn số"
+                setPadding(48, 32, 48, 24)
+                setTextColor(Color.BLACK)
+                textSize = 20f
+                setTypeface(null, Typeface.BOLD)
+                setLineSpacing(2f, 1.1f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val messageView = TextView(this).apply {
+                text = "Bạn có chắc chắn muốn chặn số $phoneNumber?"
+                setPadding(48, 24, 48, 32)
+                setTextColor(Color.BLACK)
+                textSize = 16f
+                setTypeface(null, Typeface.NORMAL)
+                setLineSpacing(4f, 1.2f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val builder = androidx.appcompat.app.AlertDialog.Builder(this)
+                .setCustomTitle(titleView)
+                .setView(messageView)
+                .setPositiveButton("Chặn") { _, _ ->
+                    android.util.Log.d("PostCallDialog", "Block confirmed for $phoneNumber")
+                    blockPhoneNumber(phoneNumber)
+                }
+                .setNegativeButton("Hủy") { dialog, _ ->
+                    android.util.Log.d("PostCallDialog", "Block cancelled")
+                    dialog.dismiss()
+                    finish()
+                }
+
+            val dialog = builder.create()
+
+            // Nền trắng cho dialog
+            dialog.setOnShowListener {
+                dialog.window?.setBackgroundDrawableResource(android.R.color.white)
+
+                // Nút "Chặn" với style đẹp hơn
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                    ?.apply {
+                        setTextColor(android.graphics.Color.RED)
+                        textSize = 16f
+                        setTypeface(null, android.graphics.Typeface.BOLD)
+                        setPadding(32, 16, 32, 16)
+                    }
+                    
+                // Nút "Hủy" với style đẹp hơn
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
+                    ?.apply {
+                        setTextColor(android.graphics.Color.BLACK)
+                        textSize = 16f
+                        setTypeface(null, android.graphics.Typeface.NORMAL)
+                        setPadding(32, 16, 32, 16)
+                    }
+            }
+
+            if (!isFinishing && !isDestroyed) {
+                dialog.show()
+                android.util.Log.d("PostCallDialog", "Block confirmation dialog shown successfully")
+            } else {
+                android.util.Log.w("PostCallDialog", "Activity is finishing or destroyed, cannot show dialog")
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("PostCallDialog", "Error showing block confirmation dialog", e)
+        }
+    }
+    
+    /**
+     * Hiển thị dialog xác nhận bỏ chặn với style giống dialog chọn SIM
+     */
+    private fun showUnblockConfirmationDialog(phoneNumber: String) {
+        android.util.Log.d("PostCallDialog", "showUnblockConfirmationDialog called for $phoneNumber")
+
+        try {
+            val titleView = TextView(this).apply {
+                text = "Bỏ chặn"
+                setPadding(48, 32, 48, 24)
+                setTextColor(Color.BLACK)
+                textSize = 20f
+                setTypeface(null, Typeface.BOLD)
+                setLineSpacing(2f, 1.1f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val messageView = TextView(this).apply {
+                text = "Bạn có chắc chắn muốn bỏ chặn số $phoneNumber?"
+                setPadding(48, 24, 48, 32)
+                setTextColor(Color.BLACK)
+                textSize = 16f
+                setTypeface(null, Typeface.NORMAL)
+                setLineSpacing(4f, 1.2f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val builder = androidx.appcompat.app.AlertDialog.Builder(this)
+                .setCustomTitle(titleView)
+                .setView(messageView)
+                .setPositiveButton("Bỏ chặn") { _, _ ->
+                    android.util.Log.d("PostCallDialog", "Unblock confirmed for $phoneNumber")
+                    unblockPhoneNumber(phoneNumber)
+                }
+                .setNegativeButton("Hủy") { dialog, _ ->
+                    android.util.Log.d("PostCallDialog", "Unblock cancelled")
+                    dialog.dismiss()
+                    finish()
+                }
+
+            val dialog = builder.create()
+
+            // Nền trắng cho dialog
+            dialog.setOnShowListener {
+                dialog.window?.setBackgroundDrawableResource(android.R.color.white)
+
+                // Nút "Bỏ chặn" với style đẹp hơn
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                    ?.apply {
+                        setTextColor(android.graphics.Color.GREEN)
+                        textSize = 16f
+                        setTypeface(null, android.graphics.Typeface.BOLD)
+                        setPadding(32, 16, 32, 16)
+                    }
+                    
+                // Nút "Hủy" với style đẹp hơn
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
+                    ?.apply {
+                        setTextColor(android.graphics.Color.BLACK)
+                        textSize = 16f
+                        setTypeface(null, android.graphics.Typeface.NORMAL)
+                        setPadding(32, 16, 32, 16)
+                    }
+            }
+
+            if (!isFinishing && !isDestroyed) {
+                dialog.show()
+                android.util.Log.d("PostCallDialog", "Unblock confirmation dialog shown successfully")
+            } else {
+                android.util.Log.w("PostCallDialog", "Activity is finishing or destroyed, cannot show dialog")
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("PostCallDialog", "Error showing unblock confirmation dialog", e)
+        }
+    }
+    
+    /**
+     * Thực hiện bỏ chặn số điện thoại
+     */
+    private fun unblockPhoneNumber(phoneNumber: String) {
+        blockedContactManager.removeBlockedContact(
+            coroutineScope = coroutineScope,
+            phone = phoneNumber,
+            onLoading = {
+                android.util.Log.d("PostCallDialog", "Đang bỏ chặn số $phoneNumber...")
+            },
+            onSuccess = {
+                android.util.Log.d("PostCallDialog", "Đã bỏ chặn thành công số $phoneNumber")
+                // Cập nhật trạng thái
+                isPhoneNumberBlocked = false
+                // Hiển thị thông báo thành công
+                showUnblockSuccessMessage(phoneNumber)
+                finish() // Đóng dialog sau khi bỏ chặn thành công
+            },
+            onError = { errorMessage ->
+                android.util.Log.e("PostCallDialog", "Lỗi khi bỏ chặn số $phoneNumber: $errorMessage")
+                // Hiển thị thông báo lỗi
+                showUnblockErrorMessage(errorMessage)
+            }
+        )
+    }
+    
+    /**
+     * Hiển thị thông báo bỏ chặn thành công
+     */
+    private fun showUnblockSuccessMessage(phoneNumber: String) {
+        try {
+            val titleView = TextView(this).apply {
+                text = "Thành công"
+                setPadding(48, 32, 48, 24)
+                setTextColor(Color.BLACK)
+                textSize = 20f
+                setTypeface(null, Typeface.BOLD)
+                setLineSpacing(2f, 1.1f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val messageView = TextView(this).apply {
+                text = "Đã bỏ chặn số $phoneNumber"
+                setPadding(48, 24, 48, 32)
+                setTextColor(Color.BLACK)
+                textSize = 16f
+                setTypeface(null, Typeface.NORMAL)
+                setLineSpacing(4f, 1.2f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+                .setCustomTitle(titleView)
+                .setView(messageView)
+                .setPositiveButton("OK", null)
+                .create()
+
+            // Nền trắng cho dialog
+            dialog.setOnShowListener {
+                dialog.window?.setBackgroundDrawableResource(android.R.color.white)
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                    ?.apply {
+                        setTextColor(android.graphics.Color.BLACK)
+                        textSize = 16f
+                        setTypeface(null, android.graphics.Typeface.NORMAL)
+                        setPadding(32, 16, 32, 16)
+                    }
+            }
+
+            if (!isFinishing && !isDestroyed) {
+                dialog.show()
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("PostCallDialog", "Error showing unblock success message", e)
+        }
+    }
+    
+    /**
+     * Hiển thị thông báo lỗi khi bỏ chặn
+     */
+    private fun showUnblockErrorMessage(errorMessage: String) {
+        try {
+            val titleView = TextView(this).apply {
+                text = "Lỗi"
+                setPadding(48, 32, 48, 24)
+                setTextColor(Color.BLACK)
+                textSize = 20f
+                setTypeface(null, Typeface.BOLD)
+                setLineSpacing(2f, 1.1f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val messageView = TextView(this).apply {
+                text = errorMessage
+                setPadding(48, 24, 48, 32)
+                setTextColor(Color.BLACK)
+                textSize = 16f
+                setTypeface(null, Typeface.NORMAL)
+                setLineSpacing(4f, 1.2f)
+                gravity = android.view.Gravity.CENTER
+            }
+            
+            val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+                .setCustomTitle(titleView)
+                .setView(messageView)
+                .setPositiveButton("OK", null)
+                .create()
+
+            // Nền trắng cho dialog
+            dialog.setOnShowListener {
+                dialog.window?.setBackgroundDrawableResource(android.R.color.white)
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                    ?.apply {
+                        setTextColor(android.graphics.Color.BLACK)
+                        textSize = 16f
+                        setTypeface(null, android.graphics.Typeface.NORMAL)
+                        setPadding(32, 16, 32, 16)
+                    }
+            }
+
+            if (!isFinishing && !isDestroyed) {
+                dialog.show()
+            }
+        } catch (e: Exception) {
+            android.util.Log.e("PostCallDialog", "Error showing unblock error message", e)
         }
     }
 
