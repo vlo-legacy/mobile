@@ -121,7 +121,7 @@ class PostCallDialogActivity : AppCompatActivity() {
         val contactInfo = getContactInfo(callEndDetail?.phoneNumber?:"")
         val avatarPhoto = binding.avatar.avatarPhoto
         val avatarText = binding.avatar.avatarText
-        val avatarBackground = binding.avatar.avatarBackground
+
         // Xử lý thời gian kết thúc cuộc gọi, sử dụng thời gian hiện tại nếu null
         callEndTime = this.getLastCallEndTime() ?: System.currentTimeMillis()
         callType = this.getLastCallType() ?: 99
@@ -150,7 +150,7 @@ class PostCallDialogActivity : AppCompatActivity() {
             }
         } else {
             // Nếu không có trong danh bạ, hiển thị thông tin mặc định
-            binding.tvCallerName.text = "Số lạ"
+            binding.tvCallerName.text = if(callEndDetail?.callName !=null){callEndDetail.callName}else{"Số lạ"}
             binding.tvCallerName.setTextColor(Color.WHITE)
 
             showInitialLetter(avatarText, callEndDetail?.phoneNumber?.take(1) ?: "UK")
@@ -424,7 +424,7 @@ class PostCallDialogActivity : AppCompatActivity() {
      */
     private fun handleSaveButtonClick(phoneNumber: String?) {
         if (phoneNumber?.isNotBlank() ?: false) {
-                val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}"
+                val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}/${true}"
                 val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
                 intent.setPackage(packageName)
                 startActivity(intent)

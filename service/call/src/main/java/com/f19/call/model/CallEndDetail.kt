@@ -9,4 +9,5 @@ data class CallEndDetail(
     val isVloAccount: Boolean?=null,
     val incomingCallSIM: String?=null,
     val phoneNumber: String?=null,
+    val callName: String?=null,
 ) : Parcelable

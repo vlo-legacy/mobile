@@ -756,7 +756,7 @@ fun ViewProfileScreen(
                                                 .clickable {
                                                     navController.navigate(
                                                         Destination.AddContact.withArgs(
-                                                            phoneNumber
+                                                            phoneNumber,"false"
                                                         )
                                                     )
                                                 },

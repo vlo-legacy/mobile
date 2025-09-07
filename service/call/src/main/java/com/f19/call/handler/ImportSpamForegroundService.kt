@@ -625,7 +625,8 @@ class ImportSpamForegroundService : Service() {
                             name = finalName,
                             spamType = spamType.toString(),
                             countryCode = countryCode,
-                            score = score
+                            score = score,
+                            userId = null
                         )
                     )
                     validRecords++

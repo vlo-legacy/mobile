@@ -325,7 +325,7 @@ fun SearchPhoneDetailScreen(
                                 leadingIcon = painterResource(id = R.drawable.ic_add_contact),
                                 trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
                                 onClick = {
-                                    navController.navigate(Destination.AddContact.withArgs(""))
+                                    navController.navigate(Destination.AddContact.withArgs("","false"))
                                 }
                             ),
                             InfoListItem(

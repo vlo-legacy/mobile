@@ -106,7 +106,7 @@ fun DialerScreen(
                         viewModel.callHandle(searchPhoneNumber)
                     },
                     onAddContact = {
-                        navController.navigate(Destination.AddContact.withArgs(searchPhoneNumber,))
+                        navController.navigate(Destination.AddContact.withArgs(searchPhoneNumber,"false"))
                     },
                     onTextChange = { newText ->
                         searchPhoneNumber = newText

@@ -247,7 +247,7 @@ fun FilteredCallListScreen(
                             viewModel.onDialPadCall()
                         },
                         onAddContact = {
-                            navController.navigate(Destination.AddContact.withArgs(searchPhoneNumber,))
+                            navController.navigate(Destination.AddContact.withArgs(searchPhoneNumber,"false"))
                         },
                         onTextChange = { newText ->
                             viewModel.updateSearchPhoneNumber(newText)

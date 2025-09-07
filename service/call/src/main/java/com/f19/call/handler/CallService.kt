@@ -38,19 +38,6 @@ class CallService : InCallService() {
         CallManager.onCallAdded(call)
         CallManager.inCallService = this
         call.registerCallback(callListener)
-
-//        val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
-//        if (!powerManager.isInteractive || call.isOutgoing() || isScreenLocked || config.alwaysShowFullscreen) {
-//            try {
-//                callNotificationManager.setupNotification(true)
-//                startActivity(CallActivity.getStartIntent(this))
-//            } catch (e: Exception) {
-//                // seems like startActivity can throw AndroidRuntimeException and ActivityNotFoundException, not yet sure when and why, lets show a notification
-//                callNotificationManager.setupNotification()
-//            }
-//        } else {
-//            callNotificationManager.setupNotification()
-//        }
         try {
             callNotificationManager.setupNotification(true)
             startActivity(CallActivity.getStartIntent(this))
@@ -80,13 +67,20 @@ class CallService : InCallService() {
             if (spamResult.isSpam) {
                 startActivity(SpamCallDialogActivity.getStartIntent(this, spamResult))
             } else {
+                var isVloAccount=false
+                var callName: String? = null
+                if(spamResult.blockContact!=null){
+                    isVloAccount=spamResult.blockContact.userId!=null
+                    callName=if(spamResult.blockContact.name!=null){spamResult.blockContact.name}else{null}
+                }
                 startActivity(
                     PostCallDialogActivity.getStartIntent(
                         this,
                         CallEndDetail(
-                            isVloAccount = false,
+                            isVloAccount = isVloAccount,
                             incomingCallSIM = this.getCarrierNameForCall(call),
-                            phoneNumber = number
+                            phoneNumber = number,
+                            callName =callName
                         )
                     )
                 )

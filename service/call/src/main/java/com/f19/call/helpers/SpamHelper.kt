@@ -4,16 +4,19 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.f19.call.extensions.apiPhoneCacheDB
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.blockByCountryDB
 import com.f19.call.extensions.blockBySerialDB
 import com.f19.call.extensions.contactVloBlockDB
 import com.f19.call.extensions.getRegionAuto
 import com.f19.call.extensions.isPhoneInContacts
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.model.SpamResult
 import com.f19.common.utils.HashUtils
 import com.f19.domain.usecase.search.impl.SearchPhoneUseCase
 import com.f19.local.dao.BlockContactDatabase
+import com.f19.local.model.ApiPhoneCacheEntity
 import com.f19.local.model.BlockContactEntity
 import com.f19.local.security.KeyStoreCrypto
 import com.f19.model.BlockContact
@@ -68,6 +71,18 @@ class SpamHelper(
     private suspend fun checkSpamPhoneSync(spamPhone: String, spamNotStandardized: String): SpamResult {
         return withContext(Dispatchers.IO) {
             try {
+                // TẦNG 0: Kiểm tra cache database trước
+                val cachedResult = checkCacheDatabase(spamPhone)
+                if (cachedResult != null) {
+                    Log.d("SpamHelper", "Found in cache: ${cachedResult.reason}")
+                    return@withContext SpamResult(
+                        isBlocked = cachedResult.isBlocked,
+                        isSpam = cachedResult.isSpam,
+                        reason = cachedResult.reason,
+                        blockContact = cachedResult.blockContact
+                    )
+                }
+
                 // Hash số điện thoại với hash key từ server
                 val hashedPhone = hashPhoneNumber(spamPhone)
 
@@ -210,7 +225,8 @@ class SpamHelper(
                 name = entity.name,
                 spamType = entity.spamType,
                 countryCode = entity.countryCode,
-                score = entity.score
+                score = entity.score,
+                userId = null
             )
         }
 
@@ -302,24 +318,28 @@ class SpamHelper(
                 val phoneInfo = response.content.firstOrNull()
                 if (phoneInfo != null) {
                     Log.d("SpamHelper", "Found phone info from API: ${phoneInfo.name}")
+                    
+                    // Lưu data từ API vào cache database
+                    saveApiDataToCache(phoneInfo, originalPhone)
+                    
                     val isSpamType: Boolean
                     val needToBlocked: Boolean
                     // Map PhoneNumberInfoDomainEntity sang BlockContact
                     val blockContact = mapPhoneInfoToBlockContact(phoneInfo, originalPhone)
                     when (blockStatus) {
                         "OFF" -> {
-                            isSpamType = phoneInfo.classification in setOf("2", "3", "4", "5")
+                            isSpamType = phoneInfo.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
                             needToBlocked = false
                         }
 
                         "BASIC" -> {
-                            isSpamType = phoneInfo.classification in setOf("2", "3", "4", "5")
-                            needToBlocked = phoneInfo.classification in setOf("4", "5")
+                            isSpamType = phoneInfo.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
+                            needToBlocked = phoneInfo.classification in setOf(SCAM, ADVERTISING)
                         }
 
                         "MAXIMUM" -> {
-                            isSpamType = phoneInfo.classification in setOf("2", "3", "4", "5")
-                            needToBlocked = phoneInfo.classification in setOf("2", "3", "4", "5")
+                            isSpamType = phoneInfo.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
+                            needToBlocked = phoneInfo.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
                         }
                         else -> {
                             isSpamType = false
@@ -371,14 +391,106 @@ class SpamHelper(
         return BlockContact(
             phone = originalPhone,
             name = phoneInfo.name,
-            spamType = if (phoneInfo.classification in setOf("2", "3", "4")) {
-                "SPAM"
-            } else {
-                "NORMAL"
-            },
+            spamType = phoneInfo.classification,
             countryCode = "",
-            score = phoneInfo.spam_score
+            score = phoneInfo.spam_score,
+            userId = phoneInfo.user_id
         )
+    }
+
+    /**
+     * TẦNG 0: Kiểm tra cache database trước khi call API
+     */
+    private suspend fun checkCacheDatabase(phone: String): TierResult? {
+        return try {
+            val cachedData = context.apiPhoneCacheDB.getByPhone(phone.toStandardPhoneNumber())
+            if (cachedData != null) {
+                Log.d("SpamHelper", "Found cached data for phone: $phone")
+                
+                val blockStatus = context.baseConfig.blockStatusVlo ?: "OFF"
+                val isSpamType: Boolean
+                val needToBlocked: Boolean
+                
+                // Map cached data sang BlockContact
+                val blockContact = mapCachedDataToBlockContact(cachedData, phone)
+                
+                when (blockStatus) {
+                    "OFF" -> {
+                        isSpamType = cachedData.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
+                        needToBlocked = false
+                    }
+
+                    "BASIC" -> {
+                        isSpamType = cachedData.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
+                        needToBlocked = cachedData.classification in setOf(SCAM, ADVERTISING)
+                    }
+
+                    "MAXIMUM" -> {
+                        isSpamType = cachedData.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
+                        needToBlocked = cachedData.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
+                    }
+                    else -> {
+                        isSpamType = false
+                        needToBlocked = false
+                    }
+                }
+
+                TierResult(
+                    isBlocked = needToBlocked,
+                    isSpam = isSpamType,
+                    reason = "Found in cache: ${cachedData.name}",
+                    blockContact = blockContact
+                )
+            } else {
+                Log.d("SpamHelper", "No cached data found for phone: $phone")
+                null
+            }
+        } catch (e: Exception) {
+            Log.w("SpamHelper", "Error checking cache database: ${e.message}", e)
+            null
+        }
+    }
+
+    /**
+     * Map cached data sang BlockContact
+     */
+    private fun mapCachedDataToBlockContact(cachedData: ApiPhoneCacheEntity, originalPhone: String): BlockContact {
+        return BlockContact(
+            phone = originalPhone,
+            name = cachedData.name,
+            spamType = cachedData.classification,
+            countryCode = "",
+            score = cachedData.spam_score,
+            userId = cachedData.user_id
+        )
+    }
+
+    /**
+     * Lưu data từ API response vào cache database
+     */
+    private suspend fun saveApiDataToCache(
+        phoneInfo: com.f19.model.response.SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity,
+        originalPhone: String
+    ) {
+        try {
+            val cacheEntity = ApiPhoneCacheEntity(
+                number = originalPhone,
+                classification = phoneInfo.classification,
+                name = phoneInfo.name,
+                phone_id = phoneInfo.phone_id,
+                phone_type = phoneInfo.phone_type,
+                type = phoneInfo.type,
+                user_id = phoneInfo.user_id,
+                spam_score = phoneInfo.spam_score,
+                created_at = System.currentTimeMillis(),
+                updated_at = System.currentTimeMillis()
+            )
+            
+            context.apiPhoneCacheDB.insert(cacheEntity)
+            Log.d("SpamHelper", "Saved API data to cache for phone: $originalPhone")
+        } catch (e: Exception) {
+            Log.w("SpamHelper", "Failed to save API data to cache: ${e.message}", e)
+        }
     }
 
     /**

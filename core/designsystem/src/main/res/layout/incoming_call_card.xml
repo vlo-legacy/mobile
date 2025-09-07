@@ -4,63 +4,88 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="180dp"
-    android:background="@drawable/window_background"
-    android:padding="16dp">
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_incoming_call_card"
+    android:padding="20dp"
+    android:elevation="8dp">
 
     <!-- Close Button -->
     <ImageView
         android:id="@+id/btnClose"
         android:layout_width="24dp"
         android:layout_height="24dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="8dp"
         android:background="@android:color/transparent"
         android:clickable="true"
         android:focusable="true"
         android:padding="6dp"
+        android:layout_marginTop="10dp"
         android:scaleType="centerCrop"
-        android:src="@drawable/cross"
+        android:src="@drawable/icon_close"
+        android:contentDescription="Đóng thông báo cuộc gọi"
+        app:tint="@android:color/white"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"/>
 
 
-    <include
-        android:id="@+id/avatar"
-        layout="@layout/avatar_with_text"
-        android:layout_width="67dp"
-        android:layout_height="72dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="16dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-    <TextView
-        android:id="@+id/type_label"
+    <LinearLayout
+        android:id="@+id/linearLayout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:paddingHorizontal="10dp"
-        android:paddingVertical="2dp"
-        android:text="SPAM"
-        android:textColor="#FFE53935"
-        android:textSize="8sp"
-        android:textStyle="bold"
-        android:translationY="-14dp"
-        android:background="@drawable/bg_label_spam"
-        app:layout_constraintStart_toStartOf="@id/avatar"
-        app:layout_constraintEnd_toEndOf="@id/avatar"
-        app:layout_constraintTop_toBottomOf="@id/avatar"/>
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <!-- Avatar với logo overlay -->
+        <RelativeLayout
+            android:layout_width="56dp"
+            android:layout_height="56dp">
+
+            <include
+                android:id="@+id/avatar"
+                layout="@layout/avatar_with_text"
+                android:layout_width="56dp"
+                android:layout_height="56dp" />
+
+            <!-- Logo overlay ở góc trên cùng bên trái -->
+            <ImageView
+                android:id="@+id/vloAcc"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_alignParentStart="true"
+                android:layout_alignParentTop="true"
+                android:contentDescription="Logo"
+                android:src="@drawable/ic_logo_small" />
+        </RelativeLayout>
+
+        <TextView
+            android:id="@+id/typeLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_label_spam"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="2dp"
+            android:text="SPAM"
+            android:textColor="#FFE53935"
+            android:textSize="8sp"
+            android:textStyle="bold"
+            android:translationY="-5dp" />
+    </LinearLayout>
 
     <!-- Content Section -->
     <LinearLayout
         android:id="@+id/contentContainer"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
         android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/avatar"
-        app:layout_constraintTop_toTopOf="@+id/avatar">
+        app:layout_constraintStart_toEndOf="@+id/linearLayout"
+        app:layout_constraintTop_toTopOf="parent">
 
         <!-- App Name Row -->
         <LinearLayout
@@ -74,16 +99,19 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:layout_marginEnd="8dp"
+                android:contentDescription="Logo VLO"
                 android:scaleType="centerCrop"
-                android:src="@drawable/ic_phone" />
+                android:src="@drawable/ic_logo_small"
+                app:tint="@android:color/white" />
 
             <TextView
                 android:id="@+id/textVlo"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:letterSpacing="0.05"
                 android:text="VLO"
-                android:textColor="@color/color_green_text"
-                android:textSize="14sp"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -92,18 +120,19 @@
             android:id="@+id/number"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
+            android:letterSpacing="0.02"
             android:text="024 2266 1188"
-            android:textColor="@android:color/black"
-            android:textSize="22sp"
+            android:textColor="@android:color/white"
+            android:textSize="24sp"
             android:textStyle="bold" />
 
         <!-- Status Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -112,29 +141,37 @@
                 android:layout_width="18dp"
                 android:layout_height="18dp"
                 android:layout_marginEnd="8dp"
+                android:contentDescription="Cuộc gọi đến"
                 android:scaleType="centerCrop"
-                android:src="@drawable/ic_in_coming_call" />
+                android:src="@drawable/ic_in_coming_call"
+                app:tint="@android:color/white" />
 
             <TextView
                 android:id="@+id/status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:letterSpacing="0.01"
                 android:text="Đang gọi đến"
-                android:textColor="#666666"
-                android:textSize="13sp" />
+                android:textColor="#E8F5E8"
+                android:textSize="14sp"
+                android:textStyle="normal" />
 
             <!-- Sim Indicator -->
             <FrameLayout
                 android:layout_width="20dp"
-                android:layout_height="20dp">
+                android:layout_height="20dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_sim_indicator">
 
                 <ImageView
                     android:id="@+id/icSim"
                     android:layout_width="12dp"
                     android:layout_height="12dp"
                     android:layout_gravity="center"
+                    android:contentDescription="SIM"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/ic_sim" />
+                    android:src="@drawable/ic_sim"
+                    app:tint="#24A85D" />
 
                 <TextView
                     android:id="@+id/simLabel"
@@ -142,8 +179,8 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
                     android:text="2"
-                    android:textColor="@android:color/white"
-                    android:textSize="10sp"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
             </FrameLayout>
         </LinearLayout>
