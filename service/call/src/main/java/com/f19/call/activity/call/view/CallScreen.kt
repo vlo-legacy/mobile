@@ -45,6 +45,9 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.ColorFilter
 import coil3.compose.AsyncImage
 import com.f19.call.activity.call.state.CallState
 import com.f19.call.activity.call.state.CallUiState
@@ -130,6 +133,7 @@ fun CallScreen(
                         isSpamPhone = state.isSpamPhone,
                         enableRipples = state.callState == CallState.RINGING || state.callState == CallState.CONNECTING
                     )
+                    Spacer(modifier = Modifier.height(5.dp))
                     Text(
                         text = state.contact?.name ?: "",
                         style = TextStyle(
@@ -140,7 +144,38 @@ fun CallScreen(
 
                             )
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+//                    if(state.isSpamPhone){
+//                        Spacer(modifier = Modifier.height(12.dp))
+//                        Box(
+//                            modifier = Modifier.clip(RoundedCornerShape(3.dp)).background(Color.White)
+//                        ){
+//                            Row(
+//                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+//                                horizontalArrangement = Arrangement.Center,
+//                                verticalAlignment = Alignment.CenterVertically
+//                            ) {
+//                                Image(
+//                                    painter = painterResource(R.drawable.ic_default_block),
+//                                    contentDescription = "Spam Call",
+//                                    modifier = Modifier.size(12.dp),
+//                                    colorFilter = ColorFilter.tint(Color(0xffE23744)),
+//                                )
+//                                Spacer(modifier = Modifier.width(5.dp))
+//                                Text(
+//                                    text = "Cuộc gọi Spam",
+//                                    style = TextStyle(
+//                                        fontSize = 12.sp,
+//                                        fontFamily = fzPoppins,
+//                                        fontWeight = FontWeight(400),
+//                                        color = Color(0xFF333333),
+//
+//                                        textAlign = TextAlign.Center,
+//                                    )
+//                                )
+//                            }
+//                        }
+//                        Spacer(modifier = Modifier.height(12.dp))
+//                    }
                     Text(
                         text = state.countryName?:"",
                         style = TextStyle(
@@ -162,7 +197,7 @@ fun CallScreen(
                             textAlign = TextAlign.Center,
                         )
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(40.dp))
                     GradientButton(
                         text = "Xem hồ sơ",
                         gradient = Brush.horizontalGradient(
@@ -370,7 +405,7 @@ fun AvatarWithRipple(
                     )
                 }
 
-                contact?.name != null && contact.name.isNotEmpty() -> {
+                contact?.name != null && contact.name.isNotEmpty()&&!isSpamPhone -> {
                     // Nếu có tên nhưng không có ảnh, hiển thị chữ cái đầu tiên của tên
                     Box(
                         modifier = Modifier
