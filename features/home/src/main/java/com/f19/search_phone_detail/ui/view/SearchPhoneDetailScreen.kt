@@ -45,7 +45,7 @@ import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
 import com.f19.designsystem.components.card.InfoListItem
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.resource.R
 import com.f19.search_phone_detail.ui.components.RequestContactCard
@@ -122,7 +122,7 @@ fun SearchPhoneDetailScreen(
                     ) {
                         if (uiState.dataViewProfile?.avatarUrl?.isNotEmpty() == true) {
                             AsyncImage(
-                                model = "${BackEndUrl}${uiState.dataViewProfile?.avatarUrl}",
+                                model = "${BackEndProfileAvaUrl}${uiState.dataViewProfile?.avatarUrl}",
                                 contentDescription = "Avatar",
                                 contentScale = ContentScale.Fit,
                                 placeholder = painterResource(R.drawable.user_default),

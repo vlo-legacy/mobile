@@ -2,41 +2,46 @@ package com.f19.model.response
 
 import com.google.gson.annotations.SerializedName
 
-
 data class CreateFavoriteContactResponse(
-    @SerializedName("data")
-    val data: FavoriteContact?,
     @SerializedName("code")
-    val code: Int?,
+    val code: Int,
+    @SerializedName("data")
+    val `data`: FavoriteContact,
     @SerializedName("message")
-    val message: String?,
+    val message: String,
     @SerializedName("success")
-    val success: Boolean?
+    val success: Boolean
 )
 
 data class FavoriteContact(
-    @SerializedName("id")
-    val id: String?,
-    @SerializedName("name")
-    val name: String?,
-    @SerializedName("givenName")
-    val givenName: String?,
-    @SerializedName("phone")
-    val phone: String?,
-    @SerializedName("email")
-    val email: String?,
-    @SerializedName("address")
-    val address: String?,
-    @SerializedName("company")
-    val company: String?,
+    @SerializedName("avatar")
+    val avatar: String?,
     @SerializedName("birthday")
     val birthday: String?,
-    @SerializedName("note")
-    val note: String?,
     @SerializedName("blocked")
     val blocked: Boolean?,
+    @SerializedName("company")
+    val company: String?,
+    @SerializedName("contactId")
+    val contactId: String?,
+    @SerializedName("department")
+    val department: String?,
     @SerializedName("favorite")
-    val favorite: Boolean?
+    val favorite: Boolean?,
+    @SerializedName("favoriteRating")
+    val favoriteRating: String?,
+    @SerializedName("fileAs")
+    val fileAs: String?,
+    @SerializedName("givenName")
+    val givenName: String?,
+    @SerializedName("id")
+    val id: String,
+    @SerializedName("photo")
+    val photo: String?,
+    @SerializedName("primaryPhone")
+    val primaryPhone: String?,
+    @SerializedName("title")
+    val title: String?,
 )
 
 data class CreateFavoriteContactDomainEntity(
@@ -56,31 +61,33 @@ data class FavoriteContactDomainEntity(
     val company: String = "",
     val birthday: String = "",
     val note: String = "",
+    val photo: String = "",
     val blocked: Boolean = false,
     val favorite: Boolean = false
 )
 
 fun CreateFavoriteContactResponse.toDomainEntity(): CreateFavoriteContactDomainEntity {
     return CreateFavoriteContactDomainEntity(
-        data = this.data?.toDomainEntity() ?: FavoriteContactDomainEntity(),
-        code = this.code ?: 0,
-        message = this.message ?: "",
-        success = this.success ?: false
+        data = this.data.toDomainEntity(),
+        code = this.code,
+        message = this.message,
+        success = this.success
     )
 }
 
 fun FavoriteContact.toDomainEntity(): FavoriteContactDomainEntity {
     return FavoriteContactDomainEntity(
-        id = this.id ?: "",
-        name = this.name ?: "",
-        givenName = this.givenName ?: "",
-        phone = this.phone ?: "",
-        email = this.email ?: "",
-        address = this.address ?: "",
-        company = this.company ?: "",
-        birthday = this.birthday ?: "",
-        note = this.note ?: "",
-        blocked = this.blocked ?: false,
-        favorite = this.favorite ?: false
+        id = this.id,
+        name = this.fileAs?: "",
+        givenName = this.givenName?:"",
+        phone = this.primaryPhone?: "",
+        email = "",
+        address = "",
+        company = this.company?: "",
+        birthday = this.birthday?: "",
+        note = "",
+        photo=this.photo?: "",
+        blocked = this.blocked?: false,
+        favorite = this.favorite?: false,
     )
 }

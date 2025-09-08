@@ -43,7 +43,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.resource.R
 import fzPoppins
 import kotlin.collections.forEach

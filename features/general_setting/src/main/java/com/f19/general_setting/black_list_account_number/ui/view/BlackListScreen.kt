@@ -80,7 +80,7 @@ import com.f19.common.constants.Destination
 import com.f19.designsystem.components.MaxWidthColumn
 import com.f19.designsystem.components.MaxWidthRow
 import com.f19.designsystem.components.encode.encodeUrl
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
 import com.f19.general_setting.black_list_account_number.ui.viewmodel.BlackListViewModel
@@ -457,7 +457,7 @@ fun CustomSwipeToDismissItem(
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("${BackEndUrl}${account.bankImageUrl}")
+                            .data("${BackEndProfileAvaUrl}${account.bankImageUrl}")
                             .crossfade(true)
                             .build(),
                         contentDescription = "Cờ quốc gia",

@@ -63,7 +63,7 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.sheet.CountrySheetContent
 import com.f19.designsystem.components.sheet.SectionInfo
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import kotlinx.coroutines.launch
 import java.io.File
@@ -212,7 +212,7 @@ fun AddContactScreen(
                     ),
                     itemContent = { country, isSelected, onClick ->
                         CountryOption(
-                            imageUrl = "${BackEndUrl}${country.imageUrl}",
+                            imageUrl = "${BackEndProfileAvaUrl}${country.imageUrl}",
                             countryName = "${country.name} (${country.code})",
                             isSelected = isSelected,
                             onClick = {
@@ -886,7 +886,7 @@ fun PhoneNumberTextField(
             ) {
                 coil3.compose.AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data("${BackEndUrl}${countryFlagRes}") // Hoặc .png
+                        .data("${BackEndProfileAvaUrl}${countryFlagRes}") // Hoặc .png
                         .crossfade(true)
                         .build(),
                     contentDescription = "Cờ quốc gia",

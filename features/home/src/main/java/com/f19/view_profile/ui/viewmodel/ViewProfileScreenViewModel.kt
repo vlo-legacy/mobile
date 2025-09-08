@@ -20,6 +20,7 @@ import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
+import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallUtils
 import com.f19.chat.create_message.viewmodel.NewConversationHelper
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
@@ -48,6 +49,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
+import kotlin.text.ifEmpty
+import kotlin.toString
 
 
 @HiltViewModel
@@ -68,16 +71,18 @@ class ViewProfileScreenViewModel @Inject constructor(
     val state = _uiState.asStateFlow()
 
     private var phoneNumber: String = ""
+    private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase)
 
     suspend fun setPhoneNumber(phone: String) {
         withContext(Dispatchers.IO) {
-            val isInFavorites = context.favouriteLocalDB.isPhoneNumberInFavorites(phone.toStandardPhoneNumberWithPlus())
+            val isInFavorites =
+                context.favouriteLocalDB.isPhoneNumberInFavorites(phone.toStandardPhoneNumberWithPlus())
             val isInBlock = context.contactVloBlockDB.isPhoneBlocked(phone)
             _uiState.update { it.copy(isFavourite = isInFavorites, isBlock = isInBlock) }
         }
         phoneNumber = phone
         val isInContacts = context.isPhoneInContacts(phoneNumber)
-        val dataPhoneInContact=context.getContactInfo(phoneNumber)
+        val dataPhoneInContact = context.getContactInfo(phoneNumber)
         _uiState.update { it.copy(isInContacts = isInContacts, dataInContact = dataPhoneInContact) }
         if (phone.isNotEmpty()) {
             getProfile(phone)
@@ -104,7 +109,7 @@ class ViewProfileScreenViewModel @Inject constructor(
         viewModelScope.launch {
 //            _uiState.update { it.copy(isLoading = true, error = null) }
 
-            viewProfileUseCase(phone,true)
+            viewProfileUseCase(phone, true)
                 .onSuccess { response ->
                     _uiState.update {
                         it.copy(
@@ -130,12 +135,22 @@ class ViewProfileScreenViewModel @Inject constructor(
     suspend fun getOrCreateThreadId(phoneNumber: String): Long {
         return withContext(Dispatchers.IO) {
             try {
-                android.util.Log.d("ViewProfileScreenViewModel", "Getting or creating threadId for phone: $phoneNumber")
+                android.util.Log.d(
+                    "ViewProfileScreenViewModel",
+                    "Getting or creating threadId for phone: $phoneNumber"
+                )
                 val threadId = Telephony.Threads.getOrCreateThreadId(context, phoneNumber)
-                android.util.Log.d("ViewProfileScreenViewModel", "Successfully got threadId: $threadId")
+                android.util.Log.d(
+                    "ViewProfileScreenViewModel",
+                    "Successfully got threadId: $threadId"
+                )
                 threadId
             } catch (e: Exception) {
-                android.util.Log.e("ViewProfileScreenViewModel", "Failed to get threadId for $phoneNumber", e)
+                android.util.Log.e(
+                    "ViewProfileScreenViewModel",
+                    "Failed to get threadId for $phoneNumber",
+                    e
+                )
                 0L
             }
         }
@@ -199,23 +214,26 @@ class ViewProfileScreenViewModel @Inject constructor(
                         "Successfully created favorite contact: ${response.data.name}"
                     )
 
-                    val favorite=ContactLocal(
-                        id = response.data.id ,
-                        name = fileAs ?: "",
-                        phoneNumbers = response.data.phone.toStandardPhoneNumberWithPlus().toString(),
-                        photoUri = null,
+                    val favorite = ContactLocal(
+                        id = response.data.id,
+                        name = response.data.name,
+                        phoneNumbers = (if (response.data.phone.toStandardPhoneNumberWithPlus()
+                                .isNotEmpty()
+                        ) {
+                            response.data.phone.toStandardPhoneNumberWithPlus()
+                        } else phone?.toStandardPhoneNumberWithPlus()).toString(),
+                        photoUri = response.data.photo,
                         starred = 1,
                         lookupKey = null,
                         contactId = 0
                     )
 
-                    // Refresh danh sách favorite contacts từ local DB
                     favoriteContactLocalRepository.insertFavoriteContact(favorite)
 
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            isFavourite = !_uiState.value.isFavourite,
+                            isFavourite = !it.isFavourite,
                             success = response.message
                         )
                     }
@@ -230,7 +248,7 @@ class ViewProfileScreenViewModel @Inject constructor(
         }
     }
 
-    fun removeFavoriteVloContact(phone: String? = null,){
+    fun removeFavoriteVloContact(phone: String? = null) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
@@ -239,7 +257,9 @@ class ViewProfileScreenViewModel @Inject constructor(
                 removeFavoriteContactUseCase.execute(phone.toString()).onSuccess { response ->
 
 
-                    favoriteContactLocalRepository.removeFavoriteContactByPhone(phone.toString().toStandardPhoneNumberWithPlus())
+                    favoriteContactLocalRepository.removeFavoriteContactByPhone(
+                        phone.toString().toStandardPhoneNumberWithPlus()
+                    )
 
                     _uiState.update {
                         it.copy(
@@ -274,24 +294,51 @@ class ViewProfileScreenViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
 
             try {
-                val request = CreateBlockContactRequest(
-                    primaryPhone = phone?.toStandardPhoneNumber(),
-                    fileAs = name
+//                val request = CreateBlockContactRequest(
+//                    primaryPhone = phone?.toStandardPhoneNumber(),
+//                    fileAs = name
+//                )
+
+                blockedContactManager.createBlockedContactFromPhone(
+                    phone = phone.toString(),
+                    name = name.toString(),
+                    coroutineScope = viewModelScope,
+                    onLoading = {
+                        _uiState.update { it.copy(isLoading = true) }
+                    },
+                    onSuccess = {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                isBlock = !it.isBlock,
+                            )
+                        }
+                    },
+                    onError = { e ->
+                        Log.e(
+                            "fetchBlockedContactsVlo",
+                            "Error in fetchBlockedContactsVlo ${e.toString()}"
+                        )
+                        _uiState.update { it.copy(isLoading = false) }
+                    }
                 )
 
-                getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
-
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isBlock = !it.isBlock,
-                            success = response.message
-                        )
-                    }
-                }.onError { ex ->
-                    Log.e("createBlockedContact", "Failed to create blocked contact", ex)
-                    _uiState.update { it.copy(isLoading = false, error = ex.message) }
-                }
+//                getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
+//
+//                    _uiState.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            isBlock = context.contactVloBlockDB.isPhoneBlocked(
+//                                phone?.toStandardPhoneNumber()
+//                                    .toString()
+//                            ),
+//                            success = response.message
+//                        )
+//                    }
+//                }.onError { ex ->
+//                    Log.e("createBlockedContact", "Failed to create blocked contact", ex)
+//                    _uiState.update { it.copy(isLoading = false, error = ex.message) }
+//                }
             } catch (e: Exception) {
                 Log.e("createBlockedContact", "Exception creating blocked contact", e)
                 _uiState.update { it.copy(isLoading = false) }
@@ -300,30 +347,44 @@ class ViewProfileScreenViewModel @Inject constructor(
     }
 
     fun removeBlockedContact(phone: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-
-            try {
-                getBlockedContactsUseCase.removeBlockedContact(phone).onSuccess { response ->
-                    Log.d("removeBlockedContact", "Successfully removed blocked contact: $phone")
-
-
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isBlock = !it.isBlock,
-                            success = "success"// Trigger UI update
-                        )
-                    }
-                }.onError {  ex ->
-                    Log.e("removeBlockedContact", "Failed to remove blocked contact: $phone", ex)
-                    _uiState.update { it.copy(isLoading = false, error = ex.message) }
-                }
-            } catch (e: Exception) {
-                Log.e("removeBlockedContact", "Exception removing blocked contact: $phone", e)
+//        viewModelScope.launch {
+//            _uiState.update { it.copy(isLoading = true) }
+//
+//            try {
+//                getBlockedContactsUseCase.removeBlockedContact(phone).onSuccess { response ->
+//                    Log.d("removeBlockedContact", "Successfully removed blocked contact: $phone")
+//
+//
+//                    _uiState.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            isBlock = context.contactVloBlockDB.isPhoneBlocked(phone.toString()),
+//                            success = "success"// Trigger UI update
+//                        )
+//                    }
+//                }.onError { ex ->
+//                    Log.e("removeBlockedContact", "Failed to remove blocked contact: $phone", ex)
+//                    _uiState.update { it.copy(isLoading = false, error = ex.message) }
+//                }
+//            } catch (e: Exception) {
+//                Log.e("removeBlockedContact", "Exception removing blocked contact: $phone", e)
+//                _uiState.update { it.copy(isLoading = false) }
+//            }
+//        }
+        blockedContactManager.removeBlockedContact(
+            phone = phone,
+            coroutineScope = viewModelScope,
+            onLoading = {
+                _uiState.update { it.copy(isLoading = true) }
+            },
+            onSuccess = {
+                _uiState.update { it.copy(isLoading = false, isBlock = !it.isBlock) }
+            },
+            onError = { e ->
+                Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo")
                 _uiState.update { it.copy(isLoading = false) }
             }
-        }
+        )
     }
 
     // Method để điều hướng với callback (cách tốt hơn)
@@ -333,7 +394,10 @@ class ViewProfileScreenViewModel @Inject constructor(
         onError: (String) -> Unit
     ) {
         viewModelScope.launch {
-            android.util.Log.d("ViewProfileScreenViewModel", "Handling navigation with callback for phone: $phoneNumber")
+            android.util.Log.d(
+                "ViewProfileScreenViewModel",
+                "Handling navigation with callback for phone: $phoneNumber"
+            )
 
             // Kiểm tra quyền truy cập SMS
             if (!hasSmsPermission()) {
@@ -344,14 +408,20 @@ class ViewProfileScreenViewModel @Inject constructor(
 
             val threadId = getOrCreateThreadId(phoneNumber)
             if (threadId != 0L) {
-                android.util.Log.d("ViewProfileScreenViewModel", "Successfully got threadId: $threadId")
+                android.util.Log.d(
+                    "ViewProfileScreenViewModel",
+                    "Successfully got threadId: $threadId"
+                )
                 // Lưu phoneNumber để MessageViewModel có thể sử dụng cho cuộc trò chuyện mới
                 NewConversationHelper.setPhoneNumberForThread(threadId, phoneNumber)
 
                 // Gọi callback thành công
                 onSuccess(threadId)
             } else {
-                android.util.Log.e("ViewProfileScreenViewModel", "Failed to get threadId for $phoneNumber")
+                android.util.Log.e(
+                    "ViewProfileScreenViewModel",
+                    "Failed to get threadId for $phoneNumber"
+                )
                 onError("Không thể tạo cuộc trò chuyện cho số điện thoại này")
             }
         }
@@ -385,7 +455,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                 }
         }
     }
-    
+
     fun searchPhoneOnWeb() {
         val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: phoneNumber
         if (currentPhoneNumber.isNotEmpty()) {
@@ -399,11 +469,11 @@ class ViewProfileScreenViewModel @Inject constructor(
             }
         }
     }
-    
+
     fun sharePhoneNumber() {
         val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: phoneNumber
         val contactName = state.value.dataViewProfile?.name ?: currentPhoneNumber
-        
+
         if (currentPhoneNumber.isNotEmpty()) {
             try {
                 val shareText = "Số điện thoại: $currentPhoneNumber\nTên: $contactName"
@@ -412,7 +482,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                     putExtra(Intent.EXTRA_TEXT, shareText)
                     putExtra(Intent.EXTRA_SUBJECT, "Chia sẻ thông tin liên hệ")
                 }
-                
+
                 val chooser = Intent.createChooser(intent, "Chia sẻ qua")
                 chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(chooser)
@@ -421,15 +491,16 @@ class ViewProfileScreenViewModel @Inject constructor(
             }
         }
     }
-    
+
     fun copyContactName() {
         val contactName = state.value.dataViewProfile?.name ?: phoneNumber
         if (contactName.isNotEmpty()) {
             try {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clipboard =
+                    context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 val clip = ClipData.newPlainText("Contact Name", contactName)
                 clipboard.setPrimaryClip(clip)
-                
+
                 _uiState.update { it.copy(success = "Đã sao chép tên liên hệ") }
             } catch (e: Exception) {
                 Log.e("ViewProfileViewModel", "Error copying contact name: ${e.message}")
@@ -437,15 +508,16 @@ class ViewProfileScreenViewModel @Inject constructor(
             }
         }
     }
-    
+
     fun copyPhoneNumber() {
         val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: phoneNumber
         if (currentPhoneNumber.isNotEmpty()) {
             try {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clipboard =
+                    context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 val clip = ClipData.newPlainText("Phone Number", currentPhoneNumber)
                 clipboard.setPrimaryClip(clip)
-                
+
                 _uiState.update { it.copy(success = "Đã sao chép số điện thoại") }
             } catch (e: Exception) {
                 Log.e("ViewProfileViewModel", "Error copying phone number: ${e.message}")
@@ -453,18 +525,19 @@ class ViewProfileScreenViewModel @Inject constructor(
             }
         }
     }
-    
+
     fun copyContactInfo() {
         val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: phoneNumber
         val contactName = state.value.dataViewProfile?.name ?: currentPhoneNumber
-        
+
         if (currentPhoneNumber.isNotEmpty()) {
             try {
                 val contactInfo = "Tên: $contactName\nSố điện thoại: $currentPhoneNumber"
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clipboard =
+                    context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 val clip = ClipData.newPlainText("Contact Info", contactInfo)
                 clipboard.setPrimaryClip(clip)
-                
+
                 _uiState.update { it.copy(success = "Đã sao chép thông tin liên hệ") }
             } catch (e: Exception) {
                 Log.e("ViewProfileViewModel", "Error copying contact info: ${e.message}")
@@ -472,84 +545,84 @@ class ViewProfileScreenViewModel @Inject constructor(
             }
         }
     }
-    
+
     fun deleteContactFromPhoneBook() {
         val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: phoneNumber
-        
+
         if (currentPhoneNumber.isNotEmpty()) {
             viewModelScope.launch {
                 _uiState.update { it.copy(isLoading = true) }
-                
+
                 try {
                     // Kiểm tra quyền truy cập danh bạ
                     if (!hasContactsPermission()) {
-                        _uiState.update { 
+                        _uiState.update {
                             it.copy(
-                                isLoading = false, 
+                                isLoading = false,
                                 error = "Cần quyền truy cập danh bạ để xóa liên hệ"
-                            ) 
+                            )
                         }
                         return@launch
                     }
-                    
+
                     // Kiểm tra xem số có trong danh bạ không
                     if (!context.isPhoneInContacts(currentPhoneNumber)) {
-                        _uiState.update { 
+                        _uiState.update {
                             it.copy(
-                                isLoading = false, 
+                                isLoading = false,
                                 error = "Số điện thoại này không có trong danh bạ"
-                            ) 
+                            )
                         }
                         return@launch
                     }
-                    
+
                     // Xóa liên hệ khỏi danh bạ
                     val deleted = deleteContactByPhoneNumber(currentPhoneNumber)
-                    
+
                     if (deleted) {
                         // Cập nhật state sau khi xóa thành công
-                        _uiState.update { 
+                        _uiState.update {
                             it.copy(
                                 isLoading = false,
                                 isInContacts = false,
                                 success = "Đã xóa liên hệ khỏi danh bạ"
-                            ) 
+                            )
                         }
                     } else {
-                        _uiState.update { 
+                        _uiState.update {
                             it.copy(
-                                isLoading = false, 
+                                isLoading = false,
                                 error = "Không thể xóa liên hệ khỏi danh bạ"
-                            ) 
+                            )
                         }
                     }
                 } catch (e: Exception) {
                     Log.e("ViewProfileViewModel", "Error deleting contact: ${e.message}")
-                    _uiState.update { 
+                    _uiState.update {
                         it.copy(
-                            isLoading = false, 
+                            isLoading = false,
                             error = "Lỗi khi xóa liên hệ: ${e.message}"
-                        ) 
+                        )
                     }
                 }
             }
         }
     }
-    
+
     private fun hasContactsPermission(): Boolean {
         return ContextCompat.checkSelfPermission(
             context,
             Manifest.permission.WRITE_CONTACTS
         ) == PackageManager.PERMISSION_GRANTED
     }
-    
+
     private suspend fun deleteContactByPhoneNumber(phoneNumber: String): Boolean {
         return withContext(Dispatchers.IO) {
             try {
                 val uri = Uri.parse("content://com.android.contacts/contacts")
                 val selection = "${ContactsContract.CommonDataKinds.Phone.NUMBER} = ?"
                 val selectionArgs = arrayOf(phoneNumber)
-                
+
                 // Tìm contact ID dựa trên số điện thoại
                 val cursor = context.contentResolver.query(
                     ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
@@ -558,22 +631,23 @@ class ViewProfileScreenViewModel @Inject constructor(
                     selectionArgs,
                     null
                 )
-                
+
                 cursor?.use { c ->
                     if (c.moveToFirst()) {
-                        val contactId = c.getLong(c.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.Phone.CONTACT_ID))
-                        
+                        val contactId =
+                            c.getLong(c.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.Phone.CONTACT_ID))
+
                         // Xóa contact
                         val deleteUri = Uri.withAppendedPath(
                             ContactsContract.Contacts.CONTENT_URI,
                             contactId.toString()
                         )
-                        
+
                         val deletedRows = context.contentResolver.delete(deleteUri, null, null)
                         return@withContext deletedRows > 0
                     }
                 }
-                
+
                 return@withContext false
             } catch (e: Exception) {
                 Log.e("ViewProfileViewModel", "Error in deleteContactByPhoneNumber: ${e.message}")
@@ -612,13 +686,13 @@ class ViewProfileScreenViewModel @Inject constructor(
     fun createNotSpamFeedback(phoneNumber: String, reason: String, description: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null, success = null) }
-            
+
             try {
                 val request = CreateNotSpamFeedbackRequest(
                     description = description,
                     reason = reason
                 )
-                
+
                 createNotSpamFeedbackUseCase.execute(phoneNumber, request)
                     .onSuccess { response ->
                         _uiState.update {

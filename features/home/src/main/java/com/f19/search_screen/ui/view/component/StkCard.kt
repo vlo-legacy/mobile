@@ -28,7 +28,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.f19.call.model.contacts.Contact
 import com.f19.designsystem.components.encode.decodeUrl
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.model.response.SearchBankAccountDomainEntity
 import fzPoppins
 

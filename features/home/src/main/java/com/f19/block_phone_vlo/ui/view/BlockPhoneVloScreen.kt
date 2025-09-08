@@ -87,7 +87,7 @@ import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.sheet.CountrySheetContent
 import com.f19.designsystem.components.sheet.SectionInfo
 import com.f19.block_phone_vlo.ui.state.CountryData
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
 import fzPoppins
@@ -197,7 +197,7 @@ fun BlockPhoneVloScreen(
                     ),
                     itemContent = { country, isSelected, onClick ->
                         CountryOption(
-                            imageUrl = "${BackEndUrl}${country.imageUrl}",
+                            imageUrl = "${BackEndProfileAvaUrl}${country.imageUrl}",
                             countryName = "${country.name} (${country.code})",
                             isSelected = isSelected,
                             onClick = {
@@ -418,7 +418,7 @@ fun PhoneNumberTextField(
             ) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data("${BackEndUrl}${countryFlagRes}") // Hoặc .png
+                        .data("${BackEndProfileAvaUrl}${countryFlagRes}") // Hoặc .png
                         .crossfade(true)
                         .build(),
                     contentDescription = "Cờ quốc gia",

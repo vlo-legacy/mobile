@@ -54,7 +54,9 @@ class ContactVloRepositoryImpl @Inject constructor(
         contactVloApi.createBlockedContact(request).map { it.toDomainEntity() }
         
     override suspend fun createFavoriteContact(request: CreateContactRequest): Resource<CreateFavoriteContactDomainEntity> =
-        contactVloApi.createFavoriteContact(request).map { it.toDomainEntity() }
+        contactVloApi.createFavoriteContact(request).map {
+            it.toDomainEntity()
+        }
         
     override suspend fun createMultipleFavoriteContacts(requests: List<CreateContactRequest>): Resource<Unit> =
         contactVloApi.createMultipleFavoriteContacts(requests)

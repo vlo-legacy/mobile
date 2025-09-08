@@ -59,6 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -76,7 +77,8 @@ import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.call_ui_handle.view.CallUiHandle
 import com.f19.designsystem.components.textfield.SearchMenuAction
 import com.f19.designsystem.components.textfield.SearchMenuItem
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.typeCode
 import com.f19.view_profile.ui.view.components.CallHistorySection
@@ -84,6 +86,7 @@ import com.f19.view_profile.ui.view.components.DetailItem
 import com.f19.view_profile.ui.view.components.ProfileActionButton
 import com.f19.view_profile.ui.view.components.RemoveSpamDialog
 import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
+import androidx.compose.ui.graphics.ColorFilter
 import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -325,56 +328,6 @@ fun ViewProfileScreen(
                                 textAlign = TextAlign.Center,
                             )
                         )
-//                        Box(){
-//                            DropdownMenu(
-//                                containerColor = Color.White,
-//                                expanded = menuExpanded,
-//                                onDismissRequest = { menuExpanded = false },
-//                                // đẩy nhẹ xuống cho đúng vị trí
-//                                offset = DpOffset(x = 0.dp, y = 0.dp)
-//                            ) {
-//                                SearchMenuItem(
-//                                    icon = R.drawable.ic_share_3, // mũi tên lên xanh
-//                                    text = "Chia sẻ"
-//                                ) { menuExpanded = false }
-//
-//                                SearchMenuItem(
-//                                    icon = R.drawable.ic_edit_2, // mũi tên xuống xanh
-//                                    text = "Chỉnh sửa"
-//                                ) { menuExpanded = false }
-//
-//                                SearchMenuItem(
-//                                    icon = R.drawable.ic_copy_message, // tick đỏ
-//                                    text = "Sao chép tên"
-//                                ) { menuExpanded = false }
-//
-//                                SearchMenuItem(
-//                                    icon = R.drawable.ic_web_search, // biển cấm
-//                                    text = "Tìm kiếm trang web"
-//                                ) { menuExpanded = false }
-//
-//                                SearchMenuItem(
-//                                    icon = R.drawable.ic_copy_message,  // thùng rác
-//                                    text = "Sao chép số điện thoại"
-//                                ) { menuExpanded = false }
-//
-//                                SearchMenuItem(
-//                                    icon = R.drawable.ic_copy_message, // SIM
-//                                    text = "Sao chép liên hệ"
-//                                ) { menuExpanded = false }
-//                                SearchMenuItem(
-//                                    icon = R.drawable.ic_delete_user, // SIM
-//                                    text = "Xóa bỏ liên hệ"
-//                                ) { menuExpanded = false }
-//                            }
-//                            IconButton(onClick = { menuExpanded = true }) {
-//                                Icon(
-//                                    Icons.Default.MoreVert,
-//                                    contentDescription = "More",
-//                                    tint = Color.White
-//                                )
-//                            }
-//                        }
                         Box {
                             var anchorHeightPx by remember { mutableStateOf(0) }
                             val density = LocalDensity.current
@@ -616,7 +569,7 @@ fun ViewProfileScreen(
                                             },
                                             type != null && type > 1
                                         )
-                                        ProfileActionButton(
+                                        if(state.isInContacts)ProfileActionButton(
                                             if (state.isFavourite) R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
                                             if (state.isFavourite) "Bỏ thích" else "Thích",
                                             {
@@ -904,7 +857,7 @@ fun ViewProfileScreen(
                         ) {
                             if (state.dataViewProfile?.avatarUrl?.isNotEmpty() ?: "".isNotEmpty()) {
                                 AsyncImage(
-                                    model = "${BackEndUrl}${state.dataViewProfile?.avatarUrl}"
+                                    model = "${BackEndProfileAvaUrl}${state.dataViewProfile?.avatarUrl}"
                                         ?: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
                                     contentDescription = "Avatar",
                                     contentScale = ContentScale.Fit,
@@ -923,6 +876,16 @@ fun ViewProfileScreen(
                                     } else {
                                         Color.Gray
                                     }
+                                )
+                            }
+                            if(state.isFavourite){
+                                Image(
+                                    painter = painterResource(id = R.drawable.ic_tym_view_profile), // ảnh bạn up lên
+                                    contentDescription = "Verified",
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .align(Alignment.BottomEnd)
+                                        .offset(y = -10.dp, x = -5.dp)
                                 )
                             }
                         }

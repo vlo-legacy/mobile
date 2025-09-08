@@ -52,7 +52,7 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.f19.designsystem.components.encode.decodeUrl
 import com.f19.designsystem.components.rememberState
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.general_setting.black_list_account_number.ui.view.ConfirmDeleteBlacklistBankDialog
 import com.f19.general_setting.detail_black_list_account_number.ui.event.DetailBlackListEvent
 import com.f19.general_setting.detail_black_list_account_number.ui.viewmodel.DetailBlackListViewModel
@@ -138,7 +138,7 @@ fun DetailBlackListScreen(
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("$BackEndUrl${decodeUrl(bankImageUrl)}")
+                            .data("$BackEndProfileAvaUrl${decodeUrl(bankImageUrl)}")
                             .crossfade(true)
                             .build(),
                         contentDescription = "Ngân hàng",

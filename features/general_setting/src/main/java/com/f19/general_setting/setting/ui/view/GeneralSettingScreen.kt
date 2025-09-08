@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
@@ -190,7 +190,7 @@ fun GeneralSettingScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     AsyncImage(
-                                        model = "$BackEndUrl${state.userProfileResponse?.data?.avatarUrl}",
+                                        model = "$BackEndProfileAvaUrl${state.userProfileResponse?.data?.avatarUrl}",
                                         contentDescription = "Avatar",
                                         contentScale = ContentScale.Fit,
                                         placeholder = painterResource(R.drawable.ic_avatar),

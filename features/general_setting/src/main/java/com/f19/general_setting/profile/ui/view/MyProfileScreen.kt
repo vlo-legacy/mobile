@@ -104,7 +104,7 @@ import com.f19.common.constants.NavRoute
 import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.LTextField
-import com.f19.designsystem.constants.AppConstants.BackEndUrl
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
@@ -429,7 +429,7 @@ fun MyProfileScreen(
                     ) {
                         AsyncImage(
                             model = ImageRequest.Builder(LocalContext.current)
-                                .data("$BackEndUrl${state.userProfile?.avatarUrl ?: ""}")
+                                .data("$BackEndProfileAvaUrl${state.userProfile?.avatarUrl ?: ""}")
                                 .crossfade(true)
                                 .build(),
                             imageLoader = ImageLoader.Builder(LocalContext.current)
@@ -935,7 +935,7 @@ fun MyProfileScreen(
                                         ) {
                                             AsyncImage(
                                                 model = ImageRequest.Builder(context)
-                                                    .data("${BackEndUrl}${socialMedia.iconUrl}")
+                                                    .data("${BackEndProfileAvaUrl}${socialMedia.iconUrl}")
                                                     .crossfade(true)
                                                     .build(),
                                                 imageLoader = imageLoader,
@@ -1274,7 +1274,7 @@ fun SocialMediaSheetContent(
                 Column {
                     filteredItems.forEach { item ->
                         SocialMediaOption(
-                            imageUrl = "${BackEndUrl}${item.iconUrl}",
+                            imageUrl = "${BackEndProfileAvaUrl}${item.iconUrl}",
                             socialMediaName = item.name,
                             isSelected = false,
                             onClick = {
