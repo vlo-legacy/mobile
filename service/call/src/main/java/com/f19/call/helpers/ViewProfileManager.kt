@@ -1,0 +1,289 @@
+package com.f19.call.helpers
+
+import android.content.Context
+import android.util.Log
+import com.f19.call.extensions.toStandardPhoneNumber
+import com.f19.call.extensions.viewProfileCacheDB
+import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
+import com.f19.domain.usecase.call.impl.ViewProfileUseCase
+import com.f19.domain.usecase.contact.impl.GetMyPhoneReportUseCase
+import com.f19.local.model.ViewProfileCacheEntity
+import com.f19.local.model.toCacheEntity
+import com.f19.local.model.toDomainEntity
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
+import com.f19.model.response.ViewProfileDomainEntity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+
+class ViewProfileManager (
+    private val context: Context,
+    private val viewProfileUseCase: ViewProfileUseCase,
+    private val getGivenNameUseCase:GetGivenNameUseCase,
+    private val getMyPhoneReportUseCase: GetMyPhoneReportUseCase,
+){
+    
+    interface ViewProfileCallback {
+        fun onSuccess(response: ViewProfileDomainEntity)
+        fun onError(error: String)
+    }
+    
+    fun getProfile(
+        phone: String,
+        coroutineScope: CoroutineScope,
+        callback: ViewProfileCallback
+    ) {
+        coroutineScope.launch {
+            try {
+                // Chuẩn hóa số điện thoại để tìm kiếm nhất quán
+                val standardPhone = phone.toStandardPhoneNumber()
+                
+                // Kiểm tra xem có data trong cache không
+                val cachedProfile = context.viewProfileCacheDB.getByPhoneNumber(standardPhone)
+                
+                if (cachedProfile != null) {
+                    // Kiểm tra xem data có cũ hơn 7 ngày không
+                    val sevenDaysAgo = System.currentTimeMillis() - (7 * 24 * 60 * 60 * 1000L)
+                    
+                    if (cachedProfile.updatedAt > sevenDaysAgo) {
+                        // Data còn mới, trả về từ cache
+                        Log.d("ViewProfileManager", "Returning cached profile for phone: $standardPhone")
+                        callback.onSuccess(cachedProfile.toDomainEntity())
+                        return@launch
+                    } else {
+                        // Data cũ, cần update
+                        Log.d("ViewProfileManager", "Cached profile expired for phone: $standardPhone, fetching from API")
+                    }
+                } else {
+                    Log.d("ViewProfileManager", "No cached profile found for phone: $standardPhone, fetching from API")
+                }
+                
+                // Gọi API để lấy data mới
+                viewProfileUseCase(phone, true)
+                    .onSuccess { response ->
+                        // Lưu vào cache với số đã chuẩn hóa
+                        val cacheEntity = response.toCacheEntity(standardPhone)
+                        context.viewProfileCacheDB.insert(cacheEntity)
+                        Log.d("ViewProfileManager", "Profile cached for phone: $standardPhone")
+                        
+                        // Cũng gọi API để lấy given name và cập nhật cache
+                        getGivenName(phone, coroutineScope) { givenName ->
+                            if (givenName != null) {
+                                Log.d("ViewProfileManager", "Given name also fetched and cached for phone: $standardPhone")
+                            }
+                        }
+                        
+                        // Cập nhật userHaveReported status
+                        updateUserHaveReportedStatus(phone, coroutineScope) { userHaveReported ->
+                            Log.d("ViewProfileManager", "UserHaveReported status updated for phone: $standardPhone = $userHaveReported")
+                        }
+                        
+                        callback.onSuccess(response)
+                    }
+                    .onError { ex ->
+                        // Nếu có data cũ trong cache, trả về data cũ
+                        if (cachedProfile != null) {
+                            Log.w("ViewProfileManager", "API failed, returning cached profile for phone: $phone", ex)
+                            callback.onSuccess(cachedProfile.toDomainEntity())
+                        } else {
+                            Log.e("ViewProfileManager", "Failed to fetch profile for phone: $phone", ex)
+                            callback.onError(ex.message ?: "Failed to load profile")
+                        }
+                    }
+            } catch (e: Exception) {
+                Log.e("ViewProfileManager", "Exception in getProfile for phone: $phone", e)
+                callback.onError(e.message ?: "Failed to load profile")
+            }
+        }
+    }
+    
+    /**
+     * Get given name from API and update cache
+     */
+    fun getGivenName(
+        phone: String,
+        coroutineScope: CoroutineScope,
+        callback: (String?) -> Unit
+    ) {
+        coroutineScope.launch {
+            try {
+                val standardPhone = phone.toStandardPhoneNumber()
+                
+                getGivenNameUseCase(phone)
+                    .onSuccess { response ->
+                        val givenName = response.data
+                        if (givenName.isNotEmpty()) {
+                            // Update cache with the given name
+                            updateProfileName(phone, givenName)
+                            Log.d("ViewProfileManager", "Given name fetched and cached for phone: $standardPhone")
+                        }
+                        callback(givenName)
+                    }
+                    .onError { ex ->
+                        Log.e("ViewProfileManager", "Failed to fetch given name for phone: $phone", ex)
+                        callback(null)
+                    }
+            } catch (e: Exception) {
+                Log.e("ViewProfileManager", "Exception in getGivenName for phone: $phone", e)
+                callback(null)
+            }
+        }
+    }
+
+    /**
+     * Update profile name in cache when setGivenName is successful
+     */
+    suspend fun updateProfileName(phoneNumber: String, givenName: String) {
+        try {
+            val standardPhone = phoneNumber.toStandardPhoneNumber()
+            val cachedProfile = context.viewProfileCacheDB.getByPhoneNumber(standardPhone)
+            
+            if (cachedProfile != null) {
+                // Update the name and timestamp
+                val updatedProfile = cachedProfile.copy(
+                    name = givenName,
+                    updatedAt = System.currentTimeMillis()
+                )
+                context.viewProfileCacheDB.update(updatedProfile)
+                Log.d("ViewProfileManager", "Updated profile name in cache for phone: $standardPhone")
+            } else {
+                Log.d("ViewProfileManager", "No cached profile found to update name for phone: $standardPhone")
+            }
+        } catch (e: Exception) {
+            Log.e("ViewProfileManager", "Error updating profile name in cache for phone: $phoneNumber", e)
+        }
+    }
+    
+    /**
+     * Check if getMyPhoneReportUseCase returns null for a phone number
+     * First check cache, if not found then call API
+     */
+    fun checkMyPhoneReportStatus(
+        phone: String,
+        coroutineScope: CoroutineScope,
+        callback: (Boolean?) -> Unit
+    ) {
+        coroutineScope.launch {
+            try {
+                // First check cache
+                val cachedStatus = getUserHaveReportedFromCache(phone)
+                if (cachedStatus != null) {
+                    Log.d("ViewProfileManager", "Found userHaveReported in cache for phone: $phone = $cachedStatus")
+                    callback(cachedStatus)
+                    return@launch
+                }
+                
+                // If not in cache, call API
+                Log.d("ViewProfileManager", "userHaveReported not found in cache for phone: $phone, calling API")
+                getMyPhoneReportUseCase.execute(phone)
+                    .onSuccess { response ->
+                        // If data.content is not null, user has reported
+                        val hasReported = response.data.content != null
+                        Log.d("ViewProfileManager", "My phone report check for phone: $phone = $hasReported")
+                        
+                        // Update cache with the result
+                        val standardPhone = phone.toStandardPhoneNumber()
+                        context.viewProfileCacheDB.updateUserHaveReported(standardPhone, hasReported)
+                        Log.d("ViewProfileManager", "Updated cache with userHaveReported for phone: $standardPhone = $hasReported")
+                        
+                        callback(hasReported)
+                    }
+                    .onError { ex ->
+                        Log.e("ViewProfileManager", "Failed to check my phone report for phone: $phone", ex)
+                        callback(null)
+                    }
+            } catch (e: Exception) {
+                Log.e("ViewProfileManager", "Exception in checkMyPhoneReportStatus for phone: $phone", e)
+                callback(null)
+            }
+        }
+    }
+    
+    /**
+     * Get userHaveReported status from cache by phone number
+     */
+    suspend fun getUserHaveReportedFromCache(phone: String): Boolean? {
+        return try {
+            val standardPhone = phone.toStandardPhoneNumber()
+            val cachedProfile = context.viewProfileCacheDB.getByPhoneNumber(standardPhone)
+            val userHaveReported = cachedProfile?.userHaveReported
+            Log.d("ViewProfileManager", "Retrieved userHaveReported from cache for phone: $standardPhone = $userHaveReported")
+            userHaveReported
+        } catch (e: Exception) {
+            Log.e("ViewProfileManager", "Error getting userHaveReported from cache for phone: $phone", e)
+            null
+        }
+    }
+
+    fun createUserHaveReported(
+        phone: String,
+        coroutineScope: CoroutineScope,
+        callback: (Boolean?) -> Unit = {}
+    ){
+        val standardPhone = phone.toStandardPhoneNumber()
+        coroutineScope.launch {
+            getMyPhoneReportUseCase.execute(phone)
+                .onSuccess { response ->
+                    // If data is not null, user has reported
+                    val userHaveReported = response.data.content != null
+
+                    // Update cache with userHaveReported status
+                    context.viewProfileCacheDB.updateUserHaveReported(standardPhone, userHaveReported)
+                    Log.d("ViewProfileManager", "Updated userHaveReported status for phone: $standardPhone = $userHaveReported")
+
+                    callback(userHaveReported)
+                }
+                .onError { ex ->
+                    Log.e("ViewProfileManager", "Failed to fetch my phone report for phone: $phone", ex)
+                    // Set to null if API call fails
+                    context.viewProfileCacheDB.updateUserHaveReported(standardPhone, null)
+                    callback(null)
+                }
+        }
+    }
+    
+    /**
+     * Update userHaveReported status in cache based on getMyPhoneReportUseCase
+     */
+    fun updateUserHaveReportedStatus(
+        phone: String,
+        coroutineScope: CoroutineScope,
+        callback: (Boolean?) -> Unit = {}
+    ) {
+        coroutineScope.launch {
+            try {
+                val standardPhone = phone.toStandardPhoneNumber()
+                
+                // Check if profile exists in cache
+                val cachedProfile = context.viewProfileCacheDB.getByPhoneNumber(standardPhone)
+                if (cachedProfile == null) {
+                    Log.d("ViewProfileManager", "No cached profile found for phone: $standardPhone, skipping userHaveReported update")
+                    callback(null)
+                    return@launch
+                }
+                
+                // Call getMyPhoneReportUseCase to check if user has reported
+                getMyPhoneReportUseCase.execute(phone)
+                    .onSuccess { response ->
+                        // If data is not null, user has reported
+                        val userHaveReported = response.data.content != null
+                        
+                        // Update cache with userHaveReported status
+                        context.viewProfileCacheDB.updateUserHaveReported(standardPhone, userHaveReported)
+                        Log.d("ViewProfileManager", "Updated userHaveReported status for phone: $standardPhone = $userHaveReported")
+                        
+                        callback(userHaveReported)
+                    }
+                    .onError { ex ->
+                        Log.e("ViewProfileManager", "Failed to fetch my phone report for phone: $phone", ex)
+                        // Set to null if API call fails
+                        context.viewProfileCacheDB.updateUserHaveReported(standardPhone, null)
+                        callback(null)
+                    }
+            } catch (e: Exception) {
+                Log.e("ViewProfileManager", "Exception in updateUserHaveReportedStatus for phone: $phone", e)
+                callback(null)
+            }
+        }
+    }
+}

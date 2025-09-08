@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.ImageHelper.bitmapToBase64
 import com.f19.call.model.contacts.Contact
@@ -18,7 +19,9 @@ import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.PhotoData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -26,9 +29,13 @@ class FavoriteContactManager (
     private val context: Context,
     private val favoriteContactLocalRepository: FavoriteContactLocalRepository,
     private val createFavoriteContactUseCase: CreateFavoriteContactUseCase,
-    private val createMultipleFavoriteContactsUseCase: CreateMultipleFavoriteContactsUseCase,
-    private val getFavoriteContactsUseCase: GetFavoriteContactsUseCase
+    private val createMultipleFavoriteContactsUseCase: CreateMultipleFavoriteContactsUseCase?,
+    private val getFavoriteContactsUseCase: GetFavoriteContactsUseCase?
 ) {
+
+    suspend fun isPhoneInFavorite(phone: String): Boolean{
+        return favoriteContactLocalRepository.isPhoneNumberInFavorites(phone.toStandardPhoneNumber());
+    }
 
     /**
      * Khởi tạo favorite contacts theo logic:
@@ -77,8 +84,8 @@ class FavoriteContactManager (
                         ?: "",
                     photoUri = contact.photoUri,
                     starred = contact.starred,
-                    lookupKey = "db local",
-                    contactId = contact.contactId.toLong()
+//                    lookupKey = "db local",
+//                    contactId = contact.contactId.toLong()
                 )
             }
 
@@ -105,7 +112,7 @@ class FavoriteContactManager (
     private suspend fun checkServerAndSyncIfNeeded(deviceFavorites: List<Contact>) {
         try {
             // Check server có data không
-            getFavoriteContactsUseCase.execute().onSuccess { response ->
+            getFavoriteContactsUseCase?.execute()?.onSuccess { response ->
                 if (response.data.content.isEmpty()) {
                     // Server không có data, đồng bộ lên server
                     Log.d("FavoriteContacts", "Server is empty, syncing device favorites to server")
@@ -116,7 +123,7 @@ class FavoriteContactManager (
                         "Server already has ${response.data.content.size} contacts, skipping sync"
                     )
                 }
-            }.onError { ex ->
+            }?.onError { ex ->
                 Log.e("FavoriteContacts", "Failed to check server, syncing to server anyway", ex)
                 // Nếu không check được server, đồng bộ lên server để đảm bảo
                 syncFavoriteContactsToServer(deviceFavorites)
@@ -143,8 +150,8 @@ class FavoriteContactManager (
                     phoneNumbers = contact.phoneNumbers.firstOrNull()?.value ?: "",
                     photoUri = contact.photoUri,
                     starred = contact.starred,
-                    lookupKey = "db local",
-                    contactId = contact.contactId.toLong()
+//                    lookupKey = "db local",
+//                    contactId = contact.contactId.toLong()
                 )
             }
         }
@@ -272,9 +279,9 @@ class FavoriteContactManager (
                 )
             }
 
-            createMultipleFavoriteContactsUseCase.execute(requests).onSuccess { response ->
+            createMultipleFavoriteContactsUseCase?.execute(requests)?.onSuccess { response ->
                 Log.d("FavoriteContacts", "Successfully synced ${requests.size} contacts to server")
-            }.onError { ex ->
+            }?.onError { ex ->
                 Log.e("FavoriteContacts", "Failed to sync contacts to server", ex)
             }
         } catch (e: Exception) {
@@ -289,7 +296,6 @@ class FavoriteContactManager (
         coroutineScope: CoroutineScope,
         phoneNumber: String,
         name: String,
-        photoUri: String? = null,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
@@ -307,11 +313,15 @@ class FavoriteContactManager (
                     val favoriteContact = ContactLocal(
                         id = response.data.id,
                         name = response.data.name,
-                        phoneNumbers = response.data.phone.toStandardPhoneNumberWithPlus(),
-                        photoUri = photoUri,
+                        phoneNumbers = (if (response.data.phone.toStandardPhoneNumberWithPlus()
+                                .isNotEmpty()
+                        ) {
+                            response.data.phone.toStandardPhoneNumberWithPlus()
+                        } else phoneNumber.toStandardPhoneNumberWithPlus()).toString(),
+                        photoUri = response.data.photo,
                         starred = 1,
-                        lookupKey = "db local",
-                        contactId = 0L
+//                        lookupKey = "db local",
+//                        contactId = 0L
                     )
 
                     // Lưu vào local database
@@ -364,6 +374,20 @@ class FavoriteContactManager (
         } catch (e: Exception) {
             Log.e("FavoriteContacts", "Error checking if phone number is in favorites", e)
             false
+        }
+    }
+
+    /**
+     * Quan sát sự thay đổi trong database favorite contacts
+     * Trả về Flow để các màn hình có thể tự động cập nhật khi có thay đổi
+     */
+    suspend fun observeFavoriteContacts(): Flow<List<ContactLocal>> {
+        return try {
+            favoriteContactLocalRepository.getStarredFavoriteContacts()
+        } catch (e: Exception) {
+            Log.e("FavoriteContacts", "Error observing favorite contacts", e)
+            // Trả về Flow rỗng nếu có lỗi
+            flowOf(emptyList())
         }
     }
 }

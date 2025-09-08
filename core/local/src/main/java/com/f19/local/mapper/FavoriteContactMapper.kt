@@ -10,8 +10,8 @@ fun FavoriteContactEntity.toContact(): ContactLocal {
         phoneNumbers = this.phoneNumber,
         photoUri = this.photoUri,
         starred = this.starred,
-        lookupKey = this.lookupKey,
-        contactId = this.contactId
+//        lookupKey = this.lookupKey,
+//        contactId = this.contactId
     )
 }
 
@@ -22,8 +22,8 @@ fun ContactLocal.toEntity(): FavoriteContactEntity {
         phoneNumber = this.phoneNumbers,
         photoUri = this.photoUri,
         starred = this.starred,
-        lookupKey = this.lookupKey,
-        contactId = this.contactId
+//        lookupKey = this.lookupKey,
+//        contactId = this.contactId
     )
 }
 
@@ -34,8 +34,8 @@ fun ContactLocal.toEntity(orderIndex: Int): FavoriteContactEntity {
         phoneNumber = this.phoneNumbers,
         photoUri = this.photoUri,
         starred = this.starred,
-        lookupKey = this.lookupKey,
-        contactId = this.contactId,
+//        lookupKey = this.lookupKey,
+//        contactId = this.contactId,
         orderIndex = orderIndex
     )
 }

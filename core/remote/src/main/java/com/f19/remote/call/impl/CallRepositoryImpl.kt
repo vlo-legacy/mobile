@@ -7,6 +7,7 @@ import com.f19.model.request.BlockBySerialPhoneNumberRequest
 import com.f19.model.request.BlockCountriesRequest
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberDomainEntity
+import com.f19.model.response.GetGivenNameDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.CallApi
 import com.f19.remote.call.CallRepository
@@ -57,5 +58,8 @@ class CallRepositoryImpl @Inject constructor(
 
     override suspend fun getProfileByUserId(userId: String) =
         callApi.getProfileByUserId(userId).map { it.toDomainEntity() }
+
+    override suspend fun getGivenName(phoneNumber: String) =
+        callApi.getGivenName(phoneNumber).map { it.toDomainEntity() }
 
 }

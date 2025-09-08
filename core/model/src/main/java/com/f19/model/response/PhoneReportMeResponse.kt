@@ -21,7 +21,7 @@ data class PhoneReportMeDomainEntity(
 )
 
 data class PhoneReportMeDataDomainEntity(
-    val content: PhoneReportItemDomainEntity = PhoneReportItemDomainEntity()
+    val content: PhoneReportItemDomainEntity? = null
 )
 
 fun PhoneReportMeResponse.toDomainEntity(): PhoneReportMeDomainEntity {
@@ -35,6 +35,6 @@ fun PhoneReportMeResponse.toDomainEntity(): PhoneReportMeDomainEntity {
 
 fun PhoneReportMeData.toDomainEntity(): PhoneReportMeDataDomainEntity {
     return PhoneReportMeDataDomainEntity(
-        content = this.content?.toDomainEntity() ?: PhoneReportItemDomainEntity()
+        content = this.content?.toDomainEntity()
     )
 }

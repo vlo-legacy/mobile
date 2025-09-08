@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface FavoriteContactDAO {
     
-    @Query("SELECT * FROM favorite_contacts ORDER BY orderIndex ASC, name ASC")
-    fun getAllFavoriteContacts(): Flow<List<FavoriteContactEntity>>
-    
+//    @Query("SELECT * FROM favorite_contacts ORDER BY orderIndex ASC, name ASC")
+//    fun getAllFavoriteContacts(): Flow<List<FavoriteContactEntity>>
+//
     @Query("SELECT * FROM favorite_contacts WHERE starred = 1 ORDER BY orderIndex ASC, name ASC")
     fun getStarredFavoriteContacts(): Flow<List<FavoriteContactEntity>>
     
@@ -25,8 +25,8 @@ interface FavoriteContactDAO {
     @Query("SELECT COUNT(*) FROM favorite_contacts")
     suspend fun getFavoriteContactCount(): Int
     
-    @Query("SELECT COUNT(*) FROM favorite_contacts WHERE starred = 1")
-    suspend fun getStarredFavoriteContactCount(): Int
+//    @Query("SELECT COUNT(*) FROM favorite_contacts WHERE starred = 1")
+//    suspend fun getStarredFavoriteContactCount(): Int
     
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFavoriteContact(favoriteContact: FavoriteContactEntity)
@@ -37,19 +37,19 @@ interface FavoriteContactDAO {
     @Update
     suspend fun updateFavoriteContact(favoriteContact: FavoriteContactEntity)
     
-    @Query("UPDATE favorite_contacts SET starred = :starred WHERE id = :id")
-    suspend fun updateStarredStatus(id: String, starred: Int)
-    
+//    @Query("UPDATE favorite_contacts SET starred = :starred WHERE id = :id")
+//    suspend fun updateStarredStatus(id: String, starred: Int)
+//
     @Query("UPDATE favorite_contacts SET orderIndex = :orderIndex WHERE id = :id")
     suspend fun updateOrderIndex(id: String, orderIndex: Int)
     
-    @Query("UPDATE favorite_contacts SET orderIndex = CASE " +
-           "WHEN id = :movedId THEN :newIndex " +
-           "WHEN orderIndex >= :newIndex AND orderIndex < :oldIndex THEN orderIndex + 1 " +
-           "WHEN orderIndex <= :newIndex AND orderIndex > :oldIndex THEN orderIndex - 1 " +
-           "ELSE orderIndex END " +
-           "WHERE orderIndex BETWEEN :minIndex AND :maxIndex")
-    suspend fun reorderContacts(movedId: String, oldIndex: Int, newIndex: Int, minIndex: Int, maxIndex: Int)
+//    @Query("UPDATE favorite_contacts SET orderIndex = CASE " +
+//           "WHEN id = :movedId THEN :newIndex " +
+//           "WHEN orderIndex >= :newIndex AND orderIndex < :oldIndex THEN orderIndex + 1 " +
+//           "WHEN orderIndex <= :newIndex AND orderIndex > :oldIndex THEN orderIndex - 1 " +
+//           "ELSE orderIndex END " +
+//           "WHERE orderIndex BETWEEN :minIndex AND :maxIndex")
+//    suspend fun reorderContacts(movedId: String, oldIndex: Int, newIndex: Int, minIndex: Int, maxIndex: Int)
     
     @Delete
     suspend fun deleteFavoriteContact(favoriteContact: FavoriteContactEntity)

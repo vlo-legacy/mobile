@@ -14,6 +14,11 @@ class BlockedContactManager(
     private val context: Context,
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase
 ) {
+    suspend fun isPhoneInBlock(phone: String): Boolean{
+        // Chuẩn hóa số điện thoại trước khi kiểm tra để khớp với format trong database
+        val standardizedPhone = phone.toStandardPhoneNumber()
+        return getBlockedContactsUseCase.isPhoneBlocked(standardizedPhone)
+    }
     /**
      * Fetch blocked contacts từ server và lưu vào local DB
      */
@@ -136,12 +141,16 @@ class BlockedContactManager(
             try {
                 onLoading()
 
-                getBlockedContactsUseCase.removeBlockedContact(phone).onSuccess { response ->
-                    Log.d("BlockedContactManager", "Successfully removed blocked contact: $phone")
+                // Chuẩn hóa số điện thoại trước khi xóa để khớp với format trong database
+                val standardizedPhone = phone.toStandardPhoneNumber()
+                Log.d("BlockedContactManager", "Removing blocked contact with standardized phone: $standardizedPhone (original: $phone)")
+
+                getBlockedContactsUseCase.removeBlockedContact(standardizedPhone).onSuccess { response ->
+                    Log.d("BlockedContactManager", "Successfully removed blocked contact: $standardizedPhone")
                     // UI sẽ tự động cập nhật qua Flow observer
                     onSuccess()
                 }.onError { ex ->
-                    Log.e("BlockedContactManager", "Failed to remove blocked contact: $phone", ex)
+                    Log.e("BlockedContactManager", "Failed to remove blocked contact: $standardizedPhone", ex)
                     onError("Lỗi: ${ex.message ?: "Không thể bỏ chặn số điện thoại"}")
                 }
             } catch (e: Exception) {

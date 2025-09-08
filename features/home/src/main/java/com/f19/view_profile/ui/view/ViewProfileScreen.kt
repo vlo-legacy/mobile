@@ -87,6 +87,7 @@ import com.f19.view_profile.ui.view.components.ProfileActionButton
 import com.f19.view_profile.ui.view.components.RemoveSpamDialog
 import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
 import androidx.compose.ui.graphics.ColorFilter
+import com.f19.call.extensions.orDots
 import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -455,7 +456,7 @@ fun ViewProfileScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = phoneNumber,
+                                            text = (if(state.dataViewProfile?.name?.isNotEmpty() ?: "".isNotEmpty()) {state.dataViewProfile?.name}else{phoneNumber}).toString(),
                                             style = TextStyle(
                                                 fontSize = 24.sp,
                                                 lineHeight = 36.sp,
@@ -547,14 +548,14 @@ fun ViewProfileScreen(
                                         )
                                         ProfileActionButton(
                                             R.drawable.ic_flag,
-                                            when (type) {
-                                                0, 1 -> "Báo Cáo"
-                                                2, 3, 4 -> "Gỡ spam"
+                                            when (state.userHaveReported) {
+                                                false -> "Báo Cáo"
+                                                true -> "Gỡ spam"
                                                 else -> "Báo Cáo"
                                             },
                                             {
-                                                when (type) {
-                                                    0, 1 -> {
+                                                when (state.userHaveReported) {
+                                                    false -> {
                                                         navController.navigate(
                                                             Destination.ReportPhone.withArgs(
                                                                 phoneNumber
@@ -562,8 +563,11 @@ fun ViewProfileScreen(
                                                         )
                                                     }
 
-                                                    2, 3, 4 -> {
+                                                    true -> {
                                                         showRemoveSpamDialog = true
+                                                    }
+                                                    else -> {
+
                                                     }
                                                 }
                                             },
@@ -613,23 +617,22 @@ fun ViewProfileScreen(
                                         DetailItem(
                                             icon = R.drawable.ic_phone_profile,
                                             label = "Số điện thoại",
-                                            value = state.dataViewProfile?.phoneNumber
-                                                ?: phoneNumber,
+                                            value = phoneNumber,
                                         )
                                         DetailItem(
                                             icon = R.drawable.calendar,
                                             label = "Ngày tháng Năm sinh",
-                                            value = state.dataViewProfile?.birthDate ?: "..."
+                                            value = state.dataViewProfile?.birthDate.orDots()
                                         )
                                         DetailItem(
                                             icon = R.drawable.ic_briefcase,
                                             label = "Nghề nghiệp",
-                                            value = state.dataViewProfile?.position ?: "..."
+                                            value = state.dataViewProfile?.position.orDots()
                                         )
                                         DetailItem(
                                             icon = R.drawable.ic_building,
                                             label = "Cơ quan",
-                                            value = state.dataViewProfile?.companyName ?: "..."
+                                            value = state.dataViewProfile?.companyName.orDots()
                                         )
 //                                DetailItem(
 //                                    icon = R.drawable.ic_loaction_profile,
@@ -639,12 +642,12 @@ fun ViewProfileScreen(
                                         DetailItem(
                                             icon = R.drawable.ic_house,
                                             label = "Nơi ở hiện nay",
-                                            value = state.dataViewProfile?.address ?: "..."
+                                            value = state.dataViewProfile?.address.orDots()
                                         )
                                         DetailItem(
                                             icon = R.drawable.ic_user_edit,
                                             label = "Giới thiệu bản thân",
-                                            value = state.dataViewProfile?.description ?: "..."
+                                            value = state.dataViewProfile?.description.orDots()
                                         )
                                         HorizontalDivider(
                                             modifier = Modifier

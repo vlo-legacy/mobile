@@ -1,8 +1,13 @@
 package com.f19.report_phone.ui.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.helpers.ViewProfileManager
+import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
+import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.CreatePhoneReportUseCase
+import com.f19.domain.usecase.contact.impl.GetMyPhoneReportUseCase
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.enum.AnnoyanceCode
@@ -11,6 +16,7 @@ import com.f19.model.request.CreatePhoneReportRequest
 import com.f19.report_phone.ui.event.ReportPhoneEvent
 import com.f19.report_phone.ui.state.ReportPhoneState
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,11 +25,22 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 @HiltViewModel
 class ReportPhoneViewModel @Inject constructor(
-    private val createPhoneReportUseCase: CreatePhoneReportUseCase
+    private val createPhoneReportUseCase: CreatePhoneReportUseCase,
+    @ApplicationContext private val context: Context,
+    private val viewProfileUseCase: ViewProfileUseCase,
+    private val getGivenNameUseCase: GetGivenNameUseCase,
+    private val getMyPhoneReportUseCase: GetMyPhoneReportUseCase
 ) : ViewModel() {
     
     private val _state = MutableStateFlow(ReportPhoneState())
     val state: StateFlow<ReportPhoneState> = _state.asStateFlow()
+    
+    private val viewProfileManager = ViewProfileManager(
+        context = context,
+        viewProfileUseCase = viewProfileUseCase,
+        getGivenNameUseCase = getGivenNameUseCase,
+        getMyPhoneReportUseCase = getMyPhoneReportUseCase
+    )
     
     fun onEvent(event: ReportPhoneEvent) {
         when (event) {
@@ -87,13 +104,22 @@ class ReportPhoneViewModel @Inject constructor(
                 
                 result
                     .onSuccess {
-                            _state.update {
-                                it.copy(
-                                    isLoading = false,
-                                    isSuccess = true,
-                                )
-                            }
-
+                        // Cập nhật userHaveReported status sau khi báo cáo thành công
+                        viewProfileManager.createUserHaveReported(
+                            phone = state.value.phoneNumber,
+                            coroutineScope = viewModelScope
+                        ) { userHaveReported ->
+                            // Log để debug
+                            android.util.Log.d("ReportPhoneViewModel", "Updated userHaveReported status: $userHaveReported for phone: ${state.value.phoneNumber}")
+                        }
+                        
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                isSuccess = true,
+                                success = "Báo cáo thành công"
+                            )
+                        }
                     }
                     .onError{ exception ->
                         _state.update { 

@@ -12,8 +12,8 @@ data class FavoriteContactEntity(
     val phoneNumber: String,
     val photoUri: String?,
     val starred: Int,
-    val lookupKey: String?,
-    val contactId: Long,
+//    val lookupKey: String?,
+//    val contactId: Long,
     val lastUpdated: Long = System.currentTimeMillis(),
     val orderIndex: Int = 0
 ) {
@@ -24,8 +24,6 @@ data class FavoriteContactEntity(
             phoneNumbers = phoneNumber,
             photoUri = photoUri,
             starred = starred,
-            lookupKey = lookupKey,
-            contactId = contactId
         )
     }
 
@@ -37,8 +35,6 @@ data class FavoriteContactEntity(
                 phoneNumber = contactLocal.phoneNumbers,
                 photoUri = contactLocal.photoUri,
                 starred = contactLocal.starred,
-                lookupKey = contactLocal.lookupKey,
-                contactId = contactLocal.contactId,
                 orderIndex = orderIndex
             )
         }

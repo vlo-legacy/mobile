@@ -5,6 +5,7 @@ import com.f19.model.request.BlockBySerialPhoneNumberRequest
 import com.f19.model.request.BlockCountriesRequest
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberResponse
+import com.f19.model.response.GetGivenNameResponse
 import com.f19.model.response.GetProfileByUserIdResponse
 import com.f19.model.response.GetServerPublicKeyResponse
 import com.f19.model.response.GetSpamListResponse
@@ -62,4 +63,9 @@ interface CallApi {
     suspend fun deleteBlockBySerialPhoneNumber(
         @Path("serialId") serialId: String,
     ): Resource<Unit>
+
+    @GET("v1/contacts/get-given-name/{phoneNumber}")
+    suspend fun getGivenName(
+        @Path("phoneNumber") phoneNumber: String,
+    ): Resource<GetGivenNameResponse>
 }

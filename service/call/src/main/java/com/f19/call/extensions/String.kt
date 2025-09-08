@@ -439,3 +439,7 @@ fun String.isValidPhoneNumber(): Boolean {
     }
     return withoutLeadingZero.length >= 9 && withoutLeadingZero.length <= 10
 }
+
+fun String?.orDots(): String {
+    return if (this.isNullOrBlank()) "..." else this
+}

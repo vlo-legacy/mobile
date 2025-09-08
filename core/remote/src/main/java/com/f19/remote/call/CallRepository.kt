@@ -4,6 +4,7 @@ import com.f19.model.SerialType
 import com.f19.model.common.Resource
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberDomainEntity
+import com.f19.model.response.GetGivenNameDomainEntity
 import com.f19.model.response.ProfileByUserIdDomainEntity
 import com.f19.model.response.ServerPublicKeyDomainEntity
 import com.f19.model.response.SpamListDomainEntity
@@ -34,4 +35,6 @@ interface CallRepository {
     suspend fun deleteBlockBySerialPhoneNumber(serialId: String): Resource<Unit>
 
     suspend fun getProfileByUserId(userId: String): Resource<ProfileByUserIdDomainEntity>
+
+    suspend fun getGivenName(phoneNumber: String): Resource<GetGivenNameDomainEntity>
 }

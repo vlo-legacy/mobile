@@ -5,13 +5,13 @@ import kotlinx.coroutines.flow.Flow
 
 interface FavoriteContactLocalRepository {
     // Query operations
-    suspend fun getAllFavoriteContacts(): Flow<List<ContactLocal>>
+//    suspend fun getAllFavoriteContacts(): Flow<List<ContactLocal>>
     suspend fun getStarredFavoriteContacts(): Flow<List<ContactLocal>>
     suspend fun getFavoriteContactById(id: String): ContactLocal?
     suspend fun getFavoriteContactByPhone(phoneNumber: String): ContactLocal?
     suspend fun isPhoneNumberInFavorites(phoneNumber: String): Boolean
     suspend fun getFavoriteContactCount(): Int
-    suspend fun getStarredFavoriteContactCount(): Int
+//    suspend fun getStarredFavoriteContactCount(): Int
     suspend fun getLastUpdatedTime(): Long?
     
     // Insert operations
@@ -20,8 +20,8 @@ interface FavoriteContactLocalRepository {
     
     // Update operations
     suspend fun updateFavoriteContact(contactLocal: ContactLocal)
-    suspend fun updateStarredStatus(id: String, starred: Int)
-    suspend fun updateOrderIndex(id: String, orderIndex: Int)
+//    suspend fun updateStarredStatus(id: String, starred: Int)
+//    suspend fun updateOrderIndex(id: String, orderIndex: Int)
     suspend fun reorderFavoriteContacts(contactIds: List<String>)
     
     // Delete operations

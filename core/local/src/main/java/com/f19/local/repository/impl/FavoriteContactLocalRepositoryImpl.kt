@@ -20,12 +20,12 @@ class FavoriteContactLocalRepositoryImpl @Inject constructor(
     private val FIRST_TIME_SETUP_KEY = "first_time_setup_complete"
     
     // Query operations
-    override suspend fun getAllFavoriteContacts(): Flow<List<ContactLocal>> {
-        return favoriteContactDAO.getAllFavoriteContacts().map { entities ->
-            entities.map { it.toContact() }
-        }
-    }
-    
+//    override suspend fun getAllFavoriteContacts(): Flow<List<ContactLocal>> {
+//        return favoriteContactDAO.getAllFavoriteContacts().map { entities ->
+//            entities.map { it.toContact() }
+//        }
+//    }
+//
     override suspend fun getStarredFavoriteContacts(): Flow<List<ContactLocal>> {
         return favoriteContactDAO.getStarredFavoriteContacts().map { entities ->
             entities.map { it.toContact() }
@@ -47,10 +47,14 @@ class FavoriteContactLocalRepositoryImpl @Inject constructor(
     override suspend fun getFavoriteContactCount(): Int {
         return favoriteContactDAO.getFavoriteContactCount()
     }
-    
-    override suspend fun getStarredFavoriteContactCount(): Int {
-        return favoriteContactDAO.getStarredFavoriteContactCount()
-    }
+
+//    override suspend fun getStarredFavoriteContactCount(): Int {
+//        TODO("Not yet implemented")
+//    }
+
+//    override suspend fun getStarredFavoriteContactCount(): Int {
+//        return favoriteContactDAO.getStarredFavoriteContactCount()
+//    }
     
     override suspend fun getLastUpdatedTime(): Long? {
         return favoriteContactDAO.getLastUpdatedTime()
@@ -70,14 +74,14 @@ class FavoriteContactLocalRepositoryImpl @Inject constructor(
         favoriteContactDAO.updateFavoriteContact(contactLocal.toEntity())
     }
     
-    override suspend fun updateStarredStatus(id: String, starred: Int) {
-        favoriteContactDAO.updateStarredStatus(id, starred)
-    }
-    
-    override suspend fun updateOrderIndex(id: String, orderIndex: Int) {
-        favoriteContactDAO.updateOrderIndex(id, orderIndex)
-    }
-    
+//    override suspend fun updateStarredStatus(id: String, starred: Int) {
+//        favoriteContactDAO.updateStarredStatus(id, starred)
+//    }
+//
+//    override suspend fun updateOrderIndex(id: String, orderIndex: Int) {
+//        favoriteContactDAO.updateOrderIndex(id, orderIndex)
+//    }
+//
     override suspend fun reorderFavoriteContacts(contactIds: List<String>) {
         contactIds.forEachIndexed { index, contactId ->
             favoriteContactDAO.updateOrderIndex(contactId, index)

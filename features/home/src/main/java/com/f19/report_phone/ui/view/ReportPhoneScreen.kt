@@ -1,6 +1,7 @@
 package com.f19.report_phone.ui.view
 
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -61,6 +62,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +75,7 @@ import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.textfield.LTextField
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.report_phone.ui.event.ReportPhoneEvent
 import com.f19.report_phone.ui.viewmodel.ReportPhoneViewModel
 import com.f19.resource.R
@@ -86,6 +89,7 @@ fun ReportPhoneScreen(
     viewModel: ReportPhoneViewModel,
     snackbarViewModel: AppSnackbarViewModel,
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsState()
 
     val interactionSource = remember { MutableInteractionSource() }
@@ -128,18 +132,20 @@ fun ReportPhoneScreen(
 
     LaunchedEffect(key1 = successMessage) {
         successMessage?.let { success ->
-            snackbarViewModel.showSuccess(
-                message = success,
-            )
+//            snackbarViewModel.showSuccess(
+//                message = success,
+//            )
+            Toast.makeText(context, success, Toast.LENGTH_SHORT).show()
             viewModel.clearMessage()
         }
     }
 
     LaunchedEffect(key1 = errorMessage) {
         errorMessage?.let { errMsg ->
-            snackbarViewModel.showError(
-                message = errMsg,
-            )
+//            snackbarViewModel.showError(
+//                message = errMsg,
+//            )
+            Toast.makeText(context, errMsg, Toast.LENGTH_SHORT).show()
             viewModel.clearMessage()
         }
     }
@@ -168,6 +174,7 @@ fun ReportPhoneScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
+                    .outsideClickHideKeyboard()
                     .padding(paddingValues)
                     .imePadding()
                     .padding(horizontal = 16.dp),

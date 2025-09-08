@@ -338,8 +338,8 @@ class SearchPhoneDetailViewModel @Inject constructor(
                         phoneNumbers = response.data?.phone?.toStandardPhoneNumberWithPlus().toString(),
                         photoUri = null,
                         starred = 1,
-                        lookupKey = null,
-                        contactId = 0
+//                        lookupKey = null,
+//                        contactId = 0
                     )
 
                     // Refresh danh sách favorite contacts từ local DB

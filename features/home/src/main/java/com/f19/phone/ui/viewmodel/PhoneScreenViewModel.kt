@@ -111,6 +111,7 @@ class PhoneScreenViewModel @Inject constructor(
         initializeFavoriteContacts()
         fetchBlockedContactsVlo()
         setupBlockedContactsObserver()
+        setupFavoriteContactsObserver()
 
         // Khởi tạo đồng bộ danh bạ
         initializeContactsSync()
@@ -387,6 +388,48 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Thiết lập observer để lắng nghe thay đổi favorite contacts từ database
+     * UI sẽ tự động cập nhật khi có thay đổi trong danh sách yêu thích
+     */
+    private fun setupFavoriteContactsObserver() {
+        viewModelScope.launch {
+            try {
+                // Lấy Flow từ FavoriteContactManager để lắng nghe thay đổi
+                favoriteContactManager.observeFavoriteContacts().collectLatest { favoriteContacts ->
+                    Log.d(
+                        "setupFavoriteContactsObserver",
+                        "Favorite contacts database changed: ${favoriteContacts.size} contacts"
+                    )
+                    
+                    // Cập nhật UI state
+                    _uiState.update {
+                        it.copy(favoriteCalls = favoriteContacts)
+                    }
+                    
+                    // Cập nhật dragFavoriteList cho drag & drop
+                    dragFavoriteList = favoriteContacts.mapIndexed { index, contact ->
+                        ItemData(
+                            title = contact.name,
+                            key = "id${contact.id}",
+                            photoUri = contact.photoUri ?: "",
+                            isLocked = false,
+                            phoneNum = contact.phoneNumbers
+                        )
+                    }
+                    
+                    // Cập nhật _favoriteContacts list
+                    _favoriteContacts.clear()
+                    _favoriteContacts.addAll(favoriteContacts)
+                    
+                    Log.d("setupFavoriteContactsObserver", "Updated favorite contacts UI state")
+                }
+            } catch (e: Exception) {
+                Log.e("setupFavoriteContactsObserver", "Error observing favorite contacts", e)
+            }
+        }
+    }
+
     fun blockSelected() {
         _uiState.value.recentCallsToBlock.forEach { recentCall ->
 
@@ -443,16 +486,12 @@ class PhoneScreenViewModel @Inject constructor(
      * Khởi tạo favorite contacts theo logic:
      * - Lần đầu: Lưu FavoriteContact vào DB local, check server có data không, nếu không có thì đồng bộ lên server
      * - Những lần sau: Lấy FavoriteContact từ local DB để đọc
+     * 
+     * Lưu ý: Flow observer sẽ tự động cập nhật UI khi có thay đổi trong database
      */
     fun initializeFavoriteContacts() {
         favoriteContactManager.initializeFavoriteContacts(coroutineScope = viewModelScope)
-        viewModelScope.launch {
-            var favoriteContact = favoriteContactManager.loadFavoriteContactsFromLocalDB()
-            _uiState.update { it.copy(favoriteCalls = favoriteContact) }
-            dragFavoriteList = listContactToItemData()
-            _favoriteContacts.clear()
-            _favoriteContacts.addAll(favoriteContact)
-        }
+        // Flow observer sẽ tự động cập nhật UI state, không cần load thủ công
     }
 
     /**

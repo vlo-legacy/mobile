@@ -20,7 +20,8 @@ data class ViewProfileScreenState(
     val showCallUiHandle: Boolean = false,
     val simAccounts: List<SIMInfo> = emptyList(),
     val reportCount: Int = 0,
-    val dataInContact:ContactInfo?=null
+    val dataInContact:ContactInfo?=null,
+    val userHaveReported: Boolean? = false
 )
 
 enum class ProfileType(val code: Int) {

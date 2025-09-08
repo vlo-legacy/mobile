@@ -136,8 +136,8 @@ class ContactToFavouriteViewModel @Inject constructor(
                         phoneNumbers = response.data.phone.toStandardPhoneNumberWithPlus(),
                         photoUri = contact.photoUri,
                         starred = 1,
-                        lookupKey = "db local",
-                        contactId = contact.contactId.toLong()
+//                        lookupKey = "db local",
+//                        contactId = contact.contactId.toLong()
                     )
 
                     // Lưu vào local database
