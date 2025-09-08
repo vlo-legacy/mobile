@@ -2,14 +2,11 @@ package com.f19.contacts.ui.viewmodel
 
 import android.content.Context
 import android.util.Log
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.hasContactsPermissions
-import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.ContactsHelper
@@ -19,8 +16,10 @@ import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.RecentCall
 import com.f19.contacts.ui.state.ContactsScreenState
 import com.f19.contacts.ui.state.Seg
-import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.local.repository.ProfileLocalRepository
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
 import com.f19.model.response.GetBlockedContactsResponse
@@ -162,11 +161,11 @@ class ContactsScreenViewModel @Inject constructor(
 
     private suspend fun loadBlockedContactsFromAPIAndSaveToDB() {
         try {
-            getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
+            getBlockedContactsUseCase.execute().onSuccess { response ->
                 Log.d("fetchBlockedContactsVlo", "API call successful: ${response.data.content.size} contacts")
                 // Dữ liệu sẽ được cập nhật tự động qua Flow observer sau khi lưu vào DB
                 _uiState.update { it.copy(isLoading = false) }
-            }.onFailure { ex ->
+            }.onError { ex ->
                 Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts from API", ex)
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -233,7 +232,7 @@ class ContactsScreenViewModel @Inject constructor(
                             unblockSuccess = !it.unblockSuccess  // Trigger UI update
                         )
                     }
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("removeBlockedContact", "Failed to remove blocked contact: $phone", ex)
                     _uiState.update { it.copy(isLoading = false) }
                 }
@@ -324,7 +323,7 @@ class ContactsScreenViewModel @Inject constructor(
                             blockSuccess = !it.blockSuccess  // Trigger UI update
                         )
                     }
-                }.onFailure { ex ->
+                }.onError { ex ->
                     Log.e("createBlockedContact", "Failed to create blocked contact", ex)
                     _uiState.update { it.copy(isLoading = false) }
                 }

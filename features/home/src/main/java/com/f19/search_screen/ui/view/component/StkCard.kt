@@ -29,21 +29,21 @@ import coil.request.ImageRequest
 import com.f19.call.model.contacts.Contact
 import com.f19.designsystem.components.encode.decodeUrl
 import com.f19.designsystem.constants.AppConstants.BackEndUrl
-import com.f19.model.response.BankAccountInfo
+import com.f19.model.response.SearchBankAccountDomainEntity
 import fzPoppins
 
 @Composable
-fun StkCard(onDetail: (String) -> Unit, bankAccount: BankAccountInfo) {
+fun StkCard(onDetail: (String) -> Unit, bankAccount: SearchBankAccountDomainEntity.BankAccountInfoDomainEntity) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(64.dp).clickable{onDetail(bankAccount.number ?: "")},
+            .height(64.dp).clickable{onDetail(bankAccount.number)},
     ){
         Column {
             Row(){
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data("$BackEndUrl${decodeUrl("/v1/file?filePath=bank/tcb.png")}")
+                        .data(bankAccount.bank_image_url)
                         .crossfade(true)
                         .build(),
                     contentDescription = "Ngân hàng",

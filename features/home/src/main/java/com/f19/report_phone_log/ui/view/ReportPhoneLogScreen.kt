@@ -51,6 +51,7 @@ import com.f19.report_phone_log.ui.state.Seg
 import com.f19.model.enum.AnnoyanceCode
 import com.f19.model.enum.ReportType
 import com.f19.model.response.PhoneReportItem
+import com.f19.model.response.PhoneReportItemDomainEntity
 import com.f19.report_phone.ui.event.ReportPhoneEvent
 import java.text.SimpleDateFormat
 import java.util.*
@@ -228,11 +229,11 @@ fun ReportPhoneLogScreen(
 
 @Composable
 fun ReportItemRow(
-    report: PhoneReportItem,
+    report: PhoneReportItemDomainEntity,
     emotions: List<Pair<String, Int>>,
     disturbanceTypes: List<Pair<String, Int>>
 ) {
-    val emotionIcon = when (report.annoyanceCode?.toAnnoyanceCode()) {
+    val emotionIcon = when (report.annoyanceCode.toAnnoyanceCode()) {
         AnnoyanceCode.NOT_DESIRED -> R.drawable.ic_spam_lv1
         AnnoyanceCode.TIRED -> R.drawable.ic_spam_lv2
         AnnoyanceCode.ANNOYING -> R.drawable.ic_spam_lv3

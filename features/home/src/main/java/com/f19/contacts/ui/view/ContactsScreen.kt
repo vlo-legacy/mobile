@@ -168,7 +168,7 @@ fun ContactsScreen(
                 onClick = {
                     when (selectedSeg) {
                         Seg.BLOCK_CONTACT -> navController.navigate(Destination.BlockPhoneVlo.path)
-                        Seg.MY_CONTACT -> navController.navigate(Destination.AddContact.withArgs("",)
+                        Seg.MY_CONTACT -> navController.navigate(Destination.AddContact.withArgs("","false")
                         )
                     }
 

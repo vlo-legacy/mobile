@@ -10,7 +10,20 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -20,8 +33,29 @@ import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,7 +84,7 @@ import com.f19.designsystem.constants.AppConstants.BackEndUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
 import com.f19.general_setting.black_list_account_number.ui.viewmodel.BlackListViewModel
-import com.f19.model.response.AccountBlocked
+import com.f19.model.response.AccountBlockedDomain
 import com.f19.resource.R
 import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
@@ -64,7 +98,7 @@ fun BlackListScreen(
     viewModel: BlackListViewModel
 ) {
     val state by viewModel.state.collectAsState()
-    var showDialog by remember { mutableStateOf<AccountBlocked?>(null) }
+    var showDialog by remember { mutableStateOf<AccountBlockedDomain?>(null) }
     val swipeRefreshState = rememberSwipeRefreshState(isRefreshing = state.isLoading)
     val lazyListState = rememberLazyListState()
     val context = LocalContext.current
@@ -261,7 +295,7 @@ fun BlackListScreen(
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun CustomSwipeToDismissItem(
-    account: AccountBlocked,
+    account: AccountBlockedDomain,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
     navController: NavController,

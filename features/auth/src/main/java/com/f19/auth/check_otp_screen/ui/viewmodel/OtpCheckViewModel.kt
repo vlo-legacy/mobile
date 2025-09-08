@@ -6,11 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.f19.auth.check_otp_screen.ui.event.OtpCheckScreenEvent
 import com.f19.auth.check_otp_screen.ui.state.OtpCheckScreenState
 import com.f19.common.utils.OryMessage
-import com.f19.common.utils.OryMessage.OTP_WRONG
-import com.f19.common.utils.OryMessage.SENT_CODE_SUCCESS_LOGIN
-import com.f19.domain.di.ErrorMessages
-import com.f19.domain.usecase.user.SubmitLoginFlowUseCase
-import com.f19.domain.usecase.user.UpdateRegistrationFlowUseCase
+import com.f19.domain.usecase.user.impl.SubmitLoginFlowUseCase
+import com.f19.domain.usecase.user.impl.UpdateRegistrationFlowUseCase
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -106,18 +105,13 @@ class OtpCheckViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     checkOtpLoginResponse = resp,
-                                    error = when {
-                                        resp.code == 200 -> null
-                                        else -> OryMessage.getErrorMessage(resp.id ?: 0.0)// Hoặc null nếu muốn
-                                    },
+                                    error =  null,
                                     successMessage = "Thânh công"
                                 )
                             }
-                            if (resp.code == 200) {
-                                onSuccess() // Gọi callback để điều hướng
-                            }
+                            onSuccess()
                         }
-                        .onFailure { err ->
+                        .onError { err ->
                             _state.update {
                                 it.copy(
                                     isLoading = false,
@@ -144,13 +138,10 @@ class OtpCheckViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     checkOtpResponse = response,
-                                    error = OryMessage.getErrorMessage(response.id ?: 0.0),
-                                    successMessage = if (response.id == 400135.0)  "Thành công" else null
+                                    successMessage = if (response.ui.messages[0].id == 400135)  "Thành công" else null
                                 )
                             }
-                            if (response.code == 200) {
-                                onSuccess() // Gọi callback để điều hướng
-                            }
+                            onSuccess()
                         }
                         .onFailure { err ->
                             Log.e("CheckPhoneVM", "Submit login failed", err)
@@ -178,19 +169,19 @@ class OtpCheckViewModel @Inject constructor(
     fun resendOtp(phoneNumber: String, step: String, flow: String?, onSuccess: (Boolean) -> Unit) {
         when (step) {
             "LOGIN" -> {
-                        viewModelScope.launch {
-                            val submitLoginRequest = SubmitLoginRequest(
-                                csrf_token = "",
-                                method = "code",
-                                identifier = phoneNumber,
-                                code = "",
-                                transient_payload = emptyMap(),
-                                flow = flow?:"",
-                                resend = "code"
-                            )
-                            submitLoginFlowUseCase.execute(submitLoginRequest)
+                viewModelScope.launch {
+                    val submitLoginRequest = SubmitLoginRequest(
+                        csrf_token = "",
+                        method = "code",
+                        identifier = phoneNumber,
+                        code =  "",
+                        transient_payload = emptyMap(),
+                        flow = flow?:"",
+                        resend = "code"
+                    )
+                    submitLoginFlowUseCase.execute(submitLoginRequest)
                 .onSuccess { resp ->
-                    if (resp.id ==1010014.0) {
+                    if (resp.id ==1010014) {
                         _state.update {
                             it.copy(
                                 isLoading = false,
@@ -210,7 +201,7 @@ class OtpCheckViewModel @Inject constructor(
                         onSuccess(false)
                     }
                 }
-                .onFailure { err ->
+                .onError { err ->
                     _state.update {
                         it.copy(
                             isLoading = false,
@@ -244,7 +235,7 @@ class OtpCheckViewModel @Inject constructor(
                     )
                     updateRegistrationFlowUseCase.execute(updateRegistrationFlowRequest)
                         .onSuccess { resp ->
-                            if (resp.id==1040005.0) {
+                            if (resp.ui.messages[0].id==1040005) {
                                 _state.update {
                                     it.copy(
                                         isLoading = false,

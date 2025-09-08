@@ -14,25 +14,32 @@ fun NavGraphBuilder.addContact(
     snackbarViewModel: AppSnackbarViewModel,
 ) {
     composable(
-        route = Destination.AddContact.withArgsFormat(Destination.AddContact.phoneNumber),
+        route = Destination.AddContact.withArgsFormat(Destination.AddContact.phoneNumber,Destination.AddContact.fromDialog),
         arguments = listOf(
             navArgument(Destination.AddContact.phoneNumber) {
                 type = NavType.StringType
                 nullable = false
             },
+            navArgument(Destination.AddContact.fromDialog) {
+                type = NavType.BoolType
+                nullable = false  // BoolType không cho phép nullable
+                defaultValue = false
+            }
         ),
         deepLinks = listOf(
             navDeepLink {
                 uriPattern =
-                    "vlo_app://${Destination.AddContact.path}/{${Destination.AddContact.phoneNumber}}"
+                    "vlo_app://${Destination.AddContact.path}/{${Destination.AddContact.phoneNumber}}/{${Destination.AddContact.fromDialog}}"
             }
         ),
     ) { backStackEntry ->
         val phoneNumber =
-            backStackEntry.arguments?.getString(Destination.ReportPhoneLog.phoneNumber) ?: ""
+            backStackEntry.arguments?.getString(Destination.AddContact.phoneNumber) ?: ""
+        val fromDialog = backStackEntry.arguments?.getBoolean(Destination.AddContact.fromDialog) ?: false
         AddContactRouter(
             phoneNumber=phoneNumber,
-            navController = navController, 
+            navController = navController,
+            fromDialog = fromDialog,
             snackbarViewModel = snackbarViewModel,
         )
     }

@@ -29,6 +29,7 @@ import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
 import com.f19.designsystem.components.card.InfoListItem
 import com.f19.model.response.HotlineInfo
+import com.f19.model.response.SearchHotlineDomainEntity
 import com.f19.resource.R
 import com.f19.search_hotline_detail.ui.viewmodel.SearchHotlineDetailViewModel
 import fzPoppins
@@ -38,7 +39,7 @@ import fzPoppins
 fun SearchHotlineDetailScreen(
     navController: NavController,
     viewModel: SearchHotlineDetailViewModel,
-    hotlineInfo:HotlineInfo?
+    hotlineInfo: SearchHotlineDomainEntity.HotlineInfoDomainEntity?
 ) {
     LaunchedEffect(hotlineInfo) {
         viewModel.init(hotlineInfo)

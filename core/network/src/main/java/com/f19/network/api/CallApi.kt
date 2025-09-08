@@ -1,13 +1,10 @@
 package com.f19.network.api
 
+import com.f19.model.common.Resource
 import com.f19.model.request.BlockBySerialPhoneNumberRequest
 import com.f19.model.request.BlockCountriesRequest
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberResponse
-import com.f19.model.response.BlockCountriesResponse
-import com.f19.model.response.DeleteBlockBySerialPhoneNumberResponse
-import com.f19.model.response.DeleteBlockCountriesResponse
-import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.model.response.GetProfileByUserIdResponse
 import com.f19.model.response.GetServerPublicKeyResponse
 import com.f19.model.response.GetSpamListResponse
@@ -23,8 +20,8 @@ interface CallApi {
 
     @POST("v1/key-exchange/server-public-key")
     suspend fun getServerPublicKey(
-        @Body body: GetServerPublicKeyRequest
-    ): GetServerPublicKeyResponse
+        @Body body: GetServerPublicKeyRequest,
+    ): Resource<GetServerPublicKeyResponse>
 
     @GET("v1/spam-list/hmac")
     suspend fun getSpamList(
@@ -32,37 +29,37 @@ interface CallApi {
         @Query("appVersion") appVersion: String,
         @Query("protectionLevel") protectionLevel: String,
         @Query("page") page: Int,
-        @Query("size") size: Int
-    ): GetSpamListResponse
+        @Query("size") size: Int,
+    ): Resource<GetSpamListResponse>
 
     @GET("/v1/profiles/{phoneNumber}")
     suspend fun viewProfile(
         @Path("phoneNumber") phoneNumber: String,
-        @Query("view") size: Boolean
-    ): ViewProfileResponse
+        @Query("view") size: Boolean,
+    ): Resource<ViewProfileResponse>
 
     @POST("v1/block-by-serial-phone-number")
     suspend fun blockBySerialPhoneNumber(
-        @Body request: BlockBySerialPhoneNumberRequest
-    ): BlockBySerialPhoneNumberResponse
+        @Body request: BlockBySerialPhoneNumberRequest,
+    ): Resource<BlockBySerialPhoneNumberResponse>
 
     @POST("v1/block-countries")
     suspend fun blockCountries(
-        @Body request: BlockCountriesRequest
-    ): BlockCountriesResponse
+        @Body request: BlockCountriesRequest,
+    ): Resource<Unit>
 
     @GET("v1/profiles/by-user-id")
     suspend fun getProfileByUserId(
-        @Query("userId") userId: String
-    ): GetProfileByUserIdResponse
+        @Query("userId") userId: String,
+    ): Resource<GetProfileByUserIdResponse>
 
     @DELETE("v1/block-countries/{countryCode}")
     suspend fun deleteBlockCountries(
-        @Path("countryCode") countryCode: String
-    ): DeleteBlockCountriesResponse
+        @Path("countryCode") countryCode: String,
+    ): Resource<Unit>
 
     @DELETE("v1/block-by-serial-phone-number/{serialId}")
     suspend fun deleteBlockBySerialPhoneNumber(
-        @Path("serialId") serialId: String
-    ): DeleteBlockBySerialPhoneNumberResponse
+        @Path("serialId") serialId: String,
+    ): Resource<Unit>
 }

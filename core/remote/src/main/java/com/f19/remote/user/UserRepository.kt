@@ -1,6 +1,7 @@
 package com.f19.remote.user
 
 import androidx.paging.PagingData
+import com.f19.model.common.Resource
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
@@ -8,31 +9,29 @@ import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
+import com.f19.model.response.AddItemListBankEntity
 import com.f19.model.response.AddItemListBankParam
-import com.f19.model.response.AddItemListBankResponse
-import com.f19.model.response.BaseResponse
-import com.f19.model.response.BlackListResponse
-import com.f19.model.response.CheckPhoneResponse
+import com.f19.model.response.BlackListDomainEntity
+import com.f19.model.response.CheckPhoneDomainEntity
 import com.f19.model.response.CheckTokenParam
-import com.f19.model.response.CheckTokenResponse
-import com.f19.model.response.CreateFlowResponse
-import com.f19.model.response.CreateNameResponse
+import com.f19.model.response.CreateFlowDomainEntity
+import com.f19.model.response.CreateNameDomainEntity
 import com.f19.model.response.DeleteAccountParam
-import com.f19.model.response.DeleteTokenResponse
 import com.f19.model.response.EditItemListBankParam
 import com.f19.model.response.FCMParam
-import com.f19.model.response.FCMResponse
-import com.f19.model.response.GetCountryResponse
-import com.f19.model.response.GetListBankResponse
+import com.f19.model.response.GetCountryDomainEntity
+import com.f19.model.response.GetListBankDomainEntity
 import com.f19.model.response.InputAbout
-import com.f19.model.response.SendOtpResponse
-import com.f19.model.response.SettingBlockResponse
-import com.f19.model.response.SocialMediaResponse
-import com.f19.model.response.SubmitLoginResponse
-import com.f19.model.response.UpdateAvatarResponse
+import com.f19.model.response.SendOtpDomainEntity
+import com.f19.model.response.SettingBlockEntity
+import com.f19.model.response.SocialMediaDomainEntity
+import com.f19.model.response.SubmitLoginDomainEntity
+import com.f19.model.response.UpdateAvatarDomainEntity
+import com.f19.model.response.UserProfileDomainEntity
 import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
 import com.f19.model.response.Viewer
+import com.f19.model.response.ViewerItemDomainEntity
 import kotlinx.coroutines.flow.Flow
 import java.io.File
 
@@ -41,34 +40,34 @@ interface UserRepository {
     suspend fun login(request: LoginRequest): VerifyOtpResponse
     suspend fun register(request: LoginRequest): VerifyOtpResponse
     suspend fun resendOtp(request: LoginRequest): VerifyOtpResponse
-    suspend fun checkPhone(request: CheckPhoneRequest): CheckPhoneResponse
+    suspend fun checkPhone(request: CheckPhoneRequest): Resource<CheckPhoneDomainEntity>
 
-    suspend fun createName(request: CreateNameRequest): CreateNameResponse
+    suspend fun createName(request: CreateNameRequest): Resource<CreateNameDomainEntity>
 
-    suspend fun getCountry(): GetCountryResponse
-    suspend fun createLoginFlow(): CreateFlowResponse
-    suspend fun createRegistrationFlow(): CreateFlowResponse
-    suspend fun submitLoginFlow(request: SubmitLoginRequest): SubmitLoginResponse
+    suspend fun getCountry(): Resource<GetCountryDomainEntity>
+    suspend fun createLoginFlow(): Resource<CreateFlowDomainEntity>
+    suspend fun createRegistrationFlow(): Resource<CreateFlowDomainEntity>
+    suspend fun submitLoginFlow(request: SubmitLoginRequest): Resource<SubmitLoginDomainEntity>
 
-    suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SendOtpResponse
-    suspend fun getBlockSetting(): SettingBlockResponse
-    suspend fun updateBlockSetting(request: UpdateBlockSettingRequest): SettingBlockResponse
-    suspend fun getProfile(): UserProfileResponse
-    suspend fun updateProfile(request: UpdateProfileRequest): UserProfileResponse
+    suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SendOtpDomainEntity
+    suspend fun getBlockSetting(): Resource<SettingBlockEntity>
+    suspend fun updateBlockSetting(request: UpdateBlockSettingRequest): Resource<SettingBlockEntity>
+    suspend fun getProfile(): Resource<UserProfileDomainEntity>
+    suspend fun updateProfile(request: UpdateProfileRequest): Resource<UserProfileDomainEntity>
 
-    suspend fun getSocialMedia(): SocialMediaResponse
-    suspend fun updateAvatar(imageFile: File): UpdateAvatarResponse
-    suspend fun updateUpdatePrivateMode(private: Boolean): UpdateAvatarResponse
-    fun getViewedUserPaginated(): Flow<PagingData<Viewer>>
-    fun getSearchedUserPaginated(): Flow<PagingData<Viewer>>
-    suspend fun getBlackList(page: Int, size: Int): BlackListResponse
-    suspend fun deleteItemBlackList(id: String): UpdateAvatarResponse
-    suspend fun getListBank(page: Int, size: Int): GetListBankResponse
-    suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): AddItemListBankResponse
-    suspend fun editAddItemListBank(editItemListBankParam: EditItemListBankParam): AddItemListBankResponse
-    suspend fun checkToken(checkTokenParam: CheckTokenParam): CheckTokenResponse
-    suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): DeleteTokenResponse
-    suspend fun getNotification(fcmParam: FCMParam): FCMResponse
-    suspend fun getAbout(inputAbout: InputAbout): String
-    suspend fun notificationViewMe(notification: Boolean): BaseResponse
+    suspend fun getSocialMedia(): Resource<SocialMediaDomainEntity>
+    suspend fun updateAvatar(imageFile: File): Resource<UpdateAvatarDomainEntity>
+    suspend fun updateUpdatePrivateMode(private: Boolean): Resource<Unit>
+    fun getViewedUserPaginated(): Flow<PagingData<ViewerItemDomainEntity>>
+    fun getSearchedUserPaginated(): Flow<PagingData<ViewerItemDomainEntity>>
+    suspend fun getBlackList(page: Int, size: Int): Resource<BlackListDomainEntity>
+    suspend fun deleteItemBlackList(id: String): Resource<Unit>
+    suspend fun getListBank(page: Int, size: Int): Resource<GetListBankDomainEntity>
+    suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): Resource<AddItemListBankEntity>
+    suspend fun editAddItemListBank(editItemListBankParam: EditItemListBankParam): Resource<Unit>
+    suspend fun checkToken(checkTokenParam: CheckTokenParam): Resource<Unit>
+    suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): Resource<Unit>
+    suspend fun getNotification(fcmParam: FCMParam): Resource<Unit>
+    suspend fun getAbout(inputAbout: InputAbout): Resource<String>
+    suspend fun notificationViewMe(notification: Boolean): Resource<Unit>
 }

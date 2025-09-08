@@ -61,6 +61,7 @@ import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.general_setting.edit_black_list_account_number.ui.event.EditBlackListEvent
 import com.f19.general_setting.edit_black_list_account_number.ui.viewmodel.EditBlackListViewModel
 import com.f19.model.response.BankInfo
+import com.f19.model.response.BankInfoDomainEntity
 import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -217,7 +218,7 @@ fun EditBlackListScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BankDropdown(
-    banks: List<BankInfo>,
+    banks: List<BankInfoDomainEntity>,
     selectedBankCode: String?,
     onBankSelected: (String) -> Unit,
 ) {

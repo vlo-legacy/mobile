@@ -133,6 +133,7 @@ fun HomeContainerScreen(
             Manifest.permission.ANSWER_PHONE_CALLS,
             Manifest.permission.SEND_SMS,
             Manifest.permission.FOREGROUND_SERVICE_DATA_SYNC,
+            Manifest.permission.FOREGROUND_SERVICE_PHONE_CALL
         )
     }
 

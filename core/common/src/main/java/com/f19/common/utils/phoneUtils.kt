@@ -3,6 +3,7 @@ package com.f19.common.utils
 import com.f19.common.logging.AppLogger
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
+import java.util.Locale
 
 //import android.net.Uri
 //import android.provider.ContactsContract.PhoneLookup
@@ -62,6 +63,17 @@ object PhoneUtil {
             } else {
                 null
             }
+        } catch (e: NumberParseException) {
+            null
+        }
+    }
+
+    fun getCountryNameFromPhone(phone: String, defaultRegion: String = "VN"): String? {
+        val phoneUtil = PhoneNumberUtil.getInstance()
+        return try {
+            val numberProto = phoneUtil.parse(phone, defaultRegion)
+            val regionCode = phoneUtil.getRegionCodeForNumber(numberProto) // ví dụ: "VN"
+            regionCode?.let { Locale("", it).displayCountry } // trả về "Vietnam"
         } catch (e: NumberParseException) {
             null
         }

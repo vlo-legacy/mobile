@@ -8,8 +8,9 @@ import com.f19.block_phone_vlo.ui.state.CountryData
 import com.f19.call.model.Events
 import com.f19.domain.repository.ContactRepository
 import com.f19.domain.repository.ContactData
-import com.f19.domain.usecase.user.GetCountryUseCase
-import com.f19.model.response.GetCountryResponse
+import com.f19.domain.usecase.user.impl.GetCountryUseCase
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -120,8 +121,8 @@ class AddContactScreenViewModel @Inject constructor(
             _state.update { it.copy(isLoading = true) }
 
             getCountryUseCase.execute()
-                .onSuccess { response: GetCountryResponse ->
-                    val countries = response.data?.content?.map { country ->
+                .onSuccess { response ->
+                    val countries = response.data.content.map { country ->
                         CountryData(
                             imageUrl = country.imageUrl,
                             name = country.name,
@@ -144,11 +145,11 @@ class AddContactScreenViewModel @Inject constructor(
                         )
                     }
                 }
-                .onFailure { exception ->
+                .onError {
                     _state.update {
                         it.copy(
                             isLoading = false,
-                            error = exception.message ?: "Lỗi không xác định"
+                            error = it.error
                         )
                     }
                 }

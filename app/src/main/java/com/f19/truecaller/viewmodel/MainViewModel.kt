@@ -2,15 +2,16 @@ package com.f19.truecaller.viewmodel
 
 import android.content.Context
 import android.os.Build
-import android.util.Log
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.domain.usecase.settings.GetConfigUseCase
-import com.f19.domain.usecase.user.CheckTokenUseCase
+import com.f19.domain.usecase.user.impl.CheckTokenUseCase
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.AppConfig
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.response.CheckTokenParam
 import com.f19.network.api.SessionManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -93,26 +94,17 @@ class MainViewModel @Inject constructor(
 
     private fun validateTokenInBackground() {
         viewModelScope.launch {
-            try {
                 val checkTokenParam = createCheckTokenParam()
                 val result = checkTokenUseCase.execute(checkTokenParam)
 
-                result.fold(
-                    onSuccess = { response ->
-                        // Token hợp lệ -> không làm gì
-                        // User vẫn ở Home bình thường
-                    },
-                    onFailure = { throwable ->
-                        // Chỉ logout khi gặp 401
-                        if (throwable.message?.contains("401") == true) {
+                result
+                    .onSuccess {
+                    }
+                    .onError {
+                        if (it.error?.statusCode == 401) {
                             forceLogout()
                         }
-                        // Các lỗi khác (network, 500, etc.) -> bỏ qua
                     }
-                )
-            } catch (e: Exception) {
-                // Network error -> bỏ qua, không logout user
-            }
         }
     }
 

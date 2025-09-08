@@ -47,21 +47,33 @@ class CallManager {
             updateState()
         }
 
-//        fun onAudioStateChanged(audioState: CallAudioState) {
-//            val route = AudioRoute.fromRoute(audioState.route) ?: return
-//            for (listener in listeners) {
-//                listener.onAudioStateChanged(route)
-//            }
-//        }
+        fun onAudioStateChanged(audioState: CallAudioState) {
+            val route = AudioRoute.fromRoute(audioState.route) ?: return
+            for (listener in listeners) {
+                listener.onAudioStateChanged(route)
+            }
+        }
 
         fun getPhoneState(): PhoneState {
             return when (calls.size) {
                 0 -> NoCall
                 1 -> SingleCall(calls.first())
-                2 -> SingleCall(calls.first())
+                2 -> {
+                    val active = calls.find { it.getStateCompat() == Call.STATE_ACTIVE }
+                    val newCall = calls.find { it.getStateCompat() == Call.STATE_CONNECTING || it.getStateCompat() == Call.STATE_DIALING }
+                    val onHold = calls.find { it.getStateCompat() == Call.STATE_HOLDING }
+                    if (active != null && newCall != null) {
+                        TwoCalls(newCall, active)
+                    } else if (newCall != null && onHold != null) {
+                        TwoCalls(newCall, onHold)
+                    } else if (active != null && onHold != null) {
+                        TwoCalls(active, onHold)
+                    } else {
+                        TwoCalls(calls[0], calls[1])
+                    }
+                }
 
                 else -> {
-                    Log.d("khoadevtest", "onStateChanged từ CallManager, state hiện tại 2: $calls")
                     val conference = calls.find { it.isConference() } ?: return NoCall
                     val secondCall = if (conference.children.size + 1 != calls.size) {
                         calls.filter { !it.isConference() }
@@ -189,12 +201,12 @@ class CallManager {
 
         fun getState() = getPrimaryCall()?.getStateCompat()
 
-//        fun keypad(char: Char) {
-//            call?.playDtmfTone(char)
-//            Handler().postDelayed({
-//                call?.stopDtmfTone()
-//            }, DIALPAD_TONE_LENGTH_MS)
-//        }
+        fun keypad(char: Char) {
+            call?.playDtmfTone(char)
+            Handler().postDelayed({
+                call?.stopDtmfTone()
+            }, DIALPAD_TONE_LENGTH_MS)
+        }
     }
 }
 

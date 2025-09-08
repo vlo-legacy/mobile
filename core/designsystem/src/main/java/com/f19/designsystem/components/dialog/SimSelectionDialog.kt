@@ -246,7 +246,7 @@ fun SimSelectionDialog(
 }
 
 @Composable
-private fun SimOptionItem(
+internal fun SimOptionItem(
     simInfo: SIMInfo,
     isSelected: Boolean,
     onClick: () -> Unit,

@@ -25,3 +25,18 @@ data class VerifyOtpData(
     val token: String?,
     val expires: String?
 ) : Parcelable
+
+
+data class VerifyOtpResponseDomainEntity(
+    override val code: Int,
+    override val message: String,
+    override val success: Boolean,
+    val data: VerifyOtpData? = null
+) : BaseResponse {
+    constructor(data: VerifyOtpData? = null) : this(
+        code = 0,
+        message = "",
+        success = false,
+        data = data
+    )
+}

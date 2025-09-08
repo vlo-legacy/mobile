@@ -6,6 +6,7 @@ import androidx.navigation.NavController
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.model.response.HotlineInfo
 import com.f19.model.response.PhoneNumberInfo
+import com.f19.model.response.SearchHotlineDomainEntity
 import com.f19.search_bank_account_detail.ui.view.SearchBankAccountDetailScreen
 import com.f19.search_bank_account_detail.ui.viewmodel.SearchBankAccountDetailScreenViewModel
 import com.f19.search_hotline_detail.ui.view.SearchHotlineDetailScreen
@@ -17,7 +18,7 @@ fun SearchHotlineDetailRouter(
     viewModel: SearchHotlineDetailViewModel = hiltViewModel(),
     snackbarViewModel: AppSnackbarViewModel,
 ) {
-    val hotlineInfo = navController.previousBackStackEntry?.savedStateHandle?.get<HotlineInfo>("hotlineInfo")
+    val hotlineInfo = navController.previousBackStackEntry?.savedStateHandle?.get<SearchHotlineDomainEntity.HotlineInfoDomainEntity>("hotlineInfo")
 
     
     SearchHotlineDetailScreen(

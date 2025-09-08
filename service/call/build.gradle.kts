@@ -29,11 +29,11 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
     kotlinOptions {
-        jvmTarget = "1.8"
+        jvmTarget = "11"
     }
 }
 
@@ -64,6 +64,8 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.androidx.benchmark.common)
     implementation(libs.firebase.crashlytics.buildtools)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.material)
     kapt(libs.hilt.android.compiler)
 
     // Navigation
@@ -99,4 +101,5 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:local"))
     implementation(libs.eventbus)
+    implementation(libs.googlecode.libphonenumber)
 }

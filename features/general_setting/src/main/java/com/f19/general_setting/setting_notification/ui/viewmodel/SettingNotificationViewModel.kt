@@ -3,22 +3,18 @@ package com.f19.general_setting.setting_notification.ui.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.domain.di.ErrorMessages
-import com.f19.domain.usecase.user.GetAboutUseCase
-import com.f19.domain.usecase.user.GetSearchedUsersUseCase
-import com.f19.domain.usecase.user.GetViewedUsersUseCase
-import com.f19.domain.usecase.user.NotificationViewMeUseCase
+import com.f19.domain.usecase.user.impl.NotificationViewMeUseCase
 import com.f19.general_setting.setting_notification.ui.event.SettingNotificationEvent
 import com.f19.general_setting.setting_notification.ui.state.SettingNotificationState
 import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 @HiltViewModel
@@ -137,7 +133,7 @@ class SettingNotificationViewModel @Inject constructor(
             try {
                 // Gọi API để cập nhật server
                 notificationViewMeUseCase.execute(isEnabled).onSuccess { response ->
-                    if (response.success) {
+
                         // API thành công -> lưu vào local storage
                         updateNotificationViewMeInLocal(isEnabled)
 
@@ -149,18 +145,8 @@ class SettingNotificationViewModel @Inject constructor(
                         }
 
                         Log.d("SettingNotificationViewModel", "NotificationViewMe updated successfully: $isEnabled")
-                    } else {
-                        // API thất bại -> revert UI state
-                        _state.update {
-                            it.copy(
-                                profileViews = !isEnabled, // Revert về giá trị cũ
-                                error = response.message,
-                                isLoading = false
-                            )
-                        }
-                        Log.e("SettingNotificationViewModel", "Failed to update notification view me: ${response.message}")
-                    }
-                }.onFailure { err ->
+
+                }.onError { err ->
                     // API error -> revert UI state
                     _state.update {
                         it.copy(

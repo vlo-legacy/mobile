@@ -11,5 +11,6 @@ data class SpamResult(
     val isBlocked: Boolean,
     val isSpam: Boolean,
     val reason: String,
+    val incomingCallSIM: String?=null,
     val blockContact: BlockContact?
 ) : Parcelable

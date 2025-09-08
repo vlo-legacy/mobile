@@ -123,7 +123,7 @@ fun CallLogItemCard(
                     )
                     if (loadFailed) {
                         AsyncImage(
-                            model = AppConstants.BackEndUrl+entry.profileUri,
+                            model = AppConstants.BackEndProfileAvaUrl+entry.profileUri,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier

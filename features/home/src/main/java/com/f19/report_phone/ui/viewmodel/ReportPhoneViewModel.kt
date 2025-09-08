@@ -2,7 +2,9 @@ package com.f19.report_phone.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.domain.usecase.contact.CreatePhoneReportUseCase
+import com.f19.domain.usecase.contact.impl.CreatePhoneReportUseCase
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.enum.AnnoyanceCode
 import com.f19.model.enum.ReportType
 import com.f19.model.request.CreatePhoneReportRequest
@@ -83,26 +85,17 @@ class ReportPhoneViewModel @Inject constructor(
                     request = request
                 )
                 
-                result.fold(
-                    onSuccess = { response ->
-                        if (response.success) {
-                            _state.update { 
+                result
+                    .onSuccess {
+                            _state.update {
                                 it.copy(
                                     isLoading = false,
                                     isSuccess = true,
-                                    success = response.message
                                 )
                             }
-                        } else {
-                            _state.update { 
-                                it.copy(
-                                    isLoading = false,
-                                    error = response.message
-                                )
-                            }
-                        }
-                    },
-                    onFailure = { exception ->
+
+                    }
+                    .onError{ exception ->
                         _state.update { 
                             it.copy(
                                 isLoading = false,
@@ -110,7 +103,6 @@ class ReportPhoneViewModel @Inject constructor(
                             )
                         }
                     }
-                )
             } catch (e: Exception) {
                 _state.update { 
                     it.copy(

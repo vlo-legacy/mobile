@@ -1,14 +1,15 @@
 package com.f19.phone.ui.viewmodel
 
 import android.util.Log
+import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoUseCase
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import com.f19.local.repository.ProfileLocalRepository
 import com.f19.local.model.ProfileEntity
-import com.f19.domain.usecase.search.GetProfilesBasicInfoUseCase
-import com.f19.model.response.ProfileBasicInfo
+import com.f19.model.common.Resource
+import com.f19.model.common.onError
 
 /**
  * Helper class để quản lý stream API calls cho profile loading
@@ -160,15 +161,12 @@ class PhoneScreenProfileHelper(
 
             // Gọi batch API với timeout
             val result = withTimeoutOrNull(API_TIMEOUT) {
-                getProfilesBasicInfoUseCase.execute(phoneNumbers)
+                getProfilesBasicInfoUseCase(phoneNumbers)
             }
 
-            if (result != null && result.isSuccess) {
-                val response = result.getOrNull()
-                Log.d("ProfileHelper", "Batch API call successful, got ${response?.data?.size ?: 0} profiles")
-
-                if (response != null && response.success) {
-                    // Xử lý từng profile trong response
+            if (result != null && result is Resource.Success) {
+                val response = result.data
+                if (response.success) {
                     val processedPhones = mutableSetOf<String>()
                     
                     response.data.forEach { profileBasicInfo ->
@@ -231,10 +229,10 @@ class PhoneScreenProfileHelper(
                         _apiResultFlow.emit(ApiResult.Timeout(phoneNumber))
                     }
                 } else {
-                    val error = result.exceptionOrNull()
-                    Log.e("ProfileHelper", "Batch API call failed for: $phoneNumbers", error)
-                    phoneNumbers.forEach { phoneNumber ->
-                        _apiResultFlow.emit(ApiResult.Error(phoneNumber, error?.message ?: "API call failed"))
+                    result.onError { error ->
+                        phoneNumbers.forEach { phoneNumber ->
+                            _apiResultFlow.emit(ApiResult.Error(phoneNumber, error.message ?: "API call failed"))
+                        }
                     }
                 }
             }

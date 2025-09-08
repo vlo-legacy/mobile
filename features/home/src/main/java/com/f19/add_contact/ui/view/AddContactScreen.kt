@@ -58,6 +58,7 @@ import coil3.svg.SvgDecoder
 import com.f19.block_phone_vlo.ui.event.BlockPhoneVloEvent
 import com.f19.block_phone_vlo.ui.state.CountryData
 import com.f19.block_phone_vlo.ui.view.CountryOption
+import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.sheet.CountrySheetContent
@@ -75,6 +76,7 @@ fun AddContactScreen(
     navController: NavController,
     viewModel: AddContactScreenViewModel,
     snackbarViewModel: AppSnackbarViewModel,
+    fromDialog: Boolean = false,
     phoneNumber:String,
 ) {
     val context = LocalContext.current
@@ -244,7 +246,13 @@ fun AddContactScreen(
                         TopBar(
                             showSave = state.phoneNumber.isNotEmpty()&&state.firstName.isNotEmpty()&&state.lastName.isNotEmpty(),
                             onBackClick = {
-                                navController.navigateUp()
+                                if (fromDialog) {
+                                    navController.navigate(NavRoute.HomeRoute.route) {
+                                        popUpTo(0) { inclusive = true }
+                                    }
+                                } else {
+                                    navController.navigateUp()
+                                }
                             },
                             onSaveClick = {
                                 // Check permission before saving

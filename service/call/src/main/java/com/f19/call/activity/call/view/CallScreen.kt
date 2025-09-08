@@ -1,6 +1,5 @@
 package com.f19.call.activity.call.view
 
-import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -22,7 +21,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,10 +35,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.StartOffset
@@ -48,26 +44,43 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.ColorFilter
 import coil3.compose.AsyncImage
-//import coil.compose.AsyncImage
 import com.f19.call.activity.call.state.CallState
+import com.f19.call.activity.call.state.CallUiState
 import com.f19.call.activity.call.view.components.CallActionsBar
+import com.f19.call.activity.call.view.components.AudioRouteBottomSheet
+import com.f19.call.activity.call.view.components.DialPadBottomSheet
+import com.f19.call.activity.call.view.components.MoreOptionsBottomSheet
+import com.f19.call.model.AudioRoute
+import com.f19.call.helpers.CallManager
 import com.f19.call.activity.call.view.components.CallDragHandle
 import com.f19.call.activity.call.viewmodel.CallViewModel
 import com.f19.call.extensions.getDisplayText
 import com.f19.call.extensions.getFormattedDuration
 import com.f19.designsystem.components.button.GradientButton
-import com.f19.designsystem.components.ripplingIcon.RipplingIcon
 import com.f19.resource.R
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import fzPoppins
+import kotlin.Boolean
 
 @Composable
 fun CallScreen(
     viewModel: CallViewModel,
+    onOpenProfile: (String) -> Unit,
+    onOpenHome: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
     val uiController = rememberSystemUiController()
+
+
+    // Kiểm tra xem có đang ở PiP mode không
+    val isInPiPMode = state.isInPictureInPictureMode
+
+    
 
     SideEffect {
         // Ẩn status bar và navigation bar để full screen
@@ -84,89 +97,115 @@ fun CallScreen(
         }
     }
 
+
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0)
     ) { padding ->
 
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            Image(
-                painter = painterResource(
-                    id = viewModel.getCallBackgroundRes()
-                ),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.matchParentSize()
-            )
-            Column(
+        if (isInPiPMode) {
+            // UI đơn giản cho PiP mode
+            PiPCallScreen(state = state)
+        } else {
+            // UI đầy đủ cho normal mode
+            Box(
                 modifier = Modifier
-                    .fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally
+                    .fillMaxSize()
+                    .padding(padding)
             ) {
-                Spacer(modifier = Modifier.height(52.dp))
-                // Avatar component với hiệu ứng ripple
-                AvatarWithRipple(
-                    contact = state.contact,
-                    isSpamPhone = state.isSpamPhone,
-                    enableRipples = state.callState == CallState.RINGING || state.callState == CallState.CONNECTING
+                Image(
+                    painter = painterResource(
+                        id = viewModel.getCallBackgroundRes()
+                    ),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize()
                 )
-                Text(
-                    text = state.contact?.name ?: "",
-                    style = TextStyle(
-                        fontSize = 26.17.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(500),
-                        color = Color(0xFFFFFFFF),
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Spacer(modifier = Modifier.height(52.dp))
+                    // Avatar component với hiệu ứng ripple
+                    AvatarWithRipple(
+                        contact = state.contact,
+                        isSpamPhone = state.isSpamPhone,
+                        enableRipples = state.callState == CallState.RINGING || state.callState == CallState.CONNECTING
+                    )
+                    Spacer(modifier = Modifier.height(5.dp))
+                    Text(
+                        text = state.contact?.name ?: "",
+                        style = TextStyle(
+                            fontSize = 26.17.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xFFFFFFFF),
 
+                            )
+                    )
+//                    if(state.isSpamPhone){
+//                        Spacer(modifier = Modifier.height(12.dp))
+//                        Box(
+//                            modifier = Modifier.clip(RoundedCornerShape(3.dp)).background(Color.White)
+//                        ){
+//                            Row(
+//                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+//                                horizontalArrangement = Arrangement.Center,
+//                                verticalAlignment = Alignment.CenterVertically
+//                            ) {
+//                                Image(
+//                                    painter = painterResource(R.drawable.ic_default_block),
+//                                    contentDescription = "Spam Call",
+//                                    modifier = Modifier.size(12.dp),
+//                                    colorFilter = ColorFilter.tint(Color(0xffE23744)),
+//                                )
+//                                Spacer(modifier = Modifier.width(5.dp))
+//                                Text(
+//                                    text = "Cuộc gọi Spam",
+//                                    style = TextStyle(
+//                                        fontSize = 12.sp,
+//                                        fontFamily = fzPoppins,
+//                                        fontWeight = FontWeight(400),
+//                                        color = Color(0xFF333333),
+//
+//                                        textAlign = TextAlign.Center,
+//                                    )
+//                                )
+//                            }
+//                        }
+//                        Spacer(modifier = Modifier.height(12.dp))
+//                    }
+                    Text(
+                        text = state.countryName?:"",
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(400),
+                            color = Color(0xCCFFFFFF),
+                            textAlign = TextAlign.Center,
                         )
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "Việt Nam",
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xCCFFFFFF),
-
-                        textAlign = TextAlign.Center,
                     )
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = if(state.callState==CallState.ACTIVE) state.callDuration.getFormattedDuration() else state.callState.getDisplayText(),
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(500),
-                        color = Color(0xCCFFFFFF),
-                        textAlign = TextAlign.Center,
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = if (state.callState == CallState.ACTIVE) state.callDuration.getFormattedDuration() else state.callState.getDisplayText(),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(500),
+                            color = Color(0xCCFFFFFF),
+                            textAlign = TextAlign.Center,
+                        )
                     )
-                )
-                if (state.callState == CallState.RINGING) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    CallDragHandle(
-                        onDecline = {
-                            viewModel.declineCall()
-                                    },
-                        onAccept = {
-                            viewModel.acceptCall()
-                        }
-                    )
-                    Spacer(modifier = Modifier.height(38.dp))
-                }
-                if(state.callState == CallState.ACTIVE||state.callState== CallState.CONNECTING){
-                    Spacer(modifier = Modifier.height(53.dp))
+                    Spacer(modifier = Modifier.height(40.dp))
                     GradientButton(
                         text = "Xem hồ sơ",
                         gradient = Brush.horizontalGradient(
                             listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
                         ),
                         onClick = {
-
+                            val phone = state.contact?.number ?: return@GradientButton
+                            onOpenProfile(phone)
                         },
                         modifier = Modifier
                             .width(104.dp)
@@ -179,24 +218,119 @@ fun CallScreen(
                             textAlign = TextAlign.Center,
                         )
                     )
-                    Spacer(modifier = Modifier.height(38.dp))
-                    CallActionsBar(
-                        onSpeaker = {
-                            viewModel.toggleSpeaker()
-                        },
-                        onEndCall = {
-                            viewModel.endCall()
-                        },
-                        onKeypad = {},
-                        onVoiceCall = {},
-                        onMore = {},
-                        onMute = {
-                            viewModel.toggleMicrophone()
-                        }
-                    )
-                    Spacer(modifier = Modifier.height(38.dp))
+                    if (state.callState == CallState.RINGING) {
+                        Spacer(modifier = Modifier.weight(1f))
+                        CallDragHandle(
+                            onDecline = {
+                                viewModel.declineCall()
+                            },
+                            onAccept = {
+                                viewModel.acceptCall()
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(38.dp))
+                    }
+                    if (state.callState == CallState.ACTIVE || state.callState == CallState.CONNECTING||state.callState == CallState.RINGING) {
+                        Spacer(modifier = Modifier.height(53.dp))
+                        Spacer(modifier = Modifier.height(38.dp))
+                        CallActionsBar(
+                            callState = state.callState,
+                            isMicMuted = state.isMicrophoneOff,
+                            isSpeakerOn = state.isSpeakerOn,
+                            isOnHold = state.isOnHold,
+                            controlsSingleCall = state.controlsSingleCall,
+                            currentAudioRoute = CallManager.getCallAudioRoute(),
+                            onSpeaker = {
+                                val supportAudioRoutes = CallManager.getSupportedAudioRoutes()
+                                if (supportAudioRoutes.contains(AudioRoute.BLUETOOTH)) {
+                                    viewModel.showAudioRouteBottomSheet()
+                                } else {
+                                    viewModel.toggleSpeaker()
+                                }
+                            },
+                            onEndCall = {
+                                viewModel.endCall()
+                            },
+                            onKeypad = {
+                                viewModel.showDialpad()
+                            },
+                            onMore = {
+                                viewModel.showMoreOptionsBottomSheet()
+                            },
+                            onMute = {
+                                viewModel.toggleMicrophone()
+                            },
+                            onPauseCall = {
+                                viewModel.toggleHold()
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(38.dp))
+                    }
                 }
             }
+        }
+        
+        // Bottom sheet chọn nguồn âm thanh
+        if (state.showAudioRouteBottomSheet) {
+            val supportAudioRoutes = CallManager.getSupportedAudioRoutes()
+            val currentRoute = CallManager.getCallAudioRoute()
+            
+            AudioRouteBottomSheet(
+                audioRoutes = supportAudioRoutes,
+                currentRoute = currentRoute,
+                onRouteSelected = { route ->
+                    CallManager.setAudioRoute(route.route)
+                },
+                onDismiss = {
+                    viewModel.hideAudioRouteBottomSheet()
+                }
+            )
+        }
+        
+        // Bottom sheet dialpad
+        if (state.showDialpad) {
+            DialPadBottomSheet(
+                current = state.dialpadText,
+                onKeyPress = { key ->
+                    viewModel.pressDialKey(key)
+                },
+                onDelete = {
+                    viewModel.deleteDialpadText()
+                },
+                onClear= {
+                    viewModel.clearDialpadText()
+                },
+                onEndCall = {
+                    viewModel.endCall()
+                    viewModel.hideDialpad()
+                },
+                onTextChange = { text ->
+                    viewModel.updateDialpadText(text)
+                },
+                onDismiss = {
+                    viewModel.hideDialpad()
+                }
+            )
+        }
+        
+        // Bottom sheet More Options
+        if (state.showMoreOptionsBottomSheet) {
+            MoreOptionsBottomSheet(
+                controlsSingleCall=state.controlsSingleCall,
+                controlsTwoCalls=state.controlsTwoCalls,
+                onOpenHome = {
+                    onOpenHome()
+                },
+                onDismiss = {
+                    viewModel.hideMoreOptionsBottomSheet()
+                },
+                onChangeCall = {
+                    viewModel.swapCall()
+                },
+                onMergeCalls = {
+                    viewModel.mergeCall()
+                }
+            )
         }
     }
 }
@@ -270,7 +404,8 @@ fun AvatarWithRipple(
                             .clip(CircleShape)
                     )
                 }
-                contact?.name != null && contact.name.isNotEmpty() -> {
+
+                contact?.name != null && contact.name.isNotEmpty()&&!isSpamPhone -> {
                     // Nếu có tên nhưng không có ảnh, hiển thị chữ cái đầu tiên của tên
                     Box(
                         modifier = Modifier
@@ -290,6 +425,7 @@ fun AvatarWithRipple(
                         )
                     }
                 }
+
                 else -> {
                     // Nếu không có tên, không có ảnh, dùng logic spam
                     if (isSpamPhone) {
@@ -307,6 +443,77 @@ fun AvatarWithRipple(
                     }
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+fun PiPCallScreen(state: CallUiState) {
+    // UI đơn giản cho PiP mode - chỉ hiển thị thông tin cơ bản
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF24A85D), Color(0xFF144621))
+                )
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            // Avatar đơn giản
+            Box(
+                modifier = Modifier
+                    .size(80.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.2f)),
+                contentAlignment = Alignment.Center
+            ) {
+                val initial = state.contact?.name?.firstOrNull()?.uppercase() ?: "?"
+                Text(
+                    text = initial,
+                    style = TextStyle(
+                        fontSize = 32.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Tên người gọi
+            Text(
+                text = state.contact?.name ?: "Unknown",
+                style = TextStyle(
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.White,
+                    fontFamily = fzPoppins
+                ),
+                textAlign = TextAlign.Center,
+                maxLines = 1
+            )
+
+            // Trạng thái cuộc gọi
+            Text(
+                text = when (state.callState) {
+                    CallState.RINGING -> "Incoming call..."
+                    CallState.ACTIVE -> "Call in progress ${state.callDuration.getFormattedDuration()}"
+                    CallState.CONNECTING -> "Connecting..."
+                    CallState.DISCONNECTED -> "Call ended"
+                },
+                style = TextStyle(
+                    fontSize = 12.sp,
+                    color = Color.White.copy(alpha = 0.8f),
+                    fontFamily = fzPoppins
+                ),
+                textAlign = TextAlign.Center
+            )
         }
     }
 }

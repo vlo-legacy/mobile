@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.telephony.TelephonyManager
+import com.f19.call.extensions.isDefaultDialer
 import com.f19.call.extensions.phoneNumberStandardization
 import com.f19.call.helpers.SpamHelper
 import com.f19.call.helpers.SpamHelperProvider
@@ -47,30 +48,31 @@ class IncomingCallBroadcastReceiver : BroadcastReceiver() {
             val regionCode = parsedNumber?.let { phoneUtil.getRegionCodeForNumber(it) }
 
             val standardizedNumber = phoneNumber?.phoneNumberStandardization(phoneNumber, regionCode ?: "VN")
-
-            when {
-                intent.needToCloseWindowForApiN -> {
-                    // Không start CallScreeningService từ background receiver
-                    // CallScreeningService sẽ được hệ thống tự động gọi khi có cuộc gọi
-                    incomingCallAlert.closeWindow()
-                }
-                phoneNumber == null -> Unit
-                intent.needToShowWindow -> {
-                    // Check spam với logic mới
-                    standardizedNumber?.let { number ->
-                        SpamHelperProvider.createWithApi(context).checkSpam(number,phoneNumber) { spamResult ->
-                            val isSpamCall = spamResult.isSpam
-                            val blockContact = spamResult.blockContact
-                            
-                            // Hiển thị window với thông tin blockContact nếu có
-                            incomingCallAlert.showWindow(context, phoneNumber, isSpamCall, blockContact)
-                        }
-                    } ?: run {
-                        // Fallback nếu không standardize được số
-                        incomingCallAlert.showWindow(context, phoneNumber, false, null)
+            if(!context.isDefaultDialer()){
+                when {
+                    intent.needToCloseWindowForApiN -> {
+                        // Không start CallScreeningService từ background receiver
+                        // CallScreeningService sẽ được hệ thống tự động gọi khi có cuộc gọi
+                        incomingCallAlert.closeWindow()
                     }
+                    phoneNumber == null -> Unit
+                    intent.needToShowWindow -> {
+                        // Check spam với logic mới
+                        standardizedNumber?.let { number ->
+                            SpamHelperProvider.createWithApi(context).checkSpam(number,phoneNumber) { spamResult ->
+                                val isSpamCall = spamResult.isSpam
+                                val blockContact = spamResult.blockContact
+
+                                // Hiển thị window với thông tin blockContact nếu có
+                                incomingCallAlert.showWindow(context, phoneNumber, isSpamCall, blockContact,null)
+                            }
+                        } ?: run {
+                            // Fallback nếu không standardize được số
+                            incomingCallAlert.showWindow(context, phoneNumber, false, null,null)
+                        }
+                    }
+                    intent.needToCloseWindow -> incomingCallAlert.closeWindow()
                 }
-                intent.needToCloseWindow -> incomingCallAlert.closeWindow()
             }
         }
     }

@@ -81,6 +81,7 @@ workRuntimeKtxVersion = "2.10.3"
 recyclerviewVersion = "1.4.0"
 firebaseConfigKtx = "22.1.2"
 paging = "3.3.6"
+lifecycleProcessVersion = "2.9.3"
 [libraries]
 androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayoutCompose" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -186,6 +187,7 @@ androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "
 # Paging3
 paging = { module = "androidx.paging:paging-runtime-ktx", version.ref = "paging" }
 paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
+androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", version.ref = "lifecycleProcessVersion" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

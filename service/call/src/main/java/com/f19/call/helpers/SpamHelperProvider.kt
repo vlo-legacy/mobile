@@ -1,7 +1,7 @@
 package com.f19.call.helpers
 
 import android.content.Context
-import com.f19.domain.usecase.search.SearchPhoneUseCase
+import com.f19.domain.usecase.search.impl.SearchPhoneUseCase
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn

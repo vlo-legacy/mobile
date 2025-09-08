@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -36,9 +37,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.model.response.SearchHistoryItem
-import com.f19.model.response.TaxSearchHistoryItem
-import com.f19.model.response.getPersonalTaxMetadata
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.SearchDetailInfo
@@ -50,16 +50,17 @@ import fzPoppins
 fun SearchPersonalTaxCodeScreen(
     state: SearchScreenState,
     onDetail: (SearchDetailInfo?) -> Unit = {},
-    onHistoryDetail:(TaxSearchHistoryItem?) -> Unit = {},
+    onHistoryDetail: (SearchHistoryItem?) -> Unit = {},
     onSearchPersonalTaxCode: () -> Unit,
 ) {
+    val keyboardManager = LocalSoftwareKeyboardController.current
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
         Column {
             when {
                 state.searchQuery.isEmpty() -> {
-                    if(state.personalTaxHistories.isNotEmpty()){
+                    if (state.personalTaxHistories.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(20.dp))
                         Row {
                             Icon(
@@ -94,12 +95,12 @@ fun SearchPersonalTaxCodeScreen(
                             }
                         }
                         Spacer(modifier = Modifier.height(20.dp))
-                    }
-                    else{
+                    } else {
                         Spacer(modifier = Modifier.height(30.dp))
                         NoSearchBox()
                     }
                 }
+
                 else -> {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
@@ -119,7 +120,8 @@ fun SearchPersonalTaxCodeScreen(
                             .height(56.dp)
                             .clip(RoundedCornerShape(100.dp))
                             .background(Color(0xFFD0FECF))
-                            .clickable {
+                            .clickable{
+                                keyboardManager?.hide()
                                 onSearchPersonalTaxCode()
                             }
                             .padding(horizontal = 16.dp),
@@ -156,7 +158,7 @@ fun SearchPersonalTaxCodeScreen(
                             )
                         }
                     }
-                    if(state.searchPersonalTaxResults.isNotEmpty()){
+                    if (state.searchPersonalTaxResults.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(20.dp))
                         Text(
                             text = "Kết quả tìm kiếm “${state.searchQuery}”",
@@ -190,19 +192,20 @@ fun SearchPersonalTaxCodeScreen(
 }
 
 @Composable
-fun SearchPersonalTaxCodeHistoryCard(searchPersonalTaxCodeHistory: TaxSearchHistoryItem, onDetail: (TaxSearchHistoryItem?) -> Unit) {
+fun SearchPersonalTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistoryItem, onDetail: (SearchHistoryItem?) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp).clickable{
+            .height(48.dp)
+            .clickable {
                 onDetail(searchPersonalTaxCodeHistory)
             },
-    ){
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
-        ){
+        ) {
             Box(
                 modifier = Modifier
                     .size(48.dp)

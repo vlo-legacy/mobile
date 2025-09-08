@@ -18,11 +18,14 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.BlockedNumberContract.BlockedNumbers
 import android.provider.ContactsContract
+import android.telecom.Call
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.loader.content.CursorLoader
@@ -634,4 +637,61 @@ fun Context.openOnGoogleSearch(queryString: String) {
     val intent = Intent(Intent.ACTION_VIEW)
     intent.data = "https://www.google.com/search?q=$queryString".toUri()
     startActivity(intent)
+}
+
+fun Context.showToast(message: String, duration: Int = Toast.LENGTH_SHORT) {
+    Toast.makeText(this, message, duration).show()
+}
+
+fun Context.getLastCallEndTime(): Long? {
+    val uri = android.provider.CallLog.Calls.CONTENT_URI
+    val projection = arrayOf(android.provider.CallLog.Calls.DATE)
+
+    contentResolver.query(
+        uri,
+        projection,
+        null,
+        null,
+        android.provider.CallLog.Calls.DATE + " DESC LIMIT 1"
+    )?.use { c ->
+        if (c.moveToFirst()) {
+            return c.getLong(c.getColumnIndexOrThrow(android.provider.CallLog.Calls.DATE))
+        }
+    }
+    return null
+}
+
+fun Context.getLastCallType(): Int? {
+    val uri = android.provider.CallLog.Calls.CONTENT_URI
+    val projection = arrayOf(android.provider.CallLog.Calls.TYPE)
+
+    contentResolver.query(
+        uri,
+        projection,
+        null,
+        null,
+        android.provider.CallLog.Calls.DATE + " DESC LIMIT 1"
+    )?.use { c ->
+        if (c.moveToFirst()) {
+            return c.getInt(c.getColumnIndexOrThrow(android.provider.CallLog.Calls.TYPE))
+        }
+    }
+    return null
+}
+
+@RequiresApi(Build.VERSION_CODES.P)
+fun Context.getCarrierNameForCall(call: Call): String? {
+    val telecom = getSystemService(Context.TELECOM_SERVICE) as TelecomManager
+    val phoneAccount = telecom.getPhoneAccount(call.details.accountHandle) ?: return null
+
+    // Cách 1: Lấy label người dùng đặt cho SIM (vd: "SIM 1 – Viettel")
+    phoneAccount.label?.toString()?.let { return it }
+
+    // Cách 2: Lấy carrier thực từ TelephonyManager
+    val tm = getSystemService(TelephonyManager::class.java)
+    val tmForHandle = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        tm.createForPhoneAccountHandle(call.details.accountHandle)
+    } else tm
+
+    return tmForHandle?.simCarrierIdName?.toString() ?: tmForHandle?.simOperatorName
 }

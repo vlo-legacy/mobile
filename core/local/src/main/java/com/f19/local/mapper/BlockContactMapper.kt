@@ -11,7 +11,8 @@ fun BlockContactEntity.toModel() = BlockContact(
     name = name,
     spamType = spamType,
     countryCode = countryCode,
-    score = score
+    score = score,
+    userId = null
 )
 
 fun BlockContact.toEntity() = BlockContactEntity(

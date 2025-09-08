@@ -21,6 +21,7 @@ import com.f19.designsystem.R
 import com.f19.model.BlockContact
 import androidx.core.net.toUri
 import com.f19.call.extensions.getUserSetting
+import com.f19.call.helpers.getCallTypeString
 
 class IncomingCallAlert {
 
@@ -77,7 +78,7 @@ class IncomingCallAlert {
             }
         }
 
-    fun showWindow(context: Context, phone: String, isSpamCall: Boolean, blockContact: BlockContact?) {
+    fun showWindow(context: Context, phone: String, isSpamCall: Boolean, blockContact: BlockContact?,simSlot:String?) {
         // Khởi tạo TTS
         if (ttsHelper == null) {
             ttsHelper = TTSHelper(context)
@@ -112,40 +113,15 @@ class IncomingCallAlert {
                 val numberTextView = windowLayout!!.findViewById<TextView>(R.id.number)
                 numberTextView.text = phone
 
-                // Hiển thị thông tin blockContact nếu có
-                blockContact?.let { contact ->
-                    // Hiển thị tên nếu có
-                    contact.name?.let { name ->
-                        val nameTextView = windowLayout!!.findViewById<TextView>(R.id.textVlo)
-                        nameTextView.text = name
-                    }
-                    
-                    // Hiển thị spam type với logic mới
-                    val typeLabel = windowLayout!!.findViewById<TextView>(R.id.type_label)
-                    val spamTypeText = contact.spamType ?: "UK"
-                    typeLabel.text = spamTypeText.uppercase()
-                    typeLabel.visibility = View.VISIBLE
-                    
-                    // Set background color dựa trên isSpamCall
-                    if (isSpamCall) {
-                        typeLabel.setBackgroundResource(R.drawable.bg_label_spam_red)
-                    } else {
-                        typeLabel.setBackgroundResource(R.drawable.bg_label_spam)
-                    }
-
-                    // Hiển thị score nếu có
-//                    val scoreTextView = windowLayout!!.findViewById<TextView>(R.id.status)
-//                    val scoreText = "Score: ${String.format("%.2f", contact.score)}"
-//                    scoreTextView.text = scoreText
-                }
-
                 // Kiểm tra và hiển thị thông tin từ danh bạ
                 val contactInfo = context.getContactInfo(phone)
                 val avatarContainer = windowLayout!!.findViewById<View>(R.id.avatar)
                 val avatarPhoto = avatarContainer.findViewById<ImageView>(R.id.avatar_photo)
                 val avatarText = avatarContainer.findViewById<TextView>(R.id.avatar_text)
                 val avatarBackground = avatarContainer.findViewById<ImageView>(R.id.avatar_background)
-                
+                windowLayout?.findViewById<View>(R.id.vloAcc)?.apply {
+                    visibility = if (!blockContact?.userId.isNullOrBlank()) View.VISIBLE else View.GONE
+                }
                 if (contactInfo != null) {
                     // Hiển thị tên từ danh bạ
                     val nameTextView = windowLayout!!.findViewById<TextView>(R.id.textVlo)
@@ -153,7 +129,7 @@ class IncomingCallAlert {
                     nameTextView.visibility = View.VISIBLE
                     
                     // Hiển thị label "Liên hệ" thay vì spam type
-                    val typeLabel = windowLayout!!.findViewById<TextView>(R.id.type_label)
+                    val typeLabel = windowLayout!!.findViewById<TextView>(R.id.typeLabel)
                     typeLabel.text = "LIÊN HỆ"
                     typeLabel.visibility = View.VISIBLE
                     
@@ -179,10 +155,38 @@ class IncomingCallAlert {
                         // Hiển thị chữ cái đầu tiên của tên
                         showInitialLetter(avatarText, contactInfo.name)
                     }
+                    val sim = windowLayout!!.findViewById<TextView>(R.id.simLabel)
+                    sim.text=if(simSlot=="0"){"1"}else {"2"}
+                    typeLabel.visibility = View.VISIBLE
+                } else if(blockContact!=null){
+                    // Hiển thị thông tin blockContact nếu có
+                    blockContact.let { contact ->
+                        // Hiển thị tên nếu có
+                        contact.name?.let { name ->
+                            val nameTextView = windowLayout!!.findViewById<TextView>(R.id.textVlo)
+                            nameTextView.text = name
+                        }
+                        showInitialLetter(avatarText, contact.name?:contact.phone)
+                        // Hiển thị spam type với logic mới
+                        val typeLabel = windowLayout!!.findViewById<TextView>(R.id.typeLabel)
+                        val spamTypeText = getCallTypeString(contact.spamType)
+                        typeLabel.text = spamTypeText.uppercase()
+                        typeLabel.visibility = View.VISIBLE
+
+                        // Set background color dựa trên isSpamCall
+                        if (isSpamCall) {
+                            typeLabel.setBackgroundResource(R.drawable.bg_label_spam_red)
+                        } else {
+                            typeLabel.setBackgroundResource(R.drawable.bg_label_spam)
+                        }
+                        val sim = windowLayout!!.findViewById<TextView>(R.id.simLabel)
+                        sim.text=if(simSlot=="0"){"1"}else {"2"}
+                        typeLabel.visibility = View.VISIBLE
+                    }
                 } else {
                     // Nếu không có trong danh bạ, hiển thị spam type như cũ
-                    val typeLabel = windowLayout!!.findViewById<TextView>(R.id.type_label)
-                    val spamTypeText = "UK"
+                    val typeLabel = windowLayout!!.findViewById<TextView>(R.id.typeLabel)
+                    val spamTypeText = "UNKNOWN"
                     typeLabel.text = spamTypeText.uppercase()
                     typeLabel.visibility = View.VISIBLE
 
@@ -194,9 +198,13 @@ class IncomingCallAlert {
                     }
                     
                     // Hiển thị ảnh mặc định cho số không có trong danh bạ
-                    avatarBackground.setImageResource(R.drawable.ic_avatar)
-                    avatarPhoto.visibility = View.GONE
-                    avatarText.visibility = View.GONE
+//                    avatarBackground.setImageResource(R.drawable.ic_avatar)
+//                    avatarPhoto.visibility = View.GONE
+//                    avatarText.visibility = View.GONE
+                    showInitialLetter(avatarText, phone)
+                    val sim = windowLayout!!.findViewById<TextView>(R.id.simLabel)
+                    sim.text=if(simSlot=="0"){"1"}else {"2"}
+                    typeLabel.visibility = View.VISIBLE
                 }
                 
                 // Đọc tên người gọi bằng TTS (chỉ khi KHÔNG phải spam call)

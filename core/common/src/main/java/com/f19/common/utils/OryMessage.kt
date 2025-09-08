@@ -1,16 +1,16 @@
 package com.f19.common.utils
 
 object OryMessage {
-    val SENT_CODE_SUCCESS_LOGIN =1010014.0
-    val SENT_CODE_SUCCESS_RESGISTER =1040005.0
-    val INVALID_PHONE =4000001.0
+    val SENT_CODE_SUCCESS_LOGIN =1010014
+    val SENT_CODE_SUCCESS_RESGISTER =1040005
+    val INVALID_PHONE =4000001
 
-    val TO_MANY_OTP =10400010.0
+    val TO_MANY_OTP =10400010
 
-    val OTP_WRONG =4040003.0
-    val NAME_VALID =400139.0
-    val NAME_OK =400135.0
-    val VALID_OTP_LOGIN =4010008.0
+    val OTP_WRONG =4040003
+    val NAME_VALID =400139
+    val NAME_OK =400135
+    val VALID_OTP_LOGIN =4010008
 
     private val errorMessages = mapOf(
         SENT_CODE_SUCCESS_LOGIN to "OTP đã gửi đến số diện thoại của ban.",
@@ -25,7 +25,7 @@ object OryMessage {
     )
 
     // Hàm trả về thông điệp lỗi dựa trên ID
-    fun getErrorMessage(errorId: Double): String {
+    fun getErrorMessage(errorId: Int): String {
         return errorMessages[errorId] ?: "Xảy ra lỗi.vui lòng thử lại sau."
     }
 }

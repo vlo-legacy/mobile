@@ -3,8 +3,6 @@ package com.f19.phone.ui.view
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,14 +24,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -58,7 +52,6 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.action_bar.ContextualActionBar
 import com.f19.designsystem.components.textfield.AnimatedSearchField
 import com.f19.designsystem.components.textfield.SearchMenuAction
-import com.f19.call_ui_handle.view.widget.SimSelectionDialog
 import com.f19.phone.ui.state.Seg
 import com.f19.phone.ui.view.component.ConfirmBlockDialog
 import com.f19.phone.ui.view.component.UnBlockDialog
@@ -72,6 +65,7 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -83,6 +77,8 @@ fun PhoneScreen(
     snackbarViewModel: AppSnackbarViewModel,
     showKeyBoard: () -> Unit,
 ) {
+    val context = LocalContext.current
+
     val state by viewModel.state.collectAsState()
     var filterMenu by remember { mutableStateOf(false) }
 
@@ -391,7 +387,7 @@ fun PhoneScreen(
                         showDeleteAllConfirmDialog = true
 
                     SearchMenuAction.DefaultSim ->
-                        viewModel.showDefaultSimSelection()
+                        viewModel.showSetDefaultSim()
                 }
             }
             if (state.selectedSegment == Seg.ALL && selectionMode) {
@@ -416,161 +412,10 @@ fun PhoneScreen(
                     searchQuery = state.searchQuery,
                     onClick = { navController.navigate(Destination.Search.path) },
                     onMenuAction = onMenuAction,
-                    isSearchAll = state.selectedSegment == Seg.ALL
+                    isSearchAll = state.selectedSegment == Seg.ALL,
+                    simCount = state.simCount
                 )
             }
-//            when (state.selectedSegment) {
-//                Seg.ALL -> if (selectionMode) {
-//                    ContextualActionBar(
-//                        selectedCount = selectedItems.size,
-//                        isSelectedAll = isAllSelected,
-//                        onClose = {
-//                            viewModel.clearSelection()
-//                        },
-//                        onPin = {},
-//                        onReport = {},
-//                        onBlock = {
-//                            showConfirmDialog = true
-//                        },
-//                        onDelete = {},
-//                        onSelectAll = { viewModel.selectAllOrClear() },
-//                    )
-//                } else {
-//                    AnimatedSearchField(
-//                        searchQuery = state.searchQuery,
-//                        onClick = {
-//                            navController.navigate(Destination.Search.path)
-//                        },
-//                        onMenuAction = { action ->
-//                            when (action) {
-//                                SearchMenuAction.Outgoing -> {
-//                                    navController.navigate(
-//                                        Destination.FilteredCallList.withArgs("outgoing")
-//                                    )
-//                                }
-//
-//                                SearchMenuAction.Incoming -> {
-//                                    navController.navigate(
-//                                        Destination.FilteredCallList.withArgs("incoming")
-//                                    )
-//                                }
-//
-//                                SearchMenuAction.Missed -> {
-//                                    navController.navigate(
-//                                        Destination.FilteredCallList.withArgs("missed")
-//                                    )
-//                                }
-//
-//                                SearchMenuAction.Blocked -> {
-//                                    navController.navigate(
-//                                        Destination.FilteredCallList.withArgs("blocked")
-//                                    )
-//                                }
-//
-//                                SearchMenuAction.DeleteAll -> {
-//                                    // Xử lý xóa tất cả cuộc gọi
-//                                    showDeleteAllConfirmDialog = true
-//                                }
-//
-//                                SearchMenuAction.DefaultSim -> {
-//                                    // Xử lý đặt SIM mặc định
-//                                    viewModel.showDefaultSimSelection()
-//                                }
-//                            }
-//                        },
-//                        isSearchAll = state.selectedSegment == Seg.ALL
-//                    )
-//                }
-//
-//                Seg.BLOCKED -> AnimatedSearchField(
-//                    searchQuery = state.searchQuery,
-//                    onClick = {
-//                        navController.navigate(Destination.Search.path)
-//                    },
-//                    onMenuAction = { action ->
-//                        when (action) {
-//                            SearchMenuAction.Outgoing -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("outgoing")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Incoming -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("incoming")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Missed -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("missed")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Blocked -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("blocked")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.DeleteAll -> {
-//                                // Xử lý xóa tất cả cuộc gọi
-//                                showDeleteAllConfirmDialog = true
-//                            }
-//
-//                            SearchMenuAction.DefaultSim -> {
-//                                // Xử lý đặt SIM mặc định
-//                                viewModel.showDefaultSimSelection()
-//                            }
-//                        }
-//                    },
-//                    isSearchAll = state.selectedSegment == Seg.ALL
-//                )
-//                Seg.FAVORITE -> AnimatedSearchField(
-//                    searchQuery = state.searchQuery,
-//                    onClick = {
-//                        navController.navigate(Destination.Search.path)
-//                    },
-//                    onMenuAction = { action ->
-//                        when (action) {
-//                            SearchMenuAction.Outgoing -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("outgoing")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Incoming -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("incoming")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Missed -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("missed")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.Blocked -> {
-//                                navController.navigate(
-//                                    Destination.FilteredCallList.withArgs("blocked")
-//                                )
-//                            }
-//
-//                            SearchMenuAction.DeleteAll -> {
-//                                // Xử lý xóa tất cả cuộc gọi
-//                                showDeleteAllConfirmDialog = true
-//                            }
-//
-//                            SearchMenuAction.DefaultSim -> {
-//                                // Xử lý đặt SIM mặc định
-//                                viewModel.showDefaultSimSelection()
-//                            }
-//                        }
-//                    },
-//                    isSearchAll = state.selectedSegment == Seg.ALL
-//                )
-//            }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
@@ -763,6 +608,13 @@ fun PhoneScreen(
                     CallUiHandle(
                         phoneNumber = state.phoneNumber,
                         onDismiss = { viewModel.onCallUiHandleDismiss() }
+                    )
+                }
+                if (state.showSetDefaultSim) {
+                    CallUiHandle(
+                        phoneNumber = state.phoneNumber,
+                        onDismiss = { viewModel.onSetDefaultSimDismiss() },
+                        showSetDefaultSim = true
                     )
                 }
             } else if (state.selectedSegment == Seg.BLOCKED) {

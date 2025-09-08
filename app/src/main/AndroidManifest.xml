@@ -108,6 +108,23 @@
                     android:host="view_profile"
                     android:scheme="vlo_app" />
             </intent-filter>
+            
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="add_contact"
+                    android:scheme="vlo_app" />
+            </intent-filter>
+            
+            <!-- Intent filter cho custom action để điều hướng từ CallScreen -->
+            <intent-filter>
+                <action android:name="com.f19.action.VIEW_PROFILE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
 
 
@@ -141,14 +158,30 @@
             </intent-filter>
         </activity>
         <activity
+            android:name="com.f19.view_profile.ui.view.ViewProfileActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:parentActivityName="com.f19.truecaller.MainActivity"
+            android:allowTaskReparenting="true">
+            <intent-filter android:priority="1000">
+                <action android:name="com.f19.action.VIEW_PROFILE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="f19" android:host="view_profile" />
+            </intent-filter>
+        </activity>
+        <activity
             android:name="com.f19.call.activity.call.CallActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:label="Ongoing Call"
             android:launchMode="singleTask"
+            android:taskAffinity="com.f19.call.activity"
             android:turnScreenOn="true"
             android:screenOrientation="portrait"
             android:showOnLockScreen="true"
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
         <activity
             android:name="com.f19.call.activity.dialer.DialerActivity"

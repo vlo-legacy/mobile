@@ -13,6 +13,7 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 fun AddContactRouter(
     phoneNumber:String,
     navController: NavController,
+    fromDialog: Boolean = false,
     viewModel: AddContactScreenViewModel = hiltViewModel(),
     snackbarViewModel: AppSnackbarViewModel,
 ) {
@@ -20,6 +21,7 @@ fun AddContactRouter(
         phoneNumber=phoneNumber,
         navController = navController,
         viewModel = viewModel,
+        fromDialog=fromDialog,
         snackbarViewModel=snackbarViewModel
     )
 } 

@@ -1,5 +1,6 @@
 package com.f19.remote.search
 
+import com.f19.model.common.Resource
 import com.f19.model.request.CreateSearchHistoryRequest
 import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchBusinessTaxRequest
@@ -7,104 +8,100 @@ import com.f19.model.request.SearchHistoryRequest
 import com.f19.model.request.SearchHotlineRequest
 import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
-import com.f19.model.response.BusinessTaxDetailResponse
-import com.f19.model.response.CreateSearchHistoryResponse
-import com.f19.model.response.PersonalTaxDetailResponse
-import com.f19.model.response.PhoneNumberInfo
-import com.f19.model.response.SearchBankAccountResponse
-import com.f19.model.response.SearchBusinessTaxResponse
-import com.f19.model.response.SearchHistoryResponse
-import com.f19.model.response.SearchHotlineResponse
-import com.f19.model.response.SearchPersonalTaxResponse
-import com.f19.model.response.GetContactRequestResponse
-import com.f19.model.response.ContactRequestActionResponse
-import com.f19.model.response.GetContactHistoryRequestResponse
-import com.f19.model.response.SearchPhoneNumberResponse
-import com.f19.model.response.TaxSearchHistoryResponse
+import com.f19.model.response.BusinessTaxInfoDomainEntity
+import com.f19.model.response.GetContactHistoryRequestDomainEntity
+import com.f19.model.response.GetContactRequestDomainEntity
 import com.f19.model.response.GetProfilesBasicInfoResponse
-import com.f19.model.response.SearchAllResponse
+import com.f19.model.response.PersonalTaxInfoDomainEntity
+import com.f19.model.response.SearchAllDomainEntity
+import com.f19.model.response.SearchBankAccountDomainEntity
+import com.f19.model.response.SearchBusinessTaxDomainEntity
+import com.f19.model.response.SearchHistoryResponse
+import com.f19.model.response.SearchHotlineDomainEntity
+import com.f19.model.response.SearchPersonalTaxDomainEntity
+import com.f19.model.response.SearchPhoneNumberDomainEntity
 
 interface SearchRepository {
     suspend fun searchAll(
         keySearch: String,
         pageSize: Int,
-    ): SearchAllResponse
+    ): Resource<SearchAllDomainEntity>
 
     suspend fun searchPhoneNumbers(
         request: SearchPhoneNumberRequest,
-    ): SearchPhoneNumberResponse
+    ): Resource<SearchPhoneNumberDomainEntity>
 
     suspend fun searchBankAccounts(
         request: SearchBankAccountRequest,
-    ): SearchBankAccountResponse
+    ): Resource<SearchBankAccountDomainEntity>
 
     suspend fun getSearchHistories(
-        request: SearchHistoryRequest
-    ): SearchHistoryResponse
+        request: SearchHistoryRequest,
+    ): Resource<SearchHistoryResponse>
 
     suspend fun getProfileSearchHistories(
-        request: SearchHistoryRequest
-    ): SearchHistoryResponse
+        request: SearchHistoryRequest,
+    ): Resource<SearchHistoryResponse>
 
     suspend fun getBankAccountSearchHistories(
-        request: SearchHistoryRequest
-    ): SearchHistoryResponse
+        request: SearchHistoryRequest,
+    ): Resource<SearchHistoryResponse>
 
     suspend fun getPersonalTaxSearchHistories(
-        request: SearchHistoryRequest
-    ): TaxSearchHistoryResponse
+        request: SearchHistoryRequest,
+    ): Resource<SearchHistoryResponse>
 
     suspend fun getBusinessTaxSearchHistories(
-        request: SearchHistoryRequest
-    ): TaxSearchHistoryResponse
+        request: SearchHistoryRequest,
+    ): Resource<SearchHistoryResponse>
 
     suspend fun getHotlineSearchHistories(
-        request: SearchHistoryRequest
-    ): SearchHistoryResponse
+        request: SearchHistoryRequest,
+    ): Resource<SearchHistoryResponse>
 
     suspend fun searchPersonalTax(
-        request: SearchPersonalTaxRequest
-    ): SearchPersonalTaxResponse
+        request: SearchPersonalTaxRequest,
+    ): Resource<SearchPersonalTaxDomainEntity>
 
     suspend fun searchBusinessTax(
-        request: SearchBusinessTaxRequest
-    ): SearchBusinessTaxResponse
+        request: SearchBusinessTaxRequest,
+    ): Resource<SearchBusinessTaxDomainEntity>
 
     suspend fun getPersonalTaxById(
-        id: String
-    ): PersonalTaxDetailResponse
+        id: String,
+    ): Resource<PersonalTaxInfoDomainEntity>
 
     suspend fun getBusinessTaxById(
-        id: String
-    ): BusinessTaxDetailResponse
+        id: String,
+    ): Resource<BusinessTaxInfoDomainEntity>
 
     suspend fun searchHotlines(
-        request: SearchHotlineRequest
-    ): SearchHotlineResponse
+        request: SearchHotlineRequest,
+    ): Resource<SearchHotlineDomainEntity>
 
     suspend fun createSearchHistory(
-        request: CreateSearchHistoryRequest
-    ): CreateSearchHistoryResponse
+        request: CreateSearchHistoryRequest,
+    ): Resource<Unit>
 
     suspend fun getContactRequest(
         page: Int,
-        size: Int
-    ): GetContactRequestResponse
+        size: Int,
+    ): Resource<GetContactRequestDomainEntity>
 
     suspend fun getContactHistoryRequest(
         page: Int,
-        size: Int
-    ): GetContactHistoryRequestResponse
+        size: Int,
+    ): Resource<GetContactHistoryRequestDomainEntity>
 
-    suspend fun sendContactRequest(targetId: String): ContactRequestActionResponse
+    suspend fun sendContactRequest(targetId: String): Resource<Unit>
 
-    suspend fun cancelContactRequest(targetId: String): ContactRequestActionResponse
+    suspend fun cancelContactRequest(targetId: String): Resource<Unit>
 
-    suspend fun rejectContactRequest(requestId: String): ContactRequestActionResponse
+    suspend fun rejectContactRequest(requestId: String): Resource<Unit>
 
-    suspend fun acceptContactRequest(requestId: String): ContactRequestActionResponse
+    suspend fun acceptContactRequest(requestId: String): Resource<Unit>
 
-    suspend fun getProfilesBasicInfo(phoneNumbers: List<String>): GetProfilesBasicInfoResponse
+    suspend fun getProfilesBasicInfo(phoneNumbers: List<String>): Resource<GetProfilesBasicInfoResponse>
 
-    suspend fun deleteAllSearchHistories()
+    suspend fun deleteAllSearchHistories(): Resource<Unit>
 }

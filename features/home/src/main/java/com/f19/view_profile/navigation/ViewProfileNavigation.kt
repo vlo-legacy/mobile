@@ -20,7 +20,7 @@ fun NavGraphBuilder.viewProfile(
         arguments = listOf(
             navArgument(Destination.ViewProfile.phoneNumber) {
                 type = NavType.StringType
-                nullable = false
+                nullable = true
             },
             navArgument(Destination.ViewProfile.fromDialog) {
                 type = NavType.BoolType

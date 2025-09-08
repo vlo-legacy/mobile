@@ -22,6 +22,8 @@ import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.ContactVloBlockDatabase
 import com.f19.local.dao.FavoriteContactDAO
 import com.f19.local.dao.FavoriteContactDatabase
+import com.f19.local.dao.ApiPhoneCacheDAO
+import com.f19.local.dao.ApiPhoneCacheDatabase
 
 val Context.contactsDB: ContactsDao get() = ContactsDatabase.getInstance(applicationContext).ContactsDao()
 val Context.groupsDB: GroupsDao get() = ContactsDatabase.getInstance(applicationContext).GroupsDao()
@@ -35,6 +37,8 @@ val Context.blockBySerialDB: BlockBySerialDAO get() = BlockBySerialDatabase.getI
 val Context.blockByCountryDB: BlockByCountryDAO get() = BlockByCountryDatabase.getInstance(applicationContext).blockByCountryDAO()
 // db so yeu thich
 val Context.favouriteLocalDB: FavoriteContactDAO get() = FavoriteContactDatabase.getInstance(applicationContext).favoriteContactDAO()
+// db cache data từ API
+val Context.apiPhoneCacheDB: ApiPhoneCacheDAO get() = ApiPhoneCacheDatabase.getInstance(applicationContext).apiPhoneCacheDAO()
 fun Context.getAllContactSources(): ArrayList<ContactSource> {
     val sources = ContactsHelper(this).getDeviceContactSources()
     sources.add(getPrivateContactSource())

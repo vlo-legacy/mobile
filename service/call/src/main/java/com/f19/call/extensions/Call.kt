@@ -1,9 +1,14 @@
 package com.f19.call.extensions
 
+import android.content.Context
+import android.os.Build
 import android.telecom.Call
 import android.telecom.Call.STATE_CONNECTING
 import android.telecom.Call.STATE_DIALING
 import android.telecom.Call.STATE_SELECT_PHONE_ACCOUNT
+import android.telephony.TelephonyManager
+import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat.getSystemService
 import com.f19.call.helpers.isQPlus
 import com.f19.call.helpers.isSPlus
 
@@ -41,3 +46,4 @@ fun Call.isOutgoing(): Boolean {
 fun Call.hasCapability(capability: Int): Boolean = (details.callCapabilities and capability) != 0
 
 fun Call?.isConference(): Boolean = this?.details?.hasProperty(Call.Details.PROPERTY_CONFERENCE) == true
+

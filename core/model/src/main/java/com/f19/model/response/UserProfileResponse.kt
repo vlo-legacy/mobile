@@ -1,59 +1,179 @@
 package com.f19.model.response
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
-@Parcelize
+import com.google.gson.annotations.SerializedName
+
 data class UserProfileResponse(
-    override val code: Int,
-    override val message: String,
-    override val success: Boolean,
-    val data: UserProfileData? = null
-) : BaseResponse, Parcelable {
-    constructor(data: UserProfileData? = null) : this(
-        code = 0,
-        message = "",
-        success = false,
-        data = data
+    @SerializedName("code")
+    val code: Int?,
+    @SerializedName("message")
+    val message: String?,
+    @SerializedName("success")
+    val success: Boolean?,
+    @SerializedName("data")
+    val data: UserProfileData?
+)
+
+data class UserProfileData(
+    @SerializedName("id")
+    val id: String?,
+    @SerializedName("phoneNumber")
+    val phoneNumber: String?,
+    @SerializedName("name")
+    val name: String?,
+    @SerializedName("userId")
+    val userId: String?,
+    @SerializedName("verified")
+    val verified: Boolean?,
+    @SerializedName("description")
+    val description: String?,
+    @SerializedName("address")
+    val address: String?,
+    @SerializedName("birthDate")
+    val birthDate: String?,
+    @SerializedName("website")
+    val website: String?,
+    @SerializedName("email")
+    val email: String?,
+    @SerializedName("companyName")
+    val companyName: String?,
+    @SerializedName("avatarUrl")
+    val avatarUrl: String?,
+    @SerializedName("position")
+    val position: String?,
+    @SerializedName("companyAddress")
+    val companyAddress: String?,
+    @SerializedName("companyWebsite")
+    val companyWebsite: String?,
+    @SerializedName("voteCount")
+    val voteCount: Int?,
+    @SerializedName("lastVotedAt")
+    val lastVotedAt: String?,
+    @SerializedName("relationships")
+    val relationships: List<Relationship>?,
+    @SerializedName("socialNetworks")
+    val socialNetworks: List<SocialNetwork>?,
+    @SerializedName("privateView")
+    val privateView: Boolean?
+)
+
+data class Relationship(
+    @SerializedName("id")
+    val id: String?,
+    @SerializedName("name")
+    val name: String?,
+    @SerializedName("phone")
+    val phone: String?,
+    @SerializedName("familyRelationshipCode")
+    val familyRelationshipCode: String?,
+    @SerializedName("familyRelationshipName")
+    val familyRelationshipName: String?
+)
+
+data class SocialNetwork(
+    @SerializedName("id")
+    val id: String?,
+    @SerializedName("link")
+    val link: String?,
+    @SerializedName("socialMediaLinkCode")
+    val socialMediaLinkCode: String?,
+    @SerializedName("socialMediaLinkName")
+    val socialMediaLinkName: String?
+)
+
+data class UserProfileDomainEntity(
+    val code: Int = 0,
+    val message: String = "",
+    val success: Boolean = false,
+    val data: UserProfileDataDomainEntity? = UserProfileDataDomainEntity()
+)
+
+data class UserProfileDataDomainEntity(
+    val id: String = "",
+    val phoneNumber: String = "",
+    val name: String = "",
+    val userId: String = "",
+    val verified: Boolean = false,
+    val description: String = "",
+    val address: String = "",
+    val birthDate: String = "",
+    val website: String = "",
+    val email: String = "",
+    val companyName: String = "",
+    val avatarUrl: String = "",
+    val position: String = "",
+    val companyAddress: String = "",
+    val companyWebsite: String = "",
+    val voteCount: Int = 0,
+    val lastVotedAt: String = "",
+    val relationships: List<RelationshipDomainEntity> = emptyList(),
+    val socialNetworks: List<SocialNetworkDomainEntity> = emptyList(),
+    val privateView: Boolean = false
+)
+
+data class RelationshipDomainEntity(
+    val id: String = "",
+    val name: String = "",
+    val phone: String = "",
+    val familyRelationshipCode: String = "",
+    val familyRelationshipName: String = ""
+)
+
+data class SocialNetworkDomainEntity(
+    val id: String = "",
+    val link: String = "",
+    val socialMediaLinkCode: String = "",
+    val socialMediaLinkName: String = ""
+)
+
+fun UserProfileResponse.toDomainEntity(): UserProfileDomainEntity {
+    return UserProfileDomainEntity(
+        code = this.code ?: 0,
+        message = this.message ?: "",
+        success = this.success ?: false,
+        data = this.data?.toDomainEntity()
     )
 }
 
-@Parcelize
-data class UserProfileData(
-    val id: String? = null,
-    val phoneNumber: String? = null,
-    val name: String? = null,
-    val userId: String? = null,
-    val verified: Boolean? = null,
-    val description: String? = null,
-    val address: String? = null,
-    val birthDate: String? = null,
-    val website: String? = null,
-    val email: String? = null,
-    val companyName: String? = null,
-    val avatarUrl: String? = null,
-    val position: String? = null,
-    val companyAddress: String? = null,
-    val companyWebsite: String? = null,
-    val voteCount: Int? = null,
-    val lastVotedAt: String? = null,
-    val relationships: List<Relationship>? = null,
-    val socialNetworks: List<SocialNetwork>? = null,
-    val privateView: Boolean? = null
-) : Parcelable
+fun UserProfileData.toDomainEntity(): UserProfileDataDomainEntity {
+    return UserProfileDataDomainEntity(
+        id = this.id ?: "",
+        phoneNumber = this.phoneNumber ?: "",
+        name = this.name ?: "",
+        userId = this.userId ?: "",
+        verified = this.verified ?: false,
+        description = this.description ?: "",
+        address = this.address ?: "",
+        birthDate = this.birthDate ?: "",
+        website = this.website ?: "",
+        email = this.email ?: "",
+        companyName = this.companyName ?: "",
+        avatarUrl = this.avatarUrl ?: "",
+        position = this.position ?: "",
+        companyAddress = this.companyAddress ?: "",
+        companyWebsite = this.companyWebsite ?: "",
+        voteCount = this.voteCount ?: 0,
+        lastVotedAt = this.lastVotedAt ?: "",
+        relationships = this.relationships?.map { it.toDomainEntity() } ?: emptyList(),
+        socialNetworks = this.socialNetworks?.map { it.toDomainEntity() } ?: emptyList(),
+        privateView = this.privateView ?: false
+    )
+}
 
-@Parcelize
-data class Relationship(
-    val id: String? = null,
-    val name: String? = null,
-    val phone: String? = null,
-    val familyRelationshipCode: String? = null,
-    val familyRelationshipName: String? = null
-) : Parcelable
+fun Relationship.toDomainEntity(): RelationshipDomainEntity {
+    return RelationshipDomainEntity(
+        id = this.id ?: "",
+        name = this.name ?: "",
+        phone = this.phone ?: "",
+        familyRelationshipCode = this.familyRelationshipCode ?: "",
+        familyRelationshipName = this.familyRelationshipName ?: ""
+    )
+}
 
-@Parcelize
-data class SocialNetwork(
-    val id: String? = null,
-    val link: String? = null,
-    val socialMediaLinkCode: String? = null,
-    val socialMediaLinkName: String? = null
-) : Parcelable
+fun SocialNetwork.toDomainEntity(): SocialNetworkDomainEntity {
+    return SocialNetworkDomainEntity(
+        id = this.id ?: "",
+        link = this.link ?: "",
+        socialMediaLinkCode = this.socialMediaLinkCode ?: "",
+        socialMediaLinkName = this.socialMediaLinkName ?: ""
+    )
+}

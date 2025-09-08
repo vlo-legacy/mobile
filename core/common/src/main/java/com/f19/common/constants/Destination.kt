@@ -102,6 +102,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     }
     data object AddContact : Destination(path = "add_contact"){
         const val phoneNumber = "phoneNumber"
+        const val fromDialog = "from_dialog"
     }
     data object EditContact : Destination(path = "delete_contact"){
         const val phoneNumber = "phoneNumber"

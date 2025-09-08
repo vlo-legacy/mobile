@@ -11,15 +11,13 @@ import com.f19.call.extensions.formatPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.model.Events
 import com.f19.common.utils.HashUtils
-import com.f19.domain.usecase.contact.GetBlockedContactsUseCase
-import com.f19.domain.usecase.user.GetCountryUseCase
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
+import com.f19.domain.usecase.user.impl.GetCountryUseCase
 import com.f19.local.security.KeyStoreCrypto
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
-import com.f19.model.request.CreateContactRequest
-import com.f19.model.response.BlockedContact
-import com.f19.model.response.BlockedContactToDB
 import com.f19.model.response.GetBlockedContactsResponse
-import com.f19.model.response.GetCountryResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -95,11 +93,11 @@ class BlockPhoneVloViewModel @Inject constructor(
 
     private suspend fun loadBlockedContactsFromAPIAndSaveToDB() {
         try {
-            getBlockedContactsUseCase.execute().onSuccess { response: GetBlockedContactsResponse ->
+            getBlockedContactsUseCase.execute().onSuccess { response ->
                 Log.d("fetchBlockedContactsVlo", "API call successful: ${response.data.content.size} contacts")
                 // Dữ liệu sẽ được cập nhật tự động qua Flow observer sau khi lưu vào DB
                 _uiState.update { it.copy(isLoading = false) }
-            }.onFailure { ex ->
+            }.onError { ex ->
                 Log.e("fetchBlockedContactsVlo", "Failed to fetch blocked contacts from API", ex)
                 _uiState.update { it.copy(isLoading = false) }
             }
@@ -189,8 +187,8 @@ class BlockPhoneVloViewModel @Inject constructor(
             _uiState.update { it.copy(isLoading = true) }
             
             getCountryUseCase.execute()
-                .onSuccess { response: GetCountryResponse ->
-                    val countries = response.data?.content?.map { country ->
+                .onSuccess { response ->
+                    val countries = response.data.content.map { country ->
                         CountryData(
                             imageUrl = country.imageUrl,
                             name = country.name,
@@ -213,11 +211,11 @@ class BlockPhoneVloViewModel @Inject constructor(
                         )
                     }
                 }
-                .onFailure { exception ->
+                .onSuccess {
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            error = exception.message ?: "Lỗi không xác định"
+                            error = it.error
                         )
                     }
                 }
@@ -266,7 +264,7 @@ class BlockPhoneVloViewModel @Inject constructor(
                     EventBus.getDefault().post(Events.RefreshBlockedContacts)
                     Log.d("BlockPhoneVloViewModel", "Posted RefreshBlockedContacts event after adding blocked contact")
                 }
-                .onFailure { exception ->
+                .onError { exception ->
                     _uiState.update { 
                         it.copy(
                             isLoading = false,
@@ -285,13 +283,10 @@ class BlockPhoneVloViewModel @Inject constructor(
             // Gọi API để xóa số khỏi danh sách chặn
             getBlockedContactsUseCase.removeBlockedContact(phone)
                 .onSuccess { response ->
-                    // UI sẽ tự động cập nhật qua Flow observer
-                    _uiState.update { it.copy(isLoading = false, success = response.message) }
-                    // Gửi event để thông báo cho PhoneScreen refresh danh sách
+                    _uiState.update { it.copy(isLoading = false)}
                     EventBus.getDefault().post(Events.RefreshBlockedContacts)
-                    Log.d("BlockPhoneVloViewModel", "Posted RefreshBlockedContacts event after removing blocked contact")
                 }
-                .onFailure { exception ->
+                .onError { exception ->
                     _uiState.update { 
                         it.copy(
                             isLoading = false,

@@ -305,7 +305,7 @@ fun MessageScreen(
                                 isNumberBlocked = isNumberBlocked,
                                 onAddContact = {
                                     try {
-                                        navController.navigate(Destination.AddContact.withArgs(phoneNumber?:"",))
+                                        navController.navigate(Destination.AddContact.withArgs(phoneNumber?:"","false"))
                                     } catch (e: Exception) {
                                         Toast.makeText(context, "Navigation failed: ${e.message}", Toast.LENGTH_SHORT).show()
                                     }

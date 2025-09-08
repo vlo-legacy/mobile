@@ -3,10 +3,10 @@ package com.f19.view_profile.ui.state
 import com.f19.call.model.ContactInfo
 import com.f19.local.model.CallLogEntry
 import com.f19.model.SIMInfo
-import com.f19.model.response.DataViewProfile
+import com.f19.model.response.ViewProfileDomainEntity
 
 data class ViewProfileScreenState(
-    val dataViewProfile: DataViewProfile? = null,
+    val dataViewProfile: ViewProfileDomainEntity? = null,
     val callHistory: List<CallLogEntry> = emptyList(),
     val isLoading: Boolean = false,
     val success: String? = null,
@@ -34,12 +34,12 @@ enum class ProfileType(val code: Int) {
     companion object {
         /** Chuyển chuỗi (ignoreCase) → enum, mặc định UNKNOWN */
         fun from(value: String?): ProfileType =
-            values().firstOrNull { it.name.equals(value ?: "", ignoreCase = true) }
+            entries.firstOrNull { it.name.equals(value ?: "", ignoreCase = true) }
                 ?: UNKNOWN
     }
 }
 fun String?.toProfileTypeCode(): Int =
     ProfileType.from(this).code
 
-fun DataViewProfile.typeCode(): Int =
+fun ViewProfileDomainEntity.typeCode(): Int =
     this.classification.toProfileTypeCode()

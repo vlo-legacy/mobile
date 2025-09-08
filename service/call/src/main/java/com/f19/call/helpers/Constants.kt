@@ -170,6 +170,7 @@ const val SORT_ORDER = "sort_order"
 private const val PATH = "mobi.vlo.callerid.action."//dinh danh path den man call
 const val ACCEPT_CALL = PATH + "accept_call"
 const val DECLINE_CALL = PATH + "decline_call"
+const val DIALPAD_TONE_LENGTH_MS = 150L // The length of DTMF tones in milliseconds
 
 val letterBackgroundColors = arrayListOf(
     0xCCD32F2F,
@@ -185,3 +186,46 @@ val letterBackgroundColors = arrayListOf(
 )
 
 fun getQuestionMarks(size: Int) = ("?," * size).trimEnd(',')
+
+//type off call
+const val UNKNOWN = "0"
+const val NORMAL = "1"
+const val WARNING = "2"
+const val SPAM = "3"
+const val SCAM = "4"
+const val ADVERTISING = "5"
+
+/**
+ * Chuyển đổi số thành String type of call tương ứng
+ * @param typeNumber Số type (0-5)
+ * @return String type of call hoặc "UNKNOWN" nếu không hợp lệ
+ */
+fun getCallTypeString(typeNumber: String): String {
+    return when (typeNumber) {
+        "0" -> "UNKNOWN"
+        "1" -> "NORMAL"
+        "2" -> "WARNING"
+        "3" -> "SPAM"
+        "4" -> "SCAM"
+        "5" -> "ADVERTISING"
+        else -> "UNKNOWN"
+    }
+}
+
+/**
+ * Chuyển đổi String type thành số tương ứng
+ * @param typeString String type of call
+ * @return Số type (0-5) hoặc 0 nếu không hợp lệ
+ */
+fun getCallTypeNumber(typeString: String): Int {
+    return when (typeString) {
+        UNKNOWN -> 0
+        NORMAL -> 1
+        WARNING -> 2
+        SPAM -> 3
+        SCAM -> 4
+        ADVERTISING -> 5
+        else -> 0
+    }
+}
+

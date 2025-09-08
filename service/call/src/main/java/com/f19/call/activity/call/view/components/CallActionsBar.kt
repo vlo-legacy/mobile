@@ -28,46 +28,61 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.f19.call.activity.call.state.CallState
+import com.f19.call.model.AudioRoute
 import com.f19.resource.R
 import fzPoppins
 
 @Composable
 fun CallActionsBar(
+    callState: CallState,
+    isMicMuted: Boolean,
+    isSpeakerOn: Boolean,
+    isOnHold: Boolean,
+    controlsSingleCall: Boolean,
+    currentAudioRoute: AudioRoute?,
     onMute: () -> Unit,
     onKeypad: () -> Unit,
     onSpeaker: () -> Unit,
-    onVoiceCall: () -> Unit,
     onEndCall: () -> Unit,
     onMore: () -> Unit,
+    onPauseCall: () -> Unit,
 ) {
+    // Logic để xác định khi nào nút "Giữ máy" được enable
+    val isPauseCallEnabled = callState == CallState.ACTIVE ||callState == CallState.CONNECTING && controlsSingleCall
+    
     Row(
         modifier = Modifier
             .fillMaxWidth(),
-//            .padding(horizontal = 36.dp),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             ActionItem(
-                icon = R.drawable.ic_mic_off,
+                icon = if(isMicMuted)R.drawable.ic_mic_off else R.drawable.ic_mic_on ,
                 label = "Mute",
                 onClick = onMute,
                 size = Modifier
                     .padding(1.5.dp)
-                    .size(24.dp)
+                    .size(24.dp),
+                isSelected = isMicMuted
             )
             Spacer(modifier = Modifier.height(19.dp))
             ActionItem(
-                icon = R.drawable.voice_call,
-                label = "Voice Call",
-                onClick = onVoiceCall,
+                icon = R.drawable.ic_pause_call,
+                label = "Giữ máy",
+                onClick = onPauseCall,
                 size = Modifier
                     .padding(0.dp)
                     .width(28.28285.dp)
-                    .height(20.dp)
+                    .height(20.dp),
+                isEnabled = isPauseCallEnabled,
+                isSelected = isOnHold
             )
         }
         Column(
@@ -104,12 +119,13 @@ fun CallActionsBar(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             ActionItem(
-                icon = R.drawable.ic_volume,
-                label = "Speaker",
+                icon = currentAudioRoute?.iconRes ?: R.drawable.ic_volume,
+                label = currentAudioRoute?.let { stringResource(id = it.stringRes) } ?: "Speaker",
                 onClick = onSpeaker,
                 size = Modifier
                     .padding(1.5.dp)
-                    .size(24.dp)
+                    .size(24.dp),
+                isSelected = isSpeakerOn
             )
             Spacer(modifier = Modifier.height(19.dp))
             ActionItem(
@@ -126,13 +142,18 @@ private fun ActionItem(
     icon: Int,
     label: String,
     size: Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    isEnabled: Boolean = true,
+    isSelected: Boolean = false
 ) {
-    var isSelected by remember { mutableStateOf(false) }
-    val backgroundColor = if (isSelected) Color(0xff50cc6c) else Color(0x66000000)
+    val backgroundColor = if (isSelected&&isEnabled) Color(0xff50cc6c) else Color(0x66000000)
+    val iconTint = if (isEnabled) Color.White else Color(0x66FFFFFF)
+    val textColor = if (isEnabled) Color(0x66FFFFFF) else Color(0x33FFFFFF)
+    
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier,
+        modifier = Modifier
+            .width(80.dp), // Cố định chiều rộng
     ) {
         Spacer(modifier = Modifier.height(16.dp))
         Box(
@@ -140,25 +161,18 @@ private fun ActionItem(
                 .size(48.dp)
                 .clip(CircleShape)
                 .background(backgroundColor)
-                .clickable {
-                    isSelected = !isSelected
-                    onClick()
+                .clickable(enabled = isEnabled) {
+                    if (isEnabled) {
+                        onClick()
+                    }
                 },
             contentAlignment = Alignment.Center
         ) {
-//            IconButton(onClick = onClick) {
-//                Icon(
-//                    painter = painterResource(id = icon),
-//                    contentDescription = label,
-//                    tint = Color.White,
-//                    modifier = size
-//                )
-//            }
             Icon(
                 painter = painterResource(id = icon),
                 contentDescription = label,
-                tint = Color.White,
-                modifier = size
+                tint = iconTint,
+                modifier = size.size(24.dp)
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
@@ -168,10 +182,12 @@ private fun ActionItem(
                 fontSize = 12.sp,
                 fontFamily = fzPoppins,
                 fontWeight = FontWeight(400),
-                color = Color(0x66FFFFFF),
-
-                textAlign = TextAlign.Right,
-            )
+                color = textColor,
+                textAlign = TextAlign.Center,
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.width(80.dp)
         )
     }
 }

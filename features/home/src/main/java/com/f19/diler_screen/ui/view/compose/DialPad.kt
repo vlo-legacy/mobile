@@ -1,6 +1,6 @@
 package com.f19.diler_screen.ui.view.compose
 
-import androidx.compose.foundation.Image
+import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,13 +18,11 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,25 +34,21 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.TextFieldValue
 import com.f19.resource.R
-import com.f19.designsystem.components.button.GradientButton
 import com.f19.call.helpers.SimInfoHelper
 import com.f19.call.helpers.SimCardInfo
 import com.f19.call.helpers.CallUtils
-import fzPoppins
-import android.content.Context
-import android.content.ClipboardManager
-import android.widget.Toast
+//import fzPoppins
 import com.f19.designsystem.constants.DeviceUtils.screenWidth
+import android.content.ClipboardManager
+import sfPro
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,7 +65,12 @@ fun DialPad(
     var simCards by remember { mutableStateOf<List<SimCardInfo>>(emptyList()) }
     var hasClipboardNumber by remember { mutableStateOf(false) }
 
-    // Helper functions để kiểm tra clipboard
+    // Lấy thông tin SIM khi component được tạo
+    LaunchedEffect(Unit) {
+        simCards = SimInfoHelper.getSimCardInfo(context)
+    }
+    var tfv by remember { mutableStateOf(TextFieldValue(current)) }
+
     fun hasNumberInClipboard(context: Context): Boolean {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         if (!clipboard.hasPrimaryClip()) return false
@@ -97,11 +96,17 @@ fun DialPad(
     fun handlePaste() {
         val clipboardNumber = getNumberFromClipboard(context)
         clipboardNumber?.let { number ->
+            // Cập nhật state local với text mới và đặt con trỏ ở cuối
+            tfv = tfv.copy(
+                text = number,
+                selection = TextRange(number.length)
+            )
+            // Gọi callback để thông báo thay đổi
             onTextChange?.invoke(number)
         }
     }
 
-    // Kiểm tra clipboard khi component được tạo và lắng nghe thay đổi
+
     LaunchedEffect(Unit) {
         hasClipboardNumber = hasNumberInClipboard(context)
 
@@ -112,126 +117,45 @@ fun DialPad(
         }
     }
 
-    // Lấy thông tin SIM khi component được tạo
-    LaunchedEffect(Unit) {
-        simCards = SimInfoHelper.getSimCardInfo(context)
-    }
-
-    // Helper function to calculate cursor position in formatted text
-    val calculateFormattedCursorPosition = { cleanText: String, cleanCursorPos: Int ->
-        if (cleanText.isEmpty() || cleanCursorPos == 0) {
-            0
-        } else {
-            val beforeCursor = cleanText.substring(0, cleanCursorPos.coerceAtMost(cleanText.length))
-            val formattedBeforeCursor = beforeCursor.chunked(3).joinToString(" ")
-            formattedBeforeCursor.length
-        }
-    }
-
-    // State for managing cursor position and text
-    var textValue by remember { mutableStateOf(current) }
-    var cursorPosition by remember { mutableIntStateOf(current.length) }
-    var pendingCleanCursorPos by remember { mutableIntStateOf(-1) }
-
-    // Update text when current changes
     LaunchedEffect(current) {
-        if (current != textValue) {
-            textValue = current
-
-            // If we have a pending cursor position from a recent operation, use it
-            if (pendingCleanCursorPos >= 0) {
-                val newCleanText = current.replace(" ", "")
-                cursorPosition =
-                    calculateFormattedCursorPosition(newCleanText, pendingCleanCursorPos)
-                pendingCleanCursorPos = -1 // Reset pending position
-            } else {
-                // Otherwise, try to maintain relative cursor position
-                val newCleanText = current.replace(" ", "")
-                val oldCleanCursorPos =
-                    textValue.replace(" ", "").length.coerceAtMost(newCleanText.length)
-                cursorPosition = calculateFormattedCursorPosition(newCleanText, oldCleanCursorPos)
-            }
+        if (current != tfv.text) {
+            val s = tfv.selection.start.coerceIn(0, current.length)
+            val e = tfv.selection.end.coerceIn(0, current.length)
+            tfv = tfv.copy(text = current, selection = TextRange(s, e))
         }
     }
 
-    // Function to handle text and cursor updates
-    val handleTextChange: (String, Int) -> Unit = { newText: String, newCursorPos: Int ->
-        textValue = newText
-        cursorPosition = newCursorPos
-        // Notify parent about text change if callback is provided
-        onTextChange?.invoke(newText)
+    var editRef by remember { mutableStateOf<NoImeEditText?>(null) }
+
+    fun readSelectionFromView(): TextRange {
+        val et = editRef
+        return if (et != null) {
+            TextRange(
+                et.selectionStart.coerceIn(0, tfv.text.length),
+                et.selectionEnd.coerceIn(0, tfv.text.length)
+            )
+        } else tfv.selection
     }
 
-    // Function to handle key press with cursor position
+// Bấm số:
     val handleKeyPress = { key: String ->
         if (onTextChange != null) {
-            // If we have onTextChange callback, handle text internally
-            val cleanText = textValue.replace(" ", "")
-            val cleanCursorPos = textValue.substring(0, cursorPosition).replace(" ", "").length
-
-            // Insert the new digit at the clean cursor position
-            val newCleanText =
-                cleanText.substring(0, cleanCursorPos) + key + cleanText.substring(cleanCursorPos)
-
-            // Format the new text
-            val formattedText = newCleanText.chunked(3).joinToString(" ")
-
-            // Calculate new cursor position in formatted text
-            val newCleanCursorPos = cleanCursorPos + 1
-            val newFormattedCursorPos =
-                calculateFormattedCursorPosition(newCleanText, newCleanCursorPos)
-
-            // Update text and cursor
-            handleTextChange(formattedText, newFormattedCursorPos)
+            val sel = readSelectionFromView()
+            tfv = insertAtCursor(tfv.copy(selection = sel), key) // chỉ set state
+            onTextChange.invoke(tfv.text)
         } else {
-            // Old behavior - let parent handle the text
-            val cleanText = textValue.replace(" ", "")
-            val cleanCursorPos = textValue.substring(0, cursorPosition).replace(" ", "").length
-            val newCleanCursorPos = cleanCursorPos + 1
-
-            pendingCleanCursorPos = newCleanCursorPos
             onKeyPress(key)
         }
     }
 
-    // Function to handle delete with cursor position
+// Xoá:
     val handleDelete = {
-        if (cursorPosition > 0) {
+        if (tfv.text.isNotEmpty()) {
             if (onTextChange != null) {
-                // If we have onTextChange callback, handle text internally
-                val cleanText = textValue.replace(" ", "")
-                val cleanCursorPos = textValue.substring(0, cursorPosition).replace(" ", "").length
-
-                if (cleanCursorPos > 0) {
-                    // Remove the character before cursor in clean text
-                    val newCleanText =
-                        cleanText.substring(0, cleanCursorPos - 1) + cleanText.substring(
-                            cleanCursorPos
-                        )
-
-                    // Format the new text
-                    val formattedText = if (newCleanText.isEmpty()) "" else newCleanText.chunked(3)
-                        .joinToString(" ")
-
-                    // Calculate new cursor position in formatted text
-                    val newCleanCursorPos = cleanCursorPos - 1
-                    val newFormattedCursorPos =
-                        calculateFormattedCursorPosition(newCleanText, newCleanCursorPos)
-
-                    // Update text and cursor
-                    handleTextChange(formattedText, newFormattedCursorPos)
-                }
-            } else {
-                // Old behavior - let parent handle the text
-                val cleanText = textValue.replace(" ", "")
-                val cleanCursorPos = textValue.substring(0, cursorPosition).replace(" ", "").length
-
-                if (cleanCursorPos > 0) {
-                    val newCleanCursorPos = cleanCursorPos - 1
-                    pendingCleanCursorPos = newCleanCursorPos
-                    onDelete()
-                }
-            }
+                val sel = readSelectionFromView()
+                tfv = backspaceAtCursor(tfv.copy(selection = sel)) // chỉ set state
+                onTextChange.invoke(tfv.text)
+            } else onDelete()
         }
     }
 
@@ -263,77 +187,60 @@ fun DialPad(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // Bên trái: Paste + Add Contact
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    // Icon Paste (chỉ hiện khi chưa có số và có số trong clipboard)
-                    if (textValue.isEmpty() && hasClipboardNumber) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.copy_01),
-                            contentDescription = "Paste số từ clipboard",
-                            modifier = Modifier
-                                .padding(horizontal = 10.dp)
-                                .clickable { handlePaste() }
-                                .size(20.dp),
-                            tint = Color(0x66000000)
-                        )
-                    }
-
-                    // Icon Add Contact (chỉ hiện khi có text)
-                    if (textValue.isNotEmpty()) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
-                            contentDescription = "Add Contact",
-                            modifier = Modifier
-                                .padding(horizontal = 10.dp)
-                                .clickable { onAddContact() }
-                                .size(20.dp),
-                            tint = Color(0x66000000)
-                        )
-                    } else {
-                        Spacer(modifier = Modifier.size(20.dp))
-                    }
+                if (tfv.text.isEmpty() && hasClipboardNumber) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.copy_01),
+                        contentDescription = "Paste số từ clipboard",
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .clickable { handlePaste() }
+                            .size(20.dp),
+                        tint = Color.Gray
+                    )
                 }
 
-                // Giữa: TextField
-                CustomTextFieldWithCursor(
-                    text = textValue,
-                    cursorPosition = cursorPosition,
-                    onTextChange = handleTextChange,
-                    onCursorPositionChange = { newPos ->
-                        cursorPosition = newPos
-                    },
-                    modifier =  Modifier.width(screenWidth()-80.dp)
-                        .padding(horizontal = 16.dp),
-                    textStyle = TextStyle(
-                        fontSize = 34.09.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(600),
-                        color = Color(0xFF24A85D),
-                        letterSpacing = 2.05.sp
+                if (tfv.text.isNotEmpty()) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
+                        contentDescription = "Add Contact",
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .clickable { onAddContact() }
+                            .size(20.dp),
+                        tint = Color.Gray
                     )
-                )
-
-                // Bên phải: Delete
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_delete_dial_pad),
-                    contentDescription = "Xóa số",
+                } else {
+                    Spacer(modifier = Modifier.size(20.dp))
+                }
+                DialerEditTextNoIme(
+                    state = tfv,
+                    onStateChange = {tfv = it; onTextChange?.invoke(it.text)},
                     modifier = Modifier
-                        .padding(horizontal = 10.dp)
-                        .clickable {
-                            if (textValue.isNotEmpty()) {
+                        .weight(1f)
+                        .padding(horizontal = 16.dp),
+                    onViewReady = { et -> editRef = et }
+                )
+                // Bên phải: Delete
+                if (tfv.text.isNotEmpty()) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_delete_dial_pad),
+                        contentDescription = "Xóa số",
+                        modifier = Modifier
+                            .padding(horizontal = 20.dp)
+                            .clickable {
                                 handleDelete()
                             }
-                        }
-                        .size(20.dp),
-                    tint = if (textValue.isNotEmpty()) Color(0x66000000) else Color(0x33000000)
-                )
+                            .size(20.dp),
+                        tint = Color.Gray
+                    )
+                } else {
+                    Spacer(modifier = Modifier.size(20.dp))
+                }
             }
             HorizontalDivider(
                 color = Color(0xfff4f4f4)
             )
-            Spacer(Modifier.height(30.dp))
+            Spacer(Modifier.height(8.dp))
 
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
@@ -366,7 +273,7 @@ fun DialPad(
                                 style = if (digit == "*" || digit == "#") {
                                     TextStyle(
                                         fontSize = 34.sp,
-                                        fontFamily = fzPoppins,
+                                        fontFamily = sfPro,
                                         fontWeight = FontWeight(400),
                                         color = Color(0x66000000),
 
@@ -376,7 +283,7 @@ fun DialPad(
                                 } else {
                                     TextStyle(
                                         fontSize = 34.sp,
-                                        fontFamily = fzPoppins,
+                                        fontFamily = sfPro,
                                         fontWeight = FontWeight(400),
                                         color = Color(0xFF000000),
                                         textAlign = TextAlign.Center,
@@ -388,7 +295,7 @@ fun DialPad(
                                     text = letters,
                                     style = TextStyle(
                                         fontSize = 9.35.sp,
-                                        fontFamily = fzPoppins,
+                                        fontFamily = sfPro,
                                         fontWeight = FontWeight(590),
                                         color = Color(0x66000000),
 
@@ -411,7 +318,6 @@ fun DialPad(
 
             // SIM Selection Buttons
             if (simCards.isNotEmpty()) {
-                Spacer(Modifier.height(20.dp))
                 val sim1 = simCards.getOrNull(0) ?: SimCardInfo(0, "SIM 1", "Unknown", "", false)
                 val sim2 = simCards.getOrNull(1) ?: SimCardInfo(1, "SIM 2", "Unknown", "", false)
 
@@ -419,19 +325,19 @@ fun DialPad(
                     // Hiển thị SimSelector khi có 2 SIM trở lên
                     SimSelector(
                         onSim1Click = {
-                            if (textValue.isNotEmpty()) {
+                            if (tfv.text.isNotEmpty()) {
                                 CallUtils.handleCallWithSim(
                                     context,
-                                    textValue.replace(" ", ""),
+                                    tfv.text.replace(" ", ""),
                                     sim1
                                 )
                             }
                         },
                         onSim2Click = {
-                            if (textValue.isNotEmpty()) {
+                            if (tfv.text.isNotEmpty()) {
                                 CallUtils.handleCallWithSim(
                                     context,
-                                    textValue.replace(" ", ""),
+                                    tfv.text.replace(" ", ""),
                                     sim2
                                 )
                             }
@@ -444,18 +350,19 @@ fun DialPad(
                         contentDescription = null,
                         tint = Color.Unspecified,
                         modifier = Modifier.clickable {
-                            if (textValue.isNotEmpty()) {
+                            if (tfv.text.isNotEmpty()) {
                                 CallUtils.handleCallWithSim(
                                     context,
-                                    textValue.replace(" ", ""),
+                                    tfv.text.replace(" ", ""),
                                     sim1
                                 )
                             }
                         }
                     )
                 }
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(36.dp))
             }
         }
     }
 }
+

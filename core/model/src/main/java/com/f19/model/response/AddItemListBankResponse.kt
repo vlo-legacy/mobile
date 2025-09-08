@@ -1,19 +1,31 @@
 package com.f19.model.response
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
+import com.google.gson.annotations.SerializedName
 
-@Parcelize
 data class AddItemListBankResponse(
-    override val code: Int,
-    override val message: String,
-    override val success: Boolean,
-    //val data: String? = null // Đường dẫn file ảnh, ví dụ: "/v1/file?filePath=avatar/8f2a784a-2b10-48c5-9d46-0b8f61ee0539.svg"
-) : BaseResponse, Parcelable {
-    constructor(data: String? = null) : this(
-        code = 0,
-        message = "",
-        success = false,
-        //data = data
+    @SerializedName("code")
+    val code: Int? ,
+
+    @SerializedName("message")
+    val message: String?,
+
+    @SerializedName("success")
+    val success: Boolean?,
+
+//    @SerializedName("data")
+//    val data: String?
+)
+
+data class AddItemListBankEntity(
+    val code: Int = 0,
+    val message: String = "",
+    val success: Boolean = false,
+)
+
+fun AddItemListBankResponse.toDomainEntity(): AddItemListBankEntity {
+    return AddItemListBankEntity(
+        code = this.code ?: 0,
+        message = this.message ?: "",
+        success = this.success ?: false,
     )
 }
