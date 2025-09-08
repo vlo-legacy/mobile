@@ -1,6 +1,7 @@
 package com.f19.call.activity.call.state
 
 import com.f19.call.model.CallContact
+import com.f19.call.model.SpamResult
 
 enum class CallState { RINGING, CONNECTING, ACTIVE, DISCONNECTED }
 
@@ -20,4 +21,5 @@ data class CallUiState(
     val isOnHold:Boolean = false,
     val controlsSingleCall:Boolean = false,
     val controlsTwoCalls:Boolean = false,
+    val spamResult:SpamResult?=null
 )

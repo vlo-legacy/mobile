@@ -172,6 +172,7 @@ class CallViewModel @Inject constructor(
                 it.copy(
                     contact = callContact,
                     isSpamPhone = spamResult.isSpam,
+                    spamResult=spamResult,
                     countryName = countryName
                 )
             }

@@ -46,6 +46,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.ColorFilter
 import coil3.compose.AsyncImage
@@ -61,6 +62,7 @@ import com.f19.call.activity.call.view.components.CallDragHandle
 import com.f19.call.activity.call.viewmodel.CallViewModel
 import com.f19.call.extensions.getDisplayText
 import com.f19.call.extensions.getFormattedDuration
+import com.f19.call.model.SpamResult
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.resource.R
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
@@ -129,13 +131,14 @@ fun CallScreen(
                     Spacer(modifier = Modifier.height(52.dp))
                     // Avatar component với hiệu ứng ripple
                     AvatarWithRipple(
+                        spamResult=state.spamResult,
                         contact = state.contact,
                         isSpamPhone = state.isSpamPhone,
                         enableRipples = state.callState == CallState.RINGING || state.callState == CallState.CONNECTING
                     )
                     Spacer(modifier = Modifier.height(5.dp))
                     Text(
-                        text = state.contact?.name ?: "",
+                        text = state.contact?.name ?: state.spamResult?.blockContact?.name?:"",
                         style = TextStyle(
                             fontSize = 26.17.sp,
                             fontFamily = fzPoppins,
@@ -338,6 +341,7 @@ fun CallScreen(
 @Composable
 fun AvatarWithRipple(
     contact: com.f19.call.model.CallContact?,
+    spamResult:SpamResult?,
     isSpamPhone: Boolean,
     enableRipples: Boolean,
     modifier: Modifier = Modifier,
@@ -442,6 +446,17 @@ fun AvatarWithRipple(
                         )
                     }
                 }
+            }
+
+            if (spamResult?.blockContact?.userId!=null) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_logo_small), // ảnh bạn up lên
+                    contentDescription = "Verified",
+                    modifier = Modifier
+                        .size(20.dp)
+                        .align(Alignment.BottomEnd)
+                        .offset(y = 6.dp, x = 3.dp)
+                )
             }
         }
     }
