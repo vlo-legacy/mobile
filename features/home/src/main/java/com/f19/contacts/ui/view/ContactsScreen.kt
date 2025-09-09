@@ -77,6 +77,7 @@ import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
 
 @Composable
 fun ContactsScreen(
@@ -178,18 +179,16 @@ fun ContactsScreen(
                 modifier = Modifier.size(51.dp),
                 elevation = FloatingActionButtonDefaults.elevation()
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_add_contact),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(width = 26.dp, height = 22.dp),
-                    colorFilter = ColorFilter.tint(Color.White)
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_add_contact_white),
+                    contentDescription = "Clear",
+                    tint = Color.White,
                 )
             }
         }
     ) { padding ->
         val keyboardController = LocalSoftwareKeyboardController.current
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize().outsideClickHideKeyboard()) {
             Column(
                 Modifier
                     .fillMaxSize()

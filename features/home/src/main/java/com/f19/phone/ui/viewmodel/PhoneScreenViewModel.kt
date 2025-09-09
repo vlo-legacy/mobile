@@ -49,6 +49,7 @@ import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.ImageHelper.bitmapToBase64
 import com.f19.call.helpers.InitializeContactsManager
 import com.f19.call.helpers.SimInfoHelper
+import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
 import kotlin.collections.flatMap
@@ -65,6 +66,7 @@ class PhoneScreenViewModel @Inject constructor(
     private val createMultipleFavoriteContactsUseCase: CreateMultipleFavoriteContactsUseCase,
     private val getContactsStatusUseCase: GetContactsStatusUseCase,
     private val syncContactsUseCase: SyncContactsUseCase,
+    private val removeFavoriteContactUseCase: RemoveFavoriteContactUseCase,
     private val favoriteContactLocalRepository: FavoriteContactLocalRepository,
     private val callLogLocalRepository: CallLogLocalRepository,
     private val profileLocalRepository: ProfileLocalRepository,
@@ -98,7 +100,8 @@ class PhoneScreenViewModel @Inject constructor(
         favoriteContactLocalRepository,
         createFavoriteContactUseCase,
         createMultipleFavoriteContactsUseCase,
-        getFavoriteContactsUseCase
+        getFavoriteContactsUseCase,
+        removeFavoriteContactUseCase,
     )
     private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase)
 //    private val initializeContactsManager = InitializeContactsManager(context, syncContactsUseCase, getContactsStatusUseCase)
@@ -514,6 +517,24 @@ class PhoneScreenViewModel @Inject constructor(
                 Log.e("FavoriteContacts", "Error updating favorite contacts order", e)
             }
         }
+    }
+
+    /**
+     * Loại bỏ contact khỏi danh sách yêu thích
+     */
+    fun removeFromFavorites(phoneNumber: String) {
+        favoriteContactManager.removeFromFavorites(
+            coroutineScope = viewModelScope,
+            phoneNumber = phoneNumber,
+            onSuccess = {
+                Log.d("FavoriteContacts", "Successfully removed $phoneNumber from favorites")
+                // UI sẽ tự động cập nhật thông qua setupFavoriteContactsObserver()
+            },
+            onError = { errorMessage ->
+                Log.e("FavoriteContacts", "Error removing $phoneNumber from favorites: $errorMessage")
+                // Có thể thêm logic hiển thị thông báo lỗi cho user nếu cần
+            }
+        )
     }
 
     fun listContactToItemData(): List<ItemData> {

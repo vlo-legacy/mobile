@@ -1,7 +1,13 @@
 package com.f19.call.helpers
 
+import android.Manifest
+import android.content.ContentValues
 import android.content.Context
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.ContactsContract
 import android.util.Log
+import androidx.core.content.ContextCompat
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.toStandardPhoneNumber
@@ -11,6 +17,7 @@ import com.f19.call.model.contacts.Contact
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.impl.GetFavoriteContactsUseCase
+import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.model.ContactLocal
 import com.f19.model.common.onError
@@ -30,11 +37,12 @@ class FavoriteContactManager (
     private val favoriteContactLocalRepository: FavoriteContactLocalRepository,
     private val createFavoriteContactUseCase: CreateFavoriteContactUseCase,
     private val createMultipleFavoriteContactsUseCase: CreateMultipleFavoriteContactsUseCase?,
-    private val getFavoriteContactsUseCase: GetFavoriteContactsUseCase?
+    private val getFavoriteContactsUseCase: GetFavoriteContactsUseCase?,
+    private val removeFavoriteContactUseCase: RemoveFavoriteContactUseCase,
 ) {
 
     suspend fun isPhoneInFavorite(phone: String): Boolean{
-        return favoriteContactLocalRepository.isPhoneNumberInFavorites(phone.toStandardPhoneNumber());
+        return favoriteContactLocalRepository.isPhoneNumberInFavorites(phone.toStandardPhoneNumberWithPlus());
     }
 
     /**
@@ -48,17 +56,16 @@ class FavoriteContactManager (
         coroutineScope.launch {
             try {
                 val isFirstTime = !context.baseConfig.isFirstTimeSetupFavoriteContactsComplete
-
                 if (isFirstTime) {
                     // Lần đầu tiên: Lấy từ device, lưu vào DB local, check server và đồng bộ nếu cần
                     Log.d("FavoriteContacts", "First time setup - loading from device contacts")
                     loadFavoriteContactsFromDeviceAndSyncToServer()
                 }
-//                else {
-//                    // Những lần sau: Chỉ lấy từ local DB để đọc
-//                    Log.d("FavoriteContacts", "Subsequent setup - loading from local DB")
-//                    loadFavoriteContactsFromLocalDB()
-//                }
+                else {
+                    // Những lần sau: Chỉ lấy từ local DB để đọc
+                    Log.d("FavoriteContacts", "Subsequent setup - loading from local DB")
+                    loadFavoriteContactsFromLocalDB()
+                }
             } catch (e: Exception) {
                 Log.e("FavoriteContacts", "Error in initializeFavoriteContacts", e)
 //                onError(e)
@@ -90,7 +97,11 @@ class FavoriteContactManager (
             }
 
             // Lưu vào local database
-            favoriteContactLocalRepository.insertAllFavoriteContacts(contactLocals)
+            try {
+                favoriteContactLocalRepository.insertAllFavoriteContacts(contactLocals)
+            }catch (e: Exception){
+                Log.d("FavoriteContactsError", e.toString())
+            }
 
             // Check server có data không, nếu không có thì đồng bộ lên server
             checkServerAndSyncIfNeeded(deviceFavorites)
@@ -100,9 +111,7 @@ class FavoriteContactManager (
 
             Log.d("FavoriteContacts", "First time setup completed successfully")
         } catch (e: Exception) {
-            Log.e("FavoriteContacts", "Error in first time setup", e)
-            // Fallback: load từ local DB nếu có lỗi
-//            loadFavoriteContactsFromLocalDB()
+            context.baseConfig.isFirstTimeSetupFavoriteContactsComplete=false
         }
     }
 
@@ -213,69 +222,9 @@ class FavoriteContactManager (
         try {
             val requests = contacts.map { contact ->
                 CreateContactRequest(
-                    contactId = (contact.id).toString(),
-                    primaryPhone = contact.phoneNumbers.toString(),
-                    namePrefix = contact.surname,
-                    firstName = contact.firstName,
-                    phoneticFirstName = null,
-                    middleName = contact.middleName,
-                    phoneticMiddleName = null,
-                    lastName = null,
-                    phoneticLastName = null,
-                    nameSuffix = null,
-                    nickname = contact.nickname,
+                    contactId = contact.contactId.toString(),
+                    primaryPhone = contact.phoneNumbers[0].value.toStandardPhoneNumberWithPlus(),
                     fileAs = contact.name,
-                    company = contact.organization.company,
-                    department = contact.organization.jobPosition,
-                    title = null,
-                    birthday = contact.birthdays.firstOrNull()?.toString(),
-                    nonGregorianBirthday = null,
-                    website = contact.websites.firstOrNull(),
-                    notes = "Synced from device contacts",
-                    photoData = if (contact.photoUri.isNotEmpty() && contact.photo != null) {
-                        PhotoData(
-                            filename = contact.photoUri + ".bmp",
-                            data = bitmapToBase64(contact.photoUri,context).toString()
-                        )
-                    } else null,
-                    labels = null,
-                    phoneNumbers = if (contact.phoneNumbers.isNotEmpty()) {
-                        contact.phoneNumbers.map { phoneNumber ->
-                            com.f19.model.request.PhoneNumber(
-                                label = phoneNumber.label,
-                                number = phoneNumber.value
-                            )
-                        }
-                    } else null,
-                    emails = if (contact.emails.isNotEmpty()) {
-                        contact.emails.map { email ->
-                            com.f19.model.request.Email(
-                                label = email.label,
-                                value = email.value
-                            )
-                        }
-                    } else null,
-                    addresses = if (contact.addresses.isNotEmpty()) {
-                        contact.addresses.map { address ->
-                            com.f19.model.request.Address(
-                                detail = address.value,
-                                street = address.street,
-                                city = address.city,
-                                region = address.region,
-                                postalCode = address.postcode,
-                                country = address.country
-                            )
-                        }
-                    } else null,
-                    relatedPersons = null,
-                    relatedPersonsNumber = null,
-                    customFields = null,
-                    socialProfiles = null,
-                    instantMessages = null,
-                    dates = null,
-                    blocked = false,
-                    favorite = true,
-                    organization = false
                 )
             }
 
@@ -283,6 +232,7 @@ class FavoriteContactManager (
                 Log.d("FavoriteContacts", "Successfully synced ${requests.size} contacts to server")
             }?.onError { ex ->
                 Log.e("FavoriteContacts", "Failed to sync contacts to server", ex)
+                context.baseConfig.isFirstTimeSetupFavoriteContactsComplete=false
             }
         } catch (e: Exception) {
             Log.e("FavoriteContacts", "Error syncing to server", e)
@@ -350,30 +300,23 @@ class FavoriteContactManager (
     ) {
         coroutineScope.launch {
             try {
-                val removed = favoriteContactLocalRepository.removeFavoriteContactByPhone(phoneNumber)
-                if (removed) {
-                    Log.d("FavoriteContacts", "Successfully removed favorite contact: $phoneNumber")
+                // Gọi API để xóa khỏi server trước
+                removeFavoriteContactUseCase.execute(phoneNumber).onSuccess { response ->
+                    Log.d("FavoriteContacts", "Successfully removed favorite contact from server: $phoneNumber")
+                    
+                    // Chỉ xóa khỏi local DB khi API thành công
+                    favoriteContactLocalRepository.removeFavoriteContactByPhone(phoneNumber.toStandardPhoneNumberWithPlus())
+                    removeFromDeviceContactsIfStarred(phoneNumber)
+
                     onSuccess()
-                } else {
-                    Log.d("FavoriteContacts", "Contact not found in favorites: $phoneNumber")
-                    onError("Không tìm thấy số điện thoại trong danh sách yêu thích")
+                }.onError { ex ->
+                    Log.e("FavoriteContacts", "Failed to remove favorite contact from server", ex)
+                    onError("Lỗi: ${ex.message ?: "Không thể xóa khỏi danh sách yêu thích trên server"}")
                 }
             } catch (e: Exception) {
                 Log.e("FavoriteContacts", "Error removing favorite contact", e)
                 onError("Lỗi: ${e.message ?: "Không thể xóa khỏi danh sách yêu thích"}")
             }
-        }
-    }
-
-    /**
-     * Kiểm tra xem số điện thoại có trong favorite không
-     */
-    suspend fun isPhoneNumberInFavorites(phoneNumber: String): Boolean {
-        return try {
-            favoriteContactLocalRepository.isPhoneNumberInFavorites(phoneNumber)
-        } catch (e: Exception) {
-            Log.e("FavoriteContacts", "Error checking if phone number is in favorites", e)
-            false
         }
     }
 
@@ -390,4 +333,140 @@ class FavoriteContactManager (
             flowOf(emptyList())
         }
     }
+
+    /**
+     * Kiểm tra và xóa contact khỏi danh bạ mặc định nếu nó được đánh dấu sao
+     */
+    private suspend fun removeFromDeviceContactsIfStarred(phoneNumber: String) {
+        try {
+            // Kiểm tra quyền WRITE_CONTACTS
+            if (!hasWriteContactsPermission()) {
+                Log.d("FavoriteContacts", "No WRITE_CONTACTS permission, skipping device contact removal")
+                return
+            }
+            val contactInfo = getContactInfoFromDevice(phoneNumber)
+            if (contactInfo != null && contactInfo.starred) {
+                unstarContactByPhone(phoneNumber)
+            }
+        } catch (e: Exception) {
+            Log.e("FavoriteContacts", "Error checking/removing device contact", e)
+        }
+    }
+
+    /**
+     * Kiểm tra quyền WRITE_CONTACTS
+     */
+    private fun hasWriteContactsPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.WRITE_CONTACTS
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    /**
+     * Lấy thông tin contact từ danh bạ mặc định
+     */
+    private suspend fun getContactInfoFromDevice(phoneNumber: String): ContactInfo? {
+        return withContext(Dispatchers.IO) {
+            try {
+                // Chuẩn hóa số điện thoại đầu vào
+                val normalizedInputPhone = phoneNumber.toStandardPhoneNumberWithPlus()
+                
+                val uri = Uri.withAppendedPath(
+                    ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                    Uri.encode(phoneNumber)
+                )
+                val projection = arrayOf(
+                    ContactsContract.PhoneLookup._ID,
+                    ContactsContract.PhoneLookup.DISPLAY_NAME,
+                    ContactsContract.PhoneLookup.NUMBER,
+                    ContactsContract.PhoneLookup.PHOTO_URI,
+                    ContactsContract.PhoneLookup.STARRED
+                )
+
+                context.contentResolver.query(uri, projection, null, null, null).use { cursor ->
+                    if (cursor != null && cursor.moveToFirst()) {
+                        val contactId = cursor.getLong(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup._ID))
+                        val starred = cursor.getInt(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.STARRED)) == 1
+                        val devicePhoneNumber = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.NUMBER)) ?: phoneNumber
+                        
+                        // Chuẩn hóa số điện thoại từ danh bạ
+                        val normalizedDevicePhone = devicePhoneNumber.toStandardPhoneNumberWithPlus()
+                        
+                        // So sánh số điện thoại đã chuẩn hóa
+                        if (normalizedInputPhone == normalizedDevicePhone) {
+                            return@withContext ContactInfo(
+                                id = contactId,
+                                name = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.DISPLAY_NAME)) ?: "",
+                                phoneNumber = devicePhoneNumber,
+                                photoUri = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.PHOTO_URI)),
+                                starred = starred,
+                                firstName = "",
+                                lastName = "",
+                                countryCode = ""
+                            )
+                        }
+                    }
+                }
+                null
+            } catch (e: Exception) {
+                Log.e("FavoriteContacts", "Error getting contact info from device", e)
+                null
+            }
+        }
+    }
+
+    /**
+     * Xóa contact khỏi danh bạ mặc định
+     */
+    private suspend fun unstarContactByPhone(phoneNumber: String): Boolean = withContext(Dispatchers.IO) {
+        val normalized = phoneNumber.toStandardPhoneNumberWithPlus()
+        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(normalized))
+        val projection = arrayOf(ContactsContract.PhoneLookup.CONTACT_ID)
+
+        context.contentResolver.query(uri, projection, null, null, null)?.use { c ->
+            if (!c.moveToFirst()) return@withContext false
+            var ok = false
+            do {
+                val contactId = c.getLong(0)
+                val values = ContentValues().apply {
+                    put(ContactsContract.Contacts.STARRED, 0)
+                }
+                val rows = context.contentResolver.update(
+                    ContactsContract.Contacts.CONTENT_URI,
+                    values,
+                    "${ContactsContract.Contacts._ID}=?",
+                    arrayOf(contactId.toString())
+                )
+                // fallback cấp raw nếu cần
+                if (rows == 0) {
+                    val rawValues = ContentValues().apply { put(ContactsContract.RawContacts.STARRED, 0) }
+                    val rawRows = context.contentResolver.update(
+                        ContactsContract.RawContacts.CONTENT_URI,
+                        rawValues,
+                        "${ContactsContract.RawContacts.CONTACT_ID}=?",
+                        arrayOf(contactId.toString())
+                    )
+                    if (rawRows > 0) ok = true
+                } else ok = true
+            } while (c.moveToNext())
+            return@withContext ok
+        }
+        false
+    }
+
+
+    /**
+     * Data class để lưu thông tin contact từ danh bạ mặc định
+     */
+    private data class ContactInfo(
+        val id: Long,
+        val name: String,
+        val phoneNumber: String,
+        val photoUri: String?,
+        val starred: Boolean,
+        val firstName: String,
+        val lastName: String,
+        val countryCode: String
+    )
 }

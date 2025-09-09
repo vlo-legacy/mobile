@@ -84,13 +84,15 @@ class ViewProfileScreenViewModel @Inject constructor(
         context,
         favoriteContactLocalRepository,
         createFavoriteContactUseCase,
-        null, null
+        null,
+        null,
+        removeFavoriteContactUseCase
     )
     private val viewProfileManager = ViewProfileManager(context, viewProfileUseCase,getGivenNameUseCase,getMyPhoneReportUseCase)
 
     suspend fun setPhoneNumber(phone: String) {
         withContext(Dispatchers.IO) {
-            val isInFavorites = favoriteContactManager.isPhoneInFavorite(phone.toStandardPhoneNumberWithPlus())
+            val isInFavorites = favoriteContactManager.isPhoneInFavorite(phone)
             val isInBlock = blockedContactManager.isPhoneInBlock(phone)
             _uiState.update { it.copy(isFavourite = isInFavorites, isBlock = isInBlock) }
         }
@@ -230,18 +232,11 @@ class ViewProfileScreenViewModel @Inject constructor(
     }
 
     fun removeFavoriteVloContact(phone: String? = null) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
 
-            try {
-
-                removeFavoriteContactUseCase.execute(phone.toString()).onSuccess { response ->
-
-
-                    favoriteContactLocalRepository.removeFavoriteContactByPhone(
-                        phone.toString().toStandardPhoneNumberWithPlus()
-                    )
-
+        favoriteContactManager.removeFromFavorites(
+            coroutineScope = viewModelScope,
+            phoneNumber = phone.toString(),
+            onSuccess = {
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -249,15 +244,11 @@ class ViewProfileScreenViewModel @Inject constructor(
                             success = "success"
                         )
                     }
-                }.onError { ex ->
-                    Log.e("createFavoriteContact", "Failed to create favorite contact", ex)
-                    _uiState.update { it.copy(isLoading = false, error = ex.message) }
-                }
-            } catch (e: Exception) {
-                Log.e("createFavoriteContact", "Exception creating favorite contact", e)
-                _uiState.update { it.copy(isLoading = false) }
+            },
+            onError = { errorMessage ->
+                _uiState.update { it.copy(isLoading = false, error = errorMessage) }
             }
-        }
+        )
     }
 
     //block

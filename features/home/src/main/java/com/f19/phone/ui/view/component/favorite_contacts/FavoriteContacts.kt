@@ -132,8 +132,7 @@ fun FavoriteContacts(
                         vm.callHandle(it.phoneNum)
                     },
                     onRemove = {
-                        // Xử lý loại bỏ khỏi favorite
-                        // TODO: Implement remove from favorites functionality
+                        vm.removeFromFavorites(it.phoneNum)
                     }
                 )
             }

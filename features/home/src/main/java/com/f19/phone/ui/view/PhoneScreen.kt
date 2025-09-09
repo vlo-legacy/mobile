@@ -686,24 +686,24 @@ fun PhoneScreen(
                             textAlign = TextAlign.Center,
                         )
                     )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_add),
-                        contentDescription = null,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Thêm vào yêu thích",
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = Color(0xFF374151),
-
-                            textAlign = TextAlign.Center,
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(54.dp))
+//                    Spacer(modifier = Modifier.weight(1f))
+//                    Image(
+//                        painter = painterResource(id = R.drawable.ic_add),
+//                        contentDescription = null,
+//                    )
+//                    Spacer(modifier = Modifier.height(8.dp))
+//                    Text(
+//                        text = "Thêm vào yêu thích",
+//                        style = TextStyle(
+//                            fontSize = 14.sp,
+//                            fontFamily = fzPoppins,
+//                            fontWeight = FontWeight(400),
+//                            color = Color(0xFF374151),
+//
+//                            textAlign = TextAlign.Center,
+//                        )
+//                    )
+//                    Spacer(modifier = Modifier.height(54.dp))
                 } else {
                     FavoriteContacts(
                         vm = viewModel,

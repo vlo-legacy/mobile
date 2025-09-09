@@ -47,6 +47,57 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.DpOffset
+import kotlin.math.abs
+
+// Bảng màu chủ đạo xanh lá cây và trắng với các tông màu đẹp
+private val avatarColors = listOf(
+    Color(0xFF22C55E), // Green - A
+    Color(0xFF16A34A), // Green 600 - B  
+    Color(0xFF15803D), // Green 700 - C
+    Color(0xFF166534), // Green 800 - D
+    Color(0xFF14532D), // Green 900 - E
+    Color(0xFF4ADE80), // Green 400 - F
+    Color(0xFF65A30D), // Lime 600 - G
+    Color(0xFF84CC16), // Lime 500 - H
+    Color(0xFFA3E635), // Lime 400 - I
+    Color(0xFFBEF264), // Lime 300 - J
+    Color(0xFFD9F99D), // Lime 200 - K
+    Color(0xFFECFCCB), // Lime 100 - L
+    Color(0xFFF7FEE7), // Lime 50 - M
+    Color(0xFFF0FDF4), // Green 50 - N
+    Color(0xFFDCFCE7), // Green 100 - O
+    Color(0xFFBBF7D0), // Green 200 - P
+    Color(0xFF86EFAC), // Green 300 - Q
+    Color(0xFF6EE7B7), // Emerald 300 - R
+    Color(0xFF34D399), // Emerald 400 - S
+    Color(0xFF10B981), // Emerald 500 - T
+    Color(0xFF059669), // Emerald 600 - U
+    Color(0xFF047857), // Emerald 700 - V
+    Color(0xFF065F46), // Emerald 800 - W
+    Color(0xFF064E3B), // Emerald 900 - X
+    Color(0xFF0F766E), // Teal 600 - Y
+    Color(0xFF115E59)  // Teal 700 - Z
+)
+
+/**
+ * Tạo màu sắc dựa trên chữ cái đầu tiên của tên
+ * Sử dụng hash code để đảm bảo cùng một chữ cái luôn cho cùng một màu
+ */
+private fun getAvatarColor(name: String): Color {
+    if (name.isEmpty()) return avatarColors[0]
+    
+    val firstChar = name.first().uppercaseChar()
+    val colorIndex = abs(firstChar.code - 'A'.code) % avatarColors.size
+    return avatarColors[colorIndex]
+}
+
+/**
+ * Lấy chữ cái đầu tiên của tên
+ */
+private fun getInitial(name: String): String {
+    if (name.isEmpty()) return "?"
+    return name.first().uppercaseChar().toString()
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -63,7 +114,6 @@ fun DraggableContactItem(
     var showContextMenu by remember { mutableStateOf(false) }
     var itemPosition by remember { mutableStateOf(0f to 0f) }
     var itemHeight by remember { mutableStateOf(0f) }
-    val density = LocalDensity.current
 
     Box {
         Column (
@@ -86,18 +136,32 @@ fun DraggableContactItem(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Color.White, shape = CircleShape)
+                    .aspectRatio(1f)
                     .clip(CircleShape)
             ) {
                 if(item.photoUri.isEmpty()){
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_person),
-                        contentDescription = null,
+                    val backgroundColor = remember(item.title) { getAvatarColor(item.title) }
+                    val initial = remember(item.title) { getInitial(item.title) }
+
+                    Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .clip(CircleShape),
-                        contentScale = ContentScale.Crop,
-//                        colorFilter = ColorFilter.tint(Color.Gray)
-                    )
+                            .clip(CircleShape)
+                            .background(backgroundColor),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = initial,
+                            style = TextStyle(
+                                fontSize = with(LocalDensity.current) { (90.dp.toPx() / 2.5f).toSp() },
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                textAlign = TextAlign.Center
+                            ),
+                            maxLines = 1
+                        )
+                    }
                 }else{
                     AsyncImage(
                         model = item.photoUri,
@@ -124,7 +188,7 @@ fun DraggableContactItem(
             DropdownMenu(
                 expanded = showContextMenu,
                 onDismissRequest = { showContextMenu = false },
-                modifier= Modifier.background(color = Color(0xFF2D2D2D))
+                modifier= Modifier.background(color = Color.White)
             ) {
                 Column (modifier = Modifier.fillMaxHeight()){
                     Text(
@@ -133,7 +197,7 @@ fun DraggableContactItem(
                             fontSize = 14.sp,
                             fontFamily = fzPoppins,
                             fontWeight = FontWeight(500),
-                            color = Color.White
+                            color = Color.Black
                         ),
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                     )
@@ -162,7 +226,7 @@ fun DraggableContactItem(
                     ContextMenuItem(
                         icon = R.drawable.ic_remove,
                         text = "Loại bỏ",
-                        textColor = Color(0xFFFF6B6B),
+                        textColor = Color.Black,
                         onClick = { onRemove(); showContextMenu = false }
                     )
                 }
@@ -176,7 +240,7 @@ fun DraggableContactItem(
 private fun ContextMenuItem(
     icon: Int,
     text: String,
-    textColor: Color = Color.White,
+    textColor: Color = Color.Black,
     onClick: () -> Unit
 ) {
     Row(
@@ -190,7 +254,7 @@ private fun ContextMenuItem(
             painter = painterResource(id = icon),
             contentDescription = text,
             modifier = Modifier.size(20.dp),
-            tint = textColor
+//            tint = textColor
         )
 
         Spacer(modifier = Modifier.width(12.dp))
