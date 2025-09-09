@@ -31,6 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.f19.common.extensions.toDateString
 import com.f19.model.response.BlockedContact
 import com.f19.model.response.BlockedContactToDB
 import com.f19.resource.R
@@ -115,7 +116,7 @@ fun BlockedNumberItem(
                         )
                 )
                 Text(
-                    text = "Spam · 1/5/2025",
+                    text = "${blockedNumber.fileAs} · ${blockedNumber.updatedAt.toDateString()}",
                     style = TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 16.sp,
