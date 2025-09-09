@@ -2,8 +2,8 @@ package com.f19.local.model
 
 import com.f19.model.response.ViewProfileDomainEntity
 
-fun ViewProfileDomainEntity.toCacheEntity(phoneNumber: String): ViewProfileCacheEntity {
-    return ViewProfileCacheEntity(
+fun ViewProfileDomainEntity.toProfileEntity(phoneNumber: String): ProfileEntity {
+    return ProfileEntity(
         phoneNumber = phoneNumber,
         id = this.id,
         userId = this.userId,
@@ -27,24 +27,25 @@ fun ViewProfileDomainEntity.toCacheEntity(phoneNumber: String): ViewProfileCache
     )
 }
 
-fun ViewProfileCacheEntity.toDomainEntity(): ViewProfileDomainEntity {
+fun ProfileEntity.toDomainEntity(): ViewProfileDomainEntity {
     return ViewProfileDomainEntity(
-        id = this.id,
-        userId = this.userId,
-        name = this.name,
+        id = this.id?:"",
+        userId = this.userId?:"",
+        name = this.name?:"",
         phoneNumber = this.phoneNumber,
-        verified = this.verified,
-        type = this.type,
-        classification = this.classification,
-        description = this.description,
-        address = this.address,
-        birthDate = this.birthDate,
-        website = this.website,
-        email = this.email,
-        companyName = this.companyName,
-        avatarUrl = this.avatarUrl,
-        position = this.position,
-        companyAddress = this.companyAddress,
-        companyWebsite = this.companyWebsite
+        verified = this.verified?:false,
+        type = this.type?:"",
+        classification = this.classification?:"",
+        description = this.description?:"",
+        address = this.address?:"",
+        birthDate = this.birthDate?:"",
+        website = this.website?:"",
+        email = this.email?:"",
+        companyName = this.companyName?:"",
+        avatarUrl = this.avatarUrl?:"",
+        position = this.position?:"",
+        companyAddress = this.companyAddress?:"",
+        companyWebsite = this.companyWebsite?:"",
     )
 }
+

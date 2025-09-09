@@ -116,6 +116,11 @@ object DatabaseModule {
     fun provideProfileDatabase(
         @ApplicationContext context: Context
     ): ProfileDatabase {
-        return ProfileDatabase.getInstance(context)
+//        return ProfileDatabase.getInstance(context)
+        return Room.databaseBuilder(
+            context,
+            ProfileDatabase::class.java,
+            "profile_cache_database.db"
+        ).build()
     }
 }

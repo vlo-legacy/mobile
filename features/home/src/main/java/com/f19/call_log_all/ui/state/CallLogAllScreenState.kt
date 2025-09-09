@@ -7,6 +7,8 @@ data class CallLogAllScreenState(
     val contactInitial: String = "",
     val contactPhotoUri: String? = null,
     val callLogs: List<CallLogGroup> = emptyList(),
+    val sim1CallLogs: List<CallLogGroup> = emptyList(),
+    val sim2CallLogs: List<CallLogGroup> = emptyList(),
     val selectedFilter: CallFilter = CallFilter.ALL,
     val isLoading: Boolean = false,
     val error: String? = null

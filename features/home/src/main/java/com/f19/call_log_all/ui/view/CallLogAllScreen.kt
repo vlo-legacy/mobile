@@ -45,6 +45,7 @@ fun CallLogAllScreen(
 
     LaunchedEffect(phoneNumber) {
         if (phoneNumber.isNotEmpty()) {
+            viewModel.setPhone(phoneNumber)
             viewModel.onEvent(CallLogAllScreenEvent.LoadCallLogs(phoneNumber))
         }
     }
