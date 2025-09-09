@@ -860,7 +860,7 @@ fun ViewProfileScreen(
                         ) {
                             if (state.dataViewProfile?.avatarUrl?.isNotEmpty() ?: "".isNotEmpty()) {
                                 AsyncImage(
-                                    model = "${BackEndProfileAvaUrl}${state.dataViewProfile?.avatarUrl}"
+                                    model = "${state.dataViewProfile?.avatarUrl}"
                                         ?: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
                                     contentDescription = "Avatar",
                                     contentScale = ContentScale.Fit,

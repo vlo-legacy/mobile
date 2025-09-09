@@ -101,7 +101,7 @@ class PhoneScreenViewModel @Inject constructor(
         getFavoriteContactsUseCase
     )
     private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase)
-    private val initializeContactsManager = InitializeContactsManager(context, syncContactsUseCase, getContactsStatusUseCase)
+//    private val initializeContactsManager = InitializeContactsManager(context, syncContactsUseCase, getContactsStatusUseCase)
 
     private val callLogManager = CallLogManager(context, callLogLocalRepository)
 
@@ -114,7 +114,7 @@ class PhoneScreenViewModel @Inject constructor(
         setupFavoriteContactsObserver()
 
         // Khởi tạo đồng bộ danh bạ
-        initializeContactsSync()
+//        initializeContactsSync()
         //not done
         observeCallLogsFromDatabase()
 
@@ -620,9 +620,9 @@ class PhoneScreenViewModel @Inject constructor(
     /**
      * Khởi tạo đồng bộ danh bạ
      */
-    private fun initializeContactsSync() {
-        initializeContactsManager.initializeContactsSync(viewModelScope)
-    }
+//    private fun initializeContactsSync() {
+//        initializeContactsManager.initializeContactsSync(viewModelScope)
+//    }
 
     // ==================== PROFILE LOADING MANAGEMENT ====================
 

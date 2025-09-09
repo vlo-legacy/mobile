@@ -19,11 +19,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
 import androidx.navigation.NavController
 import com.f19.call_log_all.ui.event.CallLogAllScreenEvent
 import com.f19.call_log_all.ui.state.CallFilter
@@ -33,6 +35,12 @@ import com.f19.resource.R
 import com.f19.local.model.CallType
 import java.util.*
 import androidx.compose.material3.Icon
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.DpOffset
+import coil.request.ImageRequest
+import com.f19.call_log_all.ui.state.CallLogAllScreenState
+import com.f19.designsystem.components.textfield.SearchMenuItem
+import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,10 +62,14 @@ fun CallLogAllScreen(
 //        containerColor = Color.White,
         topBar = {
             CallLogHeader(
+                state=state,
                 contactName = state.contactName,
                 contactInitial = state.contactInitial,
                 onBackClick = { navController.navigateUp() },
-                onMenuClick = { viewModel.onEvent(CallLogAllScreenEvent.OpenMenu) }
+                onMenuClick = { viewModel.onEvent(CallLogAllScreenEvent.OpenMenu) },
+                onMenuDismiss = { viewModel.onEvent(CallLogAllScreenEvent.CloseMenu) },
+                isMenuExpanded = state.isMenuExpanded,
+                onEvent = { viewModel.onEvent(it) },
             )
         }
     ) { paddingValues ->
@@ -66,13 +78,15 @@ fun CallLogAllScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            // Filter buttons
-            FilterButtons(
-                selectedFilter = state.selectedFilter,
-                onFilterChanged = { filter ->
-                    viewModel.onEvent(CallLogAllScreenEvent.FilterChanged(filter))
-                }
-            )
+            // Filter buttons - chỉ hiển thị khi có 2 SIM
+            if (state.simAccounts.size >= 2) {
+                FilterButtons(
+                    selectedFilter = state.selectedFilter,
+                    onFilterChanged = { filter ->
+                        viewModel.onEvent(CallLogAllScreenEvent.FilterChanged(filter))
+                    }
+                )
+            }
 
             // Call log list
             if (state.isLoading) {
@@ -80,7 +94,19 @@ fun CallLogAllScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    CircularProgressIndicator(color = Color.White)
+                    CircularProgressIndicator(color = Color(0xFF24A85D))
+                }
+            } else if (state.callLogs.isEmpty()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                            text = "Không có lịch sử cuộc gọi",
+                            color = Color.Gray.copy(alpha = 0.8f),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium
+                        )
                 }
             } else {
                 LazyColumn(
@@ -99,10 +125,14 @@ fun CallLogAllScreen(
 
 @Composable
 private fun CallLogHeader(
+    state:CallLogAllScreenState,
     contactName: String,
     contactInitial: String,
     onBackClick: () -> Unit,
-    onMenuClick: () -> Unit
+    onMenuClick: () -> Unit,
+    onMenuDismiss: () -> Unit,
+    isMenuExpanded: Boolean,
+    onEvent: (CallLogAllScreenEvent) -> Unit,
 ) {
     Box(
         modifier = Modifier.fillMaxWidth(),
@@ -133,12 +163,30 @@ private fun CallLogHeader(
                     .background(Color.Gray.copy(alpha = 0.7f)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = contactInitial,
-                    color = Color.Black,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                if (state.contactPhotoUri != null && state.contactPhotoUri.isNotEmpty()) {
+                    // Hiển thị ảnh contact nếu có
+                    AsyncImage(
+                        model = ImageRequest.Builder(LocalContext.current)
+                            .data("${state.contactPhotoUri}")
+                            .crossfade(true)
+                            .build(),
+                        contentDescription = "Contact Photo",
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape),
+                        contentScale = ContentScale.Crop,
+                        error = painterResource(R.drawable.ic_missed_call), // fallback icon
+                        placeholder = painterResource(R.drawable.ic_missed_call) // loading icon
+                    )
+                } else {
+                    // Hiển thị initial nếu không có ảnh
+                    Text(
+                        text = contactInitial,
+                        color = Color.Black,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
 
             // Contact info
@@ -151,7 +199,9 @@ private fun CallLogHeader(
                     text = contactName,
                     color = Color.Black,
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "Lịch sử Cuộc gọi",
@@ -160,13 +210,48 @@ private fun CallLogHeader(
                 )
             }
 
-            // Menu button
-            IconButton(onClick = onMenuClick) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = "Menu",
-                    tint = Color.Black
-                )
+            // Menu button với Box làm anchor
+            Box {
+                IconButton(onClick = onMenuClick) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = "Menu",
+                        tint = Color.Black
+                    )
+                }
+                DropdownMenu(
+                    containerColor = Color.White,
+                    expanded = isMenuExpanded,
+                    onDismissRequest = onMenuDismiss,
+                ) {
+                    SearchMenuItem(
+                        icon = R.drawable.ic_outgoing_call, // mũi tên lên xanh
+                        text = "Cuộc gọi đi"
+                    ) {
+                        onEvent(CallLogAllScreenEvent.SetUpPageOutgoing)
+                    }
+
+                    SearchMenuItem(
+                        icon = R.drawable.ic_incoming_call, // mũi tên xuống xanh
+                        text = "Cuộc gọi đến"
+                    ) {
+                        onEvent(CallLogAllScreenEvent.SetUpPageIncoming)
+                    }
+
+                    SearchMenuItem(
+                        icon = R.drawable.ic_missed_call, // tick đỏ
+                        text = "Cuộc gọi nhỡ"
+                    ) {
+                        onEvent(CallLogAllScreenEvent.SetUpPageMissed)
+                    }
+
+                    SearchMenuItem(
+                        icon = R.drawable.ic_number_has_been_blocked, // biển cấm
+                        text = "Cuộc gọi bị chặn"
+                    ) {
+                        onEvent(CallLogAllScreenEvent.SetUpPageBlocked)
+                    }
+                }
             }
         }
     }
@@ -306,9 +391,9 @@ private fun CallLogItem(callLog: com.f19.local.model.CallLogEntry) {
         val (iconRes, iconColor) = when (callLog.type) {
             CallType.INCOMING -> R.drawable.ic_incoming_call to Color(0xff16A34A)
             CallType.OUTGOING -> R.drawable.ic_outgoing_call to Color(0xff16A34A)
-            CallType.MISSED -> R.drawable.ic_call_missed to Color(0xffE23744)
-            CallType.BLOCKED -> R.drawable.ic_call_blocked to Color(0xff6B7280)
-            CallType.REJECTED -> R.drawable.ic_call_missed to Color(0xffE23744)
+            CallType.MISSED -> R.drawable.ic_missed_call to Color(0xffE23744)
+            CallType.BLOCKED -> R.drawable.ic_number_has_been_blocked to Color(0xff6B7280)
+            CallType.REJECTED -> R.drawable.ic_call_refuse to Color(0xffE23744)
         }
 
         Icon(
@@ -333,8 +418,8 @@ private fun CallLogItem(callLog: com.f19.local.model.CallLogEntry) {
             Spacer(modifier = Modifier.width(8.dp))
             Row (verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center,){
                 val simIconRes = when (callLog.simSlot) {
-                    0 -> R.drawable.ic_simcard_1
-                    1 -> R.drawable.ic_simcard_2
+                    1 -> R.drawable.ic_simcard_1
+                    2 -> R.drawable.ic_simcard_2
                     else -> R.drawable.ic_simcard_1
                 }
                 Icon(

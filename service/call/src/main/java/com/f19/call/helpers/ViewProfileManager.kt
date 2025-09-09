@@ -61,21 +61,23 @@ class ViewProfileManager (
                 // Gọi API để lấy data mới
                 viewProfileUseCase(phone, true)
                     .onSuccess { response ->
-                        // Lưu vào cache với số đã chuẩn hóa
-                        val cacheEntity = response.toProfileEntity(standardPhone)
-                        context.profileDB.insertProfile(cacheEntity)
-                        Log.d("ViewProfileManager", "Profile cached for phone: $standardPhone")
-                        
-                        // Cũng gọi API để lấy given name và cập nhật cache
-                        getGivenName(phone, coroutineScope) { givenName ->
-                            if (givenName != null) {
-                                Log.d("ViewProfileManager", "Given name also fetched and cached for phone: $standardPhone")
+                        if(response.name.isNotEmpty()){
+                            // Lưu vào cache với số đã chuẩn hóa
+                            val cacheEntity = response.toProfileEntity(standardPhone)
+                            context.profileDB.insertProfile(cacheEntity)
+                            Log.d("ViewProfileManager", "Profile cached for phone: $standardPhone")
+
+                            // Cũng gọi API để lấy given name và cập nhật cache
+                            getGivenName(phone, coroutineScope) { givenName ->
+                                if (givenName != null) {
+                                    Log.d("ViewProfileManager", "Given name also fetched and cached for phone: $standardPhone")
+                                }
                             }
-                        }
-                        
-                        // Cập nhật userHaveReported status
-                        updateUserHaveReportedStatus(phone, coroutineScope) { userHaveReported ->
-                            Log.d("ViewProfileManager", "UserHaveReported status updated for phone: $standardPhone = $userHaveReported")
+
+                            // Cập nhật userHaveReported status
+                            updateUserHaveReportedStatus(phone, coroutineScope) { userHaveReported ->
+                                Log.d("ViewProfileManager", "UserHaveReported status updated for phone: $standardPhone = $userHaveReported")
+                            }
                         }
                         
                         callback.onSuccess(response)

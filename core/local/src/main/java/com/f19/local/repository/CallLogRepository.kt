@@ -4,11 +4,13 @@ import android.app.Application
 import android.content.Context
 import android.provider.CallLog
 import android.net.Uri
+import android.provider.CallLog.Calls
 import android.provider.ContactsContract
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
+import android.annotation.SuppressLint
 
 import com.f19.local.model.CallLogEntry
 import com.f19.local.model.CallType
@@ -16,7 +18,50 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.random.Random
 
+// Data class tương tự SIMAccount trong service/call
+data class SIMAccount(
+    val id: Int,
+    val handle: PhoneAccountHandle,
+    val label: String,
+    val phoneNumber: String,
+    val color: Int,
+)
+
 class CallLogRepository(private val app: Application) {
+
+    /**
+     * Lấy danh sách SIM accounts có sẵn, tương tự logic trong RecentsHelper
+     */
+    @SuppressLint("MissingPermission")
+    private fun getAvailableSIMCardLabels(): List<SIMAccount> {
+        val simAccounts = mutableListOf<SIMAccount>()
+        try {
+            val telecomManager = app.getSystemService(Context.TELECOM_SERVICE) as TelecomManager
+            telecomManager.callCapablePhoneAccounts.forEachIndexed { index, account ->
+                val phoneAccount = telecomManager.getPhoneAccount(account)
+                var label = phoneAccount.label.toString()
+                var address = phoneAccount.address.toString()
+                if (address.startsWith("tel:") && address.substringAfter("tel:").isNotEmpty()) {
+                    address = Uri.decode(address.substringAfter("tel:"))
+                    label += " ($address)"
+                }
+
+                simAccounts.add(
+                    SIMAccount(
+                        id = index + 1,
+                        handle = phoneAccount.accountHandle,
+                        label = label,
+                        phoneNumber = address.substringAfter("tel:"),
+                        color = phoneAccount.highlightColor
+                    )
+                )
+            }
+        } catch (ignored: Exception) {
+            // Ignore exceptions
+        }
+
+        return simAccounts
+    }
 
     /**
      * Lấy tất cả cuộc gọi, sắp xếp theo ngày giảm dần,
@@ -35,6 +80,12 @@ class CallLogRepository(private val app: Application) {
             CallLog.Calls.DURATION,
             CallLog.Calls.PHONE_ACCOUNT_ID
         )
+
+        // Tạo map từ phone account ID đến SIM account, tương tự RecentsHelper
+        val accountIdToSimAccountMap = HashMap<String, SIMAccount>()
+        getAvailableSIMCardLabels().forEach {
+            accountIdToSimAccountMap[it.handle.id] = it
+        }
 
         val cursor = resolver.query(
             CallLog.Calls.CONTENT_URI,
@@ -76,12 +127,9 @@ class CallLogRepository(private val app: Application) {
                     else                        -> CallType.MISSED
                 }
 
-                // Xác định SIM slot từ phone account ID
-                val simSlot = when {
-                    phoneAccountId?.contains("1") == true -> 1
-                    phoneAccountId?.contains("2") == true -> 2
-                    else -> Random.nextInt(1, 3) // Random 1 hoặc 2 nếu không xác định được
-                }
+                // Xác định SIM slot từ phone account ID, tương tự RecentsHelper
+                val simAccount = accountIdToSimAccountMap[phoneAccountId]
+                val simSlot = simAccount?.id ?: 1 // Mặc định là SIM 1 nếu không tìm thấy
 
                 // Random data
                 val isVloAccRandom = Random.nextInt(0, 10) < 3  // ~30% true
@@ -138,6 +186,12 @@ class CallLogRepository(private val app: Application) {
             "subscription_id",
             CallLog.Calls.PHONE_ACCOUNT_ID
         )
+
+        // Tạo map từ phone account ID đến SIM account, tương tự RecentsHelper
+        val accountIdToSimAccountMap = HashMap<String, SIMAccount>()
+        getAvailableSIMCardLabels().forEach {
+            accountIdToSimAccountMap[it.handle.id] = it
+        }
 
         // Tìm kiếm theo số điện thoại (có thể có các format khác nhau)
         val selection = "${CallLog.Calls.NUMBER} LIKE ? OR ${CallLog.Calls.NUMBER} LIKE ? OR ${CallLog.Calls.NUMBER} LIKE ?"
@@ -211,14 +265,10 @@ class CallLogRepository(private val app: Application) {
                     else                        -> CallType.MISSED
                 }
 
-                // Xác định SIM slot (mặc định là 1)
-//                val simSlot = getSimSlotFromCallId(id)
-                val simSlot = when {
-                    subscriptionId != null -> getSimSlotBySubId(app, subscriptionId) ?: 1
-                    phoneAccountId?.contains("1") == true -> 1
-                    phoneAccountId?.contains("2") == true -> 2
-                    else -> 1
-                }
+                // Xác định SIM slot từ phone account ID, tương tự RecentsHelper
+                val simAccount = accountIdToSimAccountMap[phoneAccountId]
+                val simSlot = simAccount?.id ?: 1 // Mặc định là SIM 1 nếu không tìm thấy
+                
                 // Random data
                 val isVloAccRandom = Random.nextInt(0, 10) < 3
                 val isFraudRandom  = Random.nextInt(0, 10) < 1
@@ -276,6 +326,12 @@ class CallLogRepository(private val app: Application) {
             CallLog.Calls.PHONE_ACCOUNT_ID
         )
 
+        // Tạo map từ phone account ID đến SIM account, tương tự RecentsHelper
+        val accountIdToSimAccountMap = HashMap<String, SIMAccount>()
+        getAvailableSIMCardLabels().forEach {
+            accountIdToSimAccountMap[it.handle.id] = it
+        }
+
         // Tìm kiếm theo số điện thoại (có thể có các format khác nhau)
         val selection = "${CallLog.Calls.NUMBER} LIKE ? OR ${CallLog.Calls.NUMBER} LIKE ? OR ${CallLog.Calls.NUMBER} LIKE ?"
         val searchPatterns = arrayOf(
@@ -326,14 +382,9 @@ class CallLogRepository(private val app: Application) {
                     else                        -> CallType.MISSED
                 }
 
-                // Xác định SIM slot (mặc định là 1)
-//                val simSlot = getSimSlotFromCallId(id)
-                val simSlot = when {
-                    subscriptionId != null -> getSimSlotBySubId(app, subscriptionId) ?: 1
-                    phoneAccountId?.contains("1") == true -> 1
-                    phoneAccountId?.contains("2") == true -> 2
-                    else -> 1
-                }
+                // Xác định SIM slot từ phone account ID, tương tự RecentsHelper
+                val simAccount = accountIdToSimAccountMap[phoneAccountId]
+                val simSlot = simAccount?.id ?: 1 // Mặc định là SIM 1 nếu không tìm thấy
 
                 // Random data
                 val isVloAccRandom = Random.nextInt(0, 10) < 3

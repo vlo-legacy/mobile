@@ -196,7 +196,9 @@ class PhoneScreenProfileHelper(
                             )
 
                             // Lưu vào database
-                            profileRepository.insertProfile(profileEntity)
+                            if(profileBasicInfo.name?.isNotEmpty() ?: "".isNotEmpty()){
+                                profileRepository.insertProfile(profileEntity)
+                            }
                             Log.d("ProfileHelper", "Profile saved to DB for: ${profileBasicInfo.phoneNumber}")
 
                             // Emit success
@@ -250,55 +252,6 @@ class PhoneScreenProfileHelper(
                     processingPhoneNumbers.remove(phoneNumber)
                 }
             }
-        }
-    }
-    /**
-     * Kiểm tra xem profile đã tồn tại trong database hay chưa
-     */
-    suspend fun isProfileExistsInDB(phoneNumber: String): Boolean {
-        return try {
-            profileRepository.getProfileByPhoneNumber(phoneNumber) != null
-        } catch (e: Exception) {
-            Log.e("ProfileHelper", "Error checking profile in DB for: $phoneNumber", e)
-            false
-        }
-    }
-
-    /**
-     * Kiểm tra xem phone number có đang được xử lý không
-     */
-    fun isPhoneNumberProcessing(phoneNumber: String): Boolean {
-        return synchronized(processingPhoneNumbers) {
-            processingPhoneNumbers.contains(phoneNumber)
-        }
-    }
-
-    /**
-     * Clear queue và reset state
-     */
-    fun clearQueue() {
-        phoneNumberQueue.clear()
-        synchronized(processingPhoneNumbers) {
-            processingPhoneNumbers.clear()
-        }
-        isStreamRunning.set(false)
-        streamJob?.cancel()
-        Log.d("ProfileHelper", "Queue cleared and stream stopped")
-    }
-
-    /**
-     * Get số lượng phone numbers đang trong queue
-     */
-    fun getQueueSize(): Int {
-        return phoneNumberQueue.size
-    }
-
-    /**
-     * Get số lượng phone numbers đang được xử lý
-     */
-    fun getProcessingCount(): Int {
-        return synchronized(processingPhoneNumbers) {
-            processingPhoneNumbers.size
         }
     }
 }
