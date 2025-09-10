@@ -10,7 +10,6 @@ import android.util.Log
 import androidx.core.content.ContextCompat
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
-import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.ImageHelper.bitmapToBase64
 import com.f19.call.model.contacts.Contact
@@ -38,7 +37,7 @@ class FavoriteContactManager (
     private val createFavoriteContactUseCase: CreateFavoriteContactUseCase,
     private val createMultipleFavoriteContactsUseCase: CreateMultipleFavoriteContactsUseCase?,
     private val getFavoriteContactsUseCase: GetFavoriteContactsUseCase?,
-    private val removeFavoriteContactUseCase: RemoveFavoriteContactUseCase,
+    private val removeFavoriteContactUseCase: RemoveFavoriteContactUseCase?,
 ) {
 
     suspend fun isPhoneInFavorite(phone: String): Boolean{
@@ -253,7 +252,7 @@ class FavoriteContactManager (
             try {
                 val request = CreateContactRequest(
                     contactId = phoneNumber,
-                    primaryPhone = phoneNumber,
+                    primaryPhone = phoneNumber.toStandardPhoneNumberWithPlus(),
                     fileAs = name,
                 )
 
@@ -270,8 +269,6 @@ class FavoriteContactManager (
                         } else phoneNumber.toStandardPhoneNumberWithPlus()).toString(),
                         photoUri = response.data.photo,
                         starred = 1,
-//                        lookupKey = "db local",
-//                        contactId = 0L
                     )
 
                     // Lưu vào local database
@@ -301,7 +298,7 @@ class FavoriteContactManager (
         coroutineScope.launch {
             try {
                 // Gọi API để xóa khỏi server trước
-                removeFavoriteContactUseCase.execute(phoneNumber).onSuccess { response ->
+                removeFavoriteContactUseCase?.execute(phoneNumber)?.onSuccess { response ->
                     Log.d("FavoriteContacts", "Successfully removed favorite contact from server: $phoneNumber")
                     
                     // Chỉ xóa khỏi local DB khi API thành công
@@ -309,7 +306,7 @@ class FavoriteContactManager (
                     removeFromDeviceContactsIfStarred(phoneNumber)
 
                     onSuccess()
-                }.onError { ex ->
+                }?.onError { ex ->
                     Log.e("FavoriteContacts", "Failed to remove favorite contact from server", ex)
                     onError("Lỗi: ${ex.message ?: "Không thể xóa khỏi danh sách yêu thích trên server"}")
                 }

@@ -208,72 +208,6 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
-//    /**
-//     * Force refresh dữ liệu từ database
-//     */
-//    private fun forceRefreshCallLogsFromDatabase() {
-//        viewModelScope.launch {
-//            try {
-//                Log.d("PhoneScreenViewModel", "Force refreshing call logs from database")
-//
-//                callLogManager.forceRefreshCallLogs { callLogEntities ->
-//                    val recentCalls = callLogEntities.map { entity ->
-//                        RecentCall(
-//                            id = entity.recentCallId,
-//                            phoneNumber = entity.phoneNumber,
-//                            name = entity.name,
-//                            photoUri = entity.photoUri,
-//                            startTS = entity.startTS,
-//                            duration = entity.duration,
-//                            type = entity.type,
-//                            simID = entity.simID,
-//                            simColor = entity.simColor,
-//                            specificNumber = entity.specificNumber,
-//                            specificType = entity.specificType,
-//                            isUnknownNumber = entity.isUnknownNumber,
-//                        )
-//                    }
-//
-//                    // Sắp xếp recentCalls theo thời gian giảm dần (mới nhất trước)
-//                    val sortedRecentCalls = recentCalls.sortedByDescending { it.startTS }
-//                    val groupedCallLogs = groupCallsByDate(sortedRecentCalls)
-//
-//                    _uiState.update {
-//                        it.copy(
-//                            recentCalls = sortedRecentCalls,
-//                            allLogs = groupedCallLogs
-//                        )
-//                    }
-//
-//                    Log.d("PhoneScreenViewModel", "Force refresh completed: ${sortedRecentCalls.size} calls")
-//
-//                    // Trigger merge với profile data nếu cần
-//                    if (sortedRecentCalls.isNotEmpty()) {
-//                        viewModelScope.launch {
-//                            try {
-//                                val profiles = profileLocalRepository.getAllProfiles().first()
-//                                if (profiles.isNotEmpty()) {
-//                                    Log.d("PhoneScreenViewModel", "Triggering profile merge after force refresh")
-//                                    mergeProfileDataWithCallLogs(profiles)
-//                                }
-//                            } catch (e: Exception) {
-//                                Log.e("PhoneScreenViewModel", "Error merging profiles after force refresh", e)
-//                            }
-//                        }
-//                    }
-//                }
-//
-//            } catch (e: Exception) {
-//                Log.e("PhoneScreenViewModel", "Error force refreshing call logs", e)
-//
-//                // Retry sau 1 giây nếu có lỗi
-//                delay(1000)
-//                Log.d("PhoneScreenViewModel", "Retrying force refresh after error")
-//                forceRefreshCallLogsFromDatabase()
-//            }
-//        }
-//    }
-
     /**
      * Xử lý cuộc gọi mới từ EventBus
      */
@@ -370,25 +304,20 @@ class PhoneScreenViewModel @Inject constructor(
      * UI sẽ tự động cập nhật khi database thay đổi
      */
     private fun setupBlockedContactsObserver() {
-        viewModelScope.launch {
-            try {
-                // Lấy Flow từ database để lắng nghe thay đổi
-                getBlockedContactsUseCase.getBlockedContactsFlow().collectLatest { contacts ->
-                    Log.d(
-                        "setupBlockedContactsObserver",
-                        "Database changed: ${contacts?.size ?: 0} contacts"
+        blockedContactManager.setupBlockedContactsObserver(
+            coroutineScope = viewModelScope,
+            onContactsChanged = { contacts ->
+                _uiState.update {
+                    it.copy(
+                        blockContactsVlo = contacts ?: emptyList(),
+                        isLoading = false
                     )
-                    _uiState.update {
-                        it.copy(
-                            blockContactsVlo = contacts ?: emptyList(),
-                            isLoading = false
-                        )
-                    }
                 }
-            } catch (e: Exception) {
+            },
+            onError = { e ->
                 Log.e("setupBlockedContactsObserver", "Error observing blocked contacts", e)
             }
-        }
+        )
     }
 
     /**

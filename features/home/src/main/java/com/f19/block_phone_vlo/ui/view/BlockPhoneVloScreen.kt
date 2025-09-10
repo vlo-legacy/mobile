@@ -98,6 +98,7 @@ import com.f19.block_phone_vlo.ui.view.components.BlockedNumbersCard
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.button.OutlinedCommonButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import kotlin.collections.forEach
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -218,6 +219,7 @@ fun BlockPhoneVloScreen(
             }
 ) {
     Scaffold(
+        modifier = Modifier.outsideClickHideKeyboard(),
         topBar = {
                     CenterAlignedTopAppBar(
                 title = {
@@ -250,27 +252,13 @@ fun BlockPhoneVloScreen(
         containerColor = Color.White
     ) { innerPadding ->
                 Box(modifier = Modifier
-                    .padding(innerPadding)
-                    .pointerInput(Unit) {
-                        detectTapGestures(onTap = {
-                            focusManager.clearFocus()
-                            keyboardController?.hide()
-                        })
-                    }) {
+                    .padding(innerPadding)) {
                     Column(modifier = Modifier
                         .fillMaxSize()
                         .padding(horizontal = 20.dp)) {
                         Text(
                             text = "Số điện thoại",
                             textAlign = TextAlign.Start,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(
-                                    onClick = {
-                                    },
-                                    indication = null,
-                                    interactionSource = remember { MutableInteractionSource() }
-                                ),
                             color = Color(0xFF595959)
                         )
                         Spacer(modifier = Modifier.height(12.dp))
@@ -290,15 +278,6 @@ fun BlockPhoneVloScreen(
                         Text(
                             text = "Tên",
                             textAlign = TextAlign.Start,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(
-                                    onClick = {
-//                                focusManager.clearFocus()
-                                    },
-                                    indication = null,
-                                    interactionSource = remember { MutableInteractionSource() }
-                                ),
                             color = Color(0xFF595959)
                         )
                         Spacer(modifier = Modifier.height(12.dp))

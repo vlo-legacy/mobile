@@ -74,15 +74,7 @@ class GetBlockedContactsUseCase @Inject constructor(
                     updatedAt = currentTime,
                     blockCount = 0
                 )
-//                val existingContact = contactVloBlockRepo.getContactByPhone(request.primaryPhone.toString())
                 contactVloBlockRepo.insertContact(newContact)
-//                if (existingContact != null) {
-//                    contactVloBlockRepo.updateTimestamp(existingContact.id)
-//                    Log.d("GetBlockedContacts", "Incremented block count for existing contact: ${existingContact.fileAs}")
-//                } else {
-//                    contactVloBlockRepo.insertContact(newContact)
-//                    Log.d("GetBlockedContacts", "Added new blocked contact to local DB: ${newContact.fileAs} - ${newContact.primaryPhone}")
-//                }
             }
     }
 

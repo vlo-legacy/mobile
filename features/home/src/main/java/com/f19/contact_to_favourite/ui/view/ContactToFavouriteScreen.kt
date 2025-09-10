@@ -1,6 +1,7 @@
 package com.f19.contact_to_favourite.ui.view
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -98,12 +99,14 @@ fun ContactToFavouriteScreen(
                     .fillMaxSize()
                     .background(Color.White)
             ) {
+                Spacer(modifier = Modifier.size(12.dp))
                 TopBar(
                     onBackClick = {
                         navController.navigateUp()
                     },
                     viewModel = viewModel
                 )
+                Spacer(modifier = Modifier.size(8.dp))
                 if(state.searchText.isEmpty()){
                     val groupedContacts = state.allContacts
                         .groupBy { contact ->
@@ -215,7 +218,7 @@ fun TopBar(
                 painter = painterResource(id = R.drawable.ic_close),
                 contentDescription = "Back",
                 modifier = Modifier
-                    .size(12.dp)
+                    .size(16.dp)
                     .clickable { 
                         viewModel.onEvent(ContactToFavouriteEvent.OnBackClick)
                         onBackClick() 
@@ -255,13 +258,13 @@ fun TopBar(
                     viewModel.onEvent(ContactToFavouriteEvent.OnSearchTextChange(text))
                 },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 40.dp),
+                modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 40.dp).border(1.dp, Color.Gray, RoundedCornerShape(8.dp)),
                 placeholder = { Text("Tìm kiếm liên lạc...") },
                 leadingIcon = {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_back),
                         contentDescription = "Close",
-                        modifier = Modifier.clickable {
+                        modifier = Modifier.size(16.dp).clickable {
                             viewModel.onEvent(ContactToFavouriteEvent.OnSearchClose)
                         }
                     )
@@ -271,15 +274,21 @@ fun TopBar(
                         Icon(
                             painter = painterResource(id = R.drawable.ic_close),
                             contentDescription = "Clear",
-                            modifier = Modifier.clickable { 
+                            modifier = Modifier.size((16.dp)).clickable {
                                 viewModel.onEvent(ContactToFavouriteEvent.OnSearchClear)
                             }
                         )
                     }
                 },
                 colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    disabledContainerColor = Color.White,
+                    errorContainerColor = Color.White,
                     focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent
+                    unfocusedIndicatorColor = Color.Transparent,
+                    disabledIndicatorColor = Color.Transparent,
+                    errorIndicatorColor = Color.Transparent
                 ),
                 shape = RoundedCornerShape(8.dp)
             )

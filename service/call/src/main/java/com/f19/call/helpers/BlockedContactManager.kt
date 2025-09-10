@@ -7,7 +7,11 @@ import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
+import com.f19.model.response.BlockedContact
+import com.f19.model.response.BlockedContactToDB
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 class BlockedContactManager(
@@ -156,6 +160,39 @@ class BlockedContactManager(
             } catch (e: Exception) {
                 Log.e("BlockedContactManager", "Exception removing blocked contact: $phone", e)
                 onError("Lỗi: ${e.message ?: "Không thể bỏ chặn số điện thoại"}")
+            }
+        }
+    }
+
+//    /**
+//     * Lấy Flow để lắng nghe thay đổi từ database
+//     */
+//    fun getBlockedContactsFlow(): Flow<List<com.f19.model.response.BlockedContact>> {
+//        return getBlockedContactsUseCase.getBlockedContactsFlow()
+//    }
+
+    /**
+     * Thiết lập observer để lắng nghe thay đổi từ database
+     * UI sẽ tự động cập nhật khi database thay đổi
+     */
+    fun setupBlockedContactsObserver(
+        coroutineScope: CoroutineScope,
+        onContactsChanged: (List<BlockedContactToDB>) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        coroutineScope.launch {
+            try {
+                // Lấy Flow từ database để lắng nghe thay đổi
+                getBlockedContactsUseCase.getBlockedContactsFlow().collectLatest { contacts ->
+                    Log.d(
+                        "BlockedContactManager",
+                        "Database changed: ${contacts?.size ?: 0} contacts"
+                    )
+                    onContactsChanged(contacts ?: emptyList())
+                }
+            } catch (e: Exception) {
+                Log.e("BlockedContactManager", "Error observing blocked contacts", e)
+                onError(e)
             }
         }
     }

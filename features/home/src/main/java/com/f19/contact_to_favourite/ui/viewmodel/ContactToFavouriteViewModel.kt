@@ -8,6 +8,7 @@ import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.ContactsHelper
+import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.Events
@@ -38,6 +39,14 @@ class ContactToFavouriteViewModel @Inject constructor(
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(ContactToFavouriteState())
     val state: StateFlow<ContactToFavouriteState> = _uiState.asStateFlow()
+    private val favoriteContactManager = FavoriteContactManager(
+        context,
+        favoriteContactLocalRepository,
+        createFavoriteContactUseCase,
+        null,
+        null,
+        null
+    )
 
     init {
         getContacts()
@@ -91,84 +100,101 @@ class ContactToFavouriteViewModel @Inject constructor(
     }
 
     private fun addContactToFavorites(contact: Contact) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-
-            try {
-                val phoneNumber = contact.phoneNumbers.firstOrNull()?.value?.toStandardPhoneNumberWithPlus()
-                if (phoneNumber.isNullOrBlank()) {
-                    _uiState.update { 
-                        it.copy(
-                            isLoading = false,
-                            error = "Không tìm thấy số điện thoại của liên hệ này"
-                        )
-                    }
-                    return@launch
-                }
-
-                // Kiểm tra xem contact đã có trong favorites chưa
-                val isAlreadyFavorite = favoriteContactLocalRepository.isPhoneNumberInFavorites(phoneNumber)
-                if (isAlreadyFavorite) {
-                    _uiState.update { 
-                        it.copy(
-                            isLoading = false,
-                            error = "Liên hệ này đã có trong danh sách yêu thích"
-                        )
-                    }
-                    return@launch
-                }
-
-                val request = CreateContactRequest(
-                    contactId = phoneNumber,
-                    primaryPhone = phoneNumber,
-                    fileAs = contact.name,
-                )
-
-                createFavoriteContactUseCase.execute(request).onSuccess { response ->
-                    Log.d(
-                        "ContactToFavourite",
-                        "Successfully created favorite contact: ${response.data.name}"
-                    )
-
-                    val favoriteContact = ContactLocal(
-                        id = response.data.id,
-                        name = response.data.name,
-                        phoneNumbers = response.data.phone.toStandardPhoneNumberWithPlus(),
-                        photoUri = contact.photoUri,
-                        starred = 1,
-//                        lookupKey = "db local",
-//                        contactId = contact.contactId.toLong()
-                    )
-
-                    // Lưu vào local database
-                    favoriteContactLocalRepository.insertFavoriteContact(favoriteContact)
-
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            success = "Đã thêm ${contact.name} vào danh sách yêu thích"
-                        )
-                    }
-                    EventBus.getDefault().post(Events.RefreshFavouriteContacts)
-                }.onError { ex ->
-                    Log.e("ContactToFavourite", "Failed to create favorite contact", ex)
-                    _uiState.update { 
-                        it.copy(
-                            isLoading = false, 
-                            error = "Lỗi: ${ex.message ?: "Không thể thêm vào danh sách yêu thích"}"
-                        ) 
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e("ContactToFavourite", "Exception creating favorite contact", e)
-                _uiState.update { 
+//        viewModelScope.launch {
+//            _uiState.update { it.copy(isLoading = true) }
+//
+//            try {
+//                val phoneNumber = contact.phoneNumbers.firstOrNull()?.value?.toStandardPhoneNumberWithPlus()
+//                if (phoneNumber.isNullOrBlank()) {
+//                    _uiState.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            error = "Không tìm thấy số điện thoại của liên hệ này"
+//                        )
+//                    }
+//                    return@launch
+//                }
+//
+//                // Kiểm tra xem contact đã có trong favorites chưa
+//                val isAlreadyFavorite = favoriteContactLocalRepository.isPhoneNumberInFavorites(phoneNumber)
+//                if (isAlreadyFavorite) {
+//                    _uiState.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            error = "Liên hệ này đã có trong danh sách yêu thích"
+//                        )
+//                    }
+//                    return@launch
+//                }
+//
+//                val request = CreateContactRequest(
+//                    contactId = phoneNumber,
+//                    primaryPhone = phoneNumber,
+//                    fileAs = contact.name,
+//                )
+//
+//                createFavoriteContactUseCase.execute(request).onSuccess { response ->
+//                    Log.d(
+//                        "ContactToFavourite",
+//                        "Successfully created favorite contact: ${response.data.name}"
+//                    )
+//
+//                    val favoriteContact = ContactLocal(
+//                        id = response.data.id,
+//                        name = response.data.name,
+//                        phoneNumbers = response.data.phone.toStandardPhoneNumberWithPlus(),
+//                        photoUri = contact.photoUri,
+//                        starred = 1,
+////                        lookupKey = "db local",
+////                        contactId = contact.contactId.toLong()
+//                    )
+//
+//                    // Lưu vào local database
+//                    favoriteContactLocalRepository.insertFavoriteContact(favoriteContact)
+//
+//                    _uiState.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            success = "Đã thêm ${contact.name} vào danh sách yêu thích"
+//                        )
+//                    }
+//                    EventBus.getDefault().post(Events.RefreshFavouriteContacts)
+//                }.onError { ex ->
+//                    Log.e("ContactToFavourite", "Failed to create favorite contact", ex)
+//                    _uiState.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            error = "Lỗi: ${ex.message ?: "Không thể thêm vào danh sách yêu thích"}"
+//                        )
+//                    }
+//                }
+//            } catch (e: Exception) {
+//                Log.e("ContactToFavourite", "Exception creating favorite contact", e)
+//                _uiState.update {
+//                    it.copy(
+//                        isLoading = false,
+//                        error = "Lỗi: ${e.message ?: "Không thể thêm vào danh sách yêu thích"}"
+//                    )
+//                }
+//            }
+//        }
+        val phoneNumber = contact.phoneNumbers.firstOrNull()?.value
+        favoriteContactManager.addToFavorites(
+            viewModelScope,
+            phoneNumber.toString(),
+            contact.name,
+            {
+                _uiState.update {
                     it.copy(
                         isLoading = false,
-                        error = "Lỗi: ${e.message ?: "Không thể thêm vào danh sách yêu thích"}"
+                        success = "Đã thêm ${contact.name} vào danh sách yêu thích"
                     )
                 }
+            },
+            { e ->
+                _uiState.update { it.copy(isLoading = false, error = e) }
             }
-        }
+        )
     }
 
     fun getMatchingContacts(query: String): List<Contact> {
