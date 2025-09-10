@@ -196,7 +196,7 @@ class PhoneScreenProfileHelper(
                             )
 
                             // Lưu vào database
-                            if(profileBasicInfo.name?.isNotEmpty() ?: "".isNotEmpty()){
+                            if(profileBasicInfo.name?.isNotEmpty() ?: "".isNotEmpty()||profileBasicInfo.userId?.isNotEmpty() ?: "".isNotEmpty()){
                                 profileRepository.insertProfile(profileEntity)
                             }
                             Log.d("ProfileHelper", "Profile saved to DB for: ${profileBasicInfo.phoneNumber}")

@@ -20,4 +20,5 @@ sealed class GeneralSettingEvent {
     object RingtoneClicked : GeneralSettingEvent()
     object DeleteAccountWithUserIdFromRepo : GeneralSettingEvent()
     object ContactRequest : GeneralSettingEvent()
+    object RateAppClicked : GeneralSettingEvent()
 }

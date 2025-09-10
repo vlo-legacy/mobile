@@ -15,6 +15,7 @@ import com.f19.model.common.onSuccess
 import com.f19.model.response.ViewProfileDomainEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import java.util.Calendar
 
 class ViewProfileManager (
     private val context: Context,
@@ -42,18 +43,31 @@ class ViewProfileManager (
                 val cachedProfile = context.profileDB.getProfileByPhoneNumber(standardPhone)
                 
                 if (cachedProfile != null) {
-                    // Kiểm tra xem data có cũ hơn 7 ngày không
-                    val sevenDaysAgo = System.currentTimeMillis() - (7 * 24 * 60 * 60 * 1000L)
-                    
-                    if (cachedProfile.updatedAt > sevenDaysAgo) {
-                        // Data còn mới, trả về từ cache
+                    val now = System.currentTimeMillis()
+
+                    val calNow = Calendar.getInstance().apply { timeInMillis = now }
+                    val calUpdated = Calendar.getInstance().apply { timeInMillis = cachedProfile.updatedAt }
+
+                    val isNewDay = calNow.get(Calendar.YEAR) != calUpdated.get(Calendar.YEAR) ||
+                            calNow.get(Calendar.DAY_OF_YEAR) != calUpdated.get(Calendar.DAY_OF_YEAR)
+
+                    if (!isNewDay) {
                         Log.d("ViewProfileManager", "Returning cached profile for phone: $standardPhone")
                         callback.onSuccess(cachedProfile.toDomainEntity())
                         return@launch
-                    } else {
-                        // Data cũ, cần update
-                        Log.d("ViewProfileManager", "Cached profile expired for phone: $standardPhone, fetching from API")
                     }
+                    // Kiểm tra xem data có cũ hơn 1 ngày không
+//                    val sevenDaysAgo = System.currentTimeMillis() - (24 * 60 * 60 * 1000L)
+//
+//                    if (cachedProfile.updatedAt > sevenDaysAgo) {
+//                        // Data còn mới, trả về từ cache
+//                        Log.d("ViewProfileManager", "Returning cached profile for phone: $standardPhone")
+//                        callback.onSuccess(cachedProfile.toDomainEntity())
+//                        return@launch
+//                    } else {
+//                        // Data cũ, cần update
+//                        Log.d("ViewProfileManager", "Cached profile expired for phone: $standardPhone, fetching from API")
+//                    }
                 } else {
                     Log.d("ViewProfileManager", "No cached profile found for phone: $standardPhone, fetching from API")
                 }

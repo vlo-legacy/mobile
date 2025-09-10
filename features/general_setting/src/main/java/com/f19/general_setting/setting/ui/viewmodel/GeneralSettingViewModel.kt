@@ -3,6 +3,7 @@ package com.f19.general_setting.setting.ui.viewmodel
 import android.content.Context
 import android.content.Intent
 import android.media.RingtoneManager
+import android.net.Uri
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.edit
@@ -12,7 +13,8 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getRegionAuto
 import com.f19.common.constants.Destination
-import com.f19.common.utils.AppConstant
+import com.f19.designsystem.constants.AppConstants
+//import com.f19.common.utils.AppConstant
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.search.impl.GetContactRequestUseCase
 import com.f19.domain.usecase.user.impl.DeleteAccountUseCase
@@ -190,7 +192,7 @@ class GeneralSettingViewModel @Inject constructor(
                         action = Intent.ACTION_SEND
                         putExtra(
                             Intent.EXTRA_TEXT,
-                            "Hãy thử ứng dụng tuyệt vời này: https://play.google.com/store/apps/details?id=com.longavtl.vocabulary"
+                            "Hãy thử ứng dụng tuyệt vời này: https://play.google.com/apps/internaltest/4701124257506423472"
                         )
                         type = "text/plain"
                     }
@@ -315,11 +317,36 @@ class GeneralSettingViewModel @Inject constructor(
             }
 
             is GeneralSettingEvent.SupportClicked -> {
-                val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
-                    data = "mailto:${AppConstant.SUPPORT_EMAIL}".toUri()
+                val intent = Intent(Intent.ACTION_SENDTO).apply {
+                    data = "mailto:${AppConstants.SUPPORT_EMAIL}".toUri()
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) // Thêm cờ này
                 }
                 context.startActivity(intent)
+            }
+
+            is GeneralSettingEvent.RateAppClicked -> {
+                try {
+                    // Thử mở Google Play Store trực tiếp
+                    val playStoreIntent = Intent(Intent.ACTION_VIEW).apply {
+                        data = Uri.parse("market://details?id=${context.packageName}")
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+
+                    // Kiểm tra xem có ứng dụng nào có thể xử lý intent này không
+                    if (playStoreIntent.resolveActivity(context.packageManager) != null) {
+                        context.startActivity(playStoreIntent)
+                    } else {
+                        // Nếu không có Google Play Store, mở trình duyệt web
+                        val webIntent = Intent(Intent.ACTION_VIEW).apply {
+                            data = Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}")
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        context.startActivity(webIntent)
+                    }
+                } catch (e: Exception) {
+                    Log.e("RateAppError", "Error opening app store: ${e.message}")
+                    _state.update { it.copy(error = "Không thể mở cửa hàng ứng dụng: ${e.message}") }
+                }
             }
         }
     }

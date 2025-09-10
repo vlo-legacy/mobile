@@ -317,15 +317,6 @@ fun GeneralSettingScreen(
                         R.drawable.ic_volume
                     ) { viewModel.onEvent(GeneralSettingEvent.VolumeClicked, navController) }
                 }
-//                item {
-//                    SettingItemContactRequest(
-//                        stringResource(id = com.f19.l10n.R.string.gs_contact_request),
-//                        R.drawable.ic_contact_request,
-//                        state.totalContactRequest
-//                    ) {
-//                        viewModel.onEvent(GeneralSettingEvent.ContactRequest, navController)
-//                    }
-//                }
                 item {
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_who_is_looking),
@@ -359,7 +350,7 @@ fun GeneralSettingScreen(
                         stringResource(id = com.f19.l10n.R.string.gs_app_review),
                         R.drawable.ic_rate_app
                     ) {
-//                        viewModel.onEvent(GeneralSettingEvent.UserGuide, navController)
+                        viewModel.onEvent(GeneralSettingEvent.RateAppClicked, navController)
                     }
                 }
                 item {
@@ -392,13 +383,6 @@ fun GeneralSettingScreen(
                         R.drawable.ic_book
                     ) { viewModel.onEvent(GeneralSettingEvent.TermsOfService, navController) }
                 }
-
-                // Mở sheet XÓA TÀI KHOẢN
-//                    item {
-//                        SettingItem("Xóa tài khoản", R.drawable.ic_delete_user) {
-//                            activeSheet = SheetType.Delete
-//                        }
-//                    }
 
                 item { Spacer(modifier = Modifier.height(16.dp)) }
 

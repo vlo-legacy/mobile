@@ -145,8 +145,8 @@
     <string name="mp_subtitle2_delete_account">Bạn có chắc muốn xoá tài khoản này?</string>
     <string name="mp_button_delete">Xóa tài khoản</string>
     <string name="sn_setting_notification">Cài đặt thông báo</string>
-    <string name="sn_call">Cuộc gọi</string>
-    <string name="sn_activity_notification">Thông báo hoạt động</string>
+    <string name="sn_call">CUỘC GỌI</string>
+    <string name="sn_activity_notification">THÔNG BÁO HOẠT ĐỘNG</string>
     <string name="sn_subtitle_voice">Tên người gọi sẽ được đọc lên khi có cuộc gọi đến</string>
     <string name="sn_title_voice">hông báo bằng giọng nói</string>
     <string name="sn_title_view_profile">Thông báo xem hồ sơ</string>

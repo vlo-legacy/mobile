@@ -80,6 +80,7 @@ import com.f19.common.constants.Destination
 import com.f19.designsystem.components.MaxWidthColumn
 import com.f19.designsystem.components.MaxWidthRow
 import com.f19.designsystem.components.encode.encodeUrl
+import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
@@ -129,12 +130,7 @@ fun BlackListScreen(
                 }
             }
     }
-
-    SwipeRefresh(
-        state = swipeRefreshState,
-        onRefresh = { swipeRefreshState.isRefreshing = true },
-        modifier = Modifier.fillMaxSize()
-    ) {
+    LoadingOverlay(isLoading = state.isLoading, title = "Loading ..."){
         Scaffold(
             floatingActionButton = {
                 FloatingActionButton(

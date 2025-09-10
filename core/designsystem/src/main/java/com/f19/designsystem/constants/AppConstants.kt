@@ -11,5 +11,6 @@ object AppConstants {
     const val CARD_RATIO = 0.7f
     var FIREBASE_TOKEN=""
     const val BackEndProfileAvaUrl = "https://api.vlo.mobi"
+    var SUPPORT_EMAIL="support@vlo.mobi"
 //    const val BackEndProfileAvaUrl = "https://api6-vlo.osdev.cloud"
 }
