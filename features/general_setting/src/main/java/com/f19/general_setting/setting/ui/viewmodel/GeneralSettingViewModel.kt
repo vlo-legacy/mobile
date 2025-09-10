@@ -336,7 +336,7 @@ class GeneralSettingViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             isLoading = false,
-                            userProfileResponse = response,
+                            userProfileResponse = response.data,
                             successMessage = "Tải hồ sơ thành công"
                         )
                     }

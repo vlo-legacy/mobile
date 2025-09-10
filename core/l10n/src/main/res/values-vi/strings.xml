@@ -67,10 +67,10 @@
     <string name="gs_call_blocking">Chặn cuộc gọi</string>
     <string name="gs_message">Tin nhắn</string>
     <string name="gs_notification">Thông báo</string>
-    <string name="gs_volume_ringtone">Âm lương và Nhạc chuông</string>
+    <string name="gs_volume_ringtone">Âm lương &amp; Nhạc chuông</string>
     <string name="gs_contact_request">Yêu cầu liên lạc</string>
     <string name="gs_who_is_looking">Ai đang tìm kiếm tôi</string>
-    <string name="gs_blacklist_management">Quản lý danh sách đen số tài khoản</string>
+    <string name="gs_blacklist_management">Quản lý danh sách đen STK</string>
     <string name="gs_lang">Ngôn ngữ</string>
     <string name="gs_user_manual">Hướng dẫn sử dụng VLO</string>
     <string name="gs_contact_support">Liên hệ hỗ trợ</string>
@@ -174,6 +174,7 @@
 
     <!--    Start Search Screen-->
     <string name="search_reachSearchLimit_description">Bạn đã vượt quá số lượt tìm kiếm trong ngày.\nVui lòng quay lại vào ngày mai</string>
+    <string name="gs_app_review">Đánh giá ứng dụng trên cửa hàng</string>
     <!--    End Search Screen-->
 
 </resources>

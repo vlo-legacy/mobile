@@ -3,6 +3,7 @@ package com.f19.general_setting.terms_of_service.ui.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.user.impl.GetAboutUseCase
 import com.f19.general_setting.terms_of_service.ui.event.TermsOfServiceEvent
 import com.f19.general_setting.terms_of_service.ui.state.TermsOfServiceState
@@ -12,20 +13,40 @@ import com.f19.model.response.InputAbout
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class TermsOfServiceViewModel @Inject constructor(
-    private val getAboutUseCase: GetAboutUseCase
+    private val getAboutUseCase: GetAboutUseCase,
+    private val getConfigUseCase: GetConfigUseCase,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TermsOfServiceState())
     val state = _state.asStateFlow()
 
     init {
+        loadCurrentLanguage()
         loadTermsOfService()
+    }
+
+    private fun loadCurrentLanguage() {
+        viewModelScope.launch {
+            try {
+                getConfigUseCase.getAppConfig().collectLatest { appConfig ->
+                    val currentLanguage = appConfig.language
+                    _state.update {
+                        it.copy(selectedLanguage = currentLanguage)
+                    }
+                }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(error = "Lỗi tải ngôn ngữ hiện tại: ${e.message}")
+                }
+            }
+        }
     }
 
     fun onEvent(event: TermsOfServiceEvent) {
@@ -45,7 +66,7 @@ class TermsOfServiceViewModel @Inject constructor(
         viewModelScope.launch {
                 _state.update { it.copy(isLoading = true) }
 
-                val result = getAboutUseCase.execute(InputAbout.TOF)
+                val result = getAboutUseCase.execute(InputAbout.TOF,_state.value.selectedLanguage)
                 
                 result
                     .onSuccess { content ->

@@ -173,6 +173,7 @@
 
     <!--    Start Search Screen-->
     <string name="search_reachSearchLimit_description">You have exceeded the number of searches for the day.\nPlease come back tomorrow</string>
+    <string name="gs_app_review">Rate the app on the store</string>
     <!--    End Search Screen-->
     
 </resources>

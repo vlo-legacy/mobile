@@ -137,21 +137,6 @@ object DHKeyExchangeUtils {
         }
     }
 
-    fun derivePublicKeyFromPrivateKey(privateKey: BigInteger): BigInteger {
-        requireNotNull(privateKey) { "Private key cannot be null" }
-
-
-        // Validate private key range: 1 < privateKey < p-1
-        require(
-            !(privateKey.compareTo(BigInteger.ONE) <= 0 ||
-                    privateKey.compareTo(P.subtract(BigInteger.ONE)) >= 0)
-        ) { "Private key out of valid range" }
-
-
-        // Calculate public key: g^privateKey mod p
-        return G.modPow(privateKey, P)
-    }
-
     fun isValidPublicKey(publicKey: BigInteger): Boolean {
         // Check if 1 < g_a < p-1
         if (publicKey.compareTo(BigInteger.ONE) <= 0) {

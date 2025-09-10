@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.designsystem.components.web_view.WebPage
 import com.f19.general_setting.user_guide.ui.event.UserGuideEvent
 import com.f19.general_setting.user_guide.ui.viewmodel.UserGuideViewModel
 
@@ -81,104 +82,14 @@ fun UserGuideScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            if (state.isLoading) {
-                // Loading indicator
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(40.dp),
-                        color = Color(0xFF24A85D)
-                    )
-                }
-            } else {
-                // Content
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    Spacer(modifier = Modifier.height(16.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+            ) {
 
-                    // User guide content - HTML rendering
-                    if (state.guideContent.isNotEmpty()) {
-                        AndroidView(
-                            factory = { context ->
-                                WebView(context).apply {
-                                    webViewClient = WebViewClient()
-                                    settings.apply {
-                                        javaScriptEnabled = false
-                                        domStorageEnabled = false
-                                        loadWithOverviewMode = true
-                                        useWideViewPort = true
-                                    }
-                                }
-                            },
-                            update = { webView ->
-                                val htmlContent = """
-                                    <!DOCTYPE html>
-                                    <html>
-                                    <head>
-                                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                                        <style>
-                                            body {
-                                                font-family: 'Poppins', sans-serif;
-                                                font-size: 14px;
-                                                line-height: 1.6;
-                                                color: #333333;
-                                                margin: 0;
-                                                padding: 0;
-                                            }
-                                            h1, h2, h3, h4, h5, h6 {
-                                                color: #333333;
-                                                margin-top: 20px;
-                                                margin-bottom: 10px;
-                                            }
-                                            p {
-                                                margin-bottom: 12px;
-                                            }
-                                            ul, ol {
-                                                margin-bottom: 12px;
-                                                padding-left: 20px;
-                                            }
-                                            li {
-                                                margin-bottom: 6px;
-                                            }
-                                            strong, b {
-                                                font-weight: 600;
-                                            }
-                                            em, i {
-                                                font-style: italic;
-                                            }
-                                        </style>
-                                    </head>
-                                    <body>
-                                        ${state.guideContent}
-                                    </body>
-                                    </html>
-                                """.trimIndent()
-                                webView.loadDataWithBaseURL(viewModel.baseUrl, htmlContent, "text/html", "UTF-8", null)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 200.dp)
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(32.dp))
-                }
+                WebPage(url = "https://api.vlo.mobi/cms/v1/policy/webview/TERMS_OF_USE?languageCode=${state.selectedLanguage}", modifier = Modifier.fillMaxSize())
             }
-        }
-    }
-
-    // Error handling
-    state.error?.let { error ->
-        LaunchedEffect(error) {
-            // Show error and clear message after showing
-            viewModel.onEvent(UserGuideEvent.ClearError)
         }
     }
 } 

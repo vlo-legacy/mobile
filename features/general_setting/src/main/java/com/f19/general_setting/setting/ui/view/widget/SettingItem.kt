@@ -1,7 +1,9 @@
 package com.f19.general_setting.setting.ui.view.widget
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +22,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fzPoppins
@@ -31,8 +34,9 @@ fun SettingItem(label: String, iconRes: Int, onClick: () -> Unit,) {
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onClick)
-                .padding(vertical = 16.dp, horizontal = 24.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(vertical = 18.dp, horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Start
         ) {
             Box(
                 modifier = Modifier
@@ -46,7 +50,7 @@ fun SettingItem(label: String, iconRes: Int, onClick: () -> Unit,) {
                     colorFilter = ColorFilter.tint(Color.Black)
                 )
             }
-            Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(20.dp))
             Text(
                 text = label,
                 style = TextStyle(
@@ -54,14 +58,16 @@ fun SettingItem(label: String, iconRes: Int, onClick: () -> Unit,) {
                     lineHeight = 24.sp,
                     fontFamily = fzPoppins,
                     fontWeight = FontWeight(400),
-                    color = Color(0xFF333333)
+                    color = Color(0xFF131313),
+
+                    textAlign = TextAlign.Start,
                 )
             )
         }
         Divider(
             color = Color(0xFFF6F5F5),
             thickness = 1.dp,
-            modifier = Modifier.padding(horizontal = 24.dp)
+            modifier = Modifier.padding(horizontal = 20.dp)
         )
     }
 }

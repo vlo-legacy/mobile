@@ -204,7 +204,7 @@ fun ContactsScreen(
                     placeholder = {              // <-- đây là hint text
                         Text(
                             maxLines = 1,
-                            text = "Tìm kiếm số điện thoại, tin nhắn, MST...",
+                            text = "Tìm kiếm tên, số điện thoại",
                             overflow = TextOverflow.Ellipsis,
                             style = TextStyle(
                                 fontSize = 16.sp,

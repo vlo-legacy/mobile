@@ -8,5 +8,5 @@ import javax.inject.Inject
 class GetAboutUseCase @Inject constructor(
     private val repo: UserRepository
 )  {
-    suspend fun execute(inputAbout: InputAbout) = repo.getAbout(inputAbout)
+    suspend fun execute(inputAbout: InputAbout,languageCode: String) = repo.getAbout(inputAbout,languageCode)
 }

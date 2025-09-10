@@ -195,14 +195,14 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun getNotification(fcmParam: FCMParam): Resource<Unit> =
         userApi.notification(fcmParam)
 
-    override suspend fun getAbout(inputAbout: InputAbout): Resource<String> {
+    override suspend fun getAbout(inputAbout: InputAbout,languageCode: String): Resource<String> {
         val section = when (inputAbout) {
-            InputAbout.PRIVACY_POLICY -> "cms/v1/policy/webview/PRIVACY_POLICY"
-            InputAbout.TOF -> "cms/v1/policy/webview/TERMS_OF_SERVICE"
-            InputAbout.USER_GUIDE -> "cms/v1/policy/webview/TERMS_OF_USE"
+            InputAbout.PRIVACY_POLICY -> "cms/v1/policy/webview/PRIVACY_POLICY?languageCode=$languageCode"
+            InputAbout.TOF -> "cms/v1/policy/webview/TERMS_OF_SERVICE?languageCode=$languageCode"
+            InputAbout.USER_GUIDE -> "cms/v1/policy/webview/TERMS_OF_USE?languageCode=$languageCode"
         }
-        val fullUrl = "$baseUrl$section"
-        return userApi.getAbout(fullUrl)
+//        val fullUrl = "$baseUrl$section"
+        return userApi.getAbout(section)
     }
 
     override suspend fun notificationViewMe(notification: Boolean): Resource<Unit> =

@@ -68,6 +68,6 @@ interface UserRepository {
     suspend fun checkToken(checkTokenParam: CheckTokenParam): Resource<Unit>
     suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): Resource<Unit>
     suspend fun getNotification(fcmParam: FCMParam): Resource<Unit>
-    suspend fun getAbout(inputAbout: InputAbout): Resource<String>
+    suspend fun getAbout(inputAbout: InputAbout,languageCode: String): Resource<String>
     suspend fun notificationViewMe(notification: Boolean): Resource<Unit>
 }
