@@ -202,4 +202,8 @@ interface UserApi {
         @Path("notificationType") notificationType: String,
         @Path("status") status: String,
     ): Resource<NotificationResponse>
+
+    @DELETE("self-service/logout/api")
+    @Headers("accept: */*")
+    suspend fun logout(): Resource<Unit>
 }

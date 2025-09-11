@@ -208,4 +208,7 @@ class UserRepositoryImpl @Inject constructor(
 
     override suspend fun updateNotificationSetting(notificationType: String, status: String): Resource<NotificationDomainEntity> =
         userApi.updateNotificationSetting(notificationType, status).map { it.toDomainEntity() }
+
+    override suspend fun logout(): Resource<Unit> =
+        userApi.logout()
 }

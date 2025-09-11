@@ -71,7 +71,7 @@ fun GeneralSettingScreen(
             sheetState = sheetState,
             containerColor = Color.White,
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            dragHandle = { BottomSheetDefaults.DragHandle() }
+            dragHandle = { BottomSheetDefaults.DragHandle(color = Color.Transparent) }
         ) {
             when (activeSheet) {
                 SheetType.Logout -> FBottomSheetContent(
@@ -428,20 +428,6 @@ fun GeneralSettingScreen(
                 }
 
                 item { Spacer(modifier = Modifier.height(40.dp)) }
-
-                // Snackbar logic của bạn (nếu cần)
-//                item {
-//                    LaunchedEffect(state.error) {
-//                        state.error?.let {
-//                            viewModel.clearMessage()
-//                        }
-//                    }
-//                    LaunchedEffect(state.successMessage) {
-//                        state.successMessage?.let {
-//                            viewModel.clearMessage()
-//                        }
-//                    }
-//                }
             }
         }
     }

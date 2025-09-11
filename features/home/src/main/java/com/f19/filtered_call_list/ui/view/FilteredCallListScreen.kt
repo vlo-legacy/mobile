@@ -472,7 +472,8 @@ fun FilteredCallListScreen(
                                                 isLoading = isItemLoading,
                                                 onCall = {
                                                     viewModel.callHandle(item.phoneNumber)
-                                                }
+                                                },
+                                                simCount = state.simAccounts.size
                                             )
                                         }
                                     }

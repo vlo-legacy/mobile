@@ -71,4 +71,5 @@ interface UserRepository {
     suspend fun getNotification(fcmParam: FCMParam): Resource<Unit>
     suspend fun getAbout(inputAbout: InputAbout,languageCode: String): Resource<String>
     suspend fun updateNotificationSetting(notificationType: String, status: String): Resource<NotificationDomainEntity>
+    suspend fun logout(): Resource<Unit>
 }

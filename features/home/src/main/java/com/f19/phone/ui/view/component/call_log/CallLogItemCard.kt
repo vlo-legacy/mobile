@@ -73,6 +73,7 @@ fun CallLogItemCard(
     isLoading: Boolean,
     onItemVisible: (String) -> Unit = {},
     onCall: () -> Unit,
+    simCount: Int
 ) {
 
     // Trigger callback khi item được hiển thị
@@ -119,11 +120,11 @@ fun CallLogItemCard(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape),
-                        onError = {loadFailed=true}
+                        onError = { loadFailed = true }
                     )
                     if (loadFailed) {
                         AsyncImage(
-                            model = AppConstants.BackEndProfileAvaUrl+entry.profileUri,
+                            model = AppConstants.BackEndProfileAvaUrl + entry.profileUri,
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
@@ -132,7 +133,7 @@ fun CallLogItemCard(
                         )
                     }
                 }
-            } else if(type in setOf(2, 3, 4)) {
+            } else if (type in setOf(2, 3, 4)) {
                 LoadingRingAnimation(
                     isLoading = isLoading
                 ) {
@@ -150,8 +151,7 @@ fun CallLogItemCard(
                         )
                     }
                 }
-            }
-            else{
+            } else {
                 LoadingRingAnimation(
                     isLoading = isLoading
                 ) {
@@ -185,7 +185,7 @@ fun CallLogItemCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "${entry.name} ${if (entry.groupedCalls != null) "(${entry.groupedCalls?.size})" else ""}",
+                            "${entry.name} ${if (entry.groupedCalls != null && (entry.groupedCalls?.size ?: 0) >= 2) "(${entry.groupedCalls?.size})" else ""}",
                             style = TextStyle(
                                 fontSize = 16.sp,
                                 lineHeight = 24.sp,
@@ -220,7 +220,7 @@ fun CallLogItemCard(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(7.dp))
-                        Image(
+                        if (simCount > 1) Image(
                             painter = if (entry.simID == 1) painterResource(id = R.drawable.ic_sim1) else painterResource(
                                 id = R.drawable.ic_simcard_2
                             ),

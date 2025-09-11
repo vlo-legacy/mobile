@@ -79,7 +79,7 @@
     <string name="gs_terms_of_use">Điều khoản sử dụng</string>
     <string name="gs_undetermined">Chưa xác định</string>
     <string name="gs_logout">Đăng xuất</string>
-    <string name="gs_logout_title">Đăng xuất khởi tài khoản này?</string>
+    <string name="gs_logout_title">Đăng xuất khỏi tài khoản này?</string>
     <string name="gs_logout_subtitile">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này?</string>
     <string name="vm_who_is_following_me">Ai đang theo dõi tôi</string>
     <string name="vm_watched_me">Đã xem tôi</string>
@@ -131,7 +131,7 @@
     <string name="mp_incognito_mode">Chế độ ẩn danh</string>
     <string name="mp_incognito_mode_success">Đã bật chế độ ẩn danh</string>
     <string name="mp_incognito_mode_disabled">Đã tắt chế độ ẩn danh</string>
-    <string name="mp_search_socail_network">Tìm kiếm nabgj xã hội</string>
+    <string name="mp_search_socail_network">Tìm kiếm mạng xã hội</string>
     <string name="mp_list_social_network">Danh sách mạng xã hội</string>
     <string name="mp_hometown">Quê quán</string>
     <string name="mp_hometowm2">Quê quán</string>

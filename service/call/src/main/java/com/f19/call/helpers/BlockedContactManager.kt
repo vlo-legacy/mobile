@@ -2,6 +2,7 @@ package com.f19.call.helpers
 
 import android.content.Context
 import android.util.Log
+import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.model.common.onError
@@ -35,7 +36,7 @@ class BlockedContactManager(
         coroutineScope.launch {
             try {
                 onLoading()
-
+                val isFirstTime = !context.baseConfig.isFirstTimeSetupFavoriteContactsComplete
                 // Kiểm tra xem có dữ liệu trong local DB không
                 val localContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
 

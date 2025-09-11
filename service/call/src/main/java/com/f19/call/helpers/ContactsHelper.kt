@@ -28,7 +28,9 @@ import com.f19.call.extensions.normalizePhoneNumber
 import com.f19.call.extensions.queryCursor
 import com.f19.call.extensions.times
 import com.f19.call.model.PhoneNumber
+import com.f19.common.utils.PhoneUtil
 import com.f19.call.model.contacts.Address
+import java.util.Locale
 import com.f19.call.model.contacts.Contact
 import com.f19.call.model.contacts.ContactSource
 import com.f19.call.model.contacts.Email
@@ -36,11 +38,36 @@ import com.f19.call.model.contacts.Event
 import com.f19.call.model.contacts.Group
 import com.f19.call.model.contacts.IM
 import com.f19.call.model.contacts.Organization
-import java.util.Locale
 
 class ContactsHelper(val context: Context) {
     private val BATCH_SIZE = 50
     private var displayContactSources = ArrayList<String>()
+
+    /**
+     * Tạo key duy nhất cho contact dựa trên tất cả số điện thoại E164
+     * Sử dụng libphonenumber để chuẩn hóa số điện thoại theo format E164
+     */
+    private fun getContactUniqueKey(contact: Contact): String {
+        if (contact.phoneNumbers.isEmpty()) {
+            return contact.id.toString() // fallback nếu không có số
+        }
+
+        // Lấy region code mặc định từ locale của hệ thống
+        val defaultRegion = Locale.getDefault().country.ifEmpty { "US" }
+        
+        // Tạo set các số E164 để loại bỏ trùng lặp
+        val e164Numbers = contact.phoneNumbers.mapNotNull { phoneNumber ->
+            PhoneUtil.formatPhoneToE164(phoneNumber.value, defaultRegion)
+        }.toSet()
+
+        return if (e164Numbers.isNotEmpty()) {
+            // Sắp xếp và nối các số E164 để tạo key duy nhất
+            e164Numbers.sorted().joinToString("|")
+        } else {
+            // Nếu không có số nào hợp lệ, fallback về ID
+            contact.id.toString()
+        }
+    }
 
     fun getContacts(
         getAll: Boolean = false,
@@ -85,16 +112,30 @@ class ContactsHelper(val context: Context) {
                 contacts.valueAt(it)
             }
 
+            //code cu loc theo ten
+//            if (context.baseConfig.mergeDuplicateContacts && ignoredContactSources.isEmpty() && !getAll) {
+//                tempContacts.filter { displayContactSources.contains(it.source) }.groupBy { it.getNameToDisplay()
+//                    .lowercase(Locale.getDefault()) }.values.forEach { it ->
+//                    if (it.size == 1) {
+//                        resultContacts.add(it.first())
+//                    } else {
+//                        val sorted = it.sortedByDescending { it.getStringToCompare().length }
+//                        resultContacts.add(sorted.first())
+//                    }
+//                }
+//            } else {
+//                resultContacts.addAll(tempContacts)
+//            }
+
             if (context.baseConfig.mergeDuplicateContacts && ignoredContactSources.isEmpty() && !getAll) {
-                tempContacts.filter { displayContactSources.contains(it.source) }.groupBy { it.getNameToDisplay()
-                    .lowercase(Locale.getDefault()) }.values.forEach { it ->
-                    if (it.size == 1) {
-                        resultContacts.add(it.first())
-                    } else {
-                        val sorted = it.sortedByDescending { it.getStringToCompare().length }
-                        resultContacts.add(sorted.first())
+                // Tối ưu: Lọc trùng lặp theo số điện thoại E164 với distinctBy
+                val filteredContacts = tempContacts
+                    .filter { displayContactSources.contains(it.source) }
+                    .distinctBy { contact ->
+                        // Sử dụng helper function để tạo key duy nhất từ tất cả số E164
+                        getContactUniqueKey(contact)
                     }
-                }
+                resultContacts.addAll(filteredContacts)
             } else {
                 resultContacts.addAll(tempContacts)
             }

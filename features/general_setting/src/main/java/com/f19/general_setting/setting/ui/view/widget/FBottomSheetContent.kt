@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -44,7 +46,7 @@ fun FBottomSheetContent(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = 24.dp).navigationBarsPadding()
             .background(Color.White, shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
     ) {
         Row(
@@ -56,18 +58,12 @@ fun FBottomSheetContent(
                 text = title,
                 style = TextStyle(
                     fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold,
                     fontFamily = fzPoppins,
-                    color = Color.Black
+                    fontWeight = FontWeight(500),
+                    color = Color(0xFF333333),
+
+                    letterSpacing = 0.25.sp,
                 )
-            )
-            Icon(
-                painter = painterResource(id = R.drawable.ic_close),
-                contentDescription = "Đóng",
-                tint = Color.Black,
-                modifier = Modifier
-                    .size(12.dp)
-                    .clickable { onClose() }
             )
         }
 
@@ -76,24 +72,26 @@ fun FBottomSheetContent(
         Text(
             text = description1,
             style = TextStyle(
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Normal,
+                fontSize = 12.sp,
+                lineHeight = 20.sp,
                 fontFamily = fzPoppins,
+                fontWeight = FontWeight(400),
                 color = Color(0xFF595959),
-                lineHeight = 20.sp
-            )
+
+                )
         )
         if (description2.isNotBlank()) {
             Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = description2,
                 style = TextStyle(
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Normal,
+                    fontSize = 12.sp,
+                    lineHeight = 20.sp,
                     fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
                     color = Color(0xFF595959),
-                    lineHeight = 20.sp
-                )
+
+                    )
             )
         }
 
@@ -123,6 +121,5 @@ fun FBottomSheetContent(
                 )
             )
         }
-        Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 8.dp))
     }
 }

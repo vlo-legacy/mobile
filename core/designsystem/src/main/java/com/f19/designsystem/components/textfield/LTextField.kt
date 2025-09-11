@@ -30,6 +30,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -112,7 +113,11 @@ fun LTextField(
                         Log.d("LTextField", "Focus changed: ${focusState.isFocused}, enabled: $enabled, value: $value")
                     },
                 textStyle = textStyle.copy(
-                    color =  textStyle.color  // Gray text when disabled
+                    color =  textStyle.color,
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
                 ),
                 keyboardOptions = keyboardOptions,
                 readOnly = !enabled, // Prevent editing when disabled
@@ -124,7 +129,12 @@ fun LTextField(
                         Text(
                             text = placeholder,
                             style = hintStyle.copy(
-                                color = if (enabled) hintStyle.color else Color(0xFF999999) // Gray placeholder when disabled
+                                color = if (enabled) hintStyle.color else Color(0xFFA1A1A1),
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+
                             )
                         )
                     }

@@ -552,7 +552,6 @@ fun PhoneScreen(
                                             .padding(vertical = 8.dp, horizontal = 16.dp),
                                         style = TextStyle(
                                             fontSize = 16.sp,
-                                            fontWeight = FontWeight.Bold,
                                             color = Color.DarkGray
                                         )
                                     )
@@ -596,7 +595,8 @@ fun PhoneScreen(
                                         isLoading = isItemLoading,
                                         onCall = {
                                             viewModel.callHandle(item.phoneNumber)
-                                        }
+                                        },
+                                        simCount = state.simCount
                                     )
                                 }
 

@@ -52,6 +52,7 @@ class FavoriteContactManager (
     fun initializeFavoriteContacts(
         coroutineScope: CoroutineScope,
     ){
+
         coroutineScope.launch {
             try {
                 val isFirstTime = !context.baseConfig.isFirstTimeSetupFavoriteContactsComplete
@@ -61,6 +62,7 @@ class FavoriteContactManager (
                     loadFavoriteContactsFromDeviceAndSyncToServer()
                 }
                 else {
+                    var x=getFavoriteContactsFromDevice()
                     // Những lần sau: Chỉ lấy từ local DB để đọc
                     Log.d("FavoriteContacts", "Subsequent setup - loading from local DB")
                     loadFavoriteContactsFromLocalDB()
@@ -121,16 +123,7 @@ class FavoriteContactManager (
         try {
             // Check server có data không
             getFavoriteContactsUseCase?.execute()?.onSuccess { response ->
-                if (response.data.content.isEmpty()) {
-                    // Server không có data, đồng bộ lên server
-                    Log.d("FavoriteContacts", "Server is empty, syncing device favorites to server")
-                    syncFavoriteContactsToServer(deviceFavorites)
-                } else {
-                    Log.d(
-                        "FavoriteContacts",
-                        "Server already has ${response.data.content.size} contacts, skipping sync"
-                    )
-                }
+                syncFavoriteContactsToServer(deviceFavorites)
             }?.onError { ex ->
                 Log.e("FavoriteContacts", "Failed to check server, syncing to server anyway", ex)
                 // Nếu không check được server, đồng bộ lên server để đảm bảo

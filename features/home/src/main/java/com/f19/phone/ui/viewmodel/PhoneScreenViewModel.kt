@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.extensions.getSimInfo
 import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.hasPhonePermissions
 import com.f19.call.helpers.PERMISSION_READ_SMS
@@ -127,7 +128,6 @@ class PhoneScreenViewModel @Inject constructor(
         // Setup observer cho profile database để đồng bộ data
         observeProfileDatabase()
 
-        // Load số lượng SIM
         loadSimCount()
     }
 
@@ -833,15 +833,9 @@ class PhoneScreenViewModel @Inject constructor(
     private fun loadSimCount() {
         viewModelScope.launch {
             try {
-                val simCards = SimInfoHelper.getSimCardInfo(context)
-                val activeSimCount = simCards.count { it.isActive }
-
+                val activeSimCount = context.getSimInfo().size
                 _uiState.update { it.copy(simCount = activeSimCount) }
-
-                Log.d("PhoneScreenViewModel", "Loaded SIM count: $activeSimCount")
             } catch (e: Exception) {
-                Log.e("PhoneScreenViewModel", "Error loading SIM count", e)
-                // Fallback: set simCount = 0 nếu có lỗi
                 _uiState.update { it.copy(simCount = 0) }
             }
         }

@@ -101,8 +101,10 @@ import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
 import com.f19.common.constants.NavRoute
+import com.f19.common.extensions.getFirstCharacterCapitalized
 import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.components.button.GradientButton
+import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.textfield.LTextField
 import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.constants.DeviceUtils
@@ -126,7 +128,11 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-@OptIn(ExperimentalMaterial3Api::class, androidx.compose.material.ExperimentalMaterialApi::class, ExperimentalFoundationApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class,
+    androidx.compose.material.ExperimentalMaterialApi::class,
+    ExperimentalFoundationApi::class
+)
 @Composable
 fun MyProfileScreen(
     navController: NavController,
@@ -136,7 +142,11 @@ fun MyProfileScreen(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     var showDatePickerDialog by remember { mutableStateOf(false) }
-    var selectedSocialMediaList by remember { mutableStateOf<List<Pair<SocialMediaItemDomainEntity, String>>>(emptyList()) }
+    var selectedSocialMediaList by remember {
+        mutableStateOf<List<Pair<SocialMediaItemDomainEntity, String>>>(
+            emptyList()
+        )
+    }
     var currentEditingIndex by remember { mutableStateOf<Int?>(null) }
     var showDeleteAccountSheet by remember { mutableStateOf(false) }
     // TextField Controllers (tương tự Flutter)
@@ -162,7 +172,8 @@ fun MyProfileScreen(
     LaunchedEffect(state.userProfile?.socialNetworks, state.socialMediaItems) {
         val existingSocialMedia = state.userProfile?.socialNetworks?.mapNotNull { socialNetwork ->
 
-            val socialMediaItem = state.socialMediaItems.find { it.code == socialNetwork.socialMediaLinkCode }
+            val socialMediaItem =
+                state.socialMediaItems.find { it.code == socialNetwork.socialMediaLinkCode }
 
             if (socialMediaItem != null) {
                 Pair(socialMediaItem, socialNetwork.link ?: "")
@@ -264,7 +275,8 @@ fun MyProfileScreen(
         val calendar = Calendar.getInstance()
         state.userProfile?.birthDate?.takeIf { it.isNotEmpty() }?.let {
             try {
-                calendar.time = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).parse(it) ?: Date()
+                calendar.time =
+                    SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).parse(it) ?: Date()
             } catch (e: Exception) {
                 Log.e("MyProfileScreen", "Error parsing birthDate: ${e.message}")
             }
@@ -276,7 +288,8 @@ fun MyProfileScreen(
                 val selectedDate = Calendar.getInstance().apply {
                     set(year, month, day)
                 }.time
-                val formattedDate = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(selectedDate)
+                val formattedDate =
+                    SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(selectedDate)
                 viewModel.onEvent(MyProfileEvent.UpdateBirthDate(formattedDate))
             },
             calendar.get(Calendar.YEAR),
@@ -295,871 +308,961 @@ fun MyProfileScreen(
         .crossfade(true)
         .build()
 
-    ModalBottomSheetLayout(
-        sheetState = sheetState,
-        sheetBackgroundColor = Color(0xffF2F3F5),
-        sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-        sheetContent = {
-                    SocialMediaSheetContent(
-            socialMediaItems = state.socialMediaItems,
-            onDismiss = { scope.launch { sheetState.hide() } },
-            onSocialMediaSelected = { selectedItem ->
-                if (currentEditingIndex != null) {
-                    // Replace existing social media at currentEditingIndex
-                    selectedSocialMediaList = selectedSocialMediaList.toMutableList().apply {
-                        set(currentEditingIndex!!, Pair(selectedItem, ""))
-                    }
-                    currentEditingIndex = null
-                } else {
-                    // Add new social media to the list
-                    selectedSocialMediaList = selectedSocialMediaList + Pair(selectedItem, "")
-                }
-                scope.launch { sheetState.hide() }
-            },
-            sheetHeight = twoThirdsHeight,
-            imageLoader = imageLoader,
-            selectedSocialMediaList = selectedSocialMediaList,
-            currentEditingIndex = currentEditingIndex
-        )
-        }
-    ) {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = stringResource(id = com.f19.l10n.R.string.mp_title_app),
-                            style = TextStyle(
-                                fontSize = 18.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(500),
-                                color = Color(0xFF333333),
-                                letterSpacing = 0.25.sp
-                            )
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(
-                            onClick = { navController.navigateUp() }
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
-                                tint = Color(0xFF333333)
-                            )
-                        }
-                    },
-                    actions = {
-                        var expanded by remember { mutableStateOf(false) }
 
-                        Box {
+    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+        ModalBottomSheetLayout(
+            sheetState = sheetState,
+            sheetBackgroundColor = Color(0xffF2F3F5),
+            sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+            sheetContent = {
+                SocialMediaSheetContent(
+                    socialMediaItems = state.socialMediaItems,
+                    onDismiss = { scope.launch { sheetState.hide() } },
+                    onSocialMediaSelected = { selectedItem ->
+                        if (currentEditingIndex != null) {
+                            // Replace existing social media at currentEditingIndex
+                            selectedSocialMediaList =
+                                selectedSocialMediaList.toMutableList().apply {
+                                    set(currentEditingIndex!!, Pair(selectedItem, ""))
+                                }
+                            currentEditingIndex = null
+                        } else {
+                            // Add new social media to the list
+                            selectedSocialMediaList =
+                                selectedSocialMediaList + Pair(selectedItem, "")
+                        }
+                        scope.launch { sheetState.hide() }
+                    },
+                    sheetHeight = twoThirdsHeight,
+                    imageLoader = imageLoader,
+                    selectedSocialMediaList = selectedSocialMediaList,
+                    currentEditingIndex = currentEditingIndex
+                )
+            }
+        ) {
+            Scaffold(
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                text = stringResource(id = com.f19.l10n.R.string.mp_title_app),
+                                style = TextStyle(
+                                    fontSize = 18.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(500),
+                                    color = Color(0xFF333333),
+                                    letterSpacing = 0.25.sp
+                                )
+                            )
+                        },
+                        navigationIcon = {
                             IconButton(
-                                onClick = { expanded = true }
+                                onClick = { navController.navigateUp() }
                             ) {
                                 Icon(
-                                    painter = painterResource(id = R.drawable.ic_delete_user_2),
-                                    contentDescription = "Xoá tài khoản",
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = "Back",
+                                    tint = Color(0xFF333333)
+                                )
+                            }
+                        },
+                        actions = {
+                            var expanded by remember { mutableStateOf(false) }
+
+                            Box {
+                                IconButton(
+                                    onClick = { expanded = true }
+                                ) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_delete_user_2),
+                                        contentDescription = "Xoá tài khoản",
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+
+                                DropdownMenu(
+                                    expanded = expanded,
+                                    onDismissRequest = { expanded = false },
+                                    modifier = Modifier
+                                        .background(Color.White)
+                                        .border(1.dp, Color(0xFFE0E0E0))
+                                ) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = stringResource(id = com.f19.l10n.R.string.mp_button_delete),
+                                                style = TextStyle(
+                                                    fontSize = 14.sp,
+                                                    fontFamily = fzPoppins,
+                                                    fontWeight = FontWeight(400),
+                                                    color = Color(0xFFE82B2E)
+                                                )
+                                            )
+                                        },
+                                        onClick = {
+                                            expanded = false
+                                            showDeleteAccountSheet = true
+                                        },
+                                        modifier = Modifier.background(Color.White)
+                                    )
+                                }
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.White,
+                            titleContentColor = Color(0xFF333333)
+                        )
+                    )
+                },
+                containerColor = Color.White
+            ) { paddingValues ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() }
+                        ) {
+                            focusManager.clearFocus()
+                        }
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp)
+                    ) {
+                        val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
+                        val countryCode = prefs.getString(AppKey.COUNTRY_CODE, "VN") ?: "VN"
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Avatar
+                        Box(
+                            modifier = Modifier
+                                .size(80.dp)
+                                .align(Alignment.CenterHorizontally),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (state.userProfile?.avatarUrl?.isNotEmpty() ?: "".isNotEmpty()) {
+                                AsyncImage(
+                                    model = ImageRequest.Builder(LocalContext.current)
+                                        .data("${state.userProfile?.avatarUrl ?: ""}")
+                                        .crossfade(true)
+                                        .build(),
+                                    imageLoader = ImageLoader.Builder(LocalContext.current)
+                                        .crossfade(true)
+                                        .build(), // Loại bỏ SvgDecoder nếu không cần SVG
+                                    contentDescription = "Avatar",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .clip(CircleShape)
+                                )
+                            } else {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            color = Color(0xFF24A85D),
+                                            shape = CircleShape
+                                        )
+                                        .clip(CircleShape),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = (state.userProfile?.name
+                                            ?: "").getFirstCharacterCapitalized(),
+                                        style = TextStyle(
+                                            fontSize = with(LocalDensity.current) { (90.dp.toPx() / 2.5f).toSp() },
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White,
+                                            textAlign = TextAlign.Center
+                                        ),
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .size(24.dp)
+                                    .align(Alignment.BottomEnd)
+                                    .offset(x = 4.dp, y = 4.dp)
+                                    .background(Color(0xFFEAEAEA), shape = CircleShape)
+                                    .border(2.dp, Color.White, shape = CircleShape)
+                                    .clickable {
+                                        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                                            permissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+                                        } else {
+                                            imagePickerLauncher.launch("image/*")
+                                        }
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.camera),
+                                    contentDescription = "Thay đổi hình đại diện",
+                                    tint = Color(0xFF24A85D),
                                     modifier = Modifier.size(14.dp)
                                 )
                             }
-
-                            DropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false },
-                                modifier = Modifier
-                                    .background(Color.White)
-                                    .border(1.dp, Color(0xFFE0E0E0), )
-                            ) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = stringResource(id = com.f19.l10n.R.string.mp_button_delete),
-                                            style = TextStyle(
-                                                fontSize = 14.sp,
-                                                fontFamily = fzPoppins,
-                                                fontWeight = FontWeight(400),
-                                                color = Color(0xFFE82B2E)
-                                            )
-                                        )
-                                    },
-                                    onClick = {
-                                        expanded = false
-                                        showDeleteAccountSheet = true
-                                    },
-                                    modifier = Modifier.background(Color.White)
-                                )
-                            }
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.White,
-                        titleContentColor = Color(0xFF333333)
-                    )
-                )
-            },
-            containerColor = Color.White
-        ) { paddingValues ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) {
-                        focusManager.clearFocus()
-                    }
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp)
-                ) {
-                    val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
-                    val countryCode = prefs.getString(AppKey.COUNTRY_CODE, "VN") ?: "VN"
-                    Spacer(modifier = Modifier.height(16.dp))
 
-                    // Avatar
-                    Box(
-                        modifier = Modifier
-                            .size(80.dp)
-                            .align(Alignment.CenterHorizontally),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        AsyncImage(
-                            model = ImageRequest.Builder(LocalContext.current)
-                                .data("$BackEndProfileAvaUrl${state.userProfile?.avatarUrl ?: ""}")
-                                .crossfade(true)
-                                .build(),
-                            imageLoader = ImageLoader.Builder(LocalContext.current)
-                                .crossfade(true)
-                                .build(), // Loại bỏ SvgDecoder nếu không cần SVG
-                            contentDescription = "Avatar",
-                            contentScale = ContentScale.Crop,
-                            placeholder = painterResource(R.drawable.ic_avatar),
-                            error = painterResource(R.drawable.ic_avatar),
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .clip(CircleShape)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .align(Alignment.BottomEnd)
-                                .offset(x = 4.dp, y = 4.dp)
-                                .background(Color(0xFFEAEAEA), shape = CircleShape)
-                                .border(2.dp, Color.White, shape = CircleShape)
-                                .clickable {
-                                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                                        permissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
-                                    } else {
-                                        imagePickerLauncher.launch("image/*")
-                                    }
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.camera),
-                                contentDescription = "Thay đổi hình đại diện",
-                                tint = Color(0xFF24A85D),
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-                    }
+                        Spacer(modifier = Modifier.height(18.dp))
 
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = buildAnnotatedString {
-                        append(stringResource(id = com.f19.l10n.R.string.mp_your_name))
-                        withStyle(style = SpanStyle(color = Color.Red)) {
-                            append(" *")
-                        }
-                    },
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF595959)
-                    )
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Tên
-                LTextField(
-                    value = nameController.text,
-                    onValueChange = {
-                        nameController = nameController.copy(text = it)
-                    },
-                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_your_name),
-                    keyboardOptions = KeyboardOptions.Default,
-                    enabled = true,
-                    suffixIcon = {
-                        if (nameController.text.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .clickable {
-                                        nameController = nameController.copy(text = "")
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Xóa tên",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    },
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = buildAnnotatedString {
-                        append(stringResource(id = com.f19.l10n.R.string.mp_phone_number))
-                        withStyle(style = SpanStyle(color = Color.Red)) {
-                            append(" *")
-                        }
-                    },
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF595959)
-                    )
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                    // Số điện thoại
-                    LTextField(
-                        value = PhoneUtil.formatPhoneToLocal(state.userProfile?.phoneNumber ?:"",countryCode, )
-                            ?: "",
-                        onValueChange = { viewModel.onEvent(MyProfileEvent.UpdatePhone(it)) },
-                        placeholder = "Vd: +84012345678",
-                        keyboardOptions = KeyboardOptions.Default.copy(
-                            keyboardType = KeyboardType.Phone
-                        ),
-                        enabled = false,
-                    )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = buildAnnotatedString {
-                        append(stringResource(id = com.f19.l10n.R.string.mp_date_of_birth))
-                    },
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF595959)
-                    )
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Ngày sinh
-                LTextField(
-                    value = state.userProfile?.birthDate ?: "",
-                    onValueChange = { /* Không cho phép nhập trực tiếp */ },
-                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_date_of_birth),
-                    keyboardOptions = KeyboardOptions.Default,
-                    enabled = false,
-                    suffixIcon = {
-                        Box(
-                            modifier = Modifier
-                                .clickable { showDatePickerDialog = true }
-                        ) {
-                            Icon(
-                                painter = painterResource(id = R.drawable.calendar),
-                                contentDescription = "Chọn ngày sinh",
-                                tint = Color(0xFF595959),
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    },
-                    onTap = {
-                        showDatePickerDialog = true
-                    }
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = buildAnnotatedString {
-                        append(stringResource(id = com.f19.l10n.R.string.mp_hometowm2))
-                    },
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF595959)
-                    )
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Quê quán
-                LTextField(
-                    value = addressController.text,
-                    onValueChange = {
-                        addressController = addressController.copy(text = it)
-                    },
-                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_hometowm2),
-                    keyboardOptions = KeyboardOptions.Default,
-                    enabled = true,
-                    suffixIcon = {
-                        if (addressController.text.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .clickable {
-                                        addressController = addressController.copy(text = "")
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Xóa quê quán",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    },
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = buildAnnotatedString {
-                        append(stringResource(id = com.f19.l10n.R.string.mp_introduce))
-                    },
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF595959)
-                    )
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                LTextField(
-                    value = descriptionController.text,
-                    onValueChange = {
-                        descriptionController = descriptionController.copy(text = it)
-                    },
-                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_introduce),
-                    keyboardOptions = KeyboardOptions.Default,
-                    enabled = true,
-                    suffixIcon = {
-                        if (descriptionController.text.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .clickable {
-                                        descriptionController = descriptionController.copy(text = "")
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Xóa giới thiệu",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    },
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Công việc
-                Text(
-                    text = buildAnnotatedString {
-                        append(stringResource(id = com.f19.l10n.R.string.mp_job))
-                    },
-                    style = TextStyle(
-                        fontSize = 14.sp,
-                        lineHeight = 20.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF595959)
-                    )
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                LTextField(
-                    value = companyNameController.text,
-                    onValueChange = {
-                        companyNameController = companyNameController.copy(text = it)
-                    },
-                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_company_name),
-                    keyboardOptions = KeyboardOptions.Default,
-                    enabled = true,
-                    suffixIcon = {
-                        if (companyNameController.text.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .clickable {
-                                        companyNameController = companyNameController.copy(text = "")
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Xóa tên công ty",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    },
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Chức vụ
-                LTextField(
-                    value = positionController.text,
-                    onValueChange = {
-                        positionController = positionController.copy(text = it)
-                    },
-                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_position),
-                    keyboardOptions = KeyboardOptions.Default,
-                    enabled = true,
-                    suffixIcon = {
-                        if (positionController.text.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .clickable {
-                                        positionController = positionController.copy(text = "")
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Xóa chức vụ",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    },
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Địa chỉ công ty
-                LTextField(
-                    value = companyAddressController.text,
-                    onValueChange = {
-                        companyAddressController = companyAddressController.copy(text = it)
-                    },
-                    placeholder = stringResource(id = com.f19.l10n.R.string.mp_address),
-                    keyboardOptions = KeyboardOptions.Default,
-                    enabled = true,
-                    suffixIcon = {
-                        if (companyAddressController.text.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .clickable {
-                                        companyAddressController = companyAddressController.copy(text = "")
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Xóa địa chỉ",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    },
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Website công ty
-                LTextField(
-                    value = companyWebsiteController.text,
-                    onValueChange = {
-                        companyWebsiteController = companyWebsiteController.copy(text = it)
-                    },
-                    placeholder = "Website",
-                    keyboardOptions = KeyboardOptions.Default,
-                    enabled = true,
-                    suffixIcon = {
-                        if (companyWebsiteController.text.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .size(20.dp)
-                                    .background(Color(0xFFE0E0E0), shape = CircleShape)
-                                    .clickable {
-                                        companyWebsiteController = companyWebsiteController.copy(text = "")
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = "Xóa website",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    },
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Mạng xã hội
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(id = com.f19.l10n.R.string.mp_social_network),
-                        fontWeight = FontWeight.Bold,
-                        style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                                    IconButton(
-                    onClick = {
-                        currentEditingIndex = null // Reset editing index when adding new
-                        scope.launch { sheetState.show() }
-                    }
-                ) {
-                        Icon(
-                            imageVector = Icons.Default.Add,
-                            contentDescription = "Thêm mạng xã hội",
-                            tint = Color(0xFF24A85D),
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
-
-                // Show input fields for all selected social media
-                if (selectedSocialMediaList.isNotEmpty()) {
-
-                    // Display all selected social media inputs
-                    selectedSocialMediaList.forEachIndexed { index, (socialMedia, url) ->
-                        val dismissState = rememberDismissState(
-                            confirmStateChange = { value ->
-                                if (value == DismissValue.DismissedToStart || value == DismissValue.DismissedToEnd) {
-                                    selectedSocialMediaList = selectedSocialMediaList.toMutableList().apply {
-                                        removeAt(index)
-                                    }
+                        Text(
+                            text = buildAnnotatedString {
+                                append(stringResource(id = com.f19.l10n.R.string.mp_your_name))
+                                withStyle(style = SpanStyle(color = Color.Red)) {
+                                    append(" *")
                                 }
-                                true
-                            }
+                            },
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF595959)
+                            )
                         )
+                        Spacer(modifier = Modifier.height(12.dp))
 
-                        SwipeToDismiss(
-                            state = dismissState,
-                            directions = setOf(DismissDirection.StartToEnd, DismissDirection.EndToStart),
-                            background = {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(56.dp)
-                                        .background(Color(0xFFFFEAEA), RoundedCornerShape(12.dp))
-                                ) {
-                                    Row(
+                        // Tên
+                        LTextField(
+                            value = nameController.text,
+                            onValueChange = {
+                                nameController = nameController.copy(text = it)
+                            },
+                            placeholder = stringResource(id = com.f19.l10n.R.string.mp_your_name),
+                            keyboardOptions = KeyboardOptions.Default,
+                            enabled = true,
+                            suffixIcon = {
+                                if (nameController.text.isNotEmpty()) {
+                                    Box(
                                         modifier = Modifier
-                                            .fillMaxSize()
-                                            .padding(horizontal = 16.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.SpaceBetween
+                                            .size(20.dp)
+                                            .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                            .clickable {
+                                                nameController = nameController.copy(text = "")
+                                            },
+                                        contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Delete,
-                                            contentDescription = "Xóa",
-                                            tint = Color(0xFFE82B2E)
-                                        )
-                                        Icon(
-                                            imageVector = Icons.Default.Delete,
-                                            contentDescription = "Xóa",
-                                            tint = Color(0xFFE82B2E)
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Xóa tên",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
                                         )
                                     }
                                 }
                             },
-                            dismissContent = {
-                                // Combined social media selector and URL input
+                        )
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        Text(
+                            text = buildAnnotatedString {
+                                append(stringResource(id = com.f19.l10n.R.string.mp_phone_number))
+                                withStyle(style = SpanStyle(color = Color.Red)) {
+                                    append(" *")
+                                }
+                            },
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF595959)
+                            )
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Số điện thoại
+                        LTextField(
+                            value = PhoneUtil.formatPhoneToLocal(
+                                state.userProfile?.phoneNumber ?: "",
+                                countryCode,
+                            )
+                                ?: "",
+                            onValueChange = { viewModel.onEvent(MyProfileEvent.UpdatePhone(it)) },
+                            placeholder = "Vd: +84012345678",
+                            keyboardOptions = KeyboardOptions.Default.copy(
+                                keyboardType = KeyboardType.Phone
+                            ),
+                            enabled = false,
+                        )
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        Text(
+                            text = buildAnnotatedString {
+                                append(stringResource(id = com.f19.l10n.R.string.mp_date_of_birth))
+                            },
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF595959)
+                            )
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Ngày sinh
+                        LTextField(
+                            value = state.userProfile?.birthDate ?: "",
+                            onValueChange = { /* Không cho phép nhập trực tiếp */ },
+                            placeholder = stringResource(id = com.f19.l10n.R.string.mp_date_of_birth),
+                            keyboardOptions = KeyboardOptions.Default,
+                            enabled = false,
+                            suffixIcon = {
                                 Box(
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(56.dp)
-                                        .background(Color(0xFFF2F3F5), RoundedCornerShape(12.dp))
-                                        .border(1.dp, Color(0xFFE0E0E0), RoundedCornerShape(12.dp))
-                                        .combinedClickable(
-                                            onClick = {
-                                                // Store current index for replacement
-                                                currentEditingIndex = index
-                                                scope.launch { sheetState.show() }
-                                            },
-                                            onLongClick = {
-                                                selectedSocialMediaList =
-                                                    selectedSocialMediaList.toMutableList().apply {
-                                                        removeAt(index)
-                                                    }
-                                            }
-                                        )
+                                        .clickable { showDatePickerDialog = true }
                                 ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxSize(),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        // Left section - Social media selector
-                                        Row(
-                                            modifier = Modifier
-                                                .padding(start = 12.dp, end = 8.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            AsyncImage(
-                                                model = ImageRequest.Builder(context)
-                                                    .data("${BackEndProfileAvaUrl}${socialMedia.iconUrl}")
-                                                    .crossfade(true)
-                                                    .build(),
-                                                imageLoader = imageLoader,
-                                                contentDescription = "Icon mạng xã hội",
-                                                modifier = Modifier
-                                                    .size(20.dp)
-                                                    .clip(RoundedCornerShape(4.dp)),
-                                                contentScale = ContentScale.Crop
-                                            )
-                                            Spacer(Modifier.width(6.dp))
-                                            Icon(
-                                                imageVector = Icons.Default.ArrowDropDown,
-                                                contentDescription = "Dropdown",
-                                                tint = Color(0xFF595959),
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                        }
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.calendar),
+                                        contentDescription = "Chọn ngày sinh",
+                                        tint = Color(0xFF595959),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                            },
+                            onTap = {
+                                showDatePickerDialog = true
+                            }
+                        )
 
-                                        // Divider
-                                        Box(
-                                            modifier = Modifier
-                                                .width(1.dp)
-                                                .height(32.dp)
-                                                .background(Color(0xFFE0E0E0))
-                                        )
+                        Spacer(modifier = Modifier.height(24.dp))
 
-                                        // Right section - URL input
-                                        OutlinedTextField(
-                                            value = url,
-                                            onValueChange = { newUrl ->
-                                                selectedSocialMediaList = selectedSocialMediaList.toMutableList().apply {
-                                                    set(index, Pair(socialMedia, newUrl))
-                                                }
+                        Text(
+                            text = buildAnnotatedString {
+                                append(stringResource(id = com.f19.l10n.R.string.mp_hometowm2))
+                            },
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF595959)
+                            )
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Quê quán
+                        LTextField(
+                            value = addressController.text,
+                            onValueChange = {
+                                addressController = addressController.copy(text = it)
+                            },
+                            placeholder = stringResource(id = com.f19.l10n.R.string.mp_hometowm2),
+                            keyboardOptions = KeyboardOptions.Default,
+                            enabled = true,
+                            suffixIcon = {
+                                if (addressController.text.isNotEmpty()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                            .clickable {
+                                                addressController =
+                                                    addressController.copy(text = "")
                                             },
-                                            placeholder = { Text("URL") },
-                                            singleLine = true,
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .padding(horizontal = 8.dp),
-                                            textStyle = TextStyle(
-                                                fontSize = 16.sp,
-                                                fontFamily = fzPoppins,
-                                                fontWeight = FontWeight(400),
-                                                color = Color(0xFF333333)
-                                            ),
-                                            colors = OutlinedTextFieldDefaults.colors(
-                                                focusedContainerColor = Color.Transparent,
-                                                unfocusedContainerColor = Color.Transparent,
-                                                focusedBorderColor = Color.Transparent,
-                                                unfocusedBorderColor = Color.Transparent,
-                                                cursorColor = Color(0xFF333333),
-                                                focusedTextColor = Color(0xFF333333),
-                                                unfocusedTextColor = Color(0xFF333333)
-                                            )
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Xóa quê quán",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
                                         )
                                     }
                                 }
-                            }
+                            },
                         )
 
-                        if (index < selectedSocialMediaList.size - 1) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                        }
-                    }
-                }
+                        Spacer(modifier = Modifier.height(24.dp))
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Chế độ ẩn danh
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(id = com.f19.l10n.R.string.mp_incognito_mode),
-                        modifier = Modifier.weight(1f),
-                        style = TextStyle(fontFamily = fzPoppins, fontSize = 16.sp)
-                    )
-                    CustomIOSSwitch(
-                        checked = state.userProfile?.privateView ?: false,
-                        onCheckedChange = { enabled ->
-                            viewModel.onEvent(MyProfileEvent.UpdateAnonymous(enabled))
-                        }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-                    Row (modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically){
                         Text(
-                            text = stringResource(id = com.f19.l10n.R.string.mp_subtitle_incognito_mode),
-                            modifier = Modifier.weight(1f),
-                            style = TextStyle(fontFamily = fzPoppins, fontSize = 12.sp, color = Color(0xFFA1A1A1))
-                        )
-                    }
-                Spacer(modifier = Modifier.height(24.dp))
-                GradientButton(
-                    text = stringResource(id = com.f19.l10n.R.string.abl_save),
-                    gradient = Brush.horizontalGradient(
-                        listOf(Color(0xFF24A85D), Color(0xFF24A85D))
-                    ),
-                    onClick = {
-                        // Kiểm tra tên không được trống (sử dụng controller)
-                        if (nameController.text.isBlank()) {
-                            Toast.makeText(
-                                context,
-                                context.getString(com.f19.l10n.R.string.mp_enter_full_information),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        } else {
-                            // Cập nhật tất cả các giá trị từ controller vào ViewModel
-                            viewModel.onEvent(MyProfileEvent.UpdateName(nameController.text))
-                            viewModel.onEvent(MyProfileEvent.UpdateHometown(addressController.text))
-                            viewModel.onEvent(MyProfileEvent.UpdateDescription(descriptionController.text))
-                            viewModel.onEvent(
-                                MyProfileEvent.UpdateWork(
-                                    companyName = companyNameController.text,
-                                    position = positionController.text,
-                                    companyAddress = companyAddressController.text,
-                                    companyWebsite = companyWebsiteController.text
-                                )
+                            text = buildAnnotatedString {
+                                append(stringResource(id = com.f19.l10n.R.string.mp_introduce))
+                            },
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF595959)
                             )
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LTextField(
+                            value = descriptionController.text,
+                            onValueChange = {
+                                descriptionController = descriptionController.copy(text = it)
+                            },
+                            placeholder = stringResource(id = com.f19.l10n.R.string.mp_introduce),
+                            keyboardOptions = KeyboardOptions.Default,
+                            enabled = true,
+                            suffixIcon = {
+                                if (descriptionController.text.isNotEmpty()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                            .clickable {
+                                                descriptionController =
+                                                    descriptionController.copy(text = "")
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Xóa giới thiệu",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                }
+                            },
+                        )
 
-                            // Xóa social media cũ
-                            state.userProfile?.socialNetworks?.forEach { existingSocialMedia ->
-                                viewModel.onEvent(MyProfileEvent.RemoveSocialMedia(existingSocialMedia))
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        // Công việc
+                        Text(
+                            text = buildAnnotatedString {
+                                append(stringResource(id = com.f19.l10n.R.string.mp_job))
+                            },
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF595959)
+                            )
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LTextField(
+                            value = companyNameController.text,
+                            onValueChange = {
+                                companyNameController = companyNameController.copy(text = it)
+                            },
+                            placeholder = stringResource(id = com.f19.l10n.R.string.mp_company_name),
+                            keyboardOptions = KeyboardOptions.Default,
+                            enabled = true,
+                            suffixIcon = {
+                                if (companyNameController.text.isNotEmpty()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                            .clickable {
+                                                companyNameController =
+                                                    companyNameController.copy(text = "")
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Xóa tên công ty",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                }
+                            },
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Chức vụ
+                        LTextField(
+                            value = positionController.text,
+                            onValueChange = {
+                                positionController = positionController.copy(text = it)
+                            },
+                            placeholder = stringResource(id = com.f19.l10n.R.string.mp_position),
+                            keyboardOptions = KeyboardOptions.Default,
+                            enabled = true,
+                            suffixIcon = {
+                                if (positionController.text.isNotEmpty()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                            .clickable {
+                                                positionController =
+                                                    positionController.copy(text = "")
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Xóa chức vụ",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                }
+                            },
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Địa chỉ công ty
+                        LTextField(
+                            value = companyAddressController.text,
+                            onValueChange = {
+                                companyAddressController = companyAddressController.copy(text = it)
+                            },
+                            placeholder = stringResource(id = com.f19.l10n.R.string.mp_address),
+                            keyboardOptions = KeyboardOptions.Default,
+                            enabled = true,
+                            suffixIcon = {
+                                if (companyAddressController.text.isNotEmpty()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                            .clickable {
+                                                companyAddressController =
+                                                    companyAddressController.copy(text = "")
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Xóa địa chỉ",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                }
+                            },
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Website công ty
+                        LTextField(
+                            value = companyWebsiteController.text,
+                            onValueChange = {
+                                companyWebsiteController = companyWebsiteController.copy(text = it)
+                            },
+                            placeholder = "Website",
+                            keyboardOptions = KeyboardOptions.Default,
+                            enabled = true,
+                            suffixIcon = {
+                                if (companyWebsiteController.text.isNotEmpty()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .background(Color(0xFFE0E0E0), shape = CircleShape)
+                                            .clickable {
+                                                companyWebsiteController =
+                                                    companyWebsiteController.copy(text = "")
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Xóa website",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                }
+                            },
+                        )
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        // Mạng xã hội
+                        Text(
+                            text = stringResource(id = com.f19.l10n.R.string.mp_social_network),
+                            style = TextStyle(
+                                fontSize = 16.sp,
+                                lineHeight = 24.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF595959),
+
+                                )
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Start,
+                            modifier = Modifier.clickable {
+                                currentEditingIndex = null
+                                scope.launch { sheetState.show() }
+                            }) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = "Thêm mạng xã hội",
+                                tint = Color(0xFF131313),
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "Thêm",
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF131313),
+
+                                    )
+                            )
+                        }
+
+                        // Show input fields for all selected social media
+                        if (selectedSocialMediaList.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(10.dp))
+                            // Display all selected social media inputs
+                            selectedSocialMediaList.forEachIndexed { index, (socialMedia, url) ->
+                                val dismissState = rememberDismissState(
+                                    confirmStateChange = { value ->
+                                        if (value == DismissValue.DismissedToStart || value == DismissValue.DismissedToEnd) {
+                                            selectedSocialMediaList =
+                                                selectedSocialMediaList.toMutableList().apply {
+                                                    removeAt(index)
+                                                }
+                                        }
+                                        true
+                                    }
+                                )
+
+                                SwipeToDismiss(
+                                    state = dismissState,
+                                    directions = setOf(
+                                        DismissDirection.StartToEnd,
+                                        DismissDirection.EndToStart
+                                    ),
+                                    background = {
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(56.dp)
+                                                .background(
+                                                    Color(0xFFFFEAEA),
+                                                    RoundedCornerShape(12.dp)
+                                                )
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .padding(horizontal = 16.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Delete,
+                                                    contentDescription = "Xóa",
+                                                    tint = Color(0xFFE82B2E)
+                                                )
+                                                Icon(
+                                                    imageVector = Icons.Default.Delete,
+                                                    contentDescription = "Xóa",
+                                                    tint = Color(0xFFE82B2E)
+                                                )
+                                            }
+                                        }
+                                    },
+                                    dismissContent = {
+                                        // Combined social media selector and URL input
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(56.dp)
+                                                .background(
+                                                    Color(0xFFF2F3F5),
+                                                    RoundedCornerShape(12.dp)
+                                                )
+                                                .border(
+                                                    1.dp,
+                                                    Color(0xFFE0E0E0),
+                                                    RoundedCornerShape(12.dp)
+                                                )
+                                                .combinedClickable(
+                                                    onClick = {
+                                                        // Store current index for replacement
+                                                        currentEditingIndex = index
+                                                        scope.launch { sheetState.show() }
+                                                    },
+                                                    onLongClick = {
+                                                        selectedSocialMediaList =
+                                                            selectedSocialMediaList.toMutableList()
+                                                                .apply {
+                                                                    removeAt(index)
+                                                                }
+                                                    }
+                                                )
+                                        ) {
+                                            Row(
+                                                modifier = Modifier.fillMaxSize(),
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                // Left section - Social media selector
+                                                Row(
+                                                    modifier = Modifier
+                                                        .padding(start = 12.dp, end = 8.dp),
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    AsyncImage(
+                                                        model = ImageRequest.Builder(context)
+                                                            .data("${socialMedia.iconUrl}")
+                                                            .crossfade(true)
+                                                            .build(),
+                                                        imageLoader = imageLoader,
+                                                        contentDescription = "Icon mạng xã hội",
+                                                        modifier = Modifier
+                                                            .size(20.dp)
+                                                            .clip(RoundedCornerShape(4.dp)),
+                                                        contentScale = ContentScale.Crop
+                                                    )
+                                                    Spacer(Modifier.width(6.dp))
+                                                    Icon(
+                                                        imageVector = Icons.Default.ArrowDropDown,
+                                                        contentDescription = "Dropdown",
+                                                        tint = Color(0xFF595959),
+                                                        modifier = Modifier.size(16.dp)
+                                                    )
+                                                }
+
+                                                // Divider
+                                                Box(
+                                                    modifier = Modifier
+                                                        .width(1.dp)
+                                                        .height(32.dp)
+                                                        .background(Color(0xFFE0E0E0))
+                                                )
+
+                                                // Right section - URL input
+                                                OutlinedTextField(
+                                                    value = url,
+                                                    onValueChange = { newUrl ->
+                                                        selectedSocialMediaList =
+                                                            selectedSocialMediaList.toMutableList()
+                                                                .apply {
+                                                                    set(
+                                                                        index,
+                                                                        Pair(socialMedia, newUrl)
+                                                                    )
+                                                                }
+                                                    },
+                                                    placeholder = { Text("URL") },
+                                                    singleLine = true,
+                                                    modifier = Modifier
+                                                        .weight(1f)
+                                                        .padding(horizontal = 8.dp),
+                                                    textStyle = TextStyle(
+                                                        fontSize = 16.sp,
+                                                        fontFamily = fzPoppins,
+                                                        fontWeight = FontWeight(400),
+                                                        color = Color(0xFF333333)
+                                                    ),
+                                                    colors = OutlinedTextFieldDefaults.colors(
+                                                        focusedContainerColor = Color.Transparent,
+                                                        unfocusedContainerColor = Color.Transparent,
+                                                        focusedBorderColor = Color.Transparent,
+                                                        unfocusedBorderColor = Color.Transparent,
+                                                        cursorColor = Color(0xFF333333),
+                                                        focusedTextColor = Color(0xFF333333),
+                                                        unfocusedTextColor = Color(0xFF333333)
+                                                    )
+                                                )
+                                            }
+                                        }
+                                    }
+                                )
+
+                                if (index < selectedSocialMediaList.size - 1) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                }
                             }
+                        }
 
-                            // Thêm social media mới
-                            selectedSocialMediaList.forEach { (socialMedia, url) ->
-                                if (url.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(24.dp))
+
+                        // Chế độ ẩn danh
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(id = com.f19.l10n.R.string.mp_incognito_mode),
+                                    modifier = Modifier.weight(1f),
+                                    style = TextStyle(
+                                        fontFamily = fzPoppins,
+                                        fontSize = 16.sp,
+                                        lineHeight = 24.sp,
+                                    )
+                                )
+                                Text(
+                                    text = stringResource(id = com.f19.l10n.R.string.mp_subtitle_incognito_mode),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    style = TextStyle(
+                                        fontFamily = fzPoppins,
+                                        fontSize = 12.sp,
+                                        lineHeight = 18.sp,
+                                        color = Color(0xffA1A1A1),
+                                        textAlign = TextAlign.Start
+                                    )
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            CustomIOSSwitch(
+                                checked = state.userProfile?.privateView ?: false,
+                                onCheckedChange = { enabled ->
+                                    viewModel.onEvent(MyProfileEvent.UpdateAnonymous(enabled))
+                                }
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(24.dp))
+                        GradientButton(
+                            text = stringResource(id = com.f19.l10n.R.string.abl_save),
+                            gradient = Brush.horizontalGradient(
+                                listOf(Color(0xFF24A85D), Color(0xFF24A85D))
+                            ),
+                            onClick = {
+                                // Kiểm tra tên không được trống (sử dụng controller)
+                                if (nameController.text.isBlank()) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(com.f19.l10n.R.string.mp_enter_full_information),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                } else {
+                                    // Cập nhật tất cả các giá trị từ controller vào ViewModel
+                                    viewModel.onEvent(MyProfileEvent.UpdateName(nameController.text))
                                     viewModel.onEvent(
-                                        MyProfileEvent.AddSocialMedia(
-                                            SocialNetworkDomainEntity(
-                                                id = UUID.randomUUID().toString(),
-                                                link = url,
-                                                socialMediaLinkCode = socialMedia.code,
-                                                socialMediaLinkName = socialMedia.name
-                                            )
+                                        MyProfileEvent.UpdateHometown(
+                                            addressController.text
                                         )
                                     )
+                                    viewModel.onEvent(
+                                        MyProfileEvent.UpdateDescription(
+                                            descriptionController.text
+                                        )
+                                    )
+                                    viewModel.onEvent(
+                                        MyProfileEvent.UpdateWork(
+                                            companyName = companyNameController.text,
+                                            position = positionController.text,
+                                            companyAddress = companyAddressController.text,
+                                            companyWebsite = companyWebsiteController.text
+                                        )
+                                    )
+
+                                    // Xóa social media cũ
+                                    state.userProfile?.socialNetworks?.forEach { existingSocialMedia ->
+                                        viewModel.onEvent(
+                                            MyProfileEvent.RemoveSocialMedia(
+                                                existingSocialMedia
+                                            )
+                                        )
+                                    }
+
+                                    // Thêm social media mới
+                                    selectedSocialMediaList.forEach { (socialMedia, url) ->
+                                        if (url.isNotBlank()) {
+                                            viewModel.onEvent(
+                                                MyProfileEvent.AddSocialMedia(
+                                                    SocialNetworkDomainEntity(
+                                                        id = UUID.randomUUID().toString(),
+                                                        link = url,
+                                                        socialMediaLinkCode = socialMedia.code,
+                                                        socialMediaLinkName = socialMedia.name
+                                                    )
+                                                )
+                                            )
+                                        }
+                                    }
+
+                                    // Lưu profile khi đã validate thành công
+                                    viewModel.onEvent(MyProfileEvent.SaveProfile)
+                                }
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(50.dp),
+                            textStyle = TextStyle(
+                                color = Color.White,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                lineHeight = 24.sp
+                            )
+                        )
+                        state.successMessage?.let {
+                            LaunchedEffect(it) {
+                                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        state.error?.let {
+                            LaunchedEffect(it) {
+                                Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                        state.isLogoutConfirmed.let { isConfirmed ->
+                            LaunchedEffect(isConfirmed) {
+                                if (isConfirmed) {
+                                    navController.navigate(NavRoute.AuthRoute) {
+                                        popUpTo(NavRoute.HomeRoute) { inclusive = true }
+                                        launchSingleTop = true
+                                    }
                                 }
                             }
-
-                            // Lưu profile khi đã validate thành công
-                            viewModel.onEvent(MyProfileEvent.SaveProfile)
                         }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    textStyle = TextStyle(
-                        color = Color.White,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        lineHeight = 24.sp
+
+                        Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))
+                    }
+                }
+
+                if (state.isLoading) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.4f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = Color(0xFF24A85D),
+                            modifier = Modifier.size(48.dp)
+                        )
+                    }
+                }
+            }
+            if (showDeleteAccountSheet) {
+                ModalBottomSheet(
+                    onDismissRequest = { showDeleteAccountSheet = false },
+                    containerColor = Color.White,
+                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+                    dragHandle = { BottomSheetDefaults.DragHandle() }
+                ) {
+                    FBottomSheetContent(
+                        title = stringResource(id = com.f19.l10n.R.string.mp_title_delete_account),
+                        description1 = stringResource(id = com.f19.l10n.R.string.mp_subtitle1_delete_account),
+                        description2 = stringResource(id = com.f19.l10n.R.string.mp_subtitle2_delete_account),
+                        buttonText = stringResource(id = com.f19.l10n.R.string.mp_button_delete),
+                        buttonIcon = R.drawable.ic_delete_user,
+                        buttonColor = Color(0xFFE53935),
+                        onConfirm = {
+                            // Call the actual delete account logic from ViewModel
+                            viewModel.onEvent(MyProfileEvent.DeleteAccount)
+                            showDeleteAccountSheet = false
+                        },
+                        onClose = {
+                            showDeleteAccountSheet = false
+                        }
                     )
-                )
-                state.successMessage?.let {
-                    LaunchedEffect(it) {
-                        Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-                    }
-                }
-                state.error?.let {
-                    LaunchedEffect(it) {
-                        Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
-                    }
-                }
-                    state.isLogoutConfirmed.let { isConfirmed ->
-                        LaunchedEffect(isConfirmed) {
-                            if (isConfirmed) {
-                                navController.navigate(NavRoute.AuthRoute) {
-                                    popUpTo(NavRoute.HomeRoute) { inclusive = true }
-                                    launchSingleTop = true
-                                }
-                            }
-                        }
-                    }
-
-                Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight() + 20.dp))
-            }
-        }
-
-        if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.4f)),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                        color = Color(0xFF24A85D),
-                    modifier = Modifier.size(48.dp)
-                )
                 }
             }
-        }
-        if (showDeleteAccountSheet) {
-            ModalBottomSheet(
-                onDismissRequest = { showDeleteAccountSheet = false },
-                containerColor = Color.White,
-                shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                dragHandle = { BottomSheetDefaults.DragHandle() }
-            ) {
-                FBottomSheetContent(
-                    title = stringResource(id = com.f19.l10n.R.string.mp_title_delete_account),
-                    description1 = stringResource(id = com.f19.l10n.R.string.mp_subtitle1_delete_account),
-                    description2 = stringResource(id = com.f19.l10n.R.string.mp_subtitle2_delete_account),
-                    buttonText = stringResource(id = com.f19.l10n.R.string.mp_button_delete),
-                    buttonIcon = R.drawable.ic_delete_user,
-                    buttonColor = Color(0xFFE53935),
-                    onConfirm = {
-                        // Call the actual delete account logic from ViewModel
-                        viewModel.onEvent(MyProfileEvent.DeleteAccount)
-                        showDeleteAccountSheet = false
-                    },
-                    onClose = {
-                        showDeleteAccountSheet = false
-                    }
-                )
-            }
-        }
         }
     }
+}
 
 @Composable
 fun SocialMediaSheetContent(
@@ -1218,7 +1321,12 @@ fun SocialMediaSheetContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            placeholder = { Text(stringResource(id = com.f19.l10n.R.string.mp_search_socail_network), color = Color(0xFF8E8E93)) },
+            placeholder = {
+                Text(
+                    stringResource(id = com.f19.l10n.R.string.mp_search_socail_network),
+                    color = Color(0xFF8E8E93)
+                )
+            },
             trailingIcon = {
                 if (searchQuery.isNotEmpty()) {
                     IconButton(onClick = { searchQuery = "" }) {
@@ -1274,7 +1382,7 @@ fun SocialMediaSheetContent(
                 Column {
                     filteredItems.forEach { item ->
                         SocialMediaOption(
-                            imageUrl = "${BackEndProfileAvaUrl}${item.iconUrl}",
+                            imageUrl = "${item.iconUrl}",
                             socialMediaName = item.name,
                             isSelected = false,
                             onClick = {

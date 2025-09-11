@@ -88,6 +88,10 @@ open class BaseConfig(val context: Context) {
         get() = prefs.getBoolean(FIRST_TIME_SETUP_FAVORITE_CONTACTS_COMPLETE, false)
         set(isFirstTimeSetupFavoriteContactsComplete) = prefs.edit().putBoolean(FIRST_TIME_SETUP_FAVORITE_CONTACTS_COMPLETE, isFirstTimeSetupFavoriteContactsComplete).apply()
 
+    var isFirstTimeSetupBlockContactsComplete: Boolean
+        get() = prefs.getBoolean(FIRST_TIME_SETUP_BLOCK_CONTACTS_COMPLETE, false)
+        set(isFirstTimeSetupBlockContactsComplete) = prefs.edit().putBoolean(FIRST_TIME_SETUP_BLOCK_CONTACTS_COMPLETE, isFirstTimeSetupBlockContactsComplete).apply()
+
     var hasSyncedContactsBefore: Boolean
         get() = prefs.getBoolean(HAS_SYNCED_CONTACTS_BEFORE, false)
         set(hasSyncedContactsBefore) = prefs.edit().putBoolean(HAS_SYNCED_CONTACTS_BEFORE, hasSyncedContactsBefore).apply()

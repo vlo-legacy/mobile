@@ -239,28 +239,10 @@ class GeneralSettingViewModel @Inject constructor(
             }
 
             is GeneralSettingEvent.LogoutClicked -> {
-                _state.update { it.copy(isLoading = true) }
-                viewModelScope.launch {
-                    try {
-                        userSettingRepository.clearSessionToken()
-                        val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
-                        prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, false) }
-                        _state.update {
-                            it.copy(
-                                isLoading = false,
-                                successMessage = "Đăng xuất thành công",
-                                isLogoutConfirmed = true
-                            )
-                        }
-                        navController?.navigate("auth_route") {
-                            popUpTo("home_route") { inclusive = true }
-                            launchSingleTop = true
-                        }
-                    } catch (e: Exception) {
-                        _state.update {
-                            it.copy(isLoading = false, error = "Lỗi đăng xuất: ${e.message}")
-                        }
-                    }
+                logout()
+                navController?.navigate("auth_route") {
+                    popUpTo("home_route") { inclusive = true }
+                    launchSingleTop = true
                 }
             }
 
@@ -349,6 +331,37 @@ class GeneralSettingViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private fun logout(){
+        _state.update { it.copy(isLoading = true) }
+        viewModelScope.launch {
+            try {
+                userSettingRepository.clearSessionToken()
+                clearCache()
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        successMessage = "Đăng xuất thành công",
+                        isLogoutConfirmed = true
+                    )
+                }
+
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(isLoading = false, error = "Lỗi đăng xuất: ${e.message}")
+                }
+            }
+        }
+    }
+
+    private fun clearCache(){
+        context.baseConfig.isFirstTimeSetupFavoriteContactsComplete=false
+//        context.baseConfig.hasSyncedContactsBefore=false
+//                context.baseConfig.lastAppAccessTime=0L
+//        context.baseConfig.hasSyncedCallLogBefore=false
+        val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
+        prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, false) }
     }
 
     private fun getProfile() {

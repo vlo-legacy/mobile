@@ -28,7 +28,7 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
 
     override suspend fun clearSessionToken() {
         val currentSetting = userSettingDao.getUserSettingSynchronous() ?: UserSettingEntity()
-        val updatedSetting = currentSetting.copy(sessionToken = null)
+        val updatedSetting = currentSetting.copy(userId = null, phoneNumber = null,sessionToken = null,isNotificationViewMe=true,isNotificationSearchMe=true,isNotificationBlockedCall=true,voiceIncomingCall=true )
         userSettingDao.upsertUserSetting(updatedSetting)
     }
 
