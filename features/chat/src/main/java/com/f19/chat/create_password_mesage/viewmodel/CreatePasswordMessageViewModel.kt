@@ -40,33 +40,33 @@ class CreatePasswordMessageViewModel @Inject constructor(
                 _state.update { it.copy(password = it.password.dropLast(1), error = null) }
             }
             is CreatePasswordMessageEvent.SetPassword -> {
-                viewModelScope.launch {
-                    try {
-                        userSettingRepository.updateMessageLockSettings(
-                            isMessageLockEnabled = true,
-                            passcode = event.password
-                        )
-                        _state.update { it.copy(isPasswordSet = true, error = null) }
-                        
-                        // Set session để tránh việc tự động chuyển hướng khi quay về ConversationScreen
-                        // Chỉ set session nếu không phải đang thay đổi mật khẩu
-                        ConversationSession.setAuthenticated(true)
-                    } catch (e: Exception) {
-                        _state.update { it.copy(error = "Lỗi khi lưu mật khẩu: ${e.message}") }
-                    }
-                }
+//                viewModelScope.launch {
+//                    try {
+//                        userSettingRepository.updateMessageLockSettings(
+//                            isMessageLockEnabled = true,
+//                            passcode = event.password
+//                        )
+//                        _state.update { it.copy(isPasswordSet = true, error = null) }
+//
+//                        // Set session để tránh việc tự động chuyển hướng khi quay về ConversationScreen
+//                        // Chỉ set session nếu không phải đang thay đổi mật khẩu
+//                        ConversationSession.setAuthenticated(true)
+//                    } catch (e: Exception) {
+//                        _state.update { it.copy(error = "Lỗi khi lưu mật khẩu: ${e.message}") }
+//                    }
+//                }
             }
             is CreatePasswordMessageEvent.EnableFingerprint -> {
-                viewModelScope.launch {
-                    try {
-                        userSettingRepository.updateFingerprintLockSettings(
-                            isFingerprintLockEnabled = event.enable
-                        )
-                        _state.update { it.copy(isFingerprintEnabled = event.enable, error = null) }
-                    } catch (e: Exception) {
-                        _state.update { it.copy(error = "Lỗi khi bật vân tay: ${e.message}") }
-                    }
-                }
+//                viewModelScope.launch {
+//                    try {
+//                        userSettingRepository.updateFingerprintLockSettings(
+//                            isFingerprintLockEnabled = event.enable
+//                        )
+//                        _state.update { it.copy(isFingerprintEnabled = event.enable, error = null) }
+//                    } catch (e: Exception) {
+//                        _state.update { it.copy(error = "Lỗi khi bật vân tay: ${e.message}") }
+//                    }
+//                }
             }
             is CreatePasswordMessageEvent.ResetPassword -> {
                 _state.update { it.copy(password = "", isPasswordSet = false, error = null) }

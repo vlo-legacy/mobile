@@ -33,24 +33,19 @@ class SettingNotificationViewModel @Inject constructor(
         viewModelScope.launch {
             userSettingRepository.getUserSetting().collect { userSetting ->
 
-                val isNotificationViewMe = userSetting?.isNotificationViewMe ?: true
-                val isCallAnnouncementEnabled = userSetting?.isCallAnnouncementEnabled ?: true
-                val isFullScreenCallEnabled = userSetting?.isFullScreenCallEnabled ?: true
+                val isViewMe = userSetting?.isNotificationViewMe ?: true
+                val isSearchMe = userSetting?.isNotificationSearchMe ?: true
+                val isVoiceIncomingCall = userSetting?.voiceIncomingCall ?: true
+                val isShowBlockedCall = userSetting?.isNotificationBlockedCall ?: true
 
                 // Cập nhật state với giá trị mới từ local storage
-                _state.update { currentState ->
-                    val newState = currentState.copy(
-                        profileViews = isNotificationViewMe,
-                        callAnnouncement = isCallAnnouncementEnabled,
-                        fullScreenCall = isFullScreenCallEnabled,
-                        voiceAnnouncement = currentState.voiceAnnouncement,
-                        blockedCalls = currentState.blockedCalls,
-                        missedCalls = currentState.missedCalls,
-                        smartMessages = currentState.smartMessages,
-                        reminders = currentState.reminders
+                _state.update {
+                    it.copy(
+                        isViewMe = isViewMe,
+                        isSearchMe = isSearchMe,
+                        isVoiceIncomingCall = isVoiceIncomingCall,
+                        isShowBlockedCall = isShowBlockedCall,
                     )
-
-                    newState
                 }
             }
         }
@@ -58,114 +53,161 @@ class SettingNotificationViewModel @Inject constructor(
 
     fun onEvent(event: SettingNotificationEvent) {
         when (event) {
-            is SettingNotificationEvent.ToggleVoiceAnnouncement -> {
-                _state.update { it.copy(voiceAnnouncement = event.enabled) }
-            }
-            is SettingNotificationEvent.ToggleBlockedCalls -> {
-                _state.update { it.copy(blockedCalls = event.enabled) }
-            }
-            is SettingNotificationEvent.ToggleMissedCalls -> {
-                _state.update { it.copy(missedCalls = event.enabled) }
-            }
-            is SettingNotificationEvent.ToggleSmartMessages -> {
-                _state.update { it.copy(smartMessages = event.enabled) }
-            }
-
-            is SettingNotificationEvent.ToggleProfileViews -> {
-
-                // Cập nhật UI state ngay lập tức
-                _state.update { it.copy(profileViews = event.enabled) }
+            is SettingNotificationEvent.ToggleWhoViewMe -> {
                 updateNotificationViewMe(event.enabled)
-
-                // Lưu setting vào local storage
-                updateNotificationViewMeInLocal(event.enabled)
             }
-            is SettingNotificationEvent.ToggleReminders -> {
-                _state.update { it.copy(reminders = event.enabled) }
+            is SettingNotificationEvent.ToggleWhoSearchMe -> {
+                updateNotificationSearchMe(event.enabled)
             }
-            is SettingNotificationEvent.ToggleCallAnnouncement -> {
-                // Cập nhật UI state ngay lập tức
-                _state.update { it.copy(callAnnouncement = event.enabled) }
-                // Lưu setting vào local storage
-                updateCallAnnouncementInLocal(event.enabled)
+            is SettingNotificationEvent.ToggleVoiceIncomingCall -> {
+                updateVoiceIncomingCallSettings(event.enabled)
             }
-            is SettingNotificationEvent.ToggleFullScreenCall -> {
-                // Cập nhật UI state ngay lập tức
-                _state.update { it.copy(fullScreenCall = event.enabled) }
-                // Lưu setting vào local storage
-                updateFullScreenCallInLocal(event.enabled)
+            is SettingNotificationEvent.ToggleBlockedCall -> {
+                updateNotificationBlockedCallSettings(event.enabled)
             }
         }
     }
+
     private fun updateNotificationViewMeInLocal(isEnabled: Boolean) {
         viewModelScope.launch {
             try {
                 userSettingRepository.updateNotificationViewMeSettings(isEnabled)
-                Log.d("SettingNotificationViewModel", "Saved isNotificationViewMe to local: $isEnabled")
+                Log.d(
+                    "SettingNotificationViewModel",
+                    "Saved isNotificationViewMe to local: $isEnabled"
+                )
             } catch (e: Exception) {
                 Log.e("SettingNotificationViewModel", "Error saving to local", e)
             }
         }
     }
 
-    private fun updateCallAnnouncementInLocal(isEnabled: Boolean) {
+    private fun updateNotificationSearchMeInLocal(isEnabled: Boolean) {
         viewModelScope.launch {
             try {
-                userSettingRepository.updateCallAnnouncementSettings(isEnabled)
-                Log.d("SettingNotificationViewModel", "Saved isCallAnnouncementEnabled to local: $isEnabled")
+                userSettingRepository.updateNotificationSearchMeSettings(isEnabled)
+                Log.d(
+                    "SettingNotificationViewModel",
+                    "Saved isNotificationViewMe to local: $isEnabled"
+                )
             } catch (e: Exception) {
                 Log.e("SettingNotificationViewModel", "Error saving to local", e)
             }
         }
     }
 
-    private fun updateFullScreenCallInLocal(isEnabled: Boolean) {
+    private fun updateNotificationBlockedCallSettings(isEnabled: Boolean) {
         viewModelScope.launch {
             try {
-                userSettingRepository.updateFullScreenCallSettings(isEnabled)
-                Log.d("SettingNotificationViewModel", "Saved isFullScreenCallEnabled to local: $isEnabled")
+                userSettingRepository.updateNotificationBlockedCallSettings(isEnabled)
+                _state.update { it.copy(isShowBlockedCall = isEnabled) }
             } catch (e: Exception) {
-                Log.e("SettingNotificationViewModel", "Error saving to local", e)
+                _state.update { it.copy(isShowBlockedCall = !isEnabled) }
             }
         }
     }
+
+    private fun updateVoiceIncomingCallSettings(isEnabled: Boolean) {
+        viewModelScope.launch {
+            try {
+                userSettingRepository.updateVoiceIncomingCallSettings(isEnabled)
+                _state.update { it.copy(isVoiceIncomingCall = isEnabled) }
+            } catch (e: Exception) {
+                _state.update { it.copy(isVoiceIncomingCall = !isEnabled) }
+            }
+        }
+    }
+
     private fun updateNotificationViewMe(isEnabled: Boolean) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
 
             try {
                 // Gọi API để cập nhật server
-                val status = if (isEnabled) NotificationStatus.ON.value else NotificationStatus.OFF.value
-                notificationViewMeUseCase.execute(NotificationType.VIEW_ME.value, status).onSuccess { response: NotificationDomainEntity ->
+                val status =
+                    if (isEnabled) NotificationStatus.ON.value else NotificationStatus.OFF.value
+                notificationViewMeUseCase.execute(NotificationType.VIEW_ME.value, status)
+                    .onSuccess { response: NotificationDomainEntity ->
 
                         // API thành công -> lưu vào local storage
                         updateNotificationViewMeInLocal(isEnabled)
 
                         _state.update {
                             it.copy(
+                                isViewMe = isEnabled,
                                 successMessage = if (isEnabled) "Đã bật thông báo xem hồ sơ" else "Đã tắt thông báo xem hồ sơ",
                                 isLoading = false
                             )
                         }
-
-                        Log.d("SettingNotificationViewModel", "NotificationViewMe updated successfully: $isEnabled")
-
-                }.onError { err ->
+                    }.onError { err ->
                     // API error -> revert UI state
                     _state.update {
                         it.copy(
-                            profileViews = !isEnabled, // Revert về giá trị cũ
+                            isViewMe = !isEnabled, // Revert về giá trị cũ
                             error = err.message ?: "Lỗi kết nối",
                             isLoading = false
                         )
                     }
-                    Log.e("SettingNotificationViewModel", "Error updating notification view me", err)
                 }
             } catch (e: Exception) {
                 // Exception -> revert UI state
                 _state.update {
                     it.copy(
-                        profileViews = !isEnabled, // Revert về giá trị cũ
+                        isViewMe = !isEnabled, // Revert về giá trị cũ
+                        error = "Lỗi không xác định",
+                        isLoading = false
+                    )
+                }
+            }
+        }
+    }
+
+    private fun updateNotificationSearchMe(isEnabled: Boolean) {
+        viewModelScope.launch {
+            _state.update { it.copy(isLoading = true) }
+
+            try {
+                // Gọi API để cập nhật server
+                val status =
+                    if (isEnabled) NotificationStatus.ON.value else NotificationStatus.OFF.value
+                notificationViewMeUseCase.execute(NotificationType.SEARCH_ME.value, status)
+                    .onSuccess { response: NotificationDomainEntity ->
+
+                        updateNotificationSearchMeInLocal(isEnabled)
+
+                        _state.update {
+                            it.copy(
+                                isSearchMe = isEnabled,
+                                successMessage = if (isEnabled) "Đã bật thông báo xem hồ sơ" else "Đã tắt thông báo xem hồ sơ",
+                                isLoading = false
+                            )
+                        }
+
+                        Log.d(
+                            "SettingNotificationViewModel",
+                            "NotificationViewMe updated successfully: $isEnabled"
+                        )
+
+                    }.onError { err ->
+                    // API error -> revert UI state
+                    _state.update {
+                        it.copy(
+                            isSearchMe = !isEnabled, // Revert về giá trị cũ
+                            error = err.message ?: "Lỗi kết nối",
+                            isLoading = false
+                        )
+                    }
+                    Log.e(
+                        "SettingNotificationViewModel",
+                        "Error updating notification view me",
+                        err
+                    )
+                }
+            } catch (e: Exception) {
+                // Exception -> revert UI state
+                _state.update {
+                    it.copy(
+                        isSearchMe = !isEnabled, // Revert về giá trị cũ
                         error = "Lỗi không xác định",
                         isLoading = false
                     )

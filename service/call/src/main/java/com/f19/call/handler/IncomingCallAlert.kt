@@ -210,7 +210,7 @@ class IncomingCallAlert {
                 // Đọc tên người gọi bằng TTS (chỉ khi KHÔNG phải spam call)
                 if (!isSpamCall) {
                     // Kiểm tra setting có cho phép đọc tên người gọi không
-                    val isCallAnnouncementEnabled = context.getUserSetting()?.isCallAnnouncementEnabled ?: true
+                    val isCallAnnouncementEnabled = context.getUserSetting()?.voiceIncomingCall ?: true
                     // Chỉ tiếp tục TTS nếu setting cho phép
                     if (isCallAnnouncementEnabled) {
                         // Lấy tên thực tế hiển thị trên màn hình (ưu tiên theo thứ tự hiển thị)

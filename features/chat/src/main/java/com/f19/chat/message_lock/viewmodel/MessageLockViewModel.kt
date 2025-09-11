@@ -29,24 +29,24 @@ class MessageLockViewModel @Inject constructor(
     fun onEvent(event: MessageLockEvent) {
         when (event) {
             is MessageLockEvent.CreatePasswordMessage -> {
-                viewModelScope.launch {
-                    try {
-                        val settings = userSettingRepository.getUserSetting().firstOrNull()
-                        val hasPassword = !settings?.passcode.isNullOrEmpty()
-                        val isMessageLockEnabled = settings?.isMessageLockEnabled ?: false
-                        
-                        if (hasPassword && isMessageLockEnabled) {
-                            // Nếu đã có mật khẩu VÀ đã bật khóa, chuyển đến màn hình cài đặt
-                            event.navController.navigate(Destination.SettingPasswordMessage.path)
-                        } else {
-                            // Nếu chưa có mật khẩu HOẶC đã tắt khóa, chuyển đến màn hình tạo mật khẩu
-                            event.navController.navigate(Destination.CreatePasswordMessage.path)
-                        }
-                    } catch (e: Exception) {
-                        // Nếu có lỗi, mặc định chuyển đến màn hình tạo mật khẩu
-                        event.navController.navigate(Destination.CreatePasswordMessage.path)
-                    }
-                }
+//                viewModelScope.launch {
+//                    try {
+//                        val settings = userSettingRepository.getUserSetting().firstOrNull()
+//                        val hasPassword = !settings?.passcode.isNullOrEmpty()
+//                        val isMessageLockEnabled = settings?.isMessageLockEnabled ?: false
+//
+//                        if (hasPassword && isMessageLockEnabled) {
+//                            // Nếu đã có mật khẩu VÀ đã bật khóa, chuyển đến màn hình cài đặt
+//                            event.navController.navigate(Destination.SettingPasswordMessage.path)
+//                        } else {
+//                            // Nếu chưa có mật khẩu HOẶC đã tắt khóa, chuyển đến màn hình tạo mật khẩu
+//                            event.navController.navigate(Destination.CreatePasswordMessage.path)
+//                        }
+//                    } catch (e: Exception) {
+//                        // Nếu có lỗi, mặc định chuyển đến màn hình tạo mật khẩu
+//                        event.navController.navigate(Destination.CreatePasswordMessage.path)
+//                    }
+//                }
             }
         }
     }

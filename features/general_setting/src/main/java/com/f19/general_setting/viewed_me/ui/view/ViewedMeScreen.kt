@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -375,13 +376,11 @@ fun ViewedUserItem(
                     .align(Alignment.TopEnd),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = "V",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                    lineHeight = 10.sp
+                Image(
+                    painter = painterResource(id = R.drawable.ic_logo_small), // ảnh bạn up lên
+                    contentDescription = "Verified",
+                    modifier = Modifier
+                        .size(20.dp)
                 )
             }
         }

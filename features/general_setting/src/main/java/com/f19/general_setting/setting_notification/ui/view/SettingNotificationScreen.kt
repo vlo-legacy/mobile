@@ -1,6 +1,5 @@
 package com.f19.general_setting.setting_notification.ui.view
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -10,10 +9,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -24,7 +20,6 @@ import androidx.navigation.NavController
 import com.f19.designsystem.components.switch.CustomIOSSwitch
 import com.f19.general_setting.setting_notification.ui.event.SettingNotificationEvent
 import com.f19.general_setting.setting_notification.ui.viewmodel.SettingNotificationViewModel
-import com.f19.resource.R
 import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -83,18 +78,18 @@ fun SettingNotificationScreen(
                 SettingToggleRow(
                     title = "Thông báo bằng giọng nói",
                     description = "Tên người gọi sẽ được đọc lớn khi có cuộc gọi\nđến",
-                    checked = state.callAnnouncement,
+                    checked = state.isVoiceIncomingCall,
                     onCheckedChange = {
-                        viewModel.onEvent(SettingNotificationEvent.ToggleCallAnnouncement(it))
+                        viewModel.onEvent(SettingNotificationEvent.ToggleVoiceIncomingCall(it))
                     }
                 )
                 Spacer(Modifier.height(5.dp))
                 SettingToggleRow(
                     title = "Cuộc gọi bị chặn",
                     description = "Nhận thông báo đẩy từ các cuộc gọi trong danh sách chặn của bạn",
-                    checked = state.fullScreenCall,
+                    checked = state.isShowBlockedCall,
                     onCheckedChange = {
-                        viewModel.onEvent(SettingNotificationEvent.ToggleFullScreenCall(it))
+                        viewModel.onEvent(SettingNotificationEvent.ToggleBlockedCall(it))
                     }
                 )
             }
@@ -105,18 +100,18 @@ fun SettingNotificationScreen(
                 SettingToggleRow(
                     title = stringResource(id = com.f19.l10n.R.string.sn_title_view_profile),
                     description = stringResource(id = com.f19.l10n.R.string.sn_subtitle_view_profile),
-                    checked = state.profileViews,
+                    checked = state.isViewMe,
                     onCheckedChange = {
-                        viewModel.onEvent(SettingNotificationEvent.ToggleProfileViews(it))
+                        viewModel.onEvent(SettingNotificationEvent.ToggleWhoViewMe(it))
                     }
                 )
                 Spacer(Modifier.height(5.dp))
                 SettingToggleRow(
                     title = "Thông báo ai đã tìm kiếm tôi",
                     description = "Nhận thông báo khi ai đó đã tìm kiếm bạn",
-                    checked = state.profileViews,
+                    checked = state.isSearchMe,
                     onCheckedChange = {
-                        viewModel.onEvent(SettingNotificationEvent.ToggleProfileViews(it))
+                        viewModel.onEvent(SettingNotificationEvent.ToggleWhoSearchMe(it))
                     }
                 )
             }

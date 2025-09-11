@@ -373,12 +373,12 @@ class ConversationViewModel @Inject constructor(
             val settings = userSettingRepository.getUserSetting().firstOrNull()
             // Giữ trạng thái isAuthenticated từ SessionManager2
             val currentAuthenticated = ConversationSession.isAuthenticatedInSession
-            _state.value = _state.value.copy(
-                isMessageLockEnabled = settings?.isMessageLockEnabled ?: false,
-                passcode = settings?.passcode,
-                isAuthenticated = currentAuthenticated,
-                isFingerprintEnabled = settings?.isFingerprintLockEnabled ?: false
-            )
+//            _state.value = _state.value.copy(
+//                isMessageLockEnabled = settings?.isMessageLockEnabled ?: false,
+//                passcode = settings?.passcode,
+//                isAuthenticated = currentAuthenticated,
+//                isFingerprintEnabled = settings?.isFingerprintLockEnabled ?: false
+//            )
             // Tải hội thoại nếu đã xác thực
             if (currentAuthenticated) {
                 loadConversations()
@@ -441,24 +441,24 @@ class ConversationViewModel @Inject constructor(
                 event.navController.navigate(Destination.MessageDelete.path)
             }
             is ConversationEvent.MessageLock -> {
-                viewModelScope.launch {
-                    try {
-                        val settings = userSettingRepository.getUserSetting().firstOrNull()
-                        val hasPassword = !settings?.passcode.isNullOrEmpty()
-                        val isMessageLockEnabled = settings?.isMessageLockEnabled ?: false
-                        
-                        if (hasPassword && isMessageLockEnabled) {
-                            // Nếu đã có mật khẩu VÀ đã bật khóa, chuyển đến màn hình cài đặt
-                            event.navController.navigate(Destination.SettingPasswordMessage.path)
-                        } else {
-                            // Nếu chưa có mật khẩu HOẶC đã tắt khóa, chuyển đến màn hình tạo mật khẩu
-                            event.navController.navigate(Destination.CreatePasswordMessage.path)
-                        }
-                    } catch (e: Exception) {
-                        // Nếu có lỗi, mặc định chuyển đến màn hình tạo mật khẩu
-                        event.navController.navigate(Destination.CreatePasswordMessage.path)
-                    }
-                }
+//                viewModelScope.launch {
+//                    try {
+//                        val settings = userSettingRepository.getUserSetting().firstOrNull()
+//                        val hasPassword = !settings?.passcode.isNullOrEmpty()
+//                        val isMessageLockEnabled = settings?.isMessageLockEnabled ?: false
+//
+//                        if (hasPassword && isMessageLockEnabled) {
+//                            // Nếu đã có mật khẩu VÀ đã bật khóa, chuyển đến màn hình cài đặt
+//                            event.navController.navigate(Destination.SettingPasswordMessage.path)
+//                        } else {
+//                            // Nếu chưa có mật khẩu HOẶC đã tắt khóa, chuyển đến màn hình tạo mật khẩu
+//                            event.navController.navigate(Destination.CreatePasswordMessage.path)
+//                        }
+//                    } catch (e: Exception) {
+//                        // Nếu có lỗi, mặc định chuyển đến màn hình tạo mật khẩu
+//                        event.navController.navigate(Destination.CreatePasswordMessage.path)
+//                    }
+//                }
             }
             is ConversationEvent.CreateMessage -> {
                 event.navController.navigate(Destination.CreateMessage.path)
@@ -485,41 +485,41 @@ class ConversationViewModel @Inject constructor(
                 unpinSelectedConversations()
             }
             is ConversationEvent.CheckPasswordStatus -> {
-                viewModelScope.launch {
-                    try {
-                        val settings = userSettingRepository.getUserSetting().firstOrNull()
-                        val hasPassword = !settings?.passcode.isNullOrEmpty()
-                        
-                        if (hasPassword) {
-                            // Nếu đã có mật khẩu, chuyển đến màn hình nhập mật khẩu
-                            event.navController.navigate(Destination.EnterPasswordMessage.path)
-                        } else {
-                            // Nếu chưa có mật khẩu, chuyển đến màn hình tạo mật khẩu
-                            event.navController.navigate(Destination.CreatePasswordMessage.path)
-                        }
-                        _state.update { it.copy(hasNavigatedToLockScreen = true) }
-                    } catch (e: Exception) {
-                        // Nếu có lỗi, mặc định chuyển đến màn hình tạo mật khẩu
-                        event.navController.navigate(Destination.CreatePasswordMessage.path)
-                        _state.update { it.copy(hasNavigatedToLockScreen = true) }
-                    }
-                }
+//                viewModelScope.launch {
+//                    try {
+//                        val settings = userSettingRepository.getUserSetting().firstOrNull()
+//                        val hasPassword = !settings?.passcode.isNullOrEmpty()
+//
+//                        if (hasPassword) {
+//                            // Nếu đã có mật khẩu, chuyển đến màn hình nhập mật khẩu
+//                            event.navController.navigate(Destination.EnterPasswordMessage.path)
+//                        } else {
+//                            // Nếu chưa có mật khẩu, chuyển đến màn hình tạo mật khẩu
+//                            event.navController.navigate(Destination.CreatePasswordMessage.path)
+//                        }
+//                        _state.update { it.copy(hasNavigatedToLockScreen = true) }
+//                    } catch (e: Exception) {
+//                        // Nếu có lỗi, mặc định chuyển đến màn hình tạo mật khẩu
+//                        event.navController.navigate(Destination.CreatePasswordMessage.path)
+//                        _state.update { it.copy(hasNavigatedToLockScreen = true) }
+//                    }
+//                }
             }
             is ConversationEvent.RefreshPasswordStatus -> {
-                viewModelScope.launch {
-                    try {
-                        val settings = userSettingRepository.getUserSetting().firstOrNull()
-                        
-                        _state.update { 
-                            it.copy(
-                                isMessageLockEnabled = settings?.isMessageLockEnabled ?: false,
-                                passcode = settings?.passcode
-                            )
-                        }
-                    } catch (e: Exception) {
-                        // Handle error silently
-                    }
-                }
+//                viewModelScope.launch {
+//                    try {
+//                        val settings = userSettingRepository.getUserSetting().firstOrNull()
+//
+//                        _state.update {
+//                            it.copy(
+//                                isMessageLockEnabled = settings?.isMessageLockEnabled ?: false,
+//                                passcode = settings?.passcode
+//                            )
+//                        }
+//                    } catch (e: Exception) {
+//                        // Handle error silently
+//                    }
+//                }
             }
         }
     }
@@ -605,28 +605,28 @@ class ConversationViewModel @Inject constructor(
     }
 
     private fun enableMessageLock(passcode: String) {
-        viewModelScope.launch {
-            userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = true, passcode = passcode)
-            _state.value = _state.value.copy(
-                isMessageLockEnabled = true,
-                passcode = passcode,
-                isAuthenticated = false // Không tự động xác thực
-            )
-            android.util.Log.d("ConversationViewModel", "Message lock enabled with passcode: $passcode")
-        }
+//        viewModelScope.launch {
+//            userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = true, passcode = passcode)
+//            _state.value = _state.value.copy(
+//                isMessageLockEnabled = true,
+//                passcode = passcode,
+//                isAuthenticated = false // Không tự động xác thực
+//            )
+//            android.util.Log.d("ConversationViewModel", "Message lock enabled with passcode: $passcode")
+//        }
     }
 
     private fun disableMessageLock() {
-        viewModelScope.launch {
-            userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = false, passcode = null)
-            _state.value = _state.value.copy(
-                isMessageLockEnabled = false,
-                passcode = null,
-                isAuthenticated = false,
-                hasNavigatedToLockScreen = false
-            )
-            android.util.Log.d("ConversationViewModel", "Message lock disabled")
-        }
+//        viewModelScope.launch {
+//            userSettingRepository.updateMessageLockSettings(isMessageLockEnabled = false, passcode = null)
+//            _state.value = _state.value.copy(
+//                isMessageLockEnabled = false,
+//                passcode = null,
+//                isAuthenticated = false,
+//                hasNavigatedToLockScreen = false
+//            )
+//            android.util.Log.d("ConversationViewModel", "Message lock disabled")
+//        }
     }
 
     private fun verifyPasscode(passcode: String) {

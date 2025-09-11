@@ -40,20 +40,20 @@ class ChangePasswordMessageViewModel @Inject constructor(
                 _state.update { it.copy(oldPassword = it.oldPassword.dropLast(1), error = null) }
             }
             is ChangePasswordMessageEvent.VerifyOldPassword -> {
-                viewModelScope.launch {
-                    try {
-                        val currentSettings = userSettingRepository.getUserSetting().firstOrNull()
-                        val currentPassword = currentSettings?.passcode
-                        
-                        if (currentPassword == event.password) {
-                            _state.update { it.copy(isOldPasswordVerified = true, error = null) }
-                        } else {
-                            _state.update { it.copy(error = "Mật khẩu cũ không đúng") }
-                        }
-                    } catch (e: Exception) {
-                        _state.update { it.copy(error = "Lỗi khi xác thực mật khẩu: ${e.message}") }
-                    }
-                }
+//                viewModelScope.launch {
+//                    try {
+//                        val currentSettings = userSettingRepository.getUserSetting().firstOrNull()
+//                        val currentPassword = currentSettings?.passcode
+//
+//                        if (currentPassword == event.password) {
+//                            _state.update { it.copy(isOldPasswordVerified = true, error = null) }
+//                        } else {
+//                            _state.update { it.copy(error = "Mật khẩu cũ không đúng") }
+//                        }
+//                    } catch (e: Exception) {
+//                        _state.update { it.copy(error = "Lỗi khi xác thực mật khẩu: ${e.message}") }
+//                    }
+//                }
             }
             is ChangePasswordMessageEvent.ResetOldPassword -> {
                 _state.update { it.copy(oldPassword = "", isOldPasswordVerified = false, error = null) }
@@ -79,34 +79,34 @@ class ChangePasswordMessageViewModel @Inject constructor(
             
             // Events cho bước xác nhận mật khẩu mới
             is ChangePasswordMessageEvent.OnConfirmKeyPressed -> {
-                if (event.value.all { it.isDigit() } && event.value.length <= 4) {
-                    _state.update { it.copy(confirmPassword = event.value, error = null) }
-                    
-                    if (event.value.length == 4) {
-                        // Kiểm tra xem mật khẩu xác nhận có khớp với mật khẩu mới không
-                        if (event.value == _state.value.newPassword) {
-                            // Lưu mật khẩu mới
-                            viewModelScope.launch {
-                                try {
-                                    userSettingRepository.updateMessageLockSettings(
-                                        isMessageLockEnabled = true,
-                                        passcode = event.value
-                                    )
-                                    _state.update { it.copy(isPasswordConfirmed = true, error = null) }
-                                    
-                                    // Set session để tránh việc tự động chuyển hướng khi quay về ConversationScreen
-                                    ConversationSession.setAuthenticated(true)
-                                } catch (e: Exception) {
-                                    _state.update { it.copy(error = "Lỗi khi lưu mật khẩu: ${e.message}") }
-                                }
-                            }
-                        } else {
-                            _state.update { it.copy(error = "Mật khẩu xác nhận không khớp") }
-                        }
-                    }
-                } else {
-                    _state.update { it.copy(error = "Vui lòng chỉ nhập số, tối đa 4 chữ số") }
-                }
+//                if (event.value.all { it.isDigit() } && event.value.length <= 4) {
+//                    _state.update { it.copy(confirmPassword = event.value, error = null) }
+//
+//                    if (event.value.length == 4) {
+//                        // Kiểm tra xem mật khẩu xác nhận có khớp với mật khẩu mới không
+//                        if (event.value == _state.value.newPassword) {
+//                            // Lưu mật khẩu mới
+//                            viewModelScope.launch {
+//                                try {
+//                                    userSettingRepository.updateMessageLockSettings(
+//                                        isMessageLockEnabled = true,
+//                                        passcode = event.value
+//                                    )
+//                                    _state.update { it.copy(isPasswordConfirmed = true, error = null) }
+//
+//                                    // Set session để tránh việc tự động chuyển hướng khi quay về ConversationScreen
+//                                    ConversationSession.setAuthenticated(true)
+//                                } catch (e: Exception) {
+//                                    _state.update { it.copy(error = "Lỗi khi lưu mật khẩu: ${e.message}") }
+//                                }
+//                            }
+//                        } else {
+//                            _state.update { it.copy(error = "Mật khẩu xác nhận không khớp") }
+//                        }
+//                    }
+//                } else {
+//                    _state.update { it.copy(error = "Vui lòng chỉ nhập số, tối đa 4 chữ số") }
+//                }
             }
             is ChangePasswordMessageEvent.OnConfirmBackspace -> {
                 _state.update { it.copy(confirmPassword = it.confirmPassword.dropLast(1), error = null) }
@@ -117,16 +117,16 @@ class ChangePasswordMessageViewModel @Inject constructor(
             
             // Events khác
             is ChangePasswordMessageEvent.EnableFingerprint -> {
-                viewModelScope.launch {
-                    try {
-                        userSettingRepository.updateFingerprintLockSettings(
-                            isFingerprintLockEnabled = event.enable
-                        )
-                        _state.update { it.copy(isFingerprintEnabled = event.enable, error = null) }
-                    } catch (e: Exception) {
-                        _state.update { it.copy(error = "Lỗi khi bật vân tay: ${e.message}") }
-                    }
-                }
+//                viewModelScope.launch {
+//                    try {
+//                        userSettingRepository.updateFingerprintLockSettings(
+//                            isFingerprintLockEnabled = event.enable
+//                        )
+//                        _state.update { it.copy(isFingerprintEnabled = event.enable, error = null) }
+//                    } catch (e: Exception) {
+//                        _state.update { it.copy(error = "Lỗi khi bật vân tay: ${e.message}") }
+//                    }
+//                }
             }
             is ChangePasswordMessageEvent.SetError -> {
                 _state.update { it.copy(error = event.error) }

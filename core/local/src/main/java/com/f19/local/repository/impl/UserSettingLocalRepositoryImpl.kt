@@ -21,35 +21,7 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
     override suspend fun saveUserSetting(setting: UserSetting) {
         userSettingDao.upsertUserSetting(setting.toEntity())
     }
-    override suspend fun updateMessageLockSettings(isMessageLockEnabled: Boolean, passcode: String?) {
-        val currentSetting = userSettingDao.getUserSettingSynchronous()
-            ?: UserSettingEntity(
-                isMessageLockEnabled = false,
-                passcode = null,
-                isFingerprintLockEnabled = false,
-                isNotificationViewMe = true,
-                isCallAnnouncementEnabled = true
-            )
-        val updatedSetting = currentSetting.copy(
-            isMessageLockEnabled = isMessageLockEnabled,
-            passcode = passcode
-        )
-        userSettingDao.upsertUserSetting(updatedSetting)
-    }
-    override suspend fun updateFingerprintLockSettings(isFingerprintLockEnabled: Boolean) {
-        val currentSetting = userSettingDao.getUserSettingSynchronous() 
-            ?: UserSettingEntity(
-                isMessageLockEnabled = false,
-                passcode = null,
-                isFingerprintLockEnabled = false,
-                isNotificationViewMe = true,
-                isCallAnnouncementEnabled = true
-            )
-        val updatedSetting = currentSetting.copy(
-            isFingerprintLockEnabled = isFingerprintLockEnabled
-        )
-        userSettingDao.upsertUserSetting(updatedSetting)
-    }
+
     override suspend fun clearUserSetting() {
         userSettingDao.deleteUserSetting()
     }
@@ -59,40 +31,55 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
         val updatedSetting = currentSetting.copy(sessionToken = null)
         userSettingDao.upsertUserSetting(updatedSetting)
     }
-    override suspend fun updateNotificationViewMeSettings(isNotificationViewMe: Boolean) {
+
+    override suspend fun updateNotificationViewMeSettings(
+        isNotificationViewMeEnabled: Boolean,
+    ) {
         val currentSetting = userSettingDao.getUserSettingSynchronous()
             ?: UserSettingEntity(
-                isNotificationViewMe = true,
-                isCallAnnouncementEnabled = true
+                isNotificationViewMe = isNotificationViewMeEnabled,
             )
         val updatedSetting = currentSetting.copy(
-            isNotificationViewMe = isNotificationViewMe
+            isNotificationViewMe = isNotificationViewMeEnabled
         )
         userSettingDao.upsertUserSetting(updatedSetting)
     }
 
-    override suspend fun updateCallAnnouncementSettings(isCallAnnouncementEnabled: Boolean) {
+    override suspend fun updateNotificationSearchMeSettings(
+        isNotificationSearchMeEnabled: Boolean,
+    ) {
         val currentSetting = userSettingDao.getUserSettingSynchronous()
             ?: UserSettingEntity(
-                isNotificationViewMe = true,
-                isCallAnnouncementEnabled = true,
-                isFullScreenCallEnabled = true
+                isNotificationSearchMe = isNotificationSearchMeEnabled,
             )
         val updatedSetting = currentSetting.copy(
-            isCallAnnouncementEnabled = isCallAnnouncementEnabled
+            isNotificationSearchMe = isNotificationSearchMeEnabled
         )
         userSettingDao.upsertUserSetting(updatedSetting)
     }
 
-    override suspend fun updateFullScreenCallSettings(isFullScreenCallEnabled: Boolean) {
+    override suspend fun updateVoiceIncomingCallSettings(
+        isVoiceIncomingCallEnabled: Boolean,
+    ) {
         val currentSetting = userSettingDao.getUserSettingSynchronous()
             ?: UserSettingEntity(
-                isNotificationViewMe = true,
-                isCallAnnouncementEnabled = true,
-                isFullScreenCallEnabled = true
+                voiceIncomingCall = isVoiceIncomingCallEnabled,
             )
         val updatedSetting = currentSetting.copy(
-            isFullScreenCallEnabled = isFullScreenCallEnabled
+            voiceIncomingCall = isVoiceIncomingCallEnabled
+        )
+        userSettingDao.upsertUserSetting(updatedSetting)
+    }
+
+    override suspend fun updateNotificationBlockedCallSettings(
+        isNotificationBlockedCallEnabled: Boolean,
+    ) {
+        val currentSetting = userSettingDao.getUserSettingSynchronous()
+            ?: UserSettingEntity(
+                isNotificationBlockedCall = isNotificationBlockedCallEnabled,
+            )
+        val updatedSetting = currentSetting.copy(
+            isNotificationBlockedCall = isNotificationBlockedCallEnabled
         )
         userSettingDao.upsertUserSetting(updatedSetting)
     }

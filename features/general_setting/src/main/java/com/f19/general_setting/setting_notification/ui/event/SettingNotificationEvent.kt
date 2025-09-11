@@ -1,12 +1,9 @@
 package com.f19.general_setting.setting_notification.ui.event
 
 sealed class SettingNotificationEvent {
-    data class ToggleVoiceAnnouncement(val enabled: Boolean) : SettingNotificationEvent()
-    data class ToggleBlockedCalls(val enabled: Boolean) : SettingNotificationEvent()
-    data class ToggleMissedCalls(val enabled: Boolean) : SettingNotificationEvent()
-    data class ToggleSmartMessages(val enabled: Boolean) : SettingNotificationEvent()
-    data class ToggleProfileViews(val enabled: Boolean) : SettingNotificationEvent()
-    data class ToggleReminders(val enabled: Boolean) : SettingNotificationEvent()
-    data class ToggleCallAnnouncement(val enabled: Boolean) : SettingNotificationEvent()
-    data class ToggleFullScreenCall(val enabled: Boolean) : SettingNotificationEvent()
+
+    data class ToggleWhoViewMe(val enabled: Boolean) : SettingNotificationEvent()
+    data class ToggleWhoSearchMe(val enabled: Boolean) : SettingNotificationEvent()
+    data class ToggleBlockedCall(val enabled: Boolean) : SettingNotificationEvent()
+    data class ToggleVoiceIncomingCall(val enabled: Boolean) : SettingNotificationEvent()
 }

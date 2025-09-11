@@ -25,74 +25,74 @@ class SettingPasswordMessageViewModel @Inject constructor(
     val state: StateFlow<SettingPasswordMessageState> = _state.asStateFlow()
 
     init {
-        viewModelScope.launch {
-            val settings = userSettingRepository.getUserSetting().firstOrNull()
-            Log.d("SettingPasswordViewModel", "Settings loaded: isMessageLockEnabled=${settings?.isMessageLockEnabled}, isFingerprintLockEnabled=${settings?.isFingerprintLockEnabled}, passcode=${settings?.passcode}")
-            _state.update {
-                it.copy(
-                    isPasswordSet = settings?.isMessageLockEnabled ?: false,
-                    isFingerprintEnabled = settings?.isFingerprintLockEnabled ?: false,
-                    isLoading = false
-                )
-            }
-        }
+//        viewModelScope.launch {
+//            val settings = userSettingRepository.getUserSetting().firstOrNull()
+//            Log.d("SettingPasswordViewModel", "Settings loaded: isMessageLockEnabled=${settings?.isMessageLockEnabled}, isFingerprintLockEnabled=${settings?.isFingerprintLockEnabled}, passcode=${settings?.passcode}")
+//            _state.update {
+//                it.copy(
+//                    isPasswordSet = settings?.isMessageLockEnabled ?: false,
+//                    isFingerprintEnabled = settings?.isFingerprintLockEnabled ?: false,
+//                    isLoading = false
+//                )
+//            }
+//        }
     }
 
     fun onEvent(event: SettingPasswordMessageEvent) {
         when (event) {
             is SettingPasswordMessageEvent.ToggleMessagePassword -> {
-                viewModelScope.launch {
-                    try {
-                        if (event.enable) {
-                            // BẬT mật khẩu – cần có passcode
-                            val currentPasscode = userSettingRepository.getUserSetting().firstOrNull()?.passcode
-                            Log.d("SettingPasswordViewModel", "ToggleMessagePassword: enable=${event.enable}, currentPasscode=$currentPasscode")
-                            if (currentPasscode.isNullOrEmpty()) {
-                                _state.update { it.copy(error = "Bạn chưa thiết lập mật khẩu.") }
-                                return@launch
-                            }
-
-                            userSettingRepository.updateMessageLockSettings(
-                                isMessageLockEnabled = true,
-                                passcode = currentPasscode
-                            )
-                        } else {
-                            // TẮT mật khẩu – xóa passcode
-                            userSettingRepository.updateMessageLockSettings(
-                                isMessageLockEnabled = false,
-                                passcode = null
-                            )
-                        }
-
-                        _state.update {
-                            it.copy(isPasswordSet = event.enable, error = null)
-                        }
-                    } catch (e: Exception) {
-                        _state.update {
-                            it.copy(error = "Lỗi khi cập nhật mật khẩu: ${e.message}")
-                        }
-                        Log.e("SettingPasswordViewModel", "Error updating message lock: ${e.message}")
-                    }
-                }
+//                viewModelScope.launch {
+//                    try {
+//                        if (event.enable) {
+//                            // BẬT mật khẩu – cần có passcode
+//                            val currentPasscode = userSettingRepository.getUserSetting().firstOrNull()?.passcode
+//                            Log.d("SettingPasswordViewModel", "ToggleMessagePassword: enable=${event.enable}, currentPasscode=$currentPasscode")
+//                            if (currentPasscode.isNullOrEmpty()) {
+//                                _state.update { it.copy(error = "Bạn chưa thiết lập mật khẩu.") }
+//                                return@launch
+//                            }
+//
+//                            userSettingRepository.updateMessageLockSettings(
+//                                isMessageLockEnabled = true,
+//                                passcode = currentPasscode
+//                            )
+//                        } else {
+//                            // TẮT mật khẩu – xóa passcode
+//                            userSettingRepository.updateMessageLockSettings(
+//                                isMessageLockEnabled = false,
+//                                passcode = null
+//                            )
+//                        }
+//
+//                        _state.update {
+//                            it.copy(isPasswordSet = event.enable, error = null)
+//                        }
+//                    } catch (e: Exception) {
+//                        _state.update {
+//                            it.copy(error = "Lỗi khi cập nhật mật khẩu: ${e.message}")
+//                        }
+//                        Log.e("SettingPasswordViewModel", "Error updating message lock: ${e.message}")
+//                    }
+//                }
             }
 
             is SettingPasswordMessageEvent.ToggleFingerprint -> {
-                viewModelScope.launch {
-                    try {
-                        userSettingRepository.updateFingerprintLockSettings(
-                            isFingerprintLockEnabled = event.enable
-                        )
-                        _state.update {
-                            it.copy(isFingerprintEnabled = event.enable, error = null)
-                        }
-                        Log.d("SettingPasswordViewModel", "Fingerprint lock toggled: ${event.enable}")
-                    } catch (e: Exception) {
-                        _state.update {
-                            it.copy(error = "Lỗi khi bật vân tay: ${e.message}")
-                        }
-                        Log.e("SettingPasswordViewModel", "Error updating fingerprint lock: ${e.message}")
-                    }
-                }
+//                viewModelScope.launch {
+//                    try {
+//                        userSettingRepository.updateFingerprintLockSettings(
+//                            isFingerprintLockEnabled = event.enable
+//                        )
+//                        _state.update {
+//                            it.copy(isFingerprintEnabled = event.enable, error = null)
+//                        }
+//                        Log.d("SettingPasswordViewModel", "Fingerprint lock toggled: ${event.enable}")
+//                    } catch (e: Exception) {
+//                        _state.update {
+//                            it.copy(error = "Lỗi khi bật vân tay: ${e.message}")
+//                        }
+//                        Log.e("SettingPasswordViewModel", "Error updating fingerprint lock: ${e.message}")
+//                    }
+//                }
             }
 
             is SettingPasswordMessageEvent.ChangePassword -> {

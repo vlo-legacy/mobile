@@ -31,6 +31,7 @@ import com.f19.model.response.GetCountryDomainEntity
 import com.f19.model.response.GetListBankDomainEntity
 import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.InputAbout
+import com.f19.model.response.NotificationDomainEntity
 import com.f19.model.response.SendOtpDomainEntity
 import com.f19.model.response.SettingBlockEntity
 import com.f19.model.response.SocialMediaDomainEntity

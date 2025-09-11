@@ -8,31 +8,25 @@ import kotlin.Boolean
 fun UserSettingEntity.toModel(): UserSetting {
     return UserSetting(
         id = id,
+        phoneNumber = phoneNumber,
         userId = userId,
         sessionToken = sessionToken,
-        stoken = stoken,
-        phoneNumber = phoneNumber,
-        isMessageLockEnabled = isMessageLockEnabled,
-        passcode = passcode,
-        isFingerprintLockEnabled = isFingerprintLockEnabled,
         isNotificationViewMe = isNotificationViewMe,
-        isCallAnnouncementEnabled = isCallAnnouncementEnabled,
-        isFullScreenCallEnabled = isFullScreenCallEnabled
+        isNotificationSearchMe = isNotificationSearchMe,
+        voiceIncomingCall = voiceIncomingCall,
+        isNotificationBlockedCall = isNotificationBlockedCall,
     )
 }
 
 fun UserSetting.toEntity(): UserSettingEntity {
     return UserSettingEntity(
         id = id,
+        phoneNumber = phoneNumber,
         userId = userId,
         sessionToken = sessionToken,
-        stoken = stoken,
-        phoneNumber = phoneNumber,
-        isMessageLockEnabled = isMessageLockEnabled,
-        passcode = passcode,
-        isFingerprintLockEnabled = isFingerprintLockEnabled,
         isNotificationViewMe = isNotificationViewMe,
-        isCallAnnouncementEnabled = isCallAnnouncementEnabled,
-        isFullScreenCallEnabled = isFullScreenCallEnabled
+        isNotificationSearchMe = isNotificationSearchMe,
+        voiceIncomingCall = voiceIncomingCall,
+        isNotificationBlockedCall = isNotificationBlockedCall,
     )
 }
