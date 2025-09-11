@@ -7,8 +7,11 @@ import com.f19.domain.usecase.user.impl.NotificationViewMeUseCase
 import com.f19.general_setting.setting_notification.ui.event.SettingNotificationEvent
 import com.f19.general_setting.setting_notification.ui.state.SettingNotificationState
 import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.model.common.NotificationStatus
+import com.f19.model.common.NotificationType
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
+import com.f19.model.response.NotificationDomainEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -132,7 +135,8 @@ class SettingNotificationViewModel @Inject constructor(
 
             try {
                 // Gọi API để cập nhật server
-                notificationViewMeUseCase.execute(isEnabled).onSuccess { response ->
+                val status = if (isEnabled) NotificationStatus.ON.value else NotificationStatus.OFF.value
+                notificationViewMeUseCase.execute(NotificationType.VIEW_ME.value, status).onSuccess { response: NotificationDomainEntity ->
 
                         // API thành công -> lưu vào local storage
                         updateNotificationViewMeInLocal(isEnabled)

@@ -88,7 +88,7 @@ fun SettingNotificationScreen(
                         viewModel.onEvent(SettingNotificationEvent.ToggleCallAnnouncement(it))
                     }
                 )
-                Spacer(Modifier.height(20.dp))
+                Spacer(Modifier.height(5.dp))
                 SettingToggleRow(
                     title = "Cuộc gọi bị chặn",
                     description = "Nhận thông báo đẩy từ các cuộc gọi trong danh sách chặn của bạn",
@@ -97,7 +97,6 @@ fun SettingNotificationScreen(
                         viewModel.onEvent(SettingNotificationEvent.ToggleFullScreenCall(it))
                     }
                 )
-                Spacer(Modifier.height(20.dp))
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -111,7 +110,7 @@ fun SettingNotificationScreen(
                         viewModel.onEvent(SettingNotificationEvent.ToggleProfileViews(it))
                     }
                 )
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(Modifier.height(5.dp))
                 SettingToggleRow(
                     title = "Thông báo ai đã tìm kiếm tôi",
                     description = "Nhận thông báo khi ai đó đã tìm kiếm bạn",
@@ -120,7 +119,6 @@ fun SettingNotificationScreen(
                         viewModel.onEvent(SettingNotificationEvent.ToggleProfileViews(it))
                     }
                 )
-                Spacer(modifier = Modifier.height(20.dp))
             }
         }
     }
@@ -133,44 +131,49 @@ fun SettingToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 8.dp)
+    Column {
+        Spacer(modifier = Modifier.height(5.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
         ) {
-            Text(
-                text = title,
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 20.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(500),
-                    color = Color(0xFF333333),
+            Column(
+                modifier = Modifier
+                    .weight(1f),
+                horizontalAlignment = Alignment.Start
+            ) {
+                Text(
+                    text = title,
+                    style = TextStyle(
+                        fontSize = 16.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500),
+                        color = Color(0xFF333333),
 
-                    )
-            )
-            Text(
-                text = description,
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF595959),
+                        )
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = description,
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF595959),
 
-                    )
+                        )
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            CustomIOSSwitch(
+                checked = checked,
+                onCheckedChange = onCheckedChange
             )
         }
-        Spacer(Modifier.width(5.dp))
-        CustomIOSSwitch(
-            checked = checked,
-            onCheckedChange = onCheckedChange
-        )
+        Spacer(modifier = Modifier.height(15.dp))
     }
+
 }
 
 @Composable

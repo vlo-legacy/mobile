@@ -28,6 +28,7 @@ import com.f19.model.response.SocialMediaResponse
 import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.UpdateAvatarResponse
 import com.f19.model.response.UserProfileResponse
+import com.f19.model.response.NotificationResponse
 import com.f19.model.response.VerifyOtpResponse
 import com.f19.model.response.ViewerResponse
 import okhttp3.MultipartBody
@@ -196,8 +197,9 @@ interface UserApi {
     @GET
     suspend fun getAbout(@Url url: String): Resource<String>
 
-    @PUT("v1/notifications/view-me/{notification}")
-    suspend fun notificationViewMe(
-        @Path("notification") notification: String,
-    ): Resource<Unit>
+    @PUT("v1/notifications/{notificationType}/{status}")
+    suspend fun updateNotificationSetting(
+        @Path("notificationType") notificationType: String,
+        @Path("status") status: String,
+    ): Resource<NotificationResponse>
 }

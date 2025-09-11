@@ -205,6 +205,6 @@ class UserRepositoryImpl @Inject constructor(
         return userApi.getAbout(section)
     }
 
-    override suspend fun notificationViewMe(notification: Boolean): Resource<Unit> =
-        userApi.notificationViewMe(if (notification) "ON" else "OFF")
+    override suspend fun updateNotificationSetting(notificationType: String, status: String): Resource<NotificationDomainEntity> =
+        userApi.updateNotificationSetting(notificationType, status).map { it.toDomainEntity() }
 }

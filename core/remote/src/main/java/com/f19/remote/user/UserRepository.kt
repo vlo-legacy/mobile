@@ -22,6 +22,7 @@ import com.f19.model.response.FCMParam
 import com.f19.model.response.GetCountryDomainEntity
 import com.f19.model.response.GetListBankDomainEntity
 import com.f19.model.response.InputAbout
+import com.f19.model.response.NotificationDomainEntity
 import com.f19.model.response.SendOtpDomainEntity
 import com.f19.model.response.SettingBlockEntity
 import com.f19.model.response.SocialMediaDomainEntity
@@ -69,5 +70,5 @@ interface UserRepository {
     suspend fun deleteAccount(deleteAccountParam: DeleteAccountParam): Resource<Unit>
     suspend fun getNotification(fcmParam: FCMParam): Resource<Unit>
     suspend fun getAbout(inputAbout: InputAbout,languageCode: String): Resource<String>
-    suspend fun notificationViewMe(notification: Boolean): Resource<Unit>
+    suspend fun updateNotificationSetting(notificationType: String, status: String): Resource<NotificationDomainEntity>
 }
