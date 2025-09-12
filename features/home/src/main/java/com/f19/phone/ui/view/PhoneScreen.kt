@@ -66,6 +66,7 @@ import org.greenrobot.eventbus.ThreadMode
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
 
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -551,8 +552,10 @@ fun PhoneScreen(
                                             .fillMaxWidth()
                                             .padding(vertical = 8.dp, horizontal = 16.dp),
                                         style = TextStyle(
-                                            fontSize = 16.sp,
-                                            color = Color.DarkGray
+                                            fontSize = 14.sp,
+                                            color = Color.DarkGray,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(500),
                                         )
                                     )
                                 }
