@@ -1209,8 +1209,8 @@ fun MyProfileScreen(
                         state.isLogoutConfirmed.let { isConfirmed ->
                             LaunchedEffect(isConfirmed) {
                                 if (isConfirmed) {
-                                    navController.navigate(NavRoute.AuthRoute) {
-                                        popUpTo(NavRoute.HomeRoute) { inclusive = true }
+                                    navController.navigate(NavRoute.AuthRoute.route) {
+                                        popUpTo(NavRoute.HomeRoute.route) { inclusive = true }
                                         launchSingleTop = true
                                     }
                                 }

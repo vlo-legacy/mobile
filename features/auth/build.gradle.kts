@@ -73,6 +73,8 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.coil.compose.svg)
 
+    implementation(libs.com.scottyab.rootbeer)
+
     // Internal core
     implementation(project(":core:domain"))
     implementation(project(":core:model"))

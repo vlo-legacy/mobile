@@ -606,16 +606,13 @@ class ViewProfileScreenViewModel @Inject constructor(
 
                 createNotSpamFeedbackUseCase.execute(phoneNumber, request)
                     .onSuccess { response ->
-                        // Cập nhật userHaveReported status sau khi gỡ spam thành công
                         viewProfileManager.createUserHaveReported(
                             phone = phoneNumber,
                             coroutineScope = viewModelScope
                         ) { userHaveReported ->
-                            // Cập nhật state với kết quả từ API
                             _uiState.update { 
                                 it.copy(userHaveReported = userHaveReported) 
                             }
-                            Log.d("ViewProfileScreenViewModel", "Updated userHaveReported status after removing spam for phone: $phoneNumber = $userHaveReported")
                         }
                         
                         _uiState.update {

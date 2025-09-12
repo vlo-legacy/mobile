@@ -1,5 +1,6 @@
 package com.f19.auth.check_phone.ui.view
 
+import android.app.Activity
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -116,6 +117,7 @@ fun CheckPhoneScreen(
     val imageHeight = DeviceUtils.statusBarHeight() + 264.dp
     val focusManager = LocalFocusManager.current
     val context = LocalContext.current
+    
     // Get app version
     val appVersion = remember {
         try {
@@ -402,6 +404,16 @@ fun CheckPhoneScreen(
                 }
             }
         }
+    }
+    
+    // Root detection dialog
+    if (state.isDeviceRooted) {
+        RootDetectionDialog(
+            onCloseApp = {
+                // Đóng app khi phát hiện root
+                (context as? Activity)?.finishAffinity()
+            }
+        )
     }
 }
 

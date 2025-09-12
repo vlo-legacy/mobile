@@ -36,4 +36,6 @@ data class CheckPhoneScreenState(
     val sendOtpLogin: SubmitLoginDomainEntity? = null,
     val updateRegistrationFlowRequest: UpdateRegistrationFlowRequest? = null,
     val updateLoginFlowRequest: SubmitLoginRequest? = null,
+    // Root detection
+    val isDeviceRooted: Boolean = false,
 )

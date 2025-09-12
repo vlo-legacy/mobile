@@ -22,6 +22,7 @@ import com.f19.model.common.onSuccess
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
+import com.scottyab.rootbeer.RootBeer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,7 +47,35 @@ class CheckPhoneViewModel @Inject constructor(
     val state = _uiState.asStateFlow()
 
     init {
+        checkRootStatus()
         fetchCountries()
+    }
+    
+    private fun checkRootStatus() {
+        viewModelScope.launch {
+            try {
+                val rootBeer = RootBeer(context)
+                val isRooted = rootBeer.isRooted
+                
+                _uiState.update { currentState ->
+                    currentState.copy(
+                        isDeviceRooted = isRooted,
+                    )
+                }
+                
+                if (isRooted) {
+                    Log.w("CheckPhoneViewModel", "Device is rooted - showing security warning")
+                }
+            } catch (e: Exception) {
+                Log.e("CheckPhoneViewModel", "Error checking root status", e)
+                // Nếu có lỗi khi check root, coi như không root để app vẫn hoạt động
+                _uiState.update { currentState ->
+                    currentState.copy(
+                        isDeviceRooted = false,
+                    )
+                }
+            }
+        }
     }
 
     private fun formatPhoneToE164(phoneNumber: String, countryData: CountryData): String =

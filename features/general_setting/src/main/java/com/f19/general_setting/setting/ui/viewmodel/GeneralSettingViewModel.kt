@@ -356,7 +356,7 @@ class GeneralSettingViewModel @Inject constructor(
     }
 
     private fun clearCache(){
-        context.baseConfig.isFirstTimeSetupFavoriteContactsComplete=false
+//        context.baseConfig.isFirstTimeSetupFavoriteContactsComplete=false
 //        context.baseConfig.hasSyncedContactsBefore=false
 //                context.baseConfig.lastAppAccessTime=0L
 //        context.baseConfig.hasSyncedCallLogBefore=false

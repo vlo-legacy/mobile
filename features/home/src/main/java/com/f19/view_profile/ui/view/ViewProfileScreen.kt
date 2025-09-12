@@ -98,8 +98,7 @@ fun ViewProfileScreen(
     phoneNumber: String = "",
     contactId: String = "",
     fromDialog: Boolean = false,
-    isInActivity: Boolean = false, // Thêm parameter để biết đang chạy trong activity
-//    snackbarViewModel: AppSnackbarViewModel,
+    isInActivity: Boolean = false,
 ) {
 
     LaunchedEffect(phoneNumber) {
@@ -365,7 +364,7 @@ fun ViewProfileScreen(
                                     viewModel.sharePhoneNumber()
                                     menuExpanded = false
                                 }
-                                if (state.isInContacts) SearchMenuItem(
+                                if (contactId.isNotEmpty()) SearchMenuItem(
                                     R.drawable.ic_edit_2,
                                     "Chỉnh sửa",
                                     iconColor = Color.Black
@@ -412,7 +411,7 @@ fun ViewProfileScreen(
                                     menuExpanded = false
                                 }
                                 // Chỉ hiển thị nút "Xóa bỏ liên hệ" khi số có trong danh bạ
-                                if (state.isInContacts) {
+                                if (contactId.isNotEmpty()) {
                                     SearchMenuItem(
                                         R.drawable.ic_delete_user,
                                         "Xóa bỏ liên hệ",
@@ -457,7 +456,11 @@ fun ViewProfileScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = (if(state.dataViewProfile?.name?.isNotEmpty() ?: "".isNotEmpty()) {state.dataViewProfile?.name}else{phoneNumber}).toString(),
+                                            text = if(contactId.isNotEmpty()){
+                                                state.dataInContact?.name ?: phoneNumber
+                                            }else{
+                                                (if(state.dataViewProfile?.name?.isNotEmpty() ?: "".isNotEmpty()) {state.dataViewProfile?.name}else{phoneNumber}).toString()
+                                            },
                                             style = TextStyle(
                                                 fontSize = 24.sp,
                                                 lineHeight = 36.sp,
@@ -497,7 +500,7 @@ fun ViewProfileScreen(
                                             modifier = Modifier.size(width = 16.dp, height = 16.dp),
                                         )
                                         Text(
-                                            text = if (state.isInContacts) "Trong danh bạ" else "Không có trong danh bạ",
+                                            text = if (contactId.isNotEmpty()) "Trong danh bạ" else "Không có trong danh bạ",
                                             style = TextStyle(
                                                 fontSize = 14.sp,
                                                 lineHeight = 36.sp,
