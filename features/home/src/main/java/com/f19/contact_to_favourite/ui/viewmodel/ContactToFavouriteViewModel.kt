@@ -181,8 +181,7 @@ class ContactToFavouriteViewModel @Inject constructor(
         val phoneNumber = contact.phoneNumbers.firstOrNull()?.value
         favoriteContactManager.addToFavorites(
             viewModelScope,
-            phoneNumber.toString(),
-            contact.name,
+            contact,
             {
                 _uiState.update {
                     it.copy(
@@ -211,7 +210,7 @@ class ContactToFavouriteViewModel @Inject constructor(
 
     fun getContacts() {
         val privateCursor = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
-        ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
+        ContactsHelper(context).getContacts { contacts ->
             val allContacts = contacts
 
             if (SMT_PRIVATE !in context.baseConfig.ignoredContactSources) {

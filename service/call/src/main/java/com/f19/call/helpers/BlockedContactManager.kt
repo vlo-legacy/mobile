@@ -36,7 +36,6 @@ class BlockedContactManager(
         coroutineScope.launch {
             try {
                 onLoading()
-                val isFirstTime = !context.baseConfig.isFirstTimeSetupFavoriteContactsComplete
                 // Kiểm tra xem có dữ liệu trong local DB không
                 val localContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
 

@@ -213,22 +213,22 @@ class ViewProfileScreenViewModel @Inject constructor(
         phone: String? = null,
         fileAs: String? = null,
     ) {
-        favoriteContactManager.addToFavorites(
-            viewModelScope,
-            phone.toString(),
-            fileAs.toString(),
-            {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        isFavourite = !it.isFavourite,
-                    )
-                }
-            },
-            { e ->
-                _uiState.update { it.copy(isLoading = false, error = e) }
-            }
-        )
+//        favoriteContactManager.addToFavorites(
+//            viewModelScope,
+//            phone.toString(),
+//            fileAs.toString(),
+//            {
+//                _uiState.update {
+//                    it.copy(
+//                        isLoading = false,
+//                        isFavourite = !it.isFavourite,
+//                    )
+//                }
+//            },
+//            { e ->
+//                _uiState.update { it.copy(isLoading = false, error = e) }
+//            }
+//        )
     }
 
     fun removeFavoriteVloContact(phone: String? = null) {

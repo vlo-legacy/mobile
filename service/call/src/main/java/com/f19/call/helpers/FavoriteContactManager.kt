@@ -11,7 +11,6 @@ import androidx.core.content.ContextCompat
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
-import com.f19.call.helpers.ImageHelper.bitmapToBase64
 import com.f19.call.model.contacts.Contact
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsUseCase
@@ -22,14 +21,13 @@ import com.f19.model.ContactLocal
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateContactRequest
-import com.f19.model.request.PhotoData
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.collections.firstOrNull
 
 class FavoriteContactManager (
     private val context: Context,
@@ -39,6 +37,20 @@ class FavoriteContactManager (
     private val getFavoriteContactsUseCase: GetFavoriteContactsUseCase?,
     private val removeFavoriteContactUseCase: RemoveFavoriteContactUseCase?,
 ) {
+
+    /**
+     * Quan sát sự thay đổi trong database favorite contacts
+     * Trả về Flow để các màn hình có thể tự động cập nhật khi có thay đổi
+     */
+    suspend fun observeFavoriteContacts(): Flow<List<ContactLocal>> {
+        return try {
+            favoriteContactLocalRepository.getStarredFavoriteContacts()
+        } catch (e: Exception) {
+            Log.e("FavoriteContacts", "Error observing favorite contacts", e)
+            // Trả về Flow rỗng nếu có lỗi
+            flowOf(emptyList())
+        }
+    }
 
     suspend fun isPhoneInFavorite(phone: String): Boolean{
         return favoriteContactLocalRepository.isPhoneNumberInFavorites(phone.toStandardPhoneNumberWithPlus());
@@ -55,123 +67,46 @@ class FavoriteContactManager (
 
         coroutineScope.launch {
             try {
-                val isFirstTime = !context.baseConfig.isFirstTimeSetupFavoriteContactsComplete
-                if (isFirstTime) {
-                    // Lần đầu tiên: Lấy từ device, lưu vào DB local, check server và đồng bộ nếu cần
-                    Log.d("FavoriteContacts", "First time setup - loading from device contacts")
-                    loadFavoriteContactsFromDeviceAndSyncToServer()
-                }
-                else {
-                    var x=getFavoriteContactsFromDevice()
-                    // Những lần sau: Chỉ lấy từ local DB để đọc
-                    Log.d("FavoriteContacts", "Subsequent setup - loading from local DB")
-                    loadFavoriteContactsFromLocalDB()
-                }
+                loadFavoriteContactsFromLocalDBAndSyncToServer()
             } catch (e: Exception) {
                 Log.e("FavoriteContacts", "Error in initializeFavoriteContacts", e)
-//                onError(e)
             }
         }
     }
 
     /**
-     * Lần đầu tiên: Lấy favorite contacts từ device, lưu vào DB local, check server và đồng bộ nếu cần
+     * Load từ local database với logic kiểm tra và cập nhật từ device
      */
-    private suspend fun loadFavoriteContactsFromDeviceAndSyncToServer(
-//        onSuccess: (List<ContactLocal>) -> Unit,
-//        onError: (Exception) -> Unit
-    ) {
-        try {
-            // Lấy favorite contacts từ device
-            val deviceFavorites = getFavoriteContactsFromDevice()
-            val contactLocals = deviceFavorites.map { contact ->
-                ContactLocal(
-                    id = contact.id.toString(),
-                    name = contact.name,
-                    phoneNumbers = contact.phoneNumbers.firstOrNull()?.value?.toStandardPhoneNumberWithPlus()
-                        ?: "",
-                    photoUri = contact.photoUri,
-                    starred = contact.starred,
-//                    lookupKey = "db local",
-//                    contactId = contact.contactId.toLong()
-                )
-            }
-
-            // Lưu vào local database
-            try {
-                favoriteContactLocalRepository.insertAllFavoriteContacts(contactLocals)
-            }catch (e: Exception){
-                Log.d("FavoriteContactsError", e.toString())
-            }
-
-            // Check server có data không, nếu không có thì đồng bộ lên server
-            checkServerAndSyncIfNeeded(deviceFavorites)
-
-            // Đánh dấu đã setup xong
-            context.baseConfig.isFirstTimeSetupFavoriteContactsComplete=true
-
-            Log.d("FavoriteContacts", "First time setup completed successfully")
-        } catch (e: Exception) {
-            context.baseConfig.isFirstTimeSetupFavoriteContactsComplete=false
+    suspend fun loadFavoriteContactsFromLocalDBAndSyncToServer(): List<ContactLocal> {
+        // Bước 1: Luôn check danh sách yêu thích từ danh bạ
+        val deviceFavorites = getFavoriteContactsFromDevice()
+        val deviceContactsAsLocal = deviceFavorites.map { contact ->
+            ContactLocal(
+                id = contact.id.toString(),
+                name = contact.name,
+                phoneNumbers = contact.phoneNumbers.firstOrNull()?.normalizedNumber ?: "",
+                photoUri = contact.photoUri,
+                starred = contact.starred,
+            )
         }
-    }
-
-    /**
-     * Check server có data không, nếu không có thì đồng bộ lên server
-     */
-    private suspend fun checkServerAndSyncIfNeeded(deviceFavorites: List<Contact>) {
+        
+        // Bước 3: Thêm dữ liệu mới vào local DB
         try {
-            // Check server có data không
-            getFavoriteContactsUseCase?.execute()?.onSuccess { response ->
-                syncFavoriteContactsToServer(deviceFavorites)
-            }?.onError { ex ->
-                Log.e("FavoriteContacts", "Failed to check server, syncing to server anyway", ex)
-                // Nếu không check được server, đồng bộ lên server để đảm bảo
-                syncFavoriteContactsToServer(deviceFavorites)
-            }
+            favoriteContactLocalRepository.deleteAllFavoriteContacts()
+            favoriteContactLocalRepository.insertAllFavoriteContacts(deviceContactsAsLocal)
+            Log.d("FavoriteContacts", "Successfully synced device favorites to local DB")
         } catch (e: Exception) {
-            Log.e("FavoriteContacts", "Error checking server", e)
-            // Nếu có lỗi, đồng bộ lên server để đảm bảo
+            Log.e("FavoriteContacts", "Error syncing device favorites to local DB", e)
+        }
+        
+        // Bước 4: Đồng bộ lên server (không quan tâm kết quả)
+        try {
             syncFavoriteContactsToServer(deviceFavorites)
-        }
-    }
-
-    /**
-     * Fallback: Load từ local database
-     */
-    suspend fun loadFavoriteContactsFromLocalDB(
-    ) : List<ContactLocal>{
-
-        suspend fun loadFromDeviceAsLocal(): List<ContactLocal> {
-            val deviceFavorites = getFavoriteContactsFromDevice()
-            return deviceFavorites.map { contact ->
-                ContactLocal(
-                    id = contact.id.toString(),
-                    name = contact.name,
-                    phoneNumbers = contact.phoneNumbers.firstOrNull()?.value ?: "",
-                    photoUri = contact.photoUri,
-                    starred = contact.starred,
-//                    lookupKey = "db local",
-//                    contactId = contact.contactId.toLong()
-                )
-            }
-        }
-
-        return try {
-            val localFavorites =favoriteContactLocalRepository.getStarredFavoriteContacts().firstOrNull() ?: emptyList()
-
-            if (localFavorites.isNotEmpty()) {
-                Log.d("FavoriteContacts", "Loaded ${localFavorites.size} favorites from local DB")
-                localFavorites
-            } else {
-                Log.d("FavoriteContacts", "Local DB empty, fallback to device")
-                loadFromDeviceAsLocal()
-            }
         } catch (e: Exception) {
-            Log.e("FavoriteContacts", "Error loading from local DB", e)
-
-            loadFromDeviceAsLocal()
+            Log.e("FavoriteContacts", "Error syncing to server (ignored)", e)
         }
+        
+        return deviceContactsAsLocal
     }
 
     /**
@@ -207,9 +142,9 @@ class FavoriteContactManager (
         }
     }
 
-    /**
-     * Đồng bộ favorite contacts lên server
-     */
+//    /**
+//     * Đồng bộ favorite contacts lên server
+//     */
     private suspend fun syncFavoriteContactsToServer(contacts: List<Contact>) {
         try {
             val requests = contacts.map { contact ->
@@ -236,36 +171,34 @@ class FavoriteContactManager (
      */
     fun addToFavorites(
         coroutineScope: CoroutineScope,
-        phoneNumber: String,
-        name: String,
+        contact:Contact,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
         coroutineScope.launch {
             try {
-                val request = CreateContactRequest(
-                    contactId = phoneNumber,
-                    primaryPhone = phoneNumber.toStandardPhoneNumberWithPlus(),
-                    fileAs = name,
+                val favoriteContact = ContactLocal(
+                    id = contact.id.toString(),
+                    name = contact.name,
+                    phoneNumbers = contact.phoneNumbers.firstOrNull()?.normalizedNumber ?: "",
+                    photoUri = contact.photoUri,
+                    starred = 1, // Luôn set starred = 1 khi thêm vào favorite
                 )
+                // Lưu vào local database
+                favoriteContactLocalRepository.insertFavoriteContact(favoriteContact)
 
+                // Đánh dấu sao contact trong danh bạ mặc định nếu có quyền
+                if (hasWriteContactsPermission()) {
+                    starContactById(contact.contactId.toLong())
+                }
+
+                val request = CreateContactRequest(
+                    contactId = contact.contactId.toString(),
+                    primaryPhone = contact.phoneNumbers[0].normalizedNumber,
+                    fileAs = contact.name,
+                )
                 createFavoriteContactUseCase.execute(request).onSuccess { response ->
                     Log.d("FavoriteContacts", "Successfully created favorite contact: ${response.data?.name}")
-
-                    val favoriteContact = ContactLocal(
-                        id = response.data.id,
-                        name = response.data.name,
-                        phoneNumbers = (if (response.data.phone.toStandardPhoneNumberWithPlus()
-                                .isNotEmpty()
-                        ) {
-                            response.data.phone.toStandardPhoneNumberWithPlus()
-                        } else phoneNumber.toStandardPhoneNumberWithPlus()).toString(),
-                        photoUri = response.data.photo,
-                        starred = 1,
-                    )
-
-                    // Lưu vào local database
-                    favoriteContactLocalRepository.insertFavoriteContact(favoriteContact)
 
                     onSuccess()
                 }.onError {   ex ->
@@ -274,13 +207,12 @@ class FavoriteContactManager (
                 }
             } catch (e: Exception) {
                 Log.e("FavoriteContacts", "Exception creating favorite contact", e)
-                onError("Lỗi: ${e.message ?: "Không thể thêm vào danh sách yêu thích"}")
             }
         }
     }
 
     /**
-     * Xóa contact khỏi favorite
+     * Xóa contact khỏi favorite bằng số điện thoại
      */
     fun removeFromFavorites(
         coroutineScope: CoroutineScope,
@@ -290,56 +222,20 @@ class FavoriteContactManager (
     ) {
         coroutineScope.launch {
             try {
-                // Gọi API để xóa khỏi server trước
-                removeFavoriteContactUseCase?.execute(phoneNumber)?.onSuccess { response ->
-                    Log.d("FavoriteContacts", "Successfully removed favorite contact from server: $phoneNumber")
-                    
-                    // Chỉ xóa khỏi local DB khi API thành công
-                    favoriteContactLocalRepository.removeFavoriteContactByPhone(phoneNumber.toStandardPhoneNumberWithPlus())
-                    removeFromDeviceContactsIfStarred(phoneNumber)
+                val needToRemove=favoriteContactLocalRepository.getFavoriteContactByPhone(phoneNumber.toStandardPhoneNumberWithPlus())
+                favoriteContactLocalRepository.removeFavoriteContactByPhone(phoneNumber.toStandardPhoneNumberWithPlus())
+                if (hasWriteContactsPermission()) {
+                    unstarContactById(needToRemove?.id?.toLong() ?: 0L)
+                }
 
+                removeFavoriteContactUseCase?.execute(phoneNumber.toStandardPhoneNumberWithPlus())?.onSuccess { response ->
                     onSuccess()
                 }?.onError { ex ->
-                    Log.e("FavoriteContacts", "Failed to remove favorite contact from server", ex)
                     onError("Lỗi: ${ex.message ?: "Không thể xóa khỏi danh sách yêu thích trên server"}")
                 }
             } catch (e: Exception) {
-                Log.e("FavoriteContacts", "Error removing favorite contact", e)
                 onError("Lỗi: ${e.message ?: "Không thể xóa khỏi danh sách yêu thích"}")
             }
-        }
-    }
-
-    /**
-     * Quan sát sự thay đổi trong database favorite contacts
-     * Trả về Flow để các màn hình có thể tự động cập nhật khi có thay đổi
-     */
-    suspend fun observeFavoriteContacts(): Flow<List<ContactLocal>> {
-        return try {
-            favoriteContactLocalRepository.getStarredFavoriteContacts()
-        } catch (e: Exception) {
-            Log.e("FavoriteContacts", "Error observing favorite contacts", e)
-            // Trả về Flow rỗng nếu có lỗi
-            flowOf(emptyList())
-        }
-    }
-
-    /**
-     * Kiểm tra và xóa contact khỏi danh bạ mặc định nếu nó được đánh dấu sao
-     */
-    private suspend fun removeFromDeviceContactsIfStarred(phoneNumber: String) {
-        try {
-            // Kiểm tra quyền WRITE_CONTACTS
-            if (!hasWriteContactsPermission()) {
-                Log.d("FavoriteContacts", "No WRITE_CONTACTS permission, skipping device contact removal")
-                return
-            }
-            val contactInfo = getContactInfoFromDevice(phoneNumber)
-            if (contactInfo != null && contactInfo.starred) {
-                unstarContactByPhone(phoneNumber)
-            }
-        } catch (e: Exception) {
-            Log.e("FavoriteContacts", "Error checking/removing device contact", e)
         }
     }
 
@@ -354,109 +250,80 @@ class FavoriteContactManager (
     }
 
     /**
-     * Lấy thông tin contact từ danh bạ mặc định
+     * Đánh dấu sao contact trong danh bạ mặc định bằng contactId (tối ưu)
      */
-    private suspend fun getContactInfoFromDevice(phoneNumber: String): ContactInfo? {
-        return withContext(Dispatchers.IO) {
-            try {
-                // Chuẩn hóa số điện thoại đầu vào
-                val normalizedInputPhone = phoneNumber.toStandardPhoneNumberWithPlus()
-                
-                val uri = Uri.withAppendedPath(
-                    ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-                    Uri.encode(phoneNumber)
-                )
-                val projection = arrayOf(
-                    ContactsContract.PhoneLookup._ID,
-                    ContactsContract.PhoneLookup.DISPLAY_NAME,
-                    ContactsContract.PhoneLookup.NUMBER,
-                    ContactsContract.PhoneLookup.PHOTO_URI,
-                    ContactsContract.PhoneLookup.STARRED
-                )
-
-                context.contentResolver.query(uri, projection, null, null, null).use { cursor ->
-                    if (cursor != null && cursor.moveToFirst()) {
-                        val contactId = cursor.getLong(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup._ID))
-                        val starred = cursor.getInt(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.STARRED)) == 1
-                        val devicePhoneNumber = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.NUMBER)) ?: phoneNumber
-                        
-                        // Chuẩn hóa số điện thoại từ danh bạ
-                        val normalizedDevicePhone = devicePhoneNumber.toStandardPhoneNumberWithPlus()
-                        
-                        // So sánh số điện thoại đã chuẩn hóa
-                        if (normalizedInputPhone == normalizedDevicePhone) {
-                            return@withContext ContactInfo(
-                                id = contactId,
-                                name = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.DISPLAY_NAME)) ?: "",
-                                phoneNumber = devicePhoneNumber,
-                                photoUri = cursor.getString(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup.PHOTO_URI)),
-                                starred = starred,
-                                firstName = "",
-                                lastName = "",
-                                countryCode = ""
-                            )
-                        }
-                    }
-                }
-                null
-            } catch (e: Exception) {
-                Log.e("FavoriteContacts", "Error getting contact info from device", e)
-                null
+    private suspend fun starContactById(contactId: Long): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val values = ContentValues().apply {
+                put(ContactsContract.Contacts.STARRED, 1)
             }
+            
+            // Thử update trực tiếp bằng contactId
+            val rows = context.contentResolver.update(
+                ContactsContract.Contacts.CONTENT_URI,
+                values,
+                "${ContactsContract.Contacts._ID}=?",
+                arrayOf(contactId.toString())
+            )
+            
+            if (rows > 0) {
+                return@withContext true
+            }
+            
+            // Fallback: update ở cấp RawContacts nếu cần
+            val rawValues = ContentValues().apply { 
+                put(ContactsContract.RawContacts.STARRED, 1) 
+            }
+            val rawRows = context.contentResolver.update(
+                ContactsContract.RawContacts.CONTENT_URI,
+                rawValues,
+                "${ContactsContract.RawContacts.CONTACT_ID}=?",
+                arrayOf(contactId.toString())
+            )
+            
+            return@withContext rawRows > 0
+        } catch (e: Exception) {
+            Log.e("FavoriteContacts", "Error starring contact by ID: $contactId", e)
+            false
         }
     }
 
     /**
-     * Xóa contact khỏi danh bạ mặc định
+     * Xóa star contact khỏi danh bạ mặc định bằng contactId (tối ưu)
      */
-    private suspend fun unstarContactByPhone(phoneNumber: String): Boolean = withContext(Dispatchers.IO) {
-        val normalized = phoneNumber.toStandardPhoneNumberWithPlus()
-        val uri = Uri.withAppendedPath(ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(normalized))
-        val projection = arrayOf(ContactsContract.PhoneLookup.CONTACT_ID)
-
-        context.contentResolver.query(uri, projection, null, null, null)?.use { c ->
-            if (!c.moveToFirst()) return@withContext false
-            var ok = false
-            do {
-                val contactId = c.getLong(0)
-                val values = ContentValues().apply {
-                    put(ContactsContract.Contacts.STARRED, 0)
-                }
-                val rows = context.contentResolver.update(
-                    ContactsContract.Contacts.CONTENT_URI,
-                    values,
-                    "${ContactsContract.Contacts._ID}=?",
-                    arrayOf(contactId.toString())
-                )
-                // fallback cấp raw nếu cần
-                if (rows == 0) {
-                    val rawValues = ContentValues().apply { put(ContactsContract.RawContacts.STARRED, 0) }
-                    val rawRows = context.contentResolver.update(
-                        ContactsContract.RawContacts.CONTENT_URI,
-                        rawValues,
-                        "${ContactsContract.RawContacts.CONTACT_ID}=?",
-                        arrayOf(contactId.toString())
-                    )
-                    if (rawRows > 0) ok = true
-                } else ok = true
-            } while (c.moveToNext())
-            return@withContext ok
+    private suspend fun unstarContactById(contactId: Long): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val values = ContentValues().apply {
+                put(ContactsContract.Contacts.STARRED, 0)
+            }
+            
+            // Thử update trực tiếp bằng contactId
+            val rows = context.contentResolver.update(
+                ContactsContract.Contacts.CONTENT_URI,
+                values,
+                "${ContactsContract.Contacts._ID}=?",
+                arrayOf(contactId.toString())
+            )
+            
+            if (rows > 0) {
+                return@withContext true
+            }
+            
+            // Fallback: update ở cấp RawContacts nếu cần
+            val rawValues = ContentValues().apply { 
+                put(ContactsContract.RawContacts.STARRED, 0) 
+            }
+            val rawRows = context.contentResolver.update(
+                ContactsContract.RawContacts.CONTENT_URI,
+                rawValues,
+                "${ContactsContract.RawContacts.CONTACT_ID}=?",
+                arrayOf(contactId.toString())
+            )
+            
+            return@withContext rawRows > 0
+        } catch (e: Exception) {
+            Log.e("FavoriteContacts", "Error unstarring contact by ID: $contactId", e)
+            false
         }
-        false
     }
-
-
-    /**
-     * Data class để lưu thông tin contact từ danh bạ mặc định
-     */
-    private data class ContactInfo(
-        val id: Long,
-        val name: String,
-        val phoneNumber: String,
-        val photoUri: String?,
-        val starred: Boolean,
-        val firstName: String,
-        val lastName: String,
-        val countryCode: String
-    )
 }

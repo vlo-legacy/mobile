@@ -43,32 +43,6 @@ class ContactsHelper(val context: Context) {
     private val BATCH_SIZE = 50
     private var displayContactSources = ArrayList<String>()
 
-    /**
-     * Tạo key duy nhất cho contact dựa trên tất cả số điện thoại E164
-     * Sử dụng libphonenumber để chuẩn hóa số điện thoại theo format E164
-     */
-    private fun getContactUniqueKey(contact: Contact): String {
-        if (contact.phoneNumbers.isEmpty()) {
-            return contact.id.toString() // fallback nếu không có số
-        }
-
-        // Lấy region code mặc định từ locale của hệ thống
-        val defaultRegion = Locale.getDefault().country.ifEmpty { "US" }
-        
-        // Tạo set các số E164 để loại bỏ trùng lặp
-        val e164Numbers = contact.phoneNumbers.mapNotNull { phoneNumber ->
-            PhoneUtil.formatPhoneToE164(phoneNumber.value, defaultRegion)
-        }.toSet()
-
-        return if (e164Numbers.isNotEmpty()) {
-            // Sắp xếp và nối các số E164 để tạo key duy nhất
-            e164Numbers.sorted().joinToString("|")
-        } else {
-            // Nếu không có số nào hợp lệ, fallback về ID
-            contact.id.toString()
-        }
-    }
-
     fun getContacts(
         getAll: Boolean = false,
         gettingDuplicates: Boolean = false,
@@ -85,7 +59,8 @@ class ContactsHelper(val context: Context) {
                     context.getAllContactSources().map { it.name }.toMutableList() as ArrayList
                 } else {
                     context.getAllContactSources().filter {
-                        it.getFullIdentifier().isNotEmpty() && !ignoredContactSources.contains(it.getFullIdentifier())
+                        it.getFullIdentifier()
+                            .isNotEmpty() && !ignoredContactSources.contains(it.getFullIdentifier())
                     }.map { it.name }.toMutableList() as ArrayList
                 }
             }
@@ -128,14 +103,29 @@ class ContactsHelper(val context: Context) {
 //            }
 
             if (context.baseConfig.mergeDuplicateContacts && ignoredContactSources.isEmpty() && !getAll) {
-                // Tối ưu: Lọc trùng lặp theo số điện thoại E164 với distinctBy
-                val filteredContacts = tempContacts
-                    .filter { displayContactSources.contains(it.source) }
-                    .distinctBy { contact ->
-                        // Sử dụng helper function để tạo key duy nhất từ tất cả số E164
-                        getContactUniqueKey(contact)
+                // Lọc theo phone number trước (sử dụng normalizedNumber)
+                tempContacts.filter { displayContactSources.contains(it.source) }.groupBy { contact ->
+                    contact.phoneNumbers.firstOrNull()?.normalizedNumber ?: ""
+                }.values.forEach { contactsWithSamePhone ->
+                    if (contactsWithSamePhone.size == 1) {
+                        resultContacts.add(contactsWithSamePhone.first())
+                    } else {
+                        // Trong nhóm phone, lọc theo tên
+                        val contactsGroupedByName = contactsWithSamePhone.groupBy { 
+                            it.getNameToDisplay().lowercase(Locale.getDefault()) 
+                        }
+                        
+                        contactsGroupedByName.values.forEach { contactsWithSameName ->
+                            if (contactsWithSameName.size == 1) {
+                                resultContacts.add(contactsWithSameName.first())
+                            } else {
+                                // Nếu trùng cả phone và tên, chọn contact có tên dài nhất
+                                val sorted = contactsWithSameName.sortedByDescending { it.getStringToCompare().length }
+                                resultContacts.add(sorted.first())
+                            }
+                        }
                     }
-                resultContacts.addAll(filteredContacts)
+                }
             } else {
                 resultContacts.addAll(tempContacts)
             }
@@ -158,7 +148,10 @@ class ContactsHelper(val context: Context) {
         }
     }
 
-    private fun getContactGroups(storedGroups: ArrayList<Group>, contactId: Int? = null): SparseArray<ArrayList<Group>> {
+    private fun getContactGroups(
+        storedGroups: ArrayList<Group>,
+        contactId: Int? = null
+    ): SparseArray<ArrayList<Group>> {
         val groups = SparseArray<ArrayList<Group>>()
         if (!context.hasPermission(PERMISSION_READ_CONTACTS)) {
             return groups
@@ -171,13 +164,21 @@ class ContactsHelper(val context: Context) {
         )
 
         val selection = getSourcesSelection(true, contactId != null, false)
-        val selectionArgs = getSourcesSelectionArgs(CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE, contactId)
+        val selectionArgs =
+            getSourcesSelectionArgs(CommonDataKinds.GroupMembership.CONTENT_ITEM_TYPE, contactId)
 
-        context.queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            showErrors = true
+        ) { cursor ->
             val id = cursor.getIntValue(Data.CONTACT_ID)
             val newRowId = cursor.getLongValue(Data.DATA1)
 
-            val groupTitle = storedGroups.firstOrNull { it.id == newRowId }?.title ?: return@queryCursor
+            val groupTitle =
+                storedGroups.firstOrNull { it.id == newRowId }?.title ?: return@queryCursor
             val group = Group(newRowId, groupTitle)
             if (groups[id] == null) {
                 groups.put(id, ArrayList())
@@ -188,7 +189,10 @@ class ContactsHelper(val context: Context) {
         return groups
     }
 
-    private fun getSourcesSelectionArgs(mimetype: String? = null, contactId: Int? = null): Array<String> {
+    private fun getSourcesSelectionArgs(
+        mimetype: String? = null,
+        contactId: Int? = null
+    ): Array<String> {
         val args = ArrayList<String>()
 
         if (mimetype != null) {
@@ -204,9 +208,14 @@ class ContactsHelper(val context: Context) {
         return args.toTypedArray()
     }
 
-    private fun getQuestionMarks() = ("?," * displayContactSources.filter { it.isNotEmpty() }.size).trimEnd(',')
+    private fun getQuestionMarks() =
+        ("?," * displayContactSources.filter { it.isNotEmpty() }.size).trimEnd(',')
 
-    private fun getSourcesSelection(addMimeType: Boolean = false, addContactId: Boolean = false, useRawContactId: Boolean = true): String {
+    private fun getSourcesSelection(
+        addMimeType: Boolean = false,
+        addContactId: Boolean = false,
+        useRawContactId: Boolean = true
+    ): String {
         val strings = ArrayList<String>()
         if (addMimeType) {
             strings.add("${Data.MIMETYPE} = ?")
@@ -258,11 +267,20 @@ class ContactsHelper(val context: Context) {
         var hadEmptyAccount = false
         val allAccounts = getContentResolverAccounts()
         val contentResolverAccounts = allAccounts.filter {
-            if (it.name.isEmpty() && it.type.isEmpty() && allAccounts.none { it.name.lowercase(Locale.getDefault()) == "phone" }) {
+            if (it.name.isEmpty() && it.type.isEmpty() && allAccounts.none {
+                    it.name.lowercase(
+                        Locale.getDefault()
+                    ) == "phone"
+                }) {
                 hadEmptyAccount = true
             }
 
-            it.name.isNotEmpty() && it.type.isNotEmpty() && !accounts.contains(Account(it.name, it.type))
+            it.name.isNotEmpty() && it.type.isNotEmpty() && !accounts.contains(
+                Account(
+                    it.name,
+                    it.type
+                )
+            )
         }
         sources.addAll(contentResolverAccounts)
 
@@ -341,7 +359,13 @@ class ContactsHelper(val context: Context) {
         val selection = "${Groups.AUTO_ADD} = ? AND ${Groups.FAVORITES} = ?"
         val selectionArgs = arrayOf("0", "0")
 
-        context.queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            showErrors = true
+        ) { cursor ->
             val id = cursor.getLongValue(Groups._ID)
             val title = cursor.getStringValue(Groups.TITLE) ?: return@queryCursor
 
@@ -354,6 +378,7 @@ class ContactsHelper(val context: Context) {
         }
         return groups
     }
+
     private fun getContactProjection() = arrayOf(
         Data.MIMETYPE,
         Data.CONTACT_ID,
@@ -392,10 +417,18 @@ class ContactsHelper(val context: Context) {
             CommonDataKinds.Email.LABEL
         )
 
-        val selection = if (contactId == null) getSourcesSelection() else "${Data.RAW_CONTACT_ID} = ?"
-        val selectionArgs = if (contactId == null) getSourcesSelectionArgs() else arrayOf(contactId.toString())
+        val selection =
+            if (contactId == null) getSourcesSelection() else "${Data.RAW_CONTACT_ID} = ?"
+        val selectionArgs =
+            if (contactId == null) getSourcesSelectionArgs() else arrayOf(contactId.toString())
 
-        context.queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            showErrors = true
+        ) { cursor ->
             val id = cursor.getIntValue(Data.RAW_CONTACT_ID)
             val email = cursor.getStringValue(CommonDataKinds.Email.DATA) ?: return@queryCursor
             val type = cursor.getIntValue(CommonDataKinds.Email.TYPE)
@@ -421,9 +454,16 @@ class ContactsHelper(val context: Context) {
         )
 
         val selection = getSourcesSelection(true, contactId != null)
-        val selectionArgs = getSourcesSelectionArgs(CommonDataKinds.Organization.CONTENT_ITEM_TYPE, contactId)
+        val selectionArgs =
+            getSourcesSelectionArgs(CommonDataKinds.Organization.CONTENT_ITEM_TYPE, contactId)
 
-        context.queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            showErrors = true
+        ) { cursor ->
             val id = cursor.getIntValue(Data.RAW_CONTACT_ID)
             val company = cursor.getStringValue(CommonDataKinds.Organization.COMPANY) ?: ""
             val title = cursor.getStringValue(CommonDataKinds.Organization.TITLE) ?: ""
@@ -450,13 +490,22 @@ class ContactsHelper(val context: Context) {
             CommonDataKinds.Phone.IS_PRIMARY
         )
 
-        val selection = if (contactId == null) getSourcesSelection() else "${Data.RAW_CONTACT_ID} = ?"
-        val selectionArgs = if (contactId == null) getSourcesSelectionArgs() else arrayOf(contactId.toString())
+        val selection =
+            if (contactId == null) getSourcesSelection() else "${Data.RAW_CONTACT_ID} = ?"
+        val selectionArgs =
+            if (contactId == null) getSourcesSelectionArgs() else arrayOf(contactId.toString())
 
-        context.queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            showErrors = true
+        ) { cursor ->
             val id = cursor.getIntValue(Data.RAW_CONTACT_ID)
             val number = cursor.getStringValue(CommonDataKinds.Phone.NUMBER) ?: return@queryCursor
-            val normalizedNumber = cursor.getStringValue(CommonDataKinds.Phone.NORMALIZED_NUMBER) ?: number.normalizePhoneNumber()
+            val normalizedNumber = cursor.getStringValue(CommonDataKinds.Phone.NORMALIZED_NUMBER)
+                ?: number.normalizePhoneNumber()
             val type = cursor.getIntValue(CommonDataKinds.Phone.TYPE)
             val label = cursor.getStringValue(CommonDataKinds.Phone.LABEL) ?: ""
             val isPrimary = cursor.getIntValue(CommonDataKinds.Phone.IS_PRIMARY) != 0
@@ -489,19 +538,29 @@ class ContactsHelper(val context: Context) {
             CommonDataKinds.StructuredPostal.LABEL
         )
 
-        val selection = if (contactId == null) getSourcesSelection() else "${Data.RAW_CONTACT_ID} = ?"
-        val selectionArgs = if (contactId == null) getSourcesSelectionArgs() else arrayOf(contactId.toString())
+        val selection =
+            if (contactId == null) getSourcesSelection() else "${Data.RAW_CONTACT_ID} = ?"
+        val selectionArgs =
+            if (contactId == null) getSourcesSelectionArgs() else arrayOf(contactId.toString())
 
-        context.queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            showErrors = true
+        ) { cursor ->
             val id = cursor.getIntValue(Data.RAW_CONTACT_ID)
-            val address = cursor.getStringValue(CommonDataKinds.StructuredPostal.FORMATTED_ADDRESS) ?: return@queryCursor
+            val address = cursor.getStringValue(CommonDataKinds.StructuredPostal.FORMATTED_ADDRESS)
+                ?: return@queryCursor
             val country = cursor.getStringValue(CommonDataKinds.StructuredPostal.COUNTRY) ?: ""
             val region = cursor.getStringValue(CommonDataKinds.StructuredPostal.REGION) ?: ""
             val city = cursor.getStringValue(CommonDataKinds.StructuredPostal.CITY) ?: ""
             val postcode = cursor.getStringValue(CommonDataKinds.StructuredPostal.POSTCODE) ?: ""
             val pobox = cursor.getStringValue(CommonDataKinds.StructuredPostal.POBOX) ?: ""
             val street = cursor.getStringValue(CommonDataKinds.StructuredPostal.STREET) ?: ""
-            val neighborhood = cursor.getStringValue(CommonDataKinds.StructuredPostal.NEIGHBORHOOD) ?: ""
+            val neighborhood =
+                cursor.getStringValue(CommonDataKinds.StructuredPostal.NEIGHBORHOOD) ?: ""
             val type = cursor.getIntValue(CommonDataKinds.StructuredPostal.TYPE)
             val label = cursor.getStringValue(CommonDataKinds.StructuredPostal.LABEL) ?: ""
 
@@ -509,8 +568,12 @@ class ContactsHelper(val context: Context) {
                 addresses.put(id, ArrayList())
             }
 
-            addresses[id]!!.add(Address(address, type, label, country, region, city, postcode, pobox, street,
-                neighborhood))
+            addresses[id]!!.add(
+                Address(
+                    address, type, label, country, region, city, postcode, pobox, street,
+                    neighborhood
+                )
+            )
         }
 
         return addresses
@@ -529,7 +592,13 @@ class ContactsHelper(val context: Context) {
         val selection = getSourcesSelection(true, contactId != null)
         val selectionArgs = getSourcesSelectionArgs(CommonDataKinds.Im.CONTENT_ITEM_TYPE, contactId)
 
-        context.queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            showErrors = true
+        ) { cursor ->
             val id = cursor.getIntValue(Data.RAW_CONTACT_ID)
             val IM = cursor.getStringValue(CommonDataKinds.Im.DATA) ?: return@queryCursor
             val type = cursor.getIntValue(CommonDataKinds.Im.PROTOCOL)
@@ -555,11 +624,19 @@ class ContactsHelper(val context: Context) {
         )
 
         val selection = getSourcesSelection(true, contactId != null)
-        val selectionArgs = getSourcesSelectionArgs(CommonDataKinds.Event.CONTENT_ITEM_TYPE, contactId)
+        val selectionArgs =
+            getSourcesSelectionArgs(CommonDataKinds.Event.CONTENT_ITEM_TYPE, contactId)
 
-        context.queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            showErrors = true
+        ) { cursor ->
             val id = cursor.getIntValue(Data.RAW_CONTACT_ID)
-            val startDate = cursor.getStringValue(CommonDataKinds.Event.START_DATE) ?: return@queryCursor
+            val startDate =
+                cursor.getStringValue(CommonDataKinds.Event.START_DATE) ?: return@queryCursor
             val type = cursor.getIntValue(CommonDataKinds.Event.TYPE)
 
             if (events[id] == null) {
@@ -581,9 +658,16 @@ class ContactsHelper(val context: Context) {
         )
 
         val selection = getSourcesSelection(true, contactId != null)
-        val selectionArgs = getSourcesSelectionArgs(CommonDataKinds.Note.CONTENT_ITEM_TYPE, contactId)
+        val selectionArgs =
+            getSourcesSelectionArgs(CommonDataKinds.Note.CONTENT_ITEM_TYPE, contactId)
 
-        context.queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            showErrors = true
+        ) { cursor ->
             val id = cursor.getIntValue(Data.RAW_CONTACT_ID)
             val note = cursor.getStringValue(CommonDataKinds.Note.NOTE) ?: return@queryCursor
             notes.put(id, note)
@@ -601,9 +685,16 @@ class ContactsHelper(val context: Context) {
         )
 
         val selection = getSourcesSelection(true, contactId != null)
-        val selectionArgs = getSourcesSelectionArgs(CommonDataKinds.Website.CONTENT_ITEM_TYPE, contactId)
+        val selectionArgs =
+            getSourcesSelectionArgs(CommonDataKinds.Website.CONTENT_ITEM_TYPE, contactId)
 
-        context.queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            showErrors = true
+        ) { cursor ->
             val id = cursor.getIntValue(Data.RAW_CONTACT_ID)
             val url = cursor.getStringValue(CommonDataKinds.Website.URL) ?: return@queryCursor
 
@@ -626,18 +717,30 @@ class ContactsHelper(val context: Context) {
         )
 
         val selection = getSourcesSelection(true, contactId != null)
-        val selectionArgs = getSourcesSelectionArgs(CommonDataKinds.Nickname.CONTENT_ITEM_TYPE, contactId)
+        val selectionArgs =
+            getSourcesSelectionArgs(CommonDataKinds.Nickname.CONTENT_ITEM_TYPE, contactId)
 
-        context.queryCursor(uri, projection, selection, selectionArgs, showErrors = true) { cursor ->
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            showErrors = true
+        ) { cursor ->
             val id = cursor.getIntValue(Data.RAW_CONTACT_ID)
-            val nickname = cursor.getStringValue(CommonDataKinds.Nickname.NAME) ?: return@queryCursor
+            val nickname =
+                cursor.getStringValue(CommonDataKinds.Nickname.NAME) ?: return@queryCursor
             nicknames.put(id, nickname)
         }
 
         return nicknames
     }
 
-    private fun getDeviceContacts(contacts: SparseArray<Contact>, ignoredContactSources: HashSet<String>?, gettingDuplicates: Boolean) {
+    private fun getDeviceContacts(
+        contacts: SparseArray<Contact>,
+        ignoredContactSources: HashSet<String>?,
+        gettingDuplicates: Boolean
+    ) {
         if (!context.hasPermission(PERMISSION_READ_CONTACTS)) {
             return
         }
@@ -646,12 +749,22 @@ class ContactsHelper(val context: Context) {
         val uri = Data.CONTENT_URI
         val projection = getContactProjection()
 
-        arrayOf(CommonDataKinds.Organization.CONTENT_ITEM_TYPE, CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE).forEach { mimetype ->
+        arrayOf(
+            CommonDataKinds.Organization.CONTENT_ITEM_TYPE,
+            CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE
+        ).forEach { mimetype ->
             val selection = "${Data.MIMETYPE} = ?"
             val selectionArgs = arrayOf(mimetype)
             val sortOrder = getSortString()
 
-            context.queryCursor(uri, projection, selection, selectionArgs, sortOrder, true) { cursor ->
+            context.queryCursor(
+                uri,
+                projection,
+                selection,
+                selectionArgs,
+                sortOrder,
+                true
+            ) { cursor ->
                 val accountName = cursor.getStringValue(RawContacts.ACCOUNT_NAME) ?: ""
                 val accountType = cursor.getStringValue(RawContacts.ACCOUNT_TYPE) ?: ""
 
@@ -669,9 +782,12 @@ class ContactsHelper(val context: Context) {
                 // ignore names at Organization type contacts
                 if (mimetype == CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE) {
                     prefix = cursor.getStringValue(CommonDataKinds.StructuredName.PREFIX) ?: ""
-                    firstName = cursor.getStringValue(CommonDataKinds.StructuredName.GIVEN_NAME) ?: ""
-                    middleName = cursor.getStringValue(CommonDataKinds.StructuredName.MIDDLE_NAME) ?: ""
-                    surname = cursor.getStringValue(CommonDataKinds.StructuredName.FAMILY_NAME) ?: ""
+                    firstName =
+                        cursor.getStringValue(CommonDataKinds.StructuredName.GIVEN_NAME) ?: ""
+                    middleName =
+                        cursor.getStringValue(CommonDataKinds.StructuredName.MIDDLE_NAME) ?: ""
+                    surname =
+                        cursor.getStringValue(CommonDataKinds.StructuredName.FAMILY_NAME) ?: ""
                     suffix = cursor.getStringValue(CommonDataKinds.StructuredName.SUFFIX) ?: ""
                 }
 
@@ -685,7 +801,9 @@ class ContactsHelper(val context: Context) {
                     photoUri = cursor.getStringValue(CommonDataKinds.StructuredName.PHOTO_URI) ?: ""
                     starred = cursor.getIntValue(CommonDataKinds.StructuredName.STARRED)
                     contactId = cursor.getIntValue(Data.CONTACT_ID)
-                    thumbnailUri = cursor.getStringValue(CommonDataKinds.StructuredName.PHOTO_THUMBNAIL_URI) ?: ""
+                    thumbnailUri =
+                        cursor.getStringValue(CommonDataKinds.StructuredName.PHOTO_THUMBNAIL_URI)
+                            ?: ""
                     ringtone = cursor.getStringValue(CommonDataKinds.StructuredName.CUSTOM_RINGTONE)
                 }
 
@@ -700,8 +818,30 @@ class ContactsHelper(val context: Context) {
                 val websites = ArrayList<String>()
                 val ims = ArrayList<IM>()
                 val contact = Contact(
-                    id, prefix, firstName, middleName, surname, suffix, nickname, photoUri, numbers, emails, addresses,
-                    events, accountName, starred, contactId, thumbnailUri, null, notes, groups, organization, websites, ims, mimetype, ringtone
+                    id,
+                    prefix,
+                    firstName,
+                    middleName,
+                    surname,
+                    suffix,
+                    nickname,
+                    photoUri,
+                    numbers,
+                    emails,
+                    addresses,
+                    events,
+                    accountName,
+                    starred,
+                    contactId,
+                    thumbnailUri,
+                    null,
+                    notes,
+                    groups,
+                    organization,
+                    websites,
+                    ims,
+                    mimetype,
+                    ringtone
                 )
 
                 contacts.put(id, contact)

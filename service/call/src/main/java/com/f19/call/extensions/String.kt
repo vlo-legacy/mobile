@@ -87,6 +87,8 @@ fun String.toStandardPhoneNumber(): String {
             }
         }
         
+        
+        
         // Auto-detect country từ số điện thoại
         val detectedCountry = detectCountryFromNumber(this)
         
@@ -145,6 +147,21 @@ fun String.toStandardPhoneNumberWithPlus(): String {
                 digitsOnly.length >= 11 && digitsOnly.startsWith("62") -> return "+$digitsOnly" // Indonesia
                 digitsOnly.length >= 11 && digitsOnly.startsWith("63") -> return "+$digitsOnly" // Philippines
             }
+        }
+        
+        // Xử lý số ngắn: bỏ số 0 đầu và thêm country code VN
+        if (digitsOnly.length < 7) {
+            // Nếu đã có dấu + và country code thì trả về nguyên bản
+            if (this.startsWith("+")) {
+                return this
+            }
+            
+            val cleanNumber = if (digitsOnly.startsWith("0")) {
+                digitsOnly.substring(1)
+            } else {
+                digitsOnly
+            }
+            return "+84$cleanNumber"
         }
         
         // Auto-detect country từ số điện thoại

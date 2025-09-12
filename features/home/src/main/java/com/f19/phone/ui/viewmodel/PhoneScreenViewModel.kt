@@ -154,21 +154,21 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
-    private fun groupCallsByDate(recentCalls: List<RecentCall>): List<CallLogItem> {
-        val callLog = mutableListOf<CallLogItem>()
-        var lastDayCode = ""
-        for (call in recentCalls) {
-            val currentDayCode = call.getDayCode()
-            if (currentDayCode != lastDayCode) {
-                callLog += CallLogItem.Date(timestamp = call.startTS, dayCode = currentDayCode)
-                lastDayCode = currentDayCode
-            }
-
-            callLog += call
-        }
-
-        return callLog
-    }
+//    private fun groupCallsByDate(recentCalls: List<RecentCall>): List<CallLogItem> {
+//        val callLog = mutableListOf<CallLogItem>()
+//        var lastDayCode = ""
+//        for (call in recentCalls) {
+//            val currentDayCode = call.getDayCode()
+//            if (currentDayCode != lastDayCode) {
+//                callLog += CallLogItem.Date(timestamp = call.startTS, dayCode = currentDayCode)
+//                lastDayCode = currentDayCode
+//            }
+//
+//            callLog += call
+//        }
+//
+//        return callLog
+//    }
 
     /**
      * Quan sát call logs từ database
@@ -466,17 +466,17 @@ class PhoneScreenViewModel @Inject constructor(
         )
     }
 
-    fun listContactToItemData(): List<ItemData> {
-        return _uiState.value.favoriteCalls.mapIndexed { index, contact ->
-            ItemData(
-                title = contact.name,
-                key = "id${contact.id}",
-                photoUri = contact.photoUri ?: "",
-                isLocked = false,
-                phoneNum = contact.phoneNumbers
-            )
-        }
-    }
+//    fun listContactToItemData(): List<ItemData> {
+//        return _uiState.value.favoriteCalls.mapIndexed { index, contact ->
+//            ItemData(
+//                title = contact.name,
+//                key = "id${contact.id}",
+//                photoUri = contact.photoUri ?: "",
+//                isLocked = false,
+//                phoneNum = contact.phoneNumbers
+//            )
+//        }
+//    }
 
     fun callHandle(number: String) {
         _uiState.update {
@@ -765,17 +765,6 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Hiển thị CallUiHandle dialog để cài đặt sim mặc định
-     */
-    fun showDefaultSimSelection() {
-        _uiState.update {
-            it.copy(
-                showCallUiHandle = true,
-                phoneNumber = "" // Không cần số điện thoại cho việc cài đặt sim mặc định
-            )
-        }
-    }
 
     /**
      * Xóa các cuộc gọi được chọn

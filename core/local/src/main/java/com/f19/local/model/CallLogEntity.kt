@@ -51,6 +51,9 @@ data class CallLogEntity(
     @ColumnInfo(name = "created_at")
     val createdAt: Long = System.currentTimeMillis(),
 
+    @ColumnInfo(name = "contact_id")
+    val contactId: String? = null,
+
     // Thêm các trường từ ProfileEntity
     @ColumnInfo(name = "user_id")
     val userId: String? = null,

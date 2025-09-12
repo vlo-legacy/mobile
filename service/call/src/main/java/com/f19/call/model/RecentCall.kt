@@ -19,6 +19,7 @@ data class RecentCall(
     val specificType: String,
     val isUnknownNumber: Boolean,
     val groupedCalls: MutableList<RecentCall>? = null,
+    val contactId: String? = null,
     
     // Thêm các trường từ ProfileEntity
     val userId: String? = null,
