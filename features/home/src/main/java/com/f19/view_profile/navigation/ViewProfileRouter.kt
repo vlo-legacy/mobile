@@ -11,6 +11,7 @@ import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
 fun ViewProfileRouter(
     navController: NavController,
     phoneNumber: String = "",
+    contactId: String = "",
     fromDialog: Boolean = false,
     viewModel: ViewProfileScreenViewModel = hiltViewModel(),
     snackbarViewModel: AppSnackbarViewModel,
@@ -19,6 +20,7 @@ fun ViewProfileRouter(
         viewModel = viewModel,
         navController = navController,
         phoneNumber = phoneNumber,
+        contactId = contactId,
         fromDialog = fromDialog,
         isInActivity = false, // Đang chạy trong navigation graph
 //                snackbarViewModel=snackbarViewModel

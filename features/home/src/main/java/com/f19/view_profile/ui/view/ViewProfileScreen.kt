@@ -96,6 +96,7 @@ fun ViewProfileScreen(
     navController: NavController,
     viewModel: ViewProfileScreenViewModel,
     phoneNumber: String = "",
+    contactId: String = "",
     fromDialog: Boolean = false,
     isInActivity: Boolean = false, // Thêm parameter để biết đang chạy trong activity
 //    snackbarViewModel: AppSnackbarViewModel,
@@ -581,8 +582,7 @@ fun ViewProfileScreen(
                                                     viewModel.removeFavoriteVloContact(phoneNumber)
                                                 } else {
                                                     viewModel.createFavoriteVloContact(
-                                                        phoneNumber,
-                                                        state.dataViewProfile?.name ?: "UK"
+                                                        contactId,
                                                     )
 
                                                 }

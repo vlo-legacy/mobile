@@ -346,6 +346,7 @@ class PhoneScreenViewModel @Inject constructor(
                             key = "id${contact.id}",
                             photoUri = contact.photoUri ?: "",
                             isLocked = false,
+                            contactId = contact.id,
                             phoneNum = contact.phoneNumbers
                         )
                     }

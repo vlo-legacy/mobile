@@ -481,7 +481,7 @@ fun ContactsScreen(
                                                 {
                                                     navController.navigate(
                                                         Destination.ViewProfile.withArgs(
-                                                            contact.phoneNumbers[0].value,
+                                                            contact.phoneNumbers[0].value,contact.contactId.toString(),
                                                             "false"
                                                         )
                                                     )

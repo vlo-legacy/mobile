@@ -1,34 +1,25 @@
 package com.f19.contact_to_favourite.ui.viewmodel
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
-import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
-import com.f19.call.model.Events
 import com.f19.call.model.contacts.Contact
 import com.f19.contact_to_favourite.ui.event.ContactToFavouriteEvent
 import com.f19.contact_to_favourite.ui.state.ContactToFavouriteState
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
 import com.f19.local.repository.FavoriteContactLocalRepository
-import com.f19.model.ContactLocal
-import com.f19.model.common.onError
-import com.f19.model.common.onSuccess
-import com.f19.model.request.CreateContactRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 @HiltViewModel
@@ -179,7 +170,7 @@ class ContactToFavouriteViewModel @Inject constructor(
 //            }
 //        }
         val phoneNumber = contact.phoneNumbers.firstOrNull()?.value
-        favoriteContactManager.addToFavorites(
+        favoriteContactManager.addToFavoritesWithContact(
             viewModelScope,
             contact,
             {

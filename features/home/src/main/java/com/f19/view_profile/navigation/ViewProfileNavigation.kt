@@ -16,9 +16,13 @@ fun NavGraphBuilder.viewProfile(
 ) {
     // Route với phone number argument và from_dialog
     composable(
-        route = Destination.ViewProfile.withArgsFormat(Destination.ViewProfile.phoneNumber,Destination.ViewProfile.fromDialog),
+        route = Destination.ViewProfile.withArgsFormat(Destination.ViewProfile.phoneNumber,Destination.ViewProfile.contactId,Destination.ViewProfile.fromDialog),
         arguments = listOf(
             navArgument(Destination.ViewProfile.phoneNumber) {
+                type = NavType.StringType
+                nullable = true
+            },
+            navArgument(Destination.ViewProfile.contactId) {
                 type = NavType.StringType
                 nullable = true
             },
@@ -30,17 +34,19 @@ fun NavGraphBuilder.viewProfile(
         ),
         deepLinks = listOf(
             navDeepLink {
-                uriPattern = "vlo_app://${Destination.ViewProfile.path}/{${Destination.ViewProfile.phoneNumber}}/{${Destination.ViewProfile.fromDialog}}"
+                uriPattern = "vlo_app://${Destination.ViewProfile.path}/{${Destination.ViewProfile.phoneNumber}}/{${Destination.ViewProfile.contactId}}/{${Destination.ViewProfile.fromDialog}}"
             }
         )
     ) { backStackEntry ->
         val phoneNumber = backStackEntry.arguments?.getString(Destination.ViewProfile.phoneNumber) ?: ""
+        val contactId = backStackEntry.arguments?.getString(Destination.ViewProfile.contactId) ?: ""
         val fromDialog = backStackEntry.arguments?.getBoolean(Destination.ViewProfile.fromDialog) ?: false
         Log.d("HIASS AEM NavGraphBuilder",fromDialog.toString())
         ViewProfileRouter(
             navController = navController,
             phoneNumber = phoneNumber,
             fromDialog = fromDialog,
+            contactId = contactId,
             snackbarViewModel= snackbarViewModel,
         )
     }

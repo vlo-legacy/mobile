@@ -313,7 +313,7 @@ fun MessageScreen(
                                 onViewProfile = {
                                     navController.navigate(
                                         Destination.ViewProfile.withArgs(
-                                            phoneNumber ?: "",
+                                            phoneNumber ?: "","",
                                             "false"
                                         )
                                     )
@@ -953,7 +953,7 @@ fun MessageScreen(
                                         .clickable {
                                             navController.navigate(
                                                 Destination.ViewProfile.withArgs(
-                                                    phoneNumber ?: "",
+                                                    phoneNumber ?: "","",
                                                     "false"
                                                 )
                                             )

@@ -4,7 +4,6 @@ import android.Manifest
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.provider.ContactsContract
 import android.util.Log
 import androidx.core.content.ContextCompat
@@ -12,6 +11,8 @@ import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.model.contacts.Contact
+import com.f19.call.model.PhoneNumber
+import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.impl.GetFavoriteContactsUseCase
@@ -28,6 +29,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.collections.firstOrNull
+import kotlin.text.firstOrNull
 
 class FavoriteContactManager (
     private val context: Context,
@@ -169,7 +171,7 @@ class FavoriteContactManager (
     /**
      * Thêm contact vào favorite
      */
-    fun addToFavorites(
+    fun addToFavoritesWithContact(
         coroutineScope: CoroutineScope,
         contact:Contact,
         onSuccess: () -> Unit,
@@ -196,6 +198,49 @@ class FavoriteContactManager (
                     contactId = contact.contactId.toString(),
                     primaryPhone = contact.phoneNumbers[0].normalizedNumber,
                     fileAs = contact.name,
+                )
+                createFavoriteContactUseCase.execute(request).onSuccess { response ->
+                    Log.d("FavoriteContacts", "Successfully created favorite contact: ${response.data?.name}")
+
+                    onSuccess()
+                }.onError {   ex ->
+                    Log.e("FavoriteContacts", "Failed to create favorite contact", ex)
+                    onError("Lỗi: ${ex.message ?: "Không thể thêm vào danh sách yêu thích"}")
+                }
+            } catch (e: Exception) {
+                Log.e("FavoriteContacts", "Exception creating favorite contact", e)
+            }
+        }
+    }
+
+    fun addToFavoritesWithContactId(
+        coroutineScope: CoroutineScope,
+        contactId: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        coroutineScope.launch {
+            try {
+                val contact=getContactByIdDirect(contactId.toLong())
+                val favoriteContact = ContactLocal(
+                    id = contactId,
+                    name = contact?.name ?: "",
+                    phoneNumbers = contact?.phoneNumbers?.toStandardPhoneNumberWithPlus() ?: "",
+                    photoUri = contact?.photoUri,
+                    starred = 1, // Luôn set starred = 1 khi thêm vào favorite
+                )
+                // Lưu vào local database
+                favoriteContactLocalRepository.insertFavoriteContact(favoriteContact)
+
+                // Đánh dấu sao contact trong danh bạ mặc định nếu có quyền
+                if (hasWriteContactsPermission()) {
+                    starContactById(contact?.contactId?.toLong()?:0L)
+                }
+
+                val request = CreateContactRequest(
+                    contactId = contact?.contactId.toString(),
+                    primaryPhone = contact?.phoneNumbers?.toStandardPhoneNumberWithPlus() ?: "",
+                    fileAs = contact?.name,
                 )
                 createFavoriteContactUseCase.execute(request).onSuccess { response ->
                     Log.d("FavoriteContacts", "Successfully created favorite contact: ${response.data?.name}")
@@ -326,4 +371,70 @@ class FavoriteContactManager (
             false
         }
     }
+
+    /**
+     * Lấy Contact từ contactId
+     * @param contactId ID của contact cần lấy
+     * @return Contact nếu tìm thấy, null nếu không tìm thấy hoặc có lỗi
+     */
+    suspend fun getContactByIdDirect(contactId: Long): ContactToAdd? = withContext(Dispatchers.IO) {
+        try {
+            val uri = ContactsContract.Contacts.CONTENT_URI
+            val projection = arrayOf(
+                ContactsContract.Contacts._ID,
+                ContactsContract.Contacts.DISPLAY_NAME,
+                ContactsContract.Contacts.PHOTO_URI
+            )
+
+            context.contentResolver.query(
+                uri,
+                projection,
+                "${ContactsContract.Contacts._ID}=?",
+                arrayOf(contactId.toString()),
+                null
+            )?.use { c ->
+                if (c.moveToFirst()) {
+                    val id = c.getLong(c.getColumnIndexOrThrow(ContactsContract.Contacts._ID))
+                    val name = c.getString(c.getColumnIndexOrThrow(ContactsContract.Contacts.DISPLAY_NAME)) ?: ""
+                    val photoUri = c.getString(c.getColumnIndexOrThrow(ContactsContract.Contacts.PHOTO_URI)) ?: ""
+
+                    // --- Lấy phone numbers ---
+                    val phones = mutableListOf<String>()
+                    context.contentResolver.query(
+                        ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                        arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER),
+                        "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID}=?",
+                        arrayOf(id.toString()),
+                        null
+                    )?.use { phoneCursor ->
+                        while (phoneCursor.moveToNext()) {
+                            val number = phoneCursor.getString(
+                                phoneCursor.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                            )
+                            phones.add(number)
+                        }
+                    }
+
+                    return@withContext ContactToAdd(
+                        contactId = id.toString(),
+                        name = name,
+                        phoneNumbers = phones.firstOrNull().toString(),
+                        photoUri = photoUri
+                    )
+                }
+            }
+            null
+        } catch (e: Exception) {
+            Log.e("FavoriteContacts", "Direct query error for $contactId", e)
+            null
+        }
+    }
+
 }
+
+data class ContactToAdd(
+    val contactId: String,
+    val name: String,
+    val phoneNumbers: String,
+    val photoUri: String,
+)

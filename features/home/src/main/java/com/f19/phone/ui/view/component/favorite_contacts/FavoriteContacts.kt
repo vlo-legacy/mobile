@@ -124,6 +124,7 @@ fun FavoriteContacts(
                         navController.navigate(
                             Destination.ViewProfile.withArgs(
                                 it.phoneNum,
+                                it.contactId,
                                 "false"
                             )
                         )

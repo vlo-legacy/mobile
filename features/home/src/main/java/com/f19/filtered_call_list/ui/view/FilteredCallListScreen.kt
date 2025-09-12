@@ -461,7 +461,7 @@ fun FilteredCallListScreen(
                                                     } else {
                                                         navController.navigate(
                                                             Destination.ViewProfile.withArgs(
-                                                                item.phoneNumber,
+                                                                item.phoneNumber,item.contactId.toString(),
                                                                 "false"
                                                             )
                                                         )
@@ -548,7 +548,7 @@ fun FilteredCallListScreen(
                                         onSelect = {
                                             navController.navigate(
                                                 Destination.ViewProfile.withArgs(
-                                                    log.phoneNumbers[0].value,
+                                                    log.phoneNumbers[0].value,log.contactId.toString(),
                                                     "false"
                                                 )
                                             )

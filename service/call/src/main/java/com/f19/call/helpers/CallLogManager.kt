@@ -498,7 +498,8 @@ class CallLogManager(
             isUnknownNumber = call.isUnknownNumber,
             // Không set groupedCalls ở đây để tránh recursive call
             groupedCalls = null,
-            recentCallId = call.id
+            recentCallId = call.id,
+            contactId = call.contactId
         )
     }
 
@@ -683,6 +684,7 @@ class CallLogManager(
                 specificNumber = entity.specificNumber,
                 specificType = entity.specificType,
                 isUnknownNumber = entity.isUnknownNumber,
+                contactId = entity.contactId,
                 groupedCalls = entity.groupedCalls?.let { groupedCalls ->
                     groupedCalls.map { groupedEntity ->
                         RecentCall(
@@ -697,7 +699,8 @@ class CallLogManager(
                             simColor = groupedEntity.simColor,
                             specificNumber = groupedEntity.specificNumber,
                             specificType = groupedEntity.specificType,
-                            isUnknownNumber = groupedEntity.isUnknownNumber
+                            isUnknownNumber = groupedEntity.isUnknownNumber,
+                            contactId = entity.contactId,
                         )
                     }.toMutableList()
                 }

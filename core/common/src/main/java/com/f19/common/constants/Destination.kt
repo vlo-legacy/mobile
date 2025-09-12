@@ -86,6 +86,7 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object ListBlock : Destination(path = "list_block"){}
     data object ViewProfile : Destination(path = "view_profile") {
         const val phoneNumber = "phoneNumber"
+        const val contactId = "contactId"
         const val fromDialog = "from_dialog"
     }
     data object Search : Destination(path = "search"){}

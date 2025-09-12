@@ -187,6 +187,7 @@ fun ViewedMeScreen(
                                             navController.navigate(
                                                 Destination.ViewProfile.withArgs(
                                                     phone,
+                                                    "",
                                                     "false"
                                                 )
                                             )
@@ -268,7 +269,7 @@ fun ViewedMeScreen(
                                         user.phone?.let { phone ->
                                             navController.navigate(
                                                 Destination.ViewProfile.withArgs(
-                                                    phone,
+                                                    phone,"",
                                                     "false"
                                                 )
                                             )

@@ -194,7 +194,7 @@ fun DialerScreen(
                                 },
                                 onSelect = {
                                     navController.navigate(Destination.ViewProfile.withArgs(
-                                        log.phoneNumbers[0].value,
+                                        log.phoneNumbers[0].value,log.contactId.toString(),
                                         "false"
                                     ))
                                 }

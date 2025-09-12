@@ -14,12 +14,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
-import com.f19.call.extensions.contactVloBlockDB
-import com.f19.call.extensions.favouriteLocalDB
 import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.isPhoneInContacts
-import com.f19.call.extensions.toStandardPhoneNumber
-import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.FavoriteContactManager
@@ -37,11 +33,8 @@ import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.SetGivenNameUseCase
 import com.f19.local.repository.CallLogRepository
 import com.f19.local.repository.FavoriteContactLocalRepository
-import com.f19.model.ContactLocal
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
-import com.f19.model.request.CreateBlockContactRequest
-import com.f19.model.request.CreateContactRequest
 import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.SetGivenNameRequest
 import com.f19.view_profile.ui.state.ViewProfileScreenState
@@ -54,7 +47,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
-import kotlin.text.ifEmpty
 import kotlin.toString
 
 
@@ -210,25 +202,23 @@ class ViewProfileScreenViewModel @Inject constructor(
 
     //them vao dsach yeu thich
     fun createFavoriteVloContact(
-        phone: String? = null,
-        fileAs: String? = null,
+        contactId: String? = null,
     ) {
-//        favoriteContactManager.addToFavorites(
-//            viewModelScope,
-//            phone.toString(),
-//            fileAs.toString(),
-//            {
-//                _uiState.update {
-//                    it.copy(
-//                        isLoading = false,
-//                        isFavourite = !it.isFavourite,
-//                    )
-//                }
-//            },
-//            { e ->
-//                _uiState.update { it.copy(isLoading = false, error = e) }
-//            }
-//        )
+        favoriteContactManager.addToFavoritesWithContactId(
+            viewModelScope,
+            contactId.toString(),
+            {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        isFavourite = !it.isFavourite,
+                    )
+                }
+            },
+            { e ->
+                _uiState.update { it.copy(isLoading = false, error = e) }
+            }
+        )
     }
 
     fun removeFavoriteVloContact(phone: String? = null) {
