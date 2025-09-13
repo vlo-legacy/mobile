@@ -20,7 +20,7 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -29,10 +29,7 @@ android {
 
         debug {
             isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            isShrinkResources = false
         }
     }
     kotlinOptions {
@@ -49,7 +46,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.hilt.navigation.compose)
-    implementation("androidx.biometric:biometric:1.2.0-alpha05")
+    implementation(libs.androidx.biometric)
     //UI
     implementation(libs.material3)
     implementation(libs.androidx.lifecycle.viewmodel.android)
@@ -57,8 +54,9 @@ dependencies {
     implementation(libs.net.openhft)
     
     // Firebase Crashlytics
+//    implementation(platform(libs.firebase.bom.v3270))
+    implementation(libs.firebase.crashlytics.ndk)
     implementation(platform(libs.firebase.bom.v3270))
-    implementation(libs.firebase.crashlytics)
     
     // AdMob
     implementation(libs.play.services.ads)

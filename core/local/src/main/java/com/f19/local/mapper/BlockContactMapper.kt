@@ -1,7 +1,6 @@
 package com.f19.local.mapper
 
 import com.f19.local.model.BlockContactEntity
-import com.f19.local.model.QuoteEntity
 import com.f19.model.BlockContact
 import com.f19.model.Quote
 import kotlin.String

@@ -16,7 +16,6 @@ import com.f19.local.dao.UserSettingDAO
 import com.f19.local.repository.BlockContactRepository
 import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.ProfileLocalRepository
-import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.local.repository.impl.UserSettingLocalRepositoryImpl
@@ -40,14 +39,12 @@ object DomainModule {
         return GetConfigUseCaseImpl(settingLocalRepository)
     }
 
-
     @Provides
     @Singleton
-    fun provideSetConfigUseCase(
+    fun provideSettingConfigUseCase(
         settingLocalRepository: SettingLocalRepository,
-        quoteLocalRepository: QuoteLocalRepository,
     ): SetConfigUseCase {
-        return SetConfigUseCaseImpl(settingLocalRepository, quoteLocalRepository)
+        return SetConfigUseCaseImpl(settingLocalRepository)
     }
 
     @Singleton

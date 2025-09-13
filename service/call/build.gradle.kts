@@ -21,11 +21,15 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        debug {
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
     compileOptions {
@@ -92,7 +96,7 @@ dependencies {
     implementation(libs.androidx.work)
     implementation(libs.androidx.hilt.work)
 
-    implementation(libs.zetetic.database.sqlcipher)
+    implementation(libs.sqlcipher.android)
 
     // Internal core
     implementation(project(":core:domain"))

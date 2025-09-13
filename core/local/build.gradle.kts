@@ -14,6 +14,25 @@ android {
         minSdk = 28
     }
 
+    buildFeatures{
+        buildConfig = true
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+
+        debug {
+            isMinifyEnabled = false
+            isShrinkResources = false
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -32,7 +51,8 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.gson)
-    implementation(libs.zetetic.database.sqlcipher)
+    implementation(libs.sqlcipher.android)
+//    implementation(libs.androidx.sqlite)
 
     implementation(project(":core:model"))
 }

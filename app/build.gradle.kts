@@ -6,7 +6,8 @@ plugins {
     alias(libs.plugins.kotlin.kapt)
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.google.services)
-    id("com.google.firebase.crashlytics")
+    alias(libs.plugins.firebase.crashlytics.gradle)
+
 }
 
 android {
@@ -25,37 +26,30 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file("upload-keystore.jks")
-   //         storeFile = file("/Volumes/SDCARD/Flutter/upload-keystore-contrast.jks") // Đường dẫn keystore
-            storePassword = "contrast24h" // Mật khẩu keystore của bạn
-            keyAlias = "upload" // Alias của key
+            storePassword = "contrast24h"
+            keyAlias = "upload"
             keyPassword = "contrast24h"
         }
     }
     buildTypes {
-        getByName("release") {
+        release {
             signingConfig = signingConfigs.getByName("release") // Liên kết signing config với bản release
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Enable Crashlytics for release builds
-            firebaseCrashlytics {
-                mappingFileUploadEnabled = true
-            }
         }
         debug {
             isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-            // Enable Crashlytics for debug builds
-            firebaseCrashlytics {
-                mappingFileUploadEnabled = false
-            }
+            isShrinkResources = false
         }
     }
+
+    firebaseCrashlytics {
+        mappingFileUploadEnabled = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -68,8 +62,6 @@ android {
     buildFeatures {
         compose = true
     }
-
-//    dynamicFeatures.add(":dynamicfeature:df1")
 
     androidResources {
         generateLocaleConfig = true
@@ -86,7 +78,6 @@ dependencies {
 
     implementation(libs.material3)
     implementation(libs.androidx.ui)
-//    implementation(libs.androidx.material3)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.activity.compose)
@@ -102,13 +93,13 @@ dependencies {
 
     // Firebase
     implementation(platform(libs.firebase.bom.v3270))
+    implementation(libs.firebase.crashlytics.ndk)
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.config.ktx)
-    implementation(libs.firebase.crashlytics)
 
     // Google Play Core - App Update
     implementation(libs.app.update)
-    implementation("com.google.android.play:app-update-ktx:2.1.0")
+    implementation(libs.app.update.ktx)
 
     // Google AdMob
     implementation(libs.play.services.ads)
@@ -140,15 +131,11 @@ dependencies {
     implementation(project(":features:chat"))
     implementation(project(":features:auth"))
     implementation(project(":features:general_setting"))
-//    implementation(project(":features:quotes"))
-//    implementation(project(":features:quotedetail"))
     implementation(project(":features:favorite"))
     implementation(project(":features:profile"))
-//    implementation(project(":features:callscreening"))
     implementation(project(":service:message"))
     implementation(project(":service:call"))
     implementation(libs.firebase.messaging)
-//    implementation(project(":dynamicfeature:df1"))
 }
 
 kapt {

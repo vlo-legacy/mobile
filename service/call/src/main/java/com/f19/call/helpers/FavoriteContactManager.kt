@@ -25,6 +25,7 @@ import com.f19.model.request.CreateContactRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -79,7 +80,7 @@ class FavoriteContactManager (
     /**
      * Load từ local database với logic kiểm tra và cập nhật từ device
      */
-    suspend fun loadFavoriteContactsFromLocalDBAndSyncToServer(): List<ContactLocal> {
+    suspend fun loadFavoriteContactsFromLocalDBAndSyncToServer(){
         // Bước 1: Luôn check danh sách yêu thích từ danh bạ
         val deviceFavorites = getFavoriteContactsFromDevice()
         val deviceContactsAsLocal = deviceFavorites.map { contact ->
@@ -92,7 +93,7 @@ class FavoriteContactManager (
             )
         }
         
-        // Bước 3: Thêm dữ liệu mới vào local DB
+        // Bước 2: Thêm dữ liệu mới vào local DB
         try {
             favoriteContactLocalRepository.deleteAllFavoriteContacts()
             favoriteContactLocalRepository.insertAllFavoriteContacts(deviceContactsAsLocal)
@@ -101,14 +102,22 @@ class FavoriteContactManager (
             Log.e("FavoriteContacts", "Error syncing device favorites to local DB", e)
         }
         
-        // Bước 4: Đồng bộ lên server (không quan tâm kết quả)
+        // Bước 3: Đồng bộ lên server (không quan tâm kết quả)
         try {
             syncFavoriteContactsToServer(deviceFavorites)
         } catch (e: Exception) {
             Log.e("FavoriteContacts", "Error syncing to server (ignored)", e)
         }
         
-        return deviceContactsAsLocal
+        // Bước 4: Lấy dữ liệu từ local DB để trả về
+//        return try {
+//            // Sử dụng first() để lấy dữ liệu từ Flow
+//            favoriteContactLocalRepository.getStarredFavoriteContacts().first()
+//        } catch (e: Exception) {
+//            Log.e("FavoriteContacts", "Error getting data from local DB", e)
+//            // Fallback về dữ liệu từ device nếu có lỗi
+//            deviceContactsAsLocal
+//        }
     }
 
     /**

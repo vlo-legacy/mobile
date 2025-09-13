@@ -14,8 +14,6 @@ import com.f19.local.dao.FavoriteContactDAO
 import com.f19.local.dao.FavoriteContactDatabase
 import com.f19.local.dao.ProfileDao
 import com.f19.local.dao.ProfileDatabase
-import com.f19.local.dao.QuoteDAO
-import com.f19.local.dao.QuoteDatabase
 import com.f19.local.dao.UserSettingDAO
 import com.f19.local.dao.UserSettingDatabase
 import dagger.Module
@@ -27,11 +25,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DaosModule {
-    @Provides
-    @Singleton
-    fun providesQuoteDao(quoteDatabase: QuoteDatabase): QuoteDAO {
-        return quoteDatabase.quoteDao()
-    }
     @Provides
     @Singleton
     fun provideUserSettingDao(database: UserSettingDatabase): UserSettingDAO {

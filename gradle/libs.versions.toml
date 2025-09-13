@@ -1,9 +1,11 @@
 [versions]
 agp = "8.9.2"
 appUpdate = "2.1.0"
+appUpdateKtx = "2.1.0"
 appUpdateKtxVersion = "2.1.0"
 assetDelivery = "2.3.0"
 androidx-camera = "1.4.2"
+biometricVersion = "1.2.0-alpha05"
 coilCompose = "3.1.0"
 coilComposeBaseVersion = "2.7.0"
 coilComposeVersion = "2.7.0"
@@ -47,6 +49,7 @@ uiAndroid = "1.8.3"
 foundationLayoutAndroid = "1.8.3"
 uiTextGoogleFonts = "1.8.3"
 googleServices = "4.4.3"
+firebaseCrashlyticsGradle = "3.0.6"
 junitJunit = "4.13.2"
 splashScreenVersion="1.0.1"
 accompanistPagerVersion="0.36.0"
@@ -83,8 +86,10 @@ firebaseConfigKtx = "22.1.2"
 paging = "3.3.6"
 lifecycleProcessVersion = "2.9.3"
 rootbeerVersion="0.1.1"
-sqlcipherVersion="4.5.4"
+sqlcipherAndroid="4.10.0"
+firebaseCrashlyticsVersion="20.0.1"
 [libraries]
+androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometricVersion" }
 androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayoutCompose" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastorePreferences" }
@@ -97,6 +102,7 @@ androidx-material-icons-extended = { module = "androidx.compose.material:materia
 androidx-material3-adaptive-navigation-suite = { module = "androidx.compose.material3:material3-adaptive-navigation-suite" }
 androidx-navigation-compose = { module = "androidx.navigation:navigation-compose", version.ref = "navigationCompose" }
 app-update = { module = "com.google.android.play:app-update", version.ref = "appUpdate" }
+app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "appUpdateKtx" }
 asset-delivery = { module = "com.google.android.play:asset-delivery", version.ref = "assetDelivery" }
 coil = { module = "io.coil-kt:coil", version.ref = "coilVersion" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coilCompose" }
@@ -110,7 +116,7 @@ feature-delivery = { module = "com.google.android.play:feature-delivery", versio
 firebase-bom-v3270 = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBomVersion" }
 firebase-config-ktx = { module = "com.google.firebase:firebase-config-ktx", version.ref = "firebaseConfigKtx" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics"}
-firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+firebase-crashlytics-ndk = { module = "com.google.firebase:firebase-crashlytics-ndk" }
 firebase-vertexai = { module = "com.google.firebase:firebase-vertexai" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
@@ -171,7 +177,7 @@ net-openhft={module = "net.openhft:zero-allocation-hashing", version.ref = "netO
 androidx-work={module = "androidx.work:work-runtime-ktx", version.ref = "androidxWorkVersion"}
 androidx-hilt-work={module = "androidx.hilt:hilt-work", version.ref = "androidxHiltWorkVersion"}
 com-scottyab-rootbeer={module = "com.scottyab:rootbeer-lib", version.ref = "rootbeerVersion"}
-zetetic-database-sqlcipher={module = "net.zetetic:android-database-sqlcipher", version.ref = "sqlcipherVersion"}
+sqlcipher-android = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipherAndroid" }
 #Glide
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 glide-compose = { module = "com.github.bumptech.glide:compose", version.ref = "glideCompose" }
@@ -182,7 +188,6 @@ play-services-maps = { group = "com.google.android.gms", name = "play-services-m
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation", version.ref = "foundationVersion" }
 androidx-work-runtime-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workRuntimeKtxVersion" }
 androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerviewVersion" }
-
 # AndroidX Camera
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-camera" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "androidx-camera" }
@@ -202,4 +207,5 @@ hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+firebase-crashlytics-gradle = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsGradle" }
 

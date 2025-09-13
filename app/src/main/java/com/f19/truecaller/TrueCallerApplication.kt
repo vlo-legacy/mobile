@@ -1,6 +1,7 @@
 package com.f19.truecaller
 
 import android.app.Application
+import android.database.sqlite.SQLiteDatabase
 import androidx.work.Configuration
 import androidx.work.WorkManager
 import coil3.ImageLoader
@@ -17,19 +18,15 @@ class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Confi
 
     override fun onCreate() {
         super.onCreate()
+        
+        // Initialize SQLCipher native libraries
+        System.loadLibrary("sqlcipher")
+        
         KeyStoreCrypto.generateRSAKeyIfNeeded()
         val prefs = getSharedPreferences("secure_prefs", MODE_PRIVATE)
         if (!prefs.contains("encrypted_aes_key")) {
             KeyStoreCrypto.generateAndStoreAesKey(this)
         }
-        
-        // Initialize WorkManager
-//        WorkManager.initialize(this, workManagerConfiguration)
-//
-        // Initialize Google AdMob
-//        MobileAds.initialize(this) { initializationStatus ->
-//            android.util.Log.d("AdMob", "AdMob initialization completed")
-//        }
         
         // Initialize Firebase Crashlytics
         FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true)

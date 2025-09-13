@@ -602,24 +602,6 @@ fun Context.foregroundStartService(command: String) {
     }
 }
 
-/**
- * Extension function để lấy UserSetting từ Context
- * Sử dụng runBlocking để có thể gọi từ non-suspend function
- */
-fun Context.getUserSetting(): com.f19.model.UserSetting? {
-    return try {
-        val database = com.f19.local.dao.UserSettingDatabase.getInstance(this)
-        val userSettingDao = database.userSettingDao()
-
-        kotlinx.coroutines.runBlocking {
-            val entity = userSettingDao.getUserSettingSynchronous()
-            entity?.toModel()
-        }
-    } catch (e: Exception) {
-        null
-    }
-}
-
 fun Context.shareNativeModel(body: String, title: String? = null) {
     val intent = Intent(Intent.ACTION_SEND)
     intent.setType("text/plain")

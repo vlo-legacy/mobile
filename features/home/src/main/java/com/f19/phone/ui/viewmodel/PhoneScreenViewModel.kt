@@ -336,7 +336,7 @@ class PhoneScreenViewModel @Inject constructor(
                     
                     // Cập nhật UI state
                     _uiState.update {
-                        it.copy(favoriteCalls = favoriteContacts)
+                         it.copy(favoriteCalls = favoriteContacts)
                     }
                     
                     // Cập nhật dragFavoriteList cho drag & drop

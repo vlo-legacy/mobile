@@ -9,7 +9,6 @@ import com.f19.local.dao.CallLogDao
 import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.FavoriteContactDAO
 import com.f19.local.dao.ProfileDao
-import com.f19.local.dao.QuoteDAO
 import com.f19.local.repository.BlockByCountryLocalRepository
 import com.f19.local.repository.BlockBySerialLocalRepository
 import com.f19.local.repository.BlockContactRepository
@@ -18,7 +17,6 @@ import com.f19.local.repository.CallLogRepository
 import com.f19.local.repository.ContactVloBlockRepository
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.local.repository.ProfileLocalRepository
-import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
 import com.f19.local.repository.impl.BlockByCountryLocalRepositoryImpl
 import com.f19.local.repository.impl.BlockBySerialLocalRepositoryImpl
@@ -26,7 +24,6 @@ import com.f19.local.repository.impl.BlockContactRepositoryImpl
 import com.f19.local.repository.impl.ContactVloBlockRepositoryImpl
 import com.f19.local.repository.impl.FavoriteContactLocalRepositoryImpl
 import com.f19.local.repository.impl.ProfileLocalRepositoryImpl
-import com.f19.local.repository.impl.QuoteLocalRepositoryImpl
 import com.f19.local.repository.impl.SettingLocalRepositoryImpl
 import dagger.Module
 import dagger.Provides
@@ -39,11 +36,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object LocalRepoModule {
-    @Provides
-    @Singleton
-    fun provideQuoteLocalRepository(quoteDAO: QuoteDAO): QuoteLocalRepository {
-        return QuoteLocalRepositoryImpl(quoteDAO)
-    }
 
     @Provides
     @Singleton

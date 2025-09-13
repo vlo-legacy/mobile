@@ -1,13 +1,11 @@
 package com.f19.domain.usecase.settings.impl
 
 import com.f19.domain.usecase.settings.SetConfigUseCase
-import com.f19.local.repository.QuoteLocalRepository
 import com.f19.local.repository.SettingLocalRepository
 import kotlinx.coroutines.flow.Flow
 
 class SetConfigUseCaseImpl(
     private val settingLocalRepository: SettingLocalRepository,
-    private val quoteLocalRepository: QuoteLocalRepository
 ) : SetConfigUseCase {
     override suspend fun toggleTheme() {
         settingLocalRepository.toggleThemeMode()
@@ -23,7 +21,6 @@ class SetConfigUseCaseImpl(
 
     override suspend fun clearCache() {
         settingLocalRepository.clearCache()
-        quoteLocalRepository.clearCache()
     }
 
     override suspend fun toggleShowPermission(status: Boolean) {
