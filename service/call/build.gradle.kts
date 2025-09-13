@@ -92,6 +92,8 @@ dependencies {
     implementation(libs.androidx.work)
     implementation(libs.androidx.hilt.work)
 
+    implementation(libs.zetetic.database.sqlcipher)
+
     // Internal core
     implementation(project(":core:domain"))
     implementation(project(":core:model"))

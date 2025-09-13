@@ -32,6 +32,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.gson)
+    implementation(libs.zetetic.database.sqlcipher)
 
     implementation(project(":core:model"))
 }
