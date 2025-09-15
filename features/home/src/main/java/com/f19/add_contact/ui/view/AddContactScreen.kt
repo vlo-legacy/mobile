@@ -55,7 +55,6 @@ import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
-import com.f19.block_phone_vlo.ui.event.BlockPhoneVloEvent
 import com.f19.block_phone_vlo.ui.state.CountryData
 import com.f19.block_phone_vlo.ui.view.CountryOption
 import com.f19.common.constants.NavRoute
@@ -63,7 +62,6 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.sheet.CountrySheetContent
 import com.f19.designsystem.components.sheet.SectionInfo
-import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import kotlinx.coroutines.launch
 import java.io.File
@@ -212,7 +210,7 @@ fun AddContactScreen(
                     ),
                     itemContent = { country, isSelected, onClick ->
                         CountryOption(
-                            imageUrl = "${BackEndProfileAvaUrl}${country.imageUrl}",
+                            imageUrl = country.imageUrl,
                             countryName = "${country.name} (${country.code})",
                             isSelected = isSelected,
                             onClick = {
@@ -886,7 +884,7 @@ fun PhoneNumberTextField(
             ) {
                 coil3.compose.AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data("${BackEndProfileAvaUrl}${countryFlagRes}") // Hoặc .png
+                        .data(countryFlagRes)
                         .crossfade(true)
                         .build(),
                     contentDescription = "Cờ quốc gia",

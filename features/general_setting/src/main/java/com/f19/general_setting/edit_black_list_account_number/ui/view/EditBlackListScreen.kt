@@ -56,7 +56,6 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.FTextField
-import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.general_setting.edit_black_list_account_number.ui.event.EditBlackListEvent
 import com.f19.general_setting.edit_black_list_account_number.ui.viewmodel.EditBlackListViewModel
@@ -237,7 +236,7 @@ fun BankDropdown(
                 {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("${BackEndProfileAvaUrl}${bank.imageUrl}")
+                            .data(bank.imageUrl)
                             .crossfade(true)
                             .build(),
                         contentDescription = "Logo ngân hàng ${bank.name}",
@@ -296,7 +295,7 @@ fun BankDropdown(
                                 ) {
                                     AsyncImage(
                                         model = ImageRequest.Builder(LocalContext.current)
-                                            .data("${BackEndProfileAvaUrl}${bank.imageUrl}")
+                                            .data(bank.imageUrl)
                                             .crossfade(true)
                                             .build(),
                                         contentDescription = "Logo ngân hàng ${bank.name}",

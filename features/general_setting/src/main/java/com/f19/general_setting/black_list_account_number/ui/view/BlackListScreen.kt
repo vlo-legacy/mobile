@@ -81,13 +81,11 @@ import com.f19.designsystem.components.MaxWidthColumn
 import com.f19.designsystem.components.MaxWidthRow
 import com.f19.designsystem.components.encode.encodeUrl
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.black_list_account_number.ui.event.BlackListEvent
 import com.f19.general_setting.black_list_account_number.ui.viewmodel.BlackListViewModel
 import com.f19.model.response.AccountBlockedDomain
 import com.f19.resource.R
-import com.google.accompanist.swiperefresh.SwipeRefresh
 import com.google.accompanist.swiperefresh.rememberSwipeRefreshState
 import fzPoppins
 import kotlin.math.roundToInt
@@ -453,7 +451,7 @@ fun CustomSwipeToDismissItem(
                 ) {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("${BackEndProfileAvaUrl}${account.bankImageUrl}")
+                            .data(account.bankImageUrl)
                             .crossfade(true)
                             .build(),
                         contentDescription = "Cờ quốc gia",
