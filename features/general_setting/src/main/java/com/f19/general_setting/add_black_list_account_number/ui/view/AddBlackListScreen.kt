@@ -54,20 +54,16 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.textfield.FTextField
-import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.general_setting.add_black_list_account_number.ui.event.AddBlackListEvent
 import com.f19.general_setting.add_black_list_account_number.ui.viewmodel.AddBlackListViewModel
 import com.f19.l10n.R
-import com.f19.model.response.BankInfo
 import com.f19.model.response.BankInfoDomainEntity
 import fzPoppins
 
@@ -255,7 +251,7 @@ fun BankDropdown(
                 {
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
-                            .data("${BackEndProfileAvaUrl}${bank?.imageUrl}")
+                            .data(bank?.imageUrl)
                             .crossfade(true)
                             .build(),
                         contentDescription = "Logo ngân hàng ${bank?.name}",
@@ -314,7 +310,7 @@ fun BankDropdown(
                                 ) {
                                     AsyncImage(
                                         model = ImageRequest.Builder(LocalContext.current)
-                                            .data("${BackEndProfileAvaUrl}${bank.imageUrl}")
+                                            .data(bank.imageUrl)
                                             .crossfade(true)
                                             .build(),
                                         contentDescription = "Logo ngân hàng ${bank.name}",

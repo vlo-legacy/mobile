@@ -106,16 +106,13 @@ import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.textfield.LTextField
-import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
 import com.f19.general_setting.profile.ui.viewmodel.MyProfileViewModel
 import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
 import com.f19.local.key.AppKey
-import com.f19.model.response.SocialMediaItem
 import com.f19.model.response.SocialMediaItemDomainEntity
-import com.f19.model.response.SocialNetwork
 import com.f19.model.response.SocialNetworkDomainEntity
 import com.f19.resource.R
 import com.yalantis.ucrop.UCrop

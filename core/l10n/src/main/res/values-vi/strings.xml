@@ -70,7 +70,7 @@
     <string name="gs_volume_ringtone">Âm lương &amp; Nhạc chuông</string>
     <string name="gs_contact_request">Yêu cầu liên lạc</string>
     <string name="gs_who_is_looking">Ai đang tìm kiếm tôi</string>
-    <string name="gs_blacklist_management">Quản lý danh sách đen STK</string>
+    <string name="gs_blacklist_management">Danh sách đen STK</string>
     <string name="gs_lang">Ngôn ngữ</string>
     <string name="gs_user_manual">Hướng dẫn sử dụng VLO</string>
     <string name="gs_contact_support">Liên hệ hỗ trợ</string>

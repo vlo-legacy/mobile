@@ -72,13 +72,9 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
-import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.call_ui_handle.view.CallUiHandle
-import com.f19.designsystem.components.textfield.SearchMenuAction
 import com.f19.designsystem.components.textfield.SearchMenuItem
-import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
-import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.typeCode
 import com.f19.view_profile.ui.view.components.CallHistorySection
@@ -86,7 +82,6 @@ import com.f19.view_profile.ui.view.components.DetailItem
 import com.f19.view_profile.ui.view.components.ProfileActionButton
 import com.f19.view_profile.ui.view.components.RemoveSpamDialog
 import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
-import androidx.compose.ui.graphics.ColorFilter
 import com.f19.call.extensions.orDots
 import fzPoppins
 

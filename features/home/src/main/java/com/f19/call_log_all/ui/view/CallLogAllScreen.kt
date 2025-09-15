@@ -9,10 +9,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-//import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -36,11 +33,9 @@ import com.f19.local.model.CallType
 import java.util.*
 import androidx.compose.material3.Icon
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.DpOffset
 import coil.request.ImageRequest
 import com.f19.call_log_all.ui.state.CallLogAllScreenState
 import com.f19.designsystem.components.textfield.SearchMenuItem
-import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

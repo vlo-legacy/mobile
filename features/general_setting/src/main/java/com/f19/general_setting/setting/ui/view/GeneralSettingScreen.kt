@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -27,14 +26,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
-import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.common.extensions.getFirstCharacterCapitalized
-import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
 import com.f19.general_setting.setting.ui.view.widget.SettingItem
-import com.f19.general_setting.setting.ui.view.widget.SettingItemContactRequest
 import com.f19.general_setting.setting.ui.viewmodel.GeneralSettingViewModel
 import com.f19.resource.R
 import fzPoppins

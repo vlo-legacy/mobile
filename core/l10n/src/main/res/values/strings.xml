@@ -69,7 +69,7 @@
     <string name="gs_volume_ringtone">Volume and Ringtone</string>
     <string name="gs_contact_request">Contact request</string>
     <string name="gs_who_is_looking">Who is looking for me</string>
-    <string name="gs_blacklist_management">STK blacklist management</string>
+    <string name="gs_blacklist_management">Bank account blacklist</string>
     <string name="gs_lang">Language</string>
     <string name="gs_user_manual">"User manual VLO "</string>
     <string name="gs_contact_support">Contact support</string>
