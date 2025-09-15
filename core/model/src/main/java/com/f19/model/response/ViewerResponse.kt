@@ -58,7 +58,6 @@ data class ViewerItemDomainEntity(
     val userId: String = "",
     val phone: String = "",
     val name: String = "",
-    val viewedAt: String = "",
     val timestamp: String = ""
 )
 
@@ -86,7 +85,6 @@ fun Viewer.toDomainEntity(): ViewerItemDomainEntity {
         userId = this.userId ?: "",
         phone = this.phone ?: "",
         name = this.name ?: "",
-        viewedAt = this.viewedAt ?: "",
-        timestamp = this.timestamp ?: ""
+        timestamp = this.viewedAt ?: this.timestamp ?: ""
     )
 }

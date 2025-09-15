@@ -4,6 +4,8 @@ import android.content.Context
 import android.provider.Telephony
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.helpers.ContactsHelper
@@ -12,6 +14,7 @@ import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.contacts.Contact
 import com.f19.chat.search_message.state.MessageSearchResult
 import com.f19.chat.search_message.state.SearchMatchType
+import com.f19.domain.usecase.search.SearchSmsUseCase
 import com.f19.domain.usecase.search.impl.DeleteSearchHistoryUseCase
 import com.f19.domain.usecase.search.impl.GetSearchHistoriesUseCase
 import com.f19.domain.usecase.search.impl.SearchAllUseCase
@@ -24,6 +27,7 @@ import com.f19.local.key.AppKey
 import com.f19.model.common.ReachLimitException
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
+import com.f19.model.message.ConversationDomainEntity
 import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchBusinessTaxRequest
 import com.f19.model.request.SearchHistoryRequest
@@ -36,19 +40,30 @@ import com.f19.search_screen.ui.state.Seg
 import com.google.android.gms.common.api.ApiException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 import javax.inject.Inject
 
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class SearchScreenViewModel @Inject constructor(
     private val searchAllUseCase: SearchAllUseCase,
     private val searchPhoneUseCase: SearchPhoneUseCase,
+    private val searchSmsUseCase: SearchSmsUseCase,
     private val searchBankAccountUseCase: SearchBankAccountUseCase,
     private val searchPersonalTaxUseCase: SearchPersonalTaxUseCase,
     private val searchBusinessTaxUseCase: SearchBusinessTaxUseCase,
@@ -60,6 +75,19 @@ class SearchScreenViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(SearchScreenState())
     val state = _uiState.asStateFlow()
+
+    val paginatedThread: Flow<PagingData<ConversationDomainEntity>> =
+        state
+            .filterNotNull()
+            .debounce(SEARCH_TEXT_INPUT_DEBOUNCE)
+            .map { it.searchQuery.trim() }
+            .distinctUntilChanged()
+            .flatMapLatest {
+                if (it.isBlank()) flow { emit(PagingData.empty()) }
+                else {
+                    searchSmsUseCase.searchSmsPaginated(it)
+                }
+            }.cachedIn(viewModelScope)
 
     init {
         initializeTaxSearchVisibility()
@@ -73,13 +101,6 @@ class SearchScreenViewModel @Inject constructor(
         val showTaxOptions = countryCode == "VN"
 
         _uiState.update { it.copy(showTaxSearchOptions = showTaxOptions) }
-    }
-
-    private fun isRateLimitError(throwable: Throwable): Boolean {
-        return when (throwable) {
-            is ApiException -> throwable.statusCode == 429
-            else -> false
-        }
     }
 
     fun getSearchHistories() {
@@ -379,14 +400,11 @@ class SearchScreenViewModel @Inject constructor(
                         searchBankAccountResults = emptyList(), // Xóa kết quả STK cũ
                         searchPersonalTaxResults = emptyList(), // Xóa kết quả MST cá nhân cũ
                         searchBusinessTaxResults = emptyList(), // Xóa kết quả MST doanh nghiệp cũ
-                        searchMessageResults = emptyList(), // Xóa kết quả tin nhắn cũ
                         searchHotlineResults = emptyList() // Xóa kết quả hotline cũ
                     )
                 }
                 if (_uiState.value.selectedSegment == Seg.PHONE_NUMBER) {
                     getMatchingContacts(event.query)
-                } else if (_uiState.value.selectedSegment == Seg.SMS) {
-                    searchMessagesInDatabase(event.query)
                 } else if (_uiState.value.selectedSegment == Seg.ALL) {
                     searchAllOptimized()
                 }
@@ -409,7 +427,7 @@ class SearchScreenViewModel @Inject constructor(
             }
 
             is SearchScreenEvent.OnSearchSMS -> {
-                searchMessagesInDatabase(_uiState.value.searchQuery)
+                // Auto handled by Paging3 and observer pattern
             }
 
             is SearchScreenEvent.OnSearchHotline -> {
@@ -715,55 +733,6 @@ class SearchScreenViewModel @Inject constructor(
         }
     }
 
-    private fun searchMessagesInDatabase(query: String) {
-        if (query.isBlank()) {
-            _uiState.update { it.copy(searchMessageResults = emptyList()) }
-            return
-        }
-
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-
-            try {
-                val results = mutableListOf<MessageSearchResult>()
-                val cleanedQuery = query.trim().lowercase()
-
-                // 1. Tìm kiếm theo nội dung tin nhắn
-                val messageResults = searchByMessageContent(cleanedQuery)
-                results.addAll(messageResults)
-
-                // 2. Tìm kiếm theo tên liên hệ (chỉ lấy tin nhắn mới nhất của mỗi liên hệ)
-                val contactNameResults = searchByContactName(cleanedQuery)
-                results.addAll(contactNameResults)
-
-                // 3. Tìm kiếm theo số điện thoại (chỉ lấy tin nhắn mới nhất của mỗi số)
-                val phoneNumberResults = searchByPhoneNumber(cleanedQuery)
-                results.addAll(phoneNumberResults)
-
-                // Loại bỏ trùng lặp và sắp xếp theo thời gian
-                val finalResults = results.distinctBy { it.messageId }
-                    .sortedByDescending { it.timestamp }
-                    .take(100) // Giới hạn 100 kết quả
-
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        searchMessageResults = finalResults,
-                        errorMessage = null
-                    )
-                }
-            } catch (error: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        searchMessageResults = emptyList(),
-                        errorMessage = error.message ?: "Đã xảy ra lỗi khi tìm kiếm tin nhắn"
-                    )
-                }
-            }
-        }
-    }
-
     private fun findContactNameByPhoneNumber(phoneNumber: String): String? {
         val cleanedQuery =
             phoneNumber.replace(" ", "").replace("-", "").replace("(", "").replace(")", "")
@@ -1013,7 +982,6 @@ class SearchScreenViewModel @Inject constructor(
 
     private data class SearchAllResultsOffline(
         val matchingContacts: Result<List<Contact>>,
-        val messageResult: Result<List<MessageSearchResult>>,
     )
 
     private fun searchAllVloOptimized() {
@@ -1074,11 +1042,9 @@ class SearchScreenViewModel @Inject constructor(
             try {
                 val results = coroutineScope {
                     val phoneDeferred = async { getMatchingContactsAsync() }
-                    val messageDeferred = async { searchMessagesInDatabaseAsync(currentState.searchQuery) }
 
                     SearchAllResultsOffline(
                         matchingContacts = phoneDeferred.await(),
-                        messageResult = messageDeferred.await(),
                     )
                 }
 
@@ -1086,7 +1052,6 @@ class SearchScreenViewModel @Inject constructor(
                     it.copy(
                         isLoading = false,
                         matchingContacts = results.matchingContacts.getOrNull() ?: emptyList(),
-                        searchMessageResults = results.messageResult.getOrNull() ?: emptyList(),
                         errorMessage = null
                     )
                 }
@@ -1145,102 +1110,6 @@ class SearchScreenViewModel @Inject constructor(
         }
     }
 
-    private suspend fun searchMessagesInDatabaseAsync(query: String): Result<List<MessageSearchResult>> {
-        return try {
-            val results = mutableListOf<Pair<MessageSearchResult, Int>>()
-            val cleanedQuery = query.lowercase()
-
-            val cursor = context.contentResolver.query(
-                Telephony.Sms.CONTENT_URI,
-                arrayOf(
-                    Telephony.Sms._ID,
-                    Telephony.Sms.ADDRESS,
-                    Telephony.Sms.BODY,
-                    Telephony.Sms.DATE,
-                    Telephony.Sms.THREAD_ID,
-                    Telephony.Sms.TYPE
-                ),
-                "${Telephony.Sms.BODY} LIKE ? OR ${Telephony.Sms.ADDRESS} LIKE ?",
-                arrayOf("%$query%", "%$query%"),
-                "${Telephony.Sms.DATE} DESC LIMIT 50"
-            )
-
-            cursor?.use { c ->
-                val idIndex = c.getColumnIndex(Telephony.Sms._ID)
-                val bodyIndex = c.getColumnIndex(Telephony.Sms.BODY)
-                val addressIndex = c.getColumnIndex(Telephony.Sms.ADDRESS)
-                val dateIndex = c.getColumnIndex(Telephony.Sms.DATE)
-                val threadIdIndex = c.getColumnIndex(Telephony.Sms.THREAD_ID)
-                val typeIndex = c.getColumnIndex(Telephony.Sms.TYPE)
-
-                // Kiểm tra các index hợp lệ
-                if (idIndex >= 0 && bodyIndex >= 0 && addressIndex >= 0 &&
-                    dateIndex >= 0 && threadIdIndex >= 0 && typeIndex >= 0
-                ) {
-
-                    while (c.moveToNext()) {
-                        val messageId = c.getLong(idIndex).toString()
-                        val body = c.getString(bodyIndex) ?: ""
-                        val address = c.getString(addressIndex) ?: ""
-                        val date = c.getLong(dateIndex)
-                        val threadId = c.getLong(threadIdIndex)
-                        val type = c.getInt(typeIndex)
-
-                        // Tính điểm khớp cho nội dung tin nhắn
-                        val bodyLower = body.lowercase()
-                        val contentScore = when {
-                            bodyLower.startsWith(cleanedQuery) -> 4 // Khớp từ đầu nội dung - ưu tiên cao nhất
-                            bodyLower.contains(" $cleanedQuery ") -> 3 // Khớp từ hoàn chỉnh trong nội dung
-                            bodyLower.contains(" $cleanedQuery") || bodyLower.contains("$cleanedQuery ") -> 2 // Khớp từ đầu/cuối từ
-                            bodyLower.contains(cleanedQuery) -> 1 // Khớp bất kỳ đâu trong nội dung
-                            else -> 0
-                        }
-
-                        // Tính điểm khớp cho số điện thoại
-                        val phoneScore = when {
-                            address.replace(" ", "").replace("-", "").contains(cleanedQuery.replace(" ", "")) -> 2
-                            else -> 0
-                        }
-
-                        val totalScore = contentScore + phoneScore
-
-                        if (totalScore > 0) {
-                            val searchMatchType = when {
-                                contentScore > phoneScore -> SearchMatchType.MESSAGE_CONTENT
-                                phoneScore > 0 -> SearchMatchType.PHONE_NUMBER
-                                else -> SearchMatchType.MESSAGE_CONTENT
-                            }
-
-                            val messageResult = MessageSearchResult(
-                                messageId = messageId,
-                                messageBody = body,
-                                phoneNumber = address,
-                                contactName = null, // Có thể lookup từ contacts sau
-                                timestamp = date,
-                                threadId = threadId,
-                                isSent = type == Telephony.Sms.MESSAGE_TYPE_SENT,
-                                searchMatchType = searchMatchType
-                            )
-
-                            results.add(Pair(messageResult, totalScore))
-                        }
-                    }
-                }
-            }
-
-            // Sắp xếp theo điểm khớp giảm dần, sau đó theo thời gian mới nhất, và lấy 5 kết quả đầu tiên
-            val sortedResults = results
-                .sortedWith(compareByDescending<Pair<MessageSearchResult, Int>> { it.second }
-                    .thenByDescending { it.first.timestamp })
-                .take(5)
-                .map { it.first }
-
-            Result.success(sortedResults)
-        } catch (e: Exception) {
-            Result.failure(e)
-        }
-    }
-
     fun deleteAllSearchHistories() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
@@ -1268,5 +1137,9 @@ class SearchScreenViewModel @Inject constructor(
                     }
                 }
         }
+    }
+
+    companion object {
+        private const val SEARCH_TEXT_INPUT_DEBOUNCE = 300L
     }
 }

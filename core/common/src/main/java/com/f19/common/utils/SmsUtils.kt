@@ -1,15 +1,24 @@
 package com.f19.common.utils
 
+import android.Manifest
 import android.content.ContentValues
 import android.content.Context
+import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Telephony
 import android.util.Log
+import androidx.core.content.ContextCompat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 object SmsUtils {
-    
+
+    fun hasReadSmsPermission(context: Context): Boolean {
+        return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_SMS) ==
+                PackageManager.PERMISSION_GRANTED
+    }
+
+
     /**
      * Kiểm tra xem app có phải là SMS mặc định không
      */
@@ -22,14 +31,12 @@ object SmsUtils {
             defaultSmsPackage == context.packageName
         }
     }
-    
     /**
      * Đánh dấu tin nhắn SMS và MMS đã đọc cho một thread
      */
     suspend fun markMessagesAsRead(context: Context, threadId: Long): Boolean {
         return withContext(Dispatchers.IO) {
             try {
-                // Kiểm tra xem app có phải là SMS mặc định không
                 if (!isDefaultSmsApp(context)) {
                     Log.d("SmsUtils", "App không phải SMS mặc định, không thể đánh dấu tin nhắn đã đọc")
                     return@withContext false

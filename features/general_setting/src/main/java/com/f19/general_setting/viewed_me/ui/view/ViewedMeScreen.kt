@@ -177,7 +177,7 @@ fun ViewedMeScreen(
                     ) {
                         items(
                             count = viewedMePaginated.itemCount,
-                            key = viewedMePaginated.itemKey { it.userId + (it.viewedAt ?: it.timestamp) }
+                            key = viewedMePaginated.itemKey { it.userId + (it.timestamp) }
                         ) {
                             viewedMePaginated[it]?.let { user ->
                                 ViewedUserItem(
@@ -394,14 +394,14 @@ fun ViewedUserItem(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = user.name ?: user.phone ?: "Unknown",
+                text = user.name.ifBlank { user.phone.ifBlank { "Unknown" } },
                 fontSize = 16.sp,
                 lineHeight = 24.sp,
                 fontWeight = FontWeight(500),
                 color = Color(0xFF131313)
             )
             Text(
-                text = formatDateTime(context, user.viewedAt ?: user.timestamp),
+                text = formatDateTime(context, user.timestamp),
                 style = TextStyle(
                     fontSize = 12.sp,
                     lineHeight = 16.sp,

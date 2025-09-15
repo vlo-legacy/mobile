@@ -21,7 +21,6 @@ data class SearchScreenState(
     val searchBankAccountResults: List<SearchBankAccountDomainEntity.BankAccountInfoDomainEntity> = emptyList(),
     val searchPersonalTaxResults: List<PersonalTaxInfoDomainEntity> = emptyList(),
     val searchBusinessTaxResults: List<BusinessTaxInfoDomainEntity> = emptyList(),
-    val searchMessageResults: List<MessageSearchResult> = emptyList(),
     val searchHotlineResults: List<SearchHotlineDomainEntity.HotlineInfoDomainEntity> = emptyList(),
 
     val errorMessage: String? = null,

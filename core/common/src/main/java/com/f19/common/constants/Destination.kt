@@ -2,6 +2,7 @@ package com.f19.common.constants
 
 import androidx.navigation.NavType
 import androidx.navigation.navArgument
+import kotlinx.serialization.Serializable
 
 sealed class Destination(val path: String) : BaseDestination(path) {
 
@@ -54,6 +55,26 @@ sealed class Destination(val path: String) : BaseDestination(path) {
             }
         )
     }
+
+    @Serializable
+    data object MessageScreen
+
+    @Serializable
+    data object SearchMessageScreenV2
+
+    @Serializable
+    data object MessageCollection
+
+    @Serializable
+    data object MessageCreate
+
+    @Serializable
+    data class MessageDetail(
+        val threadId: Long,
+        val contactName: String?,
+        val contactAddress: String,
+    )
+
     data object Contacts : Destination(path = "contacts"){}
     data object Account : Destination(path = "account"){}
     data object Setting : Destination(path = "setting"){}
@@ -127,4 +148,5 @@ sealed class Destination(val path: String) : BaseDestination(path) {
     data object FilteredCallList : Destination(path = "filtered_call_list"){
         const val page = "page"
     }
+
 }

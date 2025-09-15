@@ -1,14 +1,20 @@
 package com.f19.common.utils
 
+import android.Manifest
+import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Telephony
 import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
-import android.app.role.RoleManager
 
-// Hàm tái sử dụng để yêu cầu quyền SMS mặc định
+fun requestReadSmsPermission(
+    launcher: ActivityResultLauncher<String>,
+) {
+    launcher.launch(Manifest.permission.READ_SMS)
+}
+
 fun requestDefaultSmsRole(
     context: Context,
     launcher: ActivityResultLauncher<Intent>,

@@ -176,11 +176,16 @@ fun SearchPhoneDetailScreen(
                             {
                                 val currentPhoneNumber =
                                     uiState.dataViewProfile?.phoneNumber ?: "..."
+                                val contactName = uiState.dataViewProfile?.name
                                 // Sử dụng callback pattern để điều hướng
                                 viewModel.navigateToConversationWithCallback(
                                     phoneNumber = currentPhoneNumber,
                                     onSuccess = { threadId ->
-                                        navController.navigate("message/$threadId")
+                                        navController.navigate(Destination.MessageDetail(
+                                            threadId = threadId,
+                                            contactName = contactName,
+                                            contactAddress = currentPhoneNumber
+                                        ))
                                     },
                                     onError = { errorMessage ->
                                         // TODO: Hiển thị toast hoặc snackbar với error message

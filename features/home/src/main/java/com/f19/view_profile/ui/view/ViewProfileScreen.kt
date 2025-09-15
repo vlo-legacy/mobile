@@ -83,6 +83,7 @@ import com.f19.view_profile.ui.view.components.ProfileActionButton
 import com.f19.view_profile.ui.view.components.RemoveSpamDialog
 import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
 import com.f19.call.extensions.orDots
+import com.f19.message.presentation.chat.MessageDetailScreen
 import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -528,11 +529,22 @@ fun ViewProfileScreen(
                                                 val currentPhoneNumber =
                                                     state.dataViewProfile?.phoneNumber
                                                         ?: phoneNumber
+                                                val contactName =
+                                                    state.dataViewProfile?.name
                                                 // Sử dụng callback pattern để điều hướng
                                                 viewModel.navigateToConversationWithCallback(
-                                                    phoneNumber = currentPhoneNumber,
+                                                    phoneNumber = phoneNumber,
                                                     onSuccess = { threadId ->
-                                                        navController.navigate("message/$threadId")
+                                                        navController.navigate(Destination.MessageDetail(
+                                                            threadId = threadId,
+                                                            contactAddress = phoneNumber,
+                                                            contactName = contactName
+                                                        )){
+                                                            popUpTo<Destination.MessageDetail>{
+                                                                inclusive = true
+                                                            }
+                                                            launchSingleTop = true
+                                                        }
                                                     },
                                                     onError = { errorMessage ->
                                                         // TODO: Hiển thị toast hoặc snackbar với error message

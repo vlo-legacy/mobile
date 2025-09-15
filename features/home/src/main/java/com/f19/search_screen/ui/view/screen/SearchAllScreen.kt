@@ -18,7 +18,10 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -36,9 +40,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.f19.designsystem.extensions.outsideClickHideKeyboard
+import androidx.paging.compose.LazyPagingItems
+import com.f19.designsystem.components.rememberDerivedState
+import com.f19.model.message.ConversationDomainEntity
 import com.f19.model.response.SearchHistoryItem
 import com.f19.resource.R
+import com.f19.l10n.R as stringR
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.ContactCard
@@ -49,23 +56,28 @@ import com.f19.search_screen.ui.view.component.TaxCodeBusinessCard
 import com.f19.search_screen.ui.view.component.TaxCodeCard
 import fzPoppins
 
-
 @Composable
 fun SearchAllScreen(
     state: SearchScreenState,
+    paginatedConversation: LazyPagingItems<ConversationDomainEntity>,
     onDetailProfile: (SearchDetailInfo?) -> Unit,
     onDetailHotline: (SearchDetailInfo?) -> Unit = {},
     onDetailBank: (SearchDetailInfo?) -> Unit = {},
     onTaxPersonalHistoryDetail: (SearchHistoryItem?) -> Unit = {},
     onTaxBusinessHistoryDetail: (SearchHistoryItem?) -> Unit = {},
-    onDetailToViewProfile: (String) -> Unit,
-    onDetailSms: (Long) -> Unit = {},
+    onDetailToViewProfile: (String, String) -> Unit,
+    navigateToChatScreen: (ConversationDomainEntity) -> Unit,
+    onClickviewMoreSearchSmsResult: () -> Unit,
     onDetailTaxPersonal: (SearchDetailInfo?) -> Unit = {},
     onDetailTaxBusiness: (SearchDetailInfo?) -> Unit = {},
     onSearchVlo: () -> Unit,
     onDeleteHistoryClick: () -> Unit,
 ) {
     val keyboardManager = LocalSoftwareKeyboardController.current
+    val topConversationSearchResult = rememberDerivedState {
+        paginatedConversation.itemSnapshotList.take(3).filterNotNull()
+    }
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -284,7 +296,7 @@ fun SearchAllScreen(
                                 .height(56.dp)
                                 .clip(RoundedCornerShape(100.dp))
                                 .background(Color(0xFFD0FECF))
-                                .clickable{
+                                .clickable {
                                     keyboardManager?.hide()
                                     onSearchVlo()
                                 }
@@ -333,25 +345,32 @@ fun SearchAllScreen(
                         ) { contact ->
                             ContactCard(
                                 contact = contact,
-                                onDetailToViewProfile = { phone -> onDetailToViewProfile(phone) },
+                                onDetailToViewProfile = { phone, contactId -> onDetailToViewProfile(phone, contactId) },
                                 state.searchQuery
                             )
                         }
                     }
 
                     // ===== SMS =====
-                    if (state.searchMessageResults.isNotEmpty()) {
+                    if (paginatedConversation.itemCount > 0) {
                         sectionHeader("SMS")
-                        items(
-                            items = state.searchMessageResults,
-                            key = { "sms_${it.messageId}_${it.threadId}" }
-                        ) { result ->
+                        itemsIndexed(
+                            items = topConversationSearchResult.value,
+                            key = { _, it -> "sms_${it.threadId}" }
+                        ) { index, result ->
                             MessageSearchResultItem(
                                 result = result,
+                                shouldShowDivider = topConversationSearchResult.value.size > 1 && index != 0,
                                 searchQuery = state.searchQuery,
-                                onItemClick = { onDetailSms(result.threadId) }
+                                onItemClick = {
+                                    navigateToChatScreen(result)
+                                }
                             )
                         }
+                        if (paginatedConversation.itemCount > 3)
+                            item {
+                                ViewMoreButton(onClick = onClickviewMoreSearchSmsResult)
+                            }
                     }
 
                     if (state.searchPhoneResults.isNotEmpty()) {
@@ -452,5 +471,25 @@ private fun LazyListScope.sectionHeader(title: String) {
             ),
         )
         Spacer(Modifier.height(6.dp))
+    }
+}
+
+@Composable
+private fun ViewMoreButton(onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        shape = RoundedCornerShape(100.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color(0x0D000000),
+            contentColor = Color(0xFF24A85D)
+        ),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = stringResource(stringR.string.searchScreen_searchAll_viewMore),
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight.Medium,
+        )
     }
 }

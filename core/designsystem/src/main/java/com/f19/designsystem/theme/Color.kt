@@ -299,6 +299,8 @@ val surfaceContainerDark       = Color(0xFF1E2C33)
 val surfaceContainerHighDark   = Color(0xFF232D36)
 val surfaceContainerHighestDark= Color(0xFF26353B)
 
+val smsPermissionCardBorder = Color(0xFFF68511)
+
 
 
 

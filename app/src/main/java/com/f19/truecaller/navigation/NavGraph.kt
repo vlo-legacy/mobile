@@ -14,17 +14,17 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.navigation
 import com.f19.add_contact.navigation.addContact
+import com.f19.add_favorite_contact.navigation.addFavoriteContact
 import com.f19.auth.check_otp_screen.navigation.otpCheck
 import com.f19.auth.check_phone.navigation.checkPhone
 import com.f19.auth.create_name_screen.navigation.createName
 import com.f19.auth.send_message_screen.navigation.sendMessage
-import com.f19.add_favorite_contact.navigation.addFavoriteContact
 import com.f19.block_phone_vlo.navigation.blockPhoneVlo
 import com.f19.call_log_all.navigation.callLogAll
-import com.f19.chat.enter_password_mesage.navigation.enterPasswordMessage
+import com.f19.chat.change_password_mesage.navigation.changePasswordMessage
 import com.f19.chat.create_message.navigation.createMessage
 import com.f19.chat.create_password_mesage.navigation.createPasswordMessage
-import com.f19.chat.change_password_mesage.navigation.changePasswordMessage
+import com.f19.chat.enter_password_mesage.navigation.enterPasswordMessage
 import com.f19.chat.list_message_spam.navigation.listMessageSpam
 import com.f19.chat.message.navigation.message
 import com.f19.chat.message_archive.navigation.messageArchive
@@ -57,6 +57,7 @@ import com.f19.general_setting.terms_of_service.navigation.termsOfService
 import com.f19.general_setting.user_guide.navigation.userGuide
 import com.f19.general_setting.viewed_me.navigation.viewedMe
 import com.f19.home_container.navigation.homeContainer
+import com.f19.message.navigation.messageGraph
 import com.f19.report_phone.navigation.reportPhone
 import com.f19.report_phone_log.navigation.reportPhoneLog
 import com.f19.search_bank_account_detail.navigation.searchBankAccountDetail
@@ -65,9 +66,8 @@ import com.f19.search_hotline_detail.navigation.searchHotlineDetail
 import com.f19.search_personal_tax_identification_detail.navigation.searchPersonalTaxIdentificationDetail
 import com.f19.search_phone_detail.navigation.searchPhoneDetail
 import com.f19.search_screen.navigation.search
-import com.f19.view_profile.navigation.viewProfile
-
 import com.f19.truecaller.viewmodel.MainViewModel
+import com.f19.view_profile.navigation.viewProfile
 
 
 @RequiresApi(Build.VERSION_CODES.Q)
@@ -82,7 +82,6 @@ fun NavGraph(
     val authState = mainViewModel.authState.collectAsState().value
     val shouldLogout = mainViewModel.shouldLogout.collectAsState().value
     
-    // Handle force logout (khi API trả về 401)
     LaunchedEffect(shouldLogout) {
         if (shouldLogout) {
             navHostController.navigate(NavRoute.AuthRoute.route) {
@@ -92,7 +91,6 @@ fun NavGraph(
         }
     }
 
-    // Hiển thị loading chỉ khi chưa xác định được authState
     if (authState == null) {
         Box(
             modifier = modifier.fillMaxSize(),
@@ -103,7 +101,6 @@ fun NavGraph(
         return
     }
 
-    // Xác định startDestination dựa trên authState
     val startDestination = when (authState) {
         MainViewModel.AuthState.AUTHENTICATED -> NavRoute.HomeRoute.route
         MainViewModel.AuthState.UNAUTHENTICATED -> NavRoute.AuthRoute.route
@@ -171,6 +168,7 @@ fun NavGraph(
             startDestination = Destination.Message.path,
             route = NavRoute.Message.route
         ) {
+            messageGraph(navController = navHostController)
             message(navController = navHostController)
             messageSetting(navController = navHostController)
             messageArchive(navController = navHostController)
