@@ -34,17 +34,17 @@ val Context.groupsDB: GroupsDao get() = ContactsDatabase.getInstance(application
 //db danh sách số chặn của vlo
 val Context.blockContactDB: BlockContactDAO get() = BlockContactDatabase.getInstance(applicationContext, baseConfig.blockStatusVlo ?: "OFF").BlockContactDAO()
 //db số chặn user tự thêm
-val Context.contactVloBlockDB: ContactVloBlockDAO get() = ContactVloBlockDatabase.getInstance(applicationContext).contactVloBlockDAO()
+val Context.contactVloBlockDB: ContactVloBlockDAO get() = ContactVloBlockDatabase.getInstance(applicationContext,getSharedPrefs()).contactVloBlockDAO()
 //db chặn theo seri vs chặn vs đầu số, đuôi số, có chứa kí tự
-val Context.blockBySerialDB: BlockBySerialDAO get() = BlockBySerialDatabase.getInstance(applicationContext).blockBySerialDAO()
+val Context.blockBySerialDB: BlockBySerialDAO get() = BlockBySerialDatabase.getInstance(applicationContext,getSharedPrefs()).blockBySerialDAO()
 // db chặn quốc gia
-val Context.blockByCountryDB: BlockByCountryDAO get() = BlockByCountryDatabase.getInstance(applicationContext).blockByCountryDAO()
+val Context.blockByCountryDB: BlockByCountryDAO get() = BlockByCountryDatabase.getInstance(applicationContext,getSharedPrefs()).blockByCountryDAO()
 // db so yeu thich
 val Context.favouriteLocalDB: FavoriteContactDAO get() = FavoriteContactDatabase.getInstance(applicationContext,getSharedPrefs()).favoriteContactDAO()
 // db cache data từ API
 val Context.apiPhoneCacheDB: ApiPhoneCacheDAO get() = ApiPhoneCacheDatabase.getInstance(applicationContext).apiPhoneCacheDAO()
 // db Profile data
-val Context.profileDB: ProfileDao get() = ProfileDatabase.getInstance(applicationContext).profileDao()
+val Context.profileDB: ProfileDao get() = ProfileDatabase.getInstance(applicationContext,getSharedPrefs()).profileDao()
 // db UserSettingVlo
 val Context.userSettingVlo: UserSettingDAO get() = UserSettingDatabase.getInstance(applicationContext,getSharedPrefs()).userSettingDao()
 fun Context.getAllContactSources(): ArrayList<ContactSource> {

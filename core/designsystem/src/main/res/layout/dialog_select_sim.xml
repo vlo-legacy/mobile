@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/select_sim_holder"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <com.f19.designsystem.view.MyTextView
+        android:id="@+id/select_sim_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="4dp"
+        android:paddingBottom="16dp"
+        android:text="Select a SIM for this call"
+        android:textSize="14sp" />
+
+    <RadioGroup
+        android:id="@+id/select_sim_radio_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp" />
+
+    <include layout="@layout/divider" />
+
+    <RelativeLayout
+        android:id="@+id/select_sim_remember_holder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="?attr/selectableItemBackground"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
+
+        <com.f19.designsystem.view.MyAppCompatCheckbox
+            android:id="@+id/select_sim_remember"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@null"
+            android:clickable="false"
+            android:text="Always use this SIM for this number" />
+
+    </RelativeLayout>
+</LinearLayout>

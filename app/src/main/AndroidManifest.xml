@@ -184,9 +184,9 @@
             android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|keyboardHidden"
             android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
         <activity
-            android:name="com.f19.call.activity.dialer.DialerActivity"
+            android:name="com.f19.call.activity.dialpad.DialpadActivity"
             android:exported="true"
-            android:label="sssss"
+            android:label="Dialer"
             android:parentActivityName="com.f19.truecaller.MainActivity"
             android:screenOrientation="portrait"
             android:windowSoftInputMode="stateHidden">
@@ -210,6 +210,19 @@
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="tel" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.f19.call.activity.dialer.DialerActivity"
+            android:configChanges="orientation"
+            android:exported="true"
+            android:label="Dialer">
+
+            <intent-filter>
+                <action android:name="android.intent.action.CALL" />
+                <category android:name="android.intent.category.DEFAULT" />
 
                 <data android:scheme="tel" />
             </intent-filter>
@@ -257,7 +270,7 @@
         </service>
         <service
             android:name="com.f19.call.handler.SimpleCallScreeningService"
-            android:exported="false"
+            android:exported="true"
             android:permission="android.permission.BIND_SCREENING_SERVICE">
             <intent-filter>
                 <action android:name="android.telecom.CallScreeningService" />

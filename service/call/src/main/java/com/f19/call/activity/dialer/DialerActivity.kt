@@ -1,99 +1,37 @@
 package com.f19.call.activity.dialer
 
-import android.Manifest
 import android.annotation.SuppressLint
+import android.app.role.RoleManager
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
+import android.view.View
+import android.view.WindowManager
+import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.layout.Box
-import androidx.compose.ui.Modifier
-import androidx.core.content.ContextCompat
 import com.f19.call.extensions.config
 import com.f19.call.extensions.getBlockedNumbers
+import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.isDefaultDialer
 import com.f19.call.extensions.isNumberBlocked
 import com.f19.call.extensions.showErrorToast
 import com.f19.call.extensions.telecomManager
 import com.f19.call.extensions.toast
+import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.helpers.REQUEST_CODE_SET_DEFAULT_DIALER
-import com.f19.designsystem.theme.TrueCallerAppTheme
+import com.f19.call.helpers.isQPlus
+import dagger.hilt.android.AndroidEntryPoint
 
-//class DialerActivity : ComponentActivity() {
-//
-//    // Đăng ký request permission CALL_PHONE
-//    private val requestPermissionLauncher =
-//        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-//            if (granted) {
-//                // Khi user cấp quyền, thực hiện cuộc gọi
-//                performCall()
-//            } else {
-//                // Có thể show snackbar hay thông báo
-//            }
-//        }
-//
-//    private var pendingNumber: String? = null
-//
-//    override fun onCreate(savedInstanceState: Bundle?) {
-//        super.onCreate(savedInstanceState)
-//
-//        // Lấy số nếu được truyền qua Intent (tel:0123456789)
-//        pendingNumber = intent.data?.schemeSpecificPart
-//
-//        setContent {
-//            TrueCallerAppTheme {
-//                Box(modifier = Modifier.fillMaxSize()){
-//                    DialerScreen(
-//                        initialNumber = pendingNumber.orEmpty(),
-//                        onNumberChange = { pendingNumber = it },
-//                        onCallClick = { initiateCall() },
-//                        onBack = { finish() }
-//                    )
-//                }
-////                Surface(modifier = Modifier.fillMaxSize()) {
-////                    DialerScreen(
-////                        initialNumber = pendingNumber.orEmpty(),
-////                        onNumberChange = { pendingNumber = it },
-////                        onCallClick = { initiateCall() },
-////                        onBack = { finish() }
-////                    )
-////                }
-//            }
-//        }
-//    }
-//
-//    private fun initiateCall() {
-//        // Kiểm tra quyền CALL_PHONE
-//        when {
-//            ContextCompat.checkSelfPermission(
-//                this, Manifest.permission.CALL_PHONE
-//            ) == android.content.pm.PackageManager.PERMISSION_GRANTED -> {
-//                performCall()
-//            }
-//            else -> {
-//                // Yêu cầu cấp permission
-//                requestPermissionLauncher.launch(Manifest.permission.CALL_PHONE)
-//            }
-//        }
-//    }
-//
-//    private fun performCall() {
-//        pendingNumber?.takeIf { it.isNotBlank() }?.let { number ->
-//            val intent = Intent(Intent.ACTION_CALL, Uri.parse("tel:$number"))
-//            startActivity(intent)
-//        }
-//    }
-//}
-
+@AndroidEntryPoint
 class DialerActivity : ComponentActivity() {
     private var callNumber: Uri? = null
 
@@ -105,7 +43,7 @@ class DialerActivity : ComponentActivity() {
 
             // make sure Simple Dialer is the default Phone app before initiating an outgoing call
             if (!isDefaultDialer()) {
-//                launchSetDefaultDialerIntent()
+                launchSetDefaultDialerIntent()
             } else {
                 initOutgoingCall()
             }
@@ -141,25 +79,49 @@ class DialerActivity : ComponentActivity() {
         }
     }
 
+    @SuppressLint("InlinedApi")
+    protected fun launchSetDefaultDialerIntent() {
+        if (isQPlus()) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager!!.isRoleAvailable(RoleManager.ROLE_DIALER) && !roleManager.isRoleHeld(RoleManager.ROLE_DIALER)) {
+                val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
+                startActivityForResult(intent, REQUEST_CODE_SET_DEFAULT_DIALER)
+            }
+        } else {
+            Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, packageName).apply {
+                try {
+                    startActivityForResult(this, REQUEST_CODE_SET_DEFAULT_DIALER)
+                } catch (e: ActivityNotFoundException) {
+                    toast("Không tìm thấy app nào")
+                } catch (e: Exception) {
+                    showErrorToast(e)
+                }
+            }
+        }
+    }
+
     @SuppressLint("MissingPermission")
     fun getHandleToUse(intent: Intent?, phoneNumber: String, callback: (handle: PhoneAccountHandle?) -> Unit) {
-        val defaultHandle = telecomManager.getDefaultOutgoingPhoneAccount(PhoneAccount.SCHEME_TEL)
-        when {
-            intent?.hasExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE) == true -> callback(intent.getParcelableExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE)!!)
-            config.getCustomSIM(phoneNumber) != null -> {
-                callback(config.getCustomSIM(phoneNumber))
-            }
 
-            defaultHandle != null -> callback(defaultHandle)
-//                else -> {
-//                    SelectSIMDialog(this, phoneNumber, onDismiss = {
-//                        if (this is DialerActivity) {
-//                            finish()
-//                        }
-//                    }) { handle ->
-//                        callback(handle)
-//                    }
-//                }
+        if (this.hasPermission(PERMISSION_READ_SMS)) {
+            val defaultHandle = telecomManager.getDefaultOutgoingPhoneAccount(PhoneAccount.SCHEME_TEL)
+            when {
+                intent?.hasExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE) == true -> callback(intent.getParcelableExtra(TelecomManager.EXTRA_PHONE_ACCOUNT_HANDLE)!!)
+                config.getCustomSIM(phoneNumber) != null -> {
+                    callback(config.getCustomSIM(phoneNumber))
+                }
+
+                defaultHandle != null -> callback(defaultHandle)
+                else -> {
+                    SelectSIMDialog(this, phoneNumber, onDismiss = {
+                        if (this is DialerActivity) {
+                            finish()
+                        }
+                    }) { handle ->
+                        callback(handle)
+                    }
+                }
+            }
         }
     }
 
@@ -168,7 +130,7 @@ class DialerActivity : ComponentActivity() {
         if (requestCode == REQUEST_CODE_SET_DEFAULT_DIALER) {
             if (!isDefaultDialer()) {
                 try {
-//                    hideKeyboard()
+                    hideKeyboard()
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                         data = Uri.parse("package:$packageName")
                         startActivity(this)
@@ -181,6 +143,25 @@ class DialerActivity : ComponentActivity() {
                 initOutgoingCall()
             }
         }
+    }
+
+    fun isOnMainThread() = Looper.myLooper() == Looper.getMainLooper()
+
+    fun hideKeyboard() {
+        if (isOnMainThread()) {
+            hideKeyboardSync()
+        } else {
+            Handler(Looper.getMainLooper()).post {
+                hideKeyboardSync()
+            }
+        }
+    }
+
+    fun hideKeyboardSync() {
+        val inputMethodManager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        inputMethodManager.hideSoftInputFromWindow((currentFocus ?: View(this)).windowToken, 0)
+        window!!.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+        currentFocus?.clearFocus()
     }
 
 }
