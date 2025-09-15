@@ -310,177 +310,177 @@ fun MessageListScreenV2(
                                 tint = Color(0xFF292D32)
                             )
                         }
-                        Box {
-                            IconButton(onClick = { showDropdownMenu = true }) {
-                                Icon(
-                                    painterResource(id = R.drawable.setting),
-                                    contentDescription = "",
-                                    tint = Color(0xFF292D32)
-                                )
-                            }
-
-                            DropdownMenu(
-                                expanded = showDropdownMenu,
-                                onDismissRequest = { showDropdownMenu = false },
-                                modifier = Modifier
-                                    .background(Color.White),
-                            ) {
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(
-                                                painterResource(id = R.drawable.ic_message_block),
-                                                contentDescription = null,
-                                                modifier = Modifier.padding(end = 12.dp)
-                                            )
-                                            Text(
-                                                stringResource(id = stringR.messageSettingsOption_blockList),
-                                                fontFamily = fzPoppins,
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        showDropdownMenu = false
-                                        // TODO: Navigate to blocked list
-                                    }
-                                )
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(
-                                                painterResource(id = R.drawable.ic_message_clear_inbox),
-                                                contentDescription = null,
-                                                modifier = Modifier.padding(end = 12.dp)
-                                            )
-                                            Text(
-                                                stringResource(id = stringR.messageSettingsOption_deleteInbox),
-                                                fontFamily = fzPoppins,
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        showDropdownMenu = false
-                                        // TODO: Clear inbox
-                                    }
-                                )
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(
-                                                painterResource(id = R.drawable.ic_message_star),
-                                                contentDescription = null,
-                                                modifier = Modifier.padding(end = 12.dp)
-                                            )
-                                            Text(
-                                                stringResource(id = stringR.messageSettingsOption_starredMessages),
-                                                fontFamily = fzPoppins,
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        showDropdownMenu = false
-                                        // TODO: Show starred messages
-                                    }
-                                )
-
-                                if (isDefaultSmsRole.value.not())
-                                    DropdownMenuItem(
-                                        text = {
-                                            Row(
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Icon(
-                                                    painterResource(id = R.drawable.ic_message_set_default),
-                                                    contentDescription = null,
-                                                    modifier = Modifier.padding(end = 12.dp)
-                                                )
-                                                Text(stringResource(id = stringR.messageSettingsOption_changeDefaultSmsApp))
-                                            }
-                                        },
-                                        onClick = {
-                                            showDropdownMenu = false
-                                            requestDefaultSmsRole(
-                                                context,
-                                                requestDefaultSmsRoleLauncher
-                                            ) {}
-                                        }
-                                    )
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(
-                                                painterResource(id = R.drawable.ic_message_archive),
-                                                contentDescription = null,
-                                                modifier = Modifier.padding(end = 12.dp)
-                                            )
-                                            Text(
-                                                stringResource(id = stringR.messageSettingsOption_archivedConversations),
-                                                fontFamily = fzPoppins,
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        showDropdownMenu = false
-                                        // TODO: Archived conversations
-                                    }
-                                )
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(
-                                                painterResource(id = R.drawable.ic_message_lock),
-                                                contentDescription = null,
-                                                modifier = Modifier.padding(end = 12.dp)
-                                            )
-                                            Text(
-                                                stringResource(id = stringR.messageSettingsOption_chatLockSettings),
-                                                fontFamily = fzPoppins,
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        showDropdownMenu = false
-                                        // TODO: Message lock settings
-                                    }
-                                )
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(
-                                                painterResource(id = R.drawable.ic_message_more_setting),
-                                                contentDescription = null,
-                                                modifier = Modifier.padding(end = 12.dp)
-                                            )
-                                            Text(
-                                                stringResource(id = stringR.messageSettingsOption_additionalSettings),
-                                                fontFamily = fzPoppins,
-                                            )
-                                        }
-                                    },
-                                    onClick = {
-                                        showDropdownMenu = false
-                                        // TODO: More settings
-                                    }
-                                )
-                            }
-                        }
+//                        Box {
+//                            IconButton(onClick = { showDropdownMenu = true }) {
+//                                Icon(
+//                                    painterResource(id = R.drawable.setting),
+//                                    contentDescription = "",
+//                                    tint = Color(0xFF292D32)
+//                                )
+//                            }
+//
+//                            DropdownMenu(
+//                                expanded = showDropdownMenu,
+//                                onDismissRequest = { showDropdownMenu = false },
+//                                modifier = Modifier
+//                                    .background(Color.White),
+//                            ) {
+//                                DropdownMenuItem(
+//                                    text = {
+//                                        Row(
+//                                            verticalAlignment = Alignment.CenterVertically
+//                                        ) {
+//                                            Icon(
+//                                                painterResource(id = R.drawable.ic_message_block),
+//                                                contentDescription = null,
+//                                                modifier = Modifier.padding(end = 12.dp)
+//                                            )
+//                                            Text(
+//                                                stringResource(id = stringR.messageSettingsOption_blockList),
+//                                                fontFamily = fzPoppins,
+//                                            )
+//                                        }
+//                                    },
+//                                    onClick = {
+//                                        showDropdownMenu = false
+//                                        // TODO: Navigate to blocked list
+//                                    }
+//                                )
+//
+//                                DropdownMenuItem(
+//                                    text = {
+//                                        Row(
+//                                            verticalAlignment = Alignment.CenterVertically
+//                                        ) {
+//                                            Icon(
+//                                                painterResource(id = R.drawable.ic_message_clear_inbox),
+//                                                contentDescription = null,
+//                                                modifier = Modifier.padding(end = 12.dp)
+//                                            )
+//                                            Text(
+//                                                stringResource(id = stringR.messageSettingsOption_deleteInbox),
+//                                                fontFamily = fzPoppins,
+//                                            )
+//                                        }
+//                                    },
+//                                    onClick = {
+//                                        showDropdownMenu = false
+//                                        // TODO: Clear inbox
+//                                    }
+//                                )
+//
+//                                DropdownMenuItem(
+//                                    text = {
+//                                        Row(
+//                                            verticalAlignment = Alignment.CenterVertically
+//                                        ) {
+//                                            Icon(
+//                                                painterResource(id = R.drawable.ic_message_star),
+//                                                contentDescription = null,
+//                                                modifier = Modifier.padding(end = 12.dp)
+//                                            )
+//                                            Text(
+//                                                stringResource(id = stringR.messageSettingsOption_starredMessages),
+//                                                fontFamily = fzPoppins,
+//                                            )
+//                                        }
+//                                    },
+//                                    onClick = {
+//                                        showDropdownMenu = false
+//                                        // TODO: Show starred messages
+//                                    }
+//                                )
+//
+//                                if (isDefaultSmsRole.value.not())
+//                                    DropdownMenuItem(
+//                                        text = {
+//                                            Row(
+//                                                verticalAlignment = Alignment.CenterVertically
+//                                            ) {
+//                                                Icon(
+//                                                    painterResource(id = R.drawable.ic_message_set_default),
+//                                                    contentDescription = null,
+//                                                    modifier = Modifier.padding(end = 12.dp)
+//                                                )
+//                                                Text(stringResource(id = stringR.messageSettingsOption_changeDefaultSmsApp))
+//                                            }
+//                                        },
+//                                        onClick = {
+//                                            showDropdownMenu = false
+//                                            requestDefaultSmsRole(
+//                                                context,
+//                                                requestDefaultSmsRoleLauncher
+//                                            ) {}
+//                                        }
+//                                    )
+//
+//                                DropdownMenuItem(
+//                                    text = {
+//                                        Row(
+//                                            verticalAlignment = Alignment.CenterVertically
+//                                        ) {
+//                                            Icon(
+//                                                painterResource(id = R.drawable.ic_message_archive),
+//                                                contentDescription = null,
+//                                                modifier = Modifier.padding(end = 12.dp)
+//                                            )
+//                                            Text(
+//                                                stringResource(id = stringR.messageSettingsOption_archivedConversations),
+//                                                fontFamily = fzPoppins,
+//                                            )
+//                                        }
+//                                    },
+//                                    onClick = {
+//                                        showDropdownMenu = false
+//                                        // TODO: Archived conversations
+//                                    }
+//                                )
+//
+//                                DropdownMenuItem(
+//                                    text = {
+//                                        Row(
+//                                            verticalAlignment = Alignment.CenterVertically
+//                                        ) {
+//                                            Icon(
+//                                                painterResource(id = R.drawable.ic_message_lock),
+//                                                contentDescription = null,
+//                                                modifier = Modifier.padding(end = 12.dp)
+//                                            )
+//                                            Text(
+//                                                stringResource(id = stringR.messageSettingsOption_chatLockSettings),
+//                                                fontFamily = fzPoppins,
+//                                            )
+//                                        }
+//                                    },
+//                                    onClick = {
+//                                        showDropdownMenu = false
+//                                        // TODO: Message lock settings
+//                                    }
+//                                )
+//
+//                                DropdownMenuItem(
+//                                    text = {
+//                                        Row(
+//                                            verticalAlignment = Alignment.CenterVertically
+//                                        ) {
+//                                            Icon(
+//                                                painterResource(id = R.drawable.ic_message_more_setting),
+//                                                contentDescription = null,
+//                                                modifier = Modifier.padding(end = 12.dp)
+//                                            )
+//                                            Text(
+//                                                stringResource(id = stringR.messageSettingsOption_additionalSettings),
+//                                                fontFamily = fzPoppins,
+//                                            )
+//                                        }
+//                                    },
+//                                    onClick = {
+//                                        showDropdownMenu = false
+//                                        // TODO: More settings
+//                                    }
+//                                )
+//                            }
+//                        }
                     }
                 }
             }
