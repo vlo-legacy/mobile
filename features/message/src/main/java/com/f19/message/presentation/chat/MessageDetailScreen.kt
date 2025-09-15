@@ -197,13 +197,13 @@ fun MessageDetailScreen(
                 }
             },
             actions = {
-                IconButton(onClick = {}) {
-                    Icon(
-                        painterResource(id = R.drawable.call2),
-                        contentDescription = "Call",
-                        tint = Color(0xFF333333)
-                    )
-                }
+//                IconButton(onClick = {}) {
+//                    Icon(
+//                        painterResource(id = R.drawable.call2),
+//                        contentDescription = "Call",
+//                        tint = Color(0xFF333333)
+//                    )
+//                }
                 Box {
                     IconButton(onClick = { showDropdownMenu = true }) {
                         Icon(
