@@ -43,6 +43,8 @@ import fzPoppins
 @Composable
 fun DialpadScreen(
     viewModel: DialpadScreenViewModel,
+    onBackToHome: () -> Unit = {},
+    onViewProfile: (phoneNumber: String, contactId: String) -> Unit = { _, _ -> },
 ) {
     val state by viewModel.state.collectAsState()
 
@@ -61,7 +63,7 @@ fun DialpadScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = {  }) {
+                    IconButton(onClick = { onBackToHome() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back"
@@ -104,7 +106,7 @@ fun DialpadScreen(
                                 viewModel.callHandle(log.phoneNumbers[0].value)
                             },
                             onSelect = {
-
+                                onViewProfile(log.phoneNumbers[0].value, log.contactId.toString())
                             }
                         )
                     }

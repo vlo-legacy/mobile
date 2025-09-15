@@ -11,7 +11,7 @@ import com.f19.local.BuildConfig
 import com.f19.local.model.ContactVloBlockEntity
 import com.f19.local.security.SqlCipherKeyManager
 
-@Database(entities = [ContactVloBlockEntity::class], version = 3)
+@Database(entities = [ContactVloBlockEntity::class], version = 1)
 abstract class ContactVloBlockDatabase : RoomDatabase() {
     abstract fun contactVloBlockDAO(): ContactVloBlockDAO
 

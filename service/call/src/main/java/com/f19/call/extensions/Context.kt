@@ -9,6 +9,7 @@ import android.app.Activity
 import android.app.Dialog
 import android.app.NotificationManager
 import android.app.role.RoleManager
+import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -19,8 +20,10 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.BlockedNumberContract.BlockedNumbers
+import android.provider.CallLog
 import android.provider.ContactsContract
 import android.telecom.Call
+import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
 import android.telephony.SubscriptionInfo
@@ -719,39 +722,49 @@ fun Context.showToast(message: String, duration: Int = Toast.LENGTH_SHORT) {
 }
 
 fun Context.getLastCallEndTime(): Long? {
-    val uri = android.provider.CallLog.Calls.CONTENT_URI
-    val projection = arrayOf(android.provider.CallLog.Calls.DATE)
+    return try {
+        val uri = android.provider.CallLog.Calls.CONTENT_URI
+        val projection = arrayOf(android.provider.CallLog.Calls.DATE)
 
-    contentResolver.query(
-        uri,
-        projection,
-        null,
-        null,
-        android.provider.CallLog.Calls.DATE + " DESC LIMIT 1"
-    )?.use { c ->
-        if (c.moveToFirst()) {
-            return c.getLong(c.getColumnIndexOrThrow(android.provider.CallLog.Calls.DATE))
+        contentResolver.query(
+            uri,
+            projection,
+            null,
+            null,
+            android.provider.CallLog.Calls.DATE + " DESC"
+        )?.use { c ->
+            if (c.moveToFirst()) {
+                return c.getLong(c.getColumnIndexOrThrow(android.provider.CallLog.Calls.DATE))
+            }
         }
+        null
+    } catch (e: Exception) {
+        android.util.Log.e("Context", "Error getting last call end time", e)
+        null
     }
-    return null
 }
 
 fun Context.getLastCallType(): Int? {
-    val uri = android.provider.CallLog.Calls.CONTENT_URI
-    val projection = arrayOf(android.provider.CallLog.Calls.TYPE)
+    return try {
+        val uri = android.provider.CallLog.Calls.CONTENT_URI
+        val projection = arrayOf(android.provider.CallLog.Calls.TYPE)
 
-    contentResolver.query(
-        uri,
-        projection,
-        null,
-        null,
-        android.provider.CallLog.Calls.DATE + " DESC LIMIT 1"
-    )?.use { c ->
-        if (c.moveToFirst()) {
-            return c.getInt(c.getColumnIndexOrThrow(android.provider.CallLog.Calls.TYPE))
+        contentResolver.query(
+            uri,
+            projection,
+            null,
+            null,
+            android.provider.CallLog.Calls.DATE + " DESC"
+        )?.use { c ->
+            if (c.moveToFirst()) {
+                return c.getInt(c.getColumnIndexOrThrow(android.provider.CallLog.Calls.TYPE))
+            }
         }
+        null
+    } catch (e: Exception) {
+        android.util.Log.e("Context", "Error getting last call type", e)
+        null
     }
-    return null
 }
 
 @RequiresApi(Build.VERSION_CODES.P)
@@ -770,3 +783,104 @@ fun Context.getCarrierNameForCall(call: Call): String? {
 
     return tmForHandle?.simCarrierIdName?.toString() ?: tmForHandle?.simOperatorName
 }
+
+@SuppressLint("MissingPermission")
+fun Context.getSimLabelForLastIncomingCall(): String {
+    // 1) Kiểm tra quyền
+    val hasCallLog = ContextCompat.checkSelfPermission(this, android.Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED
+    val hasPhoneState = ContextCompat.checkSelfPermission(this, android.Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
+    if (!hasCallLog) return "Unknown" // Cần cấp READ_CALL_LOG trước
+
+    // 2) Query CallLog: lấy cuộc gọi đến gần nhất (INCOMING/MISSED/REJECTED/ANSWERED_EXTERNALLY)
+    val uri = CallLog.Calls.CONTENT_URI
+    val projection = arrayOf(
+        CallLog.Calls._ID,
+        CallLog.Calls.DATE,
+        CallLog.Calls.TYPE,
+        CallLog.Calls.NUMBER,
+        // các key để xác định SIM:
+        CallLog.Calls.PHONE_ACCOUNT_ID,                  // String
+        CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME,      // String (flattened ComponentName)
+        // Một số máy có cột "subscription_id" (không có hằng số trong SDK cũ),
+        // Nếu không tồn tại sẽ bỏ qua khi lấy index.
+        "subscription_id"
+    )
+
+    val selection = "${CallLog.Calls.TYPE} IN (?, ?, ?, ?)"
+    val args = arrayOf(
+        CallLog.Calls.INCOMING_TYPE.toString(),
+        CallLog.Calls.MISSED_TYPE.toString(),
+        CallLog.Calls.REJECTED_TYPE.toString(),
+        // với một số máy, answered externally cũng là incoming
+        CallLog.Calls.ANSWERED_EXTERNALLY_TYPE.toString()
+    )
+    val sortOrder = "${CallLog.Calls.DATE} DESC" // không rely LIMIT, chỉ moveToFirst()
+
+    val (subIdFromLog, phoneAccountId, phoneAccountComponent) = contentResolver.query(
+        uri, projection, selection, args, sortOrder
+    )?.use { c ->
+        if (!c.moveToFirst()) return "Unknown"
+
+        // Lấy cột an toàn theo index (có thể -1 nếu không tồn tại)
+        val idxSubId = try { c.getColumnIndex("subscription_id") } catch (_: Throwable) { -1 }
+        val idxPhoneAccountId = c.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_ID)
+        val idxPhoneAccountComp = c.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_COMPONENT_NAME)
+
+        val subIdStr = if (idxSubId != -1) c.getString(idxSubId) else null
+        val paId = if (idxPhoneAccountId != -1) c.getString(idxPhoneAccountId) else null
+        val paComp = if (idxPhoneAccountComp != -1) c.getString(idxPhoneAccountComp) else null
+        Triple(subIdStr, paId, paComp)
+    } ?: return "Unknown"
+
+    // 3) Thử map qua SubscriptionManager nếu có subId
+    if (hasPhoneState && !subIdFromLog.isNullOrBlank()) {
+        val subId = subIdFromLog.toIntOrNull()
+        if (subId != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            try {
+                val sm = getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as? android.telephony.SubscriptionManager
+                // API hiện đại có getActiveSubscriptionInfo / getAllSubscriptionInfoList
+                val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    sm?.getActiveSubscriptionInfo(subId)
+                } else {
+                    // Fallback: tự duyệt danh sách
+                    sm?.activeSubscriptionInfoList?.firstOrNull { it.subscriptionId == subId }
+                }
+                val label = info?.displayName?.toString()?.takeIf { it.isNotBlank() }
+                    ?: info?.carrierName?.toString()
+                if (!label.isNullOrBlank()) return label
+            } catch (_: SecurityException) {
+                // Thiếu READ_PHONE_STATE thì ignore
+            } catch (_: Throwable) { /* ignore */ }
+        }
+    }
+
+    // 4) Thử map qua TelecomManager bằng PhoneAccountHandle (component + id)
+    if (!phoneAccountId.isNullOrBlank() && !phoneAccountComponent.isNullOrBlank() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        val component = try { ComponentName.unflattenFromString(phoneAccountComponent) } catch (_: Throwable) { null }
+        if (component != null) {
+            try {
+                val tcm = getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    val handle = PhoneAccountHandle(component, phoneAccountId)
+                    val account = tcm?.getPhoneAccount(handle)
+                    val label = account?.label?.toString()
+                    if (!label.isNullOrBlank()) return label
+                }
+            } catch (_: Throwable) { /* ignore */ }
+        }
+    }
+
+    // 5) Thử lấy theo SIM mặc định (phòng khi log không map được)
+    try {
+        val tcm = getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val defHandle = tcm?.getDefaultOutgoingPhoneAccount(android.telecom.PhoneAccount.SCHEME_TEL)
+            val defLabel = defHandle?.let { tcm.getPhoneAccount(it)?.label?.toString() }
+            if (!defLabel.isNullOrBlank()) return defLabel
+        }
+    } catch (_: Throwable) { /* ignore */ }
+
+    // 6) Cuối cùng fallback Unknown
+    return "Unknown"
+}
+

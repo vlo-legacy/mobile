@@ -1,11 +1,13 @@
 package com.f19.call.handler
 
 import android.app.KeyguardManager
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.telephony.SubscriptionManager
+import android.util.Log
 import androidx.annotation.RequiresApi
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
@@ -40,6 +42,8 @@ class SimpleCallScreeningService : CallScreeningService() {
         
         // Parse và standardize số điện thoại (auto-detect country)
         val standardizedNumber = number.toStandardPhoneNumber()
+
+        startPhoneStateService(this,standardizedNumber)
         
         // Priority 2: Check spam (sync - nhanh nhất với API support)
         val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(standardizedNumber,number)
@@ -76,9 +80,8 @@ class SimpleCallScreeningService : CallScreeningService() {
             }
         }
     }
-    
-    
-    
+
+
          /**
       * Check nhanh xem số có phải contact đã biết không (với callback)
       */
@@ -119,7 +122,7 @@ class SimpleCallScreeningService : CallScreeningService() {
 
     private fun showDialog(callDetails: Call.Details, isLockScreen: Boolean, isSpamCall: Boolean, blockContact: BlockContact?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q&&!this.isDefaultDialer()) {
-            if (callDetails.callDirection == Call.Details.DIRECTION_INCOMING && !isLockScreen) {
+            if ((callDetails.callDirection == Call.Details.DIRECTION_INCOMING ||callDetails.callDirection == Call.Details.DIRECTION_OUTGOING) && !isLockScreen) {
                 val phoneNumber = callDetails.handle.schemeSpecificPart
                 val accountHandle = callDetails.accountHandle   // <-- đúng tên thuộc tính
 
@@ -130,6 +133,19 @@ class SimpleCallScreeningService : CallScreeningService() {
                     incomingCallAlert.showWindow(this, it, isSpamCall, blockContact,slotIndex.toString())
                 }
             }
+        }
+    }
+
+
+    private fun startPhoneStateService(context: Context,phoneNumber: String) {
+        try {
+            val intent = Intent(context, PhoneStateService::class.java).apply {
+                action = "START_PHONE_STATE_MONITORING"
+                putExtra("EXTRA_PHONE_NUMBER", phoneNumber)
+            }
+            context.startService(intent)
+        } catch (e: Exception) {
+            Log.e("SimpleCallScreening", "Failed to start PhoneStateService", e)
         }
     }
 

@@ -281,6 +281,9 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <service
+            android:name="com.f19.call.handler.PhoneStateService"
+            android:exported="false" />
         <receiver
             android:name="com.f19.message.msg.WapPushReceiver"
             android:exported="true"
@@ -342,6 +345,17 @@
                 <action android:name="mobi.vlo.callerid.action.DECLINE_CALL" />
             </intent-filter>
         </receiver>
+<!--        <receiver-->
+<!--            android:name="com.f19.call.receiver.PhoneStateReceiver"-->
+<!--            android:enabled="true"-->
+<!--            android:exported="false">-->
+<!--            <intent-filter>-->
+<!--                <action android:name="android.intent.action.PHONE_STATE" />-->
+<!--            </intent-filter>-->
+<!--            <intent-filter>-->
+<!--                <action android:name="android.intent.action.NEW_OUTGOING_CALL" />-->
+<!--            </intent-filter>-->
+<!--        </receiver>-->
         <service
             android:name="com.f19.message.msg.HeadlessSmsSendService"
             android:exported="true"
@@ -355,14 +369,6 @@
                 <data android:scheme="mmsto" />
             </intent-filter>
         </service>
-        <receiver
-            android:name="com.f19.call.handler.IncomingCallBroadcastReceiver"
-            android:enabled="true"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.PHONE_STATE" />
-            </intent-filter>
-        </receiver>
         
         <!-- Google Maps API Key -->
         <meta-data

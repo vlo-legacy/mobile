@@ -10,4 +10,5 @@ data class DialpadScreenState(
     val simAccounts: List<SIMInfo> = emptyList(),
     val showSelectSim: Boolean? = false,
     val allContacts: ArrayList<Contact> = arrayListOf(),
+    val hasValidToken: Boolean = false,
 )

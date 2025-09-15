@@ -9,7 +9,7 @@ import android.content.SharedPreferences
 import com.f19.local.BuildConfig
 import com.f19.local.security.SqlCipherKeyManager
 
-@Database(entities = [UserSettingEntity::class], version = 5)
+@Database(entities = [UserSettingEntity::class], version = 1)
 abstract class UserSettingDatabase : RoomDatabase() {
     abstract fun userSettingDao(): UserSettingDAO
     

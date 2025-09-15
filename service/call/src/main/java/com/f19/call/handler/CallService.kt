@@ -6,17 +6,8 @@ import android.telecom.CallAudioState
 import android.telecom.InCallService
 import androidx.annotation.RequiresApi
 import com.f19.call.activity.call.CallActivity
-import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
-import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
-import com.f19.call.extensions.getCarrierNameForCall
-import com.f19.call.extensions.getLastCallEndTime
-import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.NoCall
-import com.f19.call.helpers.SpamHelperProvider
-import com.f19.call.model.CallEndDetail
-import com.f19.call.model.Events
-import org.greenrobot.eventbus.EventBus
 
 class CallService : InCallService() {
 
@@ -56,35 +47,6 @@ class CallService : InCallService() {
         if (CallManager.getPhoneState() == NoCall) {
             CallManager.inCallService = null
             callNotificationManager.cancelNotification()
-            val number = call.details
-                .handle
-                .schemeSpecificPart
-                .orEmpty()
-            val standardizedNumber = number.toStandardPhoneNumber()
-
-            val spamResult =
-                SpamHelperProvider.createWithApi(this).checkSpamSync(standardizedNumber, number)
-            if (spamResult.isSpam) {
-                startActivity(SpamCallDialogActivity.getStartIntent(this, spamResult))
-            } else {
-                var isVloAccount=false
-                var callName: String? = null
-                if(spamResult.blockContact!=null){
-                    isVloAccount=spamResult.blockContact.userId!=null
-                    callName=if(spamResult.blockContact.name!=null){spamResult.blockContact.name}else{null}
-                }
-                startActivity(
-                    PostCallDialogActivity.getStartIntent(
-                        this,
-                        CallEndDetail(
-                            isVloAccount = isVloAccount,
-                            incomingCallSIM = this.getCarrierNameForCall(call),
-                            phoneNumber = number,
-                            callName =callName
-                        )
-                    )
-                )
-            }
         } else {
             callNotificationManager.setupNotification()
             if (wasPrimaryCall) {
@@ -92,7 +54,7 @@ class CallService : InCallService() {
             }
         }
 
-        EventBus.getDefault().post(Events.RefreshCallLog)
+//        EventBus.getDefault().post(Events.RefreshCallLog)
     }
 
     override fun onCallAudioStateChanged(audioState: CallAudioState?) {

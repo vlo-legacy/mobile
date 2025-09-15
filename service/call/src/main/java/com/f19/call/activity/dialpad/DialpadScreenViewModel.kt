@@ -8,22 +8,31 @@ import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class DialpadScreenViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val userSettingRepository: UserSettingLocalRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(DialpadScreenState())
     val state = _uiState.asStateFlow()
 
     init {
         getContacts()
+        CoroutineScope(Dispatchers.IO).launch {
+            checkUserToken()
+        }
     }
 
     fun getContacts() {
@@ -64,6 +73,32 @@ class DialpadScreenViewModel @Inject constructor(
         getMatchingContacts(newText)
     }
 
+    fun setPhoneNumber(phoneNumber: String) {
+        // Cập nhật số điện thoại trong state trước
+        _uiState.update { it.copy(searchPhoneNumber = phoneNumber) }
+        
+        // Load danh bạ và sau đó tìm kiếm
+        val privateCursor =
+            context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+        ContactsHelper(context).getContacts(showOnlyContactsWithNumbers = true) { contacts ->
+            val allContacts = contacts
+
+            if (SMT_PRIVATE !in context.baseConfig.ignoredContactSources) {
+                val privateContacts = MyContactsContentProvider.getContacts(context, privateCursor)
+                if (privateContacts.isNotEmpty()) {
+                    allContacts.addAll(privateContacts)
+                    allContacts.sort()
+                }
+            }
+
+            // Cập nhật danh bạ trong state
+            _uiState.update { it.copy(allContacts = allContacts) }
+            
+            // Sau khi load xong danh bạ, mới tìm kiếm
+            getMatchingContacts(phoneNumber)
+        }
+    }
+
     fun callHandle(number: String) {
         CallUtils.handleCall(
             context = context,
@@ -96,5 +131,16 @@ class DialpadScreenViewModel @Inject constructor(
             },
             onDismiss = { onDialogDismiss() }
         )
+    }
+
+    private suspend fun checkUserToken() {
+        userSettingRepository.getUserSetting().collect { userSetting ->
+            val hasToken = userSetting?.sessionToken?.isNotBlank() == true
+            _uiState.update { it.copy(hasValidToken = hasToken) }
+        }
+    }
+
+    suspend fun checkTokenSync(): Boolean {
+        return userSettingRepository.getUserSetting().firstOrNull()?.sessionToken?.isNotBlank() == true
     }
 }
