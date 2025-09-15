@@ -1,19 +1,21 @@
 package com.f19.local.repository
 
+import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
-import android.provider.CallLog
 import android.net.Uri
-import android.provider.CallLog.Calls
+import android.provider.CallLog
 import android.provider.ContactsContract
-import android.telecom.PhoneAccount
 import android.telecom.PhoneAccountHandle
 import android.telecom.TelecomManager
 import android.telephony.PhoneNumberUtils
-import android.annotation.SuppressLint
-
+import android.telephony.SubscriptionManager
+import com.f19.local.mapper.toDomainEntity
 import com.f19.local.model.CallLogEntry
 import com.f19.local.model.CallType
+import com.f19.model.SimCardInfoDomainEntity
+import com.f19.model.common.Resource
+import com.f19.model.common.UnknownException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.random.Random
@@ -96,35 +98,35 @@ class CallLogRepository(private val app: Application) {
 
         val result = mutableListOf<CallLogEntry>()
         cursor?.use { c ->
-            val idxId    = c.getColumnIndexOrThrow(CallLog.Calls._ID)
-            val idxNum   = c.getColumnIndexOrThrow(CallLog.Calls.NUMBER)
-            val idxType  = c.getColumnIndexOrThrow(CallLog.Calls.TYPE)
-            val idxDate  = c.getColumnIndexOrThrow(CallLog.Calls.DATE)
-            val idxName  = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_NAME)
+            val idxId = c.getColumnIndexOrThrow(CallLog.Calls._ID)
+            val idxNum = c.getColumnIndexOrThrow(CallLog.Calls.NUMBER)
+            val idxType = c.getColumnIndexOrThrow(CallLog.Calls.TYPE)
+            val idxDate = c.getColumnIndexOrThrow(CallLog.Calls.DATE)
+            val idxName = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_NAME)
             val idxPhoto = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_PHOTO_URI)
             val idxDuration = c.getColumnIndexOrThrow(CallLog.Calls.DURATION)
             val idxPhoneAccountId = c.getColumnIndexOrThrow(CallLog.Calls.PHONE_ACCOUNT_ID)
 
             while (c.moveToNext()) {
-                val id       = c.getString(idxId)
-                val number   = c.getString(idxNum) ?: ""
-                val typeInt  = c.getInt(idxType)
-                val dateMs   = c.getLong(idxDate)
+                val id = c.getString(idxId)
+                val number = c.getString(idxNum) ?: ""
+                val typeInt = c.getInt(idxType)
+                val dateMs = c.getLong(idxDate)
                 val duration = c.getInt(idxDuration)
                 val phoneAccountId = c.getString(idxPhoneAccountId)
                 // Nếu cached name null hoặc trống, tra thông tin từ Contacts
-                val rawName  = c.getString(idxName)
-                val name     = if (!rawName.isNullOrBlank()) rawName else lookupContactName(resolver, number)
+                val rawName = c.getString(idxName)
+                val name = if (!rawName.isNullOrBlank()) rawName else lookupContactName(resolver, number)
                 // Ảnh nguyên bản
                 val rawPhoto = c.getString(idxPhoto)
 
                 val type = when (typeInt) {
                     CallLog.Calls.OUTGOING_TYPE -> CallType.OUTGOING
                     CallLog.Calls.INCOMING_TYPE -> CallType.INCOMING
-                    CallLog.Calls.MISSED_TYPE   -> CallType.MISSED
-                    CallLog.Calls.BLOCKED_TYPE  -> CallType.BLOCKED
+                    CallLog.Calls.MISSED_TYPE -> CallType.MISSED
+                    CallLog.Calls.BLOCKED_TYPE -> CallType.BLOCKED
                     5 -> CallType.REJECTED  // Giá trị 5 thường là REJECTED_TYPE
-                    else                        -> CallType.MISSED
+                    else -> CallType.MISSED
                 }
 
                 // Xác định SIM slot từ phone account ID, tương tự RecentsHelper
@@ -133,7 +135,7 @@ class CallLogRepository(private val app: Application) {
 
                 // Random data
                 val isVloAccRandom = Random.nextInt(0, 10) < 3  // ~30% true
-                val isFraudRandom  = Random.nextInt(0, 10) < 1  // ~10% true
+                val isFraudRandom = Random.nextInt(0, 10) < 1  // ~10% true
                 val hasRandomPhoto = Random.nextInt(0, 10) < 3  // ~10% true
 
                 // Chuyển timestamp thành chuỗi "x phút trước"
@@ -144,20 +146,20 @@ class CallLogRepository(private val app: Application) {
                 ).toString()
 
                 result += CallLogEntry(
-                    id         = id,
-                    name       = name,
-                    number     = number,
-                    type       = type,
-                    count      = 1,
-                    time       = timeText,
-                    timestamp  = dateMs,
-                    duration   = duration,
-                    simSlot    = simSlot,
-                    isVloAcc   = isVloAccRandom,
-                    isFraud    = isFraudRandom,
+                    id = id,
+                    name = name,
+                    number = number,
+                    type = type,
+                    count = 1,
+                    time = timeText,
+                    timestamp = dateMs,
+                    duration = duration,
+                    simSlot = simSlot,
+                    isVloAcc = isVloAccRandom,
+                    isFraud = isFraudRandom,
                     isFavorite = false,
-                    isBlocked  = (type == CallType.BLOCKED),
-                    photoUri   = if (hasRandomPhoto) {
+                    isBlocked = (type == CallType.BLOCKED),
+                    photoUri = if (hasRandomPhoto) {
                         "https://random-image-pepebigotes.vercel.app/api/random-image"
                     } else {
                         rawPhoto
@@ -173,7 +175,7 @@ class CallLogRepository(private val app: Application) {
      */
     suspend fun getCallLogsByPhoneNumber(phoneNumber: String, limit: Int = 3): List<CallLogEntry> = withContext(Dispatchers.IO) {
         val result = mutableListOf<CallLogEntry>()
-        
+
         val resolver = app.contentResolver
         val projection = arrayOf(
             CallLog.Calls._ID,
@@ -210,11 +212,11 @@ class CallLogRepository(private val app: Application) {
         )
 
         cursor?.use { c ->
-            val idxId    = c.getColumnIndexOrThrow(CallLog.Calls._ID)
-            val idxNum   = c.getColumnIndexOrThrow(CallLog.Calls.NUMBER)
-            val idxType  = c.getColumnIndexOrThrow(CallLog.Calls.TYPE)
-            val idxDate  = c.getColumnIndexOrThrow(CallLog.Calls.DATE)
-            val idxName  = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_NAME)
+            val idxId = c.getColumnIndexOrThrow(CallLog.Calls._ID)
+            val idxNum = c.getColumnIndexOrThrow(CallLog.Calls.NUMBER)
+            val idxType = c.getColumnIndexOrThrow(CallLog.Calls.TYPE)
+            val idxDate = c.getColumnIndexOrThrow(CallLog.Calls.DATE)
+            val idxName = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_NAME)
             val idxPhoto = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_PHOTO_URI)
             val idxDuration = c.getColumnIndexOrThrow(CallLog.Calls.DURATION)
             val idxSubscriptionId = c.getColumnIndex("subscription_id")
@@ -222,35 +224,35 @@ class CallLogRepository(private val app: Application) {
 
             var count = 0
             while (c.moveToNext() && count < limit) {
-                val id       = c.getString(idxId)
-                val number   = c.getString(idxNum) ?: ""
-                val typeInt  = c.getInt(idxType)
-                val dateMs   = c.getLong(idxDate)
+                val id = c.getString(idxId)
+                val number = c.getString(idxNum) ?: ""
+                val typeInt = c.getInt(idxType)
+                val dateMs = c.getLong(idxDate)
                 val duration = c.getInt(idxDuration)
-                val rawName  = c.getString(idxName)
+                val rawName = c.getString(idxName)
 
                 val subscriptionId = if (idxSubscriptionId != -1) c.getInt(idxSubscriptionId) else null
                 val phoneAccountId = if (idxPhoneAccountId != -1) c.getString(idxPhoneAccountId) else null
-                
+
                 // Logic tương tự RecentsHelper để lấy tên
                 var name = if (!rawName.isNullOrEmpty() && rawName != "-1") {
                     rawName
                 } else {
                     number
                 }
-                
+
                 // Nếu name == number, tìm trong contacts
                 if (name == number && number.isNotEmpty()) {
                     name = lookupContactName(resolver, number)
                 }
-                
+
                 if (name.isEmpty() || name == "-1") {
                     name = "UK"
                 }
-                
+
                 val rawPhoto = c.getString(idxPhoto)
                 var photoUri = rawPhoto ?: ""
-                
+
                 // Tìm photo trong contacts nếu không có
                 if (photoUri.isEmpty() && number.isNotEmpty()) {
                     photoUri = lookupContactPhoto(resolver, number)
@@ -259,19 +261,19 @@ class CallLogRepository(private val app: Application) {
                 val type = when (typeInt) {
                     CallLog.Calls.OUTGOING_TYPE -> CallType.OUTGOING
                     CallLog.Calls.INCOMING_TYPE -> CallType.INCOMING
-                    CallLog.Calls.MISSED_TYPE   -> CallType.MISSED
-                    CallLog.Calls.BLOCKED_TYPE  -> CallType.BLOCKED
+                    CallLog.Calls.MISSED_TYPE -> CallType.MISSED
+                    CallLog.Calls.BLOCKED_TYPE -> CallType.BLOCKED
                     5 -> CallType.REJECTED  // Giá trị 5 thường là REJECTED_TYPE
-                    else                        -> CallType.MISSED
+                    else -> CallType.MISSED
                 }
 
                 // Xác định SIM slot từ phone account ID, tương tự RecentsHelper
                 val simAccount = accountIdToSimAccountMap[phoneAccountId]
                 val simSlot = simAccount?.id ?: 1 // Mặc định là SIM 1 nếu không tìm thấy
-                
+
                 // Random data
                 val isVloAccRandom = Random.nextInt(0, 10) < 3
-                val isFraudRandom  = Random.nextInt(0, 10) < 1
+                val isFraudRandom = Random.nextInt(0, 10) < 1
                 val hasRandomPhoto = Random.nextInt(0, 10) < 3
 
                 val timeText = android.text.format.DateUtils.getRelativeTimeSpanString(
@@ -282,20 +284,20 @@ class CallLogRepository(private val app: Application) {
 
                 result.add(
                     CallLogEntry(
-                        id         = id,
-                        name       = name,
-                        number     = number,
-                        type       = type,
-                        count      = 1,
-                        time       = timeText,
-                        timestamp  = dateMs,
-                        duration   = duration,
-                        simSlot    = simSlot,
-                        isVloAcc   = isVloAccRandom,
-                        isFraud    = isFraudRandom,
+                        id = id,
+                        name = name,
+                        number = number,
+                        type = type,
+                        count = 1,
+                        time = timeText,
+                        timestamp = dateMs,
+                        duration = duration,
+                        simSlot = simSlot,
+                        isVloAcc = isVloAccRandom,
+                        isFraud = isFraudRandom,
                         isFavorite = false,
-                        isBlocked  = (type == CallType.BLOCKED),
-                        photoUri   = if (hasRandomPhoto) {
+                        isBlocked = (type == CallType.BLOCKED),
+                        photoUri = if (hasRandomPhoto) {
                             "https://random-image-pepebigotes.vercel.app/api/random-image"
                         } else {
                             photoUri
@@ -305,7 +307,7 @@ class CallLogRepository(private val app: Application) {
                 count++
             }
         }
-        
+
         result
     }
 
@@ -350,24 +352,24 @@ class CallLogRepository(private val app: Application) {
 
         val result = mutableListOf<CallLogEntry>()
         cursor?.use { c ->
-            val idxId    = c.getColumnIndexOrThrow(CallLog.Calls._ID)
-            val idxNum   = c.getColumnIndexOrThrow(CallLog.Calls.NUMBER)
-            val idxType  = c.getColumnIndexOrThrow(CallLog.Calls.TYPE)
-            val idxDate  = c.getColumnIndexOrThrow(CallLog.Calls.DATE)
-            val idxName  = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_NAME)
+            val idxId = c.getColumnIndexOrThrow(CallLog.Calls._ID)
+            val idxNum = c.getColumnIndexOrThrow(CallLog.Calls.NUMBER)
+            val idxType = c.getColumnIndexOrThrow(CallLog.Calls.TYPE)
+            val idxDate = c.getColumnIndexOrThrow(CallLog.Calls.DATE)
+            val idxName = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_NAME)
             val idxPhoto = c.getColumnIndexOrThrow(CallLog.Calls.CACHED_PHOTO_URI)
             val idxDuration = c.getColumnIndexOrThrow(CallLog.Calls.DURATION)
             val idxSubscriptionId = c.getColumnIndex("subscription_id")
             val idxPhoneAccountId = c.getColumnIndex(CallLog.Calls.PHONE_ACCOUNT_ID)
 
             while (c.moveToNext()) {
-                val id       = c.getString(idxId)
-                val number   = c.getString(idxNum) ?: ""
-                val typeInt  = c.getInt(idxType)
-                val dateMs   = c.getLong(idxDate)
+                val id = c.getString(idxId)
+                val number = c.getString(idxNum) ?: ""
+                val typeInt = c.getInt(idxType)
+                val dateMs = c.getLong(idxDate)
                 val duration = c.getInt(idxDuration)
-                val rawName  = c.getString(idxName)
-                val name     = if (!rawName.isNullOrBlank()) rawName else lookupContactName(resolver, number)
+                val rawName = c.getString(idxName)
+                val name = if (!rawName.isNullOrBlank()) rawName else lookupContactName(resolver, number)
                 val rawPhoto = c.getString(idxPhoto)
 
                 val subscriptionId = if (idxSubscriptionId != -1) c.getInt(idxSubscriptionId) else null
@@ -376,10 +378,10 @@ class CallLogRepository(private val app: Application) {
                 val type = when (typeInt) {
                     CallLog.Calls.OUTGOING_TYPE -> CallType.OUTGOING
                     CallLog.Calls.INCOMING_TYPE -> CallType.INCOMING
-                    CallLog.Calls.MISSED_TYPE   -> CallType.MISSED
-                    CallLog.Calls.BLOCKED_TYPE  -> CallType.BLOCKED
+                    CallLog.Calls.MISSED_TYPE -> CallType.MISSED
+                    CallLog.Calls.BLOCKED_TYPE -> CallType.BLOCKED
                     5 -> CallType.REJECTED  // Giá trị 5 thường là REJECTED_TYPE
-                    else                        -> CallType.MISSED
+                    else -> CallType.MISSED
                 }
 
                 // Xác định SIM slot từ phone account ID, tương tự RecentsHelper
@@ -388,7 +390,7 @@ class CallLogRepository(private val app: Application) {
 
                 // Random data
                 val isVloAccRandom = Random.nextInt(0, 10) < 3
-                val isFraudRandom  = Random.nextInt(0, 10) < 1
+                val isFraudRandom = Random.nextInt(0, 10) < 1
                 val hasRandomPhoto = Random.nextInt(0, 10) < 3
 
                 val timeText = android.text.format.DateUtils.getRelativeTimeSpanString(
@@ -398,20 +400,20 @@ class CallLogRepository(private val app: Application) {
                 ).toString()
 
                 result += CallLogEntry(
-                    id         = id,
-                    name       = name,
-                    number     = number,
-                    type       = type,
-                    count      = 1,
-                    time       = timeText,
-                    timestamp  = dateMs,
-                    duration   = duration,
-                    simSlot    = simSlot,
-                    isVloAcc   = isVloAccRandom,
-                    isFraud    = isFraudRandom,
+                    id = id,
+                    name = name,
+                    number = number,
+                    type = type,
+                    count = 1,
+                    time = timeText,
+                    timestamp = dateMs,
+                    duration = duration,
+                    simSlot = simSlot,
+                    isVloAcc = isVloAccRandom,
+                    isFraud = isFraudRandom,
                     isFavorite = false,
-                    isBlocked  = (type == CallType.BLOCKED),
-                    photoUri   = if (hasRandomPhoto) {
+                    isBlocked = (type == CallType.BLOCKED),
+                    photoUri = if (hasRandomPhoto) {
                         "https://random-image-pepebigotes.vercel.app/api/random-image"
                     } else {
                         rawPhoto
@@ -422,15 +424,18 @@ class CallLogRepository(private val app: Application) {
         result
     }
 
-    fun getSimSlotBySubId(context: Context, subId: Int): Int? {
+    @SuppressLint("MissingPermission")
+    fun getAllAvailableSimCardInfo(): Resource<List<SimCardInfoDomainEntity>> {
         return try {
-            val subscriptionManager = context.getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE)
-                    as android.telephony.SubscriptionManager
-            subscriptionManager.activeSubscriptionInfoList?.find {
-                it.subscriptionId == subId
-            }?.simSlotIndex
+            val subscriptionManager = app.getSystemService(SubscriptionManager::class.java)
+            val result = subscriptionManager.activeSubscriptionInfoList?.map { it.toDomainEntity() } ?: emptyList()
+            Resource.success(result)
         } catch (e: Exception) {
-            null
+            Resource.error(UnknownException(
+                error = null,
+                message = e.message ?: "Unknown error occurred",
+                requestUrl = ""
+            ))
         }
     }
 
@@ -458,7 +463,6 @@ class CallLogRepository(private val app: Application) {
         }
         return "UK"
     }
-
 
 
     private fun lookupContactPhoto(resolver: android.content.ContentResolver, rawNumber: String): String {

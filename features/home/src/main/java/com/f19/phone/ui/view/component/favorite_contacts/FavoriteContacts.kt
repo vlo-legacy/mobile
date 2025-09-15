@@ -109,7 +109,11 @@ fun FavoriteContacts(
                         vm.navigateToConversationWithCallback(
                             phoneNumber = currentPhoneNumber,
                             onSuccess = { threadId ->
-                                navController.navigate("message/$threadId")
+                                navController.navigate(Destination.MessageDetail(
+                                    threadId = threadId,
+                                    contactAddress = currentPhoneNumber,
+                                    contactName = ""
+                                ))
                             },
                             onError = { errorMessage ->
                                 // TODO: Hiển thị toast hoặc snackbar với error message

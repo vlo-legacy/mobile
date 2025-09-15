@@ -67,7 +67,7 @@ inline fun <T> rememberDerivedState(crossinline calculation: @DisallowComposable
     remember { derivedStateOf { calculation() } }
 
 @Composable
-inline fun rememberDerivedState(vararg key: Any?, crossinline calculation: @DisallowComposableCalls () -> Any?) =
+inline fun <T> rememberDerivedState(vararg key: Any?, crossinline calculation: @DisallowComposableCalls () -> T) =
     remember(key) { derivedStateOf { calculation() } }
 
 @Composable

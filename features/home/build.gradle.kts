@@ -105,7 +105,6 @@ dependencies {
     // Google Play Core - App Update
     implementation(libs.app.update)
     implementation("com.google.android.play:app-update-ktx:2.1.0")
-    runtimeOnly("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.1")
     implementation(libs.play.services.ads)
 
     // Camera and Image Picker
@@ -114,6 +113,10 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation("androidx.activity:activity-ktx:1.8.2")
     implementation("androidx.activity:activity-compose:1.8.2")
+
+    // Paging
+    implementation(libs.paging)
+    implementation(libs.paging.compose)
 
     // Internal core
     implementation(project(":core:local"))
@@ -127,4 +130,5 @@ dependencies {
     implementation(project(":features:chat"))
     implementation(project(":features:general_setting"))
     implementation(project(":service:call"))
+    implementation(projects.features.message)
 }

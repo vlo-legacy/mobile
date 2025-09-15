@@ -8,15 +8,12 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -25,7 +22,6 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.f19.chat.message_archive.data_class.ArchivedItem
 import com.f19.chat.message_archive.viewmodel.MessageArchiveViewModel
-import com.f19.chat.message_setting.viewmodel.MessageSettingViewModel
 import com.f19.resource.R
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -125,7 +121,7 @@ fun ArchivedItemRow(item: ArchivedItem) {
                 color = Color.Gray
             )
             Icon(
-                painter = painterResource(id = R.drawable.ic_mesage_archive),
+                painter = painterResource(id = R.drawable.ic_message_archive),
                 contentDescription = "Delete",
                 modifier = Modifier
                     .size(12.dp)

@@ -1,6 +1,7 @@
 package com.f19.truecaller
 
 import android.animation.ObjectAnimator
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
@@ -12,8 +13,9 @@ import android.view.ViewGroup
 import android.view.animation.AnticipateInterpolator
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarDuration
@@ -36,9 +38,9 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.connectivity.ConnectivitySnackbar
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.designsystem.theme.TrueCallerAppTheme
+import com.f19.home_container.update.UpdateViewModel
 import com.f19.truecaller.ui.AdaptiveApp
 import com.f19.truecaller.viewmodel.MainViewModel
-import com.f19.home_container.update.UpdateViewModel
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -146,7 +148,6 @@ class MainActivity : AppCompatActivity() {
     private fun setupSplashScreenExitAnimation() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             splashScreen?.setOnExitAnimationListener { splashScreenView ->
-                // Create slide animation from left to right
                 val slideOut = ObjectAnimator.ofFloat(
                     splashScreenView.view,
                     View.TRANSLATION_X,
@@ -155,9 +156,8 @@ class MainActivity : AppCompatActivity() {
                 )
 
                 slideOut.interpolator = AnticipateInterpolator()
-                slideOut.duration = 300L // 600ms for slide animation
+                slideOut.duration = 300L
 
-                // Animate out the splash screen by sliding to the right
                 slideOut.doOnEnd {
                     splashScreenView.remove()
                 }
@@ -165,6 +165,13 @@ class MainActivity : AppCompatActivity() {
                 slideOut.start()
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val viewModel: MainViewModel by viewModels()
+        viewModel.setPendingIntent(intent)
     }
 }
 

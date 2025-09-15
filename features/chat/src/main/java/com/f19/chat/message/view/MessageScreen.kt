@@ -714,7 +714,7 @@ fun MessageScreen(
                             groupedMessages.forEach { (dateKey, messagesInDay) ->
                                 // Add date separator
                                 item(key = "date_$dateKey") {
-                                    DateSeparator(formatDateSeparator(messagesInDay.first().timestamp))
+                                    DateSeparator(formatDateSeparator(messagesInDay.first().timestamp, context))
                                 }
 
                                 // Add messages for this day
@@ -1059,7 +1059,7 @@ fun MessageScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        painter = painterResource(id = R.drawable.ic_sms),
+                                        painter = painterResource(id = R.drawable.ic_sms_permission),
                                         contentDescription = "SMS",
                                         tint = Color(0xFF24A85D),
                                         modifier = Modifier.size(20.dp)

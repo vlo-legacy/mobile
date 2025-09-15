@@ -7,6 +7,8 @@
     <string name="all_terms_of_service">Điều khoản dịch vụ</string>
     <string name="all_privacy_policy">Chính sách bảo mật</string>
     <string name="all_eula">Thoả thuận cấp phép người dùng cuối</string>
+    <string name="all_yesterday">Yesterday</string>
+    <string name="all_today">Today</string>
 
     <!-- Begin - Common -->
 
@@ -164,7 +166,7 @@
     <string name="cr_accept">Accept</string>
     <string name="cr_refuse">Refuse</string>
     <!--    End Permission Lock-->
-    
+
     <!--    Start Tax Identification Detail-->
     <string name="taxIdentification_shareTaxIdentification_title">Share tax identification</string>
     <string name="personalTaxIdentification_shareTaxIdentification_body">Tax identification of %1$s: %2$s</string>
@@ -173,7 +175,93 @@
 
     <!--    Start Search Screen-->
     <string name="search_reachSearchLimit_description">You have exceeded the number of searches for the day.\nPlease come back tomorrow</string>
+    <string name="searchScreen_searchAll_viewMore">View more</string>
     <string name="gs_app_review">Rate the app on the store</string>
     <!--    End Search Screen-->
-    
+
+    <!--    Start List Conversation Screen-->
+    <string name="requestSmsPermissionCard_title">Give permission to view SMS</string>
+    <string name="requestSmsPermissionCard_description">Only Chat messages can be shown in your inbox at the moment</string>
+    <string name="messageSettingsOption_blockList">Blocked list (Phone numbers)</string>
+    <string name="messageSettingsOption_deleteInbox">Delete inbox</string>
+    <string name="messageSettingsOption_starredMessages">Starred messages</string>
+    <string name="messageSettingsOption_changeDefaultSmsApp">Change default SMS app</string>
+    <string name="messageSettingsOption_archivedConversations">Archived conversations</string>
+    <string name="messageSettingsOption_chatLockSettings">Chat lock settings</string>
+    <string name="messageSettingsOption_additionalSettings">Additional settings</string>
+    <string name="messageDetailSettingsOption_addContact">Add contact</string>
+    <string name="messageDetailSettingsOption_viewProfile">View profile</string>
+    <string name="messageDetailSettingsOption_deleteMessage">Delete conversation</string>
+    <string name="messageDetailSettingsOption_blockNumber">Block this number</string>
+    <string name="messageTimeFormat_timeJustNowLabel">Just now</string>
+    <string name="messageTimeFormat_timeMinutesAgoLabel">%d minutes ago</string>
+    <string name="messageTimeFormat_timeYesterdayLabel">Yesterday</string>
+    <string name="messageBackground_noSmsMessages_title">No SMS messages yet</string>
+    <string name="messageBackground_noSmsMessages_description">Start messaging someone</string>
+    <string name="messageItem_noMessageLabel">No message</string>
+    <string name="defaultSMSWarningCard_title">To use some messaging features, please set this app as your default SMS</string>
+    <string name="defaultSMSWarningCard_buttonText">Set</string>
+    <string name="conversationScreenTopBar_numberOfSelectedItem">%1$s item</string>
+
+    <string name="conversationScreen_filterCriteria_inbox">Inbox</string>
+    <string name="conversationScreen_filterCriteria_unread">Unread</string>
+    <string name="conversationScreen_filterCriteria_blocked">Blocked</string>
+    <!--    End List Conversation Screen-->
+
+    <!--    Start of Search Conversation Screen-->
+    <string name="searchConversation_searchBar_hint">Search SMS</string>
+    <string name="searchConversation_emptyState_description">No results found</string>
+    <!--    End of Search Conversation Screen-->
+
+    <!--    Start Create Conversation screen-->
+    <string name="createMessage_topBarTittle">New Conversation</string>
+    <string name="searchTextField_textHint">Search for name or number</string>
+    <string name="searchTextField_toLabel">To:</string>
+    <string name="createGroupButton_title">Create new group</string>
+    <!--    End Create Conversation screen-->
+
+    <!--    Start Chat screen-->
+    <string name="chatScreen_messageSentStatus_fail">Fail to sent</string>
+    <string name="chatScreen_messageSentStatus_pending">Sending</string>
+    <string name="chatScreen_blockChatCTA_noSimCard">Please insert a SIM card to use.</string>
+    <string name="chatScreen_blockChatCTA_shortCode_description">Can\'t reply.</string>
+    <string name="chatScreen_blockChatCTA_shortCode_action">Learn More</string>
+    <string name="chatScreen_shortCodeLearnMoreDialog_content">You can only reply to phone number with numbers-only. Can\'t reply to phone number contain letters.</string>
+    <string name="chatScreen_chatBoxInput_hint">Send SMS</string>
+    <string name="chatScreenBackground_noSmsMessages_description">"Start conversation with %1$s"</string>
+    <string name="chatScreen_blockNumberConfirmDialog_title">Block this number?</string>
+    <string name="chatScreen_blockNumberConfirmDialog_subtitle">Are you sure you want to block this number?</string>
+    <string name="chatScreen_blockNumberConfirmDialog_confirmButton">Block</string>
+    <string name="chatScreen_blockNumberConfirmDialog_cancelButton">Cancel</string>
+    <string name="chatScreen_blockNumberBanner_title">You have blocked this person</string>
+    <string name="chatScreen_blockNumberBanner_subtitle">They can receive message from you but can\'t message you</string>
+    <string name="chatScreen_blockNumberBanner_actionButton">Unblock</string>
+    <string name="chatScreen_unblockNumberDialog_title">Unblock %s?</string>
+    <string name="chatScreen_unblockNumberDialog_subtitle">Are you sure you want to unblock this number?</string>
+    <string name="chatScreen_unblockNumberDialog_confirmButton">Unblock</string>
+    <string name="chatScreen_unblockNumberDialog_cancelButton">Cancel</string>
+
+    <!--    End Chat screen-->
+
+    <!--    Start Notification -->
+    <string name="notification_channel_name">Messages</string>
+    <string name="notification_channel_description">Channel for message notifications</string>
+
+    <string name="notification_action_reply">Reply</string>
+    <string name="notification_action_reply_hint">Type a message…</string>
+    <string name="notification_action_mark_as_read">Mark as read</string>
+    <string name="notification_action_delete">Delete</string>
+    <string name="notification_title_replyUser">You</string>
+    <!--    End Notification -->
+
+    <!-- Confirm Delete Dialog -->
+    <string name="DeleteDialog_confirmDeleteTitle">Confirm delete</string>
+    <string name="DeleteDialog_confirmDeleteMessage">This action will delete all messages in the conversation</string>
+    <string name="DeleteDialog_optionDelete">Delete</string>
+    <string name="Dialog_optionCancel">Cancel</string>
+
+    <!-- Request Delete Permission Dialog -->
+    <string name="RequestDeletePermission_message">Grant VLO SMS permission to delete SMS</string>
+    <string name="RequestDeletePermissionDialog_optionGrantPermission">Grant permission</string>
+
 </resources>

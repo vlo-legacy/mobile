@@ -19,13 +19,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -62,9 +59,10 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.f19.chat.conversation.view.ConversationScreen
+import com.f19.call.model.Events
+import com.f19.common.constants.Destination
+import com.f19.common.constants.Destination.MessageDetail
 import com.f19.common.snackbarhost.AppSnackbarViewModel
-import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.contacts.ui.view.ContactsScreen
 import com.f19.designsystem.components.rememberSavableState
 import com.f19.diler_screen.ui.view.DialerScreen
@@ -74,16 +72,15 @@ import com.f19.home_container.ui.event.UIEvent
 import com.f19.home_container.ui.view.compose.NavigationDefaults
 import com.f19.home_container.ui.view.compose.PermissionLockScreen
 import com.f19.home_container.ui.viewmodel.HomeContainerViewModel
-import com.f19.home_container.update.UpdateSnackbar
 import com.f19.home_container.update.UpdateState
 import com.f19.home_container.update.UpdateViewModel
+import com.f19.message.presentation.conversationList.MessageListScreenV2
 import com.f19.phone.ui.view.PhoneScreen
 import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import kotlinx.coroutines.flow.collectLatest
 import org.greenrobot.eventbus.EventBus
-import com.f19.call.model.Events
 
 @RequiresApi(Build.VERSION_CODES.Q)
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterialApi::class)
@@ -96,7 +93,6 @@ fun HomeContainerScreen(
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
-    var shouldRequestSms by remember { mutableStateOf(false) } // Kiểm soát yêu cầu SMS
     var showKeyBoard by remember { mutableStateOf(false) }
     var showFastCall by remember { mutableStateOf(false) }
 
@@ -125,13 +121,9 @@ fun HomeContainerScreen(
 
     val nonMandatoryPermissions = remember {
         listOf(
-            Manifest.permission.READ_SMS,
-            Manifest.permission.RECEIVE_SMS,
-            Manifest.permission.RECEIVE_MMS,
             Manifest.permission.POST_NOTIFICATIONS,
             Manifest.permission.SYSTEM_ALERT_WINDOW,
             Manifest.permission.ANSWER_PHONE_CALLS,
-            Manifest.permission.SEND_SMS,
             Manifest.permission.FOREGROUND_SERVICE_DATA_SYNC,
             Manifest.permission.FOREGROUND_SERVICE_PHONE_CALL
         )
@@ -176,11 +168,9 @@ fun HomeContainerScreen(
         }
     }
 
-    // Handle flexible update
     LaunchedEffect(updateState) {
         val currentUpdateState = updateState
         if (currentUpdateState is UpdateState.UpdateAvailable && !currentUpdateState.isImmediate && context is ComponentActivity) {
-            // Xử lý flexible update
             updateViewModel.startFlexibleUpdate(context)
         }
     }
@@ -234,10 +224,6 @@ fun HomeContainerScreen(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { _ -> }
 
-    val smsRoleLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { _ -> }
-
     LaunchedEffect(allMandatoryGranted) {
         if (allMandatoryGranted) {
             val roleManager = context.getSystemService(RoleManager::class.java)!!
@@ -258,28 +244,27 @@ fun HomeContainerScreen(
         }
     }
 
-    LaunchedEffect(shouldRequestSms) {
-        if (shouldRequestSms && allMandatoryGranted) {
-            requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                shouldRequestSms = false
-            }
-        }
-    }
-
-
     // Xử lý sự kiện từ ViewModel
     LaunchedEffect(Unit) {
         viewModel.uiEvent.collectLatest { evt ->
             when (evt) {
                 UIEvent.RequestPermissions -> {
-                    if (mandatoryPermissions.fastAll { activity?.shouldShowRequestPermissionRationale(it) == false })
+                    if (mandatoryPermissions.fastAll {
+                            activity?.shouldShowRequestPermissionRationale(
+                                it
+                            ) == false
+                        })
                         mandatoryPermissionLauncher.launch(mandatoryPermissions.toTypedArray())
                     if (nonMandatoryPermissions.fastAny { activity?.shouldShowRequestPermissionRationale(it) == false })
                         nonMandatoryPermissionLauncher.launch(nonMandatoryPermissions.toTypedArray())
                 }
 
                 UIEvent.RequestMandatoryPermissions -> {
-                    if (mandatoryPermissions.fastAll { activity?.shouldShowRequestPermissionRationale(it) == false })
+                    if (mandatoryPermissions.fastAll {
+                            activity?.shouldShowRequestPermissionRationale(
+                                it
+                            ) == false
+                        })
                         mandatoryPermissionLauncher.launch(mandatoryPermissions.toTypedArray())
                 }
 
@@ -401,15 +386,28 @@ fun HomeContainerScreen(
                         }
 
                         HomeContainerDestinations.CONVERSATION -> {
-                            // Hiển thị ConversationScreen trực tiếp
-                            ConversationScreen(
-                                viewModel = hiltViewModel(),
-                                navController = navController
+                            MessageListScreenV2(
+                                onNavigateToMessageDetail = { conversation ->
+                                    navController.navigate(
+                                        MessageDetail(
+                                            threadId = conversation.threadId,
+                                            contactName = conversation.contactName,
+                                            contactAddress = conversation.address,
+                                        )
+                                    )
+                                },
+                                onCreateMessage = { navController.navigate(Destination.MessageCreate) },
+                                onClickSearch = {
+                                    navController.navigate(Destination.SearchMessageScreenV2)
+                                }
                             )
+//                            ConversationScreen(
+//                                navController = navController,
+//                                viewModel = hiltViewModel()
+//                            )
                         }
 
                         HomeContainerDestinations.CONTACTS -> {
-                            // Hiển thị ContactsScreen trực tiếp
                             ContactsScreen(
                                 viewModel = hiltViewModel(),
                                 navController = navController,
@@ -418,7 +416,6 @@ fun HomeContainerScreen(
                         }
 
                         HomeContainerDestinations.SETTING -> {
-                            // Hiển thị GeneralSettingScreen trực tiếp
                             GeneralSettingScreen(
                                 viewModel = hiltViewModel(),
                                 navController = navController
@@ -434,7 +431,11 @@ fun HomeContainerScreen(
         ) {
             PermissionLockScreen(
                 onContinue = {
-                    if (mandatoryPermissions.fastAll { activity?.shouldShowRequestPermissionRationale(it) == false }) {
+                    if (mandatoryPermissions.fastAll {
+                            activity?.shouldShowRequestPermissionRationale(
+                                it
+                            ) == false
+                        }) {
                         viewModel.triggerRequestPermission(mandatoryOnly = true)
                     } else {
                         viewModel.triggerOpenSetting()
@@ -443,16 +444,15 @@ fun HomeContainerScreen(
                 privacyPolicyUrl = "",
                 eulaUrl = ""
             )
-            Button(
-                onClick = { shouldRequestSms = true },
-                modifier = Modifier.padding(top = 16.dp)
-            ) {
-                Text("Đặt làm ứng dụng SMS mặc định")
-            }
         }
     }
+
     if (showKeyBoard) {
-        DialerScreen(showKeyBoard = { showKeyBoard = !showKeyBoard }, showFastCall = { showFastCall = !showFastCall }, navController = navController)
+        DialerScreen(
+            showKeyBoard = { showKeyBoard = !showKeyBoard },
+            showFastCall = { showFastCall = !showFastCall },
+            navController = navController
+        )
     }
 
     // Update Snackbar

@@ -7,6 +7,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -42,26 +43,64 @@ fun formatDateTime(context: Context, input: String): String {
     }
 }
 
-fun formatDateSeparator(timestamp: Long): String {
-    val messageDate = java.util.Calendar.getInstance().apply {
+fun formatMessageTime(timestamp: Long, context: Context): String {
+    val now = Calendar.getInstance()
+    val messageTime = Calendar.getInstance().apply {
         timeInMillis = timestamp
     }
-    val today = java.util.Calendar.getInstance()
-    val yesterday = java.util.Calendar.getInstance().apply {
-        add(java.util.Calendar.DAY_OF_YEAR, -1)
+
+    val timeDifferenceMs = now.timeInMillis - timestamp
+    val timeDifferenceMinutes = timeDifferenceMs / (60 * 1000)
+
+    return when {
+        timeDifferenceMinutes < 60 -> {
+            if (timeDifferenceMinutes <= 1) {
+                context.getString(com.f19.l10n.R.string.messageTimeFormat_timeJustNowLabel)
+            } else {
+                context.getString(com.f19.l10n.R.string.messageTimeFormat_timeMinutesAgoLabel, timeDifferenceMinutes)
+            }
+        }
+
+        now.get(Calendar.DAY_OF_YEAR) == messageTime.get(Calendar.DAY_OF_YEAR) &&
+                now.get(Calendar.YEAR) == messageTime.get(Calendar.YEAR) -> {
+            SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(timestamp))
+        }
+
+        now.get(Calendar.DAY_OF_YEAR) - messageTime.get(Calendar.DAY_OF_YEAR) == 1 &&
+                now.get(Calendar.YEAR) == messageTime.get(Calendar.YEAR) -> {
+            context.getString(com.f19.l10n.R.string.messageTimeFormat_timeYesterdayLabel)
+        }
+
+        now.get(Calendar.YEAR) == messageTime.get(Calendar.YEAR) -> {
+            SimpleDateFormat("dd/MM", Locale.getDefault()).format(Date(timestamp))
+        }
+
+        else -> {
+            SimpleDateFormat("dd/MM/yy", Locale.getDefault()).format(Date(timestamp))
+        }
+    }
+}
+
+fun formatDateSeparator(timestamp: Long, context: Context): String {
+    val messageDate = Calendar.getInstance().apply {
+        timeInMillis = timestamp
+    }
+    val today = Calendar.getInstance()
+    val yesterday = Calendar.getInstance().apply {
+        add(Calendar.DAY_OF_YEAR, -1)
     }
 
     return when {
-        messageDate.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR) && messageDate.get(
-            java.util.Calendar.DAY_OF_YEAR
-        ) == today.get(java.util.Calendar.DAY_OF_YEAR) -> "Hôm nay"
+        messageDate.get(Calendar.YEAR) == today.get(Calendar.YEAR)
+                && messageDate.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR) ->
+                    context.getString(com.f19.l10n.R.string.all_today)
 
-        messageDate.get(java.util.Calendar.YEAR) == yesterday.get(java.util.Calendar.YEAR) && messageDate.get(
-            java.util.Calendar.DAY_OF_YEAR
-        ) == yesterday.get(java.util.Calendar.DAY_OF_YEAR) -> "Hôm qua"
+        messageDate.get(Calendar.YEAR) == yesterday.get(Calendar.YEAR)
+                && messageDate.get(Calendar.DAY_OF_YEAR) == yesterday.get(Calendar.DAY_OF_YEAR) ->
+                    context.getString(com.f19.l10n.R.string.all_yesterday)
 
         else -> {
-            val formatter = java.text.SimpleDateFormat("d/M/yyyy", java.util.Locale.getDefault())
+            val formatter = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
             formatter.format(messageDate.time)
         }
     }
@@ -69,7 +108,7 @@ fun formatDateSeparator(timestamp: Long): String {
 
 fun formatTimestamp(timestamp: Long): String {
     val date = java.util.Date(timestamp)
-    val formatter = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+    val formatter = java.text.SimpleDateFormat("HH:mm", Locale.getDefault())
     return formatter.format(date)
 }
 

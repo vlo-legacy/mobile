@@ -1,6 +1,7 @@
 package com.f19.truecaller.viewmodel
 
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
@@ -19,6 +20,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -44,6 +46,9 @@ class MainViewModel @Inject constructor(
         UNAUTHENTICATED // Không có token -> vào Auth
     }
 
+    private val _pendingIntent = MutableStateFlow<Intent?>(null)
+    val pendingIntent: StateFlow<Intent?> = _pendingIntent.asStateFlow()
+
     private val _authState = MutableStateFlow<AuthState?>(null)
     val authState: StateFlow<AuthState?> = _authState
 
@@ -58,6 +63,9 @@ class MainViewModel @Inject constructor(
     init {
         loadConfig()
         checkInitialAuthState()
+    }
+    fun setPendingIntent(intent: Intent?) {
+        _pendingIntent.value = intent
     }
 
     private fun loadConfig() {
