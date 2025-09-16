@@ -220,3 +220,46 @@
 # Uncomment for debugging
 # -keepattributes SourceFile,LineNumberTable
 # -renamesourcefileattribute SourceFile
+
+##---------------Begin: proguard configuration for in -app class ----------
+# Keep Resource sealed class and all its subclasses
+-keep class com.f19.model.common.Resource { *; }
+-keep class com.f19.model.common.Resource$* { *; }
+
+# Keep custom exceptions
+-keep class com.f19.model.common.CustomException.*
+##---------------End: proguard configuration for in -app class ----------
+
+-dontwarn afu.org.checkerframework.dataflow.qual.Pure
+-dontwarn afu.org.checkerframework.dataflow.qual.SideEffectFree
+-dontwarn afu.org.checkerframework.framework.qual.EnsuresQualifierIf
+-dontwarn afu.org.checkerframework.framework.qual.EnsuresQualifiersIf
+-dontwarn coil3.PlatformContext
+-dontwarn com.google.firebase.crashlytics.buildtools.reloc.afu.org.checkerframework.checker.formatter.qual.ConversionCategory
+-dontwarn com.google.firebase.crashlytics.buildtools.reloc.afu.org.checkerframework.checker.formatter.qual.ReturnsFormat
+-dontwarn com.google.firebase.crashlytics.buildtools.reloc.afu.org.checkerframework.checker.nullness.qual.EnsuresNonNull
+-dontwarn com.google.firebase.crashlytics.buildtools.reloc.afu.org.checkerframework.checker.regex.qual.Regex
+-dontwarn com.google.firebase.crashlytics.buildtools.reloc.org.checkerframework.checker.formatter.qual.ConversionCategory
+-dontwarn com.google.firebase.crashlytics.buildtools.reloc.org.checkerframework.checker.formatter.qual.ReturnsFormat
+-dontwarn com.google.firebase.crashlytics.buildtools.reloc.org.checkerframework.checker.nullness.qual.EnsuresNonNull
+-dontwarn javax.naming.InvalidNameException
+-dontwarn javax.naming.NamingException
+-dontwarn javax.naming.directory.Attribute
+-dontwarn javax.naming.directory.Attributes
+-dontwarn javax.naming.ldap.LdapName
+-dontwarn javax.naming.ldap.Rdn
+-dontwarn javax.servlet.ServletContextEvent
+-dontwarn javax.servlet.ServletContextListener
+-dontwarn org.apache.avalon.framework.logger.Logger
+-dontwarn org.apache.log.Hierarchy
+-dontwarn org.apache.log.Logger
+-dontwarn org.apache.log4j.Level
+-dontwarn org.apache.log4j.Logger
+-dontwarn org.apache.log4j.Priority
+-dontwarn org.ietf.jgss.GSSContext
+-dontwarn org.ietf.jgss.GSSCredential
+-dontwarn org.ietf.jgss.GSSException
+-dontwarn org.ietf.jgss.GSSManager
+-dontwarn org.ietf.jgss.GSSName
+-dontwarn org.ietf.jgss.Oid
+-dontwarn sun.nio.ch.DirectBuffer
