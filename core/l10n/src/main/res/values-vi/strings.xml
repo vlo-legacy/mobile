@@ -200,8 +200,8 @@
     <string name="messageBackground_noSmsMessages_title">Chưa có tin nhắn SMS nào</string>
     <string name="messageBackground_noSmsMessages_description">Bắt đầu gửi tin nhắn cho ai đó</string>
     <string name="messageItem_noMessageLabel">Không có tin nhắn</string>
-    <string name="defaultSMSWarningCard_title">Để thực hiện một số chức năng tin nhắn, hãy đặt làm SMS mặc định</string>
-    <string name="defaultSMSWarningCard_buttonText">Cài đặt</string>
+    <string name="defaultSMSWarningCard_title">Để thực hiện một số chức năng tin nhắn</string>
+    <string name="defaultSMSWarningCard_buttonText">Đặt VLO làm ứng dụng SMS mặc định</string>
     <string name="conversationScreenTopBar_numberOfSelectedItem">%1$s mục</string>
 
     <string name="conversationScreen_filterCriteria_inbox">Hộp thư đến</string>
@@ -231,16 +231,21 @@
     <string name="chatScreen_chatBoxInput_hint">Gửi SMS</string>
     <string name="chatScreenBackground_noSmsMessages_description">"Bắt đầu viết tin nhắn với %1$s"</string>
     <string name="chatScreen_blockNumberConfirmDialog_title">Chặn số này?</string>
+    <string name="chatScreen_blockMultipleNumberConfirmDialog_title">Chặn %1$S số này?</string>
     <string name="chatScreen_blockNumberConfirmDialog_subtitle">Bạn có chắc chắn muốn chặn số này?</string>
+    <string name="chatScreen_blockMultipleNumberConfirmDialog_subtitle">Bạn có chắc chắn muốn chặn %1$S số này?</string>
     <string name="chatScreen_blockNumberConfirmDialog_confirmButton">Chặn</string>
     <string name="chatScreen_blockNumberConfirmDialog_cancelButton">Hủy</string>
     <string name="chatScreen_blockNumberBanner_title">Bạn đã chặn người này</string>
     <string name="chatScreen_blockNumberBanner_subtitle">Họ có thể nhận tin nhắn của bạn nhưng không thể nhắn tin cho bạn</string>
     <string name="chatScreen_blockNumberBanner_actionButton">Bỏ chặn</string>
     <string name="chatScreen_unblockNumberDialog_title">Bỏ chặn %s?</string>
+    <string name="chatScreen_unblockMultipleNumberDialog_title">Bỏ chặn %s số này?</string>
     <string name="chatScreen_unblockNumberDialog_subtitle">Bạn có chắc chắn muốn bỏ chặn số này?</string>
+    <string name="chatScreen_unblockMultipleNumberDialog_subtitle">Bạn có chắc chắn muốn bỏ chặn %s số này?</string>
     <string name="chatScreen_unblockNumberDialog_confirmButton">Bỏ chặn</string>
     <string name="chatScreen_unblockNumberDialog_cancelButton">Hủy</string>
+    <string name="chatScreen_cannotMakeCallWarn">Không thể thực hiện cuộc gọi. Vui lòng thử lại!</string>
 
     <!--    End Chat screen-->
 

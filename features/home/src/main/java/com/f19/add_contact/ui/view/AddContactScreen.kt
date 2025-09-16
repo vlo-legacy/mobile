@@ -257,6 +257,7 @@ fun AddContactScreen(
                                 when (PackageManager.PERMISSION_GRANTED) {
                                     ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) -> {
                                         viewModel.handleEvent(AddContactScreenEvent.SaveContact)
+                                        navController.navigateUp()
                                     }
                                     else -> {
                                         permissionLauncher.launch(arrayOf(Manifest.permission.WRITE_CONTACTS))

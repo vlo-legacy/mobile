@@ -5,6 +5,7 @@ import android.content.Intent
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -93,6 +94,7 @@ import com.f19.designsystem.components.pull_refresh.CustomPullToRefreshBox
 import com.f19.designsystem.components.rememberDerivedState
 import com.f19.designsystem.components.rememberSavableState
 import com.f19.message.domain.entity.ConversationFilterCriteria
+import com.f19.message.presentation.BlockNumberConfirmDialog
 import com.f19.message.presentation.ConfirmDeleteDialog
 import com.f19.message.presentation.ConversationEvent
 import com.f19.message.presentation.ConversationEventBus
@@ -101,6 +103,7 @@ import com.f19.message.presentation.RequestDeletePermissionDialog
 import com.f19.model.message.ConversationDomainEntity
 import com.f19.message.presentation.SmsEvent
 import com.f19.message.presentation.SmsEventBus
+import com.f19.message.presentation.UnblockContactDialog
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
@@ -120,7 +123,8 @@ fun MessageListScreenV2(
     val viewModel = hiltViewModel<MessageListViewModel>()
 
     val conversationPaginated = viewModel.paginatedConversation.collectAsLazyPagingItems()
-    val selectedFilterCriteria = viewModel.selectedConversationFilterCriteria.collectAsStateWithLifecycle()
+    val selectedFilterCriteria =
+        viewModel.selectedConversationFilterCriteria.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
     val hasReadSmsPermission = rememberSavableState { hasReadSmsPermission(context) }
@@ -134,20 +138,23 @@ fun MessageListScreenV2(
             conversationPaginated.refresh()
         }
     }
-    val requestDefaultSmsRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val granted = isDefaultSmsApp(context)
-        isDefaultSmsRole.value = granted
-        if (granted) {
-            conversationPaginated.refresh()
+    val requestDefaultSmsRoleLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val granted = isDefaultSmsApp(context)
+            isDefaultSmsRole.value = granted
+            if (granted) {
+                conversationPaginated.refresh()
+            }
         }
-    }
 
     var isUserRefreshing by remember { mutableStateOf(false) }
     var isShowConfirmDeleteDialog by remember { mutableStateOf(false) }
     var isShowDeletePermissionDialog by remember { mutableStateOf(false) }
+    var showBlockDialog by remember { mutableStateOf(false) }
+    var showUnblockDialog by remember { mutableStateOf(false) }
 
     var isSelectionMode by remember { mutableStateOf(false) }
-    var selectedItems by remember { mutableStateOf(setOf<Long>()) }
+    var selectedItems by remember { mutableStateOf(setOf<ConversationDomainEntity>()) }
 
     DisposableEffect(context) {
         val contentResolver = context.contentResolver
@@ -233,6 +240,34 @@ fun MessageListScreenV2(
         )
     }
 
+    if (showUnblockDialog) {
+        UnblockContactDialog(
+            onDismiss = { showUnblockDialog = false },
+            onConfirmUnblock = {
+                showUnblockDialog = false
+                viewModel.unblockListPhoneNumber(selectedItems)
+                isSelectionMode = false
+                selectedItems = setOf()
+                conversationPaginated.refresh()
+            }
+        )
+    }
+
+    if (showBlockDialog) {
+        BlockNumberConfirmDialog(
+            onDismiss = { showBlockDialog = false },
+            onConfirmBlock = {
+                viewModel.blockListPhoneNumber(selectedItems)
+                selectedItems = setOf()
+                isSelectionMode = false
+                showBlockDialog = false
+                conversationPaginated.refresh()
+            },
+            isMultiple = selectedItems.size > 1,
+            numbersCount = selectedItems.size
+        )
+    }
+
     Scaffold(
         floatingActionButton = {
             if (!isSelectionMode && (hasReadSmsPermission.value || isDefaultSmsRole.value)) {
@@ -280,7 +315,10 @@ fun MessageListScreenV2(
                             )
                         }
                         Text(
-                            text = stringResource(stringR.conversationScreenTopBar_numberOfSelectedItem, selectedItems.size),
+                            text = stringResource(
+                                stringR.conversationScreenTopBar_numberOfSelectedItem,
+                                selectedItems.size
+                            ),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
                             fontFamily = fzPoppins,
@@ -289,6 +327,19 @@ fun MessageListScreenV2(
                     }
 
                     Row {
+                        IconButton(
+                            onClick = {
+                                if (selectedFilterCriteria.value != ConversationFilterCriteria.BLOCKED) showBlockDialog =
+                                    true
+                                else showUnblockDialog = true
+                            }) {
+                            Icon(
+                                painterResource(id = R.drawable.ic_message_block),
+                                contentDescription = "",
+                                tint = Color(0xFFE23744),
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
                         IconButton(
                             onClick = {
                                 isShowConfirmDeleteDialog = true
@@ -568,7 +619,8 @@ fun MessageListScreenV2(
                     items(
                         items = ConversationFilterCriteria.entries
                     ) { criteria ->
-                        val isSelected = rememberDerivedState { selectedFilterCriteria.value == criteria }
+                        val isSelected =
+                            rememberDerivedState { selectedFilterCriteria.value == criteria }
                         ConversationFilterCriteriaChip(
                             criteria = criteria,
                             isSelected = isSelected.value,
@@ -577,6 +629,7 @@ fun MessageListScreenV2(
                             scope.launch {
                                 listState.scrollToItem(0)
                             }
+                            selectedItems = setOf()
                         }
                     }
                 }
@@ -622,15 +675,15 @@ fun MessageListScreenV2(
                                         isSelectionMode = isSelectionMode,
                                         shouldShowDivider = shouldShowDivider.value,
                                         isSelected = selectedItems.contains(
-                                            conversation.threadId
+                                            conversation
                                         ),
                                         onClick = {
                                             if (isSelectionMode) {
-                                                if (selectedItems.contains(conversation.threadId)
+                                                if (selectedItems.contains(conversation)
                                                 ) {
-                                                    selectedItems = selectedItems - conversation.threadId
+                                                    selectedItems = selectedItems - conversation
                                                 } else {
-                                                    selectedItems = selectedItems + conversation.threadId
+                                                    selectedItems = selectedItems + conversation
                                                 }
                                                 if (selectedItems.isEmpty()) {
                                                     isSelectionMode = false
@@ -642,7 +695,7 @@ fun MessageListScreenV2(
                                         onLongClick = {
                                             if (!isSelectionMode) {
                                                 isSelectionMode = true
-                                                selectedItems = setOf(conversation.threadId)
+                                                selectedItems = setOf(conversation)
                                             }
                                         }
                                     )
@@ -759,7 +812,7 @@ internal fun ConversationItem(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = conversation.contactName,
+                        text = conversation.contactName.ifBlank { conversation.address },
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xCC000000),
@@ -823,56 +876,55 @@ private fun DefaultSmsWarning(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFFFF3CD)
+            containerColor = Color.White
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = BorderStroke(1.dp, Color(0xFF24A85D))
+
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+            verticalAlignment = Alignment.Top,
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
+
+            Icon(
+                painter = painterResource(id = R.drawable.ic_message_warning),
+                contentDescription = "",
+                modifier = Modifier.size(16.dp),
+                tint = Color.Unspecified
+            )
+
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Column(
+                modifier = Modifier.weight(1f),
             ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_bell),
-                    contentDescription = "",
-                    tint = Color(0xFF856404),
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(id = stringR.defaultSMSWarningCard_title),
                     style = TextStyle(
-                        fontSize = 12.sp,
+                        fontSize = 14.sp,
                         fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF856404)
-                    ),
-                    modifier = Modifier.weight(1f)
+                        color = Color.Black
+                    )
                 )
-            }
 
-            TextButton(
-                onClick = {
-                    requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
-                    }
-                },
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = UIConstants.PrimaryColor
-                )
-            ) {
+                Spacer(modifier = Modifier.height(8.dp))
+
                 Text(
                     text = stringResource(id = com.f19.l10n.R.string.defaultSMSWarningCard_buttonText),
                     style = TextStyle(
-                        fontSize = 12.sp,
+                        fontSize = 14.sp,
                         fontFamily = fzPoppins,
-                        fontWeight = FontWeight(500)
-                    )
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFFFE8310)
+                    ),
+                    modifier = Modifier.clickable {
+                        requestDefaultSmsRole(context, smsRoleLauncher) { granted ->
+                        }
+                    }
                 )
             }
         }
