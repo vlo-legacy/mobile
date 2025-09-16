@@ -99,8 +99,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.firebase.config.ktx)
     // Google Play Core - App Update
-    implementation(libs.app.update)
-    implementation("com.google.android.play:app-update-ktx:2.1.0")
+    implementation(libs.app.update.ktx)
     implementation(libs.play.services.ads)
 
     // Camera and Image Picker

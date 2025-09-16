@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="instana_reporting_url" translatable="false">https://instana.vlo.mobi/eum/mobile</string>
+</resources>

@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,10 +10,16 @@ plugins {
     alias(libs.plugins.kotlin.ksp)
     alias(libs.plugins.google.services)
     alias(libs.plugins.firebase.crashlytics.gradle)
+    alias(libs.plugins.instana)
+}
 
+val localProp = Properties().apply {
+    load(FileInputStream(File(rootProject.projectDir, "local.properties")))
 }
 
 android {
+    val INSTANA_API_KEY: String = localProp.getProperty("INSTANA_API_KEY") ?: ""
+
     namespace = "mobi.vlo.callerid"
     compileSdk = 35
 
@@ -22,6 +31,8 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        resValue("string", "instana_api_key", INSTANA_API_KEY)
     }
     signingConfigs {
         create("release") {
@@ -103,7 +114,6 @@ dependencies {
     implementation(libs.firebase.config.ktx)
 
     // Google Play Core - App Update
-    implementation(libs.app.update)
     implementation(libs.app.update.ktx)
 
     // Google AdMob
@@ -121,6 +131,9 @@ dependencies {
     implementation(libs.splash.screen)
 
     implementation(libs.androidx.hilt.work)
+
+    // Instana Monitoring
+    implementation(libs.instana.runtime)
 
     implementation(libs.mmkv)
 

@@ -10,3 +10,9 @@ plugins {
     alias(libs.plugins.google.services) apply false
     alias(libs.plugins.firebase.crashlytics.gradle) apply false
 }
+
+buildscript {
+    dependencies {
+        classpath(libs.instana.plugin)
+    }
+}

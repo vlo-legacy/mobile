@@ -17,6 +17,8 @@ import com.f19.l10n.R
 import com.f19.local.security.KeyStoreCrypto
 import com.f19.message.notification.SmsNotificationService.Companion.CHANNEL_ID
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.instana.android.Instana
+import com.instana.android.core.InstanaConfig
 import com.tencent.mmkv.MMKV
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
@@ -52,11 +54,11 @@ class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Confi
 
         // Initialize Firebase Crashlytics
         FirebaseCrashlytics.getInstance().isCrashlyticsCollectionEnabled = BuildConfig.BUILD_TYPE != "debug"
-        android.util.Log.d("Crashlytics", "Firebase Crashlytics initialized")
 
         // Register app lifecycle callbacks for interstitial ads
         registerActivityLifecycleCallbacks(AppLifecycleManager.getInstance())
-        android.util.Log.d("AppLifecycle", "App lifecycle manager registered")
+
+        if (BuildConfig.BUILD_TYPE != "debug") initInstana()
 
         MMKV.initialize(this)
     }
@@ -79,6 +81,16 @@ class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Confi
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         notificationManager.createNotificationChannel(channel)
+    }
+
+    private fun initInstana() {
+        Instana.setup(
+            this,
+            InstanaConfig(
+                reportingURL = getString(mobi.vlo.callerid.R.string.instana_reporting_url),
+                key = getString(mobi.vlo.callerid.R.string.instana_api_key),
+            )
+        )
     }
 
     override val workManagerConfiguration: Configuration
