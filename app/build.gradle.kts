@@ -35,6 +35,8 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release") // Liên kết signing config với bản release
             isMinifyEnabled = true
+            isShrinkResources = true
+            isDebuggable = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
