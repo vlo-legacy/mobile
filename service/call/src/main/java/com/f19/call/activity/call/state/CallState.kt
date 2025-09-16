@@ -21,5 +21,6 @@ data class CallUiState(
     val isOnHold:Boolean = false,
     val controlsSingleCall:Boolean = false,
     val controlsTwoCalls:Boolean = false,
-    val spamResult:SpamResult?=null
+    val spamResult:SpamResult?=null,
+    val isLogin:Boolean = false,
 )

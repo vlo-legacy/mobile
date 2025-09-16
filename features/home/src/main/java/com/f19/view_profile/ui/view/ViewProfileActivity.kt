@@ -11,12 +11,29 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.viewModels
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.f19.common.constants.Destination
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.theme.TrueCallerAppTheme
+import com.f19.view_profile.navigation.ViewProfileRouter
+import com.f19.view_profile.ui.view.ViewProfileScreen
 import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlin.getValue
+
+// Import các navigation functions cần thiết
+import com.f19.add_contact.navigation.addContact
+import com.f19.report_phone.navigation.reportPhone
+import com.f19.report_phone_log.navigation.reportPhoneLog
+import com.f19.call_log_all.navigation.callLogAll
+import com.f19.delete_contact.navigation.editContact
 
 
 @AndroidEntryPoint
@@ -24,36 +41,129 @@ class ViewProfileActivity : ComponentActivity() {
 
     companion object {
         private const val EXTRA_PHONE_NUMBER = "EXTRA_PHONE_NUMBER"
+        private const val EXTRA_PHONE_CONTACT_ID = "EXTRA_PHONE_CONTACT_ID"
 
-        fun start(context: Context, phoneNumber: String) {
+        fun start(context: Context, phoneNumber: String, contactId: String) {
             val intent = Intent(context, ViewProfileActivity::class.java).apply {
                 putExtra(EXTRA_PHONE_NUMBER, phoneNumber)
+                putExtra(EXTRA_PHONE_CONTACT_ID, contactId)
             }
             context.startActivity(intent)
         }
     }
 
-    private val viewProfileScreenViewModel: ViewProfileScreenViewModel by viewModels()
-    private lateinit var navController: NavHostController
+    private lateinit var navController: NavHostController // Lưu NavController để tái sử dụng
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Log.d("TaskCheck", "${this::class.java.simpleName} taskId=$taskId")
-        val phoneNumber = intent.getStringExtra(EXTRA_PHONE_NUMBER)
+        val phoneNumber = getPhoneNumberFromIntent(intent)
+        val contactId = getContactIdFromIntent(intent)
+        Log.d("ViewProfileActivity", "onCreate: phoneNumber=$phoneNumber, contactId=$contactId")
 
         setContent {
-            navController = rememberNavController()
             TrueCallerAppTheme {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    ViewProfileScreen(
-                        navController = navController,
-                        viewModel = viewProfileScreenViewModel,
-                        phoneNumber = phoneNumber ?: "",
-                        fromDialog = true, // ViewProfileActivity luôn được coi là từ dialog
-                        isInActivity = true // Đang chạy trong ViewProfileActivity
-                    )
-                }
+                navController = rememberNavController()
+                val viewModel: ViewProfileScreenViewModel = hiltViewModel()
+
+                ViewProfileNavHost(
+                    navController = navController,
+                    viewModel = viewModel,
+                    phoneNumber = phoneNumber,
+                    contactId = contactId
+                )
             }
         }
+    }
+
+    private fun getPhoneNumberFromIntent(intent: Intent): String {
+        // Thử lấy từ extras với các key khác nhau
+        return intent.getStringExtra("phone_number")
+            ?: ""
+    }
+
+    private fun getContactIdFromIntent(intent: Intent): String {
+        // Thử lấy từ extras với các key khác nhau
+        return intent.getStringExtra("contact_id")
+            ?: ""
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val phoneNumber = getPhoneNumberFromIntent(intent)
+        val contactId = getContactIdFromIntent(intent)
+        Log.d("ViewProfileActivity", "onNewIntent: phoneNumber=$phoneNumber, contactId=$contactId")
+
+        if (phoneNumber.isNotEmpty()) {
+            // Điều hướng đến ViewProfileScreen với params mới
+            navController.navigate("view_profile?phoneNumber=$phoneNumber&contactId=$contactId") {
+                popUpTo(navController.graph.startDestinationId) { inclusive = true }
+                launchSingleTop = true
+            }
+        } else {
+            Log.e("ViewProfileActivity", "phoneNumber rỗng, đóng Activity")
+            finish()
+        }
+    }
+}
+
+@Composable
+fun ViewProfileNavHost(
+    navController: NavHostController,
+    viewModel: ViewProfileScreenViewModel,
+    phoneNumber: String,
+    contactId: String
+) {
+    NavHost(navController, startDestination = "entry") {
+        composable("entry") {
+            if (phoneNumber.isNotEmpty()) {
+                navController.navigate("view_profile?phoneNumber=$phoneNumber&contactId=$contactId") {
+                    popUpTo("entry") { inclusive = true }
+                    launchSingleTop = true
+                }
+            } else {
+                Log.e("ViewProfileNavHost", "phoneNumber rỗng, đóng Activity")
+                navController.navigateUp()
+            }
+        }
+        composable(
+            route = "${Destination.ViewProfile.path}?phoneNumber={phoneNumber}&contactId={contactId}",
+            arguments = listOf(
+                navArgument("phoneNumber") {
+                    type = NavType.StringType
+                    nullable = false
+                    defaultValue = ""
+                },
+                navArgument("contactId") {
+                    type = NavType.StringType
+                    nullable = false
+                    defaultValue = ""
+                }
+            )
+        ) { backStackEntry ->
+            val phoneNumberArg = backStackEntry.arguments?.getString("phoneNumber") ?: ""
+            val contactIdArg = backStackEntry.arguments?.getString("contactId") ?: ""
+            if (phoneNumberArg.isNotEmpty()) {
+                ViewProfileScreen(
+                    viewModel = viewModel,
+                    navController = navController,
+                    phoneNumber = phoneNumberArg,
+                    contactId = contactIdArg,
+                    fromDialog = true,
+                    isInActivity = true // Đang chạy trong Activity riêng
+                )
+            } else {
+                Log.e("ViewProfileNavHost", "phoneNumber không hợp lệ, quay lại")
+                navController.navigateUp()
+            }
+        }
+        
+        // Thêm các routes cần thiết cho navigation
+        addContact(navController = navController,)
+        reportPhone(navController = navController, )
+        reportPhoneLog(navController = navController, )
+        callLogAll(navController = navController)
+        editContact(navController = navController,)
     }
 }

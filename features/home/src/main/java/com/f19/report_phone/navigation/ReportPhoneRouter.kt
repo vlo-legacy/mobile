@@ -12,12 +12,12 @@ fun ReportPhoneRouter(
     navController: NavController,
     phoneNumber: String,
     viewModel: ReportPhoneViewModel = hiltViewModel(),
-    snackbarViewModel: AppSnackbarViewModel,
+//    snackbarViewModel: AppSnackbarViewModel,
 ) {
     ReportPhoneScreen(
         navController = navController,
         phoneNumber = phoneNumber,
         viewModel = viewModel,
-        snackbarViewModel=snackbarViewModel
+//        snackbarViewModel=snackbarViewModel
     )
 } 

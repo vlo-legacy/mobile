@@ -10,8 +10,7 @@ import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 
 fun NavGraphBuilder.editContact(
-    navController: NavController, 
-    snackbarViewModel: AppSnackbarViewModel,
+    navController: NavController,
 ) {
     composable(
         route = Destination.EditContact.withArgsFormat(Destination.EditContact.phoneNumber,Destination.EditContact.firstName,Destination.EditContact.lastName),
@@ -46,8 +45,7 @@ fun NavGraphBuilder.editContact(
             phoneNumber=phoneNumber,
             firstName=firstName,
             lastName=lastName,
-            navController = navController, 
-            snackbarViewModel = snackbarViewModel,
+            navController = navController,
         )
     }
 } 

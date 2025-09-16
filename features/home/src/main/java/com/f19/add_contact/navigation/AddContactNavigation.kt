@@ -11,7 +11,7 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 
 fun NavGraphBuilder.addContact(
     navController: NavController, 
-    snackbarViewModel: AppSnackbarViewModel,
+//    snackbarViewModel: AppSnackbarViewModel,
 ) {
     composable(
         route = Destination.AddContact.withArgsFormat(Destination.AddContact.phoneNumber,Destination.AddContact.fromDialog),
@@ -40,7 +40,7 @@ fun NavGraphBuilder.addContact(
             phoneNumber=phoneNumber,
             navController = navController,
             fromDialog = fromDialog,
-            snackbarViewModel = snackbarViewModel,
+//            snackbarViewModel = snackbarViewModel,
         )
     }
 } 

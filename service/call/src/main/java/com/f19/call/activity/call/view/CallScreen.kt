@@ -1,5 +1,6 @@
 package com.f19.call.activity.call.view
 
+import android.widget.Toast
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -49,6 +50,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
 import com.f19.call.activity.call.state.CallState
 import com.f19.call.activity.call.state.CallUiState
@@ -72,11 +74,12 @@ import kotlin.Boolean
 @Composable
 fun CallScreen(
     viewModel: CallViewModel,
-    onOpenProfile: (String) -> Unit,
+    onOpenProfile: (String, String) -> Unit,
     onOpenHome: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsState()
     val uiController = rememberSystemUiController()
+    val context = LocalContext.current
 
 
     // Kiểm tra xem có đang ở PiP mode không
@@ -207,8 +210,13 @@ fun CallScreen(
                             listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
                         ),
                         onClick = {
-                            val phone = state.contact?.number ?: return@GradientButton
-                            onOpenProfile(phone)
+                            if(state.isLogin){
+                                val phone = state.contact?.number ?: return@GradientButton
+                                val contactId = state.contact?.contactId ?: ""
+                                onOpenProfile(phone,contactId)
+                            }else{
+                                Toast.makeText(context, "Vui lòng đăng nhập để sử dụng tính năng", Toast.LENGTH_SHORT).show()
+                            }
                         },
                         modifier = Modifier
                             .width(104.dp)
@@ -438,12 +446,6 @@ fun AvatarWithRipple(
                             contentDescription = "Spam Call",
                             modifier = Modifier.fillMaxSize()
                         )
-                    } else {
-                        Image(
-                            painter = painterResource(R.drawable.ic_call_test),
-                            contentDescription = "Call Icon",
-                            modifier = Modifier.fillMaxSize()
-                        )
                     }
                 }
             }
@@ -453,7 +455,7 @@ fun AvatarWithRipple(
                     painter = painterResource(id = R.drawable.ic_logo_small), // ảnh bạn up lên
                     contentDescription = "Verified",
                     modifier = Modifier
-                        .size(20.dp)
+                        .size(32.dp)
                         .align(Alignment.BottomEnd)
                         .offset(y = 6.dp, x = 3.dp)
                 )

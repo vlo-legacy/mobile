@@ -11,7 +11,9 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.contactVloBlockDB
 import com.f19.call.extensions.getRegionAuto
+import com.f19.call.extensions.userSettingVlo
 import com.f19.common.constants.Destination
 import com.f19.designsystem.constants.AppConstants
 //import com.f19.common.utils.AppConstant
@@ -355,11 +357,11 @@ class GeneralSettingViewModel @Inject constructor(
         }
     }
 
-    private fun clearCache(){
+    private suspend fun clearCache(){
 //        context.baseConfig.isFirstTimeSetupFavoriteContactsComplete=false
 //        context.baseConfig.hasSyncedContactsBefore=false
 //                context.baseConfig.lastAppAccessTime=0L
-//        context.baseConfig.hasSyncedCallLogBefore=false
+        context.contactVloBlockDB.deleteAll()
         val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
         prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, false) }
     }

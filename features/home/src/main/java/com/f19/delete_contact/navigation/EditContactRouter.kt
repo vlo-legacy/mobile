@@ -14,7 +14,6 @@ fun EditContactRouter(
     lastName:String,
     navController: NavController,
     viewModel: EditContactScreenViewModel = hiltViewModel(),
-    snackbarViewModel: AppSnackbarViewModel,
 ) {
     EditContactScreen(
         phoneNumber=phoneNumber,
@@ -22,6 +21,5 @@ fun EditContactRouter(
         lastName=lastName,
         navController = navController,
         viewModel = viewModel,
-        snackbarViewModel=snackbarViewModel
     )
 } 

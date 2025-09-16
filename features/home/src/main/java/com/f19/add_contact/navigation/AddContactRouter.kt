@@ -15,13 +15,13 @@ fun AddContactRouter(
     navController: NavController,
     fromDialog: Boolean = false,
     viewModel: AddContactScreenViewModel = hiltViewModel(),
-    snackbarViewModel: AppSnackbarViewModel,
+//    snackbarViewModel: AppSnackbarViewModel,
 ) {
     AddContactScreen(
         phoneNumber=phoneNumber,
         navController = navController,
         viewModel = viewModel,
         fromDialog=fromDialog,
-        snackbarViewModel=snackbarViewModel
+//        snackbarViewModel=snackbarViewModel
     )
 } 

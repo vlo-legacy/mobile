@@ -13,6 +13,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.media.AudioManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.Modifier
+import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
@@ -40,6 +42,7 @@ import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.NoCall
 import com.f19.call.helpers.isOreoMr1Plus
 import com.f19.call.helpers.isOreoPlus
+import com.f19.common.constants.Destination
 import com.f19.designsystem.theme.TrueCallerAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -68,14 +71,17 @@ class CallActivity : ComponentActivity() {
     private val callViewModel: CallViewModel by viewModels()
 
     private var pendingOpenProfileNumber: String? = null
+    private var pendingOpenProfileContactId: String? = null
     private var pendingOpenHome: Boolean = false
 
-    fun openProfileAfterPiP(phoneNumber: String) {
+    fun openProfileAfterPiP(phoneNumber: String,contactId: String) {
         // Lưu pending, vào PiP trước
         pendingOpenProfileNumber = phoneNumber
+        pendingOpenProfileContactId=contactId
         if (isInPictureInPictureMode) {
-            startViewProfile(phoneNumber)
+            startViewProfile(phoneNumber,contactId)
             pendingOpenProfileNumber = null
+            pendingOpenProfileContactId=null
         } else {
             enterPictureInPictureMode() // KHÔNG start activity tại đây
         }
@@ -92,11 +98,12 @@ class CallActivity : ComponentActivity() {
         }
     }
 
-    private fun startViewProfile(phoneNumber: String) {
+    private fun startViewProfile(phoneNumber: String,contactId: String) {
         // Sử dụng NEW_TASK để ViewProfileActivity chạy trong task chính của app
         val intent = Intent().apply {
             component = ComponentName(packageName, "com.f19.view_profile.ui.view.ViewProfileActivity")
             putExtra("phone_number", phoneNumber)
+            putExtra("contact_id", contactId)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         startActivity(intent)
@@ -179,7 +186,7 @@ class CallActivity : ComponentActivity() {
                 Box(modifier = Modifier.fillMaxSize()) {
                     CallScreen(
                         viewModel = callViewModel,
-                        onOpenProfile ={ phone -> openProfileAfterPiP(phone) },
+                        onOpenProfile ={ phone,contactId -> openProfileAfterPiP(phone,contactId) },
                         onOpenHome = { openHomeAfterPiP() }
                     )
                 }
@@ -497,8 +504,9 @@ class CallActivity : ComponentActivity() {
 
             window.decorView.post {
                 pendingOpenProfileNumber?.let { number ->
-                    startViewProfile(number)
+                    startViewProfile(number,pendingOpenProfileContactId?:"")
                     pendingOpenProfileNumber = null
+                    pendingOpenProfileContactId=null
                 }
                 
                 if (pendingOpenHome) {

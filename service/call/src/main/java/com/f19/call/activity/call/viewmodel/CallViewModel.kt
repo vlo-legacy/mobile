@@ -21,6 +21,7 @@ import com.f19.call.helpers.getCallContact
 import com.f19.call.model.AudioRoute
 import com.f19.common.utils.PhoneUtil
 import com.f19.domain.usecase.search.impl.SearchPhoneUseCase
+import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -34,12 +35,18 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.f19.resource.R
+import kotlinx.coroutines.flow.firstOrNull
 
 @HiltViewModel
 class CallViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val searchPhoneUseCase: SearchPhoneUseCase
+    private val searchPhoneUseCase: SearchPhoneUseCase,
+    private val userSettingRepository: UserSettingLocalRepository,
 ) : ViewModel() {
+
+    init {
+        checkLoginStatus()
+    }
     private val _state = MutableStateFlow(CallUiState())
     val state = _state.asStateFlow()
 
@@ -62,6 +69,14 @@ class CallViewModel @Inject constructor(
 
     var onEnableProximity: (() -> Unit)? = null
     var onDisableProximity: (() -> Unit)? = null
+    fun checkLoginStatus(){
+        viewModelScope.launch {
+            val userSetting = userSettingRepository.getUserSetting().firstOrNull()
+            val sessionToken = userSetting?.sessionToken
+
+            _state.update { it.copy(isLogin = sessionToken.isNullOrEmpty()==false) }
+        }
+    }
 
     val callCallback = object : CallManagerListener {
         override fun onStateChanged() {

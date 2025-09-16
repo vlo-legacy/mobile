@@ -42,7 +42,7 @@ val Context.blockByCountryDB: BlockByCountryDAO get() = BlockByCountryDatabase.g
 // db so yeu thich
 val Context.favouriteLocalDB: FavoriteContactDAO get() = FavoriteContactDatabase.getInstance(applicationContext,getSharedPrefs()).favoriteContactDAO()
 // db cache data từ API
-val Context.apiPhoneCacheDB: ApiPhoneCacheDAO get() = ApiPhoneCacheDatabase.getInstance(applicationContext).apiPhoneCacheDAO()
+val Context.apiPhoneCacheDB: ApiPhoneCacheDAO get() = ApiPhoneCacheDatabase.getInstance(applicationContext,getSharedPrefs()).apiPhoneCacheDAO()
 // db Profile data
 val Context.profileDB: ProfileDao get() = ProfileDatabase.getInstance(applicationContext,getSharedPrefs()).profileDao()
 // db UserSettingVlo

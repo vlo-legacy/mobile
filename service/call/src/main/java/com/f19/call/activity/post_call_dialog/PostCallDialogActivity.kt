@@ -191,7 +191,7 @@ class PostCallDialogActivity : AppCompatActivity() {
         val fromDialog=true
         binding.btnViewProfile.setOnClickListener {
             if (callEndDetail?.phoneNumber?.isNotBlank() ?: false) {
-                val deepLinkUri = "vlo_app://${Destination.ViewProfile.path}/${callEndDetail.phoneNumber}/$fromDialog"
+                val deepLinkUri = "vlo_app://${Destination.ViewProfile.path}/${callEndDetail.phoneNumber}/${contactInfo?.id?:""}/$fromDialog"
                 val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
                 intent.setPackage(packageName)
                 startActivity(intent)

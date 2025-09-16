@@ -91,15 +91,19 @@ class SpamHelper(
                 Log.d("SpamHelper", "Block status: $blockStatus")
 
                 // TẦNG 2: Kiểm tra các điều kiện chặn
-                val tier2Result = checkTier2Conditions(spamPhone, spamNotStandardized)
-                if (tier2Result.isBlocked) {
-                    Log.d("SpamHelper", "Blocked at Tier 2: ${tier2Result.reason}")
-                    return@withContext SpamResult(
-                        isBlocked = true,
-                        isSpam = false,
-                        reason = tier2Result.reason,
-                        blockContact = null
-                    )
+                try {
+                    val tier2Result = checkTier2Conditions(spamPhone, spamNotStandardized)
+                    if (tier2Result.isBlocked) {
+                        Log.d("SpamHelper", "Blocked at Tier 2: ${tier2Result.reason}")
+                        return@withContext SpamResult(
+                            isBlocked = true,
+                            isSpam = false,
+                            reason = tier2Result.reason,
+                            blockContact = null
+                        )
+                    }
+                }catch (e: Exception){
+                    Log.d("SpamHelper", "${e.toString()}")
                 }
 
                 // TẦNG 3: Kiểm tra theo status và score

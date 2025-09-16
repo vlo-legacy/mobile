@@ -11,7 +11,6 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 
 fun NavGraphBuilder.reportPhoneLog(
     navController: NavController,
-    snackbarViewModel: AppSnackbarViewModel,
 ) {
     composable(
         route = Destination.ReportPhoneLog.withArgsFormat(Destination.CallLogAll.phoneNumber),
@@ -32,7 +31,6 @@ fun NavGraphBuilder.reportPhoneLog(
             backStackEntry.arguments?.getString(Destination.ReportPhoneLog.phoneNumber) ?: ""
         ReportPhoneLogRouter(
             navController = navController,
-            snackbarViewModel = snackbarViewModel,
             phoneNumber=phoneNumber
         )
     }

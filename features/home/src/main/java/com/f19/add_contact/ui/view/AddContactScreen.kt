@@ -40,6 +40,7 @@ import coil.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import android.Manifest
 import android.content.pm.PackageManager
+import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.ModalBottomSheetLayout
@@ -75,7 +76,7 @@ import java.util.Locale
 fun AddContactScreen(
     navController: NavController,
     viewModel: AddContactScreenViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
+//    snackbarViewModel: AppSnackbarViewModel,
     fromDialog: Boolean = false,
     phoneNumber:String,
 ) {
@@ -118,18 +119,14 @@ fun AddContactScreen(
 
     LaunchedEffect(key1 = successMessage) {
         successMessage?.let { success ->
-            snackbarViewModel.showSuccess(
-                message = success,
-            )
+            Toast.makeText(context, success, Toast.LENGTH_SHORT).show()
             viewModel.clearMessage()
         }
     }
 
     LaunchedEffect(key1 = errorMessage) {
         errorMessage?.let { errMsg ->
-            snackbarViewModel.showError(
-                message = errMsg,
-            )
+            Toast.makeText(context, errMsg, Toast.LENGTH_SHORT).show()
             viewModel.clearMessage()
         }
     }

@@ -12,13 +12,13 @@ import com.f19.call.model.CallContact
 
 fun getCallContact(context: Context, call: Call?, callback: (CallContact) -> Unit) {
     if (call.isConference()) {
-        callback(CallContact("Conference", "", "", ""))
+        callback(CallContact("Conference", "", "", "",""))
         return
     }
 
     val privateCursor = context.getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
     ensureBackgroundThread {
-        val callContact = CallContact("", "", "", "")
+        val callContact = CallContact("", "", "", "","")
         val handle = try {
             call?.details?.handle?.toString()
         } catch (e: NullPointerException) {
@@ -58,6 +58,7 @@ fun getCallContact(context: Context, call: Call?, callback: (CallContact) -> Uni
                 if (contact != null) {
                     callContact.name = contact.getNameToDisplay()
                     callContact.photoUri = contact.photoUri
+                    callContact.contactId=contact.contactId.toString()
 
                     if (contact.phoneNumbers.size > 1) {
                         val specificPhoneNumber = contact.phoneNumbers.firstOrNull { it.value == number }

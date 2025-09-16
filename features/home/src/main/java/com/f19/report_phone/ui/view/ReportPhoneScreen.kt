@@ -87,7 +87,7 @@ fun ReportPhoneScreen(
     navController: NavController,
     phoneNumber: String = "",
     viewModel: ReportPhoneViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
+//    snackbarViewModel: AppSnackbarViewModel,
 ) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()

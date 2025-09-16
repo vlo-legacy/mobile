@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.util.Log
 import androidx.room.Room
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.f19.local.dao.ApiPhoneCacheDatabase
 import com.f19.local.dao.BlockContactDatabase
 import com.f19.local.dao.BlockByCountryDatabase
 import com.f19.local.dao.BlockBySerialDatabase
@@ -45,6 +46,21 @@ object DatabaseModule {
 //        ).build()
         return UserSettingDatabase.getInstance(context,sharedPreferences)
     }
+
+    @Provides
+    @Singleton
+    fun provideApiPhoneCacheDatabase(
+        @ApplicationContext context: Context,
+        sharedPreferences: SharedPreferences
+    ): ApiPhoneCacheDatabase {
+//        return Room.databaseBuilder(
+//            context,
+//            UserSettingDatabase::class.java,
+//            "user_setting_database"
+//        ).build()
+        return ApiPhoneCacheDatabase.getInstance(context,sharedPreferences)
+    }
+
     @Provides
     @Singleton
     fun provideBlockContactDatabase(

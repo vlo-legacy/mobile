@@ -11,7 +11,6 @@ import com.f19.report_phone_log.ui.viewmodel.ReportPhoneLogScreenViewModel
 fun ReportPhoneLogRouter(
     navController: NavController,
     viewModel: ReportPhoneLogScreenViewModel = hiltViewModel(),
-    snackbarViewModel: AppSnackbarViewModel,
     phoneNumber: String
 ) {
     ReportPhoneLogScreen(
