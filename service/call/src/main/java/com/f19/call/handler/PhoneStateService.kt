@@ -9,7 +9,13 @@ import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.util.Log
 import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
+import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
+import com.f19.call.extensions.getCarrierNameForCall
+import com.f19.call.extensions.getSimLabelForLastIncomingCall
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.model.CallEndDetail
+import com.f19.call.handler.IncomingCallAlert
+import com.f19.call.helpers.SpamHelper
 
 class PhoneStateService : Service() {
 
@@ -74,7 +80,13 @@ class PhoneStateService : Service() {
         hasCallStateChanged = true
 
         when (state) {
-            TelephonyManager.CALL_STATE_RINGING,
+            TelephonyManager.CALL_STATE_RINGING -> {
+                // Có cuộc gọi mới đến - đóng tất cả dialog cũ nếu có
+                Log.d(TAG, "New call ringing - closing any existing dialogs")
+                PostCallDialogActivity.closeCurrentDialog()
+                SpamCallDialogActivity.closeCurrentDialog()
+                isCallInProgress = true
+            }
             TelephonyManager.CALL_STATE_OFFHOOK -> {
                 isCallInProgress = true
             }
@@ -116,16 +128,37 @@ class PhoneStateService : Service() {
 
     private fun showPostCallDialog(phoneNumber: String?) {
         try {
-            val callEndDetail = CallEndDetail(
-                phoneNumber = phoneNumber,
-                callName = null,
-                isVloAccount = null,
-                incomingCallSIM = null
-            )
 
-            val intent = PostCallDialogActivity.getStartIntent(this, callEndDetail)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            startActivity(intent)
+            val standardizedNumber = phoneNumber?.toStandardPhoneNumber()
+
+            val spamResult = SpamHelper(this).checkSpamSync(standardizedNumber?:"",phoneNumber?:"")
+
+            if(spamResult.isSpam){
+                startActivity(SpamCallDialogActivity.getStartIntent(this,spamResult))
+            }else{
+                // Đóng tất cả dialog cũ trước khi hiển thị PostCallDialog
+                IncomingCallAlert.closeCurrentDialog()
+                SpamCallDialogActivity.closeCurrentDialog()
+
+                var isVloAccount=false
+                var callName: String? = null
+                if(spamResult.blockContact!=null){
+                    isVloAccount=spamResult.blockContact.userId!=null
+                    callName=if(spamResult.blockContact.name!=null){spamResult.blockContact.name}else{null}
+                }
+                startActivity(
+                    PostCallDialogActivity.getStartIntent(
+                        this,
+                        CallEndDetail(
+                            isVloAccount = isVloAccount,
+                            incomingCallSIM = this.getSimLabelForLastIncomingCall(),
+                            phoneNumber = phoneNumber,
+                            callName =callName
+                        )
+                    )
+                )
+
+            }
         } catch (e: Exception) {
             Log.e(TAG, "Lỗi khi hiển thị PostCallDialog", e)
         }

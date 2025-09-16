@@ -55,12 +55,25 @@ class SpamCallDialogActivity : AppCompatActivity(){
 
     companion object {
         private val SPAM_RESULT :String = "spam_result"
+        private var currentInstance: SpamCallDialogActivity? = null
 
         fun getStartIntent(context: Context,spamResult: SpamResult): Intent {
             val openAppIntent = Intent(context, SpamCallDialogActivity::class.java)
             openAppIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             openAppIntent.putExtra(SPAM_RESULT, spamResult)
             return openAppIntent
+        }
+        
+        /**
+         * Đóng SpamCallDialog hiện tại nếu có
+         */
+        fun closeCurrentDialog() {
+            currentInstance?.let { instance ->
+                android.util.Log.d("SpamCallDialog", "Closing current SpamCallDialog")
+                instance.runOnUiThread {
+                    instance.finish()
+                }
+            }
         }
     }
 
@@ -85,6 +98,9 @@ class SpamCallDialogActivity : AppCompatActivity(){
     private lateinit var binding: IncomingCallSpamCompleteCardV2Binding
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Đóng dialog cũ nếu có và lưu instance hiện tại
+        currentInstance?.finish()
+        currentInstance = this
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
         super.onCreate(savedInstanceState)
 
@@ -207,6 +223,10 @@ class SpamCallDialogActivity : AppCompatActivity(){
     }
 
     override fun onDestroy() {
+        // Clear current instance khi dialog bị đóng
+        if (currentInstance == this) {
+            currentInstance = null
+        }
         super.onDestroy()
         // Dừng timer khi activity bị hủy
         handler.removeCallbacks(updateTimeRunnable)

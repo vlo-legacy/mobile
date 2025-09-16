@@ -29,7 +29,9 @@ class TTSHelper(private val context: Context) {
      * Khởi tạo Text-to-Speech
      */
     private fun initializeTTS() {
+        Log.d(TAG, "=== Initializing TTS ===")
         textToSpeech = TextToSpeech(context) { status ->
+            Log.d(TAG, "TTS initialization callback with status: $status")
             if (status == TextToSpeech.SUCCESS) {
                 // Thử set language tiếng Việt trước
                 var result = textToSpeech?.setLanguage(Locale("vi", "VN"))
@@ -47,7 +49,11 @@ class TTSHelper(private val context: Context) {
                 
                 if (result == TextToSpeech.LANG_AVAILABLE || result == TextToSpeech.LANG_COUNTRY_AVAILABLE) {
                     isReady = true
+                    Log.d(TAG, "TTS is now ready")
                     onTTSReady?.invoke()
+                    onTTSReady = null // Clear callback after execution
+                } else {
+                    Log.e(TAG, "TTS language setup failed")
                 }
                 // Set utterance progress listener
                 textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -64,6 +70,8 @@ class TTSHelper(private val context: Context) {
                     }
                 })
                 
+            } else {
+                Log.e(TAG, "TTS initialization failed with status: $status")
             }
         }
     }
@@ -74,32 +82,57 @@ class TTSHelper(private val context: Context) {
      * @param phoneNumber Số điện thoại (fallback nếu không có tên)
      */
     fun speakCallerName(callerName: String?, phoneNumber: String) {
+        
         if (!isReady) {
             Log.w(TAG, "TTS not ready yet, queuing request")
             onTTSReady = { speakCallerName(callerName, phoneNumber) }
             return
         }
 
-        // Chỉ đọc khi có tên thực sự (không phải số điện thoại hoặc "VLO")
-        if (!callerName.isNullOrBlank() && 
-            callerName != phoneNumber && 
-            callerName != "VLO" &&
-            !callerName.matches(Regex("^[0-9+\\-\\s()]+$"))) {
+        // Luôn đọc TTS - nếu không có tên thì đọc số điện thoại
+        if (!callerName.isNullOrBlank() && callerName != "VLO") {
+            // Kiểm tra xem có phải tên thực sự hay số điện thoại
+            val isRealName = callerName != phoneNumber && 
+                            !callerName.matches(Regex("^[0-9+\\-\\s()]+$"))
+            
+            Log.d(TAG, "Name validation - isNullOrBlank: ${callerName.isNullOrBlank()}")
+            Log.d(TAG, "Name validation - equals phone: ${callerName == phoneNumber}")
+            Log.d(TAG, "Name validation - equals VLO: ${callerName == "VLO"}")
+            Log.d(TAG, "Name validation - matches number regex: ${callerName.matches(Regex("^[0-9+\\-\\s()]+$"))}")
+            Log.d(TAG, "Name validation - isRealName: $isRealName")
             
             val textToSpeak = if (isVietnameseSupported) {
-                "Cuộc gọi đến từ $callerName được định danh bởi VLO"
+                if (isRealName) {
+                    "Cuộc gọi đến từ $callerName"
+                } else {
+                    // Chuyển số điện thoại thành chuỗi các chữ số riêng biệt
+                    val formattedNumber = formatPhoneNumberForTTS(callerName)
+                    "Cuộc gọi đến từ số $formattedNumber"
+                }
             } else {
-                "The call is from $callerName identified by VLO"
+                if (isRealName) {
+                    "Call from $callerName"
+                } else {
+                    // Chuyển số điện thoại thành chuỗi các chữ số riêng biệt
+                    val formattedNumber = formatPhoneNumberForTTS(callerName)
+                    "Call from number $formattedNumber"
+                }
             }
+            
+            Log.d(TAG, "Text to speak: '$textToSpeak'")
+            Log.d(TAG, "Vietnamese supported: $isVietnameseSupported")
+            Log.d(TAG, "TextToSpeech instance: $textToSpeech")
 
-            textToSpeech?.speak(
+            val result = textToSpeech?.speak(
                 textToSpeak,
                 TextToSpeech.QUEUE_FLUSH,
                 null,
                 UTTERANCE_ID
             )
+            
+            Log.d(TAG, "TTS speak result: $result")
         } else {
-            Log.d(TAG, "No real name provided (name: '$callerName'), skipping TTS")
+            Log.d(TAG, "CallerName is null/blank or VLO, skipping TTS: '$callerName'")
         }
     }
     
@@ -192,4 +225,32 @@ class TTSHelper(private val context: Context) {
      * Kiểm tra xem tiếng Việt có được hỗ trợ không
      */
     fun isVietnameseSupported(): Boolean = isVietnameseSupported
+    
+    /**
+     * Format số điện thoại để TTS đọc từng chữ số
+     */
+    private fun formatPhoneNumberForTTS(phoneNumber: String): String {
+        return phoneNumber
+            .replace("+", "cộng ")
+            .replace("-", " gạch ")
+            .replace(" ", " ")
+            .toCharArray()
+            .filter { it.isDigit() || it == '+' }
+            .joinToString(" ") { digit ->
+                when (digit) {
+                    '0' -> "không"
+                    '1' -> "một"
+                    '2' -> "hai"
+                    '3' -> "ba"
+                    '4' -> "bốn"
+                    '5' -> "năm"
+                    '6' -> "sáu"
+                    '7' -> "bảy"
+                    '8' -> "tám"
+                    '9' -> "chín"
+                    '+' -> "cộng"
+                    else -> digit.toString()
+                }
+            }
+    }
 }

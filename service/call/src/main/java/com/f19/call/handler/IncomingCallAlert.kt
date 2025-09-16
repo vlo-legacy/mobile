@@ -25,6 +25,10 @@ import com.f19.call.extensions.userSettingVlo
 import com.f19.call.helpers.getCallTypeString
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import android.telephony.TelephonyManager
+import android.telephony.PhoneStateListener
+import android.os.Handler
+import android.os.Looper
 
 class IncomingCallAlert {
 
@@ -37,9 +41,23 @@ class IncomingCallAlert {
 
         @SuppressLint("StaticFieldLeak")
         private var windowLayout: ViewGroup? = null
+        
+        // Thêm method static để đóng dialog từ bên ngoài
+        fun closeCurrentDialog() {
+            if (windowLayout != null) {
+                windowManager?.removeView(windowLayout)
+                windowManager = null
+                windowLayout = null
+            }
+        }
     }
     
     private var ttsHelper: TTSHelper? = null
+    private var telephonyManager: TelephonyManager? = null
+    private var phoneStateListener: PhoneStateListener? = null
+    private var context: Context? = null
+    private var initialCallState: Int = TelephonyManager.CALL_STATE_IDLE
+    private var isMonitoring = false
 
     private var params = WindowManager.LayoutParams(
         WindowManager.LayoutParams.WRAP_CONTENT,
@@ -83,9 +101,9 @@ class IncomingCallAlert {
 
     fun showWindow(context: Context, phone: String, isSpamCall: Boolean, blockContact: BlockContact?, simSlot:String?) {
         // Khởi tạo TTS
-        if (ttsHelper == null) {
-            ttsHelper = TTSHelper(context)
-        }
+//        if (ttsHelper == null) {
+//            ttsHelper = TTSHelper(context)
+//        }
         if (windowLayout == null) {
             windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             windowManager?.let { wm ->
@@ -276,7 +294,72 @@ class IncomingCallAlert {
 
                 wm.addView(windowLayout, layoutParams)
                 setOnTouchListener()
+                
+                // Bắt đầu theo dõi trạng thái cuộc gọi để tự động đóng dialog
+                startCallStateMonitoring(context)
             }
+        }
+    }
+    
+    /**
+     * Bắt đầu theo dõi trạng thái cuộc gọi để tự động đóng dialog
+     */
+    private fun startCallStateMonitoring(context: Context) {
+        try {
+            this.context = context
+            telephonyManager = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+            
+            // Lấy trạng thái cuộc gọi hiện tại để làm baseline
+            initialCallState = telephonyManager?.callState ?: TelephonyManager.CALL_STATE_IDLE
+            android.util.Log.d("IncomingCallAlert", "Initial call state: $initialCallState")
+            
+            phoneStateListener = object : PhoneStateListener() {
+                override fun onCallStateChanged(state: Int, phoneNumber: String?) {
+                    android.util.Log.d("IncomingCallAlert", "Call state changed: $initialCallState -> $state")
+                    
+                    // Bỏ qua callback đầu tiên nếu trùng với trạng thái ban đầu
+                    if (!isMonitoring) {
+                        if (state == initialCallState) {
+                            android.util.Log.d("IncomingCallAlert", "Skipping initial callback with same state")
+                            isMonitoring = true
+                            return
+                        }
+                        isMonitoring = true
+                    }
+                    
+                    when (state) {
+                        TelephonyManager.CALL_STATE_OFFHOOK -> {
+                            // Cuộc gọi đang diễn ra (đã nhấc máy)
+                            if (initialCallState != TelephonyManager.CALL_STATE_OFFHOOK) {
+                                android.util.Log.d("IncomingCallAlert", "Call answered - closing dialog")
+                                Handler(Looper.getMainLooper()).post {
+                                    closeWindow()
+                                }
+                            }
+                        }
+                        TelephonyManager.CALL_STATE_IDLE -> {
+                            // Cuộc gọi kết thúc hoặc bị từ chối
+                            if (initialCallState != TelephonyManager.CALL_STATE_IDLE) {
+                                android.util.Log.d("IncomingCallAlert", "Call ended/rejected - closing dialog")
+                                Handler(Looper.getMainLooper()).post {
+                                    closeWindow()
+                                }
+                            }
+                        }
+                        TelephonyManager.CALL_STATE_RINGING -> {
+                            // Cuộc gọi đang đổ chuông - giữ dialog
+                            android.util.Log.d("IncomingCallAlert", "Call ringing - keeping dialog")
+                        }
+                    }
+                }
+            }
+            
+            @Suppress("DEPRECATION")
+            telephonyManager?.listen(phoneStateListener, PhoneStateListener.LISTEN_CALL_STATE)
+            android.util.Log.d("IncomingCallAlert", "Call state monitoring started")
+            
+        } catch (e: Exception) {
+            android.util.Log.e("IncomingCallAlert", "Error starting call state monitoring", e)
         }
     }
 
@@ -285,9 +368,32 @@ class IncomingCallAlert {
             // Dừng TTS trước khi đóng window
             ttsHelper?.stop()
             
+            // Dừng theo dõi trạng thái cuộc gọi
+            stopCallStateMonitoring()
+            
             windowManager?.removeView(windowLayout)
             windowManager = null
             windowLayout = null
+        }
+    }
+    
+    /**
+     * Dừng theo dõi trạng thái cuộc gọi
+     */
+    private fun stopCallStateMonitoring() {
+        try {
+            phoneStateListener?.let { listener ->
+                @Suppress("DEPRECATION")
+                telephonyManager?.listen(listener, PhoneStateListener.LISTEN_NONE)
+            }
+            phoneStateListener = null
+            telephonyManager = null
+            context = null
+            initialCallState = TelephonyManager.CALL_STATE_IDLE
+            isMonitoring = false
+            android.util.Log.d("IncomingCallAlert", "Call state monitoring stopped")
+        } catch (e: Exception) {
+            android.util.Log.e("IncomingCallAlert", "Error stopping call state monitoring", e)
         }
     }
 

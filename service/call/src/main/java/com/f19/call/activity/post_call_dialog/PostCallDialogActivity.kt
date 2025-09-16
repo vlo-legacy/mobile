@@ -60,12 +60,25 @@ class PostCallDialogActivity : AppCompatActivity() {
 
     companion object {
         private val CALL_END_DETAIL :String = "call_end_detail"
+        private var currentInstance: PostCallDialogActivity? = null
 
         fun getStartIntent(context: Context,callEndDetail: CallEndDetail): Intent {
             val openAppIntent = Intent(context, PostCallDialogActivity::class.java)
             openAppIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             openAppIntent.putExtra(CALL_END_DETAIL, callEndDetail)
             return openAppIntent
+        }
+        
+        /**
+         * Đóng PostCallDialog hiện tại nếu có
+         */
+        fun closeCurrentDialog() {
+            currentInstance?.let { instance ->
+                android.util.Log.d("PostCallDialog", "Closing current PostCallDialog")
+                instance.runOnUiThread {
+                    instance.finish()
+                }
+            }
         }
     }
 
@@ -93,6 +106,10 @@ class PostCallDialogActivity : AppCompatActivity() {
 
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
         super.onCreate(savedInstanceState)
+        
+        // Đóng dialog cũ nếu có và lưu instance hiện tại
+        currentInstance?.finish()
+        currentInstance = this
 
         // Khởi tạo BlockedContactManager
         blockedContactManager = BlockedContactManager(this, getBlockedContactsUseCase)
@@ -212,6 +229,11 @@ class PostCallDialogActivity : AppCompatActivity() {
         super.onDestroy()
         // Dừng timer khi activity bị hủy
         handler.removeCallbacks(updateTimeRunnable)
+        
+        // Clear current instance khi dialog bị đóng
+        if (currentInstance == this) {
+            currentInstance = null
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
