@@ -329,17 +329,17 @@ fun GeneralSettingScreen(
                         R.drawable.ic_card
                     ) { viewModel.onEvent(GeneralSettingEvent.ManageSTKClicked, navController) }
                 }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_lang),
-                        R.drawable.ic_language
-                    ) {
-                        viewModel.onEvent(
-                            GeneralSettingEvent.ChangeLanguageClicked,
-                            navController
-                        )
-                    }
-                }
+//                item {
+//                    SettingItem(
+//                        stringResource(id = com.f19.l10n.R.string.gs_lang),
+//                        R.drawable.ic_language
+//                    ) {
+//                        viewModel.onEvent(
+//                            GeneralSettingEvent.ChangeLanguageClicked,
+//                            navController
+//                        )
+//                    }
+//                }
                 item {
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_app_review),

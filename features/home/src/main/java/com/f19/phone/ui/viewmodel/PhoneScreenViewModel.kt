@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.getSimInfo
 import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.hasPhonePermissions
+import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.helpers.RecentsHelper
 import com.f19.call.model.CallLogItem
@@ -669,6 +670,24 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
+    fun mergeCallWithProfile(
+        call: RecentCall,
+        profileData: ProfileEntity,
+    ): RecentCall {
+        return call.copy(
+            name = profileData.name.toString(),
+            photoUri = if (call.photoUri.isBlank()) {
+                profileData.avatarUrl ?: call.photoUri
+            } else {
+                call.photoUri
+            },
+            profileUri = if (profileData.avatarUrl != null) {
+                profileData.avatarUrl
+            } else null,
+            classification = profileData.classification,
+            userId = profileData.userId
+        )
+    }
     /**
      * Merge profile data với call logs trong allLogs (optimized version)
      */
@@ -687,7 +706,6 @@ class PhoneScreenViewModel @Inject constructor(
                     "Merging ${profiles.size} profiles with ${currentAllLogs.size} call log items"
                 )
 
-                val startTime = System.currentTimeMillis()
                 var mergedCount = 0
 
                 val updatedAllLogs = currentAllLogs.map { callLogItem ->
@@ -695,46 +713,30 @@ class PhoneScreenViewModel @Inject constructor(
                         is RecentCall -> {
                             val profile = profileMap[callLogItem.phoneNumber]
                             if (profile != null) {
-                                mergedCount++
+                                // Kiểm tra xem số điện thoại có trong danh bạ không
+                                // Nếu có trong danh bạ thì không cần update, nếu không có mới update
+                                val isInContacts = context.isPhoneInContacts(callLogItem.phoneNumber)
+                                if (!isInContacts) {
+                                    mergedCount++
 
-                                // Helper function để merge profile data
-                                fun mergeCallWithProfile(
-                                    call: RecentCall,
-                                    profileData: ProfileEntity,
-                                ): RecentCall {
-                                    return call.copy(
-                                        name = if (call.name.isBlank() || call.name == call.phoneNumber) {
-                                            profileData.name ?: call.name
-                                        } else {
-                                            call.name
-                                        },
-                                        photoUri = if (call.photoUri.isNullOrBlank()) {
-                                            profileData.avatarUrl ?: call.photoUri
-                                        } else {
-                                            call.photoUri
-                                        },
-                                        profileUri = if (profileData.avatarUrl != null) {
-                                            profileData.avatarUrl
-                                        } else null,
-                                        classification = profileData.classification,
-                                        userId = profileData.userId
-                                    )
+                                    // Merge main call
+                                    val updatedCall = mergeCallWithProfile(callLogItem, profile)
+
+                                    // Merge grouped calls nếu có (chỉ merge những call cùng phone number)
+                                    val updatedGroupedCalls =
+                                        updatedCall.groupedCalls?.map { groupedCall ->
+                                            if (groupedCall.phoneNumber == callLogItem.phoneNumber) {
+                                                mergeCallWithProfile(groupedCall, profile)
+                                            } else {
+                                                groupedCall
+                                            }
+                                        }?.toMutableList()
+
+                                    updatedCall.copy(groupedCalls = updatedGroupedCalls)
+                                } else {
+                                    // Số có trong danh bạ hoặc không có profile, không cần update
+                                    callLogItem
                                 }
-
-                                // Merge main call
-                                val updatedCall = mergeCallWithProfile(callLogItem, profile)
-
-                                // Merge grouped calls nếu có (chỉ merge những call cùng phone number)
-                                val updatedGroupedCalls =
-                                    updatedCall.groupedCalls?.map { groupedCall ->
-                                        if (groupedCall.phoneNumber == callLogItem.phoneNumber) {
-                                            mergeCallWithProfile(groupedCall, profile)
-                                        } else {
-                                            groupedCall
-                                        }
-                                    }?.toMutableList()
-
-                                updatedCall.copy(groupedCalls = updatedGroupedCalls)
                             } else {
                                 callLogItem
                             }
@@ -743,9 +745,6 @@ class PhoneScreenViewModel @Inject constructor(
                         else -> callLogItem // CallLogItem.Date không cần update
                     }
                 }
-
-                val endTime = System.currentTimeMillis()
-                Log.d("ProfileDB", "Merged $mergedCount call logs in ${endTime - startTime}ms")
 
                 // Cập nhật state trên Main thread
                 withContext(Dispatchers.Main) {

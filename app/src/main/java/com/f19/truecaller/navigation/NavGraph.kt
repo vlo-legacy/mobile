@@ -132,9 +132,9 @@ fun NavGraph(
             addFavoriteContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
             blockPhoneVlo(navController = navHostController,snackbarViewModel=snackbarViewModel)
             callLogAll(navController = navHostController)
-            reportPhone(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            addContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            reportPhoneLog(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            reportPhone(navController = navHostController,)
+            addContact(navController = navHostController,)
+            reportPhoneLog(navController = navHostController,)
             contactToFavourite(navController = navHostController,snackbarViewModel=snackbarViewModel)
             searchBankAccountDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
             searchBusinessTaxIdentificationDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
@@ -142,7 +142,7 @@ fun NavGraph(
             searchPersonalTaxIdentificationDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
             searchPhoneDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
             filteredCallList(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            editContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            editContact(navController = navHostController,)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,

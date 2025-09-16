@@ -5,11 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.block_phone_vlo.ui.state.CountryData
 import com.f19.call.extensions.getContactInfo
+import com.f19.call.helpers.CallLogManager
 import com.f19.call.model.Events
 import com.f19.delete_contact.ui.event.EditContactScreenEvent
 import com.f19.delete_contact.ui.state.EditContactScreenState
 import com.f19.domain.repository.ContactRepository
 import com.f19.domain.usecase.user.impl.GetCountryUseCase
+import com.f19.local.repository.CallLogLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -26,11 +28,14 @@ import javax.inject.Inject
 class EditContactScreenViewModel @Inject constructor(
     private val getCountryUseCase: GetCountryUseCase,
     private val contactRepository: ContactRepository,
+    private val callLogLocalRepository: CallLogLocalRepository,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(EditContactScreenState())
     val state: StateFlow<EditContactScreenState> = _state.asStateFlow()
+
+    private val callLogManager = CallLogManager(context, callLogLocalRepository)
 
     fun setContactData(phone: String) {
         val dataPhoneInContact = context.getContactInfo(phone)

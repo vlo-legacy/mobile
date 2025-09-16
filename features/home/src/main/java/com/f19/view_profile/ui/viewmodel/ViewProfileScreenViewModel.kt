@@ -35,6 +35,7 @@ import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.SetGivenNameUseCase
 import com.f19.local.repository.CallLogRepository
 import com.f19.local.repository.FavoriteContactLocalRepository
+import com.f19.local.repository.ProfileLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateNotSpamFeedbackRequest
@@ -65,6 +66,7 @@ class ViewProfileScreenViewModel @Inject constructor(
     private val createNotSpamFeedbackUseCase: CreateNotSpamFeedbackUseCase,
     private val getGivenNameUseCase:GetGivenNameUseCase,
     private val getMyPhoneReportUseCase: GetMyPhoneReportUseCase,
+    private val profileLocalRepository: ProfileLocalRepository,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -82,7 +84,7 @@ class ViewProfileScreenViewModel @Inject constructor(
         null,
         removeFavoriteContactUseCase
     )
-    private val viewProfileManager = ViewProfileManager(context, viewProfileUseCase,getGivenNameUseCase,getMyPhoneReportUseCase)
+    private val viewProfileManager = ViewProfileManager(context, viewProfileUseCase,getGivenNameUseCase,getMyPhoneReportUseCase,profileLocalRepository)
 
     suspend fun setPhoneNumber(phone: String) {
         withContext(Dispatchers.IO) {

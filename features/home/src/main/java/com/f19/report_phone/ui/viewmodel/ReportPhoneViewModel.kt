@@ -8,6 +8,7 @@ import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.CreatePhoneReportUseCase
 import com.f19.domain.usecase.contact.impl.GetMyPhoneReportUseCase
+import com.f19.local.repository.ProfileLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.enum.AnnoyanceCode
@@ -29,7 +30,8 @@ class ReportPhoneViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val viewProfileUseCase: ViewProfileUseCase,
     private val getGivenNameUseCase: GetGivenNameUseCase,
-    private val getMyPhoneReportUseCase: GetMyPhoneReportUseCase
+    private val getMyPhoneReportUseCase: GetMyPhoneReportUseCase,
+    private val profileLocalRepository: ProfileLocalRepository
 ) : ViewModel() {
     
     private val _state = MutableStateFlow(ReportPhoneState())
@@ -39,7 +41,8 @@ class ReportPhoneViewModel @Inject constructor(
         context = context,
         viewProfileUseCase = viewProfileUseCase,
         getGivenNameUseCase = getGivenNameUseCase,
-        getMyPhoneReportUseCase = getMyPhoneReportUseCase
+        getMyPhoneReportUseCase = getMyPhoneReportUseCase,
+        profileLocalRepository = profileLocalRepository
     )
     
     fun onEvent(event: ReportPhoneEvent) {

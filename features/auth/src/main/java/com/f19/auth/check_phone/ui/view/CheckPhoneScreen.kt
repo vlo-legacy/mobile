@@ -251,31 +251,31 @@ fun CheckPhoneScreen(
                                 .clip(RoundedCornerShape(4.dp))
                         )
                         Spacer(modifier = Modifier.weight(1f))
-                        Box(
-                            modifier = Modifier
-                                .background(
-                                    color = Color(0x336D6D6D),
-                                    shape = RoundedCornerShape(8.dp)
-                                )
-                                .border(
-                                    width = 1.dp,
-                                    color = Color.White.copy(alpha = 0.04f),
-                                    shape = RoundedCornerShape(8.dp)
-                                )
-                                .padding(vertical = 4.dp, horizontal = 10.dp)
-                                .clickable(
-                                    onClick = {
-//                                    focusManager.clearFocus()
-                                    },
-                                    indication = null,
-                                    interactionSource = remember { MutableInteractionSource() }
-                                )
-                        ) {
-                            Text(
-                                text = "ENG >",
-                                style = MaterialTheme.typography.bodyMedium.copy(color = Color.White)
-                            )
-                        }
+//                        Box(
+//                            modifier = Modifier
+//                                .background(
+//                                    color = Color(0x336D6D6D),
+//                                    shape = RoundedCornerShape(8.dp)
+//                                )
+//                                .border(
+//                                    width = 1.dp,
+//                                    color = Color.White.copy(alpha = 0.04f),
+//                                    shape = RoundedCornerShape(8.dp)
+//                                )
+//                                .padding(vertical = 4.dp, horizontal = 10.dp)
+//                                .clickable(
+//                                    onClick = {
+////                                    focusManager.clearFocus()
+//                                    },
+//                                    indication = null,
+//                                    interactionSource = remember { MutableInteractionSource() }
+//                                )
+//                        ) {
+//                            Text(
+//                                text = "ENG >",
+//                                style = MaterialTheme.typography.bodyMedium.copy(color = Color.White)
+//                            )
+//                        }
                     }
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
