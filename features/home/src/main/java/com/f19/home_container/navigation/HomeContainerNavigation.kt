@@ -12,12 +12,14 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 fun NavGraphBuilder.homeContainer(
     navController: NavHostController,
     snackbarViewModel: AppSnackbarViewModel,
+    contact: String = ""
 ) {
 
     composable(route = Destination.HomeContainer.path) {
         HomeContainerRouter(
             navController = navController,
             snackbarViewModel = snackbarViewModel,
+            contact= contact
         )
     }
 

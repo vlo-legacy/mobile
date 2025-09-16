@@ -27,6 +27,9 @@ class MessageListViewModel @Inject constructor(
     private val _selectedConversationFilterCriteria = MutableStateFlow(ConversationFilterCriteria.INBOX)
     val selectedConversationFilterCriteria = _selectedConversationFilterCriteria.asStateFlow()
 
+    private val _conversation = MutableStateFlow<ConversationDomainEntity?>(null)
+    val conversation = _conversation.asStateFlow()
+
     val paginatedConversation = selectedConversationFilterCriteria
         .flatMapLatest { filterCriteria ->
             messageRepository.getConversationPaginated(filterCriteria)
@@ -55,6 +58,24 @@ class MessageListViewModel @Inject constructor(
             val phoneNumbers = conversations.map { it.address }.toSet()
 
             blockPhoneNumberRepository.unblockListPhoneNumber(phoneNumbers)
+        }
+    }
+
+    fun processContact(contact: String) {
+        viewModelScope.launch {
+            val threadId = messageRepository.getThreadId(contact)
+            val name = messageRepository.getContactNameByAddress(contact) ?: ""
+
+            _conversation.value = ConversationDomainEntity(
+                threadId = threadId,
+                address = contact,
+                snippet = "",
+                date = 0,
+                read = false,
+                contactName = name,
+                avatarUri = null,
+                unreadCount = 0,
+            )
         }
     }
 

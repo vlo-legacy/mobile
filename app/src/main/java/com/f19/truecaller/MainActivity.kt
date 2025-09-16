@@ -49,6 +49,7 @@ class MainActivity : AppCompatActivity() {
     private var splashScreen: SplashScreen? = null
     private var keepSplashOnScreen = true
     private val delay = 800L // 3 seconds delay
+    private val viewModel: MainViewModel by viewModels()
 
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,6 +76,18 @@ class MainActivity : AppCompatActivity() {
                 FIREBASE_TOKEN = token
                 Log.d("FCM", "FCM Token on app start: $token")
             }
+        intent?.let { incomingIntent ->
+            when (incomingIntent.action) {
+                Intent.ACTION_SENDTO -> {
+                    val data = incomingIntent.data
+                    data?.let { uri ->
+                        val phoneNumber = uri.schemeSpecificPart.split("?")[0]
+                        viewModel.setContactFromOtherApp(phoneNumber)
+                    }
+                }
+                else -> {}
+            }
+        }
 
         // Start a timer to dismiss splash screen after delay
         Handler(Looper.getMainLooper()).postDelayed({
@@ -82,7 +95,6 @@ class MainActivity : AppCompatActivity() {
         }, delay)
 
         setContent {
-            val viewModel: MainViewModel = hiltViewModel()
             val appConfig by viewModel.appConfig.collectAsStateWithLifecycle()
             val updateViewModel: UpdateViewModel = hiltViewModel()
 
@@ -109,12 +121,12 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            AppLogger.d(message="isDarkMode ${appConfig}")
+            AppLogger.d(message = "isDarkMode ${appConfig}")
             TrueCallerAppTheme(darkTheme = appConfig?.isDarkMode ?: false) {
-                Box(modifier = Modifier.fillMaxSize()){
+                Box(modifier = Modifier.fillMaxSize()) {
                     AdaptiveApp(
                         viewModel = viewModel,
-                        snackbarViewModel=snackbarViewModel,
+                        snackbarViewModel = snackbarViewModel,
                     )
                     GlobalSnackBarHost(globalSnackbarHostState)
                     ConnectivitySnackbar(
@@ -129,7 +141,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // UpdateViewModel sẽ được khởi tạo trong Compose, ta chỉ cần đảm bảo lifecycle
     }
-    
+
     // Workaround to let Compose know that the configuration has changed
     // https://issuetracker.google.com/issues/321896385
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -170,7 +182,6 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        val viewModel: MainViewModel by viewModels()
         viewModel.setPendingIntent(intent)
     }
 }

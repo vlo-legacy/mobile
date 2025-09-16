@@ -17,12 +17,14 @@ fun HomeContainerRouter(
     navController: NavHostController,
     viewModel: HomeContainerViewModel = hiltViewModel(),
     snackbarViewModel: AppSnackbarViewModel,
-    updateViewModel: UpdateViewModel = hiltViewModel()
+    updateViewModel: UpdateViewModel = hiltViewModel(),
+    contact: String
 ) {
     HomeContainerScreen(
         viewModel = viewModel,
         navController = navController,
         snackbarViewModel = snackbarViewModel,
-        updateViewModel = updateViewModel
+        updateViewModel = updateViewModel,
+        contact = contact
     )
 }

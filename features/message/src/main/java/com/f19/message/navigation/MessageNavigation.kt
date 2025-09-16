@@ -31,7 +31,8 @@ fun NavGraphBuilder.messageGraph(
                 onCreateMessage = { navController.navigate(Destination.MessageCreate) },
                 onClickSearch = {
                     navController.navigate(Destination.SearchMessageScreenV2)
-                }
+                },
+                contact = ""
             )
         }
 
