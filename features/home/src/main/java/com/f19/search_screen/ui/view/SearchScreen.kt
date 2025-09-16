@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.paging.compose.collectAsLazyPagingItems
 import com.f19.call.model.Events
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
@@ -73,6 +74,7 @@ fun SearchScreen(
 ) {
 
     val state by viewModel.state.collectAsState()
+    val paginatedConversation = viewModel.paginatedThread.collectAsLazyPagingItems()
 
     var skipHalfExpanded by remember { mutableStateOf(true) }
     val sheetState = rememberModalBottomSheetState(
@@ -282,6 +284,7 @@ fun SearchScreen(
                         when (state.selectedSegment) {
                             Seg.ALL -> SearchAllScreen(
                                 state,
+                                paginatedConversation = paginatedConversation,
                                 onDetailBank = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.BankAccountDetail) {
                                         val bankInfo = detailInfo.info
@@ -331,14 +334,22 @@ fun SearchScreen(
                                     )
 
                                 },
-                                onDetailToViewProfile = { phoneNumber ->
+                                onDetailToViewProfile = { phoneNumber, contactId ->
                                     navController.navigate(
-                                        Destination.ViewProfile.withArgs(phoneNumber, "false")
+                                        Destination.ViewProfile.withArgs(phoneNumber, contactId, "false")
                                     )
                                 },
-                                onDetailSms = { threadId ->
-                                    // Navigate to conversation detail
-                                    navController.navigate("message/$threadId")
+                                navigateToChatScreen = { conversation ->
+                                    navController.navigate(
+                                        Destination.MessageDetail(
+                                            threadId = conversation.threadId,
+                                            contactName = conversation.contactName,
+                                            contactAddress = conversation.address,
+                                        )
+                                    )
+                                },
+                                onClickviewMoreSearchSmsResult = {
+                                    viewModel.onEvent(SearchScreenEvent.OnSegmentSelected(Seg.SMS))
                                 },
                                 onDetailTaxPersonal = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.TaxDetail) {
@@ -379,19 +390,25 @@ fun SearchScreen(
                                         navController.navigate(Destination.SearchPhoneDetail.path)
                                     }
                                 },
-                                onDetailToViewProfile = { phoneNumber ->
+                                onDetailToViewProfile = { phoneNumber,contactId ->
                                     navController.navigate(
-                                        Destination.ViewProfile.withArgs(phoneNumber, "false")
+                                        Destination.ViewProfile.withArgs(phoneNumber,contactId, "false")
                                     )
                                 },
                                 onDeleteHistoryClick = viewModel::deleteAllSearchHistories
                             )
 
                             Seg.SMS -> SearchSmsScreen(
-                                state = state,
-                                onDetail = { threadId ->
-                                    // Navigate to conversation detail
-                                    navController.navigate("message/$threadId")
+                                paginatedConversation = paginatedConversation,
+                                searchQuery = state.searchQuery,
+                                navigateToChatScreen = { conversation ->
+                                    navController.navigate(
+                                        Destination.MessageDetail(
+                                            threadId = conversation.threadId,
+                                            contactName = conversation.contactName,
+                                            contactAddress = conversation.address,
+                                        )
+                                    )
                                 }
                             )
 

@@ -21,6 +21,8 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "TrueCaller"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 include(":app")
 include(":core:l10n")
 include(":core:domain")
@@ -32,13 +34,10 @@ include(":core:designsystem")
 include(":core:common")
 include(":core:resource")
 include(":core:notification")
-//include(":features:quotes")
-include(":features:favorite")
-include(":features:profile")
-//include(":features:quotedetail")
 include(":features:auth")
 include(":features:home")
 include(":features:chat")
 include(":features:general_setting")
 include(":service:message")
 include(":service:call")
+include(":features:message")

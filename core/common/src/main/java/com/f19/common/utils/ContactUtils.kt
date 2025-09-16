@@ -20,7 +20,6 @@ fun getContactNameFromPhoneNumber(context: Context, phoneNumber: String): String
                 val nameIndex = cursor.getColumnIndex(PhoneLookup.DISPLAY_NAME)
                 if (nameIndex >= 0) {
                     val name = cursor.getString(nameIndex)
-                    // Chỉ trả về tên nếu khác với số điện thoại
                     if (name != null && name != phoneNumber) {
                         return name
                     }

@@ -10,23 +10,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.app.NotificationManagerCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.f19.common.constants.Destination
+import com.f19.common.constants.Destination.MessageDetail
 import com.f19.common.navigation.NavControllerHolder
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.message.notification.SmsNotificationService.Companion.DESTINATION_MESSAGE_DETAIL
+import com.f19.message.notification.SmsNotificationService.Companion.EXTRA_ADDRESS
+import com.f19.message.notification.SmsNotificationService.Companion.EXTRA_CONTACT_NAME
+import com.f19.message.notification.SmsNotificationService.Companion.EXTRA_NAVIGATE_TO
+import com.f19.message.notification.SmsNotificationService.Companion.EXTRA_THREAD_ID
 import com.f19.truecaller.navigation.NavGraph
 import com.f19.truecaller.viewmodel.MainViewModel
+import kotlinx.coroutines.delay
+
 @RequiresApi(Build.VERSION_CODES.Q)
 @Composable
 fun AdaptiveApp(
     viewModel: MainViewModel,
     snackbarViewModel: AppSnackbarViewModel,
-//    navController:NavHostController
 ) {
     val navController = rememberNavController()
-    val activity = LocalActivity.current
+    val pendingIntent by viewModel.pendingIntent.collectAsStateWithLifecycle()
 
     val isNavControllerReady by remember {
         derivedStateOf {
@@ -39,29 +52,30 @@ fun AdaptiveApp(
         mainViewModel = viewModel
     )
 
-//    LaunchedEffect(activity?.intent) {
-//        activity?.intent
-//            ?.takeIf { it.action == Intent.ACTION_VIEW }
-//            ?.also { navController.handleDeepLink(it) }
-//    }
+    LaunchedEffect(pendingIntent) {
+        pendingIntent?.let { intent ->
+            val navigateTo = intent.getStringExtra(EXTRA_NAVIGATE_TO)
 
-    LaunchedEffect(isNavControllerReady) {
-        if (isNavControllerReady) {
-            activity?.intent
-                ?.takeIf { it.action == Intent.ACTION_VIEW }
-                ?.also { intent ->
-                    try {
-                        navController.handleDeepLink(intent)
-                    } catch (e: Exception) {
-                        Log.e("AdaptiveApp", "Error handling deep link: ${e.message}")
-                    }
-                }
+            if (navigateTo == DESTINATION_MESSAGE_DETAIL) {
+                val threadId = intent.getLongExtra(EXTRA_THREAD_ID, -1L)
+                val address = intent.getStringExtra(EXTRA_ADDRESS) ?: ""
+                val contactName = intent.getStringExtra(EXTRA_CONTACT_NAME)
+
+                navController.navigate(
+                    MessageDetail(
+                        threadId = threadId,
+                        contactName = contactName,
+                        contactAddress = address,
+                    )
+                )
+            }
+            viewModel.setPendingIntent(null)
         }
     }
 
     NavGraph(
         navHostController = navController,
         snackbarViewModel = snackbarViewModel,
-        mainViewModel= viewModel
+        mainViewModel = viewModel
     )
 }

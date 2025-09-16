@@ -35,6 +35,8 @@ android {
         release {
             signingConfig = signingConfigs.getByName("release") // Liên kết signing config với bản release
             isMinifyEnabled = true
+            isShrinkResources = true
+            isDebuggable = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -131,8 +133,7 @@ dependencies {
     implementation(project(":features:chat"))
     implementation(project(":features:auth"))
     implementation(project(":features:general_setting"))
-    implementation(project(":features:favorite"))
-    implementation(project(":features:profile"))
+    implementation(project(":features:message"))
     implementation(project(":service:message"))
     implementation(project(":service:call"))
     implementation(libs.firebase.messaging)

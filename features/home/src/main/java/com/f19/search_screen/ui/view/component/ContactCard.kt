@@ -38,7 +38,7 @@ import kotlin.Unit
 @Composable
 fun ContactCard(
     contact: Contact, 
-    onDetailToViewProfile: (String) -> Unit,
+    onDetailToViewProfile: (String, String) -> Unit,
     query: String
 ) {
     Box(
@@ -46,7 +46,7 @@ fun ContactCard(
             .fillMaxWidth()
             .height(62.dp)
             .clickable { 
-                onDetailToViewProfile(contact.phoneNumbers.firstOrNull()?.value ?: "")
+                onDetailToViewProfile(contact.phoneNumbers.firstOrNull()?.value ?: "", contact.contactId.toString())
             },
     ) {
         Row(

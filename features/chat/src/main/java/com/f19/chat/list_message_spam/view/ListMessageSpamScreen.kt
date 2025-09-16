@@ -78,15 +78,9 @@ fun ListMessageSpamScreen(
         viewModel.onEvent(ListMessageSpamEvent.LoadBlockedConversations)
     }
 
-    // Kiểm tra quyền
     LaunchedEffect(state.hasSmsPermission) {
-        if (!state.hasSmsPermission) {
-            permissionLauncher.launch(
-                arrayOf(
-                    Manifest.permission.READ_SMS,
-                    Manifest.permission.RECEIVE_SMS
-                )
-            )
+        if (state.hasSmsPermission) {
+            viewModel.onEvent(ListMessageSpamEvent.LoadBlockedConversations)
         }
     }
 

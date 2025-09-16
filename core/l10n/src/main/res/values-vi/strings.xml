@@ -7,6 +7,8 @@
     <string name="all_terms_of_service">Điều khoản dịch vụ</string>
     <string name="all_privacy_policy">Chính sách bảo mật</string>
     <string name="all_eula">Thoả thuận cấp phép người dùng cuối</string>
+    <string name="all_yesterday">Hôm qua</string>
+    <string name="all_today">Hôm nay</string>
     <!-- End - Common -->
 
     <!-- Begin - Home Menu -->
@@ -70,7 +72,7 @@
     <string name="gs_volume_ringtone">Âm lương &amp; Nhạc chuông</string>
     <string name="gs_contact_request">Yêu cầu liên lạc</string>
     <string name="gs_who_is_looking">Ai đang tìm kiếm tôi</string>
-    <string name="gs_blacklist_management">Quản lý danh sách đen STK</string>
+    <string name="gs_blacklist_management">Danh sách đen STK</string>
     <string name="gs_lang">Ngôn ngữ</string>
     <string name="gs_user_manual">Hướng dẫn sử dụng VLO</string>
     <string name="gs_contact_support">Liên hệ hỗ trợ</string>
@@ -148,7 +150,7 @@
     <string name="sn_call">CUỘC GỌI</string>
     <string name="sn_activity_notification">THÔNG BÁO HOẠT ĐỘNG</string>
     <string name="sn_subtitle_voice">Tên người gọi sẽ được đọc lên khi có cuộc gọi đến</string>
-    <string name="sn_title_voice">hông báo bằng giọng nói</string>
+    <string name="sn_title_voice">thông báo bằng giọng nói</string>
     <string name="sn_title_view_profile">Thông báo xem hồ sơ</string>
     <string name="sn_subtitle_view_profile">Nhận thông báo khi ai đó xem hồ sơ của bạn</string>
     <string name="cr_title_app">Yêu cầu liên lạc</string>
@@ -174,7 +176,98 @@
 
     <!--    Start Search Screen-->
     <string name="search_reachSearchLimit_description">Bạn đã vượt quá số lượt tìm kiếm trong ngày.\nVui lòng quay lại vào ngày mai</string>
+    <string name="searchScreen_searchAll_viewMore">Xem thêm</string>
     <string name="gs_app_review">Đánh giá ứng dụng trên cửa hàng</string>
     <!--    End Search Screen-->
+
+    <!--    Start List Conversation Screen-->
+    <string name="requestSmsPermissionCard_title">Cấp quyền để đọc SMS</string>
+    <string name="requestSmsPermissionCard_description">Chỉ các tin nhắn chat được hiển thị trong hộp thư đến của bạn vào lúc này</string>
+    <string name="messageSettingsOption_blockList">Danh sách chặn (Sdt)</string>
+    <string name="messageSettingsOption_deleteInbox">Xóa inbox</string>
+    <string name="messageSettingsOption_starredMessages">Tin nhắn đánh dấu sao</string>
+    <string name="messageSettingsOption_changeDefaultSmsApp">Đổi app nhận tin mặc định</string>
+    <string name="messageSettingsOption_archivedConversations">Cuộc trò chuyện lưu trữ</string>
+    <string name="messageSettingsOption_chatLockSettings">Cài đặt khóa trang nhắn tin</string>
+    <string name="messageSettingsOption_additionalSettings">Cài đặt thêm</string>
+    <string name="messageDetailSettingsOption_addContact">Thêm liên hệ</string>
+    <string name="messageDetailSettingsOption_viewProfile">Xem hồ sơ</string>
+    <string name="messageDetailSettingsOption_deleteMessage">Xóa trò truyện</string>
+    <string name="messageDetailSettingsOption_blockNumber">Chặn số này</string>
+    <string name="messageTimeFormat_timeJustNowLabel">Vừa xong</string>
+    <string name="messageTimeFormat_timeMinutesAgoLabel">%d phút trước</string>
+    <string name="messageTimeFormat_timeYesterdayLabel">Hôm qua</string>
+    <string name="messageBackground_noSmsMessages_title">Chưa có tin nhắn SMS nào</string>
+    <string name="messageBackground_noSmsMessages_description">Bắt đầu gửi tin nhắn cho ai đó</string>
+    <string name="messageItem_noMessageLabel">Không có tin nhắn</string>
+    <string name="defaultSMSWarningCard_title">Để thực hiện một số chức năng tin nhắn</string>
+    <string name="defaultSMSWarningCard_buttonText">Đặt VLO làm ứng dụng SMS mặc định</string>
+    <string name="conversationScreenTopBar_numberOfSelectedItem">%1$s mục</string>
+
+    <string name="conversationScreen_filterCriteria_inbox">Hộp thư đến</string>
+    <string name="conversationScreen_filterCriteria_unread">Chưa đọc</string>
+    <string name="conversationScreen_filterCriteria_blocked">Đã chặn</string>
+    <!--    End List Conversation Screen-->
+
+    <!--    Start of Search Conversation Screen-->
+    <string name="searchConversation_searchBar_hint">Tìm kiếm SMS</string>
+    <string name="searchConversation_emptyState_description">Không tìm thấy kết quả</string>
+    <!--    End of Search Conversation Screen-->
+
+    <!--    Start Create Conversation screen-->
+    <string name="createMessage_topBarTittle">Tin nhắn mới</string>
+    <string name="searchTextField_textHint">Nhập tên, số điện thoại</string>
+    <string name="searchTextField_toLabel">Đến:</string>
+    <string name="createGroupButton_title">Tạo nhóm mới</string>
+    <!--    End Create Conversation screen-->
+
+    <!--    Start Chat screen-->
+    <string name="chatScreen_messageSentStatus_fail">Thất bại</string>
+    <string name="chatScreen_messageSentStatus_pending">Đang gửi</string>
+    <string name="chatScreen_blockChatCTA_noSimCard">Vui lòng lắp thẻ SIM để sử dụng.</string>
+    <string name="chatScreen_blockChatCTA_shortCode_description">Không thể trả lời.</string>
+    <string name="chatScreen_blockChatCTA_shortCode_action">Tìm hiểu thêm</string>
+    <string name="chatScreen_shortCodeLearnMoreDialog_content">Bạn có thể trả lời các số điện thoại chỉ có số. Không thể trả lời các số điện thoại có chứa chữ.</string>
+    <string name="chatScreen_chatBoxInput_hint">Gửi SMS</string>
+    <string name="chatScreenBackground_noSmsMessages_description">"Bắt đầu viết tin nhắn với %1$s"</string>
+    <string name="chatScreen_blockNumberConfirmDialog_title">Chặn số này?</string>
+    <string name="chatScreen_blockMultipleNumberConfirmDialog_title">Chặn %1$S số này?</string>
+    <string name="chatScreen_blockNumberConfirmDialog_subtitle">Bạn có chắc chắn muốn chặn số này?</string>
+    <string name="chatScreen_blockMultipleNumberConfirmDialog_subtitle">Bạn có chắc chắn muốn chặn %1$S số này?</string>
+    <string name="chatScreen_blockNumberConfirmDialog_confirmButton">Chặn</string>
+    <string name="chatScreen_blockNumberConfirmDialog_cancelButton">Hủy</string>
+    <string name="chatScreen_blockNumberBanner_title">Bạn đã chặn người này</string>
+    <string name="chatScreen_blockNumberBanner_subtitle">Họ có thể nhận tin nhắn của bạn nhưng không thể nhắn tin cho bạn</string>
+    <string name="chatScreen_blockNumberBanner_actionButton">Bỏ chặn</string>
+    <string name="chatScreen_unblockNumberDialog_title">Bỏ chặn %s?</string>
+    <string name="chatScreen_unblockMultipleNumberDialog_title">Bỏ chặn %s số này?</string>
+    <string name="chatScreen_unblockNumberDialog_subtitle">Bạn có chắc chắn muốn bỏ chặn số này?</string>
+    <string name="chatScreen_unblockMultipleNumberDialog_subtitle">Bạn có chắc chắn muốn bỏ chặn %s số này?</string>
+    <string name="chatScreen_unblockNumberDialog_confirmButton">Bỏ chặn</string>
+    <string name="chatScreen_unblockNumberDialog_cancelButton">Hủy</string>
+    <string name="chatScreen_cannotMakeCallWarn">Không thể thực hiện cuộc gọi. Vui lòng thử lại!</string>
+
+    <!--    End Chat screen-->
+
+    <!--    Start Notification -->
+    <string name="notification_channel_name">Tin nhắn</string>
+    <string name="notification_channel_description">Kênh cho thông báo tin nhắn</string>
+
+    <string name="notification_action_reply">Trả lời</string>
+    <string name="notification_action_reply_hint">Nhập tin nhắn...</string>
+    <string name="notification_action_mark_as_read">Đánh dấu đã đọc</string>
+    <string name="notification_action_delete">Xóa</string>
+    <string name="notification_title_replyUser">Bạn</string>
+    <!--    End Notification -->
+
+    <!-- Start SMS Dialog -->
+    <string name="DeleteDialog_confirmDeleteTitle">Xác nhận xóa</string>
+    <string name="DeleteDialog_confirmDeleteMessage">Thao tác này sẽ xóa toàn bộ tin nhắn trong chuỗi tin</string>
+    <string name="DeleteDialog_optionDelete">Xóa</string>
+    <string name="Dialog_optionCancel">Hủy</string>
+
+    <string name="RequestDeletePermission_message">Cấp quyền VLO SMS để xóa SMS</string>
+    <string name="RequestDeletePermissionDialog_optionGrantPermission">Cấp quyền</string>
+    <!-- End SMS Dialog    -->
 
 </resources>

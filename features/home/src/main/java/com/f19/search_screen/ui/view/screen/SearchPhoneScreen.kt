@@ -52,7 +52,7 @@ fun SearchPhoneScreen(
     onSearchPhone: () -> Unit,
     onDeleteHistoryClick: () -> Unit,
     onDetail: (SearchDetailInfo?) -> Unit,
-    onDetailToViewProfile: (String) -> Unit,
+    onDetailToViewProfile: (String, String) -> Unit,
 ) {
     val keyboardManager = LocalSoftwareKeyboardController.current
     Box(
@@ -228,7 +228,7 @@ fun SearchPhoneScreen(
                             items(state.matchingContacts) { contact ->
                                 ContactCard(
                                     contact = contact,
-                                    onDetailToViewProfile = { phoneNumber -> onDetailToViewProfile(phoneNumber) },
+                                    onDetailToViewProfile = { phoneNumber, contactId -> onDetailToViewProfile(phoneNumber, contactId) },
                                     state.searchQuery
                                 )
                             }

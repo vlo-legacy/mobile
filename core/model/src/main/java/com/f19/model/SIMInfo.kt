@@ -8,3 +8,8 @@ data class SIMInfo (
     val phoneNumber: String,
     val color: Int,
 )
+
+data class SimCardInfoDomainEntity(
+    val subscriptionId: Int,
+    val simSlotIndex: Int,
+)

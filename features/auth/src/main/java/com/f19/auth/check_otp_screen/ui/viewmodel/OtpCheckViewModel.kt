@@ -138,7 +138,7 @@ class OtpCheckViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     checkOtpResponse = response,
-                                    successMessage = if (response.ui.messages[0].id == 400135)  "Thành công" else null
+                                    successMessage = if (response.ui.messages.firstOrNull()?.id == 400135)  "Thành công" else null
                                 )
                             }
                             onSuccess()

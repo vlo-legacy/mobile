@@ -62,7 +62,6 @@ import com.f19.delete_contact.ui.viewmodel.EditContactScreenViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.sheet.CountrySheetContent
 import com.f19.designsystem.components.sheet.SectionInfo
-import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import kotlinx.coroutines.launch
 import java.io.File
@@ -209,7 +208,7 @@ fun EditContactScreen(
                     ),
                     itemContent = { country, isSelected, onClick ->
                         CountryOption(
-                            imageUrl = "${BackEndProfileAvaUrl}${country.imageUrl}",
+                            imageUrl = country.imageUrl,
                             countryName = "${country.name} (${country.code})",
                             isSelected = isSelected,
                             onClick = {
@@ -877,7 +876,7 @@ fun PhoneNumberTextField(
             ) {
                 coil3.compose.AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data("${BackEndProfileAvaUrl}${countryFlagRes}") // Hoặc .png
+                        .data(countryFlagRes)
                         .crossfade(true)
                         .build(),
                     contentDescription = "Cờ quốc gia",

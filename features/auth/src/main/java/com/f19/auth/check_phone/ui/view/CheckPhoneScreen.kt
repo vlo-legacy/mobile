@@ -83,7 +83,6 @@ import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.designsystem.constants.AppConstants.BackEndProfileAvaUrl
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
 import com.f19.l10n.R as L10nR
@@ -461,7 +460,7 @@ fun PhoneNumberTextField(
             ) {
                 AsyncImage(
                     model = ImageRequest.Builder(LocalContext.current)
-                        .data("${BackEndProfileAvaUrl}${countryFlagRes}") // Hoặc .png
+                        .data(countryFlagRes)
                         .crossfade(true)
                         .build(),
                     contentDescription = "Cờ quốc gia",
@@ -653,7 +652,7 @@ fun CountrySheetContent(
                 Column {
                     countrySearch.forEach { c ->
                         CountryOption(
-                            imageUrl = "${BackEndProfileAvaUrl}${c.imageUrl}",
+                            imageUrl = c.imageUrl,
                             countryName = "${c.name} (${c.code})",
                             isSelected = c.code == selectedCountry.code,
                             onClick = {
@@ -685,7 +684,7 @@ fun CountrySheetContent(
                     Column {
                         suggested.forEach { c ->
                             CountryOption(
-                                imageUrl = "${BackEndProfileAvaUrl}${c.imageUrl}",
+                                imageUrl = c.imageUrl,
                                 countryName = "${c.name} (${c.code})",
                                 isSelected = c.code == selectedCountry.code,
                                 onClick = {
@@ -717,7 +716,7 @@ fun CountrySheetContent(
                 Column {
                     filtered.forEach { c ->
                         CountryOption(
-                            imageUrl = "${BackEndProfileAvaUrl}${c.imageUrl}",
+                            imageUrl = c.imageUrl,
                             countryName = "${c.name} (${c.code})",
                             isSelected = c.code == selectedCountry.code,
                             onClick = {
