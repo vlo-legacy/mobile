@@ -222,7 +222,6 @@ internal fun MessageSearchResultItem(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     fontFamily = fzPoppins,
-                    modifier = Modifier.fillMaxWidth(0.7f),
                 )
             }
 

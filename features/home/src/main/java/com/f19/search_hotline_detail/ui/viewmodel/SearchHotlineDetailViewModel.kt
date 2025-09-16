@@ -70,6 +70,18 @@ class SearchHotlineDetailViewModel @Inject constructor(
         }
     }
 
+    fun callHandle() {
+        _uiState.update {
+            it.copy(
+                showCallUiHandle = true,
+            )
+        }
+    }
+
+    fun onCallUiHandleDismiss() {
+        _uiState.update { it.copy(showCallUiHandle = false) }
+    }
+
     fun clearMessage() {
         _uiState.update { it.copy(errorMessage = null, successMessage = null) }
     }

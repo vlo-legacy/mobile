@@ -16,6 +16,8 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.isPhoneInContacts
+import com.f19.call.extensions.openOnGoogleSearch
+import com.f19.call.extensions.shareNativeModel
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.FavoriteContactManager
@@ -367,10 +369,7 @@ class ViewProfileScreenViewModel @Inject constructor(
         val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: phoneNumber
         if (currentPhoneNumber.isNotEmpty()) {
             try {
-                val searchUrl = "https://www.google.com/search?q=$currentPhoneNumber"
-                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(searchUrl))
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(intent)
+                context.openOnGoogleSearch(currentPhoneNumber)
             } catch (e: Exception) {
                 Log.e("ViewProfileViewModel", "Error opening browser: ${e.message}")
             }
@@ -383,16 +382,10 @@ class ViewProfileScreenViewModel @Inject constructor(
 
         if (currentPhoneNumber.isNotEmpty()) {
             try {
-                val shareText = "Số điện thoại: $currentPhoneNumber\nTên: $contactName"
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, shareText)
-                    putExtra(Intent.EXTRA_SUBJECT, "Chia sẻ thông tin liên hệ")
-                }
-
-                val chooser = Intent.createChooser(intent, "Chia sẻ qua")
-                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(chooser)
+                context.shareNativeModel(
+                    title = "Chia sẻ thông tin liên hệ",
+                    body = "Số điện thoại: $currentPhoneNumber\nTên: $contactName"
+                )
             } catch (e: Exception) {
                 Log.e("ViewProfileViewModel", "Error sharing phone number: ${e.message}")
             }
