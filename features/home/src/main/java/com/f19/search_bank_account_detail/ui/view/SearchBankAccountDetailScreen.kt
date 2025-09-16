@@ -1,6 +1,7 @@
 package com.f19.search_bank_account_detail.ui.view
 
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -17,13 +18,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.navigation.NavController
+import coil3.Uri
+import com.f19.call.extensions.openOnGoogleSearch
+import com.f19.call.extensions.shareNativeModel
 import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
 import com.f19.designsystem.components.card.InfoListItem
@@ -40,6 +47,7 @@ fun SearchBankAccountDetailScreen(
     viewModel: SearchBankAccountDetailScreenViewModel,
     bankAccountInfo: SearchBankAccountDomainEntity.BankAccountInfoDomainEntity?
 ) {
+    val context = LocalContext.current
 
     LaunchedEffect(bankAccountInfo) {
         viewModel.init(bankAccountInfo)
@@ -156,16 +164,23 @@ fun SearchBankAccountDetailScreen(
             InfoListCard(
                 items = listOf(
                     InfoListItem(
-                        title = "Tìm kiếm trên web",
+                        title = stringResource(id = com.f19.l10n.R.string.dbl_search_in_web),
                         leadingIcon = painterResource(id = R.drawable.ic_web_search),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
-                        onClick = { /* xử lý */ }
+                        onClick = {
+                            context.openOnGoogleSearch(bankAccountInfo?.number ?: "")
+                        }
                     ),
                     InfoListItem(
-                        title = "Chia sẻ số tài khoản",
+                        title = stringResource(id = com.f19.l10n.R.string.dbl_share_number_bank),
                         leadingIcon = painterResource(id = R.drawable.ic_share),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
-                        onClick = { /* xử lý */ }
+                        onClick = {
+                            context.shareNativeModel(
+                                title = "Chia sẻ số tài khoản ngân hàng",
+                                body = "Số tài khoản: ${bankAccountInfo?.number} - chủ tài khoản: ${bankAccountInfo?.name}"
+                            )
+                        }
                     )
                 ),
                 titleTextStyle = TextStyle(

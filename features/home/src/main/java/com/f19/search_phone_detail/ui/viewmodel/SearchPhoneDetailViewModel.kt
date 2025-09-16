@@ -44,6 +44,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
+import androidx.core.net.toUri
+import com.f19.call.extensions.openOnGoogleSearch
+import com.f19.call.extensions.shareNativeModel
 
 @HiltViewModel
 class SearchPhoneDetailViewModel @Inject constructor(
@@ -445,105 +448,26 @@ class SearchPhoneDetailViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Tìm kiếm số điện thoại trên web
-     */
     fun searchPhoneOnWeb() {
-        val phoneNumber = _uiState.value.dataViewProfile?.phoneNumber ?: ""
-        val name = _uiState.value.dataViewProfile?.phoneNumber ?: ""
-
-        if (phoneNumber.isBlank()) {
-            _uiState.update {
-                it.copy(errorMessage = "Không có số điện thoại để tìm kiếm")
-            }
-            return
-        }
-
-        try {
-            // Tạo query tìm kiếm với số điện thoại và tên (nếu có)
-            val searchQuery = if (!name.isNullOrBlank()) {
-                "$name $phoneNumber"
-            } else {
-                phoneNumber
-            }
-
-            // Encode query để sử dụng trong URL
-            val encodedQuery = Uri.encode(searchQuery)
-            val searchUrl = "https://www.google.com/search?q=$encodedQuery"
-
-            // Tạo Intent để mở trình duyệt
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(searchUrl))
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-            // Kiểm tra xem có app nào có thể xử lý intent này không
-            if (intent.resolveActivity(context.packageManager) != null) {
-                context.startActivity(intent)
-                _uiState.update {
-                    it.copy(successMessage = "Đang mở tìm kiếm trên web...")
-                }
-            } else {
-                _uiState.update {
-                    it.copy(errorMessage = "Không tìm thấy trình duyệt web")
-                }
-            }
-        } catch (e: Exception) {
-            Log.e("SearchPhoneDetailViewModel", "Error searching on web", e)
-            _uiState.update {
-                it.copy(errorMessage = "Có lỗi xảy ra khi tìm kiếm trên web")
-            }
+        val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: ""
+        if (currentPhoneNumber.isNotEmpty()) {
+            try {
+                context.openOnGoogleSearch(currentPhoneNumber)
+            } catch (_: Exception) { }
         }
     }
 
-    /**
-     * Chia sẻ số điện thoại
-     */
     fun sharePhoneNumber() {
-        val phoneNumber = _uiState.value.dataViewProfile?.phoneNumber ?: ""
-        val name = _uiState.value.dataViewProfile?.phoneNumber ?: ""
+        val currentPhoneNumber = state.value.dataViewProfile?.phoneNumber ?: ""
+        val contactName = state.value.dataViewProfile?.name ?: currentPhoneNumber
 
-        if (phoneNumber.isBlank()) {
-            _uiState.update {
-                it.copy(errorMessage = "Không có số điện thoại để chia sẻ")
-            }
-            return
-        }
-
-        try {
-            // Tạo nội dung chia sẻ
-            val shareText = if (name.isNotBlank()) {
-                "Số điện thoại của $name: $phoneNumber"
-            } else {
-                "Số điện thoại: $phoneNumber"
-            }
-
-            // Tạo Intent chia sẻ
-            val shareIntent = Intent().apply {
-                action = Intent.ACTION_SEND
-                type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, shareText)
-                putExtra(Intent.EXTRA_SUBJECT, "Chia sẻ số điện thoại")
-            }
-
-            // Kiểm tra xem có app nào có thể xử lý intent này không
-            if (shareIntent.resolveActivity(context.packageManager) != null) {
-                // Tạo chooser để user chọn app chia sẻ
-                val chooserIntent = Intent.createChooser(shareIntent, "Chia sẻ số điện thoại")
-                chooserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(chooserIntent)
-
-                _uiState.update {
-                    it.copy(successMessage = "Đang mở tùy chọn chia sẻ...")
-                }
-            } else {
-                _uiState.update {
-                    it.copy(errorMessage = "Không tìm thấy ứng dụng chia sẻ")
-                }
-            }
-        } catch (e: Exception) {
-            Log.e("SearchPhoneDetailViewModel", "Error sharing phone number", e)
-            _uiState.update {
-                it.copy(errorMessage = "Có lỗi xảy ra khi chia sẻ số điện thoại")
-            }
+        if (currentPhoneNumber.isNotEmpty()) {
+            try {
+                context.shareNativeModel(
+                    title = "Chia sẻ thông tin liên hệ",
+                    body = "Số điện thoại: $currentPhoneNumber\nTên: $contactName"
+                )
+            } catch (_: Exception) { }
         }
     }
 
