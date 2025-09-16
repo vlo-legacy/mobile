@@ -6,6 +6,5 @@ import androidx.activity.ComponentActivity
 class SmsActivity: ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
     }
 }

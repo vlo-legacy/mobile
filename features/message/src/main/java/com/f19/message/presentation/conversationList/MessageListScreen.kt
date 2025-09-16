@@ -106,6 +106,7 @@ import com.f19.message.presentation.SmsEventBus
 import com.f19.message.presentation.UnblockContactDialog
 import com.f19.resource.R
 import fzPoppins
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import com.f19.l10n.R.string as stringR
 
@@ -115,6 +116,7 @@ fun MessageListScreenV2(
     onNavigateToMessageDetail: (ConversationDomainEntity) -> Unit,
     onCreateMessage: () -> Unit,
     onClickSearch: () -> Unit,
+    contact: String
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -125,6 +127,7 @@ fun MessageListScreenV2(
     val conversationPaginated = viewModel.paginatedConversation.collectAsLazyPagingItems()
     val selectedFilterCriteria =
         viewModel.selectedConversationFilterCriteria.collectAsStateWithLifecycle()
+    val conversation = viewModel.conversation.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
     val hasReadSmsPermission = rememberSavableState { hasReadSmsPermission(context) }
@@ -155,6 +158,11 @@ fun MessageListScreenV2(
 
     var isSelectionMode by remember { mutableStateOf(false) }
     var selectedItems by remember { mutableStateOf(setOf<ConversationDomainEntity>()) }
+
+    var processedContact by rememberSavableState { "" }
+    var hasProcessedContact by remember(contact) {
+        mutableStateOf(contact.isNotEmpty() && contact == processedContact)
+    }
 
     DisposableEffect(context) {
         val contentResolver = context.contentResolver
@@ -204,6 +212,17 @@ fun MessageListScreenV2(
                 is ConversationEvent.ConversationReload -> {
                     conversationPaginated.refresh()
                 }
+            }
+        }
+    }
+
+    LaunchedEffect(contact) {
+        if (contact.isNotEmpty() && !hasProcessedContact) {
+            hasProcessedContact = true
+            processedContact = contact
+            viewModel.processContact(contact)
+            viewModel.conversation.first { it != null }?.let {
+                onNavigateToMessageDetail(it)
             }
         }
     }
