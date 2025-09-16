@@ -37,7 +37,7 @@ fun InfoListItemRow(
     labelTextStyle: TextStyle = TextStyle(fontSize = 12.sp, color = Color.Gray)
 ) {
     val clickableMod = if (item.onClick != null) {
-        Modifier.clickable { item.onClick.invoke() }
+        Modifier.clickable(onClick = item.onClick)
     } else Modifier
 
     Row(

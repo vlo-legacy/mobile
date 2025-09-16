@@ -8,5 +8,6 @@ data class SearchHotlineDetailState(
     val hotlineInfo: SearchHotlineDomainEntity.HotlineInfoDomainEntity? = null,
     val errorMessage: String? = null,
     val successMessage: String? = null,
+    val showCallUiHandle: Boolean = false,
     val isSavingHistory: Boolean = false
 )

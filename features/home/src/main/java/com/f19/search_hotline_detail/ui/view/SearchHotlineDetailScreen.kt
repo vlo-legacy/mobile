@@ -1,6 +1,7 @@
 package com.f19.search_hotline_detail.ui.view
 
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,13 +19,18 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.navigation.NavController
+import com.f19.call.extensions.openOnGoogleSearch
+import com.f19.call.extensions.shareNativeModel
+import com.f19.call_ui_handle.view.CallUiHandle
 import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
 import com.f19.designsystem.components.card.InfoListItem
@@ -41,12 +47,21 @@ fun SearchHotlineDetailScreen(
     viewModel: SearchHotlineDetailViewModel,
     hotlineInfo: SearchHotlineDomainEntity.HotlineInfoDomainEntity?
 ) {
+    val context = LocalContext.current
+
     LaunchedEffect(hotlineInfo) {
         viewModel.init(hotlineInfo)
     }
 
     val uiState by viewModel.state.collectAsState()
-    
+
+    if (uiState.showCallUiHandle) {
+        CallUiHandle(
+            phoneNumber = hotlineInfo?.number ?: "",
+            onDismiss = { viewModel.onCallUiHandleDismiss() },
+        )
+    }
+
     Scaffold(
         topBar = {
             TopBarCustom(
@@ -70,7 +85,8 @@ fun SearchHotlineDetailScreen(
                 .padding(innerPadding)
                 .fillMaxSize()
                 .background(Color.White)
-                .padding(20.dp),
+                .padding(20.dp)
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Spacer(modifier = Modifier.size(18.dp))
@@ -152,21 +168,28 @@ fun SearchHotlineDetailScreen(
                 items = listOf(
                     InfoListItem(
                         title = "Gọi hotline",
-                        leadingIcon = painterResource(id = R.drawable.ic_call_test),
+                        leadingIcon = painterResource(id = R.drawable.ic_call),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
-                        onClick = { /* xử lý */ }
+                        onClick = viewModel::callHandle
                     ),
                     InfoListItem(
                         title = "Tìm kiếm trên web",
                         leadingIcon = painterResource(id = R.drawable.ic_web_search),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
-                        onClick = { /* xử lý */ }
+                        onClick = {
+                            context.openOnGoogleSearch(hotlineInfo?.number ?: "")
+                        }
                     ),
                     InfoListItem(
                         title = "Chia sẻ số hotline",
                         leadingIcon = painterResource(id = R.drawable.ic_share),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
-                        onClick = { /* xử lý */ }
+                        onClick = {
+                            context.shareNativeModel(
+                                body = "Số hotline: ${hotlineInfo?.number} - tên: ${hotlineInfo?.name}",
+                                title = "Chia sẻ số hotline"
+                            )
+                        }
                     )
                 ),
                 titleTextStyle = TextStyle(

@@ -50,6 +50,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.f19.call.extensions.openOnGoogleSearch
+import com.f19.call.extensions.shareNativeModel
 import com.f19.designsystem.components.encode.decodeUrl
 import com.f19.designsystem.components.rememberState
 import com.f19.general_setting.black_list_account_number.ui.view.ConfirmDeleteBlacklistBankDialog
@@ -251,9 +253,7 @@ fun DetailBlackListScreen(
                         iconRight = R.drawable.ic_arrow_right,
                         onClick = {
                             viewModel.onEvent(DetailBlackListEvent.OnWebSearchClick)
-                            val searchQuery = "https://www.google.com/search?q=${accountNumber}"
-                            val intent = Intent(Intent.ACTION_VIEW, searchQuery.toUri())
-                            context.startActivity(intent)
+                            context.openOnGoogleSearch(accountNumber)
                         },
                         title = stringResource(id = com.f19.l10n.R.string.dbl_search_in_web)
                     )
@@ -263,19 +263,9 @@ fun DetailBlackListScreen(
                         iconRight = R.drawable.ic_arrow_right,
                         onClick = {
                             viewModel.onEvent(DetailBlackListEvent.OnShareClick)
-                            val shareIntent = Intent().apply {
-                                action = Intent.ACTION_SEND
-                                putExtra(
-                                    Intent.EXTRA_TEXT,
-                                    "Số tài khoản: $accountNumber - chủ tài khoản: $accountName"
-                                )
-                                type = "text/plain"
-                            }
-                            context.startActivity(
-                                Intent.createChooser(
-                                    shareIntent,
-                                    "Chia sẻ số tài khoản"
-                                )
+                            context.shareNativeModel(
+                                title = "Chia sẻ số tài khoản",
+                                body = "Số tài khoản: $accountNumber - chủ tài khoản: $accountName"
                             )
                         },
                         title = stringResource(id = com.f19.l10n.R.string.dbl_share_number_bank)

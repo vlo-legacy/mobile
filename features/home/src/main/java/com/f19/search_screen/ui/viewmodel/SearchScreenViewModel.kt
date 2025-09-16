@@ -478,7 +478,7 @@ class SearchScreenViewModel @Inject constructor(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchBankAccountResults = emptyList(),
-                            errorMessage = if (isReachLimit) null else error.error?.errorMsg ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
                     }
                 }
@@ -513,7 +513,7 @@ class SearchScreenViewModel @Inject constructor(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchPersonalTaxResults = emptyList(),
-                            errorMessage = if (isReachLimit) null else error.error?.errorMsg ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
                     }
                 }
@@ -548,7 +548,7 @@ class SearchScreenViewModel @Inject constructor(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchBusinessTaxResults = emptyList(),
-                            errorMessage = if (isReachLimit) null else error.error?.errorMsg ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
                     }
                 }
@@ -586,7 +586,7 @@ class SearchScreenViewModel @Inject constructor(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchPhoneResults = emptyList(),
-                            errorMessage = if (isReachLimit) null else error.error?.errorMsg ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
                     }
                 }
@@ -973,7 +973,7 @@ class SearchScreenViewModel @Inject constructor(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchHotlineResults = emptyList(),
-                            errorMessage = if (isReachLimit) null else error.error?.errorMsg ?: "Đã xảy ra lỗi"
+                            errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
                     }
                 }
@@ -1015,11 +1015,12 @@ class SearchScreenViewModel @Inject constructor(
                     }
                 }
                 .onError { error ->
+                    val isReachLimit = error is ReachLimitException
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             hasReachedSearchLimit = error is ReachLimitException,
-                            errorMessage = error.error?.errorMsg ?: "Có lỗi xảy ra khi tìm kiếm"
+                            errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
                     }
                 }
