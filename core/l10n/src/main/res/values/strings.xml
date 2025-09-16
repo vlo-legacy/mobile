@@ -199,8 +199,8 @@
     <string name="messageBackground_noSmsMessages_title">No SMS messages yet</string>
     <string name="messageBackground_noSmsMessages_description">Start messaging someone</string>
     <string name="messageItem_noMessageLabel">No message</string>
-    <string name="defaultSMSWarningCard_title">To use some messaging features, please set this app as your default SMS</string>
-    <string name="defaultSMSWarningCard_buttonText">Set</string>
+    <string name="defaultSMSWarningCard_title">To use some messaging features</string>
+    <string name="defaultSMSWarningCard_buttonText">Set VLO as the default SMS app</string>
     <string name="conversationScreenTopBar_numberOfSelectedItem">%1$s item</string>
 
     <string name="conversationScreen_filterCriteria_inbox">Inbox</string>
@@ -230,16 +230,21 @@
     <string name="chatScreen_chatBoxInput_hint">Send SMS</string>
     <string name="chatScreenBackground_noSmsMessages_description">"Start conversation with %1$s"</string>
     <string name="chatScreen_blockNumberConfirmDialog_title">Block this number?</string>
+    <string name="chatScreen_blockMultipleNumberConfirmDialog_title">Block these %1$S numbers?</string>
     <string name="chatScreen_blockNumberConfirmDialog_subtitle">Are you sure you want to block this number?</string>
+    <string name="chatScreen_blockMultipleNumberConfirmDialog_subtitle">Are you sure you want to block these %1$S number?</string>
     <string name="chatScreen_blockNumberConfirmDialog_confirmButton">Block</string>
     <string name="chatScreen_blockNumberConfirmDialog_cancelButton">Cancel</string>
     <string name="chatScreen_blockNumberBanner_title">You have blocked this person</string>
     <string name="chatScreen_blockNumberBanner_subtitle">They can receive message from you but can\'t message you</string>
     <string name="chatScreen_blockNumberBanner_actionButton">Unblock</string>
     <string name="chatScreen_unblockNumberDialog_title">Unblock %s?</string>
+    <string name="chatScreen_unblockMultipleNumberDialog_title">Unblock these %s numbers?</string>
     <string name="chatScreen_unblockNumberDialog_subtitle">Are you sure you want to unblock this number?</string>
+    <string name="chatScreen_unblockMultipleNumberDialog_subtitle">Are you sure you want to unblock these % number?</string>
     <string name="chatScreen_unblockNumberDialog_confirmButton">Unblock</string>
     <string name="chatScreen_unblockNumberDialog_cancelButton">Cancel</string>
+    <string name="chatScreen_cannotMakeCallWarn">Cannot make a call. Please try again!</string>
 
     <!--    End Chat screen-->
 

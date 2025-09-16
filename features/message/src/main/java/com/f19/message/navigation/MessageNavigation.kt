@@ -77,6 +77,9 @@ fun NavGraphBuilder.messageGraph(
                         }
                         launchSingleTop = true
                     }
+                },
+                onAddContactClick = {
+                    navController.navigate(Destination.AddContact.withArgs(messageDetail.contactAddress,"false"))
                 }
             )
         }

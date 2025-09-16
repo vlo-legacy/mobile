@@ -152,7 +152,7 @@ class MessageLocalDataSource @Inject constructor(@ApplicationContext private val
                     snippet = raw.snippet,
                     date = raw.date,
                     read = raw.read,
-                    contactName = conversationContact.contactName ?: conversationContact.address,
+                    contactName = conversationContact.contactName ?: "",
                     avatarUri = conversationContact.avatarUri,
                     unreadCount = unreadCountsMap[raw.threadId] ?: 0
                 )

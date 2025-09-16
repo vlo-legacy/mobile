@@ -1,11 +1,11 @@
 package com.f19.message.presentation.chat
 
-import android.util.Log
+import android.content.Intent
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +27,6 @@ import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -38,14 +37,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,11 +64,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -89,16 +85,18 @@ import com.f19.designsystem.components.rememberSavableState
 import com.f19.designsystem.components.rememberState
 import com.f19.designsystem.extensions.scrollToTop
 import com.f19.message.domain.entity.MessageDetailEntity
+import com.f19.message.presentation.BlockNumberConfirmDialog
 import com.f19.message.presentation.ConversationEvent
 import com.f19.message.presentation.ConversationEventBus
 import com.f19.message.presentation.SmsEvent
 import com.f19.message.presentation.SmsEventBus
+import com.f19.message.presentation.UnblockContactDialog
 import com.f19.resource.R
+import fzPoppins
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,19 +106,18 @@ fun MessageDetailScreen(
     contactAddress: String,
     onBackPressed: () -> Unit,
     onViewProfileClick: (String, String) -> Unit,
+    onAddContactClick: () -> Unit
 ) {
-    Log.d("MessageDetailScreen", "MessageDetailScreen composed with threadId: $threadId")
-    Log.d("MessageDetailScreen", "MessageDetailScreen composed with threadId: $contactAddress")
-
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
 
-    val viewModel = hiltViewModel<MessageDetailViewModel, MessageDetailViewModel.MessageDetailViewModelFactory>(
-        creationCallback = { factory ->
-            factory.create(threadId = threadId, recipientAddress = contactAddress)
-        }
-    )
+    val viewModel =
+        hiltViewModel<MessageDetailViewModel, MessageDetailViewModel.MessageDetailViewModelFactory>(
+            creationCallback = { factory ->
+                factory.create(threadId = threadId, recipientAddress = contactAddress)
+            }
+        )
     val messagesPaginated = viewModel.messagePaginated.collectAsLazyPagingItems()
     val chatUiState = viewModel.chatUiState.collectAsStateWithLifecycle()
     val isNumberBlocked = viewModel.isNumberBlocked.collectAsStateWithLifecycle()
@@ -133,11 +130,12 @@ fun MessageDetailScreen(
     }
 
     val isDefaultSmsRole = rememberSavableState { isDefaultSmsApp(context) }
-    val requestDefaultSmsRoleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val granted = isDefaultSmsApp(context)
-        isDefaultSmsRole.value = granted
+    val requestDefaultSmsRoleLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val granted = isDefaultSmsApp(context)
+            isDefaultSmsRole.value = granted
 
-    }
+        }
     val lazyListState = rememberLazyListState()
     val isButtonScrollLatestMessageVisible = rememberDerivedState {
         lazyListState.firstVisibleItemIndex > 3
@@ -166,6 +164,15 @@ fun MessageDetailScreen(
     var showUnblockDialog by remember { mutableStateOf(false) }
 
     val isBlocked = isNumberBlocked.value.dataOrNull ?: false
+
+    val isShortCode = rememberDerivedState {
+        when (val state = chatUiState.value) {
+            is ChatScreenUiState.OneSimState -> state.isShortCode
+            is ChatScreenUiState.MultipleSimState -> state.isShortCode
+            else -> false
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -187,7 +194,7 @@ fun MessageDetailScreen(
                         ConversationEventBus.postEvent(ConversationEvent.ConversationReload)
                     }
                     onBackPressed()
-                    }
+                }
                 ) {
                     Icon(
                         painterResource(R.drawable.ic_back),
@@ -197,13 +204,44 @@ fun MessageDetailScreen(
                 }
             },
             actions = {
-//                IconButton(onClick = {}) {
-//                    Icon(
-//                        painterResource(id = R.drawable.call2),
-//                        contentDescription = "Call",
-//                        tint = Color(0xFF333333)
-//                    )
-//                }
+                if (!isShortCode.value) {
+                    val hasSimCard = rememberDerivedState {
+                        when (chatUiState.value) {
+                            is ChatScreenUiState.ZeroSimState -> false
+                            is ChatScreenUiState.OneSimState,
+                            is ChatScreenUiState.MultipleSimState -> true
+                            else -> false
+                        }
+                    }
+                    IconButton(onClick = {
+                        if (hasSimCard.value) {
+                            val callIntent = Intent(Intent.ACTION_CALL).apply {
+                                data = "tel:$contactAddress".toUri()
+                            }
+                            try {
+                                context.startActivity(callIntent)
+                            } catch (e: Exception) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(com.f19.l10n.R.string.chatScreen_cannotMakeCallWarn),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                        } else {
+                            Toast.makeText(
+                                context,
+                                context.getString(com.f19.l10n.R.string.chatScreen_blockChatCTA_noSimCard),
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }) {
+                        Icon(
+                            painterResource(id = R.drawable.call2),
+                            contentDescription = "Call",
+                            tint = Color(0xFF333333)
+                        )
+                    }
+                }
                 Box {
                     IconButton(onClick = { showDropdownMenu = true }) {
                         Icon(
@@ -218,44 +256,50 @@ fun MessageDetailScreen(
                         onDismissRequest = { showDropdownMenu = false },
                         modifier = Modifier.background(Color.White),
                     ) {
-                        DropdownMenuItem(
-                            text = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        painterResource(id = R.drawable.ic_add_contact_dial_pad),
-                                        contentDescription = null,
-                                        modifier = Modifier.padding(end = 12.dp)
-                                    )
-                                    Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_addContact))
+                        if (!isShortCode.value && contactName.isNullOrEmpty()) {
+                            DropdownMenuItem(
+                                text = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            painterResource(id = R.drawable.ic_add_contact_dial_pad),
+                                            contentDescription = null,
+                                            modifier = Modifier.padding(end = 12.dp)
+                                        )
+                                        Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_addContact))
+                                    }
+                                },
+                                onClick = {
+                                    showDropdownMenu = false
+                                    onAddContactClick()
                                 }
-                            },
-                            onClick = {
-                                showDropdownMenu = false
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        painterResource(id = R.drawable.ic_view_profile),
-                                        contentDescription = null,
-                                        modifier = Modifier.padding(end = 12.dp)
+                            )
+
+                        }
+                        if (!isShortCode.value) {
+                            DropdownMenuItem(
+                                text = {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            painterResource(id = R.drawable.ic_view_profile),
+                                            contentDescription = null,
+                                            modifier = Modifier.padding(end = 12.dp)
+                                        )
+                                        Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_viewProfile))
+                                    }
+                                },
+                                onClick = {
+                                    showDropdownMenu = false
+                                    onViewProfileClick(
+                                        contactAddress,
+                                        contactId.toString()
                                     )
-                                    Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_viewProfile))
                                 }
-                            },
-                            onClick = {
-                                showDropdownMenu = false
-                                onViewProfileClick(
-                                    contactAddress,
-                                    contactId.toString()
-                                )
-                            }
-                        )
+                            )
+                        }
                         DropdownMenuItem(
                             text = {
                                 Row(
@@ -279,7 +323,6 @@ fun MessageDetailScreen(
                                 onBackPressed()
                             }
                         )
-                        
                         if (isBlocked.not())
                             DropdownMenuItem(
                                 text = {
@@ -368,7 +411,7 @@ fun MessageDetailScreen(
                 onUnblockClick = { showUnblockDialog = true }
             )
         }
-        
+
         MaxWidthRow(
             modifier = Modifier
                 .padding(
@@ -540,7 +583,8 @@ private fun MessageBubble(
     val isFromUser = remember(message.messageEntity.direction) {
         message.messageEntity.direction == MessageDetailEntity.Direction.OUTGOING
     }
-    val formattedTime = remember(message.messageEntity.date) { formatMessageTime(message.messageEntity.date) }
+    val formattedTime =
+        remember(message.messageEntity.date) { formatMessageTime(message.messageEntity.date) }
     val backgroundModifier = remember(isFromUser) {
         if (isFromUser) {
             Modifier
@@ -694,7 +738,8 @@ private fun MessageBubble(
 @Composable
 private fun DateSeparator(timeInMillis: Long) {
     val context = LocalContext.current
-    val formattedDate = remember(timeInMillis) { formatDateSeparator(timestamp = timeInMillis, context = context) }
+    val formattedDate =
+        remember(timeInMillis) { formatDateSeparator(timestamp = timeInMillis, context = context) }
     MaxWidthBox(contentAlignment = Alignment.Center) {
         Text(
             text = formattedDate,
@@ -737,7 +782,7 @@ private fun BlockedNumberMessageArea(
             color = Color(0xFF595959),
             textAlign = TextAlign.Center
         )
-        
+
         Text(
             text = stringResource(id = com.f19.l10n.R.string.chatScreen_blockNumberBanner_subtitle),
             fontSize = 12.sp,
@@ -745,9 +790,9 @@ private fun BlockedNumberMessageArea(
             color = Color(0xFF595959),
             textAlign = TextAlign.Center
         )
-        
+
         Spacer(modifier = Modifier.height(10.dp))
-        
+
         Button(
             onClick = onUnblockClick,
             colors = ButtonDefaults.buttonColors(
@@ -774,207 +819,3 @@ private fun BlockedNumberMessageArea(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun BlockNumberConfirmDialog(
-    onDismiss: () -> Unit,
-    onConfirmBlock: () -> Unit
-) {
-    BasicAlertDialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false
-        ),
-        modifier = Modifier.padding(horizontal = 24.dp)
-    ) {
-        MaxWidthColumn(
-            modifier = Modifier
-                .background(
-                    Color.White,
-                    shape = RoundedCornerShape(10.dp)
-                )
-                .padding(
-                    vertical = 10.dp,
-                    horizontal = 20.dp
-                )
-        ) {
-            Text(
-                text = stringResource(id = com.f19.l10n.R.string.chatScreen_blockNumberConfirmDialog_title),
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF333333)
-                )
-            )
-
-            Spacer(modifier = Modifier.padding(top = 5.dp))
-
-            Text(
-                text = stringResource(id = com.f19.l10n.R.string.chatScreen_blockNumberConfirmDialog_subtitle),
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    color = Color(0xB2000000)
-                )
-            )
-
-            Spacer(modifier = Modifier.padding(top = 5.dp))
-
-            MaxWidthRow(
-                horizontalArrangement = Arrangement.End
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    shape = RoundedCornerShape(100.dp),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = Color(0x1A000000)
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Color.Transparent,
-                        contentColor = Color(0xB2333333),
-                    ),
-                    contentPadding = PaddingValues(
-                        vertical = 7.dp,
-                        horizontal = 15.dp
-                    )
-                ) {
-                    Text(
-                        text = stringResource(id = com.f19.l10n.R.string.chatScreen_blockNumberConfirmDialog_cancelButton),
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                        )
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(6.dp))
-
-                Button(
-                    onClick = onConfirmBlock,
-                    shape = RoundedCornerShape(100.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0x33E23744),
-                        contentColor = Color(0xFFE23744)
-                    ),
-                    contentPadding = PaddingValues(
-                        vertical = 7.dp,
-                        horizontal = 15.dp
-                    )
-                ) {
-                    Text(
-                        text = stringResource(id = com.f19.l10n.R.string.chatScreen_blockNumberConfirmDialog_confirmButton),
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                        )
-                    )
-                }
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun UnblockContactDialog(
-    contactName: String?,
-    contactAddress: String,
-    onDismiss: () -> Unit,
-    onConfirmUnblock: () -> Unit
-) {
-    BasicAlertDialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false
-        ),
-        modifier = Modifier.padding(horizontal = 24.dp)
-    ) {
-        MaxWidthColumn(
-            modifier = Modifier
-                .background(
-                    Color.White,
-                    shape = RoundedCornerShape(10.dp)
-                )
-                .padding(
-                    vertical = 10.dp,
-                    horizontal = 20.dp
-                )
-        ) {
-            Text(
-                text = stringResource(
-                    id = com.f19.l10n.R.string.chatScreen_unblockNumberDialog_title,
-                    contactName?.takeIf { it.isNotEmpty() } ?: contactAddress
-                ),
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFF333333)
-                )
-            )
-
-            Spacer(modifier = Modifier.padding(top = 5.dp))
-
-            Text(
-                text = stringResource(id = com.f19.l10n.R.string.chatScreen_unblockNumberDialog_subtitle),
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    color = Color(0xB2000000)
-                )
-            )
-
-            Spacer(modifier = Modifier.padding(top = 5.dp))
-
-            MaxWidthRow(
-                horizontalArrangement = Arrangement.End
-            ) {
-                OutlinedButton(
-                    onClick = onDismiss,
-                    shape = RoundedCornerShape(100.dp),
-                    border = BorderStroke(
-                        width = 1.dp,
-                        color = Color(0x1A000000)
-                    ),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        containerColor = Color.Transparent,
-                        contentColor = Color(0xB2333333),
-                    ),
-                    contentPadding = PaddingValues(
-                        vertical = 7.dp,
-                        horizontal = 15.dp
-                    )
-                ) {
-                    Text(
-                        text = stringResource(id = com.f19.l10n.R.string.chatScreen_unblockNumberDialog_cancelButton),
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                        )
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(6.dp))
-
-                Button(
-                    onClick = onConfirmUnblock,
-                    shape = RoundedCornerShape(100.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0x33E23744),
-                        contentColor = Color(0xFFE23744)
-                    ),
-                    contentPadding = PaddingValues(
-                        vertical = 7.dp,
-                        horizontal = 15.dp
-                    )
-                ) {
-                    Text(
-                        text = stringResource(id = com.f19.l10n.R.string.chatScreen_unblockNumberDialog_confirmButton),
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                        )
-                    )
-                }
-            }
-        }
-    }
-}
