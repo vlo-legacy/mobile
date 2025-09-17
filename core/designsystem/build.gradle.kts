@@ -63,6 +63,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:local"))
     implementation(project(":core:resource"))
+    implementation(projects.core.l10n)
 //    implementation(project(":service:call"))
 
     // coil
