@@ -1,5 +1,7 @@
 package com.f19.model.response
 
+import com.google.gson.annotations.SerializedName
+
 data class SearchAllResponse(
     val data: SearchAllData?,
 ) {
@@ -7,6 +9,7 @@ data class SearchAllResponse(
         val accounts: List<BankAccountInfo>?,
         val hotlines: List<HotlineInfo>?,
         val phones: List<PhoneNumberInfo>?,
+        @SerializedName("tax")
         val taxs: TaxData?,
     )
 
