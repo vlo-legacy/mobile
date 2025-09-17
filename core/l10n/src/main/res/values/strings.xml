@@ -265,13 +265,14 @@
     <!--    End Notification -->
 
     <!-- Confirm Delete Dialog -->
-    <string name="DeleteDialog_confirmDeleteTitle">Confirm delete</string>
-    <string name="DeleteDialog_confirmDeleteMessage">This action will delete all messages in the conversation</string>
-    <string name="DeleteDialog_optionDelete">Delete</string>
-    <string name="Dialog_optionCancel">Cancel</string>
+    <string name="smsScreens_deleteDialog_confirmDeleteTitle">Confirm delete</string>
+    <string name="conversationListScreen_deleteDialog_confirmDeleteConversation">This action will delete all messages in the conversation</string>
+    <string name="chatScreen_deleteDialog_confirmDeleteMessage">This action will delete all the selected messages</string>
+    <string name="smsScreens_deleteDialog_optionDelete">Delete</string>
+    <string name="smsScreens_dialog_optionCancel">Cancel</string>
 
     <!-- Request Delete Permission Dialog -->
-    <string name="RequestDeletePermission_message">Grant VLO SMS permission to delete SMS</string>
-    <string name="RequestDeletePermissionDialog_optionGrantPermission">Grant permission</string>
+    <string name="smsScreens_requestDeletePermission_message">Grant VLO SMS permission to delete SMS</string>
+    <string name="smsScreens_requestDeletePermissionDialog_optionGrantPermission">Grant permission</string>
 
 </resources>

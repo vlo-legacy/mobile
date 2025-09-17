@@ -266,13 +266,14 @@
     <!--    End Notification -->
 
     <!-- Start SMS Dialog -->
-    <string name="DeleteDialog_confirmDeleteTitle">Xác nhận xóa</string>
-    <string name="DeleteDialog_confirmDeleteMessage">Thao tác này sẽ xóa toàn bộ tin nhắn trong chuỗi tin</string>
-    <string name="DeleteDialog_optionDelete">Xóa</string>
-    <string name="Dialog_optionCancel">Hủy</string>
+    <string name="smsScreens_deleteDialog_confirmDeleteTitle">Xác nhận xóa</string>
+    <string name="conversationListScreen_deleteDialog_confirmDeleteConversation">Thao tác này sẽ xóa toàn bộ tin nhắn trong chuỗi tin</string>
+    <string name="chatScreen_deleteDialog_confirmDeleteMessage">Thao tác này sẽ xóa các tin nhắn được chọn</string>
+    <string name="smsScreens_deleteDialog_optionDelete">Xóa</string>
+    <string name="smsScreens_dialog_optionCancel">Hủy</string>
 
-    <string name="RequestDeletePermission_message">Cấp quyền VLO SMS để xóa SMS</string>
-    <string name="RequestDeletePermissionDialog_optionGrantPermission">Cấp quyền</string>
+    <string name="smsScreens_requestDeletePermission_message">Cấp quyền VLO SMS để xóa SMS</string>
+    <string name="smsScreens_requestDeletePermissionDialog_optionGrantPermission">Cấp quyền</string>
     <!-- End SMS Dialog    -->
 
 </resources>

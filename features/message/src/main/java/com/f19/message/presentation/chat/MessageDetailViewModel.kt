@@ -18,6 +18,8 @@ import com.f19.message.data.repository.MessageRepositoryImpl.Companion.MESSAGE_P
 import com.f19.message.domain.entity.MessageDetailEntity
 import com.f19.message.domain.repository.MessageRepository
 import com.f19.message.domain.repository.BlockPhoneNumberRepository
+import com.f19.message.presentation.ConversationEvent
+import com.f19.message.presentation.ConversationEventBus
 import com.f19.model.SimCardInfoDomainEntity
 import com.f19.model.common.Resource
 import com.f19.model.common.onError
@@ -237,7 +239,7 @@ class MessageDetailViewModel @AssistedInject constructor(
             simCardList
                 .onSuccess {
                     _chatUiState.value = when (it.size) {
-                        0 -> ChatScreenUiState.ZeroSimState
+                        0 -> ChatScreenUiState.ZeroSimState()
                         1 -> ChatScreenUiState.OneSimState(isShortCode = isShortCode)
                         else -> {
                             val selectedSim = getLastMessageSimCard(it)
@@ -288,6 +290,118 @@ class MessageDetailViewModel @AssistedInject constructor(
 
     fun deleteConversation() {
         messageRepository.deleteConversationThread(setOf(threadId))
+    }
+
+    private fun deleteMessages(messages: List<MessageDetailEntity>) {
+        val messageIds = messages.map { it.id }
+        messageRepository.deleteMessages(messageIds)
+    }
+
+    fun enterSelectionMode(message: MessageDetailEntity) {
+        when (val state = chatUiState.value) {
+            is ChatScreenUiState.ZeroSimState -> {
+                _chatUiState.update {
+                    state.copy(
+                        isSelectionMode = true,
+                        selectedItems = setOf(message)
+                    )
+                }
+            }
+            is ChatScreenUiState.OneSimState -> {
+                _chatUiState.update {
+                    state.copy(
+                        isSelectionMode = true,
+                        selectedItems = setOf(message)
+                    )
+                }
+            }
+            is ChatScreenUiState.MultipleSimState -> {
+                _chatUiState.update {
+                    state.copy(
+                        isSelectionMode = true,
+                        selectedItems = setOf(message)
+                    )
+                }
+            }
+            else -> return
+        }
+    }
+
+    fun exitSelectionMode() {
+        when (val state = chatUiState.value) {
+            is ChatScreenUiState.ZeroSimState -> {
+                _chatUiState.update {
+                    state.copy(
+                        isSelectionMode = false,
+                        selectedItems = emptySet()
+                    )
+                }
+            }
+            is ChatScreenUiState.OneSimState -> {
+                _chatUiState.update {
+                    state.copy(
+                        isSelectionMode = false,
+                        selectedItems = emptySet()
+                    )
+                }
+            }
+            is ChatScreenUiState.MultipleSimState -> {
+                _chatUiState.update {
+                    state.copy(
+                        isSelectionMode = false,
+                        selectedItems = emptySet()
+                    )
+                }
+            }
+            else -> return
+        }
+    }
+
+    fun toggleMessageSelection(message: MessageDetailEntity) {
+        when (val state = chatUiState.value) {
+            is ChatScreenUiState.ZeroSimState,
+            is ChatScreenUiState.OneSimState,
+            is ChatScreenUiState.MultipleSimState -> {
+                val existingMessage = state.selectedItems.find { it.id == message.id }
+                val newSelectedItems = if (existingMessage != null) {
+                    state.selectedItems - existingMessage
+                } else {
+                    state.selectedItems + message
+                }
+                _chatUiState.update {
+                    when (state) {
+                        is ChatScreenUiState.ZeroSimState -> state.copy(
+                            selectedItems = newSelectedItems,
+                            isSelectionMode = newSelectedItems.isNotEmpty()
+                        )
+                        is ChatScreenUiState.OneSimState -> state.copy(
+                            selectedItems = newSelectedItems,
+                            isSelectionMode = newSelectedItems.isNotEmpty()
+                        )
+                        is ChatScreenUiState.MultipleSimState -> state.copy(
+                            selectedItems = newSelectedItems,
+                            isSelectionMode = newSelectedItems.isNotEmpty()
+                        )
+                        else -> state
+                    }
+                }
+            }
+            else -> return
+        }
+    }
+
+    fun deleteSelectedMessages() {
+        val selectedMessages = when (val state = chatUiState.value) {
+            is ChatScreenUiState.ZeroSimState -> state.selectedItems
+            is ChatScreenUiState.OneSimState -> state.selectedItems
+            is ChatScreenUiState.MultipleSimState -> state.selectedItems
+            else -> emptySet()
+        }
+
+        if (selectedMessages.isNotEmpty()) {
+            deleteMessages(selectedMessages.toList())
+            exitSelectionMode()
+        }
     }
 
     @AssistedFactory

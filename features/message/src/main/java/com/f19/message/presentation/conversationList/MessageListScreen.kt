@@ -123,7 +123,6 @@ fun MessageListScreenV2(
     val conversationPaginated = viewModel.paginatedConversation.collectAsLazyPagingItems()
     val selectedFilterCriteria =
         viewModel.selectedConversationFilterCriteria.collectAsStateWithLifecycle()
-    val conversation = viewModel.conversation.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
     val hasReadSmsPermission = rememberSavableState { hasReadSmsPermission(context) }
@@ -237,7 +236,8 @@ fun MessageListScreenV2(
             },
             onDismiss = {
                 isShowConfirmDeleteDialog = false
-            }
+            },
+            isConversation = true
         )
     }
 

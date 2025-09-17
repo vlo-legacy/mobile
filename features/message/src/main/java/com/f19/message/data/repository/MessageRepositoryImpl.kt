@@ -164,6 +164,10 @@ class MessageRepositoryImpl @Inject constructor(
         localDataSource.deleteConversationThread(threadIds)
     }
 
+    override fun deleteMessages(messageIds: List<Long>) {
+        localDataSource.deleteMessages(messageIds)
+    }
+
     companion object {
         const val MESSAGE_PAGE_SIZE = 20
     }
