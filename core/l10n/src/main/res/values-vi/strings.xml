@@ -197,7 +197,7 @@
     <string name="messageSettingsOption_additionalSettings">Cài đặt thêm</string>
     <string name="messageDetailSettingsOption_addContact">Thêm liên hệ</string>
     <string name="messageDetailSettingsOption_viewProfile">Xem hồ sơ</string>
-    <string name="messageDetailSettingsOption_deleteMessage">Xóa trò truyện</string>
+    <string name="messageDetailSettingsOption_deleteMessage">Xóa trò chuyện</string>
     <string name="messageDetailSettingsOption_blockNumber">Chặn số này</string>
     <string name="messageTimeFormat_timeJustNowLabel">Vừa xong</string>
     <string name="messageTimeFormat_timeMinutesAgoLabel">%d phút trước</string>

@@ -15,6 +15,7 @@ import android.provider.ContactsContract.Groups
 import android.provider.ContactsContract.RawContacts
 import android.provider.ContactsContract.Settings
 import android.text.TextUtils
+import android.util.Log
 import android.util.SparseArray
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getAllContactSources
@@ -86,21 +87,6 @@ class ContactsHelper(val context: Context) {
             }.mapTo(tempContacts) {
                 contacts.valueAt(it)
             }
-
-            //code cu loc theo ten
-//            if (context.baseConfig.mergeDuplicateContacts && ignoredContactSources.isEmpty() && !getAll) {
-//                tempContacts.filter { displayContactSources.contains(it.source) }.groupBy { it.getNameToDisplay()
-//                    .lowercase(Locale.getDefault()) }.values.forEach { it ->
-//                    if (it.size == 1) {
-//                        resultContacts.add(it.first())
-//                    } else {
-//                        val sorted = it.sortedByDescending { it.getStringToCompare().length }
-//                        resultContacts.add(sorted.first())
-//                    }
-//                }
-//            } else {
-//                resultContacts.addAll(tempContacts)
-//            }
 
             if (context.baseConfig.mergeDuplicateContacts && ignoredContactSources.isEmpty() && !getAll) {
                 // Lọc theo phone number trước (sử dụng normalizedNumber)
@@ -746,107 +732,70 @@ class ContactsHelper(val context: Context) {
         }
 
         val ignoredSources = ignoredContactSources ?: context.baseConfig.ignoredContactSources
-        val uri = Data.CONTENT_URI
-        val projection = getContactProjection()
 
-        arrayOf(
-            CommonDataKinds.Organization.CONTENT_ITEM_TYPE,
-            CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE
-        ).forEach { mimetype ->
-            val selection = "${Data.MIMETYPE} = ?"
-            val selectionArgs = arrayOf(mimetype)
-            val sortOrder = getSortString()
+        val uri = RawContacts.CONTENT_URI
+        val projection = arrayOf(
+            RawContacts._ID,
+            RawContacts.CONTACT_ID,
+            RawContacts.ACCOUNT_NAME,
+            RawContacts.ACCOUNT_TYPE,
+            RawContacts.STARRED
+        )
 
-            context.queryCursor(
-                uri,
-                projection,
-                selection,
-                selectionArgs,
-                sortOrder,
-                true
-            ) { cursor ->
-                val accountName = cursor.getStringValue(RawContacts.ACCOUNT_NAME) ?: ""
-                val accountType = cursor.getStringValue(RawContacts.ACCOUNT_TYPE) ?: ""
+        val selection: String? = null
+        val selectionArgs: Array<String>? = null
+        val sortOrder: String? = null
 
-                if (ignoredSources.contains("$accountName:$accountType")) {
-                    return@queryCursor
-                }
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            sortOrder,
+            true
+        ) { cursor ->
+            val accountName = cursor.getStringValue(RawContacts.ACCOUNT_NAME) ?: ""
+            val accountType = cursor.getStringValue(RawContacts.ACCOUNT_TYPE) ?: ""
 
-                val id = cursor.getIntValue(Data.RAW_CONTACT_ID)
-                var prefix = ""
-                var firstName = ""
-                var middleName = ""
-                var surname = ""
-                var suffix = ""
-
-                // ignore names at Organization type contacts
-                if (mimetype == CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE) {
-                    prefix = cursor.getStringValue(CommonDataKinds.StructuredName.PREFIX) ?: ""
-                    firstName =
-                        cursor.getStringValue(CommonDataKinds.StructuredName.GIVEN_NAME) ?: ""
-                    middleName =
-                        cursor.getStringValue(CommonDataKinds.StructuredName.MIDDLE_NAME) ?: ""
-                    surname =
-                        cursor.getStringValue(CommonDataKinds.StructuredName.FAMILY_NAME) ?: ""
-                    suffix = cursor.getStringValue(CommonDataKinds.StructuredName.SUFFIX) ?: ""
-                }
-
-                var photoUri = ""
-                var starred = 0
-                var contactId = 0
-                var thumbnailUri = ""
-                var ringtone: String? = null
-
-                if (!gettingDuplicates) {
-                    photoUri = cursor.getStringValue(CommonDataKinds.StructuredName.PHOTO_URI) ?: ""
-                    starred = cursor.getIntValue(CommonDataKinds.StructuredName.STARRED)
-                    contactId = cursor.getIntValue(Data.CONTACT_ID)
-                    thumbnailUri =
-                        cursor.getStringValue(CommonDataKinds.StructuredName.PHOTO_THUMBNAIL_URI)
-                            ?: ""
-                    ringtone = cursor.getStringValue(CommonDataKinds.StructuredName.CUSTOM_RINGTONE)
-                }
-
-                val nickname = ""
-                val numbers = ArrayList<PhoneNumber>()          // proper value is obtained below
-                val emails = ArrayList<Email>()
-                val addresses = ArrayList<Address>()
-                val events = ArrayList<Event>()
-                val notes = ""
-                val groups = ArrayList<Group>()
-                val organization = Organization("", "")
-                val websites = ArrayList<String>()
-                val ims = ArrayList<IM>()
-                val contact = Contact(
-                    id,
-                    prefix,
-                    firstName,
-                    middleName,
-                    surname,
-                    suffix,
-                    nickname,
-                    photoUri,
-                    numbers,
-                    emails,
-                    addresses,
-                    events,
-                    accountName,
-                    starred,
-                    contactId,
-                    thumbnailUri,
-                    null,
-                    notes,
-                    groups,
-                    organization,
-                    websites,
-                    ims,
-                    mimetype,
-                    ringtone
-                )
-
-                contacts.put(id, contact)
+            if (ignoredSources.contains("$accountName:$accountType")) {
+                return@queryCursor
             }
+
+            val id = cursor.getIntValue(RawContacts._ID)
+            val contactId = cursor.getIntValue(RawContacts.CONTACT_ID)
+            val starred = cursor.getIntValue(RawContacts.STARRED)
+
+            val contact = Contact(
+                id,
+                "", // prefix
+                "", // firstName
+                "", // middleName
+                "", // surname
+                "", // suffix
+                "", // nickname - sẽ được fill sau
+                "", // photoUri - sẽ được fill sau
+                ArrayList<PhoneNumber>(), // numbers - sẽ được fill sau
+                ArrayList<Email>(), // emails - sẽ được fill sau
+                ArrayList<Address>(), // addresses - sẽ được fill sau
+                ArrayList<Event>(), // events - sẽ được fill sau
+                accountName,
+                starred,
+                contactId,
+                "", // thumbnailUri - sẽ được fill sau
+                null, // photo
+                "", // notes - sẽ được fill sau
+                ArrayList<Group>(), // groups - sẽ được fill sau
+                Organization("", ""), // organization - sẽ được fill sau
+                ArrayList<String>(), // websites - sẽ được fill sau
+                ArrayList<IM>(), // ims - sẽ được fill sau
+                "", // mimetype
+                null // ringtone - sẽ được fill sau
+            )
+
+            contacts.put(id, contact)
         }
+
+        fillContactNames(contacts, ignoredSources, gettingDuplicates)
 
         val emails = getEmails()
         var size = emails.size()
@@ -862,7 +811,6 @@ class ContactsHelper(val context: Context) {
             contacts[key]?.organization = organizations.valueAt(i)
         }
 
-        // no need to fetch some fields if we are only getting duplicates of the current contact
         if (gettingDuplicates) {
             return
         }
@@ -917,6 +865,49 @@ class ContactsHelper(val context: Context) {
         for (i in 0 until size) {
             val key = websites.keyAt(i)
             contacts[key]?.websites = websites.valueAt(i)
+        }
+    }
+
+    private fun fillContactNames(
+        contacts: SparseArray<Contact>,
+        ignoredSources: HashSet<String>,
+        gettingDuplicates: Boolean
+    ) {
+        val uri = Data.CONTENT_URI
+        val projection = getContactProjection()
+
+        val selection = "${Data.MIMETYPE} = ?"
+        val selectionArgs = arrayOf(CommonDataKinds.StructuredName.CONTENT_ITEM_TYPE)
+
+        context.queryCursor(
+            uri,
+            projection,
+            selection,
+            selectionArgs,
+            null,
+            true
+        ) { cursor ->
+            val accountName = cursor.getStringValue(RawContacts.ACCOUNT_NAME) ?: ""
+            val accountType = cursor.getStringValue(RawContacts.ACCOUNT_TYPE) ?: ""
+
+            if (ignoredSources.contains("$accountName:$accountType")) {
+                return@queryCursor
+            }
+
+            val id = cursor.getIntValue(Data.RAW_CONTACT_ID)
+            val contact = contacts[id] ?: return@queryCursor
+
+            contact.prefix = cursor.getStringValue(CommonDataKinds.StructuredName.PREFIX) ?: ""
+            contact.firstName = cursor.getStringValue(CommonDataKinds.StructuredName.GIVEN_NAME) ?: ""
+            contact.middleName = cursor.getStringValue(CommonDataKinds.StructuredName.MIDDLE_NAME) ?: ""
+            contact.surname = cursor.getStringValue(CommonDataKinds.StructuredName.FAMILY_NAME) ?: ""
+            contact.suffix = cursor.getStringValue(CommonDataKinds.StructuredName.SUFFIX) ?: ""
+
+            if (!gettingDuplicates) {
+                contact.photoUri = cursor.getStringValue(CommonDataKinds.StructuredName.PHOTO_URI) ?: ""
+                contact.thumbnailUri = cursor.getStringValue(CommonDataKinds.StructuredName.PHOTO_THUMBNAIL_URI) ?: ""
+                contact.ringtone = cursor.getStringValue(CommonDataKinds.StructuredName.CUSTOM_RINGTONE)
+            }
         }
     }
 }

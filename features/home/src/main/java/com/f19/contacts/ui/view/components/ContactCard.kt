@@ -1,5 +1,7 @@
 package com.f19.contacts.ui.view.components
 
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -59,7 +61,7 @@ fun ContactCard(contact: Contact, onDetail: () -> Unit,isInVlo :Boolean) {
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = contact.name.firstOrNull()?.uppercase() ?: "?",
+                            text = contact.name.firstOrNull()?.uppercase() ?: "#",
                             style = TextStyle(
                                 fontSize = 20.sp,
                                 fontFamily = fzPoppins,
@@ -83,7 +85,7 @@ fun ContactCard(contact: Contact, onDetail: () -> Unit,isInVlo :Boolean) {
             
             Spacer(Modifier.width(16.dp))
             Text(
-                text = contact.name,
+                text = contact.name.ifBlank { contact.phoneNumbers[0].value },
                 style = TextStyle(
                     fontSize = 16.sp,
                     lineHeight = 24.sp,

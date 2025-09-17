@@ -46,7 +46,9 @@ data class Contact(
     var ringtone: String? = ""
 ) : Comparable<Contact> {
     val rawId = id
-    val name = getNameToDisplay()
+    val name: String by lazy {
+        ("$firstName $middleName $surname").trim()
+    }
     var birthdays = events.filter { it.type == ContactsContract.CommonDataKinds.Event.TYPE_BIRTHDAY }.map { it.value }.toMutableList() as ArrayList<String>
     var anniversaries =
         events.filter { it.type == ContactsContract.CommonDataKinds.Event.TYPE_ANNIVERSARY }.map { it.value }.toMutableList() as ArrayList<String>
