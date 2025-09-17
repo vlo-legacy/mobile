@@ -35,6 +35,8 @@ data class SearchScreenState(
     val hotlineHistories: List<SearchHistoryItem> = emptyList(),
 
     val showTaxSearchOptions: Boolean = true,
+
+    val searchedSeg: Seg? = null,
 )
 
 enum class Seg { ALL, PHONE_NUMBER, SMS, HOTLINE, STK, PERSONAL_TAX_IDENTIFICATION_NUMBER, BUSINESS_TAX_IDENTIFICATION_NUMBER }
