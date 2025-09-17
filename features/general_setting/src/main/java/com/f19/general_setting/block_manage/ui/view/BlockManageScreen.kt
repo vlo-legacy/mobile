@@ -366,38 +366,38 @@ fun BlockManageScreen(
                                     thickness = 1.dp,
                                     modifier = Modifier.fillMaxWidth()
                                 )
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 16.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "Chặn số lạ",
-                                        style = TextStyle(
-                                            fontSize = 16.sp,
-                                            lineHeight = 24.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0xFF131313),
-
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    )
-                                    CustomIOSSwitch(
-                                        checked = state.settingBlockResponse?.blockUnknownNumbers == true,
-                                        onCheckedChange = { enabled ->
-                                            isUserInteraction =
-                                                false // Tắt flag để tránh gọi API từ LaunchedEffect
-                                            viewModel.onEvent(
-                                                BlockManageEvent.BlockUnknownNumbersClicked(
-                                                    enabled
-                                                )
-                                            )
-                                        }
-                                    )
-                                }
+//                                Row(
+//                                    modifier = Modifier
+//                                        .fillMaxWidth()
+//                                        .padding(vertical = 16.dp),
+//                                    horizontalArrangement = Arrangement.SpaceBetween,
+//                                    verticalAlignment = Alignment.CenterVertically
+//                                ) {
+//                                    Text(
+//                                        text = "Chặn số lạ",
+//                                        style = TextStyle(
+//                                            fontSize = 16.sp,
+//                                            lineHeight = 24.sp,
+//                                            fontFamily = fzPoppins,
+//                                            fontWeight = FontWeight(400),
+//                                            color = Color(0xFF131313),
+//
+//                                            textAlign = TextAlign.Center,
+//                                        )
+//                                    )
+//                                    CustomIOSSwitch(
+//                                        checked = state.settingBlockResponse?.blockUnknownNumbers == true,
+//                                        onCheckedChange = { enabled ->
+//                                            isUserInteraction =
+//                                                false // Tắt flag để tránh gọi API từ LaunchedEffect
+//                                            viewModel.onEvent(
+//                                                BlockManageEvent.BlockUnknownNumbersClicked(
+//                                                    enabled
+//                                                )
+//                                            )
+//                                        }
+//                                    )
+//                                }
                                 Divider(
                                     color = Color(0xFFF5F5F5),
                                     thickness = 1.dp,
@@ -515,17 +515,6 @@ fun BlockManageScreen(
                                         )
                                     }
                                 )
-//                                Divider(
-//                                    color = Color(0xFFF5F5F5),
-//                                    thickness = 1.dp,
-//                                    modifier = Modifier.fillMaxWidth()
-//                                )
-//                                SettingsRow(
-//                                    leftIconResId = R.drawable.ic_security,
-//                                    rightIconResId = R.drawable.ic_arrow_right,
-//                                    text = "Mức độ bảo vệ",
-//                                    onClick = {}
-//                                )
                                 Divider(
                                     color = Color(0xFFF5F5F5),
                                     thickness = 1.dp,

@@ -71,17 +71,6 @@ class SpamHelper(
     private suspend fun checkSpamPhoneSync(spamPhone: String, spamNotStandardized: String): SpamResult {
         return withContext(Dispatchers.IO) {
             try {
-                // TẦNG 0: Kiểm tra cache database trước
-                val cachedResult = checkCacheDatabase(spamPhone)
-                if (cachedResult != null) {
-                    Log.d("SpamHelper", "Found in cache: ${cachedResult.reason}")
-                    return@withContext SpamResult(
-                        isBlocked = cachedResult.isBlocked,
-                        isSpam = cachedResult.isSpam,
-                        reason = cachedResult.reason,
-                        blockContact = cachedResult.blockContact
-                    )
-                }
 
                 // Hash số điện thoại với hash key từ server
                 val hashedPhone = hashPhoneNumber(spamPhone)
@@ -127,16 +116,27 @@ class SpamHelper(
                     )
                 }
 
-                // TẦNG 4: Call API để lấy thông tin
-                val tier4Result = checkTier4ApiCall(blockStatus, spamPhone)
-                if (tier4Result.blockContact != null) {
-                    Log.d("SpamHelper", "API response: ${tier4Result.reason}")
+                val cachedResult = checkCacheDatabase(spamPhone)
+                if (cachedResult != null) {
+                    Log.d("SpamHelper", "Found in cache: ${cachedResult.reason}")
                     return@withContext SpamResult(
-                        isBlocked = tier4Result.isBlocked,
-                        isSpam = tier4Result.isSpam,
-                        reason = tier4Result.reason,
-                        blockContact = tier4Result.blockContact
+                        isBlocked = cachedResult.isBlocked,
+                        isSpam = cachedResult.isSpam,
+                        reason = cachedResult.reason,
+                        blockContact = cachedResult.blockContact
                     )
+                }else{
+                    // TẦNG 4: Call API để lấy thông tin
+                    val tier4Result = checkTier4ApiCall(blockStatus, spamPhone)
+                    if (tier4Result.blockContact != null) {
+                        Log.d("SpamHelper", "API response: ${tier4Result.reason}")
+                        return@withContext SpamResult(
+                            isBlocked = tier4Result.isBlocked,
+                            isSpam = tier4Result.isSpam,
+                            reason = tier4Result.reason,
+                            blockContact = tier4Result.blockContact
+                        )
+                    }
                 }
 
                 SpamResult(
@@ -410,6 +410,17 @@ class SpamHelper(
             val cachedData = context.apiPhoneCacheDB.getByPhone(phone.toStandardPhoneNumber())
             if (cachedData != null) {
                 Log.d("SpamHelper", "Found cached data for phone: $phone")
+                
+                // Kiểm tra nếu dữ liệu đã sang ngày mới thì trả về null
+                val currentTime = System.currentTimeMillis()
+                val cachedTime = cachedData.created_at
+                val currentDay = currentTime / (24 * 60 * 60 * 1000) // Chuyển sang ngày
+                val cachedDay = cachedTime / (24 * 60 * 60 * 1000) // Chuyển sang ngày
+                
+                if (currentDay > cachedDay) {
+                    Log.d("SpamHelper", "Cached data is from previous day, returning null for phone: $phone")
+                    return null
+                }
                 
                 val blockStatus = context.baseConfig.blockStatusVlo ?: "OFF"
                 val isSpamType: Boolean

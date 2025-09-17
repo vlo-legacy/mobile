@@ -11,6 +11,8 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.blockByCountryDB
+import com.f19.call.extensions.blockBySerialDB
 import com.f19.call.extensions.contactVloBlockDB
 import com.f19.call.extensions.getRegionAuto
 import com.f19.call.extensions.userSettingVlo
@@ -358,10 +360,12 @@ class GeneralSettingViewModel @Inject constructor(
     }
 
     private suspend fun clearCache(){
-//        context.baseConfig.isFirstTimeSetupFavoriteContactsComplete=false
-//        context.baseConfig.hasSyncedContactsBefore=false
-//                context.baseConfig.lastAppAccessTime=0L
+        context.blockBySerialDB.deleteAll()
+        context.blockByCountryDB.deleteAll()
         context.contactVloBlockDB.deleteAll()
+        context.baseConfig.isBlockForeignNumbersVlo=false
+        context.baseConfig.isBlockUnknownNumbersVlo=false
+        context.baseConfig.blockStatusVlo=null
         val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
         prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, false) }
     }

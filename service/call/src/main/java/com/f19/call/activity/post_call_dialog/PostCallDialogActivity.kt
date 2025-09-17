@@ -44,6 +44,8 @@ import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import com.f19.call.helpers.SimCardInfo
+import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
+import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 @AndroidEntryPoint
@@ -51,6 +53,10 @@ class PostCallDialogActivity : AppCompatActivity() {
 
     @Inject
     lateinit var getBlockedContactsUseCase: GetBlockedContactsUseCase
+    @Inject
+    lateinit var getBlockedCountriesUseCase: GetBlockedCountriesUseCase
+    @Inject
+    lateinit var getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase
     
     private lateinit var blockedContactManager: BlockedContactManager
     private val coroutineScope = CoroutineScope(Dispatchers.Main)
@@ -112,7 +118,7 @@ class PostCallDialogActivity : AppCompatActivity() {
         currentInstance = this
 
         // Khởi tạo BlockedContactManager
-        blockedContactManager = BlockedContactManager(this, getBlockedContactsUseCase)
+        blockedContactManager = BlockedContactManager(this, getBlockedContactsUseCase,getBlockedCountriesUseCase,getBlockedSerialPhoneNumbersUseCase)
 
         binding = IncomingCallCompleteCardV2Binding.inflate(layoutInflater)
         setContentView(binding.root)

@@ -41,8 +41,8 @@ class BlockManageViewModel @Inject constructor(
         when (event) {
             is BlockManageEvent.UpdateSpamList -> {
                 _state.update { it.copy(isLoading = true) }
-                context.foregroundStartService("Start")
-                _state.update { it.copy(isLoading = false, successMessage = "Bắt đầu cập nhật danh sách spam") }
+//                context.foregroundStartService("Start")
+//                _state.update { it.copy(isLoading = false, successMessage = "Bắt đầu cập nhật danh sách spam") }
             }
             is BlockManageEvent.BlockByGroupClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến chặn theo nhóm số") }
@@ -103,8 +103,7 @@ class BlockManageViewModel @Inject constructor(
             blockSettingUseCase.execute().onSuccess { response ->
                 Log.d("BlockManageViewModel", "API Response: $response")
                     context.baseConfig.blockStatusVlo = response.protectionLevel
-                    context.baseConfig.isBlockUnknownNumbersVlo =
-                        response.blockUnknownNumbers == true ||response.blockNonContacts == true
+                    context.baseConfig.isBlockUnknownNumbersVlo =response.blockNonContacts == true
                     context.baseConfig.isBlockForeignNumbersVlo =
                         response.blockForeignNumbers == true
                     _state.update {
@@ -145,8 +144,7 @@ class BlockManageViewModel @Inject constructor(
             updateBlockSettingUseCase.execute(update).onSuccess { response ->
                     context.baseConfig.blockStatusVlo = response.protectionLevel
                     context.baseConfig
-                    context.baseConfig.isBlockUnknownNumbersVlo =
-                        response.blockUnknownNumbers == true ||response.blockNonContacts == true
+                    context.baseConfig.isBlockUnknownNumbersVlo =response.blockNonContacts == true
                     context.baseConfig.isBlockForeignNumbersVlo =
                         response.blockForeignNumbers == true
                     _state.update {

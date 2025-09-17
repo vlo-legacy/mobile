@@ -41,7 +41,7 @@ abstract class BlockByCountryDatabase : RoomDatabase() {
             val databaseBuilder = Room.databaseBuilder(
                 context.applicationContext,
                 BlockByCountryDatabase::class.java,
-                "block_by_serial_database.db"
+                "block_by_country_database.db"
             )
 
             if (!BuildConfig.DEBUG) {

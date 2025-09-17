@@ -3,10 +3,14 @@ package com.f19.domain.repository
 import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.provider.ContactsContract
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import javax.inject.Inject
 
 data class ContactData(
@@ -56,14 +60,19 @@ class ContactRepository @Inject constructor(
             contentResolver.insert(ContactsContract.Data.CONTENT_URI, phoneValues)
             
             // Thêm ảnh đại diện nếu có
-            contactData.profileImageUri?.let { imageUri ->
+            contactData.profileImageUri?.let { imageUriString ->
                 try {
-                    val photoValues = ContentValues().apply {
-                        put(ContactsContract.Data.RAW_CONTACT_ID, rawContactId)
-                        put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
-                        put(ContactsContract.CommonDataKinds.Photo.PHOTO_URI, imageUri)
+                    val imageUri = Uri.parse(imageUriString)
+                    val photoBytes = uriToByteArray(context, imageUri)
+                    
+                    if (photoBytes != null) {
+                        val photoValues = ContentValues().apply {
+                            put(ContactsContract.Data.RAW_CONTACT_ID, rawContactId)
+                            put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
+                            put(ContactsContract.CommonDataKinds.Photo.PHOTO, photoBytes)
+                        }
+                        contentResolver.insert(ContactsContract.Data.CONTENT_URI, photoValues)
                     }
-                    contentResolver.insert(ContactsContract.Data.CONTENT_URI, photoValues)
                 } catch (e: Exception) {
                     // Log error nhưng không fail toàn bộ operation
                     e.printStackTrace()
@@ -188,24 +197,33 @@ class ContactRepository @Inject constructor(
                     contentResolver.update(ContactsContract.Data.CONTENT_URI, phoneValues, phoneSelection, phoneSelectionArgs)
                     
                     // Cập nhật ảnh đại diện nếu có
-                    contactData.profileImageUri?.let { imageUri ->
-                        val photoValues = ContentValues().apply {
-                            put(ContactsContract.CommonDataKinds.Photo.PHOTO_URI, imageUri)
-                        }
-                        
-                        val photoSelection = "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?"
-                        val photoSelectionArgs = arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
-                        
-                        val updatedPhotoRows = contentResolver.update(ContactsContract.Data.CONTENT_URI, photoValues, photoSelection, photoSelectionArgs)
-                        
-                        // Nếu không có ảnh, thêm mới
-                        if (updatedPhotoRows == 0) {
-                            val insertPhotoValues = ContentValues().apply {
-                                put(ContactsContract.Data.RAW_CONTACT_ID, contactId)
-                                put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
-                                put(ContactsContract.CommonDataKinds.Photo.PHOTO_URI, imageUri)
+                    contactData.profileImageUri?.let { imageUriString ->
+                        try {
+                            val imageUri = Uri.parse(imageUriString)
+                            val photoBytes = uriToByteArray(context, imageUri)
+                            
+                            if (photoBytes != null) {
+                                val photoValues = ContentValues().apply {
+                                    put(ContactsContract.CommonDataKinds.Photo.PHOTO, photoBytes)
+                                }
+                                
+                                val photoSelection = "${ContactsContract.Data.RAW_CONTACT_ID} = ? AND ${ContactsContract.Data.MIMETYPE} = ?"
+                                val photoSelectionArgs = arrayOf(contactId.toString(), ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
+                                
+                                val updatedPhotoRows = contentResolver.update(ContactsContract.Data.CONTENT_URI, photoValues, photoSelection, photoSelectionArgs)
+                                
+                                // Nếu không có ảnh, thêm mới
+                                if (updatedPhotoRows == 0) {
+                                    val insertPhotoValues = ContentValues().apply {
+                                        put(ContactsContract.Data.RAW_CONTACT_ID, contactId)
+                                        put(ContactsContract.Data.MIMETYPE, ContactsContract.CommonDataKinds.Photo.CONTENT_ITEM_TYPE)
+                                        put(ContactsContract.CommonDataKinds.Photo.PHOTO, photoBytes)
+                                    }
+                                    contentResolver.insert(ContactsContract.Data.CONTENT_URI, insertPhotoValues)
+                                }
                             }
-                            contentResolver.insert(ContactsContract.Data.CONTENT_URI, insertPhotoValues)
+                        } catch (e: Exception) {
+                            e.printStackTrace()
                         }
                     }
                     
@@ -219,5 +237,66 @@ class ContactRepository @Inject constructor(
         } catch (e: Exception) {
             Result.failure(e)
         }
+    }
+    
+    /**
+     * Chuyển đổi URI thành byte array để lưu vào ContactsContract
+     */
+    private fun uriToByteArray(context: Context, uri: Uri): ByteArray? {
+        return try {
+            val inputStream: InputStream? = context.contentResolver.openInputStream(uri)
+            inputStream?.use { stream ->
+                // Đọc và nén ảnh để tránh OutOfMemoryError
+                val bitmap = BitmapFactory.decodeStream(stream)
+                bitmap?.let {
+                    // Resize ảnh nếu quá lớn (tối đa 512x512 pixels)
+                    val resizedBitmap = resizeBitmap(it, 512, 512)
+                    
+                    // Chuyển đổi thành byte array với chất lượng nén 80%
+                    val outputStream = ByteArrayOutputStream()
+                    resizedBitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream)
+                    val result = outputStream.toByteArray()
+                    
+                    // Cleanup
+                    if (resizedBitmap != it) {
+                        resizedBitmap.recycle()
+                    }
+                    it.recycle()
+                    
+                    result
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+    
+    /**
+     * Resize bitmap để tránh OutOfMemoryError và giảm kích thước file
+     */
+    private fun resizeBitmap(bitmap: Bitmap, maxWidth: Int, maxHeight: Int): Bitmap {
+        val width = bitmap.width
+        val height = bitmap.height
+        
+        if (width <= maxWidth && height <= maxHeight) {
+            return bitmap
+        }
+        
+        val aspectRatio = width.toFloat() / height.toFloat()
+        val newWidth: Int
+        val newHeight: Int
+        
+        if (aspectRatio > 1) {
+            // Landscape orientation
+            newWidth = maxWidth
+            newHeight = (maxWidth / aspectRatio).toInt()
+        } else {
+            // Portrait orientation  
+            newHeight = maxHeight
+            newWidth = (maxHeight * aspectRatio).toInt()
+        }
+        
+        return Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true)
     }
 }

@@ -12,6 +12,8 @@ import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.model.Events
 import com.f19.common.utils.HashUtils
+import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
+import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.domain.usecase.user.impl.GetCountryUseCase
 import com.f19.local.security.KeyStoreCrypto
@@ -34,10 +36,12 @@ class BlockPhoneVloViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val getCountryUseCase: GetCountryUseCase,
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
+    private val getBlockedCountriesUseCase: GetBlockedCountriesUseCase,
+    private val getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(BlockPhoneVloState())
     val state = _uiState.asStateFlow()
-    private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase)
+    private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase,getBlockedCountriesUseCase,getBlockedSerialPhoneNumbersUseCase)
 
     init {
         fetchCountries()

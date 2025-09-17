@@ -28,15 +28,18 @@ import com.f19.model.response.BlockedContact
 import com.f19.model.response.BlockedContactToDB
 import com.f19.resource.R
 import fzPoppins
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun BlockContactCard(blockedNumber: BlockedContactToDB, actionClick:() -> Unit) {
-    Column (modifier = Modifier.padding(start = 20.dp, end = 20.dp)){
+fun BlockContactCard(blockedNumber: BlockedContactToDB, actionClick: () -> Unit) {
+    Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp)) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .clickable(onClick =actionClick)
+                .clickable(onClick = actionClick)
                 .background(
                     Color.Transparent
                 )
@@ -49,7 +52,11 @@ fun BlockContactCard(blockedNumber: BlockedContactToDB, actionClick:() -> Unit) 
         ) {
             Column {
                 Text(
-                    (blockedNumber.fileAs?:blockedNumber.primaryPhone).toString(),
+                    (if (blockedNumber.fileAs?.isEmpty() ?: "".isEmpty()) {
+                        blockedNumber.primaryPhone.toString()
+                    } else {
+                        blockedNumber.fileAs
+                    }).toString(),
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
@@ -62,7 +69,7 @@ fun BlockContactCard(blockedNumber: BlockedContactToDB, actionClick:() -> Unit) 
                 Spacer(modifier = Modifier.size(4.dp))
                 Text(
 //                    "${blockedNumber.primaryPhone} (${blockedNumber.primaryPhone}) - 01/05/2025",
-                    "${blockedNumber.primaryPhone} - 01/05/2025",
+                    "${blockedNumber.primaryPhone} - ${formatDate(blockedNumber.createdAt)}",
                     style = TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 16.sp,
@@ -83,4 +90,10 @@ fun BlockContactCard(blockedNumber: BlockedContactToDB, actionClick:() -> Unit) 
             color = Color(0xfff5f5f5)
         )
     }
+}
+
+private fun formatDate(timestamp: Long): String {
+    val date = Date(timestamp)
+    val formatter = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+    return formatter.format(date)
 }

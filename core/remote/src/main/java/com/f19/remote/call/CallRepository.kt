@@ -4,6 +4,8 @@ import com.f19.model.SerialType
 import com.f19.model.common.Resource
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberDomainEntity
+import com.f19.model.response.GetBlockedCountriesDomainEntity
+import com.f19.model.response.GetBlockedSerialPhoneNumbersDomainEntity
 import com.f19.model.response.GetGivenNameDomainEntity
 import com.f19.model.response.ProfileByUserIdDomainEntity
 import com.f19.model.response.ServerPublicKeyDomainEntity
@@ -37,4 +39,8 @@ interface CallRepository {
     suspend fun getProfileByUserId(userId: String): Resource<ProfileByUserIdDomainEntity>
 
     suspend fun getGivenName(phoneNumber: String): Resource<GetGivenNameDomainEntity>
+
+    suspend fun getBlockedCountries(page: Int, size: Int): Resource<GetBlockedCountriesDomainEntity>
+
+    suspend fun getBlockedSerialPhoneNumbers(page: Int, size: Int): Resource<GetBlockedSerialPhoneNumbersDomainEntity>
 }

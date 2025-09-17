@@ -5,6 +5,8 @@ import com.f19.model.request.BlockBySerialPhoneNumberRequest
 import com.f19.model.request.BlockCountriesRequest
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberResponse
+import com.f19.model.response.GetBlockedCountriesResponse
+import com.f19.model.response.GetBlockedSerialPhoneNumbersResponse
 import com.f19.model.response.GetGivenNameResponse
 import com.f19.model.response.GetProfileByUserIdResponse
 import com.f19.model.response.GetServerPublicKeyResponse
@@ -68,4 +70,16 @@ interface CallApi {
     suspend fun getGivenName(
         @Path("phoneNumber") phoneNumber: String,
     ): Resource<GetGivenNameResponse>
+
+    @GET("v1/block-countries")
+    suspend fun getBlockedCountries(
+        @Query("page") page: Int,
+        @Query("size") size: Int,
+    ): Resource<GetBlockedCountriesResponse>
+
+    @GET("v1/block-by-serial-phone-number")
+    suspend fun getBlockedSerialPhoneNumbers(
+        @Query("page") page: Int,
+        @Query("size") size: Int,
+    ): Resource<GetBlockedSerialPhoneNumbersResponse>
 }

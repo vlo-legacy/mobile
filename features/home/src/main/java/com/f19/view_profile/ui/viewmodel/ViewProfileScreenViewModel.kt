@@ -23,6 +23,8 @@ import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.ViewProfileManager
 import com.f19.chat.create_message.viewmodel.NewConversationHelper
+import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
+import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
@@ -67,6 +69,8 @@ class ViewProfileScreenViewModel @Inject constructor(
     private val getGivenNameUseCase:GetGivenNameUseCase,
     private val getMyPhoneReportUseCase: GetMyPhoneReportUseCase,
     private val profileLocalRepository: ProfileLocalRepository,
+    private val getBlockedCountriesUseCase:GetBlockedCountriesUseCase,
+    private val getBlockedSerialPhoneNumbersUseCase:GetBlockedSerialPhoneNumbersUseCase,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -75,7 +79,7 @@ class ViewProfileScreenViewModel @Inject constructor(
 
     private var phoneNumber: String = ""
 
-    private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase)
+    private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase,getBlockedCountriesUseCase,getBlockedSerialPhoneNumbersUseCase)
     private val favoriteContactManager = FavoriteContactManager(
         context,
         favoriteContactLocalRepository,

@@ -1,6 +1,7 @@
 package com.f19.general_setting.advanced_blocking.ui.viewmodel
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.blockByCountryDB
@@ -153,7 +154,6 @@ class AdvancedBlockingViewModel @Inject constructor(
                             val phoneCode = currentState.selectedCountry.phoneCode.removePrefix("+")
 
                             val blockByCountryEntity = BlockByCountryEntity(
-                                id = UUID.randomUUID().toString(),
                                 phoneCode = phoneCode,
                                 countryName = currentState.selectedCountry.name,
                                 countryCode = currentState.selectedCountry.code

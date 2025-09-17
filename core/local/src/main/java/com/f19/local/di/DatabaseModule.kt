@@ -101,11 +101,6 @@ object DatabaseModule {
         @ApplicationContext context: Context,
         sharedPreferences: SharedPreferences
     ): BlockBySerialDatabase {
-//        return Room.databaseBuilder(
-//            context,
-//            BlockBySerialDatabase::class.java,
-//            "block_by_serial_database.db"
-//        ).build()
         return BlockBySerialDatabase.getInstance(context,sharedPreferences)
     }
 

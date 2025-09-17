@@ -7,6 +7,8 @@ import com.f19.model.request.BlockBySerialPhoneNumberRequest
 import com.f19.model.request.BlockCountriesRequest
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberDomainEntity
+import com.f19.model.response.GetBlockedCountriesDomainEntity
+import com.f19.model.response.GetBlockedSerialPhoneNumbersDomainEntity
 import com.f19.model.response.GetGivenNameDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.CallApi
@@ -61,5 +63,11 @@ class CallRepositoryImpl @Inject constructor(
 
     override suspend fun getGivenName(phoneNumber: String) =
         callApi.getGivenName(phoneNumber).map { it.toDomainEntity() }
+
+    override suspend fun getBlockedCountries(page: Int, size: Int) =
+        callApi.getBlockedCountries(page, size).map { it.toDomainEntity() }
+
+    override suspend fun getBlockedSerialPhoneNumbers(page: Int, size: Int) =
+        callApi.getBlockedSerialPhoneNumbers(page, size).map { it.toDomainEntity() }
 
 }

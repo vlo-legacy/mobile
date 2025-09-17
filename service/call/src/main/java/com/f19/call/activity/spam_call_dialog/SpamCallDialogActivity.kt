@@ -34,6 +34,8 @@ import com.f19.call.helpers.getCallTypeString
 import com.f19.common.constants.Destination
 import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.databinding.IncomingCallSpamCompleteCardV2Binding
+import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
+import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.model.SIMInfo
 import kotlinx.coroutines.CoroutineScope
@@ -46,6 +48,10 @@ class SpamCallDialogActivity : AppCompatActivity(){
 
     @Inject
     lateinit var getBlockedContactsUseCase: GetBlockedContactsUseCase
+    @Inject
+    lateinit var getBlockedCountriesUseCase: GetBlockedCountriesUseCase
+    @Inject
+    lateinit var getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase
 
     private lateinit var blockedContactManager: BlockedContactManager
     private val coroutineScope = CoroutineScope(Dispatchers.Main)
@@ -105,7 +111,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
         super.onCreate(savedInstanceState)
 
         // Khởi tạo BlockedContactManager
-        blockedContactManager = BlockedContactManager(this, getBlockedContactsUseCase)
+        blockedContactManager = BlockedContactManager(this, getBlockedContactsUseCase,getBlockedCountriesUseCase,getBlockedSerialPhoneNumbersUseCase)
 
         binding = IncomingCallSpamCompleteCardV2Binding.inflate(layoutInflater)
         setContentView(binding.root)

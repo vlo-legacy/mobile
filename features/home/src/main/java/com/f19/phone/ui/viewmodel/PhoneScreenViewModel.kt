@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getSimInfo
 import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.hasPhonePermissions
@@ -51,7 +52,13 @@ import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.ImageHelper.bitmapToBase64
 import com.f19.call.helpers.InitializeContactsManager
 import com.f19.call.helpers.SimInfoHelper
+import com.f19.domain.di.ErrorMessages
+import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
+import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
+import com.f19.domain.usecase.user.impl.BlockSettingUseCase
+import com.f19.model.common.onError
+import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
 import kotlin.collections.flatMap
@@ -73,6 +80,9 @@ class PhoneScreenViewModel @Inject constructor(
     private val callLogLocalRepository: CallLogLocalRepository,
     private val profileLocalRepository: ProfileLocalRepository,
     private val getProfilesBasicInfoUseCase: GetProfilesBasicInfoUseCase,
+    private val getBlockedCountriesUseCase: GetBlockedCountriesUseCase,
+    private val getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase,
+    private val blockSettingUseCase: BlockSettingUseCase,
 ) : ViewModel() {
 
     // Profile Helper để quản lý API calls với database integration
@@ -105,7 +115,12 @@ class PhoneScreenViewModel @Inject constructor(
         getFavoriteContactsUseCase,
         removeFavoriteContactUseCase,
     )
-    private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase)
+    private val blockedContactManager = BlockedContactManager(
+        context,
+        getBlockedContactsUseCase,
+        getBlockedCountriesUseCase,
+        getBlockedSerialPhoneNumbersUseCase
+    )
 //    private val initializeContactsManager = InitializeContactsManager(context, syncContactsUseCase, getContactsStatusUseCase)
 
     private val callLogManager = CallLogManager(context, callLogLocalRepository)
@@ -130,10 +145,34 @@ class PhoneScreenViewModel @Inject constructor(
         observeProfileDatabase()
 
         loadSimCount()
+        getBlockSetting()
+    }
+
+    fun getBlockSetting() {
+        if (context.baseConfig.blockStatusVlo != null) {
+            viewModelScope.launch {
+                blockSettingUseCase.execute().onSuccess { response ->
+                    Log.d("BlockManageViewModel", "API Response: $response")
+                    context.baseConfig.blockStatusVlo = response.protectionLevel
+                    context.baseConfig.isBlockUnknownNumbersVlo =
+                        response.blockUnknownNumbers == true || response.blockNonContacts == true
+                    context.baseConfig.isBlockForeignNumbersVlo =
+                        response.blockForeignNumbers == true
+
+                }
+                    .onError { err ->
+                        Log.e("BlockManageViewModel", "API Error: $err")
+
+                    }
+            }
+        }
     }
 
     fun initCallLog() {
-        callLogManager.initCallLog(_uiState.value.allLogs.filterIsInstance<RecentCall>(), viewModelScope)
+        callLogManager.initCallLog(
+            _uiState.value.allLogs.filterIsInstance<RecentCall>(),
+            viewModelScope
+        )
     }
 
     fun hasPhonePermissions(): Boolean {
@@ -334,12 +373,12 @@ class PhoneScreenViewModel @Inject constructor(
                         "setupFavoriteContactsObserver",
                         "Favorite contacts database changed: ${favoriteContacts.size} contacts"
                     )
-                    
+
                     // Cập nhật UI state
                     _uiState.update {
-                         it.copy(favoriteCalls = favoriteContacts)
+                        it.copy(favoriteCalls = favoriteContacts)
                     }
-                    
+
                     // Cập nhật dragFavoriteList cho drag & drop
                     dragFavoriteList = favoriteContacts.mapIndexed { index, contact ->
                         ItemData(
@@ -351,11 +390,11 @@ class PhoneScreenViewModel @Inject constructor(
                             phoneNum = contact.phoneNumbers
                         )
                     }
-                    
+
                     // Cập nhật _favoriteContacts list
                     _favoriteContacts.clear()
                     _favoriteContacts.addAll(favoriteContacts)
-                    
+
                     Log.d("setupFavoriteContactsObserver", "Updated favorite contacts UI state")
                 }
             } catch (e: Exception) {
@@ -379,7 +418,10 @@ class PhoneScreenViewModel @Inject constructor(
                     _uiState.update { it.copy(isLoading = false) }
                 },
                 onError = { e ->
-                    Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo ${e.toString()}")
+                    Log.e(
+                        "fetchBlockedContactsVlo",
+                        "Error in fetchBlockedContactsVlo ${e.toString()}"
+                    )
                     _uiState.update { it.copy(isLoading = false) }
                 }
             )
@@ -420,7 +462,7 @@ class PhoneScreenViewModel @Inject constructor(
      * Khởi tạo favorite contacts theo logic:
      * - Lần đầu: Lưu FavoriteContact vào DB local, check server có data không, nếu không có thì đồng bộ lên server
      * - Những lần sau: Lấy FavoriteContact từ local DB để đọc
-     * 
+     *
      * Lưu ý: Flow observer sẽ tự động cập nhật UI khi có thay đổi trong database
      */
     fun initializeFavoriteContacts() {
@@ -462,7 +504,10 @@ class PhoneScreenViewModel @Inject constructor(
                 // UI sẽ tự động cập nhật thông qua setupFavoriteContactsObserver()
             },
             onError = { errorMessage ->
-                Log.e("FavoriteContacts", "Error removing $phoneNumber from favorites: $errorMessage")
+                Log.e(
+                    "FavoriteContacts",
+                    "Error removing $phoneNumber from favorites: $errorMessage"
+                )
                 // Có thể thêm logic hiển thị thông báo lỗi cho user nếu cần
             }
         )
@@ -487,7 +532,7 @@ class PhoneScreenViewModel @Inject constructor(
                 phoneNumber = number
             )
         }
-        Log.d("aa",_uiState.value.showCallUiHandle.toString())
+        Log.d("aa", _uiState.value.showCallUiHandle.toString())
     }
 
     fun onCallUiHandleDismiss() {
@@ -688,6 +733,7 @@ class PhoneScreenViewModel @Inject constructor(
             userId = profileData.userId
         )
     }
+
     /**
      * Merge profile data với call logs trong allLogs (optimized version)
      */
@@ -715,7 +761,8 @@ class PhoneScreenViewModel @Inject constructor(
                             if (profile != null) {
                                 // Kiểm tra xem số điện thoại có trong danh bạ không
                                 // Nếu có trong danh bạ thì không cần update, nếu không có mới update
-                                val isInContacts = context.isPhoneInContacts(callLogItem.phoneNumber)
+                                val isInContacts =
+                                    context.isPhoneInContacts(callLogItem.phoneNumber)
                                 if (!isInContacts) {
                                     mergedCount++
 
@@ -772,7 +819,10 @@ class PhoneScreenViewModel @Inject constructor(
     fun deleteSelectedCalls() {
         viewModelScope.launch {
             try {
-                Log.d("PhoneScreenViewModel", "Deleting ${_selectedItems.value.size} selected calls")
+                Log.d(
+                    "PhoneScreenViewModel",
+                    "Deleting ${_selectedItems.value.size} selected calls"
+                )
 
                 _uiState.update { it.copy(isLoading = true) }
 
