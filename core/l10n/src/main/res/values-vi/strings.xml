@@ -177,6 +177,11 @@
     <!--    Start Search Screen-->
     <string name="search_reachSearchLimit_description">Bạn đã vượt quá số lượt tìm kiếm trong ngày.\nVui lòng quay lại vào ngày mai</string>
     <string name="searchScreen_searchAll_viewMore">Xem thêm</string>
+    <string name="search_searchSms_noPermissionCTA_title">Mở khóa tìm kiếm tin nhắn</string>
+    <string name="search_searchSms_noPermissionCTA_subtitle">Để tìm kiếm tin nhắn, bạn cần cấp quyền truy cập vào chúng.</string>
+    <string name="search_searchSms_noPermissionCTA_action">Cấp quyền</string>
+    <string name="search_noResult_title">Không tìm thấy kết quả nào</string>
+    <string name="search_noResult_subtitle">Hãy thử lại với từ khoá khác</string>
     <string name="gs_app_review">Đánh giá ứng dụng trên cửa hàng</string>
     <!--    End Search Screen-->
 
@@ -254,7 +259,7 @@
     <string name="notification_channel_description">Kênh cho thông báo tin nhắn</string>
 
     <string name="notification_action_reply">Trả lời</string>
-    <string name="notification_action_reply_hint">Nhập tin nhắn...</string>
+    <string name="notification_action_reply_hint">Nhập tin nhắn…</string>
     <string name="notification_action_mark_as_read">Đánh dấu đã đọc</string>
     <string name="notification_action_delete">Xóa</string>
     <string name="notification_title_replyUser">Bạn</string>
