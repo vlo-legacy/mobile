@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,6 +51,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.f19.call.model.Events
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.resource.R
 import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.Seg
@@ -135,6 +139,7 @@ fun SearchScreen(
         }
     ) {
         Scaffold(
+            modifier = Modifier.imePadding(),
             content = { padding ->
                 val keyboardController = LocalSoftwareKeyboardController.current
                 Column(
@@ -142,12 +147,7 @@ fun SearchScreen(
                         .padding(padding)
                         .padding(horizontal = 20.dp)
                         .fillMaxSize()
-                        .clickable(
-                            indication = null,
-                            interactionSource = remember { MutableInteractionSource() }
-                        ) {
-                            keyboardController?.hide()
-                        }
+                        .outsideClickHideKeyboard()
                 ) {
                     Spacer(Modifier.height(5.dp))
                     OutlinedTextField(

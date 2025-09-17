@@ -176,6 +176,11 @@
     <!--    Start Search Screen-->
     <string name="search_reachSearchLimit_description">You have exceeded the number of searches for the day.\nPlease come back tomorrow</string>
     <string name="searchScreen_searchAll_viewMore">View more</string>
+    <string name="search_searchSms_noPermissionCTA_title">Unlock Message Search</string>
+    <string name="search_searchSms_noPermissionCTA_subtitle">To search your messages, you need to grant permission to access them.</string>
+    <string name="search_searchSms_noPermissionCTA_action">Grant Permission</string>
+    <string name="search_noResult_title">No result found</string>
+    <string name="search_noResult_subtitle">Please try again with other keyword</string>
     <string name="gs_app_review">Rate the app on the store</string>
     <!--    End Search Screen-->
 

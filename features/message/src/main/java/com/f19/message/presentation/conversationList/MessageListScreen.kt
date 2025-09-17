@@ -5,7 +5,7 @@ import android.content.Intent
 import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -32,11 +32,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -84,8 +81,8 @@ import coil.compose.AsyncImage
 import com.f19.common.extensions.safeCollectFlow
 import com.f19.common.utils.SmsUtils.hasReadSmsPermission
 import com.f19.common.utils.SmsUtils.isDefaultSmsApp
-import com.f19.common.utils.UIConstants
 import com.f19.common.utils.formatMessageTime
+import com.f19.common.utils.openPermissionSetting
 import com.f19.common.utils.requestDefaultSmsRole
 import com.f19.common.utils.requestReadSmsPermission
 import com.f19.designsystem.components.MaxSizeColumn
@@ -100,10 +97,8 @@ import com.f19.message.presentation.ConversationEvent
 import com.f19.message.presentation.ConversationEventBus
 import com.f19.message.presentation.EmptyMessageBackground
 import com.f19.message.presentation.RequestDeletePermissionDialog
-import com.f19.model.message.ConversationDomainEntity
-import com.f19.message.presentation.SmsEvent
-import com.f19.message.presentation.SmsEventBus
 import com.f19.message.presentation.UnblockContactDialog
+import com.f19.model.message.ConversationDomainEntity
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.flow.first
@@ -116,9 +111,10 @@ fun MessageListScreenV2(
     onNavigateToMessageDetail: (ConversationDomainEntity) -> Unit,
     onCreateMessage: () -> Unit,
     onClickSearch: () -> Unit,
-    contact: String
+    contact: String,
 ) {
     val context = LocalContext.current
+    val activity = LocalActivity.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
 
@@ -616,7 +612,11 @@ fun MessageListScreenV2(
                         ) {
                             TextButton(
                                 onClick = {
-                                    requestReadSmsPermission(smsPermissionLauncher)
+                                    requestReadSmsPermission(
+                                        activity = activity,
+                                        launcher = smsPermissionLauncher,
+                                        onShowRationale = context::openPermissionSetting
+                                    )
                                 }
                             ) {
                                 Text(
@@ -862,7 +862,7 @@ internal fun ConversationItem(
                         fontSize = 12.sp,
                         color = Color(0xCC000000),
                         fontWeight = FontWeight.Normal,
-                        maxLines = 2,
+                        maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontFamily = fzPoppins,
                         modifier = Modifier.fillMaxWidth(0.7f),

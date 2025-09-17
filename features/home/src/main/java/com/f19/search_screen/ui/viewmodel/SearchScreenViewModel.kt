@@ -4,6 +4,8 @@ import android.content.Context
 import android.provider.Telephony
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import com.f19.call.extensions.baseConfig
@@ -37,7 +39,6 @@ import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.state.Seg
-import com.google.android.gms.common.api.ApiException
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -83,7 +84,17 @@ class SearchScreenViewModel @Inject constructor(
             .map { it.searchQuery.trim() }
             .distinctUntilChanged()
             .flatMapLatest {
-                if (it.isBlank()) flow { emit(PagingData.empty()) }
+                if (it.isBlank()) flow {
+                    emit(
+                        PagingData.empty(
+                            sourceLoadStates = LoadStates(
+                                refresh = LoadState.NotLoading(true),
+                                prepend = LoadState.NotLoading(true),
+                                append = LoadState.NotLoading(true)
+                            )
+                        )
+                    )
+                }
                 else {
                     searchSmsUseCase.searchSmsPaginated(it)
                 }

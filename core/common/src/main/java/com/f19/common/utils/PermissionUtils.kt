@@ -1,18 +1,35 @@
 package com.f19.common.utils
 
 import android.Manifest
+import android.app.Activity
 import android.app.role.RoleManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.provider.Telephony
 import android.util.Log
 import androidx.activity.result.ActivityResultLauncher
 
 fun requestReadSmsPermission(
+    activity: Activity?,
     launcher: ActivityResultLauncher<String>,
+    onShowRationale: () -> Unit
 ) {
+    if (activity?.shouldShowRequestPermissionRationale(Manifest.permission.READ_SMS) == true) {
+        onShowRationale()
+        return
+    }
     launcher.launch(Manifest.permission.READ_SMS)
+}
+
+fun Context.openPermissionSetting() {
+    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+        val uri = Uri.fromParts("package", packageName, null)
+        data = uri
+    }
+    startActivity(intent)
 }
 
 fun requestDefaultSmsRole(
