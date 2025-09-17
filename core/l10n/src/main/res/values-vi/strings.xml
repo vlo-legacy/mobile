@@ -4,6 +4,8 @@
     <!-- Begin - Common -->
     <string name="message_share">Chia sẻ trích dẫn hàng ngày của bạn với bạn bè và gia đình!</string>
     <string name="message_empty_favorite">Không có trích dẫn yêu thích</string>
+    <string name="lostInternetSnackbar_message">Mất kết nối mạng</string>
+    <string name="lostInternetSnackbar_action">Kiểm tra</string>
     <string name="all_terms_of_service">Điều khoản dịch vụ</string>
     <string name="all_privacy_policy">Chính sách bảo mật</string>
     <string name="all_eula">Thoả thuận cấp phép người dùng cuối</string>
