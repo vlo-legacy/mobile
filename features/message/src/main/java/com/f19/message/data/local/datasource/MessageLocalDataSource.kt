@@ -384,6 +384,20 @@ class MessageLocalDataSource @Inject constructor(@ApplicationContext private val
         }
     }
 
+    fun deleteMessages(messageIds: List<Long>) {
+        try {
+            if (messageIds.isEmpty()) return
+
+            val inClause = messageIds.joinToString(",") { "?" }
+            val selection = "${Telephony.Sms._ID} IN ($inClause)"
+            val selectionArgs = messageIds.map { it.toString() }.toTypedArray()
+
+            context.contentResolver.delete(Telephony.Sms.CONTENT_URI, selection, selectionArgs)
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+        }
+    }
+
     suspend fun registerIncomingMessage(
         intent: Intent,
     ): MessageDetailEntity? = withContext(Dispatchers.IO) {
