@@ -284,7 +284,10 @@ fun ViewProfileScreen(
 //                        )
 //                    }
                         IconButton(onClick = {
-                            Log.d("HIASS AEM", "fromDialog: $fromDialog, isInActivity: $isInActivity")
+                            Log.d(
+                                "HIASS AEM",
+                                "fromDialog: $fromDialog, isInActivity: $isInActivity"
+                            )
                             if (isInActivity) {
                                 // Nếu đang chạy trong ViewProfileActivity, finish activity một cách an toàn
                                 val activity = context as? android.app.Activity
@@ -293,7 +296,10 @@ fun ViewProfileScreen(
                                         activity.finish()
                                     }
                                 } catch (e: Exception) {
-                                    Log.e("ViewProfileScreen", "Error finishing activity: ${e.message}")
+                                    Log.e(
+                                        "ViewProfileScreen",
+                                        "Error finishing activity: ${e.message}"
+                                    )
                                 }
                             } else {
                                 // Nếu đang chạy trong navigation graph, sử dụng navigation
@@ -360,7 +366,7 @@ fun ViewProfileScreen(
                                     viewModel.sharePhoneNumber()
                                     menuExpanded = false
                                 }
-                                if (contactId.isNotEmpty()) SearchMenuItem(
+                                if (state.isInContacts) SearchMenuItem(
                                     R.drawable.ic_edit_2,
                                     "Chỉnh sửa",
                                     iconColor = Color.Black
@@ -407,7 +413,7 @@ fun ViewProfileScreen(
                                     menuExpanded = false
                                 }
                                 // Chỉ hiển thị nút "Xóa bỏ liên hệ" khi số có trong danh bạ
-                                if (contactId.isNotEmpty()) {
+                                if (state.isInContacts) {
                                     SearchMenuItem(
                                         R.drawable.ic_delete_user,
                                         "Xóa bỏ liên hệ",
@@ -452,10 +458,16 @@ fun ViewProfileScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = if(contactId.isNotEmpty()){
+                                            text = if (state.isInContacts) {
                                                 state.dataInContact?.name ?: phoneNumber
-                                            }else{
-                                                (if(state.dataViewProfile?.name?.isNotEmpty() ?: "".isNotEmpty()) {state.dataViewProfile?.name}else{phoneNumber}).toString()
+                                            } else {
+                                                (if (state.dataViewProfile?.name?.isNotEmpty()
+                                                        ?: "".isNotEmpty()
+                                                ) {
+                                                    state.dataViewProfile?.name
+                                                } else {
+                                                    phoneNumber
+                                                }).toString()
                                             },
                                             style = TextStyle(
                                                 fontSize = 24.sp,
@@ -496,7 +508,7 @@ fun ViewProfileScreen(
                                             modifier = Modifier.size(width = 16.dp, height = 16.dp),
                                         )
                                         Text(
-                                            text = if (contactId.isNotEmpty()) "Trong danh bạ" else "Không có trong danh bạ",
+                                            text = if (state.isInContacts) "Trong danh bạ" else "Không có trong danh bạ",
                                             style = TextStyle(
                                                 fontSize = 14.sp,
                                                 lineHeight = 36.sp,
@@ -535,12 +547,14 @@ fun ViewProfileScreen(
                                                 viewModel.navigateToConversationWithCallback(
                                                     phoneNumber = phoneNumber,
                                                     onSuccess = { threadId ->
-                                                        navController.navigate(Destination.MessageDetail(
-                                                            threadId = threadId,
-                                                            contactAddress = phoneNumber,
-                                                            contactName = contactName
-                                                        )){
-                                                            popUpTo<Destination.MessageDetail>{
+                                                        navController.navigate(
+                                                            Destination.MessageDetail(
+                                                                threadId = threadId,
+                                                                contactAddress = phoneNumber,
+                                                                contactName = contactName
+                                                            )
+                                                        ) {
+                                                            popUpTo<Destination.MessageDetail> {
                                                                 inclusive = true
                                                             }
                                                             launchSingleTop = true
@@ -577,6 +591,7 @@ fun ViewProfileScreen(
                                                     true -> {
                                                         showRemoveSpamDialog = true
                                                     }
+
                                                     else -> {
 
                                                     }
@@ -584,7 +599,7 @@ fun ViewProfileScreen(
                                             },
                                             type != null && type > 1
                                         )
-                                        if(state.isInContacts)ProfileActionButton(
+                                        if (state.isInContacts) ProfileActionButton(
                                             if (state.isFavourite) R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
                                             if (state.isFavourite) "Bỏ thích" else "Thích",
                                             {
@@ -592,7 +607,7 @@ fun ViewProfileScreen(
                                                     viewModel.removeFavoriteVloContact(phoneNumber)
                                                 } else {
                                                     viewModel.createFavoriteVloContact(
-                                                        contactId,
+                                                        state.dataInContact?.id.toString(),
                                                     )
 
                                                 }
@@ -644,11 +659,6 @@ fun ViewProfileScreen(
                                             label = "Cơ quan",
                                             value = state.dataViewProfile?.companyName.orDots()
                                         )
-//                                DetailItem(
-//                                    icon = R.drawable.ic_loaction_profile,
-//                                    label = "Nơi sinh",
-//                                    value = state.dataViewProfile?.classification ?: "..."
-//                                )
                                         DetailItem(
                                             icon = R.drawable.ic_house,
                                             label = "Nơi ở hiện nay",
@@ -722,7 +732,7 @@ fun ViewProfileScreen(
                                                 .clickable {
                                                     navController.navigate(
                                                         Destination.AddContact.withArgs(
-                                                            phoneNumber,"false"
+                                                            phoneNumber, "false"
                                                         )
                                                     )
                                                 },
@@ -868,10 +878,9 @@ fun ViewProfileScreen(
                                 .clip(CircleShape)
                                 .background(Color.White)
                         ) {
-                            if (state.dataViewProfile?.avatarUrl?.isNotEmpty() ?: "".isNotEmpty()) {
+                            if (state.isInContacts) {
                                 AsyncImage(
-                                    model = "${state.dataViewProfile?.avatarUrl}"
-                                        ?: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
+                                    model = state.dataInContact?.photoUri,
                                     contentDescription = "Avatar",
                                     contentScale = ContentScale.Fit,
                                     placeholder = painterResource(R.drawable.user_default),
@@ -881,17 +890,33 @@ fun ViewProfileScreen(
                                         .clip(CircleShape)
                                 )
                             } else {
-                                Icon(
-                                    painter = painterResource(avatarRes),
-                                    contentDescription = null,
-                                    tint = if (type != null && type > 1) {
-                                        Color(0xFFE23744)
-                                    } else {
-                                        Color.Gray
-                                    }
-                                )
+                                if (state.dataViewProfile?.avatarUrl?.isNotEmpty()
+                                        ?: "".isNotEmpty()
+                                ) {
+                                    AsyncImage(
+                                        model = "${state.dataViewProfile?.avatarUrl}"
+                                            ?: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
+                                        contentDescription = "Avatar",
+                                        contentScale = ContentScale.Fit,
+                                        placeholder = painterResource(R.drawable.user_default),
+                                        error = painterResource(R.drawable.user_default),
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .clip(CircleShape)
+                                    )
+                                } else {
+                                    Icon(
+                                        painter = painterResource(avatarRes),
+                                        contentDescription = null,
+                                        tint = if (type != null && type > 1) {
+                                            Color(0xFFE23744)
+                                        } else {
+                                            Color.Gray
+                                        }
+                                    )
+                                }
                             }
-                            if(state.isFavourite){
+                            if (state.isFavourite) {
                                 Image(
                                     painter = painterResource(id = R.drawable.ic_tym_view_profile), // ảnh bạn up lên
                                     contentDescription = "Verified",

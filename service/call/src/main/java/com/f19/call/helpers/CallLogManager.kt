@@ -124,7 +124,7 @@ class CallLogManager(
                 "First time sync: Processing ${calls.size} calls (already grouped by day)"
             )
 
-            val callLogEntities = mutableListOf<com.f19.local.entity.CallLogEntity>()
+            val callLogEntities = mutableListOf<CallLogEntity>()
 
 
             for (call in calls) {
@@ -483,8 +483,8 @@ class CallLogManager(
     /**
      * Tạo CallLogEntity từ RecentCall
      */
-    private fun createCallLogEntity(call: RecentCall): com.f19.local.entity.CallLogEntity {
-        return com.f19.local.entity.CallLogEntity(
+    private fun createCallLogEntity(call: RecentCall): CallLogEntity {
+        return CallLogEntity(
             phoneNumber = call.phoneNumber,
             name = call.name,
             photoUri = call.photoUri,

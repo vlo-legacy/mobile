@@ -482,8 +482,13 @@ class ViewProfileScreenViewModel @Inject constructor(
                         return@launch
                     }
 
-                    // Xóa liên hệ khỏi danh bạ
-                    val deleted = deleteContactByPhoneNumber(currentPhoneNumber)
+                    // Xóa liên hệ khỏi danh bạ sử dụng contactId từ state
+                    val contactId = state.value.dataInContact?.id
+                    val deleted = if (contactId != null) {
+                        deleteContactByContactId(contactId)
+                    } else {
+                        deleteContactByPhoneNumber(currentPhoneNumber)
+                    }
 
                     if (deleted) {
                         // Cập nhật state sau khi xóa thành công
@@ -522,39 +527,36 @@ class ViewProfileScreenViewModel @Inject constructor(
         ) == PackageManager.PERMISSION_GRANTED
     }
 
+    private suspend fun deleteContactByContactId(contactId: Long): Boolean {
+        return withContext(Dispatchers.IO) {
+            try {
+                // Xóa contact sử dụng contactId
+                val deleteUri = Uri.withAppendedPath(
+                    ContactsContract.Contacts.CONTENT_URI,
+                    contactId.toString()
+                )
+
+                val deletedRows = context.contentResolver.delete(deleteUri, null, null)
+                return@withContext deletedRows > 0
+            } catch (e: Exception) {
+                Log.e("ViewProfileViewModel", "Error in deleteContactByContactId: ${e.message}")
+                return@withContext false
+            }
+        }
+    }
+
     private suspend fun deleteContactByPhoneNumber(phoneNumber: String): Boolean {
         return withContext(Dispatchers.IO) {
             try {
-                val uri = Uri.parse("content://com.android.contacts/contacts")
-                val selection = "${ContactsContract.CommonDataKinds.Phone.NUMBER} = ?"
-                val selectionArgs = arrayOf(phoneNumber)
-
-                // Tìm contact ID dựa trên số điện thoại
-                val cursor = context.contentResolver.query(
-                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-                    arrayOf(ContactsContract.CommonDataKinds.Phone.CONTACT_ID),
-                    selection,
-                    selectionArgs,
-                    null
-                )
-
-                cursor?.use { c ->
-                    if (c.moveToFirst()) {
-                        val contactId =
-                            c.getLong(c.getColumnIndexOrThrow(ContactsContract.CommonDataKinds.Phone.CONTACT_ID))
-
-                        // Xóa contact
-                        val deleteUri = Uri.withAppendedPath(
-                            ContactsContract.Contacts.CONTENT_URI,
-                            contactId.toString()
-                        )
-
-                        val deletedRows = context.contentResolver.delete(deleteUri, null, null)
-                        return@withContext deletedRows > 0
-                    }
+                // Lấy contactId từ dataPhoneInContact thay vì query lại
+                val dataPhoneInContact = _uiState.value.dataInContact
+                val contactId = dataPhoneInContact?.id
+                
+                if (contactId != null) {
+                    return@withContext deleteContactByContactId(contactId)
+                } else {
+                    return@withContext false
                 }
-
-                return@withContext false
             } catch (e: Exception) {
                 Log.e("ViewProfileViewModel", "Error in deleteContactByPhoneNumber: ${e.message}")
                 return@withContext false

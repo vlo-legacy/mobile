@@ -63,7 +63,7 @@ class ViewProfileManager (
                 }
                 
                 // Gọi API để lấy data mới
-                viewProfileUseCase(phone, true)
+                viewProfileUseCase(phone, cachedProfile?.userId!=null)
                     .onSuccess { response ->
                         if(response.name.isNotEmpty()){
                             // Lưu vào cache với số đã chuẩn hóa

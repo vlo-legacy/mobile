@@ -174,7 +174,7 @@ class PhoneScreenProfileHelper(
                         try {
                             // Convert ProfileBasicInfo to ProfileEntity
                             val profileEntity = ProfileEntity(
-                                phoneNumber = profileBasicInfo.phoneNumber,
+                                phoneNumber = profileBasicInfo.phoneNumber.toStandardPhoneNumber(),
                                 id = profileBasicInfo.id,
                                 userId = profileBasicInfo.userId,
                                 name = profileBasicInfo.name,
