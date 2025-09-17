@@ -34,7 +34,8 @@ import fzPoppins
 fun ConfirmDeleteDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isConversation: Boolean = false
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -44,7 +45,7 @@ fun ConfirmDeleteDialog(
         tonalElevation = 8.dp,
         title = {
             Text(
-                text = stringResource(id= R.string.DeleteDialog_confirmDeleteTitle),
+                text = stringResource(id= R.string.smsScreens_deleteDialog_confirmDeleteTitle),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = fzPoppins,
@@ -56,7 +57,7 @@ fun ConfirmDeleteDialog(
         },
         text = {
             Text(
-                text = stringResource(id= R.string.DeleteDialog_confirmDeleteMessage),
+                text = if(isConversation) stringResource(id= R.string.conversationListScreen_deleteDialog_confirmDeleteConversation) else stringResource(id = R.string.chatScreen_deleteDialog_confirmDeleteMessage),
                 style = TextStyle(
                     fontSize = 12.sp,
                     fontFamily = fzPoppins,
@@ -75,7 +76,7 @@ fun ConfirmDeleteDialog(
                 ),
                 shape = RoundedCornerShape(100.dp)
             ) {
-                Text(text = stringResource(id= R.string.DeleteDialog_optionDelete),)
+                Text(text = stringResource(id= R.string.smsScreens_deleteDialog_optionDelete),)
             }
         },
         dismissButton = {
@@ -88,7 +89,7 @@ fun ConfirmDeleteDialog(
                     containerColor = Color(0xFFFFFFFF),
                 )
             ) {
-                Text(text = stringResource(id= R.string.Dialog_optionCancel))
+                Text(text = stringResource(id= R.string.smsScreens_dialog_optionCancel))
             }
         }
     )
@@ -108,7 +109,7 @@ fun RequestDeletePermissionDialog(
         tonalElevation = 8.dp,
         text = {
             Text(
-                text = stringResource(id= R.string.RequestDeletePermission_message),
+                text = stringResource(id= R.string.smsScreens_requestDeletePermission_message),
                 style = TextStyle(
                     fontSize = 12.sp,
                     fontFamily = fzPoppins,
@@ -127,7 +128,7 @@ fun RequestDeletePermissionDialog(
                 ),
                 shape = RoundedCornerShape(100.dp)
             ) {
-                Text(text = stringResource(id= R.string.RequestDeletePermissionDialog_optionGrantPermission),)
+                Text(text = stringResource(id= R.string.smsScreens_requestDeletePermissionDialog_optionGrantPermission),)
             }
         },
         dismissButton = {
@@ -140,7 +141,7 @@ fun RequestDeletePermissionDialog(
                     containerColor = Color(0xFFFFFFFF),
                 )
             ) {
-                Text(text = stringResource(id= R.string.Dialog_optionCancel),)
+                Text(text = stringResource(id= R.string.smsScreens_dialog_optionCancel),)
             }
         }
     )

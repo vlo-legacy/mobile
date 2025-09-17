@@ -177,6 +177,11 @@
     <!--    Start Search Screen-->
     <string name="search_reachSearchLimit_description">Bạn đã vượt quá số lượt tìm kiếm trong ngày.\nVui lòng quay lại vào ngày mai</string>
     <string name="searchScreen_searchAll_viewMore">Xem thêm</string>
+    <string name="search_searchSms_noPermissionCTA_title">Mở khóa tìm kiếm tin nhắn</string>
+    <string name="search_searchSms_noPermissionCTA_subtitle">Để tìm kiếm tin nhắn, bạn cần cấp quyền truy cập vào chúng.</string>
+    <string name="search_searchSms_noPermissionCTA_action">Cấp quyền</string>
+    <string name="search_noResult_title">Không tìm thấy kết quả nào</string>
+    <string name="search_noResult_subtitle">Hãy thử lại với từ khoá khác</string>
     <string name="gs_app_review">Đánh giá ứng dụng trên cửa hàng</string>
     <!--    End Search Screen-->
 
@@ -192,7 +197,7 @@
     <string name="messageSettingsOption_additionalSettings">Cài đặt thêm</string>
     <string name="messageDetailSettingsOption_addContact">Thêm liên hệ</string>
     <string name="messageDetailSettingsOption_viewProfile">Xem hồ sơ</string>
-    <string name="messageDetailSettingsOption_deleteMessage">Xóa trò truyện</string>
+    <string name="messageDetailSettingsOption_deleteMessage">Xóa trò chuyện</string>
     <string name="messageDetailSettingsOption_blockNumber">Chặn số này</string>
     <string name="messageTimeFormat_timeJustNowLabel">Vừa xong</string>
     <string name="messageTimeFormat_timeMinutesAgoLabel">%d phút trước</string>
@@ -254,20 +259,21 @@
     <string name="notification_channel_description">Kênh cho thông báo tin nhắn</string>
 
     <string name="notification_action_reply">Trả lời</string>
-    <string name="notification_action_reply_hint">Nhập tin nhắn...</string>
+    <string name="notification_action_reply_hint">Nhập tin nhắn…</string>
     <string name="notification_action_mark_as_read">Đánh dấu đã đọc</string>
     <string name="notification_action_delete">Xóa</string>
     <string name="notification_title_replyUser">Bạn</string>
     <!--    End Notification -->
 
     <!-- Start SMS Dialog -->
-    <string name="DeleteDialog_confirmDeleteTitle">Xác nhận xóa</string>
-    <string name="DeleteDialog_confirmDeleteMessage">Thao tác này sẽ xóa toàn bộ tin nhắn trong chuỗi tin</string>
-    <string name="DeleteDialog_optionDelete">Xóa</string>
-    <string name="Dialog_optionCancel">Hủy</string>
+    <string name="smsScreens_deleteDialog_confirmDeleteTitle">Xác nhận xóa</string>
+    <string name="conversationListScreen_deleteDialog_confirmDeleteConversation">Thao tác này sẽ xóa toàn bộ tin nhắn trong chuỗi tin</string>
+    <string name="chatScreen_deleteDialog_confirmDeleteMessage">Thao tác này sẽ xóa các tin nhắn được chọn</string>
+    <string name="smsScreens_deleteDialog_optionDelete">Xóa</string>
+    <string name="smsScreens_dialog_optionCancel">Hủy</string>
 
-    <string name="RequestDeletePermission_message">Cấp quyền VLO SMS để xóa SMS</string>
-    <string name="RequestDeletePermissionDialog_optionGrantPermission">Cấp quyền</string>
+    <string name="smsScreens_requestDeletePermission_message">Cấp quyền VLO SMS để xóa SMS</string>
+    <string name="smsScreens_requestDeletePermissionDialog_optionGrantPermission">Cấp quyền</string>
     <!-- End SMS Dialog    -->
 
 </resources>

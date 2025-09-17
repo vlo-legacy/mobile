@@ -98,7 +98,7 @@ fun ContactsScreen(
     ) { results ->
         val hasReadContacts = results[android.Manifest.permission.READ_CONTACTS] == true
         val hasWriteContacts = results[android.Manifest.permission.WRITE_CONTACTS] == true
-        
+
         if (hasReadContacts && hasWriteContacts) {
             // Gọi function để khởi tạo khi có quyền danh bạ
             viewModel.initWhenHasContactsPermissions()
@@ -435,18 +435,18 @@ fun ContactsScreen(
                             val displayContacts =
                                 if (state.searchQuery.isEmpty()) state.allContacts else state.filteredContacts
                             val groupedContacts = displayContacts
+                                .filter { contact ->
+                                    contact.phoneNumbers.any { it.value.isNotBlank() }
+                                }
                                 .groupBy { contact ->
                                     contact.name.firstOrNull()?.uppercaseChar() ?: '#'
                                 }
                                 .toSortedMap()
-
-
-
                             if (displayContacts.isNotEmpty()) {
                                 LazyColumn(
                                     state = listState,
                                 ) {
-                                    groupedContacts.forEach { (letter, contacts) ->
+                                    state.groupedContacts.forEach { (letter, contacts) ->
                                         // Header chữ cái (chỉ hiển thị khi không tìm kiếm hoặc có kết quả)
                                         if (state.searchQuery.isEmpty()) {
                                             item {
@@ -578,18 +578,11 @@ fun ContactsScreen(
             }
             // Chỉ hiển thị AlphabetSidebar khi ở tab MY_CONTACT và không tìm kiếm
             if (selectedSeg == Seg.MY_CONTACT && state.searchQuery.isEmpty()) {
-                val availableLetters = state.allContacts
-                    .mapNotNull { contact ->
-                        contact.name.firstOrNull()?.uppercaseChar()
-                    }
-                    .distinct()
-                    .sorted()
-
                 AlphabetSidebar(
                     modifier = Modifier
                         .align(Alignment.CenterEnd)
                         .padding(end = 8.dp, top = 20.dp),
-                    availableLetters = availableLetters
+                    availableLetters = state.groupedContacts.keys.toList()
                 ) { selectedLetter ->
                     viewModel.sectionMap[selectedLetter]?.let { index ->
                         coroutineScope.launch {

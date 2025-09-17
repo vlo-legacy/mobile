@@ -37,12 +37,13 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.model.response.SearchHistoryItem
 import com.f19.resource.R
 import com.f19.search_screen.ui.state.SearchScreenState
+import com.f19.search_screen.ui.state.Seg
 import com.f19.search_screen.ui.view.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.NoSearchBox
+import com.f19.search_screen.ui.view.component.NoSearchResultState
 import com.f19.search_screen.ui.view.component.TaxCodeCard
 import fzPoppins
 
@@ -120,7 +121,7 @@ fun SearchPersonalTaxCodeScreen(
                             .height(56.dp)
                             .clip(RoundedCornerShape(100.dp))
                             .background(Color(0xFFD0FECF))
-                            .clickable{
+                            .clickable {
                                 keyboardManager?.hide()
                                 onSearchPersonalTaxCode()
                             }
@@ -184,7 +185,7 @@ fun SearchPersonalTaxCodeScreen(
                                 )
                             }
                         }
-                    }
+                    } else if (state.searchedSeg == Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER) NoSearchResultState()
                 }
             }
         }

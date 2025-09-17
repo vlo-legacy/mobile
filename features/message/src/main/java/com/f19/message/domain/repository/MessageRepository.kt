@@ -17,6 +17,7 @@ interface MessageRepository {
     suspend fun getLastMessageByThreadId(threadId: Long): MessageDetailEntity?
     suspend fun markThreadAsRead(threadId: Long)
     fun deleteConversationThread(threadIds: Set<Long>)
+    fun deleteMessages(messageIds: List<Long>)
     suspend fun getContacts(): ArrayList<Contact>
     fun getThreadId(phoneNumber: String): Long
     suspend fun sendNewSms(address: String, messageBody: String, subscriptionId: Int? = null): Resource<Long>

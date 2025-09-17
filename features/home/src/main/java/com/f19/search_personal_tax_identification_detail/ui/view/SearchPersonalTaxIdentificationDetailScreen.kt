@@ -156,8 +156,6 @@ fun SearchPersonalTaxIdentificationDetailScreen(
                     InfoListItem("Số điện thoại", displayTaxInfo?.contactPhone ?: "..."),
                     InfoListItem("Địa chỉ đăng ký", displayTaxInfo?.registeredAddress ?: "..."),
                     InfoListItem("Trạng thái", displayTaxInfo?.status?.let { formatStatus(it) } ?: "..."),
-                    InfoListItem("Ngày tạo", displayTaxInfo?.createdAt?.let { formatDateTime(it) } ?: "..."),
-                    InfoListItem("Ngày cập nhật", displayTaxInfo?.updatedAt?.let { formatDateTime(it) } ?: "..."),
                 ),
                 titleTextStyle = TextStyle(
                     fontSize = 12.sp,
@@ -227,17 +225,6 @@ private fun formatDate(dateString: String): String {
         outputFormat.format(date ?: Date())
     } catch (e: Exception) {
         dateString
-    }
-}
-
-private fun formatDateTime(dateTimeString: String): String {
-    return try {
-        val inputFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSSSS", Locale.getDefault())
-        val outputFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-        val date = inputFormat.parse(dateTimeString)
-        outputFormat.format(date ?: Date())
-    } catch (e: Exception) {
-        dateTimeString
     }
 }
 

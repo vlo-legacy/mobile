@@ -20,14 +20,10 @@ data class SearchPhoneNumberData(
 
 @Parcelize
 data class PhoneNumberInfo(
-    val bank_account_id: String?,
-    val bank_code: String?,
-    val bank_name: String?,
-    val bank_swift_code: String?,
     val classification: String?,
+    val avatar: String?,
     val created_at: Long?,
     val name: String?,
-    val name_id: String?,
     val number: String?,
     val phone_id: String?,
     val phone_type: String?,
@@ -48,14 +44,10 @@ data class SearchPhoneNumberDomainEntity(
 ) {
     @Parcelize
     data class PhoneNumberInfoDomainEntity(
-        val bank_account_id: String = "",
-        val bank_code: String = "",
-        val bank_name: String = "",
-        val bank_swift_code: String = "",
         val classification: String = "",
+        val avatar: String = "",
         val created_at: Long = 0L,
         val name: String = "",
-        val name_id: String = "",
         val number: String = "",
         val phone_id: String = "",
         val phone_type: String = "",
@@ -80,14 +72,10 @@ fun SearchPhoneNumberResponse.toDomainEntity(): SearchPhoneNumberDomainEntity {
 
 fun PhoneNumberInfo.toDomainEntity(): SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity {
     return SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity(
-        bank_account_id = this.bank_account_id.orEmpty(),
-        bank_code = this.bank_code.orEmpty(),
-        bank_name = this.bank_name.orEmpty(),
-        bank_swift_code = this.bank_swift_code.orEmpty(),
         classification = this.classification.orEmpty(),
+        avatar = this.avatar.orEmpty(),
         created_at = this.created_at ?: 0L,
         name = this.name.orEmpty(),
-        name_id = this.name_id.orEmpty(),
         number = this.number.orEmpty(),
         phone_id = this.phone_id.orEmpty(),
         phone_type = this.phone_type.orEmpty(),

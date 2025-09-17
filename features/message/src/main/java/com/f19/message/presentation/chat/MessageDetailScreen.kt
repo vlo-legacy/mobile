@@ -1,11 +1,14 @@
 package com.f19.message.presentation.chat
 
 import android.content.Intent
+import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,8 +54,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
@@ -86,8 +92,10 @@ import com.f19.designsystem.components.rememberState
 import com.f19.designsystem.extensions.scrollToTop
 import com.f19.message.domain.entity.MessageDetailEntity
 import com.f19.message.presentation.BlockNumberConfirmDialog
+import com.f19.message.presentation.ConfirmDeleteDialog
 import com.f19.message.presentation.ConversationEvent
 import com.f19.message.presentation.ConversationEventBus
+import com.f19.message.presentation.RequestDeletePermissionDialog
 import com.f19.message.presentation.SmsEvent
 import com.f19.message.presentation.SmsEventBus
 import com.f19.message.presentation.UnblockContactDialog
@@ -143,6 +151,9 @@ fun MessageDetailScreen(
 
     var contactId by remember { mutableStateOf(0L) }
 
+    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+    var isShowDeletePermissionDialog by remember { mutableStateOf(false) }
+
     LaunchedEffect(Unit) {
         lifecycleOwner.safeCollectFlow(SmsEventBus.events) {
             when (it) {
@@ -173,6 +184,21 @@ fun MessageDetailScreen(
         }
     }
 
+    val handleBackAction = {
+        if (chatUiState.value.isSelectionMode) {
+            viewModel.exitSelectionMode()
+        } else {
+            scope.launch {
+                ConversationEventBus.postEvent(ConversationEvent.ConversationReload)
+            }
+            onBackPressed()
+        }
+    }
+
+    BackHandler {
+        handleBackAction()
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -181,168 +207,194 @@ fun MessageDetailScreen(
     ) {
         TopAppBar(
             title = {
-                Text(
-                    text = contactName?.takeIf { it.isNotEmpty() } ?: contactAddress,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (chatUiState.value.isSelectionMode) {
+                    Text(
+                        text = stringResource(
+                            com.f19.l10n.R.string.conversationScreenTopBar_numberOfSelectedItem,
+                            chatUiState.value.selectedItems.size
+                        ),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Text(
+                        text = contactName?.takeIf { it.isNotEmpty() } ?: contactAddress,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             },
             navigationIcon = {
-                IconButton(onClick = {
-                    scope.launch {
-                        ConversationEventBus.postEvent(ConversationEvent.ConversationReload)
-                    }
-                    onBackPressed()
-                }
-                ) {
+                IconButton(onClick = handleBackAction) {
                     Icon(
-                        painterResource(R.drawable.ic_back),
-                        contentDescription = "Back",
+                        painterResource(if (chatUiState.value.isSelectionMode) R.drawable.ic_close else R.drawable.ic_back),
+                        contentDescription = if (chatUiState.value.isSelectionMode) "Close" else "Back",
                         tint = Color(0xFF595959)
                     )
                 }
             },
             actions = {
-                if (!isShortCode.value) {
-                    val hasSimCard = rememberDerivedState {
-                        when (chatUiState.value) {
-                            is ChatScreenUiState.ZeroSimState -> false
-                            is ChatScreenUiState.OneSimState,
-                            is ChatScreenUiState.MultipleSimState -> true
-                            else -> false
-                        }
-                    }
-                    IconButton(onClick = {
-                        if (hasSimCard.value) {
-                            val callIntent = Intent(Intent.ACTION_CALL).apply {
-                                data = "tel:$contactAddress".toUri()
+                if (chatUiState.value.isSelectionMode) {
+                    IconButton(
+                        onClick = {
+                            if (isDefaultSmsRole.value) {
+                                showDeleteConfirmDialog = true
+                            } else {
+                                isShowDeletePermissionDialog = true
                             }
-                            try {
-                                context.startActivity(callIntent)
-                            } catch (e: Exception) {
+
+                        }
+                    ) {
+                        Icon(
+                            painterResource(id = R.drawable.ic_delete),
+                            contentDescription = "",
+                            tint = Color(0xFFE23744),
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                } else {
+                    if (!isShortCode.value) {
+                        val hasSimCard = rememberDerivedState {
+                            when (chatUiState.value) {
+                                is ChatScreenUiState.ZeroSimState -> false
+                                is ChatScreenUiState.OneSimState,
+                                is ChatScreenUiState.MultipleSimState -> true
+
+                                else -> false
+                            }
+                        }
+                        IconButton(onClick = {
+                            if (hasSimCard.value) {
+                                val callIntent = Intent(Intent.ACTION_CALL).apply {
+                                    data = "tel:$contactAddress".toUri()
+                                }
+                                try {
+                                    context.startActivity(callIntent)
+                                } catch (e: Exception) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(com.f19.l10n.R.string.chatScreen_cannotMakeCallWarn),
+                                        Toast.LENGTH_LONG
+                                    ).show()
+                                }
+                            } else {
                                 Toast.makeText(
                                     context,
-                                    context.getString(com.f19.l10n.R.string.chatScreen_cannotMakeCallWarn),
+                                    context.getString(com.f19.l10n.R.string.chatScreen_blockChatCTA_noSimCard),
                                     Toast.LENGTH_LONG
                                 ).show()
                             }
-                        } else {
-                            Toast.makeText(
-                                context,
-                                context.getString(com.f19.l10n.R.string.chatScreen_blockChatCTA_noSimCard),
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }) {
-                        Icon(
-                            painterResource(id = R.drawable.call2),
-                            contentDescription = "Call",
-                            tint = Color(0xFF333333)
-                        )
-                    }
-                }
-                Box {
-                    IconButton(onClick = { showDropdownMenu = true }) {
-                        Icon(
-                            Icons.Default.MoreVert,
-                            contentDescription = "More options",
-                            tint = Color(0xFF9E9E9E)
-                        )
-                    }
-
-                    DropdownMenu(
-                        expanded = showDropdownMenu,
-                        onDismissRequest = { showDropdownMenu = false },
-                        modifier = Modifier.background(Color.White),
-                    ) {
-                        if (!isShortCode.value && contactName.isNullOrEmpty()) {
-                            DropdownMenuItem(
-                                text = {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            painterResource(id = R.drawable.ic_add_contact_dial_pad),
-                                            contentDescription = null,
-                                            modifier = Modifier.padding(end = 12.dp)
-                                        )
-                                        Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_addContact))
-                                    }
-                                },
-                                onClick = {
-                                    showDropdownMenu = false
-                                    onAddContactClick()
-                                }
-                            )
-
-                        }
-                        if (!isShortCode.value) {
-                            DropdownMenuItem(
-                                text = {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            painterResource(id = R.drawable.ic_view_profile),
-                                            contentDescription = null,
-                                            modifier = Modifier.padding(end = 12.dp)
-                                        )
-                                        Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_viewProfile))
-                                    }
-                                },
-                                onClick = {
-                                    showDropdownMenu = false
-                                    onViewProfileClick(
-                                        contactAddress,
-                                        contactId.toString()
-                                    )
-                                }
+                        }) {
+                            Icon(
+                                painterResource(id = R.drawable.call2),
+                                contentDescription = "Call",
+                                tint = Color(0xFF333333)
                             )
                         }
-                        DropdownMenuItem(
-                            text = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        painterResource(id = R.drawable.ic_delete),
-                                        contentDescription = null,
-                                        modifier = Modifier.padding(end = 12.dp),
-                                        tint = Color(0xFFE23744)
-                                    )
-                                    Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_deleteMessage))
-                                }
-                            },
-                            onClick = {
-                                viewModel.deleteConversation()
-                                showDropdownMenu = false
-                                scope.launch {
-                                    ConversationEventBus.postEvent(ConversationEvent.ConversationReload)
-                                }
-                                onBackPressed()
+                    }
+                    Box {
+                        IconButton(onClick = { showDropdownMenu = true }) {
+                            Icon(
+                                Icons.Default.MoreVert,
+                                contentDescription = "More options",
+                                tint = Color(0xFF9E9E9E)
+                            )
+                        }
+
+                        DropdownMenu(
+                            expanded = showDropdownMenu,
+                            onDismissRequest = { showDropdownMenu = false },
+                            modifier = Modifier.background(Color.White),
+                        ) {
+                            if (!isShortCode.value && contactName.isNullOrEmpty()) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Icon(
+                                                painterResource(id = R.drawable.ic_add_contact_dial_pad),
+                                                contentDescription = null,
+                                                modifier = Modifier.padding(end = 12.dp)
+                                            )
+                                            Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_addContact))
+                                        }
+                                    },
+                                    onClick = {
+                                        showDropdownMenu = false
+                                        onAddContactClick()
+                                    }
+                                )
                             }
-                        )
-                        if (isBlocked.not())
+                            if (!isShortCode.value) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Icon(
+                                                painterResource(id = R.drawable.ic_view_profile),
+                                                contentDescription = null,
+                                                modifier = Modifier.padding(end = 12.dp)
+                                            )
+                                            Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_viewProfile))
+                                        }
+                                    },
+                                    onClick = {
+                                        showDropdownMenu = false
+                                        onViewProfileClick(
+                                            contactAddress,
+                                            contactId.toString()
+                                        )
+                                    }
+                                )
+                            }
                             DropdownMenuItem(
                                 text = {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Icon(
-                                            painterResource(id = R.drawable.ic_message_block),
+                                            painterResource(id = R.drawable.ic_delete),
                                             contentDescription = null,
                                             modifier = Modifier.padding(end = 12.dp),
                                             tint = Color(0xFFE23744)
                                         )
-                                        Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_blockNumber))
+                                        Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_deleteMessage))
                                     }
                                 },
                                 onClick = {
+                                    viewModel.deleteConversation()
                                     showDropdownMenu = false
-                                    showBlockDialog = true
+                                    scope.launch {
+                                        ConversationEventBus.postEvent(ConversationEvent.ConversationReload)
+                                    }
+                                    onBackPressed()
                                 }
                             )
+                            if (isBlocked.not())
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Icon(
+                                                painterResource(id = R.drawable.ic_message_block),
+                                                contentDescription = null,
+                                                modifier = Modifier.padding(end = 12.dp),
+                                                tint = Color(0xFFE23744)
+                                            )
+                                            Text(stringResource(id = com.f19.l10n.R.string.messageDetailSettingsOption_blockNumber))
+                                        }
+                                    },
+                                    onClick = {
+                                        showDropdownMenu = false
+                                        showBlockDialog = true
+                                    }
+                                )
+                        }
                     }
                 }
             },
@@ -379,12 +431,29 @@ fun MessageDetailScreen(
                 ) { index ->
                     messagesPaginated[index]?.let { message ->
                         when (message) {
-                            is MessageUiModel.MessageItem -> MessageBubble(
-                                message = message,
-                                onClickRetrySendMsg = {
-                                    viewModel.resendMessage(message.messageEntity)
+                            is MessageUiModel.MessageItem -> {
+                                val isSelected = rememberDerivedState {
+                                    chatUiState.value.selectedItems.any { it.id == message.messageEntity.id }
                                 }
-                            )
+                                MessageBubble(
+                                    message = message,
+                                    isSelectionMode = chatUiState.value.isSelectionMode,
+                                    isSelected = isSelected.value,
+                                    onClickRetrySendMsg = {
+                                        viewModel.resendMessage(message.messageEntity)
+                                    },
+                                    onClick = {
+                                        if (chatUiState.value.isSelectionMode) {
+                                            viewModel.toggleMessageSelection(message.messageEntity)
+                                        }
+                                    },
+                                    onLongClick = {
+                                        if (!chatUiState.value.isSelectionMode) {
+                                            viewModel.enterSelectionMode(message.messageEntity)
+                                        }
+                                    }
+                                )
+                            }
 
                             is MessageUiModel.DateSeparator -> DateSeparator(timeInMillis = message.timeInMillis)
                         }
@@ -519,6 +588,33 @@ fun MessageDetailScreen(
             }
         )
     }
+
+    if (showDeleteConfirmDialog) {
+        ConfirmDeleteDialog(
+            onConfirm = {
+                viewModel.deleteSelectedMessages()
+                showDeleteConfirmDialog = false
+                messagesPaginated.refresh()
+            },
+            onDismiss = {
+                showDeleteConfirmDialog = false
+            }
+        )
+    }
+
+    if (isShowDeletePermissionDialog) {
+        RequestDeletePermissionDialog(
+            onConfirm = {
+                requestDefaultSmsRole(context, requestDefaultSmsRoleLauncher) { result ->
+                    isDefaultSmsRole.value = result
+                }
+                isShowDeletePermissionDialog = false
+            },
+            onDismiss = {
+                isShowDeletePermissionDialog = false
+            }
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -578,29 +674,48 @@ private fun ShortCodeBlockText() {
 @Composable
 private fun MessageBubble(
     message: MessageUiModel.MessageItem,
+    isSelectionMode: Boolean = false,
+    isSelected: Boolean = false,
     onClickRetrySendMsg: () -> Unit,
+    onClick: () -> Unit = {},
+    onLongClick: () -> Unit = {},
 ) {
     val isFromUser = remember(message.messageEntity.direction) {
         message.messageEntity.direction == MessageDetailEntity.Direction.OUTGOING
     }
     val formattedTime =
         remember(message.messageEntity.date) { formatMessageTime(message.messageEntity.date) }
-    val backgroundModifier = remember(isFromUser) {
+    val haptic = LocalHapticFeedback.current
+
+    val bubbleShape = remember(isFromUser) {
+        if (isFromUser) {
+            RoundedCornerShape(
+                topStart = 20.dp,
+                topEnd = 0.dp,
+                bottomStart = 20.dp,
+                bottomEnd = 20.dp
+            )
+        } else {
+            RoundedCornerShape(
+                topStart = 0.dp,
+                topEnd = 20.dp,
+                bottomStart = 20.dp,
+                bottomEnd = 20.dp
+            )
+        }
+    }
+
+    val backgroundModifier = remember(isFromUser, isSelected, bubbleShape) {
         if (isFromUser) {
             Modifier
                 .background(
-                    color = Color(0xFFD0FECF),
-                    shape = RoundedCornerShape(
-                        topStart = 20.dp,
-                        topEnd = 0.dp,
-                        bottomStart = 20.dp,
-                        bottomEnd = 20.dp
-                    )
+                    color = if (isSelected) Color(0xFFE8F5E8) else Color(0xFFD0FECF),
+                    shape = bubbleShape
                 )
         } else {
             Modifier
                 .background(
-                    color = Color(0xFFF4F4F4),
+                    color = if (isSelected) Color(0xFFE8F5E8) else Color(0xFFF4F4F4),
                     shape = RoundedCornerShape(
                         topStart = 0.dp,
                         topEnd = 20.dp,
@@ -613,8 +728,19 @@ private fun MessageBubble(
     MaxWidthColumn(horizontalAlignment = Alignment.End) {
         MaxWidthRow(
             horizontalArrangement = if (isFromUser) Arrangement.End else Arrangement.Start,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.Top
         ) {
+            if (isSelectionMode && !isFromUser) {
+                Icon(
+                    painter = painterResource(
+                        id = if (isSelected) R.drawable.ic_select else R.drawable.ic_deselect
+                    ),
+                    contentDescription = null,
+                    modifier = Modifier.padding(end = 8.dp, top = 4.dp),
+                    tint = Color.Unspecified
+                )
+            }
+
             if (message.messageEntity.status == MessageDetailEntity.Status.FAILED) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -633,6 +759,14 @@ private fun MessageBubble(
                 modifier = Modifier
                     .weight(weight = 1f, fill = false)
                     .then(backgroundModifier)
+                    .clip(bubbleShape)
+                    .combinedClickable(
+                        onClick = onClick,
+                        onLongClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onLongClick()
+                        }
+                    )
                     .padding(10.dp)
             ) {
                 val inlineContentSimIconId = remember { "inlineContentSimIcon" }
@@ -661,7 +795,6 @@ private fun MessageBubble(
                                     painter = painterResource(
                                         id = when (message.simType) {
                                             MessageUiModel.MessageItem.SIMType.SIM2 -> R.drawable.ic_simcard_2
-
                                             else -> R.drawable.ic_simcard_1
                                         }
                                     ),
@@ -674,6 +807,17 @@ private fun MessageBubble(
                     color = Color(0xFF8E8E93),
                     fontSize = 8.sp,
                     lineHeight = 16.sp
+                )
+            }
+
+            if (isSelectionMode && isFromUser) {
+                Icon(
+                    painter = painterResource(
+                        id = if (isSelected) R.drawable.ic_select else R.drawable.ic_deselect
+                    ),
+                    contentDescription = null,
+                    modifier = Modifier.padding(start = 8.dp, top = 4.dp),
+                    tint = Color.Unspecified
                 )
             }
         }
