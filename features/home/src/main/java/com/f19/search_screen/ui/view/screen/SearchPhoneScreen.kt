@@ -42,6 +42,7 @@ import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.ContactCard
 import com.f19.search_screen.ui.view.component.NoSearchBox
+import com.f19.search_screen.ui.view.component.NoSearchResultState
 import com.f19.search_screen.ui.view.component.SearchHistoryCard
 import fzPoppins
 
@@ -126,18 +127,6 @@ fun SearchPhoneScreen(
             else -> {
                 Column {
                     Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "VLO",
-                        style = TextStyle(
-                            fontSize = 14.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight(400),
-                            color = Color(0xFFA1A1A1),
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
 
                     // Hiển thị Search Button hoặc Search Results
                     if (state.searchPhoneResults.isEmpty() && !state.isLoading) {
@@ -188,50 +177,66 @@ fun SearchPhoneScreen(
                         }
 
                         Spacer(modifier = Modifier.height(16.dp))
-                    } else if (state.searchPhoneResults.isNotEmpty()) {
-                        // Search Results từ VLO
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxSize(),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            items(state.searchPhoneResults) { phoneInfo ->
-                                PhoneResultCard(
-                                    phoneInfo = phoneInfo,
-                                    onDetail = { _ -> onDetail(SearchDetailInfo.PhoneNumberDetail(phoneInfo)) }
-                                )
-                            }
-                        }
                     }
 
-                    // Loading indicator
-                    if (state.matchingContacts.isNotEmpty()) {
-                        Text(
-                            text = "Danh bạ",
-                            style = TextStyle(
-                                fontSize = 14.sp,
-                                lineHeight = 24.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(400),
-                                color = Color(0xFFA1A1A1),
-                            )
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxSize(),
-//                        .padding(vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            items(state.matchingContacts) { contact ->
-                                ContactCard(
-                                    contact = contact,
-                                    onDetailToViewProfile = { phoneNumber, contactId -> onDetailToViewProfile(phoneNumber, contactId) },
-                                    state.searchQuery
-                                )
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        if (state.matchingContacts.isEmpty() && state.searchPhoneResults.isEmpty()){
+                            item {
+                                NoSearchResultState()
                             }
+                        }
+                        if (state.matchingContacts.isNotEmpty()) item {
+                            Column {
+                                Text(
+                                    text = "Danh bạ",
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        lineHeight = 24.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xFFA1A1A1),
+                                    )
+                                )
+
+                                Spacer(modifier = Modifier.height(6.dp))
+                            }
+                        }
+
+                        items(state.matchingContacts) { contact ->
+                            ContactCard(
+                                contact = contact,
+                                onDetailToViewProfile = { phoneNumber, contactId -> onDetailToViewProfile(phoneNumber, contactId) },
+                                state.searchQuery
+                            )
+                        }
+
+                        if (state.searchPhoneResults.isNotEmpty()) item {
+                            Column {
+                                Text(
+                                    text = "VLO",
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        lineHeight = 24.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xFFA1A1A1),
+                                    )
+                                )
+
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                            }
+                        }
+
+                        items(state.searchPhoneResults) { phoneInfo ->
+                            PhoneResultCard(
+                                phoneInfo = phoneInfo,
+                                onDetail = { _ -> onDetail(SearchDetailInfo.PhoneNumberDetail(phoneInfo)) }
+                            )
                         }
                     }
                 }

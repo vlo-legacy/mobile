@@ -405,6 +405,7 @@ class SearchScreenViewModel @Inject constructor(
                 _uiState.update {
                     it.copy(
                         searchQuery = event.query,
+                        searchedSeg = null,
                         errorMessage = null,
                         hasReachedSearchLimit = false,
                         searchPhoneResults = emptyList(), // Xóa kết quả tìm kiếm cũ khi thay đổi query
@@ -478,6 +479,7 @@ class SearchScreenViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             searchBankAccountResults = response.content,
+                            searchedSeg = Seg.STK,
                             errorMessage = null
                         )
                     }
@@ -488,6 +490,7 @@ class SearchScreenViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
+                            searchedSeg = Seg.STK,
                             searchBankAccountResults = emptyList(),
                             errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
@@ -513,6 +516,7 @@ class SearchScreenViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             searchPersonalTaxResults = response.content,
+                            searchedSeg = Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER,
                             errorMessage = null
                         )
                     }
@@ -524,6 +528,7 @@ class SearchScreenViewModel @Inject constructor(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchPersonalTaxResults = emptyList(),
+                            searchedSeg = Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER,
                             errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
                     }
@@ -548,6 +553,7 @@ class SearchScreenViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             searchBusinessTaxResults = response.content,
+                            searchedSeg = Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER,
                             errorMessage = null
                         )
                     }
@@ -559,6 +565,7 @@ class SearchScreenViewModel @Inject constructor(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchBusinessTaxResults = emptyList(),
+                            searchedSeg = Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER,
                             errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
                     }
@@ -586,6 +593,7 @@ class SearchScreenViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             searchPhoneResults = response.content,
+                            searchedSeg = Seg.PHONE_NUMBER,
                             errorMessage = null
                         )
                     }
@@ -596,6 +604,7 @@ class SearchScreenViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
+                            searchedSeg = Seg.PHONE_NUMBER,
                             searchPhoneResults = emptyList(),
                             errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
@@ -973,6 +982,7 @@ class SearchScreenViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             searchHotlineResults = response.content,
+                            searchedSeg = Seg.HOTLINE,
                             errorMessage = null
                         )
                     }
@@ -984,6 +994,7 @@ class SearchScreenViewModel @Inject constructor(
                             isLoading = false,
                             hasReachedSearchLimit = isReachLimit,
                             searchHotlineResults = emptyList(),
+                            searchedSeg = Seg.HOTLINE,
                             errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
                     }
@@ -1021,6 +1032,7 @@ class SearchScreenViewModel @Inject constructor(
                             searchBankAccountResults = response.accounts,
                             searchPersonalTaxResults = response.person,
                             searchBusinessTaxResults = response.business,
+                            searchedSeg = Seg.ALL,
                             errorMessage = null
                         )
                     }
@@ -1031,6 +1043,7 @@ class SearchScreenViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             hasReachedSearchLimit = error is ReachLimitException,
+                            searchedSeg = Seg.ALL,
                             errorMessage = if (isReachLimit) null else (error.error?.errorMsg ?: "Đã xảy ra lỗi")
                         )
                     }

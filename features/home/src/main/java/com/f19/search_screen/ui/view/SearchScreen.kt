@@ -116,14 +116,14 @@ fun SearchScreen(
         })
     }
 
-    LaunchedEffect(state.errorMessage) {
-        state.errorMessage?.let { errMsg ->
-            snackbarViewModel.showError(
-                message = errMsg
-            )
-            viewModel.clearErrorMessage()
-        }
-    }
+//    LaunchedEffect(state.errorMessage) {
+//        state.errorMessage?.let { errMsg ->
+//            snackbarViewModel.showError(
+//                message = errMsg
+//            )
+//            viewModel.clearErrorMessage()
+//        }
+//    }
 
     ModalBottomSheetLayout(
         sheetState = sheetState,
