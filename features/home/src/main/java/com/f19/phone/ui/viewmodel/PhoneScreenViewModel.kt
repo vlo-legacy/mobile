@@ -14,6 +14,7 @@ import com.f19.call.extensions.getSimInfo
 import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.hasPhonePermissions
 import com.f19.call.extensions.isPhoneInContacts
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.helpers.RecentsHelper
 import com.f19.call.model.CallLogItem
@@ -97,7 +98,7 @@ class PhoneScreenViewModel @Inject constructor(
 
     private val _favoriteContacts = mutableStateListOf<com.f19.model.ContactLocal>()
 
-    private val recentsHelper = RecentsHelper(context)
+//    private val recentsHelper = RecentsHelper(context)
 
     var dragFavoriteList by mutableStateOf(emptyList<ItemData>())
 
@@ -757,7 +758,7 @@ class PhoneScreenViewModel @Inject constructor(
                 val updatedAllLogs = currentAllLogs.map { callLogItem ->
                     when (callLogItem) {
                         is RecentCall -> {
-                            val profile = profileMap[callLogItem.phoneNumber]
+                            val profile = profileMap[callLogItem.phoneNumber.toStandardPhoneNumber()]
                             if (profile != null) {
                                 // Kiểm tra xem số điện thoại có trong danh bạ không
                                 // Nếu có trong danh bạ thì không cần update, nếu không có mới update
@@ -795,8 +796,7 @@ class PhoneScreenViewModel @Inject constructor(
 
                 // Cập nhật state trên Main thread
                 withContext(Dispatchers.Main) {
-                    _uiState.update { currentState ->
-                        val updatedRecentCalls = updatedAllLogs.filterIsInstance<RecentCall>()
+                    _uiState.update { currentState -> val updatedRecentCalls = updatedAllLogs.filterIsInstance<RecentCall>()
                         currentState.copy(
                             allLogs = updatedAllLogs,
                             recentCalls = updatedRecentCalls
