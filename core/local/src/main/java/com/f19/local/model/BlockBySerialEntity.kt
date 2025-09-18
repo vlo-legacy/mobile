@@ -10,4 +10,4 @@ data class BlockBySerialEntity(
     val blockValue: String,
     val serialType: String,
     val createdAt: Long = System.currentTimeMillis()
-) 
+)

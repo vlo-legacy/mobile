@@ -22,7 +22,17 @@ interface BlockBySerialDAO {
     
     @Query("SELECT EXISTS(SELECT * FROM blockBySerial WHERE :phoneNumber LIKE '%' || blockValue || '%')")
     suspend fun isPhoneContainsBlockValue(phoneNumber: String): Boolean
-    
+
+    @Query("""
+        SELECT COUNT(*) FROM blockBySerial 
+        WHERE (
+            (serialType = 'STARTS_WITH' AND :phoneNumber LIKE blockValue || '%') OR
+            (serialType = 'ENDS_WITH' AND :phoneNumber LIKE '%' || blockValue) OR
+            (serialType = 'CONTAINS' AND :phoneNumber LIKE '%' || blockValue || '%')
+        )
+    """)
+    suspend fun isPhoneNumberBlocked(phoneNumber: String): Int
+
     // Insert operations
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(blockBySerial: BlockBySerialEntity)

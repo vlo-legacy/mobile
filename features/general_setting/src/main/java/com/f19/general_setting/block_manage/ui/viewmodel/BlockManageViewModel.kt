@@ -13,6 +13,8 @@ import com.f19.domain.usecase.user.impl.UpdateBlockSettingUseCase
 import com.f19.general_setting.advanced_blocking.ui.state.Page
 import com.f19.general_setting.block_manage.ui.event.BlockManageEvent
 import com.f19.general_setting.block_manage.ui.state.BlockManageState
+import com.f19.local.repository.BlockByCountryLocalRepository
+import com.f19.local.repository.BlockBySerialLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.request.UpdateBlockSettingRequest
@@ -28,13 +30,28 @@ import javax.inject.Inject
 class BlockManageViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val blockSettingUseCase: BlockSettingUseCase,
-    private val updateBlockSettingUseCase: UpdateBlockSettingUseCase
+    private val updateBlockSettingUseCase: UpdateBlockSettingUseCase,
+    private val blockBySerialLocalRepository: BlockBySerialLocalRepository,
+    private val blockByCountryLocalRepository: BlockByCountryLocalRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(BlockManageState())
     val state = _state.asStateFlow()
 
     init {
         getBlockSetting()
+        getBlockCount()
+    }
+
+    private fun getBlockCount(){
+        viewModelScope.launch{
+            _state.update {
+                it.copy(
+                    numberOfSerialBlock = blockBySerialLocalRepository.getSerialsCount(),
+                    numberOfCountryBlock = blockByCountryLocalRepository.getCountriesCount()
+                )
+            }
+
+        }
     }
 
     fun onEvent(event: BlockManageEvent, navController: androidx.navigation.NavController? = null) {
@@ -46,14 +63,6 @@ class BlockManageViewModel @Inject constructor(
             }
             is BlockManageEvent.BlockByGroupClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến chặn theo nhóm số") }
-            }
-
-            is BlockManageEvent.BlockByKeywordClicked -> {
-                navController?.navigate(
-                    Destination.AdvancedBlocking.withArgs(
-                        Page.BLOCK_BY_KEY_WORD.value
-                    )
-                )
             }
 
             is BlockManageEvent.BlockByCountryClicked -> {

@@ -277,4 +277,33 @@
     <string name="smsScreens_requestDeletePermission_message">Grant VLO SMS permission to delete SMS</string>
     <string name="smsScreens_requestDeletePermissionDialog_optionGrantPermission">Grant permission</string>
 
+
+    <!--    Start Block phone screen-->
+    <string name="blockPhoneScreen_TopAppbarTitle">Block a number</string>
+    <string name="blockPhoneScreen_inputTextField_numberLabel">Phone number</string>
+    <string name="blockPhoneScreen_inputTextField_nameLabel">Name</string>
+    <string name="blockPhoneScreen_inputTextField_nameHint">Example: Trần Văn A</string>
+    <string name="blockPhoneScreen_blockButton">Block</string>
+    <string name="blockPhoneScreen_blockListTitle">Blocked numbers</string>
+    <string name="blockPhoneScreen_unblockButton">Unblock</string>
+    <!--    End Block phone screen-->
+
+    <!--    Start AdvancedBlock Screen-->
+    <string name="serialBlockScreen_title">Block by number series</string>
+    <string name="serialBlockScreen_blockOptionPlaceholder">Phone numbers starting with</string>
+    <string name="serialBlockScreen_blockOption_startWith">Starts with</string>
+    <string name="serialBlockScreen_blockOption_endWith">Ends with</string>
+    <string name="serialBlockScreen_blockOption_contain">Contains</string>
+    <string name="serialBlockScreen_blockedListTitle">Blocked serial numbers</string>
+    <string name="countryBlockScreen_blockedListTitle">Blocked country codes</string>
+    <string name="countryBlockScreen_title">Block by country code</string>
+    <string name="countryBlockScreen_blockOptionPlaceholder">Select a country</string>
+    <string name="randomNumberBlockScreen_title">Block a random number</string>
+    <string name="advancedBlockScreen_blockButton">Block</string>
+    <string name="advancedBlockScreen_confirmUnblockDialog_title">Confirm unblock</string>
+    <string name="advancedBlockScreen_confirmUnblockDialog_subtitle">Are you sure you want to unblock %1$s?</string>
+    <string name="advancedBlockScreen_confirmUnblockDialog_confirmButton">Unblock</string>
+    <string name="advancedBlockScreen_confirmUnblockDialog_cancelButton">Cancel</string>
+    <string name="advancedBlockScreen_inputBlockHint">Enter the phone number to block</string>
+    <!--    End AdvancedBlock Screen-->
 </resources>

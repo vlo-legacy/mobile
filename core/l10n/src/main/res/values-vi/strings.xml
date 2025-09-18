@@ -278,4 +278,33 @@
     <string name="smsScreens_requestDeletePermissionDialog_optionGrantPermission">Cấp quyền</string>
     <!-- End SMS Dialog    -->
 
+    <!--    Start Block phone screen-->
+    <string name="blockPhoneScreen_TopAppbarTitle">Chặn số điện thoại</string>
+    <string name="blockPhoneScreen_inputTextField_numberLabel">Số điện thoại</string>
+    <string name="blockPhoneScreen_inputTextField_nameLabel">Tên</string>
+    <string name="blockPhoneScreen_inputTextField_nameHint">Vd: Trần Văn A</string>
+    <string name="blockPhoneScreen_blockButton">Chặn</string>
+    <string name="blockPhoneScreen_blockListTitle">Số đã bị chặn</string>
+    <string name="blockPhoneScreen_unblockButton">Bỏ chặn</string>
+    <!--    End Block phone screen-->
+
+    <!--    Start AdvancedBlock Screen-->
+    <string name="serialBlockScreen_title">Chặn theo seri số</string>
+    <string name="serialBlockScreen_blockOptionPlaceholder">Các số điện thoại bắt đầu với</string>
+    <string name="serialBlockScreen_blockOption_startWith">Bắt đầu với</string>
+    <string name="serialBlockScreen_blockOption_endWith">Kết thúc với</string>
+    <string name="serialBlockScreen_blockOption_contain">Chứa kí tự</string>
+    <string name="serialBlockScreen_blockedListTitle">Seri số đã chặn</string>
+    <string name="countryBlockScreen_blockedListTitle">Mã quốc gia đã bị chặn</string>
+    <string name="countryBlockScreen_title">Chặn theo mã quốc gia</string>
+    <string name="countryBlockScreen_blockOptionPlaceholder">Chọn một quốc gia</string>
+    <string name="randomNumberBlockScreen_title">Chặn một số bất kỳ</string>
+    <string name="advancedBlockScreen_blockButton">Chặn</string>
+    <string name="advancedBlockScreen_confirmUnblockDialog_title">Xác nhận bỏ chặn</string>
+    <string name="advancedBlockScreen_confirmUnblockDialog_subtitle">Bạn có chắc chắn muốn bỏ chặn %1$s không?</string>
+    <string name="advancedBlockScreen_confirmUnblockDialog_confirmButton">Bỏ chặn</string>
+    <string name="advancedBlockScreen_confirmUnblockDialog_cancelButton">Hủy</string>
+    <string name="advancedBlockScreen_inputBlockHint">Nhập số điện thoại cần chặn</string>
+    <!--    End AdvancedBlock Screen-->
+
 </resources>

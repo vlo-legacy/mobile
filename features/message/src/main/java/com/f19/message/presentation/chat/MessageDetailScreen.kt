@@ -1,7 +1,6 @@
 package com.f19.message.presentation.chat
 
 import android.content.Intent
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -173,6 +172,7 @@ fun MessageDetailScreen(
     var showDropdownMenu by remember { mutableStateOf(false) }
     var showBlockDialog by remember { mutableStateOf(false) }
     var showUnblockDialog by remember { mutableStateOf(false) }
+    var isDeleteConversation by remember { mutableStateOf(false) }
 
     val isBlocked = isNumberBlocked.value.dataOrNull ?: false
 
@@ -366,12 +366,13 @@ fun MessageDetailScreen(
                                     }
                                 },
                                 onClick = {
-                                    viewModel.deleteConversation()
                                     showDropdownMenu = false
-                                    scope.launch {
-                                        ConversationEventBus.postEvent(ConversationEvent.ConversationReload)
+                                    if (isDefaultSmsRole.value) {
+                                        showDeleteConfirmDialog = true
+                                        isDeleteConversation = true
+                                    } else {
+                                        isShowDeletePermissionDialog = true
                                     }
-                                    onBackPressed()
                                 }
                             )
                             if (isBlocked.not())
@@ -381,7 +382,7 @@ fun MessageDetailScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Icon(
-                                                painterResource(id = R.drawable.ic_message_block),
+                                                painterResource(id = R.drawable.ic_block2),
                                                 contentDescription = null,
                                                 modifier = Modifier.padding(end = 12.dp),
                                                 tint = Color(0xFFE23744)
@@ -592,13 +593,23 @@ fun MessageDetailScreen(
     if (showDeleteConfirmDialog) {
         ConfirmDeleteDialog(
             onConfirm = {
-                viewModel.deleteSelectedMessages()
+                if(isDeleteConversation){
+                    viewModel.deleteConversation()
+                    scope.launch {
+                        ConversationEventBus.postEvent(ConversationEvent.ConversationReload)
+                    }
+                    isDeleteConversation = false
+                    onBackPressed()
+                }else{
+                    viewModel.deleteSelectedMessages()
+                    messagesPaginated.refresh()
+                }
                 showDeleteConfirmDialog = false
-                messagesPaginated.refresh()
             },
             onDismiss = {
                 showDeleteConfirmDialog = false
-            }
+            },
+            isConversation = isDeleteConversation
         )
     }
 
