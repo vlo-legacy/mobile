@@ -264,7 +264,9 @@ fun MessageListScreenV2(
                 isSelectionMode = false
                 selectedItems = setOf()
                 conversationPaginated.refresh()
-            }
+            },
+            isMultiple = true,
+            numbersCount = selectedItems.size
         )
     }
 
@@ -349,7 +351,7 @@ fun MessageListScreenV2(
                                 else showUnblockDialog = true
                             }) {
                             Icon(
-                                painterResource(id = R.drawable.ic_message_block),
+                                painterResource(id = R.drawable.ic_block2),
                                 contentDescription = "",
                                 tint = Color(0xFFE23744),
                                 modifier = Modifier.size(24.dp)

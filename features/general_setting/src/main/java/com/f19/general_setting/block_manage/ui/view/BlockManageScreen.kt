@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.TabRowDefaults.Divider
 import androidx.compose.material3.Text
@@ -43,7 +44,6 @@ fun BlockManageScreen(
     val state by viewModel.state.collectAsState()
     var selectedTabIndex by remember { mutableStateOf(0) }
 
-    // Đồng bộ selectedTabIndex với protectionLevel từ API
     LaunchedEffect(state.settingBlockResponse?.protectionLevel) {
         val protectionLevel = state.settingBlockResponse?.protectionLevel
         if (protectionLevel != "CUSTOM") {
@@ -473,22 +473,6 @@ fun BlockManageScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 )
                                 SettingsRow(
-                                    leftIconResId = R.drawable.ic_safari,
-                                    rightIconResId = R.drawable.ic_arrow_right,
-                                    text = "Chặn một số bất kỳ",
-                                    onClick = {
-                                        viewModel.onEvent(
-                                            BlockManageEvent.BlockByKeywordClicked,
-                                            navController
-                                        )
-                                    }
-                                )
-                                Divider(
-                                    color = Color(0xFFF5F5F5),
-                                    thickness = 1.dp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                SettingsRow(
                                     leftIconResId = R.drawable.ic_country,
                                     rightIconResId = R.drawable.ic_arrow_right,
                                     text = "Chặn theo mã quốc gia",
@@ -497,7 +481,8 @@ fun BlockManageScreen(
                                             BlockManageEvent.BlockByCountryClicked,
                                             navController
                                         )
-                                    }
+                                    },
+                                    itemCount = state.numberOfSerialBlock
                                 )
                                 Divider(
                                     color = Color(0xFFF5F5F5),
@@ -513,7 +498,8 @@ fun BlockManageScreen(
                                             BlockManageEvent.BlockBySerialClicked,
                                             navController
                                         )
-                                    }
+                                    },
+                                    itemCount = state.numberOfCountryBlock
                                 )
                                 Divider(
                                     color = Color(0xFFF5F5F5),
@@ -549,7 +535,8 @@ fun SettingsRow(
     rightIconResId: Int,
     text: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    itemCount: Int = 0
 ) {
     Row(
         modifier = modifier
@@ -581,6 +568,28 @@ fun SettingsRow(
                 ),
                 modifier = Modifier.padding(start = 8.dp)
             )
+            if (itemCount > 0) {
+                Spacer(modifier = Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .background(
+                            color = Color(0x0D000000),
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = itemCount.toString(),
+                        style = TextStyle(
+                            fontSize = 16.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF15603E)
+                        )
+                    )
+                }
+            }
         }
         Image(
             painter = painterResource(id = rightIconResId),

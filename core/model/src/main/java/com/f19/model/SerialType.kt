@@ -4,4 +4,6 @@ enum class SerialType {
     STARTS_WITH,
     ENDS_WITH,
     CONTAINS
-} 
+}
+
+

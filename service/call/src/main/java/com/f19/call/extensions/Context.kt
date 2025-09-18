@@ -29,6 +29,7 @@ import android.telephony.PhoneNumberUtils
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
@@ -77,6 +78,7 @@ import com.f19.local.mapper.toModel
 import com.f19.model.SIMInfo
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
+import java.util.Locale
 
 //import com.f19.callscreening.helpers.Config
 
@@ -97,13 +99,17 @@ val Context.subManager: SubscriptionManager get() = getSystemService(Context.TEL
 fun Context.isPhoneInContacts(phoneNumber: String): Boolean {
     val uri = Uri.withAppendedPath(
         ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-        Uri.encode(phoneNumber)
+        Uri.encode(phoneNumber.toNationalPhoneNumber())
     )
+    Log.d("SpamHelper", "Số ${phoneNumber.toNationalPhoneNumber()}")
+
     val projection = arrayOf(ContactsContract.PhoneLookup._ID)
     contentResolver.query(uri, projection, null, null, null).use { cursor ->
         return cursor != null && cursor.moveToFirst()
     }
 }
+
+
 
 
 /**
