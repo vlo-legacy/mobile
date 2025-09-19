@@ -111,6 +111,7 @@ fun ContactsScreen(
 
     val listReportOfBankAccountViewModel = hiltViewModel<ListBlacklistBankAccountViewModel>()
     val reportedBankAccountPaginated = listReportOfBankAccountViewModel.reportedBankAccountPaginated.collectAsLazyPagingItems()
+    val reportUiModel by listReportOfBankAccountViewModel.uiModel.collectAsState()
 
     // Permission launcher để yêu cầu quyền danh bạ
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -242,7 +243,7 @@ fun ContactsScreen(
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
-                    value = state.searchQuery,
+                    value = if (selectedSeg == Seg.REPORTED_BANK_ACCOUNT) reportUiModel.queryString else state.searchQuery,
                     onValueChange = { query ->
                         when (selectedSeg) {
                             Seg.REPORTED_BANK_ACCOUNT ->{

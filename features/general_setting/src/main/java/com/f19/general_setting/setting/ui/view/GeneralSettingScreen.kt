@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.f19.call.extensions.isDefaultDialer
 import com.f19.common.utils.PhoneUtil
 
 private enum class SheetType { Logout, Delete }
@@ -161,6 +162,76 @@ fun GeneralSettingScreen(
                     .weight(1f),
             ) {
                 item {
+
+                    if (!context.isDefaultDialer()) {
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 20.dp)
+                                .border(
+                                    width = 2.dp,
+                                    color = Color(0xFFF68511),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(
+                                    vertical = 20.dp,
+                                    horizontal = 20.dp
+                                )
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_default_dialer),
+                                        contentDescription = "Search",
+                                        tint = Color.Unspecified,
+                                    )
+                                    Spacer(modifier = Modifier.size(10.dp))
+                                    Text(
+                                        text = "Đặt VLO làm ứng dụng gọi mặc định",
+                                        style = TextStyle(
+                                            fontSize = 14.sp,
+                                            lineHeight = 22.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(600),
+                                            color = Color(0xFF000000),
+
+                                            )
+                                    )
+                                }
+                                Spacer(modifier = Modifier.size(10.dp))
+                                Text(
+                                    text = "Cho phép bạn thực hiện các cuộc gọi ngay trên ứng dụng VLO.",
+                                    style = TextStyle(
+                                        fontSize = 12.sp,
+                                        lineHeight = 18.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xE56B6B6B),
+
+                                        )
+                                )
+                                Box(
+                                    Modifier
+                                        .width(108.dp)
+                                        .height(32.dp)
+                                        .background(color = Color(0xFF24A85D), shape = RoundedCornerShape(size = 27.dp))
+                                ){
+                                    Text(
+                                        text = "Cấp quyền",
+                                        style = TextStyle(
+                                            fontSize = 14.sp,
+                                            lineHeight = 22.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(500),
+                                            color = Color(0xFFFFFFFF),
+                                            ),
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.size(16.dp))
+                    }
+
                     Box(
                         modifier = Modifier
                             .clickable {

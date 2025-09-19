@@ -15,7 +15,7 @@ import retrofit2.http.Query
 interface BankReportApi {
     @GET("v1/bank-account")
     suspend fun listReportedBankAccountPaginated(
-        @Query("account_number") accountNumber: String?,
+        @Query("keyword") keyword: String?,
         @Query("page") page: Int?,
         @Query("pageSize") size: Int?,
     ): Resource<ListReportedBankAccountResponseDTO>

@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface BankReportRepository {
     fun listReportedBankAccountPaginated(
-        accountNumber: String? = null,
+        keyWord: String? = null,
     ): Flow<PagingData<ReportedBankAccountDomainEntity>>
 
     suspend fun reportBankAccount(accountNumber: String, accountName: String, bankId: String, description: String): Resource<Unit>

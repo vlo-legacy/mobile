@@ -19,7 +19,7 @@ class ReportedBankAccountPagingSource(
         val size = params.loadSize
 
         val response = remoteDataSource.listReportedBankAccountPaginated(
-            accountNumber = accountNumber.takeIf { it.isNullOrBlank().not() },
+            keyword = accountNumber.takeIf { it.isNullOrBlank().not() },
             page = start,
             size = size
         ).map { it.toDomainEntity() }
