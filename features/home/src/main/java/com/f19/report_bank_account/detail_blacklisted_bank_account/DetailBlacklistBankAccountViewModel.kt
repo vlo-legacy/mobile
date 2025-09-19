@@ -16,10 +16,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-@HiltViewModel(assistedFactory = DetailBlacklistBankAccount.DetailBlacklistBankAccountFactory::class)
-class DetailBlacklistBankAccount @AssistedInject constructor(
-    @Assisted("accountNumber") private val accountNumber: String,
-    @Assisted("bankId") private val bankId: String,
+@HiltViewModel(assistedFactory = DetailBlacklistBankAccountViewModel.DetailBlacklistBankAccountViewModelFactory::class)
+class DetailBlacklistBankAccountViewModel @AssistedInject constructor(
+    @Assisted(DetailBlacklistBankAccountViewModelFactory.ACCOUNT_NUMBER_ASSISTED) private val accountNumber: String,
+    @Assisted(DetailBlacklistBankAccountViewModelFactory.BANK_ID_ASSISTED) private val bankId: String,
+    @Assisted(DetailBlacklistBankAccountViewModelFactory.BANK_CODE_ASSISTED) private val bankCode: String,
     private val repository: BankReportRepository,
 ) : ViewModel() {
     private val _reportCountState = MutableStateFlow<Resource<CountBankAccountReportDomainEntity>>(Resource.idle())
@@ -38,7 +39,8 @@ class DetailBlacklistBankAccount @AssistedInject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             _reportCountState.value = repository.getTotalReportedBankAccountCount(
                 accountNumber = accountNumber,
-                bankId = bankId
+                bankId = bankId,
+                bankCode = bankCode
             )
         }
     }
@@ -48,16 +50,24 @@ class DetailBlacklistBankAccount @AssistedInject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             _bankAccountDetailState.value = repository.getReportedBankAccountDetail(
                 accountNumber = accountNumber,
-                bankId = bankId
+                bankId = bankId,
+                bankCode = bankCode
             )
         }
     }
 
     @AssistedFactory
-    interface DetailBlacklistBankAccountFactory {
+    interface DetailBlacklistBankAccountViewModelFactory {
         fun create(
-            @Assisted("accountNumber") accountNumber: String,
-            @Assisted("bankId") bankId: String
-        ): DetailBlacklistBankAccount
+            @Assisted(ACCOUNT_NUMBER_ASSISTED) accountNumber: String,
+            @Assisted(BANK_ID_ASSISTED) bankId: String,
+            @Assisted(BANK_CODE_ASSISTED) bankCode: String,
+        ): DetailBlacklistBankAccountViewModel
+
+        companion object{
+            const val ACCOUNT_NUMBER_ASSISTED = "accountNumber"
+            const val BANK_ID_ASSISTED = "bankId"
+            const val BANK_CODE_ASSISTED = "bankCode"
+        }
     }
 }

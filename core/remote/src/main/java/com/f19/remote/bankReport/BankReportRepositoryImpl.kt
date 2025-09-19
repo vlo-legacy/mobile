@@ -47,9 +47,11 @@ class BankReportRepositoryImpl @Inject constructor(
     override suspend fun getTotalReportedBankAccountCount(
         accountNumber: String,
         bankId: String,
+        bankCode: String,
     ) = bankReportApi.getTotalReportedBankAccountCount(
         accountNumber = accountNumber,
-        bankId = bankId,
+        bankId = bankId.takeIf { it.isNotBlank() },
+        bankCode = bankCode.takeIf { it.isNotBlank() }
     ).map { it.toDomainEntity() }
 
     override fun listReportByBankIdPaginated(
@@ -73,8 +75,10 @@ class BankReportRepositoryImpl @Inject constructor(
     override suspend fun getReportedBankAccountDetail(
         accountNumber: String,
         bankId: String,
+        bankCode: String,
     ): Resource<ReportedBankAccountDomainEntity> = bankReportApi.getReportedBankAccountDetail(
         accountNumber = accountNumber,
-        bankId = bankId
+        bankId = bankId.takeIf { it.isNotBlank() },
+        bankCode = bankCode.takeIf { it.isNotBlank() }
     ).map { it.toDomainEntity() }
 }

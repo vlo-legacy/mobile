@@ -92,7 +92,7 @@ fun SearchStkScreen(
                         ) {
                             items(state.bankAccountHistories) { searchBankAccount ->
                                 StkCardHistory(
-                                    onDetail = { detailInfo -> onDetail(detailInfo) },
+                                    onDetail = onDetail,
                                     bankAccount = searchBankAccount
                                 )
                             }
