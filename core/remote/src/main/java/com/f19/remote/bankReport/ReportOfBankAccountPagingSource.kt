@@ -33,7 +33,7 @@ class ReportOfBankAccountPagingSource(
                 nextKey = if (response.data.content.isEmpty()) null else start + 1
             )
         } else {
-            LoadResult.Error(Exception(response.error))
+            LoadResult.Error(Exception(response.errorOrNull))
         }
     }
 }

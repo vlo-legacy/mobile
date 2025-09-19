@@ -1,15 +1,21 @@
 package com.f19.contacts.ui.view
 
+//import coil.ImageLoader
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,19 +23,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
@@ -44,10 +56,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -55,29 +70,33 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import androidx.paging.LoadState
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
+import coil.compose.AsyncImage
 import com.f19.call.model.Events
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.contacts.ui.state.Seg
 import com.f19.contacts.ui.view.components.AlphabetSidebar
-import com.f19.contacts.ui.view.components.BlockedContactCard
 import com.f19.contacts.ui.view.components.ContactCard
 import com.f19.contacts.ui.viewmodel.ContactsScreenViewModel
 import com.f19.designsystem.components.badge.NumberBadge
+import com.f19.designsystem.components.rememberDerivedState
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
+import com.f19.model.response.ReportedBankAccountDomainEntity
 import com.f19.phone.ui.view.component.ConfirmBlockDialog
 import com.f19.phone.ui.view.component.UnBlockDialog
 import com.f19.phone.ui.view.component.blocked_contacts.BlockContactCard
-//import coil.ImageLoader
+import com.f19.report_bank_account.list_blacklist_bank_account.ListBlacklistBankAccountViewModel
 import com.f19.resource.R
-import com.f19.search_screen.ui.event.SearchScreenEvent
 import fzPoppins
 import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import com.f19.designsystem.extensions.outsideClickHideKeyboard
+import com.f19.l10n.R as L10nR
 
 @Composable
 fun ContactsScreen(
@@ -85,12 +104,16 @@ fun ContactsScreen(
     viewModel: ContactsScreenViewModel,
     snackbarViewModel: AppSnackbarViewModel
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     val selectedSeg = state.segFilter
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
     var showConfirmDialog by remember { mutableStateOf(false) }
     var showUnBlocDialog by remember { mutableStateOf(false) }
+
+    val listReportOfBankAccountViewModel = hiltViewModel<ListBlacklistBankAccountViewModel>()
+    val reportedBankAccountPaginated = listReportOfBankAccountViewModel.reportedBankAccountPaginated.collectAsLazyPagingItems()
 
     // Permission launcher để yêu cầu quyền danh bạ
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -102,6 +125,17 @@ fun ContactsScreen(
         if (hasReadContacts && hasWriteContacts) {
             // Gọi function để khởi tạo khi có quyền danh bạ
             viewModel.initWhenHasContactsPermissions()
+        }
+    }
+
+    val chipLazyListState = rememberLazyListState()
+
+    LaunchedEffect(selectedSeg) {
+        val chipItems = listOf(Seg.MY_CONTACT, Seg.BLOCK_CONTACT, Seg.REPORTED_BANK_ACCOUNT)
+        val selectedIndex = chipItems.indexOf(selectedSeg)
+
+        if (selectedIndex >= 0) {
+            chipLazyListState.animateScrollToItem(selectedIndex)
         }
     }
 
@@ -169,8 +203,14 @@ fun ContactsScreen(
                 onClick = {
                     when (selectedSeg) {
                         Seg.BLOCK_CONTACT -> navController.navigate(Destination.BlockPhoneVlo.path)
-                        Seg.MY_CONTACT -> navController.navigate(Destination.AddContact.withArgs("","false")
+                        Seg.MY_CONTACT -> navController.navigate(
+                            Destination.AddContact.withArgs(
+                                "",
+                                "false"
+                            )
                         )
+
+                        Seg.REPORTED_BANK_ACCOUNT -> navController.navigate(Destination.AddBlacklistBankAccountScreen)
                     }
 
                 },
@@ -180,15 +220,24 @@ fun ContactsScreen(
                 elevation = FloatingActionButtonDefaults.elevation()
             ) {
                 Icon(
-                    painter = painterResource(id = R.drawable.ic_add_contact_white),
-                    contentDescription = "Clear",
+                    painter = when (selectedSeg) {
+                        Seg.REPORTED_BANK_ACCOUNT -> painterResource(id = R.drawable.ic_plus)
+                        else -> {
+                            painterResource(id = R.drawable.ic_add_contact_white)
+                        }
+                    },
+                    contentDescription = "",
                     tint = Color.White,
                 )
             }
         }
     ) { padding ->
         val keyboardController = LocalSoftwareKeyboardController.current
-        Box(modifier = Modifier.fillMaxSize().outsideClickHideKeyboard()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .outsideClickHideKeyboard()
+        ) {
             Column(
                 Modifier
                     .fillMaxSize()
@@ -198,13 +247,22 @@ fun ContactsScreen(
                 OutlinedTextField(
                     value = state.searchQuery,
                     onValueChange = { query ->
-                        viewModel.onSearchQueryChange(query)
+                        when (selectedSeg) {
+                            Seg.REPORTED_BANK_ACCOUNT ->{
+                                listReportOfBankAccountViewModel.onSearchQueryChange(query)
+                            }
+                            else->{
+                               viewModel.onSearchQueryChange(query)
+                           }
+                        }
+
                     },
                     singleLine = true,
-                    placeholder = {              // <-- đây là hint text
+                    placeholder = {
                         Text(
                             maxLines = 1,
-                            text = "Tìm kiếm tên, số điện thoại",
+                            text = if(selectedSeg == Seg.REPORTED_BANK_ACCOUNT) stringResource(id = L10nR.string.contactScreen_searchBank_textHint)
+                            else stringResource(id = L10nR.string.contactScreen_searchContact_textHint),
                             overflow = TextOverflow.Ellipsis,
                             style = TextStyle(
                                 fontSize = 16.sp,
@@ -221,7 +279,6 @@ fun ContactsScreen(
                     ),
                     keyboardActions = KeyboardActions(
                         onSearch = {
-                            // Ẩn bàn phím khi bấm tìm kiếm
                             keyboardController?.hide()
                             viewModel.onSearchSubmit()
                         }
@@ -252,22 +309,27 @@ fun ContactsScreen(
                         unfocusedBorderColor = Color(0x0A000000),
                     )
                 )
-                Row(
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
-                        .horizontalScroll(rememberScrollState()),
+                LazyRow(
+                    state = chipLazyListState,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    listOf(
-                        Seg.MY_CONTACT to Pair(
-                            if (state.searchQuery.isEmpty()) state.allContacts.size else state.filteredContacts.size,
-                            "Liên hệ đã lưu"
-                        ),
-                        Seg.BLOCK_CONTACT to Pair(
-                            if (state.searchQuery.isEmpty()) state.blockContactsVlo.size else state.filteredBlockContacts.size,
-                            "Danh sách đen"
-                        ),
-                    ).forEach { (seg, pair) ->
+                    itemsIndexed(
+                        listOf(
+                            Seg.MY_CONTACT to Pair(
+                                if (state.searchQuery.isEmpty()) state.allContacts.size else state.filteredContacts.size,
+                                context.getString(L10nR.string.contactScreen_filterCriteria_contact)
+                            ),
+                            Seg.BLOCK_CONTACT to Pair(
+                                if (state.searchQuery.isEmpty()) state.blockContactsVlo.size else state.filteredBlockContacts.size,
+                                context.getString(L10nR.string.contactScreen_filterCriteria_blockedContact)
+                            ),
+                            Seg.REPORTED_BANK_ACCOUNT to Pair(
+                                reportedBankAccountPaginated.itemCount,
+                                context.getString(L10nR.string.contactScreen_filterCriteria_reportedBankAccount)
+                            ),
+                        )
+                    ) { index, (seg, pair) ->
                         val (number, label) = pair
                         val isSelected = seg == selectedSeg
 
@@ -286,17 +348,14 @@ fun ContactsScreen(
                                             fontFamily = fzPoppins,
                                             fontWeight = FontWeight(400),
                                             color = if (isSelected) Color(0xFFFFFFFF) else Color.Black,
-
-                                            )
+                                        )
                                     )
                                     NumberBadge(
                                         number = number,
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight(500),
                                         contentColor = Color(0xFFFFFFFF),
-                                        backgroundColor = if (isSelected) Color(0xFF6BC090) else Color(
-                                            0xFFE23744
-                                        ),
+                                        backgroundColor = if (isSelected) Color(0xFF6BC090) else Color(0xFFE23744),
                                     )
                                 }
                             },
@@ -340,7 +399,7 @@ fun ContactsScreen(
                                 if (state.searchQuery.isNotEmpty()) {
                                     // Hiển thị khi không có kết quả tìm kiếm
                                     Text(
-                                        text = "Không tìm thấy kết quả nào",
+                                        text = stringResource(id = L10nR.string.contactScreen_searchResult_emptyTitle),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = 24.dp),
@@ -354,7 +413,7 @@ fun ContactsScreen(
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
-                                        text = "Thử tìm kiếm với từ khóa khác",
+                                        text = stringResource(id = L10nR.string.contactScreen_searchResult_emptySubtitle),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = 24.dp),
@@ -374,7 +433,7 @@ fun ContactsScreen(
                                     )
                                     Spacer(modifier = Modifier.height(40.dp))
                                     Text(
-                                        text = "Bạn chưa chặn số điện thoại nào",
+                                        text = stringResource(id = L10nR.string.contactScreen_blockedContactFilter_emptyStateTitle),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = 24.dp),
@@ -387,7 +446,7 @@ fun ContactsScreen(
                                         )
                                     )
                                     Text(
-                                        text = "Bắt đầu trải nghiệm chặn ai đó trên VLO",
+                                        text = stringResource(id = L10nR.string.contactScreen_blockedContactFilter_emptyStateSubtitle),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(horizontal = 24.dp),
@@ -413,7 +472,7 @@ fun ContactsScreen(
                                     )
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
-                                        text = "Thêm vào mục chặn",
+                                        text = stringResource(id = L10nR.string.contactScreen_blockedContactButton),
                                         style = TextStyle(
                                             fontSize = 14.sp,
                                             fontFamily = fzPoppins,
@@ -431,17 +490,9 @@ fun ContactsScreen(
 
                     Seg.MY_CONTACT -> {
 
-                        if(viewModel.hasContactsPermissions()){
+                        if (viewModel.hasContactsPermissions()) {
                             val displayContacts =
                                 if (state.searchQuery.isEmpty()) state.allContacts else state.filteredContacts
-                            val groupedContacts = displayContacts
-                                .filter { contact ->
-                                    contact.phoneNumbers.any { it.value.isNotBlank() }
-                                }
-                                .groupBy { contact ->
-                                    contact.name.firstOrNull()?.uppercaseChar() ?: '#'
-                                }
-                                .toSortedMap()
                             if (displayContacts.isNotEmpty()) {
                                 LazyColumn(
                                     state = listState,
@@ -481,7 +532,8 @@ fun ContactsScreen(
                                                 {
                                                     navController.navigate(
                                                         Destination.ViewProfile.withArgs(
-                                                            contact.phoneNumbers[0].value,contact.contactId.toString(),
+                                                            contact.phoneNumbers[0].value,
+                                                            contact.contactId.toString(),
                                                             "false"
                                                         )
                                                     )
@@ -506,7 +558,7 @@ fun ContactsScreen(
                                         )
                                         Spacer(modifier = Modifier.height(40.dp))
                                         Text(
-                                            text = "Không tìm thấy kết quả nào",
+                                            text = stringResource(id = L10nR.string.contactScreen_searchResult_emptyTitle ),
                                             style = TextStyle(
                                                 fontSize = 18.sp,
                                                 fontFamily = fzPoppins,
@@ -517,7 +569,7 @@ fun ContactsScreen(
                                         )
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Text(
-                                            text = "Thử tìm kiếm với từ khóa khác",
+                                            text = stringResource(id = L10nR.string.contactScreen_searchResult_emptySubtitle ),
                                             style = TextStyle(
                                                 fontSize = 14.sp,
                                                 fontFamily = fzPoppins,
@@ -529,7 +581,7 @@ fun ContactsScreen(
                                     }
                                 }
                             }
-                        }else{
+                        } else {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 modifier = Modifier
@@ -542,7 +594,7 @@ fun ContactsScreen(
                                 )
                                 Spacer(modifier = Modifier.height(40.dp))
                                 Text(
-                                    text = "Không thể truy cập danh bạ của bạn",
+                                    text = stringResource(id = L10nR.string.contactScreen_noContactPermissionTitle),
                                     style = TextStyle(
                                         fontSize = 18.sp,
                                         fontFamily = fzPoppins,
@@ -553,7 +605,7 @@ fun ContactsScreen(
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = "Yêu cầu quyền truy cập",
+                                    text = stringResource(id = L10nR.string.contactScreen_requestContactPermissionButton),
                                     modifier = Modifier.clickable {
                                         // Yêu cầu quyền READ_CONTACTS và WRITE_CONTACTS
                                         val permissions = arrayOf(
@@ -574,9 +626,37 @@ fun ContactsScreen(
                             }
                         }
                     }
+
+                    Seg.REPORTED_BANK_ACCOUNT -> {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(vertical = 4.dp),
+                            state = listState
+                        ) {
+                            if (reportedBankAccountPaginated.itemCount == 0 && reportedBankAccountPaginated.loadState.refresh !is LoadState.Loading) {
+                                item {
+                                    EmptyReportedBankAccountBackground()
+                                }
+                            } else {
+                                items(
+                                    count = reportedBankAccountPaginated.itemCount,
+                                    key = reportedBankAccountPaginated.itemKey { it.id }
+                                ) { index ->
+                                    val shouldShowDivider = rememberDerivedState(index) {
+                                        reportedBankAccountPaginated.itemCount > 1 && index != 0
+                                    }
+                                    reportedBankAccountPaginated[index]?.let { bankAccount ->
+                                        BankAccountItem(
+                                            bankAccount = bankAccount,
+                                            shouldShowDivider = shouldShowDivider.value,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
-            // Chỉ hiển thị AlphabetSidebar khi ở tab MY_CONTACT và không tìm kiếm
             if (selectedSeg == Seg.MY_CONTACT && state.searchQuery.isEmpty()) {
                 AlphabetSidebar(
                     modifier = Modifier
@@ -590,6 +670,150 @@ fun ContactsScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun EmptyReportedBankAccountBackground() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fillMaxHeight(),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.empty_blacklist),
+                contentDescription = "",
+                modifier = Modifier
+                    .height(187.dp)
+                    .width(234.dp)
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(id = L10nR.string.contactScreen_reportBankFilter_emptyStateTitle),
+                style = TextStyle(
+                    fontSize = 18.75.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(600),
+                    color = Color(0xFF4A4A4A),
+                    textAlign = TextAlign.Center,
+                )
+            )
+            Text(
+                text = stringResource(id = L10nR.string.contactScreen_reportBankFilter_emptyStateSubtitle),
+                style = TextStyle(
+                    fontSize = 14.sp,
+                    fontFamily = fzPoppins,
+                    fontWeight = FontWeight(400),
+                    color = Color(0xFF9E9E9E),
+                    textAlign = TextAlign.Center
+                ),
+                modifier = Modifier.padding(horizontal = 32.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun BankAccountItem(
+    bankAccount: ReportedBankAccountDomainEntity,
+    shouldShowDivider: Boolean
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = 0.dp
+        ),
+        shape = RectangleShape
+    ) {
+        if (shouldShowDivider)
+            HorizontalDivider(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+            )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier.size(56.dp)
+            ) {
+                AsyncImage(
+                    model = bankAccount.bankImageUrl,
+                    contentDescription = "",
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                        .border(
+                            1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                            shape = CircleShape
+                        )
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Column(
+                modifier = Modifier.weight(0.7f)
+            ) {
+                Text(
+                    text = bankAccount.accountName,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    lineHeight = 24.sp,
+                    color = Color(0xCC000000),
+                    fontFamily = fzPoppins,
+                    maxLines = 1,
+                    )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Text(
+                    text = "${bankAccount.bankCode} · ${bankAccount.accountNumber}",
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    fontFamily = fzPoppins,
+                    color = Color(0x66000000)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
+            Box(
+                modifier = Modifier
+                    .run {
+                        if (bankAccount.verified) {
+                            background(Color(0xFFFFEBEB), RoundedCornerShape(20.dp))
+                        } else {
+                            border(0.5.dp, Color(0xFFCB5D00), RoundedCornerShape(20.dp))
+                        }
+                    }
+                    .padding(horizontal = 6.dp, vertical = 1.dp)
+            ) {
+                Text(
+                    text = stringResource(
+                        id = if (bankAccount.verified) {
+                            L10nR.string.contactScreen_reportBankStatus_approved
+                        } else {
+                            L10nR.string.contactScreen_reportBankStatus_pending
+                        }
+                    ),
+                    color = if (bankAccount.verified) Color(0xFFD50010) else Color(0xFFCB5D00),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight(if (bankAccount.verified) 500 else 400)
+                )
             }
         }
     }
