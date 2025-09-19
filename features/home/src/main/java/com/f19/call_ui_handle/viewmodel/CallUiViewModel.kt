@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getSimInfo
+import com.f19.call.extensions.isDefaultDialer
 import com.f19.call.helpers.CallUtils
 import com.f19.call_ui_handle.state.CallUiHandleState
 import com.f19.call_ui_handle.state.CallUiMode
@@ -45,12 +46,22 @@ class CallUiViewModel @Inject constructor(
     }
 
     // Mode 1: Gọi điện với chọn SIM
-    fun initiateCall(phoneNumber: String) {
-        _uiState.update {
-            it.copy(
-                mode = CallUiMode.CALL_WITH_SIM,
-                phoneNumber = phoneNumber
-            )
+    fun initiateCall(phoneNumber: String, onDismiss: () -> Unit) {
+        if(context.isDefaultDialer()){
+            _uiState.update {
+                it.copy(
+                    mode = CallUiMode.CALL_WITH_SIM,
+                    phoneNumber = phoneNumber
+                )
+            }
+        }else{
+            _uiState.update {
+                it.copy(
+                    mode = CallUiMode.NONE,
+                    phoneNumber = phoneNumber
+                )
+            }
+            onDismiss()
         }
 
         // Xử lý logic gọi điện
@@ -189,78 +200,4 @@ class CallUiViewModel @Inject constructor(
         val defaultSim = context.baseConfig.useMainSIM
         return defaultSim != null && defaultSim.isNotEmpty()
     }
-
-//    fun setPhoneNumber(phone: String) {
-//        _uiState.update { it.copy(phoneNumber = phone,) }
-//        callHandle(number = phone)
-//    }
-//
-//    fun showSetDefaultSim(showSetDefaultSim: Boolean) {
-//        _uiState.update { it.copy(showSetDefaultSim = showSetDefaultSim,) }
-//    }
-//
-//    fun callHandle(number: String) {
-//        CallUtils.handleCall(
-//            context = context,
-//            number = number,
-//            onShowSimSelection = { simAccounts, phoneNumber ->
-//                _uiState.update { it.copy(simAccounts = simAccounts) }
-//                _uiState.update {
-//                    it.copy(
-//                        showSelectSim = true,
-//                    )
-//                }
-//            },
-//            defaultSimIndex = context.baseConfig.useMainSIM
-//        )
-//    }
-//
-//    fun onDialogShowSelectSimDismiss() {
-//        _uiState.update { it.copy(showSelectSim = false) }
-//    }
-//
-//    fun onDialogShowSetDefaultSimDismiss() {
-//        _uiState.update { it.copy(showSetDefaultSim = false) }
-//    }
-//
-//    fun onSimChosen(simIndex: Int, setDefault: Boolean, pendingNumber: String) {
-//        CallUtils.onSimChosen(
-//            context = context,
-//            simIndex = simIndex,
-//            setDefault = setDefault,
-//            pendingNumber = pendingNumber,
-//            onSaveDefault = { simIndexString ->
-//                context.baseConfig.useMainSIM = simIndexString
-//            },
-//            onDismiss = { onDialogShowSelectSimDismiss() }
-//        )
-//    }
-//
-//    fun setDefaultSim(simIndex: Int) {
-//        // Cài đặt sim mặc định mà không cần gọi điện
-//        context.baseConfig.useMainSIM = simIndex.toString()
-//        onDialogShowSelectSimDismiss()
-//    }
-//
-//    fun getCurrentDefaultSimIndex(): Int {
-//        val defaultSim = context.baseConfig.useMainSIM
-//        return defaultSim?.toIntOrNull() ?: 0
-//    }
-//
-//    fun showDefaultSimSelection() {
-//        // Kiểm tra xem có nhiều SIM không
-//        if (context.areMultipleSIMsAvailable()) {
-//            // Luôn hiển thị dialog để user có thể chọn sim mặc định
-//            val simAccounts = context.getSimInfo().sortedBy { it.id }
-//            _uiState.update { it.copy(simAccounts = simAccounts) }
-//            _uiState.update {
-//                it.copy(
-//                    showSelectSim = true,
-//                )
-//            }
-//        } else {
-//            // Chỉ có 1 SIM, tự động đặt làm mặc định
-//            context.baseConfig.useMainSIM = "0" // SIM1
-//        }
-//    }
 }

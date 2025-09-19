@@ -514,18 +514,6 @@ class PhoneScreenViewModel @Inject constructor(
         )
     }
 
-//    fun listContactToItemData(): List<ItemData> {
-//        return _uiState.value.favoriteCalls.mapIndexed { index, contact ->
-//            ItemData(
-//                title = contact.name,
-//                key = "id${contact.id}",
-//                photoUri = contact.photoUri ?: "",
-//                isLocked = false,
-//                phoneNum = contact.phoneNumbers
-//            )
-//        }
-//    }
-
     fun callHandle(number: String) {
         _uiState.update {
             it.copy(

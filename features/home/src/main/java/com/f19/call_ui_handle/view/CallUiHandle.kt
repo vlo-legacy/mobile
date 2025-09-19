@@ -33,7 +33,6 @@ fun CallUiHandle(
 
     LaunchedEffect(phoneNumber) {
         if (phoneNumber.isNotEmpty() && !showSetDefaultSim) {
-            // Kiểm tra số lượng SIM để quyết định logic xử lý
             if (state.simAccounts.size < 2) {
                 // Máy chỉ có 1 SIM hoặc không có SIM nào
                 viewModel.mainSimCall(phoneNumber, onDismiss)
@@ -44,7 +43,7 @@ fun CallUiHandle(
                     viewModel.callWithDefaultSim(phoneNumber, onDismiss)
                 } else {
                     // Chưa có SIM mặc định, hiển thị dialog chọn SIM
-                    viewModel.initiateCall(phoneNumber)
+                    viewModel.initiateCall(phoneNumber, onDismiss)
                 }
             }
         }
@@ -99,58 +98,3 @@ fun CallUiHandle(
         }
     }
 }
-
-
-//@OptIn(ExperimentalMaterial3Api::class)
-//@Composable
-//fun CallUiHandle(
-//    viewModel: CallUiViewModel = hiltViewModel(),
-//    phoneNumber: String = "",
-//    onDismiss: (() -> Unit),
-//    showSetDefaultSim: Boolean =false
-//) {
-//    val state by viewModel.state.collectAsState()
-//    LaunchedEffect(phoneNumber) {
-//        if (phoneNumber.isNotEmpty()) {
-//            viewModel.setPhoneNumber(phoneNumber)
-//        }
-//    }
-//    LaunchedEffect(showSetDefaultSim) {
-//        viewModel.showSetDefaultSim(showSetDefaultSim)
-//    }
-//    if (state.showSelectSim == true) {
-//        SimSelectionDialog(
-//            simAccounts = state.simAccounts,
-//            phoneNumber = phoneNumber,
-//            currentDefaultSim = viewModel.getCurrentDefaultSimIndex(),
-//            onDismiss = {
-//                viewModel.onDialogShowSelectSimDismiss()
-//                onDismiss()
-//            },
-//            onConfirm = { sim, setDefault ->
-//                viewModel.onSimChosen(sim, setDefault, phoneNumber)
-//                onDismiss()
-//            },
-//            onSetDefaultOnly = if (phoneNumber.isEmpty()) { simIndex ->
-//                viewModel.setDefaultSim(simIndex)
-//                onDismiss()
-//            } else null,
-//        )
-//    }
-//
-//    if(state.showSetDefaultSim==true){
-//        SetDefaultSim(
-//            simAccounts = state.simAccounts,
-//            phoneNumber = phoneNumber,
-//            currentDefaultSim = viewModel.getCurrentDefaultSimIndex(),
-//            onDismiss = {
-//                viewModel.onDialogShowSetDefaultSimDismiss()
-//                onDismiss?.invoke()
-//            },
-//            onSetDefaultOnly ={ simIndex ->
-//                viewModel.setDefaultSim(simIndex)
-//                onDismiss?.invoke()
-//            },
-//        )
-//    }
-//}
