@@ -725,7 +725,7 @@ fun ViewProfileScreen(
                                             color = Color(0x0D000000)
                                         )
                                         Spacer(Modifier.height(20.dp))
-                                        Row(
+                                        if(!state.isInContacts)Row(
                                             modifier = Modifier
                                                 .padding(horizontal = 20.dp)
                                                 .fillMaxWidth()

@@ -240,7 +240,7 @@ fun EditContactScreen(
                 ){
                     item {
                         TopBar(
-                            showSave = state.phoneNumber.isNotEmpty() && state.firstName.isNotEmpty(),
+                            showSave = state.phoneNumber.isNotEmpty(),
                             onBackClick = {
                                 navController.navigateUp()
                             },
@@ -274,9 +274,9 @@ fun EditContactScreen(
                             InputField(
                                 label = "Tên",
                                 value = state.firstName,
-                                error = state.firstNameError,
+//                                error = state.firstNameError,
                                 onValueChange = { viewModel.handleEvent(EditContactScreenEvent.UpdateFirstName(it)) },
-                                isRequired = true,
+                                isRequired = false,
                                 placeholderText = "Nhập tên"
                             )
 
@@ -328,102 +328,6 @@ fun EditContactScreen(
                         }
                     }
                 }
-//                Column(
-//                    modifier = Modifier
-//                        .padding(padding)
-//                        .fillMaxSize().outsideClickHideKeyboard()
-//                        .background(Color.White)
-//                ) {
-//                    // Top Bar
-//                    TopBar(
-//                        showSave = state.phoneNumber.isNotEmpty()&&state.firstName.isNotEmpty()&&state.lastName.isNotEmpty(),
-//                        onBackClick = {
-//                            navController.navigateUp()
-//                        },
-//                        onSaveClick = {
-//                            // Check permission before saving
-//                            when (PackageManager.PERMISSION_GRANTED) {
-//                                ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) -> {
-//                                    viewModel.handleEvent(AddContactScreenEvent.SaveContact)
-//                                }
-//                                else -> {
-//                                    permissionLauncher.launch(arrayOf(Manifest.permission.WRITE_CONTACTS))
-//                                }
-//                            }
-//                        }
-//                    )
-//
-//                    // Profile Picture Section
-//                    ProfilePictureSection(
-//                        profileImageUri = state.profileImageUri,
-//                        onImagePickerClick = {
-//                            viewModel.handleEvent(AddContactScreenEvent.ShowImagePickerBottomSheet)
-//                        }
-//                    )
-//                    Column(
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(horizontal = 20.dp),
-//                        verticalArrangement = Arrangement.spacedBy(24.dp)
-//                    ) {
-//                        // First Name Field
-//                        InputField(
-//                            label = "Tên",
-//                            value = state.firstName,
-//                            error = state.firstNameError,
-//                            onValueChange = { viewModel.handleEvent(AddContactScreenEvent.UpdateFirstName(it)) },
-//                            isRequired = true,
-//                            placeholderText = "Nhập tên"
-//                        )
-//
-//                        // Last Name Field
-//                        InputField(
-//                            label = "Họ",
-//                            value = state.lastName,
-//                            onValueChange = { viewModel.handleEvent(AddContactScreenEvent.UpdateLastName(it)) },
-//                            isRequired = false,
-//                            placeholderText = "Nhập họ"
-//                        )
-//
-//                        Row(
-//                            verticalAlignment = Alignment.CenterVertically
-//                        ) {
-//                            Text(
-//                                text = "Số điện thoại",
-//                                style = TextStyle(
-//                                    fontSize = 16.sp,
-//                                    lineHeight = 24.sp,
-//                                    fontFamily = fzPoppins,
-//                                    fontWeight = FontWeight(400),
-//                                    color = Color(0xFF595959),
-//                                )
-//                            )
-//                            Text(
-//                                text = " *",
-//                                style = TextStyle(
-//                                    fontSize = 16.sp,
-//                                    lineHeight = 24.sp,
-//                                    fontFamily = fzPoppins,
-//                                    fontWeight = FontWeight(400),
-//                                    color = Color(0xFFE23744),
-//                                )
-//                            )
-//                        }
-//
-//                        // TextField phone với country picker
-//                        PhoneNumberTextField(
-//                            phoneNumber = state.phoneNumber,
-//                            countryCode = state.selectedCountryData.code,
-//                            countryFlagRes = state.selectedCountryData.imageUrl,
-//                            onEvent = viewModel::handleEvent,
-//                            showError = showError,
-//                            onShowSheet = {
-//                                scope.launch { sheetState.show() }
-//                            }
-//                        )
-//                    }
-//                    Spacer(modifier = Modifier.height(24.dp))
-//                }
 
                 // Image Picker Bottom Sheet
                 if (state.showImagePickerBottomSheet) {
@@ -654,7 +558,7 @@ fun InputField(
                     color = Color(0xFF595959),
                 )
             )
-            Text(
+            if(isRequired)Text(
                 text = " *",
                 style = TextStyle(
                     fontSize = 16.sp,
@@ -682,24 +586,10 @@ fun InputField(
             singleLine = true,
             shape = RoundedCornerShape(100.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = if (error != null) Color(0xFFE23744) else Color(0xFF24A85D),
-                unfocusedBorderColor = if (error != null) Color(0xFFE23744) else Color(0x0A000000),
+                focusedBorderColor = Color(0xFF24A85D),
+//                unfocusedBorderColor = if (error != null) Color(0xFFE23744) else Color(0x0A000000),
             )
         )
-        
-        // Error message
-        if (error != null) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = error,
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFFE23744)
-                )
-            )
-        }
     }
 }
 

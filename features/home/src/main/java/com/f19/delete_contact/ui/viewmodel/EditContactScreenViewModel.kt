@@ -190,14 +190,6 @@ class EditContactScreenViewModel @Inject constructor(
                 val currentState = _state.value
                 var hasError = false
                 
-                // Validate first name
-                if (currentState.firstName.trim().isBlank()) {
-                    _state.value = currentState.copy(
-                        firstNameError = "Trường này không được để trống"
-                    )
-                    hasError = true
-                }
-                
                 // Validate phone number
                 if (currentState.phoneNumber.trim().isBlank()) {
                     _state.value = currentState.copy(
@@ -244,7 +236,7 @@ class EditContactScreenViewModel @Inject constructor(
                     onFailure = { exception ->
                         _state.value = currentState.copy(
                             isLoading = false,
-                            error = "Không thể cập nhật liên hệ: ${exception.message}"
+                            error = "Không thể cập nhật liên hệ"
                         )
                     }
                 )
