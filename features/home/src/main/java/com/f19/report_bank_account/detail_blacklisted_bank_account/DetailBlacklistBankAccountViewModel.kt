@@ -20,6 +20,7 @@ import javax.inject.Inject
 class DetailBlacklistBankAccountViewModel @AssistedInject constructor(
     @Assisted(DetailBlacklistBankAccountViewModelFactory.ACCOUNT_NUMBER_ASSISTED) private val accountNumber: String,
     @Assisted(DetailBlacklistBankAccountViewModelFactory.BANK_ID_ASSISTED) private val bankId: String,
+    @Assisted(DetailBlacklistBankAccountViewModelFactory.BANK_CODE_ASSISTED) private val bankCode: String,
     private val repository: BankReportRepository,
 ) : ViewModel() {
     private val _reportCountState = MutableStateFlow<Resource<CountBankAccountReportDomainEntity>>(Resource.idle())
@@ -38,7 +39,8 @@ class DetailBlacklistBankAccountViewModel @AssistedInject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             _reportCountState.value = repository.getTotalReportedBankAccountCount(
                 accountNumber = accountNumber,
-                bankId = bankId
+                bankId = bankId,
+                bankCode = bankCode
             )
         }
     }
@@ -48,7 +50,8 @@ class DetailBlacklistBankAccountViewModel @AssistedInject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             _bankAccountDetailState.value = repository.getReportedBankAccountDetail(
                 accountNumber = accountNumber,
-                bankId = bankId
+                bankId = bankId,
+                bankCode = bankCode
             )
         }
     }
@@ -57,12 +60,14 @@ class DetailBlacklistBankAccountViewModel @AssistedInject constructor(
     interface DetailBlacklistBankAccountViewModelFactory {
         fun create(
             @Assisted(ACCOUNT_NUMBER_ASSISTED) accountNumber: String,
-            @Assisted(BANK_ID_ASSISTED) bankId: String
+            @Assisted(BANK_ID_ASSISTED) bankId: String,
+            @Assisted(BANK_CODE_ASSISTED) bankCode: String,
         ): DetailBlacklistBankAccountViewModel
 
         companion object{
             const val ACCOUNT_NUMBER_ASSISTED = "accountNumber"
             const val BANK_ID_ASSISTED = "bankId"
+            const val BANK_CODE_ASSISTED = "bankCode"
         }
     }
 }

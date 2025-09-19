@@ -140,7 +140,7 @@ fun NavGraph(
             addContact(navController = navHostController)
             reportPhoneLog(navController = navHostController)
             contactToFavourite(navController = navHostController, snackbarViewModel = snackbarViewModel)
-            searchBankAccountDetail(navController = navHostController, snackbarViewModel = snackbarViewModel)
+//            searchBankAccountDetail(navController = navHostController, snackbarViewModel = snackbarViewModel)
             searchBusinessTaxIdentificationDetail(navController = navHostController, snackbarViewModel = snackbarViewModel)
             searchHotlineDetail(navController = navHostController, snackbarViewModel = snackbarViewModel)
             searchPersonalTaxIdentificationDetail(navController = navHostController, snackbarViewModel = snackbarViewModel)
@@ -194,6 +194,7 @@ fun NavGraph(
 
             BankAccountDetailScreen(
                 bankId = args.bankId,
+                bankCode = args.bankCode,
                 accountNumber = args.accountNumber,
                 onClickBack = navHostController::navigateUp,
                 onClickListReport = { reportedBankAccountDomainEntity ->

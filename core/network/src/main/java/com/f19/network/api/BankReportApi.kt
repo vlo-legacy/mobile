@@ -26,7 +26,8 @@ interface BankReportApi {
     @GET("v1/bank-account/count")
     suspend fun getTotalReportedBankAccountCount(
         @Query("accountNumber") accountNumber: String,
-        @Query("bankId") bankId: String,
+        @Query("bankId") bankId: String?,
+        @Query("bankCode") bankCode: String?,
     ): Resource<GetBankAccountReportCountResponseDTO>
 
     @GET("v1/bank-account/reports")
@@ -40,6 +41,7 @@ interface BankReportApi {
     @GET("v1/bank-account/{accountNumber}")
     suspend fun getReportedBankAccountDetail(
         @Path("accountNumber") accountNumber: String,
-        @Query("bankId") bankId: String,
+        @Query("bankId") bankId: String?,
+        @Query("bankCode") bankCode: String?,
     ): Resource<GetBlacklistBankAccountDetailResponseDTO>
 }

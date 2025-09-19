@@ -59,6 +59,7 @@ import com.f19.l10n.R as stringR
 @Composable
 fun BankAccountDetailScreen(
     bankId: String,
+    bankCode: String,
     accountNumber: String,
     onClickBack: () -> Unit,
     onClickListReport: (ReportedBankAccountDomainEntity) -> Unit,
@@ -69,7 +70,7 @@ fun BankAccountDetailScreen(
     val viewModel =
         hiltViewModel<DetailBlacklistBankAccountViewModel, DetailBlacklistBankAccountViewModel.DetailBlacklistBankAccountViewModelFactory>(
             creationCallback = { factory ->
-                factory.create(accountNumber = accountNumber, bankId = bankId)
+                factory.create(accountNumber = accountNumber, bankId = bankId, bankCode = bankCode)
             }
         )
 
