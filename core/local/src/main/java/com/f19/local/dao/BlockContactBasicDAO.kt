@@ -8,10 +8,9 @@ import com.f19.local.model.BlockContactEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao
-interface BlockContactDAO {
-
+interface BlockContactBasicDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    fun insert(blockContactEntity: BlockContactEntity)
+    fun insert(blockContactMaxEntity: BlockContactEntity)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAll(blockContactEntities: List<BlockContactEntity>)
@@ -27,7 +26,7 @@ interface BlockContactDAO {
 
     @Query("SELECT * FROM blockContacts WHERE phone IN (:phones)")
     suspend fun getBlockedPhones(phones: List<String>): List<BlockContactEntity>
-    
+
     @Query("SELECT * FROM blockContacts WHERE phone = :phone")
     suspend fun getByPhone(phone: String): BlockContactEntity?
 }

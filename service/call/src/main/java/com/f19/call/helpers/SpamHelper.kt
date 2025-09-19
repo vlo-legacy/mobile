@@ -1,13 +1,14 @@
 package com.f19.call.helpers
 
 import android.content.Context
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import com.f19.call.extensions.apiPhoneCacheDB
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.blockByCountryDB
 import com.f19.call.extensions.blockBySerialDB
+import com.f19.call.extensions.blockContactBasicDB
+import com.f19.call.extensions.blockContactMaxDB
+import com.f19.call.extensions.blockContactOffDB
 import com.f19.call.extensions.contactVloBlockDB
 import com.f19.call.extensions.getRegionAuto
 import com.f19.call.extensions.isPhoneInContacts
@@ -15,7 +16,6 @@ import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.model.SpamResult
 import com.f19.common.utils.HashUtils
 import com.f19.domain.usecase.search.impl.SearchPhoneUseCase
-import com.f19.local.dao.BlockContactDatabase
 import com.f19.local.model.ApiPhoneCacheEntity
 import com.f19.local.model.BlockContactEntity
 import com.f19.local.security.KeyStoreCrypto
@@ -35,24 +35,6 @@ class SpamHelper(
     val context: Context,
     private val searchPhoneUseCase: SearchPhoneUseCase? = null,
 ) {
-
-    /**
-     * Async check spam với callback (existing API)
-     */
-    fun checkSpam(
-        spamPhone: String,
-        spamNotStandardized: String,
-        callback: (SpamResult) -> Unit,
-    ) {
-        ensureBackgroundThread {
-            val result = runBlocking {
-                checkSpamPhoneSync(spamPhone, spamNotStandardized)
-            }
-            Handler(Looper.getMainLooper()).post {
-                callback(result)
-            }
-        }
-    }
 
     /**
      * Sync check spam - nhanh hơn cho call screening
@@ -184,10 +166,10 @@ class SpamHelper(
         }
 
         // 2.3: Kiểm tra trong contactVloBlockDB
-        val isBlockedInVlo = context.contactVloBlockDB.isPhoneBlocked(originalPhone)
+        val isBlockedInVlo = context.contactVloBlockDB.isPhoneBlocked(originalPhone.toStandardPhoneNumber())
         if (isBlockedInVlo) {
             Log.d("SpamHelper", "Số trong danh sách chặn VLO")
-            return TierResult(true, false, "Số trong danh sách chặn VLO", null)
+            return TierResult(true, false, "Số trong danh sách chặn", null)
         }
 
         // 2.4: Kiểm tra quốc gia có bị chặn không
@@ -214,14 +196,10 @@ class SpamHelper(
      * TẦNG 3: Kiểm tra theo status và score
      */
     private suspend fun checkTier3Conditions(blockStatus: String, hashedPhone: String, originalPhone: String): TierResult {
-        // Kiểm tra cả 3 database
-        val offDB = BlockContactDatabase.getInstance(context, "OFF")
-        val basicDB = BlockContactDatabase.getInstance(context, "BASIC")
-        val maximumDB = BlockContactDatabase.getInstance(context, "MAXIMUM")
 
-        val offEntity = offDB.BlockContactDAO().getByPhone(hashedPhone)
-        val basicEntity = basicDB.BlockContactDAO().getByPhone(hashedPhone)
-        val maximumEntity = maximumDB.BlockContactDAO().getByPhone(hashedPhone)
+        val offEntity = context.blockContactOffDB.getByPhone(hashedPhone)
+        val basicEntity = context.blockContactBasicDB.getByPhone(hashedPhone)
+        val maximumEntity = context.blockContactMaxDB.getByPhone(hashedPhone)
 
         // Helper function để tạo BlockContact từ entity
         fun createBlockContact(entity: BlockContactEntity): BlockContact {
@@ -231,6 +209,7 @@ class SpamHelper(
                 spamType = entity.spamType,
                 countryCode = entity.countryCode,
                 score = entity.score,
+                type = entity.type,
                 userId = null
             )
         }
@@ -399,6 +378,7 @@ class SpamHelper(
             spamType = phoneInfo.classification,
             countryCode = "",
             score = phoneInfo.spam_score,
+            type = "",
             userId = phoneInfo.user_id
         )
     }
@@ -477,7 +457,8 @@ class SpamHelper(
             spamType = cachedData.classification,
             countryCode = "",
             score = cachedData.spam_score,
-            userId = cachedData.user_id
+            userId = cachedData.user_id,
+            type = ""
         )
     }
 

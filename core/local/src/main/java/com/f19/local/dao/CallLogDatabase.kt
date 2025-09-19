@@ -27,7 +27,6 @@ abstract class CallLogDatabase : RoomDatabase() {
                 Log.d("CallLogDB", "Creating new database instance")
                 db ?: buildDatabase(context,sharedPreferences).also {
                     db = it
-                    Log.d("CallLogDB", "Database created: ${db?.isOpen}")
                 }
             }
         }

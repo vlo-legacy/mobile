@@ -94,6 +94,8 @@ dependencies {
 
     implementation(libs.sqlcipher.android)
 
+    implementation(libs.kotlinx.coroutines.guava)
+
     // Internal core
     implementation(project(":core:domain"))
     implementation(project(":core:model"))

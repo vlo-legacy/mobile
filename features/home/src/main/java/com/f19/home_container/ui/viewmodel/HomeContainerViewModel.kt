@@ -71,7 +71,7 @@ class HomeContainerViewModel @Inject constructor(
             }
         }
 
-        startBackgroundSpamImport()
+//        startBackgroundSpamImport()
 
         initNotification()
     }

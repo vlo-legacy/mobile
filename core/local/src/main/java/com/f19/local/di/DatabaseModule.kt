@@ -2,13 +2,12 @@ package com.f19.local.di
 
 import android.content.Context
 import android.content.SharedPreferences
-import android.util.Log
-import androidx.room.Room
-import androidx.sqlite.db.SupportSQLiteDatabase
 import com.f19.local.dao.ApiPhoneCacheDatabase
-import com.f19.local.dao.BlockContactDatabase
+import com.f19.local.dao.BlockContactOffDatabase
 import com.f19.local.dao.BlockByCountryDatabase
 import com.f19.local.dao.BlockBySerialDatabase
+import com.f19.local.dao.BlockContactBasicDatabase
+import com.f19.local.dao.BlockContactMaxDatabase
 import com.f19.local.dao.CallLogDatabase
 import com.f19.local.dao.ContactVloBlockDatabase
 import com.f19.local.dao.FavoriteContactDatabase
@@ -63,13 +62,35 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideBlockContactDatabase(
+    fun provideBlockContactOffDatabase(
         @ApplicationContext context: Context,
         sharedPreferences: SharedPreferences
-    ): BlockContactDatabase {
+    ): BlockContactOffDatabase {
         // For DI, we'll use the OFF protection level as default
         // The actual protection level will be determined at runtime through the extension property
-        return BlockContactDatabase.getInstance(context, "OFF")
+        return BlockContactOffDatabase.getInstance(context, sharedPreferences)
+    }
+
+    @Provides
+    @Singleton
+    fun provideBlockContactBasicDatabase(
+        @ApplicationContext context: Context,
+        sharedPreferences: SharedPreferences
+    ): BlockContactBasicDatabase {
+        // For DI, we'll use the OFF protection level as default
+        // The actual protection level will be determined at runtime through the extension property
+        return BlockContactBasicDatabase.getInstance(context, sharedPreferences)
+    }
+
+    @Provides
+    @Singleton
+    fun provideBlockContactMaxDatabase(
+        @ApplicationContext context: Context,
+        sharedPreferences: SharedPreferences
+    ): BlockContactMaxDatabase {
+        // For DI, we'll use the OFF protection level as default
+        // The actual protection level will be determined at runtime through the extension property
+        return BlockContactMaxDatabase.getInstance(context, sharedPreferences)
     }
 
     @Provides

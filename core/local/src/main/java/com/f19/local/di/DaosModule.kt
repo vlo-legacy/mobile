@@ -4,8 +4,12 @@ import com.f19.local.dao.BlockByCountryDAO
 import com.f19.local.dao.BlockByCountryDatabase
 import com.f19.local.dao.BlockBySerialDAO
 import com.f19.local.dao.BlockBySerialDatabase
-import com.f19.local.dao.BlockContactDAO
-import com.f19.local.dao.BlockContactDatabase
+import com.f19.local.dao.BlockContactBasicDAO
+import com.f19.local.dao.BlockContactBasicDatabase
+import com.f19.local.dao.BlockContactMaxDAO
+import com.f19.local.dao.BlockContactMaxDatabase
+import com.f19.local.dao.BlockContactOffDAO
+import com.f19.local.dao.BlockContactOffDatabase
 import com.f19.local.dao.CallLogDao
 import com.f19.local.dao.CallLogDatabase
 import com.f19.local.dao.ContactVloBlockDAO
@@ -33,8 +37,20 @@ object DaosModule {
 
     @Provides
     @Singleton
-    fun provideBlockContactDAO(database: BlockContactDatabase): BlockContactDAO {
-        return database.BlockContactDAO()
+    fun provideBlockContactOffDAO(database: BlockContactOffDatabase): BlockContactOffDAO {
+        return database.BlockContactOffDAO()
+    }
+
+    @Provides
+    @Singleton
+    fun provideBlockContactBasicDAO(database: BlockContactBasicDatabase): BlockContactBasicDAO {
+        return database.BlockContactBasicDAO()
+    }
+
+    @Provides
+    @Singleton
+    fun provideBlockContactMaxDAO(database: BlockContactMaxDatabase): BlockContactMaxDAO {
+        return database.BlockContactMaxDAO()
     }
     
     @Provides

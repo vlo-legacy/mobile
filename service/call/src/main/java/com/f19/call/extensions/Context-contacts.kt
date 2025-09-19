@@ -12,8 +12,8 @@ import com.f19.call.interfaces.GroupsDao
 import com.f19.call.model.contacts.Contact
 import com.f19.call.model.contacts.ContactSource
 import com.f19.call.model.contacts.Organization
-import com.f19.local.dao.BlockContactDAO
-import com.f19.local.dao.BlockContactDatabase
+import com.f19.local.dao.BlockContactOffDAO
+import com.f19.local.dao.BlockContactOffDatabase
 import com.f19.local.dao.BlockByCountryDAO
 import com.f19.local.dao.BlockByCountryDatabase
 import com.f19.local.dao.BlockBySerialDAO
@@ -24,6 +24,10 @@ import com.f19.local.dao.FavoriteContactDAO
 import com.f19.local.dao.FavoriteContactDatabase
 import com.f19.local.dao.ApiPhoneCacheDAO
 import com.f19.local.dao.ApiPhoneCacheDatabase
+import com.f19.local.dao.BlockContactBasicDAO
+import com.f19.local.dao.BlockContactBasicDatabase
+import com.f19.local.dao.BlockContactMaxDAO
+import com.f19.local.dao.BlockContactMaxDatabase
 import com.f19.local.dao.ProfileDao
 import com.f19.local.dao.ProfileDatabase
 import com.f19.local.dao.UserSettingDAO
@@ -31,8 +35,12 @@ import com.f19.local.dao.UserSettingDatabase
 
 val Context.contactsDB: ContactsDao get() = ContactsDatabase.getInstance(applicationContext).ContactsDao()
 val Context.groupsDB: GroupsDao get() = ContactsDatabase.getInstance(applicationContext).GroupsDao()
-//db danh sách số chặn của vlo
-val Context.blockContactDB: BlockContactDAO get() = BlockContactDatabase.getInstance(applicationContext, baseConfig.blockStatusVlo ?: "OFF").BlockContactDAO()
+//db danh sách số chặn mode off của vlo
+val Context.blockContactOffDB: BlockContactOffDAO get() = BlockContactOffDatabase.getInstance(applicationContext,getSharedPrefs()).BlockContactOffDAO()
+//db danh sách số chặn mode basic của vlo
+val Context.blockContactBasicDB: BlockContactBasicDAO get() = BlockContactBasicDatabase.getInstance(applicationContext,getSharedPrefs()).BlockContactBasicDAO()
+//db danh sách số chặn mode max của vlo
+val Context.blockContactMaxDB: BlockContactMaxDAO get() = BlockContactMaxDatabase.getInstance(applicationContext,getSharedPrefs()).BlockContactMaxDAO()
 //db số chặn user tự thêm
 val Context.contactVloBlockDB: ContactVloBlockDAO get() = ContactVloBlockDatabase.getInstance(applicationContext,getSharedPrefs()).contactVloBlockDAO()
 //db chặn theo seri vs chặn vs đầu số, đuôi số, có chứa kí tự

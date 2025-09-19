@@ -15,6 +15,8 @@ import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.hasPhonePermissions
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumber
+import com.f19.call.csv.CSVImportScheduler
+import com.f19.call.csv.triggerCSVImportIfNeeded
 import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.helpers.RecentsHelper
 import com.f19.call.model.CallLogItem
@@ -84,6 +86,7 @@ class PhoneScreenViewModel @Inject constructor(
     private val getBlockedCountriesUseCase: GetBlockedCountriesUseCase,
     private val getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase,
     private val blockSettingUseCase: BlockSettingUseCase,
+    private val csvImportScheduler: CSVImportScheduler,
 ) : ViewModel() {
 
     // Profile Helper để quản lý API calls với database integration
@@ -147,6 +150,9 @@ class PhoneScreenViewModel @Inject constructor(
 
         loadSimCount()
         getBlockSetting()
+        
+        // Trigger CSV import sau khi user login và vào PhoneScreen
+        triggerCSVImportIfNeeded(context, csvImportScheduler)
     }
 
     fun getBlockSetting() {

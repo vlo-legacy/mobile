@@ -4,14 +4,16 @@ import CallLogLocalRepositoryImpl
 import android.content.Context
 import com.f19.local.dao.BlockByCountryDAO
 import com.f19.local.dao.BlockBySerialDAO
-import com.f19.local.dao.BlockContactDAO
+import com.f19.local.dao.BlockContactBasicDAO
+import com.f19.local.dao.BlockContactMaxDAO
+import com.f19.local.dao.BlockContactOffDAO
 import com.f19.local.dao.CallLogDao
 import com.f19.local.dao.ContactVloBlockDAO
 import com.f19.local.dao.FavoriteContactDAO
 import com.f19.local.dao.ProfileDao
 import com.f19.local.repository.BlockByCountryLocalRepository
 import com.f19.local.repository.BlockBySerialLocalRepository
-import com.f19.local.repository.BlockContactRepository
+import com.f19.local.repository.BlockContactOffRepository
 import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.CallLogRepository
 import com.f19.local.repository.ContactVloBlockRepository
@@ -20,7 +22,7 @@ import com.f19.local.repository.ProfileLocalRepository
 import com.f19.local.repository.SettingLocalRepository
 import com.f19.local.repository.impl.BlockByCountryLocalRepositoryImpl
 import com.f19.local.repository.impl.BlockBySerialLocalRepositoryImpl
-import com.f19.local.repository.impl.BlockContactRepositoryImpl
+import com.f19.local.repository.impl.BlockContactOffRepositoryImpl
 import com.f19.local.repository.impl.ContactVloBlockRepositoryImpl
 import com.f19.local.repository.impl.FavoriteContactLocalRepositoryImpl
 import com.f19.local.repository.impl.ProfileLocalRepositoryImpl
@@ -45,9 +47,21 @@ object LocalRepoModule {
 
     @Provides
     @Singleton
-    fun provideBlockContactRepository(blockContactDAO: BlockContactDAO): BlockContactRepository {
-        return BlockContactRepositoryImpl(blockContactDAO)
+    fun provideBlockContactOffRepository(blockContactOffDAO: BlockContactOffDAO): BlockContactOffRepository {
+        return BlockContactOffRepositoryImpl(blockContactOffDAO)
     }
+
+//    @Provides
+//    @Singleton
+//    fun provideBlockContactBasicRepository(blockContactBasicDAO: BlockContactBasicDAO): BlockContactBasicRepository {
+//        return BlockContactBasicRepositoryImpl(blockContactBasicDAO)
+//    }
+//
+//    @Provides
+//    @Singleton
+//    fun provideBlockContactMaxRepository(blockContactMaxDAO: BlockContactMaxDAO): BlockContactMaxRepository {
+//        return BlockContactMaxRepositoryImpl(blockContactMaxDAO)
+//    }
     
     @Provides
     @Singleton

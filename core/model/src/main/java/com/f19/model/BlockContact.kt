@@ -9,6 +9,7 @@ data class BlockContact(
     val name: String?,
     val userId: String?,
     val spamType: String,
+    val type: String,
     val countryCode:String,
     val score:Double,
 ) : Parcelable
