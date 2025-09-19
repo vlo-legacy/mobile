@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
@@ -78,6 +79,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import com.f19.call_ui_handle.view.CallUiHandle
 import com.f19.common.extensions.safeCollectFlow
 import com.f19.common.utils.SmsUtils.isDefaultSmsApp
 import com.f19.common.utils.formatDateSeparator
@@ -152,6 +154,7 @@ fun MessageDetailScreen(
 
     var showDeleteConfirmDialog by remember { mutableStateOf(false) }
     var isShowDeletePermissionDialog by remember { mutableStateOf(false) }
+    var showCallUi by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         lifecycleOwner.safeCollectFlow(SmsEventBus.events) {
@@ -267,18 +270,7 @@ fun MessageDetailScreen(
                         }
                         IconButton(onClick = {
                             if (hasSimCard.value) {
-                                val callIntent = Intent(Intent.ACTION_CALL).apply {
-                                    data = "tel:$contactAddress".toUri()
-                                }
-                                try {
-                                    context.startActivity(callIntent)
-                                } catch (e: Exception) {
-                                    Toast.makeText(
-                                        context,
-                                        context.getString(com.f19.l10n.R.string.chatScreen_cannotMakeCallWarn),
-                                        Toast.LENGTH_LONG
-                                    ).show()
-                                }
+                                showCallUi = true
                             } else {
                                 Toast.makeText(
                                     context,
@@ -486,7 +478,7 @@ fun MessageDetailScreen(
             modifier = Modifier
                 .padding(
                     vertical = 8.dp,
-                    horizontal = 24.dp,
+                    horizontal = 16.dp,
                 ),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -510,22 +502,33 @@ fun MessageDetailScreen(
                 }
 
                 else -> {
-                    OutlinedTextField(
-                        value = messageText.value,
-                        onValueChange = viewModel::updateMessageText,
-                        placeholder = {
-                            Text(
-                                text = stringResource(id = com.f19.l10n.R.string.chatScreen_chatBoxInput_hint),
-                                fontSize = 18.sp,
-                                color = Color(0x33000000)
-                            )
-                        },
-                        modifier = Modifier.weight(1f),
-                        maxLines = 5,
-                        shape = RoundedCornerShape(24.dp),
-                        trailingIcon = if (chatUiState.value is ChatScreenUiState.MultipleSimState) {
-                            {
-                                IconButton(onClick = viewModel::onSelectSimCard) {
+                    Column {
+                        OutlinedTextField(
+                            value = messageText.value,
+                            onValueChange = viewModel::updateMessageText,
+                            placeholder = {
+                                Text(
+                                    text = stringResource(id = com.f19.l10n.R.string.chatScreen_chatBoxInput_hint),
+                                    fontSize = 18.sp,
+                                    color = Color(0x33000000)
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            maxLines = 5,
+                            shape = RoundedCornerShape(24.dp)
+                        )
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        MaxWidthRow(
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (chatUiState.value is ChatScreenUiState.MultipleSimState) {
+                                IconButton(
+                                    onClick = viewModel::onSelectSimCard,
+                                    modifier = Modifier.size(48.dp)
+                                ) {
                                     Icon(
                                         painter = painterResource(
                                             when ((chatUiState.value as ChatScreenUiState.MultipleSimState).selectedSimCard.simSlotIndex) {
@@ -536,32 +539,34 @@ fun MessageDetailScreen(
                                         ),
                                         contentDescription = "Select SIM",
                                         tint = Color.Unspecified,
-                                        modifier = Modifier.size(16.dp)
+                                        modifier = Modifier.size(20.dp)
                                     )
                                 }
+
+                                Spacer(modifier = Modifier.width(8.dp))
                             }
-                        } else null
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    FloatingActionButton(
-                        onClick = {
-                            if (isDefaultSmsRole.value) {
-                                viewModel.sendMessage()
-                                scope.launch {
-                                    lazyListState.scrollToTop()
-                                }
-                            } else {
-                                requestDefaultSmsRole(context, requestDefaultSmsRoleLauncher) {}
+                            FloatingActionButton(
+                                onClick = {
+                                    if (isDefaultSmsRole.value) {
+                                        viewModel.sendMessage()
+                                        scope.launch {
+                                            lazyListState.scrollToTop()
+                                        }
+                                    } else {
+                                        requestDefaultSmsRole(context, requestDefaultSmsRoleLauncher) {}
+                                    }
+                                },
+                                modifier = Modifier.size(36.dp),
+                                containerColor = Color(0xFF4CAF50),
+                                shape = CircleShape,
+                            ) {
+                                Icon(
+                                    painterResource(id = R.drawable.ic_send_mess),
+                                    contentDescription = "Send",
+                                    tint = Color.White
+                                )
                             }
-                        },
-                        modifier = Modifier.size(48.dp),
-                        containerColor = Color(0xFF4CAF50),
-                    ) {
-                        Icon(
-                            painterResource(id = R.drawable.ic_send_mess),
-                            contentDescription = "Send",
-                            tint = Color.White
-                        )
+                        }
                     }
                 }
             }
@@ -624,6 +629,12 @@ fun MessageDetailScreen(
             onDismiss = {
                 isShowDeletePermissionDialog = false
             }
+        )
+    }
+    if(showCallUi){
+        CallUiHandle(
+            phoneNumber = contactAddress,
+            onDismiss = {showCallUi = false }
         )
     }
 }

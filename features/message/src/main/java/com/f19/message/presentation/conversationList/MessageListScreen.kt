@@ -651,6 +651,7 @@ fun MessageListScreenV2(
                                 listState.scrollToItem(0)
                             }
                             selectedItems = setOf()
+                            isSelectionMode = false
                         }
                     }
                 }
