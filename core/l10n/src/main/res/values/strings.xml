@@ -277,4 +277,24 @@
     <string name="smsScreens_requestDeletePermission_message">Grant VLO SMS permission to delete SMS</string>
     <string name="smsScreens_requestDeletePermissionDialog_optionGrantPermission">Grant permission</string>
 
+    <!--    Start Contact Screen-->
+    <string name="contactScreen_searchContact_textHint">Search by name or phone number</string>
+    <string name="contactScreen_searchBank_textHint">Search by bank account number</string>
+    <string name="contactScreen_filterCriteria_contact">Saved contacts</string>
+    <string name="contactScreen_filterCriteria_blockedContact">Blocked list</string>
+    <string name="contactScreen_filterCriteria_reportedBankAccount">Reported scam bank accounts</string>
+    <string name="contactScreen_searchResult_emptyTitle">No results found</string>
+    <string name="contactScreen_searchResult_emptySubtitle">Try searching with a different keyword</string>
+    <string name="contactScreen_blockedContactFilter_emptyStateTitle">You haven’t blocked any phone numbers</string>
+    <string name="contactScreen_blockedContactFilter_emptyStateSubtitle">Start blocking someone on VLO</string>
+    <string name="contactScreen_blockedContactButton">Add to block list</string>
+    <string name="contactScreen_noContactPermissionTitle">Unable to access your contacts</string>
+    <string name="contactScreen_requestContactPermissionButton">Request access</string>
+    <string name="contactScreen_reportBankFilter_emptyStateTitle">Empty list</string>
+    <string name="contactScreen_reportBankFilter_emptyStateSubtitle">You can report and share scam bank accounts with the community</string>
+    <string name="contactScreen_reportBankStatus_pending">Pending review</string>
+    <string name="contactScreen_reportBankStatus_approved">Scam</string>
+
+    <!--    End Contact Screen-->
+
 </resources>
