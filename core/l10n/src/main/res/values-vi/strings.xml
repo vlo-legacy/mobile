@@ -39,6 +39,7 @@
     <string name="contacts">Danh bạ</string>
     <string name="account">Tài khoản</string>
     <string name="setting">Cài đặt</string>
+    <string name="tools">Tiện ích</string>
     <string name="audio_route_speaker">Speaker</string>
     <string name="audio_route_earpiece">Earpiece</string>
     <string name="audio_route_bluetooth">Bluetooth</string>

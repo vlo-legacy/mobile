@@ -80,6 +80,7 @@ import com.f19.contacts.ui.state.Seg
 import com.f19.contacts.ui.view.components.AlphabetSidebar
 import com.f19.contacts.ui.view.components.ContactCard
 import com.f19.contacts.ui.viewmodel.ContactsScreenViewModel
+import com.f19.designsystem.components.MaxSizeBox
 import com.f19.designsystem.components.badge.NumberBadge
 import com.f19.designsystem.components.rememberDerivedState
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
@@ -109,9 +110,6 @@ fun ContactsScreen(
     var showConfirmDialog by remember { mutableStateOf(false) }
     var showUnBlocDialog by remember { mutableStateOf(false) }
 
-    val listReportOfBankAccountViewModel = hiltViewModel<ListBlacklistBankAccountViewModel>()
-    val reportedBankAccountPaginated = listReportOfBankAccountViewModel.reportedBankAccountPaginated.collectAsLazyPagingItems()
-
     // Permission launcher để yêu cầu quyền danh bạ
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -128,7 +126,7 @@ fun ContactsScreen(
     val chipLazyListState = rememberLazyListState()
 
     LaunchedEffect(selectedSeg) {
-        val chipItems = listOf(Seg.MY_CONTACT, Seg.BLOCK_CONTACT, Seg.REPORTED_BANK_ACCOUNT)
+        val chipItems = listOf(Seg.MY_CONTACT, Seg.BLOCK_CONTACT)
         val selectedIndex = chipItems.indexOf(selectedSeg)
 
         if (selectedIndex >= 0) {
@@ -206,8 +204,6 @@ fun ContactsScreen(
                                 "false"
                             )
                         )
-
-                        Seg.REPORTED_BANK_ACCOUNT -> navController.navigate(Destination.AddBlacklistBankAccountScreen())
                     }
 
                 },
@@ -217,12 +213,7 @@ fun ContactsScreen(
                 elevation = FloatingActionButtonDefaults.elevation()
             ) {
                 Icon(
-                    painter = when (selectedSeg) {
-                        Seg.REPORTED_BANK_ACCOUNT -> painterResource(id = R.drawable.ic_plus)
-                        else -> {
-                            painterResource(id = R.drawable.ic_add_contact_white)
-                        }
-                    },
+                    painter = painterResource(id = R.drawable.ic_add_contact_white),
                     contentDescription = "",
                     tint = Color.White,
                 )
@@ -243,23 +234,12 @@ fun ContactsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = state.searchQuery,
-                    onValueChange = { query ->
-                        when (selectedSeg) {
-                            Seg.REPORTED_BANK_ACCOUNT ->{
-                                listReportOfBankAccountViewModel.onSearchQueryChange(query)
-                            }
-                            else->{
-                               viewModel.onSearchQueryChange(query)
-                           }
-                        }
-
-                    },
+                    onValueChange = viewModel::onSearchQueryChange,
                     singleLine = true,
                     placeholder = {
                         Text(
                             maxLines = 1,
-                            text = if(selectedSeg == Seg.REPORTED_BANK_ACCOUNT) stringResource(id = L10nR.string.contactScreen_searchBank_textHint)
-                            else stringResource(id = L10nR.string.contactScreen_searchContact_textHint),
+                            text = stringResource(id = L10nR.string.contactScreen_searchContact_textHint),
                             overflow = TextOverflow.Ellipsis,
                             style = TextStyle(
                                 fontSize = 16.sp,
@@ -320,10 +300,6 @@ fun ContactsScreen(
                             Seg.BLOCK_CONTACT to Pair(
                                 if (state.searchQuery.isEmpty()) state.blockContactsVlo.size else state.filteredBlockContacts.size,
                                 context.getString(L10nR.string.contactScreen_filterCriteria_blockedContact)
-                            ),
-                            Seg.REPORTED_BANK_ACCOUNT to Pair(
-                                reportedBankAccountPaginated.itemCount,
-                                context.getString(L10nR.string.contactScreen_filterCriteria_reportedBankAccount)
                             ),
                         )
                     ) { index, (seg, pair) ->
@@ -623,43 +599,6 @@ fun ContactsScreen(
                             }
                         }
                     }
-
-                    Seg.REPORTED_BANK_ACCOUNT -> {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(vertical = 4.dp),
-                            state = listState
-                        ) {
-                            if (reportedBankAccountPaginated.itemCount == 0 && reportedBankAccountPaginated.loadState.refresh !is LoadState.Loading) {
-                                item {
-                                    EmptyReportedBankAccountBackground()
-                                }
-                            } else {
-                                items(
-                                    count = reportedBankAccountPaginated.itemCount,
-                                    key = reportedBankAccountPaginated.itemKey { it.id }
-                                ) { index ->
-                                    val shouldShowDivider = rememberDerivedState(index) {
-                                        reportedBankAccountPaginated.itemCount > 1 && index != 0
-                                    }
-                                    reportedBankAccountPaginated[index]?.let { bankAccount ->
-                                        BankAccountItem(
-                                            bankAccount = bankAccount,
-                                            shouldShowDivider = shouldShowDivider.value,
-                                            onClick = {
-                                                navController.navigate(
-                                                    Destination.BlacklistBankAccountDetailScreen(
-                                                        bankId = bankAccount.bankId,
-                                                        accountNumber = bankAccount.accountNumber
-                                                    )
-                                                )
-                                            }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
                 }
             }
             if (selectedSeg == Seg.MY_CONTACT && state.searchQuery.isEmpty()) {
@@ -675,152 +614,6 @@ fun ContactsScreen(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun EmptyReportedBankAccountBackground() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight(),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Image(
-                painter = painterResource(id = R.drawable.empty_blacklist),
-                contentDescription = "",
-                modifier = Modifier
-                    .height(187.dp)
-                    .width(234.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(id = L10nR.string.contactScreen_reportBankFilter_emptyStateTitle),
-                style = TextStyle(
-                    fontSize = 18.75.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(600),
-                    color = Color(0xFF4A4A4A),
-                    textAlign = TextAlign.Center,
-                )
-            )
-            Text(
-                text = stringResource(id = L10nR.string.contactScreen_reportBankFilter_emptyStateSubtitle),
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF9E9E9E),
-                    textAlign = TextAlign.Center
-                ),
-                modifier = Modifier.padding(horizontal = 32.dp)
-            )
-        }
-    }
-}
-
-@Composable
-fun BankAccountItem(
-    bankAccount: ReportedBankAccountDomainEntity,
-    shouldShowDivider: Boolean,
-    onClick: () -> Unit
-) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp
-        ),
-        shape = RectangleShape
-    ) {
-        if (shouldShowDivider)
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
-            )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier.size(56.dp)
-            ) {
-                AsyncImage(
-                    model = bankAccount.bankImageUrl,
-                    contentDescription = "",
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(CircleShape)
-                        .border(
-                            1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                            shape = CircleShape
-                        )
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Column(
-                modifier = Modifier.weight(0.7f)
-            ) {
-                Text(
-                    text = bankAccount.accountName,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium,
-                    lineHeight = 24.sp,
-                    color = Color(0xCC000000),
-                    fontFamily = fzPoppins,
-                    maxLines = 1,
-                    )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Text(
-                    text = "${bankAccount.bankCode} · ${bankAccount.accountNumber}",
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    fontFamily = fzPoppins,
-                    color = Color(0x66000000)
-                )
-            }
-
-            Spacer(modifier = Modifier.width(12.dp))
-
-            Box(
-                modifier = Modifier
-                    .run {
-                        if (bankAccount.verified) {
-                            background(Color(0xFFFFEBEB), RoundedCornerShape(20.dp))
-                        } else {
-                            border(0.5.dp, Color(0xFFCB5D00), RoundedCornerShape(20.dp))
-                        }
-                    }
-                    .padding(horizontal = 6.dp, vertical = 1.dp)
-            ) {
-                Text(
-                    text = stringResource(
-                        id = if (bankAccount.verified) {
-                            L10nR.string.contactScreen_reportBankStatus_approved
-                        } else {
-                            L10nR.string.contactScreen_reportBankStatus_pending
-                        }
-                    ),
-                    color = if (bankAccount.verified) Color(0xFFD50010) else Color(0xFFCB5D00),
-                    fontSize = 9.sp,
-                    fontWeight = FontWeight(if (bankAccount.verified) 500 else 400)
-                )
             }
         }
     }

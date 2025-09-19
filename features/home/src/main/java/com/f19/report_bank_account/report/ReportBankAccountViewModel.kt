@@ -8,6 +8,8 @@ import com.f19.model.common.onSuccess
 import com.f19.model.response.BankInfoDomainEntity
 import com.f19.model.response.BankListDataDomainEntity
 import com.f19.remote.bankReport.BankReportRepository
+import com.f19.report_bank_account.list_blacklist_bank_account.BlacklistBankEvent
+import com.f19.report_bank_account.list_blacklist_bank_account.BlacklistBankEventBus
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -80,7 +82,9 @@ class ReportBankAccountViewModel @AssistedInject constructor(
                 accountNumber = currentModel.accountNumber,
                 accountName = currentModel.accountName,
                 description = currentModel.reportReason
-            )
+            ).onSuccess {
+                BlacklistBankEventBus.postEvent(BlacklistBankEvent.RefreshBlacklistBank)
+            }
         }
     }
 
