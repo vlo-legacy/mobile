@@ -16,6 +16,4 @@ data class ReportBankAccountRequestDTO(
     val countryCode: String,
     @SerializedName("description")
     val description: String,
-    @SerializedName("reason")
-    val reason: String? = null
 )

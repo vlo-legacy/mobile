@@ -2,8 +2,10 @@ package com.f19.remote.bankReport
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import com.f19.model.common.Resource
 import com.f19.model.common.map
 import com.f19.model.request.ReportBankAccountRequestDTO
+import com.f19.model.response.BlacklistBankAccountDetailDomainEntity
 import com.f19.model.response.ReportedBankAccountDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.BankReportApi
@@ -45,11 +47,9 @@ class BankReportRepositoryImpl @Inject constructor(
     override suspend fun getTotalReportedBankAccountCount(
         accountNumber: String,
         bankId: String,
-        reportId: String,
     ) = bankReportApi.getTotalReportedBankAccountCount(
         accountNumber = accountNumber,
         bankId = bankId,
-        reportId = reportId
     ).map { it.toDomainEntity() }
 
     override fun listReportByBankIdPaginated(
@@ -69,4 +69,12 @@ class BankReportRepositoryImpl @Inject constructor(
             )
         }
     ).flow
+
+    override suspend fun getReportedBankAccountDetail(
+        accountNumber: String,
+        bankId: String,
+    ) = bankReportApi.getReportedBankAccountDetail(
+        accountNumber = accountNumber,
+        bankId = bankId
+    ).map { it.toDomainEntity() }
 }

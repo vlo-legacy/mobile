@@ -50,10 +50,6 @@ data class GetListBankDomainEntity(
 
 data class BankListDataDomainEntity(
     val content: List<BankInfoDomainEntity> = emptyList(),
-    val total: Int = 0,
-    val page: Int = 0,
-    val size: Int = 0,
-    val totalPages: Int = 0
 )
 
 data class BankInfoDomainEntity(
@@ -77,10 +73,6 @@ fun GetListBankResponse.toDomainEntity(): GetListBankDomainEntity {
 fun BankListData.toDomainEntity(): BankListDataDomainEntity {
     return BankListDataDomainEntity(
         content = this.content?.map { it.toDomainEntity() } ?: emptyList(),
-        total = this.total ?: 0,
-        page = this.page ?: 0,
-        size = this.size ?: 0,
-        totalPages = this.totalPages ?: 0
     )
 }
 
