@@ -21,19 +21,20 @@ fun formatDateTime(context: Context, input: String): String {
     val duration = Duration.between(inputTime, now)
 
     return when {
+        duration.toMinutes() < 1 -> context.getString(com.f19.l10n.R.string.messageTimeFormat_timeJustNowLabel)
         duration.toMinutes() < 60 -> {
             val minutes = duration.toMinutes().coerceAtLeast(1)
-            "$minutes ${context.getString(com.f19.l10n.R.string.vm_minutes_ago)}"
+            context.getString(com.f19.l10n.R.string.vm_minutes_ago, minutes)
         }
 
         duration.toHours() < 24 -> {
             val hours = duration.toHours()
-            "$hours ${context.getString(com.f19.l10n.R.string.vm_hour_ago)}"
+            context.getString(com.f19.l10n.R.string.vm_hour_ago, hours)
         }
 
         duration.toDays() < 7 -> {
             val days = duration.toDays()
-            "$days ${context.getString(com.f19.l10n.R.string.vm_the_day_before)}"
+            context.getString(com.f19.l10n.R.string.vm_the_day_before, days)
         }
 
         else -> {

@@ -89,9 +89,9 @@
     <string name="vm_searched_for_me">Searched for me</string>
     <string name="vm_title_no_action">No action detected yet</string>
     <string name="vm_subtitle_no_action">You are not searched and followed by anyone</string>
-    <string name="vm_minutes_ago">minutes ago</string>
-    <string name="vm_hour_ago">hour ago</string>
-    <string name="vm_the_day_before">day ago</string>
+    <string name="vm_minutes_ago">%s minutes ago</string>
+    <string name="vm_hour_ago">%s hour ago</string>
+    <string name="vm_the_day_before">%s day ago</string>
     <string name="lang_language_title">Change language</string>
     <string name="bl_titile_app">Account number blacklist</string>
     <string name="bl_empty_list">Empty list</string>
@@ -307,4 +307,9 @@
     <string name="detailBlacklistBank_countReport">Report</string>
     <string name="detailBlacklistBank_label_scam">Scam account</string>
     <!--    End of Detail blacklist bank account-->
+
+    <!--    Start of List report of bank account-->
+    <string name="listReportOfBankAccount_topBarTitle">List of report</string>
+    <!--    End of List report of bank account-->
+
 </resources>

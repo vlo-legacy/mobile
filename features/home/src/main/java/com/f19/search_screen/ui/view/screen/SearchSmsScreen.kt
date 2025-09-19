@@ -1,6 +1,5 @@
 package com.f19.search_screen.ui.view.screen
 
-import android.util.Log
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -193,8 +192,8 @@ internal fun MessageSearchResultItem(
             AsyncImage(
                 model = result.avatarUri?.takeIf { it.isNotBlank() },
                 contentDescription = "",
-                placeholder = painterResource(id = R.drawable.message_avatar_placeholder),
-                error = painterResource(id = R.drawable.message_avatar_placeholder),
+                placeholder = painterResource(id = R.drawable.avatar_placeholder),
+                error = painterResource(id = R.drawable.avatar_placeholder),
                 modifier = Modifier
                     .size(56.dp)
                     .clip(CircleShape),

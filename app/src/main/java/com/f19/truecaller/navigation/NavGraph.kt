@@ -61,6 +61,7 @@ import com.f19.general_setting.viewed_me.navigation.viewedMe
 import com.f19.home_container.navigation.homeContainer
 import com.f19.message.navigation.messageGraph
 import com.f19.report_bank_account.detail_blacklisted_bank_account.BankAccountDetailScreen
+import com.f19.report_bank_account.list_report.ListReportOfBankAccountScreen
 import com.f19.report_phone.navigation.reportPhone
 import com.f19.report_phone_log.navigation.reportPhoneLog
 import com.f19.search_bank_account_detail.navigation.searchBankAccountDetail
@@ -79,7 +80,7 @@ fun NavGraph(
     navHostController: NavHostController,
     snackbarViewModel: AppSnackbarViewModel,
     modifier: Modifier = Modifier,
-    mainViewModel: MainViewModel
+    mainViewModel: MainViewModel,
 ) {
 
     val authState = mainViewModel.authState.collectAsState().value
@@ -119,41 +120,41 @@ fun NavGraph(
             startDestination = Destination.CheckPhone.path,
             route = NavRoute.AuthRoute.route
         ) {
-            checkPhone(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            otpCheck(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            sendMessage(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            createName(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            checkPhone(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            otpCheck(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            sendMessage(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            createName(navController = navHostController, snackbarViewModel = snackbarViewModel)
         }
 
         navigation(
             startDestination = Destination.HomeContainer.path,
             route = NavRoute.HomeRoute.route
         ) {
-            homeContainer(navController = navHostController,snackbarViewModel=snackbarViewModel, contact = numberFromOtherApp)
-            viewProfile(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            search(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            addFavoriteContact(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            blockPhoneVlo(navController = navHostController,snackbarViewModel=snackbarViewModel)
+            homeContainer(navController = navHostController, snackbarViewModel = snackbarViewModel, contact = numberFromOtherApp)
+            viewProfile(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            search(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            addFavoriteContact(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            blockPhoneVlo(navController = navHostController, snackbarViewModel = snackbarViewModel)
             callLogAll(navController = navHostController)
-            reportPhone(navController = navHostController,)
-            addContact(navController = navHostController,)
-            reportPhoneLog(navController = navHostController,)
-            contactToFavourite(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            searchBankAccountDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            searchBusinessTaxIdentificationDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            searchHotlineDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            searchPersonalTaxIdentificationDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            searchPhoneDetail(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            filteredCallList(navController = navHostController,snackbarViewModel=snackbarViewModel)
-            editContact(navController = navHostController,)
+            reportPhone(navController = navHostController)
+            addContact(navController = navHostController)
+            reportPhoneLog(navController = navHostController)
+            contactToFavourite(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            searchBankAccountDetail(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            searchBusinessTaxIdentificationDetail(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            searchHotlineDetail(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            searchPersonalTaxIdentificationDetail(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            searchPhoneDetail(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            filteredCallList(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            editContact(navController = navHostController)
         }
         navigation(
             startDestination = Destination.GeneralSetting.path,
             route = NavRoute.GeneralSetting.route
         ) {
             generalSetting(navController = navHostController)
-            blockManage(navController = navHostController,snackbarViewModel)
-            listBlock(navController = navHostController,snackbarViewModel)
+            blockManage(navController = navHostController, snackbarViewModel)
+            listBlock(navController = navHostController, snackbarViewModel)
             myProfile(navController = navHostController)
             viewedMe(navController = navHostController)
             settingNotification(navController = navHostController)
@@ -165,7 +166,7 @@ fun NavGraph(
             privacyPolicy(navController = navHostController)
             termsOfService(navController = navHostController)
             userGuide(navController = navHostController)
-            advancedBlocking(navController = navHostController,snackbarViewModel)
+            advancedBlocking(navController = navHostController, snackbarViewModel)
             contactRequestDetail(navController = navHostController)
         }
         navigation(
@@ -200,7 +201,7 @@ fun NavGraph(
                         Destination.ListReportOfBankAccountScreen(
                             bankId = reportedBankAccountDomainEntity.bankId,
                             accountNumber = reportedBankAccountDomainEntity.accountNumber
-                        ).toString()
+                        )
                     )
                 },
                 onClickReport = {
@@ -217,7 +218,11 @@ fun NavGraph(
         composable<Destination.ListReportOfBankAccountScreen> {
             val args = it.toRoute<Destination.ListReportOfBankAccountScreen>()
 
-
+            ListReportOfBankAccountScreen(
+                bankId = args.bankId,
+                accountNumber = args.accountNumber,
+                onClickBack = navHostController::navigateUp,
+            )
         }
     }
 }
