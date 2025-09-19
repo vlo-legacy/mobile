@@ -12,7 +12,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
+import androidx.navigation.toRoute
 import com.f19.add_contact.navigation.addContact
 import com.f19.add_favorite_contact.navigation.addFavoriteContact
 import com.f19.auth.check_otp_screen.navigation.otpCheck
@@ -58,6 +60,7 @@ import com.f19.general_setting.user_guide.navigation.userGuide
 import com.f19.general_setting.viewed_me.navigation.viewedMe
 import com.f19.home_container.navigation.homeContainer
 import com.f19.message.navigation.messageGraph
+import com.f19.report_bank_account.detail_blacklisted_bank_account.BankAccountDetailScreen
 import com.f19.report_phone.navigation.reportPhone
 import com.f19.report_phone_log.navigation.reportPhoneLog
 import com.f19.search_bank_account_detail.navigation.searchBankAccountDetail
@@ -183,6 +186,38 @@ fun NavGraph(
             settingPasswordMessage(navController = navHostController)
             searchMessage(navController = navHostController)
             listMessageSpam(navController = navHostController)
+        }
+
+        composable<Destination.BlacklistBankAccountDetailScreen> {
+            val args = it.toRoute<Destination.BlacklistBankAccountDetailScreen>()
+
+            BankAccountDetailScreen(
+                bankId = args.bankId,
+                accountNumber = args.accountNumber,
+                onClickBack = navHostController::navigateUp,
+                onClickListReport = { reportedBankAccountDomainEntity ->
+                    navHostController.navigate(
+                        Destination.ListReportOfBankAccountScreen(
+                            bankId = reportedBankAccountDomainEntity.bankId,
+                            accountNumber = reportedBankAccountDomainEntity.accountNumber
+                        ).toString()
+                    )
+                },
+                onClickReport = {
+                    navHostController.navigate(Destination.AddBlacklistBankAccountScreen)
+                }
+            )
+        }
+
+        composable<Destination.AddBlacklistBankAccountScreen> {
+            val args = it.toRoute<Destination.AddBlacklistBankAccountScreen>()
+
+        }
+
+        composable<Destination.ListReportOfBankAccountScreen> {
+            val args = it.toRoute<Destination.ListReportOfBankAccountScreen>()
+
+
         }
     }
 }

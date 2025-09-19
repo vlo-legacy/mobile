@@ -111,7 +111,7 @@ fun BankAccountDetailScreen(
         MaxWidthBox {
             IconButton(onClick = onClickBack) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_back),
+                    painter = painterResource(R.drawable.arrow_back),
                     contentDescription = "Back",
                     tint = Color.Black
                 )

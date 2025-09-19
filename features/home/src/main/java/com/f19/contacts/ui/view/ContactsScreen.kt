@@ -7,7 +7,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,7 +25,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -209,7 +207,7 @@ fun ContactsScreen(
                             )
                         )
 
-                        Seg.REPORTED_BANK_ACCOUNT -> navController.navigate(Destination.AddBlacklistBankAccountScreen)
+                        Seg.REPORTED_BANK_ACCOUNT -> navController.navigate(Destination.AddBlacklistBankAccountScreen())
                     }
 
                 },
@@ -648,6 +646,14 @@ fun ContactsScreen(
                                         BankAccountItem(
                                             bankAccount = bankAccount,
                                             shouldShowDivider = shouldShowDivider.value,
+                                            onClick = {
+                                                navController.navigate(
+                                                    Destination.BlacklistBankAccountDetailScreen(
+                                                        bankId = bankAccount.bankId,
+                                                        accountNumber = bankAccount.accountNumber
+                                                    )
+                                                )
+                                            }
                                         )
                                     }
                                 }
@@ -721,9 +727,11 @@ fun EmptyReportedBankAccountBackground() {
 @Composable
 fun BankAccountItem(
     bankAccount: ReportedBankAccountDomainEntity,
-    shouldShowDivider: Boolean
+    shouldShowDivider: Boolean,
+    onClick: () -> Unit
 ) {
     Card(
+        onClick = onClick,
         modifier = Modifier
             .fillMaxWidth(),
         colors = CardDefaults.cardColors(
