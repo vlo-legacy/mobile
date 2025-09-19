@@ -17,9 +17,14 @@ interface BankReportRepository {
     suspend fun getTotalReportedBankAccountCount(
         accountNumber: String,
         bankId: String,
+        bankCode: String,
     ): Resource<CountBankAccountReportDomainEntity>
 
     fun listReportByBankIdPaginated(accountNumber: String, bankId: String): Flow<PagingData<ReportOfBankAccountDomainEntity>>
 
-    suspend fun getReportedBankAccountDetail(accountNumber: String, bankId: String): Resource<ReportedBankAccountDomainEntity>
+    suspend fun getReportedBankAccountDetail(
+        accountNumber: String,
+        bankId: String,
+        bankCode: String,
+    ): Resource<ReportedBankAccountDomainEntity>
 }

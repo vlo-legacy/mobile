@@ -13,10 +13,12 @@ import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.call.model.Events
 import com.f19.call.model.contacts.Contact
 import com.f19.chat.search_message.state.MessageSearchResult
 import com.f19.chat.search_message.state.SearchMatchType
 import com.f19.domain.usecase.search.SearchSmsUseCase
+import com.f19.domain.usecase.search.impl.CreateSearchHistoryUseCase
 import com.f19.domain.usecase.search.impl.DeleteSearchHistoryUseCase
 import com.f19.domain.usecase.search.impl.GetSearchHistoriesUseCase
 import com.f19.domain.usecase.search.impl.SearchAllUseCase
@@ -33,9 +35,11 @@ import com.f19.model.message.ConversationDomainEntity
 import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchBusinessTaxRequest
 import com.f19.model.request.SearchHistoryRequest
+import com.f19.model.request.SearchHistoryRequestHelper
 import com.f19.model.request.SearchHotlineRequest
 import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
+import com.f19.model.response.SearchBankAccountDomainEntity
 import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.state.Seg
@@ -57,6 +61,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
+import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
@@ -71,6 +76,7 @@ class SearchScreenViewModel @Inject constructor(
     private val searchHotlineUseCase: SearchHotlineUseCase,
     private val getSearchHistoriesUseCase: GetSearchHistoriesUseCase,
     private val deleteSearchHistoryUseCase: DeleteSearchHistoryUseCase,
+    private val createSearchHistoryUseCase: CreateSearchHistoryUseCase,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -1160,6 +1166,20 @@ class SearchScreenViewModel @Inject constructor(
                             errorMessage = error.error?.errorMsg ?: "Đã xảy ra lỗi"
                         )
                     }
+                }
+        }
+    }
+
+    fun saveBankAccountToHistory(bankAccountInfo: SearchBankAccountDomainEntity.BankAccountInfoDomainEntity) {
+        viewModelScope.launch {
+            val request = SearchHistoryRequestHelper.createBankAccountHistory(
+                bankAccountInfo = bankAccountInfo
+            )
+
+            createSearchHistoryUseCase
+                .execute(request)
+                .onSuccess {
+                    EventBus.getDefault().post(Events.RefreshSearchBankHistory)
                 }
         }
     }

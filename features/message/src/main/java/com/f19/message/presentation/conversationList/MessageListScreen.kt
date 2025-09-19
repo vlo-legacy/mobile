@@ -781,8 +781,8 @@ internal fun ConversationItem(
                 AsyncImage(
                     model = conversation.avatarUri?.takeIf { it.isNotBlank() },
                     contentDescription = "",
-                    placeholder = painterResource(id = R.drawable.message_avatar_placeholder),
-                    error = painterResource(id = R.drawable.message_avatar_placeholder),
+                    placeholder = painterResource(id = R.drawable.avatar_placeholder),
+                    error = painterResource(id = R.drawable.avatar_placeholder),
                     modifier = Modifier
                         .fillMaxSize()
                         .then(
@@ -852,6 +852,7 @@ internal fun ConversationItem(
                 }
 
                 Spacer(modifier = Modifier.height(4.dp))
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

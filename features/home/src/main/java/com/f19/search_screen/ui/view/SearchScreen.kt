@@ -287,12 +287,19 @@ fun SearchScreen(
                                 paginatedConversation = paginatedConversation,
                                 onDetailBank = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.BankAccountDetail) {
-                                        val bankInfo = detailInfo.info
-                                        navController.currentBackStackEntry?.savedStateHandle?.set(
-                                            "bankInfo",
-                                            bankInfo
+//                                        val bankInfo = detailInfo.info
+//                                        navController.currentBackStackEntry?.savedStateHandle?.set(
+//                                            "bankInfo",
+//                                            bankInfo
+//                                        )
+//                                        navController.navigate(Destination.SearchBankAccountDetail.path)
+                                        viewModel.saveBankAccountToHistory(detailInfo.info)
+                                        navController.navigate(
+                                            Destination.BlacklistBankAccountDetailScreen(
+                                                bankCode = detailInfo.info.bank_code,
+                                                accountNumber = detailInfo.info.number
+                                            )
                                         )
-                                        navController.navigate(Destination.SearchBankAccountDetail.path)
                                     }
 
                                 },
@@ -432,12 +439,19 @@ fun SearchScreen(
 
                             Seg.STK -> SearchStkScreen(state, onDetail = { detailInfo ->
                                 if (detailInfo is SearchDetailInfo.BankAccountDetail) {
-                                    val bankInfo = detailInfo.info
-                                    navController.currentBackStackEntry?.savedStateHandle?.set(
-                                        "bankInfo",
-                                        bankInfo
+//                                    val bankInfo = detailInfo.info
+//                                    navController.currentBackStackEntry?.savedStateHandle?.set(
+//                                        "bankInfo",
+//                                        bankInfo
+//                                    )
+//                                    navController.navigate(Destination.SearchBankAccountDetail.path)
+                                    viewModel.saveBankAccountToHistory(detailInfo.info)
+                                    navController.navigate(
+                                        Destination.BlacklistBankAccountDetailScreen(
+                                            bankCode = detailInfo.info.bank_code,
+                                            accountNumber = detailInfo.info.number
+                                        )
                                     )
-                                    navController.navigate(Destination.SearchBankAccountDetail.path)
                                 }
                             }, onSearchStk = { viewModel.onEvent(SearchScreenEvent.OnSearchSTK) })
 

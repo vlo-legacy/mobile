@@ -42,6 +42,8 @@ fun ConnectivitySnackbar() {
             NetworkStatus.Online -> {
                 snackbarHostState.currentSnackbarData?.dismiss()
             }
+
+            else -> { }
         }
     }
 
