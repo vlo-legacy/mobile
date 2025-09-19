@@ -249,7 +249,7 @@ fun DetailBlackListScreen(
                 Column {
                     // Tìm kiếm trên web
                     SettingItem(
-                        iconLeft = R.drawable.ic_search_2,
+                        iconLeft = R.drawable.ic_web_search,
                         iconRight = R.drawable.ic_arrow_right,
                         onClick = {
                             viewModel.onEvent(DetailBlackListEvent.OnWebSearchClick)

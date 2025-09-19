@@ -1,20 +1,21 @@
 package com.f19.remote.di
 
+import com.f19.network.api.BankReportApi
 import com.f19.network.api.CallApi
 import com.f19.network.api.ContactVloApi
-import com.f19.network.api.QuoteApi
 import com.f19.network.api.SearchApi
 import com.f19.network.api.UserApi
+import com.f19.remote.bankReport.BankReportRepository
+import com.f19.remote.bankReport.BankReportRepositoryImpl
 import com.f19.remote.call.CallRepository
 import com.f19.remote.call.impl.CallRepositoryImpl
-import com.f19.remote.quote.QuoteRepository
-import com.f19.remote.quote.impl.QuoteRepositoryImpl
+import com.f19.remote.repository.ContactVloRepository
+import com.f19.remote.repository.impl.ContactVloRepositoryImpl
 import com.f19.remote.search.SearchRepository
 import com.f19.remote.search.impl.SearchRepositoryImpl
 import com.f19.remote.user.UserRepository
 import com.f19.remote.user.impl.UserRepositoryImpl
-import com.f19.remote.repository.ContactVloRepository
-import com.f19.remote.repository.impl.ContactVloRepositoryImpl
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,12 +25,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object RemoteModule {
-
-    @Provides
-    @Singleton
-    fun provideQuoteRepository(quoteApi: QuoteApi): QuoteRepository {
-        return QuoteRepositoryImpl(quoteApi)
-    }
 
     @Provides
     @Singleton
@@ -47,10 +42,16 @@ object RemoteModule {
     fun provideSearchRepository(searchApi: SearchApi): SearchRepository {
         return SearchRepositoryImpl(searchApi)
     }
-    
+
     @Provides
     @Singleton
     fun provideContactVloRepository(contactVloApi: ContactVloApi): ContactVloRepository {
         return ContactVloRepositoryImpl(contactVloApi)
+    }
+
+    @Provides
+    @Singleton
+    fun provideBankReportRepository(bankReportApi: BankReportApi): BankReportRepository {
+        return BankReportRepositoryImpl(bankReportApi)
     }
 }

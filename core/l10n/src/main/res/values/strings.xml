@@ -4,6 +4,8 @@
     <!-- Begin - Common -->
     <string name="message_share">Share your daily quote with friends and family!</string>
     <string name="message_empty_favorite">No favorite quote</string>
+    <string name="lostInternetSnackbar_message">No internet connection</string>
+    <string name="lostInternetSnackbar_action">Check</string>
     <string name="all_terms_of_service">Điều khoản dịch vụ</string>
     <string name="all_privacy_policy">Chính sách bảo mật</string>
     <string name="all_eula">Thoả thuận cấp phép người dùng cuối</string>

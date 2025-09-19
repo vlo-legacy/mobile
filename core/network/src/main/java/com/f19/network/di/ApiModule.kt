@@ -1,5 +1,6 @@
 package com.f19.network.di
 
+import com.f19.network.api.BankReportApi
 import com.f19.network.api.CallApi
 import com.f19.network.api.ContactVloApi
 import com.f19.network.api.QuoteApi
@@ -44,5 +45,11 @@ object ApiModule {
     @Provides
     fun provideContactVloApi(retrofit: Retrofit): ContactVloApi {
         return retrofit.create(ContactVloApi::class.java);
+    }
+
+    @Singleton
+    @Provides
+    fun provideBankReportApi(retrofit: Retrofit): BankReportApi {
+        return retrofit.create(BankReportApi::class.java)
     }
 }

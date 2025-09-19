@@ -129,9 +129,7 @@ class MainActivity : AppCompatActivity() {
                         snackbarViewModel = snackbarViewModel,
                     )
                     GlobalSnackBarHost(globalSnackbarHostState)
-                    ConnectivitySnackbar(
-                        modifier = Modifier.align(Alignment.TopCenter)
-                    )
+                    ConnectivitySnackbar()
                 }
             }
         }
