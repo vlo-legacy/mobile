@@ -9,8 +9,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 
 @HiltViewModel(assistedFactory = ListReportOfBankAccountViewModel.ListReportOfBankAccountViewModelFactory::class)
 class ListReportOfBankAccountViewModel @AssistedInject constructor(
-    @Assisted(ListReportOfBankAccountViewModelFactory.ACCOUNT_NUMBER_ASSISTED) private val accountNumber: String,
-    @Assisted(ListReportOfBankAccountViewModelFactory.BANK_ID_ASSISTED) private val bankId: String,
+    @Assisted(ACCOUNT_NUMBER_ASSISTED) private val accountNumber: String,
+    @Assisted(BANK_ID_ASSISTED) private val bankId: String,
     repository: BankReportRepository,
 ) : ViewModel() {
     val reportPaginated = repository.listReportByBankIdPaginated(
@@ -24,10 +24,10 @@ class ListReportOfBankAccountViewModel @AssistedInject constructor(
             @Assisted(ACCOUNT_NUMBER_ASSISTED) accountNumber: String,
             @Assisted(BANK_ID_ASSISTED) bankId: String
         ): ListReportOfBankAccountViewModel
+    }
 
-        companion object{
-            const val ACCOUNT_NUMBER_ASSISTED = "accountNumber"
-            const val BANK_ID_ASSISTED = "bankId"
-        }
+    private companion object{
+        const val ACCOUNT_NUMBER_ASSISTED = "accountNumber"
+        const val BANK_ID_ASSISTED = "bankId"
     }
 }

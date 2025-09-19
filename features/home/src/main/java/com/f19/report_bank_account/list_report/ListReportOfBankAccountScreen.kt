@@ -76,7 +76,7 @@ fun ListReportOfBankAccountScreen(
                     Text(
                         text = stringResource(stringR.string.listReportOfBankAccount_topBarTitle),
                         color = Color(0xFF131313),
-                        fontSize = 16.sp,
+                        fontSize = 18.sp,
                         fontWeight = FontWeight.Medium,
                     )
                 },

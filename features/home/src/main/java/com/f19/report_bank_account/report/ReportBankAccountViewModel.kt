@@ -4,19 +4,25 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.domain.usecase.user.impl.GetListBankUseCase
 import com.f19.model.common.Resource
+import com.f19.model.common.onSuccess
 import com.f19.model.response.BankInfoDomainEntity
 import com.f19.model.response.BankListDataDomainEntity
 import com.f19.remote.bankReport.BankReportRepository
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-@HiltViewModel
-class ReportBankAccountViewModel @Inject constructor(
+@HiltViewModel(assistedFactory = ReportBankAccountViewModel.ReportBankAccountViewModelFactory::class)
+class ReportBankAccountViewModel @AssistedInject constructor(
+    @Assisted(ACCOUNT_NUMBER_ASSISTED) accountNumber: String,
+    @Assisted(ACCOUNT_NAME) accountName: String,
+    @Assisted(BANK_ID_ASSISTED) private val bankId: String,
     private val repository: BankReportRepository,
     private val getListBankUseCase: GetListBankUseCase,
 ) : ViewModel() {
@@ -26,7 +32,13 @@ class ReportBankAccountViewModel @Inject constructor(
     private val _reportBankState = MutableStateFlow<Resource<Unit>>(Resource.idle())
     val reportBankState = _reportBankState.asStateFlow()
 
-    private val _uiModel = MutableStateFlow(ReportBankAccountUiModel())
+    private val _uiModel = MutableStateFlow(
+        ReportBankAccountUiModel(
+            prefilledAccountName = accountName,
+            prefilledAccountNumber = accountNumber,
+            prefilledBankId = bankId
+        )
+    )
     val uiModel = _uiModel.asStateFlow()
 
     init {
@@ -75,7 +87,30 @@ class ReportBankAccountViewModel @Inject constructor(
     private fun getAllAvailableBanks() {
         _listBankState.value = Resource.loading()
         viewModelScope.launch(Dispatchers.IO) {
-            _listBankState.value = getListBankUseCase.getAllAvailableBank()
+            _listBankState.value = getListBankUseCase
+                .getAllAvailableBank()
+                .onSuccess {
+                    it
+                        .content
+                        .find { bankInfoDomainEntity ->
+                            bankInfoDomainEntity.id == bankId
+                        }?.let { selectedBank -> onSelectBank(selectedBank) }
+                }
         }
+    }
+
+    @AssistedFactory
+    interface ReportBankAccountViewModelFactory {
+        fun create(
+            @Assisted(ACCOUNT_NUMBER_ASSISTED) accountNumber: String,
+            @Assisted(ACCOUNT_NAME) accountName: String,
+            @Assisted(BANK_ID_ASSISTED) bankId: String,
+        ): ReportBankAccountViewModel
+    }
+
+    private companion object {
+        const val ACCOUNT_NUMBER_ASSISTED = "accountNumber"
+        const val ACCOUNT_NAME = "accountName"
+        const val BANK_ID_ASSISTED = "bankId"
     }
 }

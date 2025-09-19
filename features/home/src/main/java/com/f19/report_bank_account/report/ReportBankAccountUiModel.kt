@@ -5,11 +5,16 @@ import com.f19.model.response.BankListDataDomainEntity
 
 data class ReportBankAccountUiModel(
     val selectedBank: BankInfoDomainEntity = BankInfoDomainEntity(),
-    val accountNumber: String = "",
-    val accountName: String = "",
+    private val prefilledAccountName: String,
+    private val prefilledAccountNumber: String,
+    private val prefilledBankId: String,
+    val accountNumber: String = prefilledAccountNumber,
+    val accountName: String = prefilledAccountName,
     val reportReason: String = "",
-    val listBank: List<BankInfoDomainEntity> = emptyList(),
 ) {
     val isEnabledReportButton: Boolean
         get() = accountNumber.isNotBlank() && accountName.isNotBlank() && reportReason.isNotBlank() && selectedBank.id.isNotBlank()
+
+    val isDataPrefilled: Boolean
+        get() = prefilledAccountName.isNotBlank() && prefilledAccountNumber.isNotBlank() && prefilledBankId.isNotBlank()
 }

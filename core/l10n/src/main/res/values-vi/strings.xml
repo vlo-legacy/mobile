@@ -2,8 +2,6 @@
     <string name="app_name">VLO</string>
 
     <!-- Begin - Common -->
-    <string name="message_share">Chia sẻ trích dẫn hàng ngày của bạn với bạn bè và gia đình!</string>
-    <string name="message_empty_favorite">Không có trích dẫn yêu thích</string>
     <string name="lostInternetSnackbar_message">Mất kết nối mạng</string>
     <string name="lostInternetSnackbar_action">Kiểm tra</string>
     <string name="all_terms_of_service">Điều khoản dịch vụ</string>
@@ -11,6 +9,7 @@
     <string name="all_eula">Thoả thuận cấp phép người dùng cuối</string>
     <string name="all_yesterday">Hôm qua</string>
     <string name="all_today">Hôm nay</string>
+    <string name="all_toast_unexpectedError">Đã có lỗi xảy ra</string>
     <!-- End - Common -->
 
     <!-- Begin - Home Menu -->
@@ -311,5 +310,19 @@
     <!--    Start of List report of bank account-->
     <string name="listReportOfBankAccount_topBarTitle">List of report</string>
     <!--    End of List report of bank account-->
+
+    <!--    Start of report bank account-->
+    <string name="reportBankAccount_topBarTitle">Báo cáo tài khoản lừa đảo</string>
+    <string name="reportBankAccount_selectBankField_label">Ngân hàng</string>
+    <string name="reportBankAccount_selectBankField_hint">Chọn ngân hàng</string>
+    <string name="reportBankAccount_accountNumberField_label">Số tài khoản</string>
+    <string name="reportBankAccount_accountNumberField_hint">Nhập số tài khoản</string>
+    <string name="reportBankAccount_accountHolderField_label">Chủ tài khoản</string>
+    <string name="reportBankAccount_accountHolderField_hint">Nhập tên chủ tài khoản</string>
+    <string name="reportBankAccount_reasonField_label">Lý do báo cáo</string>
+    <string name="reportBankAccount_reasonField_hint">Miêu tả hành vi lừa đảo</string>
+    <string name="reportBankAccount_submitButton">Submit</string>
+    <string name="reportBankAccount_successToast">Gửi báo cáo thành công</string>
+    <!--    End of Report bank account-->
 
 </resources>

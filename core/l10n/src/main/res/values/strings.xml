@@ -2,8 +2,6 @@
     <string name="app_name">VLO</string>
 
     <!-- Begin - Common -->
-    <string name="message_share">Share your daily quote with friends and family!</string>
-    <string name="message_empty_favorite">No favorite quote</string>
     <string name="lostInternetSnackbar_message">No internet connection</string>
     <string name="lostInternetSnackbar_action">Check</string>
     <string name="all_terms_of_service">Điều khoản dịch vụ</string>
@@ -11,6 +9,7 @@
     <string name="all_eula">Thoả thuận cấp phép người dùng cuối</string>
     <string name="all_yesterday">Yesterday</string>
     <string name="all_today">Today</string>
+    <string name="all_toast_unexpectedError">Unexpected error occur</string>
 
     <!-- Begin - Common -->
 
@@ -311,5 +310,19 @@
     <!--    Start of List report of bank account-->
     <string name="listReportOfBankAccount_topBarTitle">List of report</string>
     <!--    End of List report of bank account-->
+
+    <!--    Start of report bank account-->
+    <string name="reportBankAccount_topBarTitle">Report fraudulent bank account</string>
+    <string name="reportBankAccount_selectBankField_label">Bank</string>
+    <string name="reportBankAccount_selectBankField_hint">Select bank</string>
+    <string name="reportBankAccount_accountNumberField_label">Account number</string>
+    <string name="reportBankAccount_accountNumberField_hint">Input account number</string>
+    <string name="reportBankAccount_accountHolderField_label">Account holder</string>
+    <string name="reportBankAccount_accountHolderField_hint">Input name of account holder</string>
+    <string name="reportBankAccount_reasonField_label">Reason for reporting</string>
+    <string name="reportBankAccount_reasonField_hint">Description of fraudulent behavior</string>
+    <string name="reportBankAccount_submitButton">Submit</string>
+    <string name="reportBankAccount_successToast">Report successfully</string>
+    <!--    End of Report bank account-->
 
 </resources>
