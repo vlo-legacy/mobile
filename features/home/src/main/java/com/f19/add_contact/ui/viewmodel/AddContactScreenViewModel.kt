@@ -1,17 +1,21 @@
 package com.f19.add_contact.ui.viewmodel
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.add_contact.ui.state.AddContactScreenState
 import com.f19.add_contact.ui.event.AddContactScreenEvent
 import com.f19.block_phone_vlo.ui.state.CountryData
+import com.f19.call.helpers.CallLogManager
 import com.f19.call.model.Events
 import com.f19.domain.repository.ContactRepository
 import com.f19.domain.repository.ContactData
 import com.f19.domain.usecase.user.impl.GetCountryUseCase
+import com.f19.local.repository.CallLogLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,12 +26,16 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AddContactScreenViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val getCountryUseCase: GetCountryUseCase,
-    private val contactRepository: ContactRepository
+    private val contactRepository: ContactRepository,
+    private val callLogLocalRepository: CallLogLocalRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AddContactScreenState())
     val state: StateFlow<AddContactScreenState> = _state.asStateFlow()
+
+    private val callLogManager = CallLogManager(context, callLogLocalRepository)
 
     fun setPhoneNumber(phone: String) {
         _state.update { it.copy(phoneNumber = phone) }
@@ -166,12 +174,12 @@ class AddContactScreenViewModel @Inject constructor(
                 var hasError = false
                 
                 // Validate first name
-                if (currentState.firstName.trim().isBlank()) {
-                    _state.value = currentState.copy(
-                        firstNameError = "Trường này không được để trống"
-                    )
-                    hasError = true
-                }
+//                if (currentState.firstName.trim().isBlank()) {
+//                    _state.value = currentState.copy(
+//                        firstNameError = "Trường này không được để trống"
+//                    )
+//                    hasError = true
+//                }
                 
                 // Validate phone number
                 if (currentState.phoneNumber.trim().isBlank()) {
@@ -185,9 +193,7 @@ class AddContactScreenViewModel @Inject constructor(
                     _state.value = _state.value.copy(isLoading = false)
                     return@launch
                 }
-                
 
-                
                 // Check if contact already exists
                 val contactExists = contactRepository.checkContactExists(currentState.phoneNumber)
                 if (contactExists) {
@@ -210,12 +216,13 @@ class AddContactScreenViewModel @Inject constructor(
                 val result = contactRepository.saveContact(contactData)
                 result.fold(
                     onSuccess = {
+
+                        callLogManager.updateNameForPhoneNumber(currentState.phoneNumber, "${currentState.firstName} ${currentState.lastName}".trim(), photo = currentState.profileImageUri?:"")
                         _state.value = currentState.copy(
                             isLoading = false,
                             success = "Thêm vào danh bạ thành công"
                         )
                         EventBus.getDefault().post(Events.RefreshContacts)
-                        // TODO: Navigate back or show success message
                     },
                     onFailure = { exception ->
                         _state.value = currentState.copy(

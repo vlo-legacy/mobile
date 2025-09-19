@@ -233,6 +233,7 @@ class EditContactScreenViewModel @Inject constructor(
                 val result = contactRepository.updateContact(currentState.phoneNumber, contactData)
                 result.fold(
                     onSuccess = {
+                        callLogManager.updateNameForPhoneNumber(currentState.phoneNumber, "${currentState.firstName} ${currentState.lastName}".trim(),currentState.profileImageUri?:"")
                         _state.value = currentState.copy(
                             isLoading = false,
                             success = "Cập nhật liên hệ thành công"
