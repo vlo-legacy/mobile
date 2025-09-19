@@ -20,6 +20,13 @@ sealed class Resource<out T> {
             is Loading -> data
             is Idle -> null
         }
+
+    val errorOrNull get() = when (this) {
+        is Success -> null
+        is Error -> error
+        is Loading -> null
+        is Idle -> null
+    }
 }
 
 inline fun <T> Resource<T>.onIdle(action: () -> Unit): Resource<T> {

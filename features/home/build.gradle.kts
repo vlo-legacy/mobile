@@ -127,4 +127,5 @@ dependencies {
     implementation(project(":features:general_setting"))
     implementation(project(":service:call"))
     implementation(projects.features.message)
+    implementation(projects.core.remote)
 }

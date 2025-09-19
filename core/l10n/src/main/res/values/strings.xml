@@ -2,8 +2,6 @@
     <string name="app_name">VLO</string>
 
     <!-- Begin - Common -->
-    <string name="message_share">Share your daily quote with friends and family!</string>
-    <string name="message_empty_favorite">No favorite quote</string>
     <string name="lostInternetSnackbar_message">No internet connection</string>
     <string name="lostInternetSnackbar_action">Check</string>
     <string name="all_terms_of_service">Điều khoản dịch vụ</string>
@@ -11,6 +9,7 @@
     <string name="all_eula">Thoả thuận cấp phép người dùng cuối</string>
     <string name="all_yesterday">Yesterday</string>
     <string name="all_today">Today</string>
+    <string name="all_toast_unexpectedError">Unexpected error occur</string>
 
     <!-- Begin - Common -->
 
@@ -89,9 +88,9 @@
     <string name="vm_searched_for_me">Searched for me</string>
     <string name="vm_title_no_action">No action detected yet</string>
     <string name="vm_subtitle_no_action">You are not searched and followed by anyone</string>
-    <string name="vm_minutes_ago">minutes ago</string>
-    <string name="vm_hour_ago">hour ago</string>
-    <string name="vm_the_day_before">day ago</string>
+    <string name="vm_minutes_ago">%s minutes ago</string>
+    <string name="vm_hour_ago">%s hour ago</string>
+    <string name="vm_the_day_before">%s day ago</string>
     <string name="lang_language_title">Change language</string>
     <string name="bl_titile_app">Account number blacklist</string>
     <string name="bl_empty_list">Empty list</string>
@@ -110,14 +109,7 @@
     <string name="abl_message_add_success">Add black account successfully</string>
     <string name="dbl_title_app">Account number blacklist</string>
     <string name="dbl_edit">Edit</string>
-    <string name="dbl_report">Report</string>
     <string name="dbl_remove">Remove</string>
-    <string name="dbl_account_holder">Account holder</string>
-    <string name="dbl_bank">Bank</string>
-    <string name="dbl_bank_number">Number bank</string>
-    <string name="dbl_nation">Nation</string>
-    <string name="dbl_search_in_web">Search in web</string>
-    <string name="dbl_share_number_bank">Share this number bank</string>
     <string name="dbl_edit_blacklist_account">Edit black account</string>
     <string name="dbl_edit_account_bl_success">Black account change successful</string>
     <string name="dbl_message_success">Successful</string>
@@ -306,4 +298,61 @@
     <string name="advancedBlockScreen_confirmUnblockDialog_cancelButton">Cancel</string>
     <string name="advancedBlockScreen_inputBlockHint">Enter the phone number to block</string>
     <!--    End AdvancedBlock Screen-->
+
+    <!--    Start Contact Screen-->
+    <string name="contactScreen_searchContact_textHint">Search by name or phone number</string>
+    <string name="contactScreen_searchBank_textHint">Search by bank account number</string>
+    <string name="contactScreen_filterCriteria_contact">Saved contacts</string>
+    <string name="contactScreen_filterCriteria_blockedContact">Blocked list</string>
+    <string name="contactScreen_filterCriteria_reportedBankAccount">Reported scam bank accounts</string>
+    <string name="contactScreen_searchResult_emptyTitle">No results found</string>
+    <string name="contactScreen_searchResult_emptySubtitle">Try searching with a different keyword</string>
+    <string name="contactScreen_blockedContactFilter_emptyStateTitle">You haven’t blocked any phone numbers</string>
+    <string name="contactScreen_blockedContactFilter_emptyStateSubtitle">Start blocking someone on VLO</string>
+    <string name="contactScreen_blockedContactButton">Add to block list</string>
+    <string name="contactScreen_noContactPermissionTitle">Unable to access your contacts</string>
+    <string name="contactScreen_requestContactPermissionButton">Request access</string>
+    <string name="contactScreen_reportBankFilter_emptyStateTitle">Empty list</string>
+    <string name="contactScreen_reportBankFilter_emptyStateSubtitle">You can report and share scam bank accounts with the community</string>
+    <string name="contactScreen_reportBankStatus_pending">Pending review</string>
+    <string name="contactScreen_reportBankStatus_approved">Scam</string>
+
+    <!--    End Contact Screen-->
+
+    <!--    Start of Blacklist bank account-->
+    <string name="blackListBankAccount_label_pending">Pending</string>
+    <string name="blackListBankAccount_label_scam">Scam</string>
+    <!--    End of Blacklist bank account-->
+
+    <!--    Start of Detail blacklist bank account-->
+    <string name="dbl_report">Report</string>
+    <string name="dbl_account_holder">Account holder</string>
+    <string name="dbl_bank">Bank</string>
+    <string name="dbl_bank_number">Number bank</string>
+    <string name="dbl_nation">Nation</string>
+    <string name="dbl_search_in_web">Search in web</string>
+    <string name="dbl_share_number_bank">Share bank account number</string>
+    <string name="detailBlacklistBank_shareNumber_modalShare_body">Account number: %1$s - account holder: %2$s - bank: %3$s</string>
+    <string name="detailBlacklistBank_countReport">Report</string>
+    <string name="detailBlacklistBank_label_scam">Scam account</string>
+    <!--    End of Detail blacklist bank account-->
+
+    <!--    Start of List report of bank account-->
+    <string name="listReportOfBankAccount_topBarTitle">List of report</string>
+    <!--    End of List report of bank account-->
+
+    <!--    Start of report bank account-->
+    <string name="reportBankAccount_topBarTitle">Report fraudulent bank account</string>
+    <string name="reportBankAccount_selectBankField_label">Bank</string>
+    <string name="reportBankAccount_selectBankField_hint">Select bank</string>
+    <string name="reportBankAccount_accountNumberField_label">Account number</string>
+    <string name="reportBankAccount_accountNumberField_hint">Input account number</string>
+    <string name="reportBankAccount_accountHolderField_label">Account holder</string>
+    <string name="reportBankAccount_accountHolderField_hint">Input name of account holder</string>
+    <string name="reportBankAccount_reasonField_label">Reason for reporting</string>
+    <string name="reportBankAccount_reasonField_hint">Description of fraudulent behavior</string>
+    <string name="reportBankAccount_submitButton">Submit</string>
+    <string name="reportBankAccount_successToast">Report successfully</string>
+    <!--    End of Report bank account-->
+
 </resources>

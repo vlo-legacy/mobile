@@ -9,7 +9,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 
-enum class NetworkStatus { Online, Offline }
+enum class NetworkStatus { Online, Offline , Unknown}
 
 private fun ConnectivityManager.isValidated(network: Network?): Boolean {
     val caps = getNetworkCapabilities(network) ?: return false
@@ -27,7 +27,7 @@ fun rememberNetworkStatus(): State<NetworkStatus> {
     val cm = remember { context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager }
     
     return produceState(
-        initialValue = NetworkStatus.Offline // Bắt đầu với Offline để tránh hiển thị snackbar ngay
+        initialValue = NetworkStatus.Unknown // Bắt đầu với Offline để tránh hiển thị snackbar ngay
     ) {
         // Đợi một chút để app khởi động hoàn toàn
         delay(1000)

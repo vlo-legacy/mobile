@@ -2,8 +2,6 @@
     <string name="app_name">VLO</string>
 
     <!-- Begin - Common -->
-    <string name="message_share">Chia sẻ trích dẫn hàng ngày của bạn với bạn bè và gia đình!</string>
-    <string name="message_empty_favorite">Không có trích dẫn yêu thích</string>
     <string name="lostInternetSnackbar_message">Mất kết nối mạng</string>
     <string name="lostInternetSnackbar_action">Kiểm tra</string>
     <string name="all_terms_of_service">Điều khoản dịch vụ</string>
@@ -11,6 +9,7 @@
     <string name="all_eula">Thoả thuận cấp phép người dùng cuối</string>
     <string name="all_yesterday">Hôm qua</string>
     <string name="all_today">Hôm nay</string>
+    <string name="all_toast_unexpectedError">Đã có lỗi xảy ra</string>
     <!-- End - Common -->
 
     <!-- Begin - Home Menu -->
@@ -90,9 +89,9 @@
     <string name="vm_searched_for_me">Đã tìm kiếm tôi</string>
     <string name="vm_title_no_action">Chưa phát hiện được hành động nào</string>
     <string name="vm_subtitle_no_action">Bạn chưa được ai đó tìm kiếm và theo dõi</string>
-    <string name="vm_minutes_ago">phút trước</string>
-    <string name="vm_hour_ago">giờ trưóc</string>
-    <string name="vm_the_day_before">ngày trước</string>
+    <string name="vm_minutes_ago">%s phút trước</string>
+    <string name="vm_hour_ago">%s giờ trưóc</string>
+    <string name="vm_the_day_before">%s ngày trước</string>
     <string name="lang_language_title">Thay đổi ngôn ngữ</string>
     <string name="bl_titile_app">Danh sách đen số tài khoản</string>
     <string name="bl_empty_list">Danh sách trống</string>
@@ -111,14 +110,7 @@
     <string name="abl_message_add_success">Thêm tài khoản đen thành công</string>
     <string name="dbl_title_app">Danh sách đen số tài khoản</string>
     <string name="dbl_edit">Chỉnh sửa</string>
-    <string name="dbl_report">Báo cáo</string>
     <string name="dbl_remove">Xoá</string>
-    <string name="dbl_account_holder">Chủ tài khoản</string>
-    <string name="dbl_bank">Ngân hàng</string>
-    <string name="dbl_bank_number">Số tài khoản</string>
-    <string name="dbl_nation">Quốc gia</string>
-    <string name="dbl_search_in_web">Tìm trên web</string>
-    <string name="dbl_share_number_bank">Chia sẻ số tài khoản này</string>
     <string name="dbl_edit_blacklist_account">Sửa tài khoản đen</string>
     <string name="dbl_edit_account_bl_success">Sửa tài khoản đen thành công</string>
     <string name="dbl_message_success">Thành công</string>
@@ -306,5 +298,60 @@
     <string name="advancedBlockScreen_confirmUnblockDialog_cancelButton">Hủy</string>
     <string name="advancedBlockScreen_inputBlockHint">Nhập số điện thoại cần chặn</string>
     <!--    End AdvancedBlock Screen-->
+
+    <!--    Start Contact Screen-->
+    <string name="contactScreen_searchContact_textHint">Tìm kiếm tên, số điện thoại</string>
+    <string name="contactScreen_searchBank_textHint">Tìm số tài khoản ngân hàng</string>
+    <string name="contactScreen_filterCriteria_contact">Liên hệ đã lưu</string>
+    <string name="contactScreen_filterCriteria_blockedContact">Danh sách đen</string>
+    <string name="contactScreen_filterCriteria_reportedBankAccount">Báo cáo số tài khoản lừa đảo</string>
+    <string name="contactScreen_searchResult_emptyTitle">Không tìm thấy kết quả nào</string>
+    <string name="contactScreen_searchResult_emptySubtitle">Thử tìm kiếm với từ khóa khác</string>
+    <string name="contactScreen_blockedContactFilter_emptyStateTitle">Bạn chưa chặn số điện thoại nào</string>
+    <string name="contactScreen_blockedContactFilter_emptyStateSubtitle">Bắt đầu trải nghiệm chặn ai đó trên VLO</string>
+    <string name="contactScreen_blockedContactButton">Thêm vào mục chặn</string>
+    <string name="contactScreen_noContactPermissionTitle">Không thể truy cập danh bạ của bạn</string>
+    <string name="contactScreen_requestContactPermissionButton">Yêu cầu quyền truy cập</string>
+    <string name="contactScreen_reportBankFilter_emptyStateTitle">Danh sách trống</string>
+    <string name="contactScreen_reportBankFilter_emptyStateSubtitle">Bạn có thể gửi báo cáo và chia sẻ với cộng đồng về các tài khoản ngân hàng lừa đảo</string>
+    <string name="contactScreen_reportBankStatus_pending">Chờ duyệt</string>
+    <string name="contactScreen_reportBankStatus_approved">Lừa đảo</string>
+    <!--    End Contact Screen-->
+
+    <!--    Start of Blacklist bank account-->
+    <string name="blackListBankAccount_label_pending">Chờ duyệt</string>
+    <string name="blackListBankAccount_label_scam">Lừa đảo</string>
+    <!--    End of Blacklist bank account-->
+
+    <!--    Start of Detail blacklist bank account-->
+    <string name="dbl_report">Báo cáo</string>
+    <string name="dbl_account_holder">Chủ tài khoản</string>
+    <string name="dbl_bank">Ngân hàng</string>
+    <string name="dbl_bank_number">Số tài khoản</string>
+    <string name="dbl_nation">Quốc gia</string>
+    <string name="dbl_search_in_web">Tìm trên web</string>
+    <string name="dbl_share_number_bank">Chia sẻ số tài khoản</string>
+    <string name="detailBlacklistBank_shareNumber_modalShare_body">Số tài khoản: %1$s - chủ tài khoản: %2$s - ngân hàng: %3$s</string>
+    <string name="detailBlacklistBank_countReport">Lượt báo cáo</string>
+    <string name="detailBlacklistBank_label_scam">Tài khoản lừa đảo</string>
+    <!--    End of Detail blacklist bank account-->
+
+    <!--    Start of List report of bank account-->
+    <string name="listReportOfBankAccount_topBarTitle">List of report</string>
+    <!--    End of List report of bank account-->
+
+    <!--    Start of report bank account-->
+    <string name="reportBankAccount_topBarTitle">Báo cáo tài khoản lừa đảo</string>
+    <string name="reportBankAccount_selectBankField_label">Ngân hàng</string>
+    <string name="reportBankAccount_selectBankField_hint">Chọn ngân hàng</string>
+    <string name="reportBankAccount_accountNumberField_label">Số tài khoản</string>
+    <string name="reportBankAccount_accountNumberField_hint">Nhập số tài khoản</string>
+    <string name="reportBankAccount_accountHolderField_label">Chủ tài khoản</string>
+    <string name="reportBankAccount_accountHolderField_hint">Nhập tên chủ tài khoản</string>
+    <string name="reportBankAccount_reasonField_label">Lý do báo cáo</string>
+    <string name="reportBankAccount_reasonField_hint">Miêu tả hành vi lừa đảo</string>
+    <string name="reportBankAccount_submitButton">Submit</string>
+    <string name="reportBankAccount_successToast">Gửi báo cáo thành công</string>
+    <!--    End of Report bank account-->
 
 </resources>

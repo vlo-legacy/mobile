@@ -19,12 +19,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
+import com.f19.designsystem.components.rememberState
 
 fun Modifier.square(size: Dp): Modifier = composed {
     return@composed this.then(
@@ -87,13 +91,39 @@ fun Modifier.outsideClickHideKeyboard(): Modifier = composed {
     }
 }
 
-//fun Modifier.outsideClickHideKeyboard(): Modifier = composed {
-//    val keyboardController = LocalSoftwareKeyboardController.current
-//    this.pointerInput(Unit) {
-//        detectTapGestures(
-//            onTap = {
-//                keyboardController?.hide()
-//            }
-//        )
-//    }
-//}
+fun Modifier.shimmerEffect(
+    shape: Shape = RectangleShape,
+    shimmerBaseColor: Color = Color(0xFFEDEDED),
+    shimmerHighlightColor: Color = Color(0xFFF7F7F7)
+): Modifier =
+    composed {
+        val size = rememberState { IntSize.Zero }
+        val transition = rememberInfiniteTransition(label = "ShimmerEffectTransition")
+        val startOffsetX = transition.animateFloat(
+            initialValue = -2 * size.value.width.toFloat(),
+            targetValue = 2 * size.value.width.toFloat(),
+            animationSpec = infiniteRepeatable(
+                animation = tween(1000)
+            ),
+            label = "ShimmerEffectTransition"
+        )
+
+        background(
+            brush = Brush.linearGradient(
+                colors = listOf(
+                    shimmerBaseColor,
+                    shimmerHighlightColor,
+                    shimmerBaseColor,
+                ),
+                start = Offset(startOffsetX.value, 0f),
+                end = Offset(
+                    startOffsetX.value + size.value.width.toFloat(),
+                    size.value.height.toFloat()
+                )
+            ),
+            shape = shape
+        )
+            .onGloballyPositioned {
+                size.value = it.size
+            }
+    }
