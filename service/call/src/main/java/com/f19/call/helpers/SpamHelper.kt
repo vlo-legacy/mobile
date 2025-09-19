@@ -74,6 +74,7 @@ class SpamHelper(
 
                 // Hash số điện thoại với hash key từ server
                 val hashedPhone = hashPhoneNumber(spamPhone)
+                Log.d("SpamHelper", "Block status: $spamPhone")
 
                 // TẦNG 1: Lấy status từ baseConfig
                 val blockStatus = context.baseConfig.blockStatusVlo ?: "OFF"
@@ -118,7 +119,7 @@ class SpamHelper(
 
                 val cachedResult = checkCacheDatabase(spamPhone)
                 if (cachedResult != null) {
-                    Log.d("SpamHelper", "Found in cache: ${cachedResult.reason}")
+                    Log.d("SpamHelper", "Found in cache: ${cachedResult}")
                     return@withContext SpamResult(
                         isBlocked = cachedResult.isBlocked,
                         isSpam = cachedResult.isSpam,
@@ -200,7 +201,7 @@ class SpamHelper(
         }
 
         // 2.5: Kiểm tra số có chứa ký tự bị cấm không
-        val isSerialBlocked = context.blockBySerialDB.isPhoneContainsBlockValue(spamNotStandardized)
+        val isSerialBlocked = context.blockBySerialDB.isPhoneNumberBlocked(spamNotStandardized) > 0
         if (isSerialBlocked) {
             Log.d("SpamHelper", "Số chứa ký tự bị cấm")
             return TierResult(true, false, "Số chứa ký tự bị cấm", null)

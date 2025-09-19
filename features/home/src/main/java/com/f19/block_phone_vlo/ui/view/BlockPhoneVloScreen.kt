@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -199,7 +200,7 @@ fun BlockPhoneVloScreen(
                     CenterAlignedTopAppBar(
                 title = {
                     Text(
-                        text = "Chặn số điện thoại",
+                        text = stringResource(id = com.f19.l10n.R.string.blockPhoneScreen_TopAppbarTitle),
                         style = TextStyle(
                             fontSize = 18.sp,
                             lineHeight = 24.sp,
@@ -232,7 +233,7 @@ fun BlockPhoneVloScreen(
                         .fillMaxSize()
                         .padding(horizontal = 20.dp)) {
                         Text(
-                            text = "Số điện thoại",
+                            text = stringResource(id = com.f19.l10n.R.string.blockPhoneScreen_inputTextField_numberLabel),
                             textAlign = TextAlign.Start,
                             color = Color(0xFF595959)
                         )
@@ -251,7 +252,7 @@ fun BlockPhoneVloScreen(
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "Tên",
+                            text = stringResource(id = com.f19.l10n.R.string.blockPhoneScreen_inputTextField_nameLabel),
                             textAlign = TextAlign.Start,
                             color = Color(0xFF595959)
                         )
@@ -268,7 +269,7 @@ fun BlockPhoneVloScreen(
                                 .height(56.dp),
                             placeholder = {
                                 Text(
-                                    "Vd: Trần Văn A",
+                                    text = stringResource(id = com.f19.l10n.R.string.blockPhoneScreen_inputTextField_nameHint),
                                     color = Color(0xFFA1A1A1),
                                     style = TextStyle(
                                         fontSize = 16.sp,
@@ -307,7 +308,7 @@ fun BlockPhoneVloScreen(
                                 .height(48.dp),
                             shape = RoundedCornerShape(24.dp),
                             borderColor = Color.Transparent,
-                            text = "Chấp nhận",
+                            text = stringResource(id = com.f19.l10n.R.string.blockPhoneScreen_blockButton),
                             enabled = state.phoneNumber.isNotEmpty(),
                             height = 48.dp,
                             buttonColor = Color(0xFF24A85D),
@@ -333,7 +334,6 @@ fun BlockPhoneVloScreen(
             }
         }
     }
-
 }
 
 

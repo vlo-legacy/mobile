@@ -243,7 +243,9 @@ class BlockPhoneVloViewModel @Inject constructor(
                     it.copy(
                         isLoading = false,
                         success = "Đã thêm số điện thoại vào danh sách chặn thành công",
-                        error = null
+                        error = null,
+                        contactName = "",
+                        phoneNumber = ""
                     )
                 }
             },

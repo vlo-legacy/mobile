@@ -252,7 +252,7 @@ fun BlockNumberConfirmDialog(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UnblockContactDialog(
-    contactName: String?,
+    contactName: String? = "",
     contactAddress: String = "",
     onDismiss: () -> Unit,
     onConfirmUnblock: () -> Unit,
