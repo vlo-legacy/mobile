@@ -515,7 +515,7 @@ fun MessageDetailScreen(
                             },
                             modifier = Modifier.fillMaxWidth(),
                             maxLines = 5,
-                            shape = RoundedCornerShape(24.dp)
+                            shape = RoundedCornerShape(100.dp)
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))

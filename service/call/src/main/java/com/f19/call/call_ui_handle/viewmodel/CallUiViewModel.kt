@@ -1,6 +1,7 @@
 package com.f19.call_ui_handle.viewmodel
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
@@ -25,15 +26,10 @@ class CallUiViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(CallUiHandleState())
     val state = _uiState.asStateFlow()
 
-    init {
-        loadSimAccounts()
-    }
+    fun checkNumberOfSim() = context.getSimInfo().sortedBy { it.id }.size
 
-    fun setPhone(phoneNumber: String){
-        _uiState.update { it.copy(phoneNumber=phoneNumber) }
-    }
 
-    private fun loadSimAccounts() {
+    fun loadSimAccounts() {
         viewModelScope.launch {
             try {
                 val simAccounts = context.getSimInfo().sortedBy { it.id }
@@ -45,7 +41,7 @@ class CallUiViewModel @Inject constructor(
     }
 
     // Mode 1: Gọi điện với chọn SIM
-    fun initiateCall(phoneNumber: String) {
+    fun initiateCall(phoneNumber: String, onDismiss: () -> Unit) {
         _uiState.update {
             it.copy(
                 mode = CallUiMode.CALL_WITH_SIM,
@@ -54,7 +50,7 @@ class CallUiViewModel @Inject constructor(
         }
 
         // Xử lý logic gọi điện
-        handleCallLogic(phoneNumber)
+        handleSingleSimCallLogic(phoneNumber, onDismiss)
     }
 
     fun mainSimCall(phoneNumber: String, onDismiss: () -> Unit) {
@@ -78,7 +74,7 @@ class CallUiViewModel @Inject constructor(
         }
 
         // Xử lý logic gọi điện với SIM mặc định
-        handleDefaultSimCallLogic(phoneNumber, onDismiss)
+        handleSingleSimCallLogic(phoneNumber, onDismiss)
     }
 
     private fun handleSingleSimCallLogic(phoneNumber: String, onDismiss: () -> Unit) {
@@ -93,13 +89,6 @@ class CallUiViewModel @Inject constructor(
             },
             defaultSimIndex = context.baseConfig.useMainSIM
         )
-
-        // Tự động dismiss sau khi xử lý cuộc gọi
-        viewModelScope.launch {
-            delay(100) // Đợi một chút để cuộc gọi được khởi tạo
-            resetState()
-            onDismiss()
-        }
     }
 
     private fun handleDefaultSimCallLogic(phoneNumber: String, onDismiss: () -> Unit) {
@@ -123,6 +112,8 @@ class CallUiViewModel @Inject constructor(
 
     // Mode 2: Chỉ cài đặt SIM mặc định
     fun showSetDefaultSimDialog() {
+        loadSimAccounts()
+
         _uiState.update {
             it.copy(mode = CallUiMode.SET_DEFAULT_SIM)
         }
@@ -133,7 +124,6 @@ class CallUiViewModel @Inject constructor(
             context = context,
             number = phoneNumber,
             onShowSimSelection = { simAccounts, _ ->
-                // Cập nhật SIM accounts nếu cần
                 if (simAccounts.isNotEmpty()) {
                     _uiState.update { it.copy(simAccounts = simAccounts) }
                 }
@@ -163,7 +153,10 @@ class CallUiViewModel @Inject constructor(
     }
 
     fun setDefaultSim(simIndex: Int) {
-        context.baseConfig.useMainSIM = simIndex.toString()
+        if(simIndex<0){
+            context.baseConfig.useMainSIM = ""
+        } else context.baseConfig.useMainSIM = simIndex.toString()
+
         resetState()
     }
 
@@ -176,18 +169,20 @@ class CallUiViewModel @Inject constructor(
             it.copy(
                 mode = CallUiMode.NONE,
                 phoneNumber = "",
+                simAccounts = emptyList()
             )
         }
     }
 
     fun getCurrentDefaultSimIndex(): Int {
         val defaultSim = context.baseConfig.useMainSIM
-        return defaultSim?.toIntOrNull() ?: 0
+        return defaultSim?.toIntOrNull() ?: -1
     }
 
     fun hasDefaultSim(): Boolean {
         val defaultSim = context.baseConfig.useMainSIM
-        return defaultSim != null && defaultSim.isNotEmpty()
+        Log.d("TEST","${!defaultSim.isNullOrEmpty() && defaultSim.isNotEmpty()}")
+        return !defaultSim.isNullOrEmpty() && defaultSim.isNotEmpty()
     }
 
 //    fun setPhoneNumber(phone: String) {

@@ -74,6 +74,7 @@ import com.f19.call.helpers.isQPlus
 import com.f19.call.model.BlockedNumber
 import com.f19.call.model.ContactInfo
 import com.f19.call.model.SIMAccount
+import com.f19.common.extensions.toNationalPhoneNumber
 import com.f19.local.mapper.toModel
 import com.f19.model.SIMInfo
 import com.google.i18n.phonenumbers.NumberParseException
@@ -653,17 +654,22 @@ fun Context.getAlertDialogBuilder() = MaterialAlertDialogBuilder(this)
 fun Context.getSimInfo(): List<SIMInfo> {
     val simInfos = mutableListOf<SIMInfo>()
     try {
+
         val subs: List<SubscriptionInfo> =
             subManager.activeSubscriptionInfoList ?: emptyList()
+        Log.d("TEST","${subManager.getPhoneNumber(SubscriptionManager.DEFAULT_SUBSCRIPTION_ID)}")
 
-        subs.mapNotNull { subInfo ->
+
+        subs.map { subInfo ->
             val slot = subInfo.simSlotIndex
+
+            val subscriptionInfo = subManager.getActiveSubscriptionInfoForSimSlotIndex(slot) as SubscriptionInfo
 
             simInfos.add(
                 SIMInfo(
                     id = slot,
                     label = subInfo.displayName.toString(),
-                    phoneNumber = subInfo.number ?: "",
+                    phoneNumber = subManager.getPhoneNumber(subscriptionInfo.getSubscriptionId()),
                     color = subInfo.iconTint
                 )
             )

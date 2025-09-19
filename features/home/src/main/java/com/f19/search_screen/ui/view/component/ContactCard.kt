@@ -62,7 +62,7 @@ fun ContactCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = contact.name[0].toString(),
+                    text = if(contact.name.isNotEmpty()) contact.name[0].toString() else "#",
                     style = TextStyle(
                         fontSize = 22.sp,
                         lineHeight = 16.sp,
