@@ -62,9 +62,9 @@ import com.f19.home_container.navigation.homeContainer
 import com.f19.message.navigation.messageGraph
 import com.f19.report_bank_account.detail_blacklisted_bank_account.BankAccountDetailScreen
 import com.f19.report_bank_account.list_report.ListReportOfBankAccountScreen
+import com.f19.report_bank_account.report.ReportBankScreen
 import com.f19.report_phone.navigation.reportPhone
 import com.f19.report_phone_log.navigation.reportPhoneLog
-import com.f19.search_bank_account_detail.navigation.searchBankAccountDetail
 import com.f19.search_business_tax_identification_detail.navigation.searchBusinessTaxIdentificationDetail
 import com.f19.search_hotline_detail.navigation.searchHotlineDetail
 import com.f19.search_personal_tax_identification_detail.navigation.searchPersonalTaxIdentificationDetail
@@ -205,8 +205,12 @@ fun NavGraph(
                         )
                     )
                 },
-                onClickReport = {
-                    navHostController.navigate(Destination.AddBlacklistBankAccountScreen)
+                onClickReport = { reportedBankAccountDomainEntity ->
+                    navHostController.navigate(Destination.AddBlacklistBankAccountScreen(
+                        bankId = reportedBankAccountDomainEntity.bankId,
+                        accountNumber = reportedBankAccountDomainEntity.accountNumber,
+                        accountName = reportedBankAccountDomainEntity.accountName
+                    ))
                 }
             )
         }
@@ -214,6 +218,12 @@ fun NavGraph(
         composable<Destination.AddBlacklistBankAccountScreen> {
             val args = it.toRoute<Destination.AddBlacklistBankAccountScreen>()
 
+            ReportBankScreen(
+                prefillBankId = args.bankId,
+                prefillAccountNumber = args.accountNumber,
+                prefillAccountName = args.accountName,
+                navigateBack = navHostController::navigateUp
+            )
         }
 
         composable<Destination.ListReportOfBankAccountScreen> {

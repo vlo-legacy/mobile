@@ -29,6 +29,7 @@ import android.telephony.PhoneNumberUtils
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
@@ -73,10 +74,12 @@ import com.f19.call.helpers.isQPlus
 import com.f19.call.model.BlockedNumber
 import com.f19.call.model.ContactInfo
 import com.f19.call.model.SIMAccount
+import com.f19.common.extensions.toNationalPhoneNumber
 import com.f19.local.mapper.toModel
 import com.f19.model.SIMInfo
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
+import java.util.Locale
 
 //import com.f19.callscreening.helpers.Config
 
@@ -97,13 +100,17 @@ val Context.subManager: SubscriptionManager get() = getSystemService(Context.TEL
 fun Context.isPhoneInContacts(phoneNumber: String): Boolean {
     val uri = Uri.withAppendedPath(
         ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-        Uri.encode(phoneNumber)
+        Uri.encode(phoneNumber.toNationalPhoneNumber())
     )
+    Log.d("SpamHelper", "Số ${phoneNumber.toNationalPhoneNumber()}")
+
     val projection = arrayOf(ContactsContract.PhoneLookup._ID)
     contentResolver.query(uri, projection, null, null, null).use { cursor ->
         return cursor != null && cursor.moveToFirst()
     }
 }
+
+
 
 
 /**
@@ -647,17 +654,22 @@ fun Context.getAlertDialogBuilder() = MaterialAlertDialogBuilder(this)
 fun Context.getSimInfo(): List<SIMInfo> {
     val simInfos = mutableListOf<SIMInfo>()
     try {
+
         val subs: List<SubscriptionInfo> =
             subManager.activeSubscriptionInfoList ?: emptyList()
+        Log.d("TEST","${subManager.getPhoneNumber(SubscriptionManager.DEFAULT_SUBSCRIPTION_ID)}")
 
-        subs.mapNotNull { subInfo ->
+
+        subs.map { subInfo ->
             val slot = subInfo.simSlotIndex
+
+            val subscriptionInfo = subManager.getActiveSubscriptionInfoForSimSlotIndex(slot) as SubscriptionInfo
 
             simInfos.add(
                 SIMInfo(
                     id = slot,
                     label = subInfo.displayName.toString(),
-                    phoneNumber = subInfo.number ?: "",
+                    phoneNumber = subManager.getPhoneNumber(subscriptionInfo.getSubscriptionId()),
                     color = subInfo.iconTint
                 )
             )

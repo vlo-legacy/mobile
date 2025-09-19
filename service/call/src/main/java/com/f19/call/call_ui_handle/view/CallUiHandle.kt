@@ -1,5 +1,6 @@
 package com.f19.call_ui_handle.view
 
+import android.util.Log
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,7 +24,6 @@ fun CallUiHandle(
     showSetDefaultSim: Boolean = false
 ) {
     val state by viewModel.state.collectAsState()
-
     // Xử lý mode dựa trên props
     LaunchedEffect(showSetDefaultSim) {
         if (showSetDefaultSim) {
@@ -33,7 +33,8 @@ fun CallUiHandle(
 
     LaunchedEffect(phoneNumber) {
         if (phoneNumber.isNotEmpty() && !showSetDefaultSim) {
-            if (state.simAccounts.size < 2) {
+            // Kiểm tra số lượng SIM để quyết định logic xử lý
+            if (viewModel.checkNumberOfSim() < 2) {
                 // Máy chỉ có 1 SIM hoặc không có SIM nào
                 viewModel.mainSimCall(phoneNumber, onDismiss)
             } else {
@@ -52,9 +53,8 @@ fun CallUiHandle(
     // Hiển thị UI dựa trên mode
     when (state.mode) {
         CallUiMode.CALL_WITH_SIM -> {
-            // Chỉ hiển thị dialog chọn SIM khi có nhiều SIM
             if (state.simAccounts.size >= 2) {
-                SimSelectionDialog(
+                SetDefaultSim(
                     simAccounts = state.simAccounts,
                     phoneNumber = state.phoneNumber,
                     currentDefaultSim = viewModel.getCurrentDefaultSimIndex(),
@@ -62,18 +62,15 @@ fun CallUiHandle(
                         viewModel.dismiss()
                         onDismiss()
                     },
-                    onConfirm = { sim, setDefault ->
+                    onSetDefaultOnly = {},
+                    fromCall = true,
+                    onConfirm = {sim, setDefault ->
                         viewModel.onSimChosen(sim, setDefault, state.phoneNumber)
                         onDismiss()
-                    },
-                    onSetDefaultOnly = if (state.phoneNumber.isEmpty()) { simIndex ->
-                        viewModel.setDefaultSim(simIndex)
-                        onDismiss()
-                    } else null,
+                    }
                 )
             }else {
-                // Khi chỉ có 1 SIM, logic đã được xử lý trong ViewModel.mainSimCall()
-                // Không cần hiển thị gì thêm
+
             }
         }
 
@@ -90,6 +87,7 @@ fun CallUiHandle(
                     viewModel.setDefaultSim(simIndex)
                     onDismiss()
                 },
+                onConfirm = null,
             )
         }
 

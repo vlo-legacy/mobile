@@ -44,10 +44,11 @@ object CallUtils {
         if (context.areMultipleSIMsAvailable()) {
             // Nếu đã có SIM default lưu trong prefs
             defaultSimIndex?.let { simString ->
-                val simIndex = simString.toIntOrNull() ?: 0
-                // simIndex == 0 -> gọi SIM1; ==1 -> gọi SIM2
-                callContactWithSim(context, number, simIndex == 0)
-                return
+                val simIndex = simString.toIntOrNull() ?: -1
+                if(simIndex>=0){
+                    callContactWithSim(context, number, simIndex == 0)
+                    return
+                }
             }
 
             // Hiển thị dialog chọn SIM

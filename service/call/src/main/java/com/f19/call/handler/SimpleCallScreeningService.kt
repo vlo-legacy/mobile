@@ -63,6 +63,7 @@ class SimpleCallScreeningService : CallScreeningService() {
                 phoneNumber = number,
                 reason = "Số đã bị chặn"
             )
+            Log.d("SimpleCallScreening", "Bị chặn r")
             respondToCall(callDetails, isBlocked = true)
             return
         }
@@ -71,9 +72,10 @@ class SimpleCallScreeningService : CallScreeningService() {
         val standardizedNumber = number.toStandardPhoneNumber()
 
         startPhoneStateService(this,standardizedNumber)
-        
+        Log.d("SpamHelper", "Number receive: ${number.normalizePhoneNumber()}")
+
         // Priority 2: Check spam (sync - nhanh nhất với API support)
-        val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(standardizedNumber,number)
+        val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(number.normalizePhoneNumber(),number)
 
         when {
             // Nếu là spam -> Block ngay
