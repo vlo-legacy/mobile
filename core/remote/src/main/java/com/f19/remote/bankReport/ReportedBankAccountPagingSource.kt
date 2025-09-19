@@ -10,7 +10,6 @@ import com.f19.network.api.BankReportApi
 
 class ReportedBankAccountPagingSource(
     private val remoteDataSource: BankReportApi,
-    private val status: ReportedBankAccountDomainEntity.Status?,
     private val accountNumber: String? = null,
 ) : PagingSource<Int, ReportedBankAccountDomainEntity>() {
     override fun getRefreshKey(state: PagingState<Int, ReportedBankAccountDomainEntity>): Int? = null
@@ -21,7 +20,6 @@ class ReportedBankAccountPagingSource(
 
         val response = remoteDataSource.listReportedBankAccountPaginated(
             accountNumber = accountNumber.takeIf { it.isNullOrBlank().not() },
-            status = status?.value,
             page = start,
             size = size
         ).map { it.toDomainEntity() }

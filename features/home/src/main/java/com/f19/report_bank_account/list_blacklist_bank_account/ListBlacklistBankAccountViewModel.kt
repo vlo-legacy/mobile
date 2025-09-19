@@ -30,7 +30,6 @@ class ListBlacklistBankAccountViewModel @Inject constructor(
             .flatMapLatest {
                 repository
                     .listReportedBankAccountPaginated(
-                        status = it.selectedStatus.status,
                         accountNumber = it.queryString,
                     )
             }
@@ -42,9 +41,9 @@ class ListBlacklistBankAccountViewModel @Inject constructor(
         }
     }
 
-    fun onStatusFilterChange(status: ListBlacklistBankAccountUiModel.StatusFilterCriteria) {
-        _uiModel.update {
-            it.copy(selectedStatus = status)
-        }
-    }
+//    fun onStatusFilterChange(status: ListBlacklistBankAccountUiModel.StatusFilterCriteria) {
+//        _uiModel.update {
+//            it.copy(selectedStatus = status)
+//        }
+//    }
 }

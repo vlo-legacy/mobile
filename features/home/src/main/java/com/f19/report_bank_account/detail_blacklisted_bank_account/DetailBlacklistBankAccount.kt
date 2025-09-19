@@ -3,8 +3,8 @@ package com.f19.report_bank_account.detail_blacklisted_bank_account
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.model.common.Resource
-import com.f19.model.response.BlacklistBankAccountDetailDomainEntity
 import com.f19.model.response.CountBankAccountReportDomainEntity
+import com.f19.model.response.ReportedBankAccountDomainEntity
 import com.f19.remote.bankReport.BankReportRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
@@ -24,7 +24,7 @@ class DetailBlacklistBankAccount @Inject constructor(
     private val _reportCountState = MutableStateFlow<Resource<CountBankAccountReportDomainEntity>>(Resource.idle())
     val reportCountState = _reportCountState.asStateFlow()
 
-    private val _bankAccountDetailState = MutableStateFlow<Resource<BlacklistBankAccountDetailDomainEntity>>(Resource.idle())
+    private val _bankAccountDetailState = MutableStateFlow<Resource<ReportedBankAccountDomainEntity>>(Resource.idle())
     val bankAccountDetailState = _bankAccountDetailState.asStateFlow()
 
     init {

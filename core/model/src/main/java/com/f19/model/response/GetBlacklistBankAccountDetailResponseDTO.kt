@@ -9,47 +9,22 @@ data class GetBlacklistBankAccountDetailResponseDTO(
 ) {
     data class Data(
         @SerializedName("content")
-        val content: Content?
-    ) {
-        data class Content(
-            @SerializedName("account_number")
-            val accountNumber: String?,
-            @SerializedName("classification")
-            val classification: String?,
-            @SerializedName("description")
-            val description: String?,
-            @SerializedName("id")
-            val id: String?
-        )
-    }
+        val content: ReportedBankAccountDTO?,
+    )
 }
 
-data class BlacklistBankAccountDetailDomainEntity(
-    val accountNumber: String,
-    val classification: Classification,
-    val description: String,
-    val id: String,
-) {
-    enum class Classification(val value: Int) {
-        NORMAL(0),
-        SPAM(1),
-        SCAM(2),
-        SUSPICIOUS(3),
-        UNKNOW(4);
-
-        companion object Companion {
-            fun fromInt(value: Int): Classification {
-                return entries.firstOrNull { it.value == value } ?: NORMAL
-            }
-        }
-
-    }
-}
-
-fun GetBlacklistBankAccountDetailResponseDTO.toDomainEntity() =
-    BlacklistBankAccountDetailDomainEntity(
-        accountNumber = this.nestedData?.content?.accountNumber.orEmpty(),
-        classification = BlacklistBankAccountDetailDomainEntity.Classification.fromInt(this.nestedData?.content?.classification?.toIntOrNull() ?: 0),
-        description = this.nestedData?.content?.description.orEmpty(),
-        id = this.nestedData?.content?.id.orEmpty(),
+fun GetBlacklistBankAccountDetailResponseDTO.toDomainEntity(): ReportedBankAccountDomainEntity =
+    this.nestedData?.content?.toDomainEntity() ?: ReportedBankAccountDomainEntity(
+        accountName = "",
+        accountNumber = "",
+        bankCode = "",
+        bankId = "",
+        bankImageUrl = "",
+        bankName = "",
+        createdAt = "",
+        id = "",
+        classification = ReportedBankAccountDomainEntity.Classification.NORMAL,
+        countryCode = "vn",
+        isReported = false,
+        verified = false,
     )

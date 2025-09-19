@@ -2,19 +2,20 @@ package com.f19.remote.bankReport
 
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
+import androidx.paging.PagingData
 import com.f19.model.common.Resource
 import com.f19.model.common.map
 import com.f19.model.request.ReportBankAccountRequestDTO
-import com.f19.model.response.BlacklistBankAccountDetailDomainEntity
 import com.f19.model.response.ReportedBankAccountDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.BankReportApi
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class BankReportRepositoryImpl @Inject constructor(
     private val bankReportApi: BankReportApi,
 ) : BankReportRepository {
-    override fun listReportedBankAccountPaginated(status: ReportedBankAccountDomainEntity.Status?, accountNumber: String?) = Pager(
+    override fun listReportedBankAccountPaginated(accountNumber: String?): Flow<PagingData<ReportedBankAccountDomainEntity>> = Pager(
         config = PagingConfig(
             pageSize = 20,
             initialLoadSize = 20,
@@ -24,7 +25,6 @@ class BankReportRepositoryImpl @Inject constructor(
             ReportedBankAccountPagingSource(
                 remoteDataSource = bankReportApi,
                 accountNumber = accountNumber,
-                status = status
             )
         }
     ).flow
@@ -73,7 +73,7 @@ class BankReportRepositoryImpl @Inject constructor(
     override suspend fun getReportedBankAccountDetail(
         accountNumber: String,
         bankId: String,
-    ) = bankReportApi.getReportedBankAccountDetail(
+    ): Resource<ReportedBankAccountDomainEntity> = bankReportApi.getReportedBankAccountDetail(
         accountNumber = accountNumber,
         bankId = bankId
     ).map { it.toDomainEntity() }

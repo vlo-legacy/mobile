@@ -10,32 +10,38 @@ data class ListReportedBankAccountResponseDTO(
     data class ListReportedBankAccountData(
         @SerializedName("content")
         val content: List<ReportedBankAccountDTO>?,
-    ) {
-        data class ReportedBankAccountDTO(
-            @SerializedName("account_name")
-            val accountName: String?,
-            @SerializedName("account_number")
-            val accountNumber: String?,
-            @SerializedName("bank_code")
-            val bankCode: String?,
-            @SerializedName("bank_id")
-            val bankId: String?,
-            @SerializedName("bank_image_url")
-            val bankImageUrl: String?,
-            @SerializedName("bank_name")
-            val bankName: String?,
-            @SerializedName("created_at")
-            val createdAt: String?,
-            @SerializedName("id")
-            val id: String?,
-            @SerializedName("status")
-            val status: Int?,
-        )
-    }
+    )
 }
 
+data class ReportedBankAccountDTO(
+    @SerializedName("account_name")
+    val accountName: String?,
+    @SerializedName("account_number")
+    val accountNumber: String?,
+    @SerializedName("bank_code")
+    val bankCode: String?,
+    @SerializedName("bank_id")
+    val bankId: String?,
+    @SerializedName("bank_image_url")
+    val bankImageUrl: String?,
+    @SerializedName("bank_name")
+    val bankName: String?,
+    @SerializedName("created_at")
+    val createdAt: String?,
+    @SerializedName("id")
+    val id: String?,
+    @SerializedName("classification")
+    val classification: String?,
+    @SerializedName("country_code")
+    val countryCode: String?,
+    @SerializedName("is_reported")
+    val isReported: Boolean?,
+    @SerializedName("verified")
+    val verified: Boolean?,
+)
+
 data class ListReportedBankAccountDomainEntity(
-    val content: List<ReportedBankAccountDomainEntity>
+    val content: List<ReportedBankAccountDomainEntity>,
 )
 
 data class ReportedBankAccountDomainEntity(
@@ -47,15 +53,21 @@ data class ReportedBankAccountDomainEntity(
     val bankName: String,
     val createdAt: String,
     val id: String,
-    val status: Status,
+    val classification: Classification,
+    val countryCode: String = "vn",
+    val isReported: Boolean,
+    val verified: Boolean,
 ) {
-    enum class Status(val value: Int?) {
-        PENDING(0),
-        RESOLVED(1);
+    enum class Classification(val value: Int) {
+        NORMAL(0),
+        SPAM(1),
+        SCAM(2),
+        SUSPICIOUS(3),
+        UNKNOW(4);
 
-        companion object {
-            fun fromInt(value: Int): Status {
-                return entries.firstOrNull { it.value == value } ?: PENDING
+        companion object Companion {
+            fun fromInt(value: Int): Classification {
+                return entries.firstOrNull { it.value == value } ?: NORMAL
             }
         }
     }
@@ -65,7 +77,7 @@ fun ListReportedBankAccountResponseDTO.toDomainEntity() = ListReportedBankAccoun
     content = this.nestedData?.content?.map { it.toDomainEntity() } ?: emptyList()
 )
 
-fun ListReportedBankAccountResponseDTO.ListReportedBankAccountData.ReportedBankAccountDTO.toDomainEntity() = ReportedBankAccountDomainEntity(
+fun ReportedBankAccountDTO.toDomainEntity() = ReportedBankAccountDomainEntity(
     accountName = this.accountName.orEmpty(),
     accountNumber = this.accountNumber.orEmpty(),
     bankCode = this.bankCode.orEmpty(),
@@ -74,5 +86,8 @@ fun ListReportedBankAccountResponseDTO.ListReportedBankAccountData.ReportedBankA
     bankName = this.bankName.orEmpty(),
     createdAt = this.createdAt.orEmpty(),
     id = this.id.orEmpty(),
-    status = ReportedBankAccountDomainEntity.Status.fromInt(this.status ?: 0),
+    classification = ReportedBankAccountDomainEntity.Classification.fromInt(this.classification?.toIntOrNull() ?: 0),
+    countryCode = this.countryCode.orEmpty(),
+    isReported = this.isReported ?: false,
+    verified = this.verified ?: false,
 )

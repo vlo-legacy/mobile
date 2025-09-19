@@ -16,7 +16,6 @@ interface BankReportApi {
     @GET("v1/bank-account")
     suspend fun listReportedBankAccountPaginated(
         @Query("account_number") accountNumber: String?,
-        @Query("status") status: Int?,
         @Query("page") page: Int?,
         @Query("pageSize") size: Int?,
     ): Resource<ListReportedBankAccountResponseDTO>
