@@ -185,13 +185,8 @@ class PhoneScreenViewModel @Inject constructor(
      * Có thể gọi từ bên ngoài khi người dùng cấp quyền
      */
     fun initCallLogIfPermissionGranted() {
-        Log.d("PhoneScreenViewModel", "initCallLogIfPermissionGranted called")
-        Log.d("PhoneScreenViewModel", "hasPhonePermissions: ${context.hasPhonePermissions()}")
         if (context.hasPhonePermissions()) {
-            Log.d("PhoneScreenViewModel", "Calling initCallLog()")
             initCallLog()
-        } else {
-            Log.d("PhoneScreenViewModel", "No phone permissions, skipping initCallLog")
         }
     }
 

@@ -1,5 +1,7 @@
 package com.f19.general_setting.setting.ui.view
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.f19.common.extensions.getFirstCharacterCapitalized
+import com.f19.common.utils.requestDefaultDialer
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
 import com.f19.general_setting.setting.ui.view.widget.SettingItem
@@ -59,6 +62,14 @@ fun GeneralSettingScreen(
     // 1 sheet cho mọi trường hợp
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var activeSheet by remember { mutableStateOf<SheetType?>(null) }
+
+    // Launcher cho request default dialer
+    val defaultDialerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        // Xử lý kết quả sau khi user thực hiện thay đổi default dialer
+        // Có thể kiểm tra lại trạng thái default dialer ở đây nếu cần
+    }
 
     // ====== HOST BOTTOM SHEET ======
     if (activeSheet != null) {
@@ -210,22 +221,42 @@ fun GeneralSettingScreen(
 
                                         )
                                 )
-                                Box(
-                                    Modifier
-                                        .width(108.dp)
-                                        .height(32.dp)
-                                        .background(color = Color(0xFF24A85D), shape = RoundedCornerShape(size = 27.dp))
-                                ){
-                                    Text(
-                                        text = "Cấp quyền",
-                                        style = TextStyle(
-                                            fontSize = 14.sp,
-                                            lineHeight = 22.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(500),
-                                            color = Color(0xFFFFFFFF),
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(108.dp)
+                                            .height(32.dp)
+                                            .clickable {
+                                                // Gọi requestDefaultDialer khi bấm vào nút "Cấp quyền"
+                                                requestDefaultDialer(
+                                                    context = context,
+                                                    launcher = defaultDialerLauncher
+                                                ) { isGranted ->
+                                                    if (isGranted) {
+                                                    } else {
+                                                    }
+                                                }
+                                            }
+                                            .background(
+                                                color = Color(0xFF24A85D),
+                                                shape = RoundedCornerShape(size = 27.dp)
                                             ),
-                                    )
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "Cấp quyền",
+                                            style = TextStyle(
+                                                fontSize = 14.sp,
+                                                lineHeight = 22.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(500),
+                                                color = Color(0xFFFFFFFF),
+                                            )
+                                        )
+                                    }
                                 }
                             }
                         }

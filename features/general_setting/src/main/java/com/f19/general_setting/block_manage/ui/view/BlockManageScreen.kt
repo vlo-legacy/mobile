@@ -243,58 +243,58 @@ fun BlockManageScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    item(key = "header") {
-                        Spacer(modifier = Modifier.size(28.dp))
-                        Box(
-                            modifier = Modifier
-                                .padding(start = 20.dp, end = 20.dp)
-                                .background(
-                                    color = Color(0xFFFFF0F0),
-                                    shape = RoundedCornerShape(size = 8.dp)
-                                )
-                                .fillMaxWidth()
-                                .height(33.dp)
-                                .clickable {
-                                    viewModel.onEvent(BlockManageEvent.UpdateSpamList)
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
-                                modifier = Modifier.padding(horizontal = 15.dp)
-                            ) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_update_spam),
-                                    contentDescription = null,
-                                )
-                                Spacer(modifier = Modifier.size(12.dp))
-                                Text(
-                                    text = "Cập nhật danh sách spam",
-                                    style = TextStyle(
-                                        fontSize = 12.sp,
-                                        lineHeight = 18.sp,
-                                        fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(400),
-                                        color = Color(0xFF7A7A7A),
-
-                                        )
-                                )
-                                Spacer(modifier = Modifier.weight(1f))
-                                Text(
-                                    text = "Cập nhật",
-                                    style = TextStyle(
-                                        fontSize = 12.sp,
-                                        lineHeight = 18.sp,
-                                        fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(500),
-                                        color = Color(0xFFE23744),
-                                    )
-                                )
-                            }
-                        }
-                        Spacer(modifier = Modifier.size(18.dp))
-                    }
+//                    item(key = "header") {
+//                        Spacer(modifier = Modifier.size(28.dp))
+//                        Box(
+//                            modifier = Modifier
+//                                .padding(start = 20.dp, end = 20.dp)
+//                                .background(
+//                                    color = Color(0xFFFFF0F0),
+//                                    shape = RoundedCornerShape(size = 8.dp)
+//                                )
+//                                .fillMaxWidth()
+//                                .height(33.dp)
+//                                .clickable {
+//                                    viewModel.onEvent(BlockManageEvent.UpdateSpamList)
+//                                },
+//                            contentAlignment = Alignment.Center
+//                        ) {
+//                            Row(
+//                                verticalAlignment = Alignment.CenterVertically,
+//                                horizontalArrangement = Arrangement.Center,
+//                                modifier = Modifier.padding(horizontal = 15.dp)
+//                            ) {
+//                                Image(
+//                                    painter = painterResource(id = R.drawable.ic_update_spam),
+//                                    contentDescription = null,
+//                                )
+//                                Spacer(modifier = Modifier.size(12.dp))
+//                                Text(
+//                                    text = "Cập nhật danh sách spam",
+//                                    style = TextStyle(
+//                                        fontSize = 12.sp,
+//                                        lineHeight = 18.sp,
+//                                        fontFamily = fzPoppins,
+//                                        fontWeight = FontWeight(400),
+//                                        color = Color(0xFF7A7A7A),
+//
+//                                        )
+//                                )
+//                                Spacer(modifier = Modifier.weight(1f))
+//                                Text(
+//                                    text = "Cập nhật",
+//                                    style = TextStyle(
+//                                        fontSize = 12.sp,
+//                                        lineHeight = 18.sp,
+//                                        fontFamily = fzPoppins,
+//                                        fontWeight = FontWeight(500),
+//                                        color = Color(0xFFE23744),
+//                                    )
+//                                )
+//                            }
+//                        }
+//                        Spacer(modifier = Modifier.size(18.dp))
+//                    }
                     item(key = "auto_block_section") {
                         Box(
                             modifier = Modifier

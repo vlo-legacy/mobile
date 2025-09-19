@@ -57,7 +57,7 @@ class BlockManageViewModel @Inject constructor(
     fun onEvent(event: BlockManageEvent, navController: androidx.navigation.NavController? = null) {
         when (event) {
             is BlockManageEvent.UpdateSpamList -> {
-                _state.update { it.copy(isLoading = true) }
+//                _state.update { it.copy(isLoading = true) }
 //                context.foregroundStartService("Start")
 //                _state.update { it.copy(isLoading = false, successMessage = "Bắt đầu cập nhật danh sách spam") }
             }

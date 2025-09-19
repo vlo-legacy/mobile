@@ -449,6 +449,18 @@ fun Context.isDefaultDialer(): Boolean {
     }
 }
 
+fun Context.isDefaultCallScreening(): Boolean {
+    return if (!packageName.startsWith("com.f19.call") && !packageName.startsWith("mobi.vlo.callerid")) {
+        true
+    } else if ((packageName.startsWith("com.f19.call") || packageName.startsWith("mobi.vlo.callerid")) && isQPlus()) {
+        val roleManager = getSystemService(RoleManager::class.java)
+        roleManager!!.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) && roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+    } else {
+        // Call Screening chỉ có từ Android Q+, nên trả về false cho Android 9 trở xuống
+        false
+    }
+}
+
 fun Context.hasPhonePermissions(): Boolean {
     val hasReadPhoneState = ContextCompat.checkSelfPermission(
         this,

@@ -84,6 +84,7 @@ import com.f19.designsystem.components.badge.NumberBadge
 import com.f19.designsystem.components.rememberDerivedState
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.model.response.ReportedBankAccountDomainEntity
+import com.f19.model.response.ReportedBankAccountDomainEntity.Classification
 import com.f19.phone.ui.view.component.ConfirmBlockDialog
 import com.f19.phone.ui.view.component.UnBlockDialog
 import com.f19.phone.ui.view.component.blocked_contacts.BlockContactCard
@@ -812,15 +813,15 @@ fun BankAccountItem(
             ) {
                 Text(
                     text = stringResource(
-                        id = if (bankAccount.verified) {
+                        id = if (bankAccount.classification == Classification.SCAM) {
                             L10nR.string.contactScreen_reportBankStatus_approved
                         } else {
                             L10nR.string.contactScreen_reportBankStatus_pending
                         }
                     ),
-                    color = if (bankAccount.verified) Color(0xFFD50010) else Color(0xFFCB5D00),
+                    color = if (bankAccount.classification == Classification.SCAM) Color(0xFFD50010) else Color(0xFFCB5D00),
                     fontSize = 9.sp,
-                    fontWeight = FontWeight(if (bankAccount.verified) 500 else 400)
+                    fontWeight = FontWeight(if (bankAccount.classification == Classification.SCAM) 500 else 400)
                 )
             }
         }

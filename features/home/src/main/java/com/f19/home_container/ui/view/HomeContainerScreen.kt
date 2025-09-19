@@ -38,6 +38,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,17 +49,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import com.f19.common.utils.requestDefaultCallScreening
+import com.f19.common.utils.handleCallScreeningResult
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import com.f19.call.extensions.isDefaultCallScreening
 import com.f19.call.model.Events
 import com.f19.common.constants.Destination
 import com.f19.common.constants.Destination.MessageDetail
@@ -97,6 +103,8 @@ fun HomeContainerScreen(
     var showKeyBoard by remember { mutableStateOf(false) }
     var showFastCall by remember { mutableStateOf(false) }
 
+    val state by viewModel.state.collectAsState()
+
     // Trang hiện tại
     var currentTab by rememberSaveable {
         mutableStateOf(
@@ -119,8 +127,9 @@ fun HomeContainerScreen(
             Manifest.permission.CALL_PHONE,
             Manifest.permission.READ_CALL_LOG,
             Manifest.permission.READ_CONTACTS,
+            Manifest.permission.WRITE_CONTACTS,
             Manifest.permission.READ_PHONE_STATE,
-            Manifest.permission.READ_PHONE_NUMBERS
+            Manifest.permission.READ_PHONE_NUMBERS,
         )
     }
 
@@ -227,25 +236,35 @@ fun HomeContainerScreen(
 
     val roleLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
-    ) { _ -> }
+    ) { result ->
+        // Xử lý kết quả từ Call Screening permission
+        handleCallScreeningResult(context, result.resultCode)
+    }
 
     LaunchedEffect(allMandatoryGranted) {
         if (allMandatoryGranted) {
-            val roleManager = context.getSystemService(RoleManager::class.java)!!
-            if (roleManager.isRoleAvailable(RoleManager.ROLE_DIALER) &&
-                !roleManager.isRoleHeld(RoleManager.ROLE_DIALER)
-            ) {
-                val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
-                roleLauncher.launch(intent)
-            }
-            if (roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) &&
-                !roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
-            ) {
-                val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
-                roleLauncher.launch(intent)
-            }
+            viewModel.isDefaultCallScreening()
+        }
+    }
 
+    LaunchedEffect(state.isDefaultCallScreening) {
+        if (state.isDefaultCallScreening) {
             EventBus.getDefault().post(Events.InitCallLogIfPermissionGranted)
+        }
+    }
+
+    // Theo dõi lifecycle để cập nhật trạng thái khi app resume
+    DisposableEffect(Unit) {
+        val lifecycleObserver = object : DefaultLifecycleObserver {
+            override fun onResume(owner: LifecycleOwner) {
+                viewModel.isDefaultCallScreening()
+            }
+        }
+        
+        (context as? LifecycleOwner)?.lifecycle?.addObserver(lifecycleObserver)
+        
+        onDispose {
+            (context as? LifecycleOwner)?.lifecycle?.removeObserver(lifecycleObserver)
         }
     }
 
@@ -285,7 +304,7 @@ fun HomeContainerScreen(
     }
 
 
-    if (allMandatoryGranted) {
+    if (allMandatoryGranted&&state.isDefaultCallScreening) {
         val layoutType = NavigationSuiteScaffoldDefaults
             .calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
         val navigationSuiteItemColors = NavigationSuiteItemColors(
@@ -443,6 +462,15 @@ fun HomeContainerScreen(
                             ) == false
                         }) {
                         viewModel.triggerRequestPermission(mandatoryOnly = true)
+                        // Gọi requestDefaultCallScreening sau khi xin quyền cơ bản
+                        requestDefaultCallScreening(
+                            context = context,
+                            launcher = roleLauncher
+                        ) { isGranted ->
+                            if(isGranted){
+                                viewModel.isDefaultCallScreening()
+                            }
+                        }
                     } else {
                         viewModel.triggerOpenSetting()
                     }

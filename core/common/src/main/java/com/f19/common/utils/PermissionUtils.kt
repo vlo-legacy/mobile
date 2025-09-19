@@ -74,41 +74,85 @@ fun requestDefaultDialer(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val roleManager = context.getSystemService(RoleManager::class.java)!!
             if (roleManager.isRoleAvailable(RoleManager.ROLE_DIALER)) {
-                if (roleManager.isRoleHeld(RoleManager.ROLE_DIALER)) {
-                    // App đã có quyền Dialer mặc định
-                    onResult(true)
-                } else {
-                    // Yêu cầu quyền Dialer mặc định
-                    val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
-                    launcher.launch(intent)
-                }
+                // Luôn hiển thị màn hình xin quyền, không kiểm tra isRoleHeld
+                val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
+                launcher.launch(intent)
             } else {
                 // Role không khả dụng trên thiết bị này
                 Log.w("RequestDefaultDialer", "ROLE_DIALER không khả dụng trên thiết bị này")
                 onResult(false)
             }
         } else {
-            // Android 9 và thấp hơn
-            val telecomManager = context.getSystemService(Context.TELECOM_SERVICE) as? TelecomManager
-            if (telecomManager != null) {
-                val defaultDialer = telecomManager.defaultDialerPackage
-                if (defaultDialer == context.packageName) {
-                    // App đã là Dialer mặc định
-                    onResult(true)
-                } else {
-                    // Mở màn hình đổi Dialer mặc định
-                    val intent = Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).apply {
-                        putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, context.packageName)
-                    }
-                    launcher.launch(intent)
-                }
-            } else {
-                Log.e("RequestDefaultDialer", "Không thể lấy TelecomManager")
-                onResult(false)
+            // Android 9 và thấp hơn - luôn mở màn hình cài đặt
+            val intent = Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).apply {
+                putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, context.packageName)
             }
+            launcher.launch(intent)
         }
     } catch (e: Exception) {
         Log.e("RequestDefaultDialer", "Lỗi khi yêu cầu quyền Dialer mặc định: ${e.message}")
         onResult(false)
+    }
+}
+
+// Biến global để lưu callback
+private var callScreeningCallback: ((Boolean) -> Unit)? = null
+
+fun requestDefaultCallScreening(
+    context: Context,
+    launcher: ActivityResultLauncher<Intent>,
+    onResult: (Boolean) -> Unit
+) {
+    try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = context.getSystemService(RoleManager::class.java)!!
+            if (roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)) {
+                // Kiểm tra xem đã có quyền chưa
+                if (roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)) {
+                    // Đã có quyền
+                    onResult(true)
+                } else {
+                    // Lưu callback để gọi sau khi có kết quả từ launcher
+                    callScreeningCallback = onResult
+                    // Chưa có quyền, hiển thị màn hình xin quyền
+                    val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
+                    launcher.launch(intent)
+                }
+            } else {
+                // Role không khả dụng trên thiết bị này
+                Log.w("RequestDefaultCallScreening", "ROLE_CALL_SCREENING không khả dụng trên thiết bị này")
+                onResult(false)
+            }
+        } else {
+            // Android 9 và thấp hơn - Call Screening chỉ có từ Android Q+
+            Log.w("RequestDefaultCallScreening", "Call Screening chỉ hỗ trợ từ Android Q trở lên")
+            onResult(false)
+        }
+    } catch (e: Exception) {
+        Log.e("RequestDefaultCallScreening", "Lỗi khi yêu cầu quyền Call Screening mặc định: ${e.message}")
+        onResult(false)
+    }
+}
+
+fun handleCallScreeningResult(context: Context, resultCode: Int) {
+    try {
+        val isGranted = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = context.getSystemService(RoleManager::class.java)!!
+            roleManager.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) && 
+            roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+        } else {
+            false
+        }
+        
+        Log.d("CallScreeningResult", "Result code: $resultCode, Actually granted: $isGranted")
+        
+        // Gọi callback với kết quả thực tế
+        callScreeningCallback?.invoke(isGranted)
+        callScreeningCallback = null // Clear callback sau khi sử dụng
+        
+    } catch (e: Exception) {
+        Log.e("CallScreeningResult", "Lỗi khi xử lý kết quả Call Screening: ${e.message}")
+        callScreeningCallback?.invoke(false)
+        callScreeningCallback = null
     }
 }
