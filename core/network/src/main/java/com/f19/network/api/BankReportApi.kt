@@ -23,7 +23,7 @@ interface BankReportApi {
     @POST("v1/bank-account/simple")
     suspend fun reportBankAccount(@Body requestDTO: ReportBankAccountRequestDTO): Resource<Unit>
 
-    @GET("v1/bank-account-count")
+    @GET("v1/bank-account/count")
     suspend fun getTotalReportedBankAccountCount(
         @Query("accountNumber") accountNumber: String,
         @Query("bankId") bankId: String,

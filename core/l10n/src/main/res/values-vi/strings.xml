@@ -111,14 +111,7 @@
     <string name="abl_message_add_success">Thêm tài khoản đen thành công</string>
     <string name="dbl_title_app">Danh sách đen số tài khoản</string>
     <string name="dbl_edit">Chỉnh sửa</string>
-    <string name="dbl_report">Báo cáo</string>
     <string name="dbl_remove">Xoá</string>
-    <string name="dbl_account_holder">Chủ tài khoản</string>
-    <string name="dbl_bank">Ngân hàng</string>
-    <string name="dbl_bank_number">Số tài khoản</string>
-    <string name="dbl_nation">Quốc gia</string>
-    <string name="dbl_search_in_web">Tìm trên web</string>
-    <string name="dbl_share_number_bank">Chia sẻ số tài khoản này</string>
     <string name="dbl_edit_blacklist_account">Sửa tài khoản đen</string>
     <string name="dbl_edit_account_bl_success">Sửa tài khoản đen thành công</string>
     <string name="dbl_message_success">Thành công</string>
@@ -277,5 +270,23 @@
     <string name="smsScreens_requestDeletePermission_message">Cấp quyền VLO SMS để xóa SMS</string>
     <string name="smsScreens_requestDeletePermissionDialog_optionGrantPermission">Cấp quyền</string>
     <!-- End SMS Dialog    -->
+
+    <!--    Start of Blacklist bank account-->
+    <string name="blackListBankAccount_label_pending">Chờ duyệt</string>
+    <string name="blackListBankAccount_label_scam">Lừa đảo</string>
+    <!--    End of Blacklist bank account-->
+
+    <!--    Start of Detail blacklist bank account-->
+    <string name="dbl_report">Báo cáo</string>
+    <string name="dbl_account_holder">Chủ tài khoản</string>
+    <string name="dbl_bank">Ngân hàng</string>
+    <string name="dbl_bank_number">Số tài khoản</string>
+    <string name="dbl_nation">Quốc gia</string>
+    <string name="dbl_search_in_web">Tìm trên web</string>
+    <string name="dbl_share_number_bank">Chia sẻ số tài khoản</string>
+    <string name="detailBlacklistBank_shareNumber_modalShare_body">Số tài khoản: %1$s - chủ tài khoản: %2$s - ngân hàng: %3$s</string>
+    <string name="detailBlacklistBank_countReport">Lượt báo cáo</string>
+    <string name="detailBlacklistBank_label_scam">Tài khoản lừa đảo</string>
+    <!--    End of Detail blacklist bank account-->
 
 </resources>

@@ -4,13 +4,13 @@ import androidx.lifecycle.ViewModel
 import com.f19.remote.bankReport.BankReportRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import javax.inject.Inject
 
 @HiltViewModel(assistedFactory = ListReportOfBankAccountViewModel.ListReportOfBankAccountViewModelFactory::class)
-class ListReportOfBankAccountViewModel @Inject constructor(
-    @Assisted private val accountNumber: String,
-    @Assisted private val bankId: String,
+class ListReportOfBankAccountViewModel @AssistedInject constructor(
+    @Assisted(ListReportOfBankAccountViewModelFactory.ACCOUNT_NUMBER_ASSISTED) private val accountNumber: String,
+    @Assisted(ListReportOfBankAccountViewModelFactory.BANK_ID_ASSISTED) private val bankId: String,
     repository: BankReportRepository,
 ) : ViewModel() {
     val reportPaginated = repository.listReportByBankIdPaginated(
@@ -20,6 +20,14 @@ class ListReportOfBankAccountViewModel @Inject constructor(
 
     @AssistedFactory
     interface ListReportOfBankAccountViewModelFactory {
-        fun create(accountNumber: String, bankId: String): ListReportOfBankAccountViewModel
+        fun create(
+            @Assisted(ACCOUNT_NUMBER_ASSISTED) accountNumber: String,
+            @Assisted(BANK_ID_ASSISTED) bankId: String
+        ): ListReportOfBankAccountViewModel
+
+        companion object{
+            const val ACCOUNT_NUMBER_ASSISTED = "accountNumber"
+            const val BANK_ID_ASSISTED = "bankId"
+        }
     }
 }
