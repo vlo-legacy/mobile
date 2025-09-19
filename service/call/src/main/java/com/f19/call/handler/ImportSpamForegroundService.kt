@@ -412,7 +412,7 @@ class ImportSpamForegroundService : Service() {
                     throw Exception("Failed to process server response: ${e.message}")
                 }
             } else {
-                val error = if (result is Resource.Error) result.error.message else "Unknown error"
+                val error = if (result is Resource.Error) result.errorOrNull?.message ?: "Unknown error" else TODO()
                 throw Exception("Failed to get server public key: $error")
             }
 

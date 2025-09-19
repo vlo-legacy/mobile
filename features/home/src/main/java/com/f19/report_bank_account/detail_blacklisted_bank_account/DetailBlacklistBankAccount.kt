@@ -8,6 +8,7 @@ import com.f19.model.response.ReportedBankAccountDomainEntity
 import com.f19.remote.bankReport.BankReportRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,9 +17,9 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel(assistedFactory = DetailBlacklistBankAccount.DetailBlacklistBankAccountFactory::class)
-class DetailBlacklistBankAccount @Inject constructor(
-    @Assisted private val accountNumber: String,
-    @Assisted private val bankId: String,
+class DetailBlacklistBankAccount @AssistedInject constructor(
+    @Assisted("accountNumber") private val accountNumber: String,
+    @Assisted("bankId") private val bankId: String,
     private val repository: BankReportRepository,
 ) : ViewModel() {
     private val _reportCountState = MutableStateFlow<Resource<CountBankAccountReportDomainEntity>>(Resource.idle())
@@ -54,6 +55,6 @@ class DetailBlacklistBankAccount @Inject constructor(
 
     @AssistedFactory
     interface DetailBlacklistBankAccountFactory {
-        fun create(accountNumber: String, bankId: String): DetailBlacklistBankAccount
+        fun create(@Assisted("accountNumber") accountNumber: String, @Assisted("bankId") bankId: String): DetailBlacklistBankAccount
     }
 }

@@ -21,7 +21,7 @@ sealed class Resource<out T> {
             is Idle -> null
         }
 
-    val error get() = when (this) {
+    val errorOrNull get() = when (this) {
         is Success -> null
         is Error -> error
         is Loading -> null
