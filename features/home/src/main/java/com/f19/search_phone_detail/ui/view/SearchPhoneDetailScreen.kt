@@ -222,22 +222,22 @@ fun SearchPhoneDetailScreen(
                             },
                             type != null && type > 1
                         )
-                        ProfileActionButton(
-                            if (uiState.isFavourite) R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
-                            if (uiState.isFavourite) "Bỏ thích" else "Thích",
-                            {
-                                if (uiState.isFavourite) {
-                                    viewModel.removeFavoriteVloContact(uiState.dataViewProfile?.phoneNumber)
-                                } else {
-                                    viewModel.createFavoriteVloContact(
-                                        uiState.dataViewProfile?.phoneNumber,
-                                        uiState.dataViewProfile?.description ?: "UK"
-                                    )
-
-                                }
-                            },
-                            type != null && type > 1
-                        )
+//                        ProfileActionButton(
+//                            if (uiState.isFavourite) R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
+//                            if (uiState.isFavourite) "Bỏ thích" else "Thích",
+//                            {
+//                                if (uiState.isFavourite) {
+//                                    viewModel.removeFavoriteVloContact(uiState.dataViewProfile?.phoneNumber)
+//                                } else {
+//                                    viewModel.createFavoriteVloContact(
+//                                        uiState.dataViewProfile?.phoneNumber,
+//                                        uiState.dataViewProfile?.description ?: "UK"
+//                                    )
+//
+//                                }
+//                            },
+//                            type != null && type > 1
+//                        )
                         ProfileActionButton(
                             R.drawable.ic_profile_block,
                             if (uiState.isBlock) "Bỏ chặn" else "Chặn",
