@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import com.f19.call.extensions.isDefaultDialer
 import com.f19.common.utils.PhoneUtil
+import kotlinx.coroutines.delay
 
 private enum class SheetType { Logout, Delete }
 
@@ -174,7 +175,7 @@ fun GeneralSettingScreen(
             ) {
                 item {
 
-                    if (!context.isDefaultDialer()) {
+                    if (!state.isDefaultDialer) {
                         Box(
                             modifier = Modifier
                                 .padding(horizontal = 20.dp)
@@ -236,6 +237,7 @@ fun GeneralSettingScreen(
                                                     launcher = defaultDialerLauncher
                                                 ) { isGranted ->
                                                     if (isGranted) {
+                                                        viewModel.checkIsDefaultDialer()
                                                     } else {
                                                     }
                                                 }

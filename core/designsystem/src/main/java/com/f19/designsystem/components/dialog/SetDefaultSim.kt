@@ -270,7 +270,7 @@ internal fun SimRadioOptionItem(
                 text = if (simInfo.phoneNumber.isNotBlank()) {
                     simInfo.phoneNumber.toNationalPhoneNumber()
                 } else {
-                    "Không có số"
+                    "Không xác định"
                 },
                 style = TextStyle(
                     fontSize = 16.sp,
