@@ -267,13 +267,21 @@ internal fun SimRadioOptionItem(
                 )
             )
             Text(
-                text = simInfo.phoneNumber.toNationalPhoneNumber(),
+                text = if (simInfo.phoneNumber.isNotBlank()) {
+                    simInfo.phoneNumber.toNationalPhoneNumber()
+                } else {
+                    "Không có số"
+                },
                 style = TextStyle(
                     fontSize = 16.sp,
                     lineHeight = 22.sp,
                     fontWeight = FontWeight(500)
                 ),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = if (simInfo.phoneNumber.isNotBlank()) {
+                    MaterialTheme.colorScheme.onSurface
+                } else {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                },
                 modifier = Modifier.weight(1f)
             )
             Text(

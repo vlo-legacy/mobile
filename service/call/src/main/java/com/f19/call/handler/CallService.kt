@@ -8,6 +8,8 @@ import androidx.annotation.RequiresApi
 import com.f19.call.activity.call.CallActivity
 import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.NoCall
+import com.f19.call.model.Events
+import org.greenrobot.eventbus.EventBus
 
 class CallService : InCallService() {
 
@@ -54,7 +56,7 @@ class CallService : InCallService() {
             }
         }
 
-//        EventBus.getDefault().post(Events.RefreshCallLog)
+        EventBus.getDefault().post(Events.RefreshCallLog)
     }
 
     override fun onCallAudioStateChanged(audioState: CallAudioState?) {

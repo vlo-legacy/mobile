@@ -1,7 +1,9 @@
 package com.f19.call_ui_handle.viewmodel
 
 import android.content.Context
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
@@ -29,6 +31,7 @@ class CallUiViewModel @Inject constructor(
     fun checkNumberOfSim() = context.getSimInfo().sortedBy { it.id }.size
 
 
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
     fun loadSimAccounts() {
         viewModelScope.launch {
             try {

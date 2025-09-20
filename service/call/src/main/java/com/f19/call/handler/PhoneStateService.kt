@@ -12,6 +12,7 @@ import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
 import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
 import com.f19.call.extensions.getCarrierNameForCall
 import com.f19.call.extensions.getSimLabelForLastIncomingCall
+import com.f19.call.extensions.isDefaultDialer
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.model.CallEndDetail
 import com.f19.call.handler.IncomingCallAlert
@@ -121,7 +122,9 @@ class PhoneStateService : Service() {
 
     private fun onCallEnded(incomingNumber: String?) {
         Log.d(TAG, "Cuộc gọi kết thúc - hiển thị dialog")
-        showPostCallDialog(incomingNumber)
+        if(!isDefaultDialer()){
+            showPostCallDialog(incomingNumber)
+        }
         hasCallStateChanged = false
         stopSelf()
     }

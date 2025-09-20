@@ -16,14 +16,24 @@ fun String.getFirstCharacterCapitalized(): String {
 }
 
 fun String.toNationalPhoneNumber():String {
-    val phoneUtil = PhoneNumberUtil.getInstance()
-    val country =  Locale.getDefault().country
-
-    val parsedNumber = phoneUtil.parse(this, country)
-
-    if (phoneUtil.isValidNumber(parsedNumber)) {
-        val national = phoneUtil.format(parsedNumber, PhoneNumberUtil.PhoneNumberFormat.NATIONAL)
-        return (national.replace(Regex("[\\s().-]"), ""))
+    // Kiểm tra chuỗi rỗng hoặc null
+    if (this.isBlank()) {
+        return this
     }
-    return this
+    
+    return try {
+        val phoneUtil = PhoneNumberUtil.getInstance()
+        val country = Locale.getDefault().country
+
+        val parsedNumber = phoneUtil.parse(this, country)
+
+        if (phoneUtil.isValidNumber(parsedNumber)) {
+            val national = phoneUtil.format(parsedNumber, PhoneNumberUtil.PhoneNumberFormat.NATIONAL)
+            return (national.replace(Regex("[\\s().-]"), ""))
+        }
+        this
+    } catch (e: Exception) {
+        // Nếu không thể parse được số điện thoại, trả về chuỗi gốc
+        this
+    }
 }
