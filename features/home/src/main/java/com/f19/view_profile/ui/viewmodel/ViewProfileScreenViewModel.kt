@@ -135,7 +135,6 @@ class ViewProfileScreenViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             dataViewProfile = response,
-                            success = "Profile loaded successfully"
                         )
                     }
                 }
@@ -143,7 +142,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                 override fun onError(error: String) {
                     _uiState.update {
                         it.copy(
-                            error = error
+                            error = "Profile load fail"
                         )
                     }
                 }
