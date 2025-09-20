@@ -10,7 +10,8 @@ fun BlockContactEntity.toModel() = BlockContact(
     countryCode = countryCode,
     score = score,
     type = type,
-    userId = null
+    userId = null,
+    avatar = ""
 )
 
 fun BlockContact.toEntity() = BlockContactEntity(

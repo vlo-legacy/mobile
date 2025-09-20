@@ -16,6 +16,7 @@ import android.view.View
 import android.annotation.SuppressLint
 import android.provider.CallLog
 import android.widget.TextView
+import android.widget.ImageView
 import android.os.Handler
 import android.os.Looper
 import com.f19.call.extensions.getContactInfo
@@ -31,6 +32,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.databinding.IncomingCallCompleteCardV2Binding
+import com.f19.designsystem.databinding.ItemCircleActionBinding
 import com.f19.resource.R
 import android.view.animation.AnimationUtils
 import android.view.animation.TranslateAnimation
@@ -176,7 +178,7 @@ class PostCallDialogActivity : AppCompatActivity() {
             binding.tvCallerName.text = if(callEndDetail?.callName !=null){callEndDetail.callName}else{"Số lạ"}
             binding.tvCallerName.setTextColor(Color.WHITE)
 
-            showInitialLetter(avatarText, callEndDetail?.phoneNumber?.take(1) ?: "UK")
+            showInitialLetter(avatarText, callEndDetail?.callName?.take(1)?:callEndDetail?.phoneNumber?.take(1) ?: "UK")
         }
 
         // Hiển thị hoặc ẩn vloAcc dựa trên điều kiện isVloAccount
@@ -190,9 +192,23 @@ class PostCallDialogActivity : AppCompatActivity() {
         startTimeUpdate()
         
         binding.tvCountry.text = countryName
-        binding.tvPhoneNumber.text = "${callEndDetail?.phoneNumber?:""} - ${callSimInfo}"
+        binding.tvPhoneNumber.text = "${callEndDetail?.phoneNumber?:""}"
         binding.btnClose.setOnClickListener {
             finish()
+        }
+        if(callType==CallLog.Calls.INCOMING_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_incoming_call)
+        }else if(callType==CallLog.Calls.OUTGOING_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_outgoing_call)
+        }else if(callType==CallLog.Calls.MISSED_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_missed_call)
+        }else if(callType==CallLog.Calls.REJECTED_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_call_refuse)
+        }else if(callType==CallLog.Calls.BLOCKED_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_number_has_been_blocked)
+        }else if(callType==CallLog.Calls.VOICEMAIL_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_voice_mail)
+
         }
         val fromDialog=true
         binding.btnViewProfile.setOnClickListener {
@@ -204,11 +220,15 @@ class PostCallDialogActivity : AppCompatActivity() {
                 finish() // Đóng dialog nếu cần
             }
         }
+        // Thiết lập icon cho các action buttons
+        binding.includeCall.ivIcon.setImageResource(R.drawable.ic_call)
+        binding.includeMessage.ivIcon.setImageResource(R.drawable.ic_messages)
+        binding.includeSave.ivIcon.setImageResource(R.drawable.ic_add_contact)
+        binding.includeBlock.ivIcon.setImageResource(R.drawable.ic_block)
         binding.btnBlock.setOnClickListener {
             handleBlockButtonClick(callEndDetail?.phoneNumber)
         }
-        
-        // Thêm click listener cho các button khác
+
         binding.btnCall.setOnClickListener {
             handleCallButtonClick(callEndDetail?.phoneNumber)
         }
@@ -334,19 +354,19 @@ class PostCallDialogActivity : AppCompatActivity() {
             timeDiff < 60000 -> "vừa xong" // Dưới 1 phút
             timeDiff < 3600000 -> {
                 val minutes = (timeDiff / 60000).toInt()
-                "$minutes phút trước"
+                "$minutes phút"
             }
             timeDiff < 86400000 -> {
                 val hours = (timeDiff / 3600000).toInt()
-                "$hours giờ trước"
+                "$hours giờ"
             }
             else -> {
                 val days = (timeDiff / 86400000).toInt()
-                "$days ngày trước"
+                "$days ngày"
             }
         }
         
-        binding.tvCallInfo.text = "$type - $timeText"
+        binding.tvCallInfo.text = "$timeText"
     }
     
     /**

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
@@ -18,6 +19,7 @@ import android.view.Window
 import android.view.animation.TranslateAnimation
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
 import com.f19.call.model.SpamResult
 import com.f19.designsystem.databinding.IncomingCallSpamCompleteCardBinding
@@ -38,6 +40,7 @@ import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.model.SIMInfo
+import com.f19.resource.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -138,59 +141,34 @@ class SpamCallDialogActivity : AppCompatActivity(){
 
         // Kiểm tra và hiển thị thông tin từ danh bạ
         val contactInfo = getContactInfo(phoneNumbe)
-        val avatarPhoto = binding.avatar.avatarPhoto
-        val avatarText = binding.avatar.avatarText
 
         // Xử lý thời gian kết thúc cuộc gọi, sử dụng thời gian hiện tại nếu null
         callEndTime = this.getLastCallEndTime() ?: System.currentTimeMillis()
         callType = this.getLastCallType() ?: 99
         type = callType.toCallTypeText()
-        val callSimInfo=guessVnCarrierByPrefix(phoneNumbe)
+//        val callSimInfo=guessVnCarrierByPrefix(phoneNumbe)
         val countryName = PhoneUtil.getCountryNameFromPhone(phoneNumbe)
         if (contactInfo != null) {
             // Hiển thị tên từ danh bạ
             binding.tvCallerName.text = contactInfo.name
             binding.tvCallerName.setTextColor(Color.WHITE)
-
-            // Hiển thị ảnh đại diện hoặc chữ cái đầu tiên
-            if (contactInfo.photoUri != null) {
-                try {
-                    val photoUri = contactInfo.photoUri.toUri()
-                    avatarPhoto.setImageURI(photoUri)
-                    avatarPhoto.visibility = View.VISIBLE
-                    avatarText.visibility = View.GONE
-                } catch (e: Exception) {
-                    // Nếu lỗi load ảnh, hiển thị chữ cái đầu tiên
-                    showInitialLetter(avatarText, contactInfo.name)
-                }
-            } else {
-                // Hiển thị chữ cái đầu tiên của tên
-                showInitialLetter(avatarText, contactInfo.name)
-            }
         } else {
             // Nếu không có trong danh bạ, hiển thị thông tin mặc định
             binding.tvCallerName.text = "Số lạ"
             binding.tvCallerName.setTextColor(Color.WHITE)
 
-            showInitialLetter(avatarText, phoneNumbe.take(1) )
         }
 
-        // Hiển thị hoặc ẩn vloAcc dựa trên điều kiện isVloAccount
-        if (spamResult?.blockContact?.userId != null) {
-            binding.vloAcc.visibility = View.VISIBLE
-        } else {
-            binding.vloAcc.visibility = View.GONE
-        }
         // Khởi tạo và cập nhật thời gian cuộc gọi
         updateCallTimeText()
         startTimeUpdate()
 
-        binding.typeLabel.text= getCallTypeString(spamResult?.blockContact?.spamType.toString())
         binding.tvCountry.text = countryName
-        binding.tvPhoneNumber.text = "${spamResult?.blockContact?.phone?:""} - ${callSimInfo}"
+        binding.tvPhoneNumber.text = "${spamResult?.blockContact?.phone?:""}"
         binding.btnClose.setOnClickListener {
             finish()
         }
+        binding.textSpamType.text= spamResult?.blockContact?.spamType
         val fromDialog=true
         binding.btnViewProfile.setOnClickListener {
             if (spamResult?.blockContact?.phone?.isNotBlank() ?: false) {
@@ -201,6 +179,19 @@ class SpamCallDialogActivity : AppCompatActivity(){
                 finish() // Đóng dialog nếu cần
             }
         }
+        val red = ContextCompat.getColor(this, android.R.color.holo_red_dark)
+        binding.includeCall.ivIcon.setImageResource(R.drawable.ic_call)
+        binding.includeCall.ivIcon.setColorFilter(red, PorterDuff.Mode.SRC_IN)
+
+        binding.includeMessage.ivIcon.setImageResource(R.drawable.ic_messages)
+        binding.includeMessage.ivIcon.setColorFilter(red, PorterDuff.Mode.SRC_IN)
+
+        binding.includeSave.ivIcon.setImageResource(R.drawable.ic_add_contact)
+        binding.includeSave.ivIcon.setColorFilter(red, PorterDuff.Mode.SRC_IN)
+
+        binding.includeBlock.ivIcon.setImageResource(R.drawable.ic_block)
+        binding.includeBlock.ivIcon.setColorFilter(red, PorterDuff.Mode.SRC_IN)
+
         binding.btnBlock.setOnClickListener {
             handleBlockButtonClick(spamResult?.blockContact?.phone)
         }
@@ -330,19 +321,19 @@ class SpamCallDialogActivity : AppCompatActivity(){
             timeDiff < 60000 -> "vừa xong" // Dưới 1 phút
             timeDiff < 3600000 -> {
                 val minutes = (timeDiff / 60000).toInt()
-                "$minutes phút trước"
+                "$minutes phút"
             }
             timeDiff < 86400000 -> {
                 val hours = (timeDiff / 3600000).toInt()
-                "$hours giờ trước"
+                "$hours giờ"
             }
             else -> {
                 val days = (timeDiff / 86400000).toInt()
-                "$days ngày trước"
+                "$days ngày"
             }
         }
 
-        binding.tvCallInfo.text = "$type - $timeText"
+        binding.tvCallInfo.text = "$timeText"
     }
 
     /**

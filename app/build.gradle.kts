@@ -95,7 +95,6 @@ dependencies {
     
     // Hilt WorkManager
     implementation(libs.androidx.hilt.work)
-    kapt(libs.androidx.hilt.compiler)
 
     // Firebase
     implementation(platform(libs.firebase.bom.v3270))

@@ -23,6 +23,7 @@ import com.f19.model.BlockContact
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.request.SearchPhoneNumberRequest
+import com.f19.model.response.SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
@@ -204,13 +205,14 @@ class SpamHelper(
         // Helper function để tạo BlockContact từ entity
         fun createBlockContact(entity: BlockContactEntity): BlockContact {
             return BlockContact(
-                phone = originalPhone, // Sử dụng số chưa hash
+                phone = originalPhone,
                 name = entity.name,
-                spamType = entity.spamType,
+                spamType = getCallTypeString(entity.spamType),
                 countryCode = entity.countryCode,
                 score = entity.score,
-                type = entity.type,
-                userId = null
+                type = getPhoneTypeString(entity.type),
+                userId = null,
+                avatar = ""
             )
         }
 
@@ -231,7 +233,7 @@ class SpamHelper(
                     return TierResult(false, false, "BASIC mode - số có trong DB OFF nhưng không chặn", blockContact)
                 } else if (basicEntity != null) {
                     val blockContact = createBlockContact(basicEntity)
-                    return TierResult(true, true, "BASIC mode - số có trong DB", blockContact)
+                    return TierResult(true, true, "Số điện thoại đáng ngờ", blockContact)
                 } else if (maximumEntity != null) {
                     val blockContact = createBlockContact(maximumEntity)
                     return TierResult(false, true, "BASIC mode - số có trong DB MAXIMUM nhưng không chặn", blockContact)
@@ -244,10 +246,10 @@ class SpamHelper(
                     return TierResult(false, false, "MAXIMUM mode - số có trong DB nhưng không chặn", blockContact)
                 } else if (basicEntity != null) {
                     val blockContact = createBlockContact(basicEntity)
-                    return TierResult(true, true, "MAXIMUM mode - số có trong DB", blockContact)
+                    return TierResult(true, true, "Số điện thoại đáng ngờ", blockContact)
                 } else if (maximumEntity != null) {
                     val blockContact = createBlockContact(maximumEntity)
-                    return TierResult(true, true, "MAXIMUM mode - số có trong DB", blockContact)
+                    return TierResult(true, true, "Số điện thoại đáng ngờ", blockContact)
                 }
             }
         }
@@ -334,7 +336,7 @@ class SpamHelper(
                     result = TierResult(
                         isBlocked = needToBlocked,
                         isSpam = isSpamType,
-                        reason = "Found in API: ${phoneInfo.name}",
+                        reason =if(needToBlocked) {"Số điện thoại đáng ngờ"} else {"pass"},
                         blockContact = blockContact
                     )
                 } else {
@@ -371,15 +373,16 @@ class SpamHelper(
     /**
      * Map PhoneNumberInfoDomainEntity từ API response sang BlockContact
      */
-    private fun mapPhoneInfoToBlockContact(phoneInfo: com.f19.model.response.SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity, originalPhone: String): BlockContact {
+    private fun mapPhoneInfoToBlockContact(phoneInfo: PhoneNumberInfoDomainEntity, originalPhone: String): BlockContact {
         return BlockContact(
             phone = originalPhone,
             name = phoneInfo.name,
             spamType = phoneInfo.classification,
             countryCode = "",
             score = phoneInfo.spam_score,
-            type = "",
-            userId = phoneInfo.user_id
+            type = getPhoneTypeString(phoneInfo.phone_type),
+            userId = phoneInfo.user_id,
+            avatar = phoneInfo.avatar
         )
     }
 
@@ -434,7 +437,7 @@ class SpamHelper(
                 TierResult(
                     isBlocked = needToBlocked,
                     isSpam = isSpamType,
-                    reason = "Found in cache: ${cachedData.name}",
+                    reason = if(needToBlocked) {"Số điện thoại đáng ngờ"} else {"pass"},
                     blockContact = blockContact
                 )
             } else {
@@ -458,7 +461,8 @@ class SpamHelper(
             countryCode = "",
             score = cachedData.spam_score,
             userId = cachedData.user_id,
-            type = ""
+            type = getPhoneTypeString(cachedData.phone_type),
+            avatar = cachedData.avatar
         )
     }
 
@@ -466,12 +470,12 @@ class SpamHelper(
      * Lưu data từ API response vào cache database
      */
     private suspend fun saveApiDataToCache(
-        phoneInfo: com.f19.model.response.SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity,
+        phoneInfo: PhoneNumberInfoDomainEntity,
         originalPhone: String
     ) {
         try {
             val cacheEntity = ApiPhoneCacheEntity(
-                number = originalPhone,
+                number = originalPhone.toStandardPhoneNumber(),
                 classification = phoneInfo.classification,
                 name = phoneInfo.name,
                 phone_id = phoneInfo.phone_id,
@@ -480,7 +484,8 @@ class SpamHelper(
                 user_id = phoneInfo.user_id,
                 spam_score = phoneInfo.spam_score,
                 created_at = System.currentTimeMillis(),
-                updated_at = System.currentTimeMillis()
+                updated_at = System.currentTimeMillis(),
+                avatar = phoneInfo.avatar
             )
             
             context.apiPhoneCacheDB.insert(cacheEntity)

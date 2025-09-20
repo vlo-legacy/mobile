@@ -153,7 +153,7 @@ class PhoneStateService : Service() {
                             isVloAccount = isVloAccount,
                             incomingCallSIM = this.getSimLabelForLastIncomingCall(),
                             phoneNumber = phoneNumber,
-                            callName =callName
+                            callName =callName,
                         )
                     )
                 )

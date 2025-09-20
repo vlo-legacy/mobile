@@ -102,15 +102,12 @@ class CallNotificationManager(private val context: Context) {
                 .setChannelId(channelId)
                 .setStyle(NotificationCompat.DecoratedCustomViewStyle())
 
-            // Loại bỏ fullScreenIntent để không hiển thị trên màn hình
 
             val notification = builder.build()
-            // it's rare but possible for the call state to change by now
             if (CallManager.getState() == callState) {
                 notificationManager.notify(CALL_NOTIFICATION_ID, notification)
             }
-            
-            // Gọi callback khi hoàn thành setup notification
+
             onComplete?.invoke()
         }
     }

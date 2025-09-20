@@ -5,6 +5,7 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class BlockContact(
+    val avatar: String,
     val phone: String,
     val name: String?,
     val userId: String?,

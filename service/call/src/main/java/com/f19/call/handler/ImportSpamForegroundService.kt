@@ -629,7 +629,8 @@ class ImportSpamForegroundService : Service() {
                             countryCode = countryCode,
                             score = score,
                             type = "",
-                            userId = null
+                            userId = null,
+                            avatar = ""
                         )
                     )
                     validRecords++

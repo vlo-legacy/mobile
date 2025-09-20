@@ -29,18 +29,16 @@ import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
-@RequiresApi(Build.VERSION_CODES.N)
 class SimpleCallScreeningService : CallScreeningService() {
 
     private val incomingCallAlert = IncomingCallAlert()
     private val blockedCallNotificationManager by lazy { BlockedCallNotificationManager(this) }
     private var ttsHelper: TTSHelper? = null
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     override fun onScreenCall(callDetails: Call.Details) {
         val number = callDetails.handle?.schemeSpecificPart
-        
-        // Đóng tất cả dialog cũ ngay khi có cuộc gọi mới (đến hoặc đi)
-        android.util.Log.d("SimpleCallScreening", "Call detected - closing any existing dialogs")
+
         IncomingCallAlert.closeCurrentDialog()
         PostCallDialogActivity.closeCurrentDialog()
         SpamCallDialogActivity.closeCurrentDialog()
@@ -63,7 +61,6 @@ class SimpleCallScreeningService : CallScreeningService() {
                 phoneNumber = number,
                 reason = "Số đã bị chặn"
             )
-            Log.d("SimpleCallScreening", "Bị chặn r")
             respondToCall(callDetails, isBlocked = true)
             return
         }
@@ -71,8 +68,7 @@ class SimpleCallScreeningService : CallScreeningService() {
         // Parse và standardize số điện thoại (auto-detect country)
         val standardizedNumber = number.toStandardPhoneNumber()
 
-        startPhoneStateService(this,standardizedNumber)
-        Log.d("SpamHelper", "Number receive: ${number.normalizePhoneNumber()}")
+        startPhoneStateService(this,standardizedNumber,callDetails)
 
         // Priority 2: Check spam (sync - nhanh nhất với API support)
         val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(number.normalizePhoneNumber(),number)
@@ -86,7 +82,7 @@ class SimpleCallScreeningService : CallScreeningService() {
                 blockedCallNotificationManager.showBlockedCallNotification(
                     phoneNumber = standardizedNumber,
                     blockContact = spamResult.blockContact,
-                    reason = "Cuộc gọi spam"
+                    reason = spamResult.reason
                 )
                 respondToCall(callDetails, isBlocked = true)
             }
@@ -99,42 +95,13 @@ class SimpleCallScreeningService : CallScreeningService() {
                 voiceNotiCall(standardizedNumber, spamResult.blockContact)
                 respondToCall(callDetails, isBlocked = false)
             }
-
-            // Priority 3: Check unknown numbers (nếu enabled)
-            baseConfig.blockUnknownNumbers -> {
-                checkIsKnownContactFast(number) { isKnownContact ->
-                    if (!isKnownContact) {
-                        // Hiển thị thông báo cuộc gọi không xác định bị chặn
-                        blockedCallNotificationManager.showBlockedCallNotificationForUnknown(number)
-                        respondToCall(callDetails, isBlocked = true)
-                    } else {
-                        allowCall(callDetails, false, number)
-                    }
-                }
-            }
             
-            // Priority 4: Allow call
+            // Priority 3: Allow call
             else -> {
                 allowCall(callDetails, false, standardizedNumber)
             }
         }
     }
-
-
-         /**
-      * Check nhanh xem số có phải contact đã biết không (với callback)
-      */
-     private fun checkIsKnownContactFast(number: String, callback: (Boolean) -> Unit) {
-         try {
-             val simpleContactsHelper = SimpleContactsHelper(this)
-             val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
-             simpleContactsHelper.exists(number, privateCursor) { exists ->
-                 callback(exists)
-             }
-         } catch (e: Exception) {
-             callback(false) // Default allow nếu có lỗi
-         }
-     }
     
          /**
       * Handle hidden number calls
@@ -184,11 +151,19 @@ class SimpleCallScreeningService : CallScreeningService() {
     }
 
 
-    private fun startPhoneStateService(context: Context,phoneNumber: String) {
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun startPhoneStateService(context: Context, phoneNumber: String, callDetails: Call.Details,) {
         try {
+            var callType=""
+            if(callDetails.callDirection == Call.Details.DIRECTION_OUTGOING){
+                callType="DIRECTION_OUTGOING"
+            }else if(callDetails.callDirection == Call.Details.DIRECTION_INCOMING){
+                callType="DIRECTION_INCOMING"
+            }
             val intent = Intent(context, PhoneStateService::class.java).apply {
                 action = "START_PHONE_STATE_MONITORING"
                 putExtra("EXTRA_PHONE_NUMBER", phoneNumber)
+                putExtra("CALL_TYPE",callType)
             }
             context.startService(intent)
         } catch (e: Exception) {
@@ -199,7 +174,6 @@ class SimpleCallScreeningService : CallScreeningService() {
     private fun voiceNotiCall(phoneNumber: String, blockContact: BlockContact? = null) {
         try {
             val upsertUserSetting = this.userSettingVlo.getUserSetting()
-            // Kiểm tra setting có cho phép đọc tên người gọi không
             val isCallAnnouncementEnabled = runBlocking { 
                 upsertUserSetting.first()?.voiceIncomingCall ?: true 
             }
