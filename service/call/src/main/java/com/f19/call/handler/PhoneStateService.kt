@@ -134,6 +134,7 @@ class PhoneStateService : Service() {
             val spamResult = SpamHelper(this).checkSpamSync(standardizedNumber?:"",phoneNumber?:"")
 
             if(spamResult.isSpam){
+                IncomingCallAlert.closeCurrentDialog()
                 startActivity(SpamCallDialogActivity.getStartIntent(this,spamResult))
             }else{
                 // Đóng tất cả dialog cũ trước khi hiển thị PostCallDialog
@@ -143,8 +144,8 @@ class PhoneStateService : Service() {
                 var isVloAccount=false
                 var callName: String? = null
                 if(spamResult.blockContact!=null){
-                    isVloAccount=spamResult.blockContact.userId!=null
-                    callName=if(spamResult.blockContact.name!=null){spamResult.blockContact.name}else{null}
+                    isVloAccount= spamResult.blockContact.userId?.isNotEmpty() == true
+                    callName =if(spamResult.blockContact.name!=null){spamResult.blockContact.name}else{null}
                 }
                 startActivity(
                     PostCallDialogActivity.getStartIntent(
@@ -154,6 +155,7 @@ class PhoneStateService : Service() {
                             incomingCallSIM = this.getSimLabelForLastIncomingCall(),
                             phoneNumber = phoneNumber,
                             callName =callName,
+                            avatar = spamResult.blockContact?.avatar?:""
                         )
                     )
                 )

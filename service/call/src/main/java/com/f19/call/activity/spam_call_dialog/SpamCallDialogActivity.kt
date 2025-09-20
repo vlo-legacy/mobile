@@ -154,7 +154,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
             binding.tvCallerName.setTextColor(Color.WHITE)
         } else {
             // Nếu không có trong danh bạ, hiển thị thông tin mặc định
-            binding.tvCallerName.text = "Số lạ"
+            binding.tvCallerName.text = spamResult?.blockContact?.name ?:spamResult?.blockContact?.phone?: "Số lạ"
             binding.tvCallerName.setTextColor(Color.WHITE)
 
         }
@@ -168,6 +168,21 @@ class SpamCallDialogActivity : AppCompatActivity(){
         binding.btnClose.setOnClickListener {
             finish()
         }
+
+        if(callType==CallLog.Calls.INCOMING_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_incoming_call)
+        }else if(callType==CallLog.Calls.OUTGOING_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_outgoing_call)
+        }else if(callType==CallLog.Calls.MISSED_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_missed_call)
+        }else if(callType==CallLog.Calls.REJECTED_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_call_refuse)
+        }else if(callType==CallLog.Calls.BLOCKED_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_number_has_been_blocked)
+        }else if(callType==CallLog.Calls.VOICEMAIL_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_voice_mail)
+        }
+
         binding.textSpamType.text= spamResult?.blockContact?.spamType
         val fromDialog=true
         binding.btnViewProfile.setOnClickListener {
@@ -180,13 +195,13 @@ class SpamCallDialogActivity : AppCompatActivity(){
             }
         }
         val red = ContextCompat.getColor(this, android.R.color.holo_red_dark)
-        binding.includeCall.ivIcon.setImageResource(R.drawable.ic_call)
+        binding.includeCall.ivIcon.setImageResource(R.drawable.ic_call_calling_call_log)
         binding.includeCall.ivIcon.setColorFilter(red, PorterDuff.Mode.SRC_IN)
 
-        binding.includeMessage.ivIcon.setImageResource(R.drawable.ic_messages)
+        binding.includeMessage.ivIcon.setImageResource(R.drawable.chat)
         binding.includeMessage.ivIcon.setColorFilter(red, PorterDuff.Mode.SRC_IN)
 
-        binding.includeSave.ivIcon.setImageResource(R.drawable.ic_add_contact)
+        binding.includeSave.ivIcon.setImageResource(R.drawable.ic_add_contact_dial_pad)
         binding.includeSave.ivIcon.setColorFilter(red, PorterDuff.Mode.SRC_IN)
 
         binding.includeBlock.ivIcon.setImageResource(R.drawable.ic_block)

@@ -89,6 +89,7 @@
                         android:layout_width="8dp"
                         android:layout_height="match_parent" />
                     <androidx.appcompat.widget.AppCompatImageView
+                        android:id="@+id/callType"
                         android:layout_width="13dp"
                         android:layout_height="13dp"
                         android:contentDescription="Gọi"

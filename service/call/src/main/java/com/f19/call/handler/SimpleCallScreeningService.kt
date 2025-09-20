@@ -26,6 +26,7 @@ import com.f19.designsystem.R
 import com.f19.model.BlockContact
 import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
 import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
+import com.f19.call.extensions.isPhoneInContacts
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
@@ -67,8 +68,9 @@ class SimpleCallScreeningService : CallScreeningService() {
         
         // Parse và standardize số điện thoại (auto-detect country)
         val standardizedNumber = number.toStandardPhoneNumber()
-
-        startPhoneStateService(this,standardizedNumber,callDetails)
+        if(!isPhoneInContacts(standardizedNumber)){
+            startPhoneStateService(this,standardizedNumber)
+        }
 
         // Priority 2: Check spam (sync - nhanh nhất với API support)
         val spamResult = SpamHelperProvider.createWithApi(this).checkSpamSync(number.normalizePhoneNumber(),number)
@@ -135,7 +137,7 @@ class SimpleCallScreeningService : CallScreeningService() {
 
 
     private fun showDialog(callDetails: Call.Details, isLockScreen: Boolean, isSpamCall: Boolean, blockContact: BlockContact?) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q&&!this.isDefaultDialer()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q&&!this.isDefaultDialer()&&!isPhoneInContacts(callDetails.handle.schemeSpecificPart)) {
             if ((callDetails.callDirection == Call.Details.DIRECTION_INCOMING ||callDetails.callDirection == Call.Details.DIRECTION_OUTGOING) && !isLockScreen) {
                 val phoneNumber = callDetails.handle.schemeSpecificPart
                 val accountHandle = callDetails.accountHandle   // <-- đúng tên thuộc tính
@@ -152,18 +154,11 @@ class SimpleCallScreeningService : CallScreeningService() {
 
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun startPhoneStateService(context: Context, phoneNumber: String, callDetails: Call.Details,) {
+    private fun startPhoneStateService(context: Context, phoneNumber: String) {
         try {
-            var callType=""
-            if(callDetails.callDirection == Call.Details.DIRECTION_OUTGOING){
-                callType="DIRECTION_OUTGOING"
-            }else if(callDetails.callDirection == Call.Details.DIRECTION_INCOMING){
-                callType="DIRECTION_INCOMING"
-            }
             val intent = Intent(context, PhoneStateService::class.java).apply {
                 action = "START_PHONE_STATE_MONITORING"
                 putExtra("EXTRA_PHONE_NUMBER", phoneNumber)
-                putExtra("CALL_TYPE",callType)
             }
             context.startService(intent)
         } catch (e: Exception) {

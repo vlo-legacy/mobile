@@ -29,6 +29,7 @@ import android.telephony.TelephonyManager
 import android.telephony.PhoneStateListener
 import android.os.Handler
 import android.os.Looper
+import com.bumptech.glide.Glide
 
 class IncomingCallAlert {
 
@@ -100,10 +101,6 @@ class IncomingCallAlert {
         }
 
     fun showWindow(context: Context, phone: String, isSpamCall: Boolean, blockContact: BlockContact?, simSlot:String?) {
-        // Khởi tạo TTS
-//        if (ttsHelper == null) {
-//            ttsHelper = TTSHelper(context)
-//        }
         if (windowLayout == null) {
             windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             windowManager?.let { wm ->
@@ -131,151 +128,46 @@ class IncomingCallAlert {
                 }
                 params = layoutParams
 
-                val numberTextView = windowLayout!!.findViewById<TextView>(R.id.number)
+                val numberTextView = windowLayout!!.findViewById<TextView>(R.id.tvPhoneNumber)
                 numberTextView.text = phone
 
-                // Kiểm tra và hiển thị thông tin từ danh bạ
-                val contactInfo = context.getContactInfo(phone)
                 val avatarContainer = windowLayout!!.findViewById<View>(R.id.avatar)
-                val avatarPhoto = avatarContainer.findViewById<ImageView>(R.id.avatar_photo)
                 val avatarText = avatarContainer.findViewById<TextView>(R.id.avatar_text)
-                val avatarBackground = avatarContainer.findViewById<ImageView>(R.id.avatar_background)
                 windowLayout?.findViewById<View>(R.id.vloAcc)?.apply {
                     visibility = if (!blockContact?.userId.isNullOrBlank()) View.VISIBLE else View.GONE
                 }
-                if (contactInfo != null) {
-                    // Hiển thị tên từ danh bạ
-                    val nameTextView = windowLayout!!.findViewById<TextView>(R.id.textVlo)
-                    nameTextView.text = contactInfo.name
-                    nameTextView.visibility = View.VISIBLE
-                    
-                    // Hiển thị label "Liên hệ" thay vì spam type
-                    val typeLabel = windowLayout!!.findViewById<TextView>(R.id.typeLabel)
-                    typeLabel.text = "LIÊN HỆ"
-                    typeLabel.visibility = View.VISIBLE
-                    
-                    // Set background màu xanh cho liên hệ trong danh bạ
-                    typeLabel.setBackgroundResource(R.drawable.bg_label_contact)
-                    
-                    // Ẩn số điện thoại nếu đã hiển thị tên
-                    numberTextView.visibility = View.VISIBLE
-                    
-                    // Hiển thị ảnh đại diện hoặc chữ cái đầu tiên
-                    if (contactInfo.photoUri != null) {
-                        // Hiển thị ảnh từ photoUri
-                        try {
-                            val photoUri = contactInfo.photoUri.toUri()
-                            avatarPhoto.setImageURI(photoUri)
-                            avatarPhoto.visibility = View.VISIBLE
-                            avatarText.visibility = View.GONE
-                        } catch (e: Exception) {
-                            // Nếu lỗi load ảnh, hiển thị chữ cái đầu tiên
-                            showInitialLetter(avatarText, contactInfo.name)
-                        }
-                    } else {
-                        // Hiển thị chữ cái đầu tiên của tên
-                        showInitialLetter(avatarText, contactInfo.name)
-                    }
-                    val sim = windowLayout!!.findViewById<TextView>(R.id.simLabel)
-                    sim.text=if(simSlot=="0"){"1"}else {"2"}
-                    typeLabel.visibility = View.VISIBLE
-                } else if(blockContact!=null){
+                if(blockContact!=null){
                     // Hiển thị thông tin blockContact nếu có
                     blockContact.let { contact ->
                         // Hiển thị tên nếu có
                         contact.name?.let { name ->
-                            val nameTextView = windowLayout!!.findViewById<TextView>(R.id.textVlo)
+                            val nameTextView = windowLayout!!.findViewById<TextView>(R.id.tvCallerName)
                             nameTextView.text = name
                         }
-                        showInitialLetter(avatarText, contact.name?:contact.phone)
-                        // Hiển thị spam type với logic mới
-                        val typeLabel = windowLayout!!.findViewById<TextView>(R.id.typeLabel)
-                        val spamTypeText = getCallTypeString(contact.spamType)
-                        typeLabel.text = spamTypeText.uppercase()
+                        showAvatar(avatarContainer, contact.name?:contact.phone,contact.avatar?:"")
+                        val typeLabel = windowLayout!!.findViewById<TextView>(R.id.textViewSim)
+                        typeLabel.text = contact.spamType.uppercase()
+                        typeLabel.setCompoundDrawablesWithIntrinsicBounds(
+                            R.drawable.warning_white,
+                            0,
+                            0,
+                            0
+                        )
                         typeLabel.visibility = View.VISIBLE
 
-                        // Set background color dựa trên isSpamCall
-                        if (isSpamCall) {
-                            typeLabel.setBackgroundResource(R.drawable.bg_label_spam_red)
-                        } else {
-                            typeLabel.setBackgroundResource(R.drawable.bg_label_spam)
-                        }
-                        val sim = windowLayout!!.findViewById<TextView>(R.id.simLabel)
-                        sim.text=if(simSlot=="0"){"1"}else {"2"}
-                        typeLabel.visibility = View.VISIBLE
                     }
                 } else {
                     // Nếu không có trong danh bạ, hiển thị spam type như cũ
-                    val typeLabel = windowLayout!!.findViewById<TextView>(R.id.typeLabel)
+                    val typeLabel = windowLayout!!.findViewById<TextView>(R.id.textViewSim)
                     val spamTypeText = "UNKNOWN"
                     typeLabel.text = spamTypeText.uppercase()
                     typeLabel.visibility = View.VISIBLE
 
-                    // Set background color dựa trên isSpamCall
-                    if (isSpamCall) {
-                        typeLabel.setBackgroundResource(R.drawable.bg_label_spam_red)
-                    } else {
-                        typeLabel.setBackgroundResource(R.drawable.bg_label_spam)
-                    }
-                    
-                    // Hiển thị ảnh mặc định cho số không có trong danh bạ
-//                    avatarBackground.setImageResource(R.drawable.ic_avatar)
-//                    avatarPhoto.visibility = View.GONE
-//                    avatarText.visibility = View.GONE
-                    showInitialLetter(avatarText, phone)
-                    val sim = windowLayout!!.findViewById<TextView>(R.id.simLabel)
+                    showAvatar(avatarContainer, "!", "")
+                    val sim = windowLayout!!.findViewById<TextView>(R.id.textViewSim)
                     sim.text=if(simSlot=="0"){"1"}else {"2"}
                     typeLabel.visibility = View.VISIBLE
                 }
-                
-                // Đọc tên người gọi bằng TTS (chỉ khi KHÔNG phải spam call)
-//                if (!isSpamCall) {
-//                    val upsertUserSetting=context.userSettingVlo.getUserSetting()
-//                    // Kiểm tra setting có cho phép đọc tên người gọi không
-//                    val isCallAnnouncementEnabled = runBlocking { upsertUserSetting.first()?.voiceIncomingCall ?: true }
-//                    // Chỉ tiếp tục TTS nếu setting cho phép
-//                    if (isCallAnnouncementEnabled) {
-//                        // Lấy tên thực tế hiển thị trên màn hình (ưu tiên theo thứ tự hiển thị)
-//                        val displayedName = when {
-//                            // Nếu có blockContact với tên (ưu tiên cao nhất - từ API)
-//                            blockContact?.name != null && blockContact.name != phone -> {
-//                                android.util.Log.d("TTS", "Using blockContact name: ${blockContact.name}")
-//                                blockContact.name
-//                            }
-//                            // Nếu có contactInfo (liên hệ trong danh bạ)
-//                            contactInfo != null -> {
-//                                android.util.Log.d("TTS", "Using contactInfo name: ${contactInfo.name}")
-//                                contactInfo.name
-//                            }
-//                            // Fallback về số điện thoại
-//                            else -> {
-//                                android.util.Log.d("TTS", "No name found, using phone number")
-//                                null
-//                            }
-//                        }
-//
-//                        android.util.Log.d("TTS", "Final displayed name: $displayedName")
-//
-//                        // Delay nhỏ để đảm bảo TTS sẵn sàng
-//                        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
-//                            // Kiểm tra tên thực tế hiển thị trên UI
-//                            val actualDisplayedName = windowLayout!!.findViewById<TextView>(R.id.textVlo).text.toString()
-//                            android.util.Log.d("TTS", "Actual UI displayed name: $actualDisplayedName")
-//
-//                            // Chỉ đọc TTS khi có tên thực sự (không phải số điện thoại hoặc "VLO")
-//                            val isRealName = actualDisplayedName.isNotEmpty() &&
-//                                           actualDisplayedName != phone &&
-//                                           actualDisplayedName != "VLO" &&
-//                                           !actualDisplayedName.matches(Regex("^[0-9+\\-\\s()]+$"))
-//
-//                            if (isRealName) {
-//                                // Có tên thực sự hiển thị trên UI (không phải số, không phải "VLO")
-//                                ttsHelper?.speakCallerName(actualDisplayedName, phone)
-//                            }
-//                        }, 500) // Delay 500ms
-//                    }
-//                }
-
                 // Setup close button
                 val closeButton = windowLayout!!.findViewById<ImageView>(R.id.btnClose)
                 closeButton.setOnClickListener {
@@ -439,13 +331,36 @@ class IncomingCallAlert {
     /**
      * Hiển thị chữ cái đầu tiên của tên trong avatar - phiên bản đơn giản với TextView
      */
-    private fun showInitialLetter(textView: TextView, name: String) {
-        if (name.isNotEmpty()) {
-            val initial = name.trim().first().uppercase()
-            textView.text = initial
-            textView.visibility = View.VISIBLE
-        } else {
-            textView.visibility = View.GONE
+    private fun showAvatar(view: View, name: String?, avatar: String?) {
+        val photoView = view.findViewById<ImageView>(R.id.avatar_photo)
+        val textView = view.findViewById<TextView>(R.id.avatar_text)
+        val bgView = view.findViewById<ImageView>(R.id.avatar_background)
+
+        when {
+            !avatar.isNullOrEmpty() -> {
+                // load ảnh (Glide/Picasso/Coil tuỳ bạn dùng lib nào)
+                Glide.with(view.context)
+                    .load(avatar)
+                    .placeholder(R.drawable.bg_avatar_placeholder)
+                    .circleCrop()
+                    .into(photoView)
+
+
+                photoView.visibility = View.VISIBLE
+                textView.visibility = View.GONE
+            }
+            !name.isNullOrEmpty() -> {
+                val initial = name.trim().first().uppercaseChar().toString()
+                textView.text = initial
+                textView.visibility = View.VISIBLE
+                photoView.visibility = View.GONE
+            }
+            else -> {
+                // fallback: chỉ giữ placeholder
+                photoView.visibility = View.GONE
+                textView.visibility = View.GONE
+                bgView.setImageResource(R.drawable.bg_avatar_placeholder)
+            }
         }
     }
 

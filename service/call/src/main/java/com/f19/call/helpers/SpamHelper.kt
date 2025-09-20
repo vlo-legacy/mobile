@@ -377,7 +377,7 @@ class SpamHelper(
         return BlockContact(
             phone = originalPhone,
             name = phoneInfo.name,
-            spamType = phoneInfo.classification,
+            spamType = getCallTypeString(phoneInfo.classification),
             countryCode = "",
             score = phoneInfo.spam_score,
             type = getPhoneTypeString(phoneInfo.phone_type),
@@ -457,7 +457,7 @@ class SpamHelper(
         return BlockContact(
             phone = originalPhone,
             name = cachedData.name,
-            spamType = cachedData.classification,
+            spamType = getCallTypeString(cachedData.classification),
             countryCode = "",
             score = cachedData.spam_score,
             userId = cachedData.user_id,

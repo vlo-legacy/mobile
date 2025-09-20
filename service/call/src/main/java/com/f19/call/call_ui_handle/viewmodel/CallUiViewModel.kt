@@ -89,6 +89,7 @@ class CallUiViewModel @Inject constructor(
             },
             defaultSimIndex = context.baseConfig.useMainSIM
         )
+        onDismiss()
     }
 
     private fun handleDefaultSimCallLogic(phoneNumber: String, onDismiss: () -> Unit) {

@@ -10,6 +10,7 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.Color
 import android.view.ViewGroup
 import androidx.core.net.toUri
+import com.bumptech.glide.Glide
 import com.f19.common.constants.Destination
 import android.view.MotionEvent
 import android.view.View
@@ -39,6 +40,7 @@ import android.view.animation.TranslateAnimation
 import com.f19.call.helpers.CallUtils
 import com.f19.model.SIMInfo
 import android.content.SharedPreferences
+import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.widget.ArrayAdapter
@@ -153,31 +155,53 @@ class PostCallDialogActivity : AppCompatActivity() {
         type = callType.toCallTypeText()
         val callSimInfo=guessVnCarrierByPrefix(callEndDetail?.phoneNumber.toString())?:""
         val countryName = PhoneUtil.getCountryNameFromPhone(callEndDetail?.phoneNumber?:"")
-        if (contactInfo != null) {
-            // Hiển thị tên từ danh bạ
-            binding.tvCallerName.text = contactInfo.name
-            binding.tvCallerName.setTextColor(Color.WHITE)
-            
-            // Hiển thị ảnh đại diện hoặc chữ cái đầu tiên
-            if (contactInfo.photoUri != null) {
-                try {
-                    val photoUri = contactInfo.photoUri.toUri()
-                    avatarPhoto.setImageURI(photoUri)
-                    avatarPhoto.visibility = View.VISIBLE
-                    avatarText.visibility = View.GONE
-                } catch (e: Exception) {
-                    // Nếu lỗi load ảnh, hiển thị chữ cái đầu tiên
-                    showInitialLetter(avatarText, contactInfo.name)
-                }
-            } else {
-                // Hiển thị chữ cái đầu tiên của tên
-                showInitialLetter(avatarText, contactInfo.name)
+//        if (contactInfo != null) {
+//            // Hiển thị tên từ danh bạ
+//            binding.tvCallerName.text = contactInfo.name
+//            binding.tvCallerName.setTextColor(Color.WHITE)
+//
+//            // Hiển thị ảnh đại diện hoặc chữ cái đầu tiên
+//            if (contactInfo.photoUri != null) {
+//                try {
+//                    val photoUri = contactInfo.photoUri.toUri()
+//                    avatarPhoto.setImageURI(photoUri)
+//                    avatarPhoto.visibility = View.VISIBLE
+//                    avatarText.visibility = View.GONE
+//                } catch (e: Exception) {
+//                    // Nếu lỗi load ảnh, hiển thị chữ cái đầu tiên
+//                    showInitialLetter(avatarText, contactInfo.name)
+//                }
+//            } else {
+//                // Hiển thị chữ cái đầu tiên của tên
+//                showInitialLetter(avatarText, contactInfo.name)
+//            }
+//        } else {
+//            // Nếu không có trong danh bạ, hiển thị thông tin mặc định
+//            binding.tvCallerName.text = if(callEndDetail?.callName !=null){callEndDetail.callName}else{"Số lạ"}
+//            binding.tvCallerName.setTextColor(Color.WHITE)
+//
+//            showInitialLetter(avatarText, callEndDetail?.callName?.take(1)?:callEndDetail?.phoneNumber?.take(1) ?: "UK")
+//        }
+
+        binding.tvCallerName.text = if(callEndDetail?.callName !=null){callEndDetail.callName}else{"Số lạ"}
+        binding.tvCallerName.setTextColor(Color.WHITE)
+
+        if (callEndDetail?.avatar?.isNotEmpty() == true) {
+            try {
+                // Sử dụng Glide để load ảnh từ URL
+                Glide.with(this)
+                    .load(callEndDetail.avatar)
+                    .circleCrop()
+                    .into(avatarPhoto)
+                
+                avatarPhoto.visibility = View.VISIBLE
+                avatarText.visibility = View.GONE
+            } catch (e: Exception) {
+                // Log lỗi để debug
+                android.util.Log.e("PostCallDialog", "Lỗi load avatar: ${e.message}")
+                showInitialLetter(avatarText, callEndDetail.callName?.take(1)?:callEndDetail.phoneNumber?.take(1) ?: "UK")
             }
         } else {
-            // Nếu không có trong danh bạ, hiển thị thông tin mặc định
-            binding.tvCallerName.text = if(callEndDetail?.callName !=null){callEndDetail.callName}else{"Số lạ"}
-            binding.tvCallerName.setTextColor(Color.WHITE)
-
             showInitialLetter(avatarText, callEndDetail?.callName?.take(1)?:callEndDetail?.phoneNumber?.take(1) ?: "UK")
         }
 
@@ -208,7 +232,6 @@ class PostCallDialogActivity : AppCompatActivity() {
             binding.callType.setImageResource(R.drawable.ic_number_has_been_blocked)
         }else if(callType==CallLog.Calls.VOICEMAIL_TYPE){
             binding.callType.setImageResource(R.drawable.ic_voice_mail)
-
         }
         val fromDialog=true
         binding.btnViewProfile.setOnClickListener {
@@ -220,11 +243,15 @@ class PostCallDialogActivity : AppCompatActivity() {
                 finish() // Đóng dialog nếu cần
             }
         }
-        // Thiết lập icon cho các action buttons
-        binding.includeCall.ivIcon.setImageResource(R.drawable.ic_call)
-        binding.includeMessage.ivIcon.setImageResource(R.drawable.ic_messages)
-        binding.includeSave.ivIcon.setImageResource(R.drawable.ic_add_contact)
+        val black = ContextCompat.getColor(this, android.R.color.black)
+        binding.includeCall.ivIcon.setImageResource(R.drawable.ic_call_calling_call_log)
+        binding.includeCall.ivIcon.setColorFilter(black, PorterDuff.Mode.SRC_IN)
+        binding.includeMessage.ivIcon.setImageResource(R.drawable.chat)
+        binding.includeMessage.ivIcon.setColorFilter(black, PorterDuff.Mode.SRC_IN)
+        binding.includeSave.ivIcon.setImageResource(R.drawable.ic_add_contact_dial_pad)
+        binding.includeSave.ivIcon.setColorFilter(black, PorterDuff.Mode.SRC_IN)
         binding.includeBlock.ivIcon.setImageResource(R.drawable.ic_block)
+        binding.includeBlock.ivIcon.setColorFilter(black, PorterDuff.Mode.SRC_IN)
         binding.btnBlock.setOnClickListener {
             handleBlockButtonClick(callEndDetail?.phoneNumber)
         }
