@@ -2,6 +2,7 @@ package com.f19.local.di
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.f19.local.dao.ApiPhoneCacheDAO
 import com.f19.local.dao.ApiPhoneCacheDatabase
 import com.f19.local.dao.BlockContactOffDatabase
 import com.f19.local.dao.BlockByCountryDatabase
@@ -161,5 +162,11 @@ object DatabaseModule {
 //        ).build()
 
         return ProfileDatabase.getInstance(context,sharedPreferences)
+    }
+
+    @Provides
+    @Singleton
+    fun provideApiPhoneCacheDAO(apiPhoneCacheDatabase: ApiPhoneCacheDatabase): ApiPhoneCacheDAO {
+        return apiPhoneCacheDatabase.apiPhoneCacheDAO()
     }
 }

@@ -60,6 +60,7 @@ import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.user.impl.BlockSettingUseCase
+import com.f19.local.repository.ApiPhoneCacheLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
@@ -87,13 +88,15 @@ class PhoneScreenViewModel @Inject constructor(
     private val getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase,
     private val blockSettingUseCase: BlockSettingUseCase,
     private val csvImportScheduler: CSVImportScheduler,
+    private val apiPhoneCacheLocalRepository: ApiPhoneCacheLocalRepository,
 ) : ViewModel() {
 
     // Profile Helper để quản lý API calls với database integration
     private val profileHelper = PhoneScreenProfileHelper(
         coroutineScope = viewModelScope,
         profileRepository = profileLocalRepository,
-        getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase
+        getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase,
+                apiPhoneCacheLocalRepository=apiPhoneCacheLocalRepository
     )
 
     private val _uiState = MutableStateFlow(PhoneScreenState())

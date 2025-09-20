@@ -22,6 +22,7 @@ import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoUseCase
 import com.f19.filtered_call_list.ui.state.FilteredCallListState
 import com.f19.local.model.ProfileEntity
+import com.f19.local.repository.ApiPhoneCacheLocalRepository
 import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.ProfileLocalRepository
 import com.f19.phone.ui.state.ProfileLoadingState
@@ -46,6 +47,7 @@ class FilteredCallListViewModel @Inject constructor(
     private val getProfilesBasicInfoUseCase: GetProfilesBasicInfoUseCase,
     private val getBlockedCountriesUseCase: GetBlockedCountriesUseCase,
     private val getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase,
+    private val apiPhoneCacheLocalRepository: ApiPhoneCacheLocalRepository,
     private val context: Context,
 ) : ViewModel() {
 
@@ -59,7 +61,8 @@ class FilteredCallListViewModel @Inject constructor(
     private val profileHelper = PhoneScreenProfileHelper(
         coroutineScope = viewModelScope,
         profileRepository = profileLocalRepository,
-        getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase
+        getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase,
+        apiPhoneCacheLocalRepository=apiPhoneCacheLocalRepository
     )
 
     init {

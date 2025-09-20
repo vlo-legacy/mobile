@@ -195,7 +195,7 @@ class CallActivity : ComponentActivity() {
 
         lifecycleScope.launchWhenStarted {
             callViewModel.eventFinishCall.collect {
-//                finish()
+                finish()
             }
         }
 

@@ -412,9 +412,13 @@ private fun AvatarContent(
         contact?.photoUri?.isNotEmpty() == true && isInContacts -> {
             ContactPhoto(photoUri = contact.photoUri)
         }
+
+        spamResult?.blockContact?.name?.isNotEmpty() == true -> {
+            ContactInitials(name = spamResult.blockContact?.name?:"")
+        }
         
         // Hiển thị tên viết tắt nếu có contact name và không phải spam
-        contact?.name?.isNotEmpty() == true && !isSpamPhone  && isInContacts-> {
+        contact?.name?.isNotEmpty() == true && !isSpamPhone-> {
             ContactInitials(name = contact.name)
         }
         
