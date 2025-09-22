@@ -1,5 +1,6 @@
 package com.f19.home_container.ui.viewmodel
 
+import com.f19.home_container.ui.state.HomeContainerState
 import android.content.Context
 import android.os.Build
 import android.provider.Settings
@@ -10,6 +11,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.foregroundStartService
+import com.f19.call.extensions.isDefaultCallScreening
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
@@ -23,7 +25,6 @@ import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.response.CheckTokenParam
 import com.f19.model.response.FCMParam
-import com.f19.phone.ui.state.PhoneScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -45,7 +47,7 @@ class HomeContainerViewModel @Inject constructor(
     private val notificationUseCase: NotificationUseCase,
 ) : ViewModel(), DefaultLifecycleObserver {
 
-    private val _uiState = MutableStateFlow(PhoneScreenState())
+    private val _uiState = MutableStateFlow(HomeContainerState())
     val state = _uiState.asStateFlow()
 
     private val _appConfig = MutableStateFlow<AppConfig?>(null)
@@ -56,10 +58,9 @@ class HomeContainerViewModel @Inject constructor(
     val uiEvent = _uiEvent.receiveAsFlow()
 
     init {
-        viewModelScope.launch {
-//            addTestPhone()
-//            getTestPhone()
-        }
+//        EventBus.getDefault().post(Events.InitCallLogIfPermissionGranted)
+
+        isDefaultCallScreening()
 
         viewModelScope.launch {
             getConfigUseCase.getAppConfig().collect {
@@ -67,17 +68,19 @@ class HomeContainerViewModel @Inject constructor(
             }
         }
 
-        startBackgroundSpamImport()
+//        startBackgroundSpamImport()
 
         initNotification()
+    }
+
+    fun isDefaultCallScreening() {
+        _uiState.update { it.copy(isDefaultCallScreening = context.isDefaultCallScreening()) }
     }
 
     private fun startBackgroundSpamImport() {
         val currentTime = System.currentTimeMillis()
         val lastImportTime = context.baseConfig.lastImportTime
-        val twentyFourHoursInMillis = 24 * 60 * 60 * 1000L // 24 giờ tính bằng milliseconds
-//        val twentyFourHoursInMillis = 30 * 1000L
-        // Kiểm tra xem đã qua 24h kể từ lần import cuối cùng chưa
+        val twentyFourHoursInMillis = 24 * 60 * 60 * 1000L
         if (currentTime - lastImportTime >= twentyFourHoursInMillis) {
             context.foregroundStartService("Start")
             context.baseConfig.lastImportTime = currentTime
@@ -186,7 +189,7 @@ class HomeContainerViewModel @Inject constructor(
 
                 val fcmParam = createFCMParam()
                 val result = notificationUseCase.execute(fcmParam)
-                
+
                 result
                     .onSuccess { response ->
                         Log.d("HomeContainerViewModel", "Notification API call successful: ${response}")

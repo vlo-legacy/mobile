@@ -63,6 +63,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:local"))
     implementation(project(":core:resource"))
+    implementation(project(":core:common"))
     implementation(projects.core.l10n)
 //    implementation(project(":service:call"))
 

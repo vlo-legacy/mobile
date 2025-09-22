@@ -22,7 +22,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -49,6 +48,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
@@ -64,6 +64,7 @@ import com.f19.call.activity.call.view.components.CallDragHandle
 import com.f19.call.activity.call.viewmodel.CallViewModel
 import com.f19.call.extensions.getDisplayText
 import com.f19.call.extensions.getFormattedDuration
+import com.f19.call.model.CallContact
 import com.f19.call.model.SpamResult
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.resource.R
@@ -85,7 +86,7 @@ fun CallScreen(
     // Kiểm tra xem có đang ở PiP mode không
     val isInPiPMode = state.isInPictureInPictureMode
 
-    
+
 
     SideEffect {
         // Ẩn status bar và navigation bar để full screen
@@ -134,14 +135,15 @@ fun CallScreen(
                     Spacer(modifier = Modifier.height(52.dp))
                     // Avatar component với hiệu ứng ripple
                     AvatarWithRipple(
-                        spamResult=state.spamResult,
+                        spamResult = state.spamResult,
                         contact = state.contact,
                         isSpamPhone = state.isSpamPhone,
-                        enableRipples = state.callState == CallState.RINGING || state.callState == CallState.CONNECTING
+                        enableRipples = state.callState == CallState.RINGING || state.callState == CallState.CONNECTING,
+                        isInContacts = state.isInContacts
                     )
                     Spacer(modifier = Modifier.height(5.dp))
                     Text(
-                        text = state.contact?.name ?: state.spamResult?.blockContact?.name?:"",
+                        text =if(state.isInContacts) state.contact?.name ?: "" else state.spamResult?.blockContact?.name ?: "",
                         style = TextStyle(
                             fontSize = 26.17.sp,
                             fontFamily = fzPoppins,
@@ -150,40 +152,8 @@ fun CallScreen(
 
                             )
                     )
-//                    if(state.isSpamPhone){
-//                        Spacer(modifier = Modifier.height(12.dp))
-//                        Box(
-//                            modifier = Modifier.clip(RoundedCornerShape(3.dp)).background(Color.White)
-//                        ){
-//                            Row(
-//                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
-//                                horizontalArrangement = Arrangement.Center,
-//                                verticalAlignment = Alignment.CenterVertically
-//                            ) {
-//                                Image(
-//                                    painter = painterResource(R.drawable.ic_default_block),
-//                                    contentDescription = "Spam Call",
-//                                    modifier = Modifier.size(12.dp),
-//                                    colorFilter = ColorFilter.tint(Color(0xffE23744)),
-//                                )
-//                                Spacer(modifier = Modifier.width(5.dp))
-//                                Text(
-//                                    text = "Cuộc gọi Spam",
-//                                    style = TextStyle(
-//                                        fontSize = 12.sp,
-//                                        fontFamily = fzPoppins,
-//                                        fontWeight = FontWeight(400),
-//                                        color = Color(0xFF333333),
-//
-//                                        textAlign = TextAlign.Center,
-//                                    )
-//                                )
-//                            }
-//                        }
-//                        Spacer(modifier = Modifier.height(12.dp))
-//                    }
                     Text(
-                        text = state.countryName?:"",
+                        text = state.countryName ?: "",
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = fzPoppins,
@@ -210,12 +180,16 @@ fun CallScreen(
                             listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
                         ),
                         onClick = {
-                            if(state.isLogin){
+                            if (state.isLogin) {
                                 val phone = state.contact?.number ?: return@GradientButton
                                 val contactId = state.contact?.contactId ?: ""
-                                onOpenProfile(phone,contactId)
-                            }else{
-                                Toast.makeText(context, "Vui lòng đăng nhập để sử dụng tính năng", Toast.LENGTH_SHORT).show()
+                                onOpenProfile(phone, contactId)
+                            } else {
+                                Toast.makeText(
+                                    context,
+                                    "Vui lòng đăng nhập để sử dụng tính năng",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         },
                         modifier = Modifier
@@ -241,7 +215,7 @@ fun CallScreen(
                         )
                         Spacer(modifier = Modifier.height(38.dp))
                     }
-                    if (state.callState == CallState.ACTIVE || state.callState == CallState.CONNECTING||state.callState == CallState.RINGING) {
+                    if (state.callState == CallState.ACTIVE || state.callState == CallState.CONNECTING || state.callState == CallState.RINGING) {
                         Spacer(modifier = Modifier.height(53.dp))
                         Spacer(modifier = Modifier.height(38.dp))
                         CallActionsBar(
@@ -280,12 +254,12 @@ fun CallScreen(
                 }
             }
         }
-        
+
         // Bottom sheet chọn nguồn âm thanh
         if (state.showAudioRouteBottomSheet) {
             val supportAudioRoutes = CallManager.getSupportedAudioRoutes()
             val currentRoute = CallManager.getCallAudioRoute()
-            
+
             AudioRouteBottomSheet(
                 audioRoutes = supportAudioRoutes,
                 currentRoute = currentRoute,
@@ -297,7 +271,7 @@ fun CallScreen(
                 }
             )
         }
-        
+
         // Bottom sheet dialpad
         if (state.showDialpad) {
             DialPadBottomSheet(
@@ -308,7 +282,7 @@ fun CallScreen(
                 onDelete = {
                     viewModel.deleteDialpadText()
                 },
-                onClear= {
+                onClear = {
                     viewModel.clearDialpadText()
                 },
                 onEndCall = {
@@ -323,12 +297,12 @@ fun CallScreen(
                 }
             )
         }
-        
+
         // Bottom sheet More Options
         if (state.showMoreOptionsBottomSheet) {
             MoreOptionsBottomSheet(
-                controlsSingleCall=state.controlsSingleCall,
-                controlsTwoCalls=state.controlsTwoCalls,
+                controlsSingleCall = state.controlsSingleCall,
+                controlsTwoCalls = state.controlsTwoCalls,
                 onOpenHome = {
                     onOpenHome()
                 },
@@ -348,8 +322,8 @@ fun CallScreen(
 
 @Composable
 fun AvatarWithRipple(
-    contact: com.f19.call.model.CallContact?,
-    spamResult:SpamResult?,
+    contact: CallContact?,
+    spamResult: SpamResult?,
     isSpamPhone: Boolean,
     enableRipples: Boolean,
     modifier: Modifier = Modifier,
@@ -358,7 +332,8 @@ fun AvatarWithRipple(
     maxRadius: Dp = 100.dp,
     rippleCount: Int = 3,
     durationMillis: Int = 3000,
-    delayBetweenRipples: Int = 1000
+    delayBetweenRipples: Int = 1000,
+    isInContacts: Boolean
 ) {
     val ripples: List<State<Float>> = if (enableRipples) {
         val infiniteTransition = rememberInfiniteTransition()
@@ -404,64 +379,101 @@ fun AvatarWithRipple(
             modifier = Modifier.size(iconSize),
             contentAlignment = Alignment.Center
         ) {
-            when {
-                contact?.photoUri != null && contact.photoUri.isNotEmpty() -> {
-                    // Nếu có ảnh trong danh bạ, hiển thị photoUri
-                    AsyncImage(
-                        model = contact.photoUri,
-                        contentDescription = "Contact Photo",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape)
-                    )
-                }
+            // Hiển thị avatar chính
+            AvatarContent(
+                contact = contact,
+                spamResult = spamResult,
+                isSpamPhone = isSpamPhone,
+                        isInContacts=isInContacts
+            )
 
-                contact?.name != null && contact.name.isNotEmpty()&&!isSpamPhone -> {
-                    // Nếu có tên nhưng không có ảnh, hiển thị chữ cái đầu tiên của tên
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape)
-                            .background(Color(0xFF24A85D)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = contact.name.firstOrNull()?.uppercase() ?: "?",
-                            style = TextStyle(
-                                fontSize = 48.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(600),
-                                color = Color.White
-                            )
-                        )
-                    }
-                }
-
-                else -> {
-                    // Nếu không có tên, không có ảnh, dùng logic spam
-                    if (isSpamPhone) {
-                        Image(
-                            painter = painterResource(R.drawable.ava_spam_call),
-                            contentDescription = "Spam Call",
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-                }
-            }
-
-            if (spamResult?.blockContact?.userId!=null) {
+            // Hiển thị badge xác thực nếu có
+            if (spamResult?.blockContact?.userId != null) {
                 Image(
-                    painter = painterResource(id = R.drawable.ic_logo_small), // ảnh bạn up lên
+                    painter = painterResource(id = R.drawable.ic_logo_small),
                     contentDescription = "Verified",
-                    modifier = Modifier
+                    modifier = Modifier.align(Alignment.BottomEnd)
                         .size(32.dp)
-                        .align(Alignment.BottomEnd)
                         .offset(y = 6.dp, x = 3.dp)
                 )
             }
         }
     }
+}
+
+@Composable
+private fun AvatarContent(
+    contact: CallContact?,
+    spamResult: SpamResult?,
+    isSpamPhone: Boolean,isInContacts: Boolean
+) {
+    when {
+        // Ưu tiên hiển thị ảnh từ contact nếu có
+        contact?.photoUri?.isNotEmpty() == true && isInContacts -> {
+            ContactPhoto(photoUri = contact.photoUri)
+        }
+
+        // Hiển thị ảnh từ spam result nếu có
+        spamResult?.blockContact?.avatar?.isNotEmpty() == true -> {
+            ContactPhoto(photoUri = spamResult.blockContact.avatar)
+        }
+
+        spamResult?.blockContact?.name?.isNotEmpty() == true -> {
+            ContactInitials(name = spamResult.blockContact?.name?:"")
+        }
+        
+        // Hiển thị tên viết tắt nếu có contact name và không phải spam
+        contact?.name?.isNotEmpty() == true && !isSpamPhone-> {
+            ContactInitials(name = contact.name)
+        }
+        
+        // Hiển thị ảnh spam mặc định
+        isSpamPhone -> {
+            SpamCallImage()
+        }
+    }
+}
+
+@Composable
+private fun ContactPhoto(photoUri: String) {
+    AsyncImage(
+        model = photoUri,
+        contentDescription = "Contact Photo",
+        contentScale = ContentScale.Crop,
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(CircleShape)
+    )
+}
+
+@Composable
+private fun ContactInitials(name: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .clip(CircleShape)
+            .background(Color(0xFF24A85D)),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = name.firstOrNull()?.uppercase() ?: "?",
+            style = TextStyle(
+                fontSize = 48.sp,
+                fontFamily = fzPoppins,
+                fontWeight = FontWeight(600),
+                color = Color.White
+            )
+        )
+    }
+}
+
+@Composable
+private fun SpamCallImage() {
+    Image(
+        painter = painterResource(R.drawable.ava_spam_call),
+        contentDescription = "Spam Call",
+        modifier = Modifier.fillMaxSize()
+    )
 }
 
 

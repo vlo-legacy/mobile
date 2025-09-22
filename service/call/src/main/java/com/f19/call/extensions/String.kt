@@ -59,18 +59,6 @@ fun String.phoneNumberStandardization(phone: String, countryIso: String = "VN"):
  */
 private val phoneUtilInstance = PhoneNumberUtil.getInstance()
 
-fun String.toNationalPhoneNumber():String {
-    val phoneUtil = PhoneNumberUtil.getInstance()
-    val country =  Locale.getDefault().country
-
-    val parsedNumber = phoneUtil.parse(this, country)
-
-    if (phoneUtil.isValidNumber(parsedNumber)) {
-        val national = phoneUtil.format(parsedNumber, PhoneNumberUtil.PhoneNumberFormat.NATIONAL)
-        return (national.replace(Regex("[\\s().-]"), ""))
-    }
-    return this
-}
 
 fun String.toStandardPhoneNumber(): String {
     if (this.isBlank()) return this

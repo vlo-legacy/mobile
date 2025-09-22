@@ -11,6 +11,7 @@ import com.f19.call.activity.call.state.CallUiState
 import com.f19.call.extensions.audioManager
 import com.f19.call.extensions.getCallDuration
 import com.f19.call.extensions.getStateCompat
+import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.CallManagerListener
@@ -183,12 +184,15 @@ class CallViewModel @Inject constructor(
             )
 //            val avatar = if (!call.isConference()) contact.photoUri else null
             val countryName = PhoneUtil.getCountryNameFromPhone(contact.number)
+            val isInContacts =
+                context.isPhoneInContacts(contact.number)
             _state.update {
                 it.copy(
                     contact = callContact,
                     isSpamPhone = spamResult.isSpam,
                     spamResult=spamResult,
-                    countryName = countryName
+                    countryName = countryName,
+                    isInContacts=isInContacts
                 )
             }
         }

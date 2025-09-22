@@ -16,6 +16,7 @@ data class CallUiState(
     val showAudioRouteBottomSheet: Boolean = false,
     val showMoreOptionsBottomSheet: Boolean = false,
     val contact: CallContact? = null,
+    val isInContacts: Boolean = false,
     val isInPictureInPictureMode: Boolean = false,
     val countryName: String?=null,
     val isOnHold:Boolean = false,

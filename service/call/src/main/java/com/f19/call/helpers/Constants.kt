@@ -213,6 +213,26 @@ fun getCallTypeString(typeNumber: String): String {
     }
 }
 
+fun getPhoneTypeString(typeNumber: String): String {
+    return when (typeNumber) {
+        "0" -> "PERSONAL"
+        "1" -> "BUSINESS"
+        "2" -> "UNKNOWN"
+        "3" -> "HOTLINES"
+        else -> "UNKNOWN"
+    }
+}
+
+fun getPhoneTypeStringV2(typeString: String): String {
+    return when (typeString) {
+        "PERSONAL" ->"0"
+        "BUSINESS" ->"1"
+        "UNKNOWN" ->"2"
+        "HOTLINES" ->"3"
+        else -> "2"
+    }
+}
+
 /**
  * Chuyển đổi String type thành số tương ứng
  * @param typeString String type of call

@@ -15,6 +15,8 @@ import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.hasPhonePermissions
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumber
+import com.f19.call.csv.CSVImportScheduler
+import com.f19.call.csv.triggerCSVImportIfNeeded
 import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.helpers.RecentsHelper
 import com.f19.call.model.CallLogItem
@@ -58,6 +60,7 @@ import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.user.impl.BlockSettingUseCase
+import com.f19.local.repository.ApiPhoneCacheLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
@@ -84,13 +87,16 @@ class PhoneScreenViewModel @Inject constructor(
     private val getBlockedCountriesUseCase: GetBlockedCountriesUseCase,
     private val getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase,
     private val blockSettingUseCase: BlockSettingUseCase,
+    private val csvImportScheduler: CSVImportScheduler,
+    private val apiPhoneCacheLocalRepository: ApiPhoneCacheLocalRepository,
 ) : ViewModel() {
 
     // Profile Helper để quản lý API calls với database integration
     private val profileHelper = PhoneScreenProfileHelper(
         coroutineScope = viewModelScope,
         profileRepository = profileLocalRepository,
-        getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase
+        getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase,
+                apiPhoneCacheLocalRepository=apiPhoneCacheLocalRepository
     )
 
     private val _uiState = MutableStateFlow(PhoneScreenState())
@@ -147,6 +153,9 @@ class PhoneScreenViewModel @Inject constructor(
 
         loadSimCount()
         getBlockSetting()
+        
+        // Trigger CSV import sau khi user login và vào PhoneScreen
+        triggerCSVImportIfNeeded(context, csvImportScheduler)
     }
 
     fun getBlockSetting() {
@@ -185,13 +194,8 @@ class PhoneScreenViewModel @Inject constructor(
      * Có thể gọi từ bên ngoài khi người dùng cấp quyền
      */
     fun initCallLogIfPermissionGranted() {
-        Log.d("PhoneScreenViewModel", "initCallLogIfPermissionGranted called")
-        Log.d("PhoneScreenViewModel", "hasPhonePermissions: ${context.hasPhonePermissions()}")
         if (context.hasPhonePermissions()) {
-            Log.d("PhoneScreenViewModel", "Calling initCallLog()")
             initCallLog()
-        } else {
-            Log.d("PhoneScreenViewModel", "No phone permissions, skipping initCallLog")
         }
     }
 
@@ -215,37 +219,60 @@ class PhoneScreenViewModel @Inject constructor(
      * Quan sát call logs từ database
      */
     private fun observeCallLogsFromDatabase() {
+//        viewModelScope.launch {
+//
+//            // Sử dụng CallLogManager để lấy và chuyển đổi dữ liệu
+//            val callLogItems = callLogManager.getRecentCallsFromDatabase()
+//
+//            // Lọc ra RecentCall từ CallLogItem
+//            val recentCalls = callLogItems.filterIsInstance<RecentCall>()
+//
+//            _uiState.update {
+//                it.copy(
+//                    recentCalls = recentCalls,
+//                    allLogs = callLogItems
+//                )
+//            }
+//
+//            // Sau khi call logs đã load, trigger merge với profile data
+//            viewModelScope.launch {
+//                try {
+//                    val profiles = profileLocalRepository.getAllProfiles().first()
+//                    if (profiles.isNotEmpty() && callLogItems.isNotEmpty()) {
+//                        Log.d(
+//                            "ProfileDB",
+//                            "Call logs loaded, triggering merge with ${profiles.size} profiles"
+//                        )
+//                        mergeProfileDataWithCallLogs(profiles)
+//                    }
+//                } catch (e: Exception) {
+//                    Log.e("ProfileDB", "Error getting profiles for initial merge", e)
+//                }
+//            }
+//        }
         viewModelScope.launch {
-            callLogLocalRepository.getAllCallLogs().collect { callLogEntities ->
-                // Sử dụng CallLogManager để lấy và chuyển đổi dữ liệu
-                val callLogItems = callLogManager.getRecentCallsFromDatabase()
+            callLogManager.observeRecentCallsFromDatabase()
+                .collect { callLogItems ->
+                    // Lọc ra RecentCall từ CallLogItem
+                    val recentCalls = callLogItems.filterIsInstance<RecentCall>()
 
-                // Lọc ra RecentCall từ CallLogItem
-                val recentCalls = callLogItems.filterIsInstance<RecentCall>()
+                    _uiState.update {
+                        it.copy(
+                            recentCalls = recentCalls,
+                            allLogs = callLogItems
+                        )
+                    }
 
-                _uiState.update {
-                    it.copy(
-                        recentCalls = recentCalls,
-                        allLogs = callLogItems
-                    )
-                }
-
-                // Sau khi call logs đã load, trigger merge với profile data
-                viewModelScope.launch {
+                    // Trigger merge với profile data
                     try {
                         val profiles = profileLocalRepository.getAllProfiles().first()
                         if (profiles.isNotEmpty() && callLogItems.isNotEmpty()) {
-                            Log.d(
-                                "ProfileDB",
-                                "Call logs loaded, triggering merge with ${profiles.size} profiles"
-                            )
                             mergeProfileDataWithCallLogs(profiles)
                         }
                     } catch (e: Exception) {
-                        Log.e("ProfileDB", "Error getting profiles for initial merge", e)
+                        Log.e("ProfileDB", "Error getting profiles for merge", e)
                     }
                 }
-            }
         }
     }
 
@@ -513,18 +540,6 @@ class PhoneScreenViewModel @Inject constructor(
             }
         )
     }
-
-//    fun listContactToItemData(): List<ItemData> {
-//        return _uiState.value.favoriteCalls.mapIndexed { index, contact ->
-//            ItemData(
-//                title = contact.name,
-//                key = "id${contact.id}",
-//                photoUri = contact.photoUri ?: "",
-//                isLocked = false,
-//                phoneNum = contact.phoneNumbers
-//            )
-//        }
-//    }
 
     fun callHandle(number: String) {
         _uiState.update {

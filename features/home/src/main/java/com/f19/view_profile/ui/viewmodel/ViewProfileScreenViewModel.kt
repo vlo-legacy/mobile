@@ -19,6 +19,7 @@ import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.openOnGoogleSearch
 import com.f19.call.extensions.shareNativeModel
 import com.f19.call.helpers.BlockedContactManager
+import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.ViewProfileManager
@@ -35,6 +36,7 @@ import com.f19.domain.usecase.contact.impl.GetMyPhoneReportUseCase
 import com.f19.domain.usecase.contact.impl.GetPhoneReportCountUseCase
 import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.SetGivenNameUseCase
+import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.CallLogRepository
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.local.repository.ProfileLocalRepository
@@ -71,6 +73,7 @@ class ViewProfileScreenViewModel @Inject constructor(
     private val profileLocalRepository: ProfileLocalRepository,
     private val getBlockedCountriesUseCase:GetBlockedCountriesUseCase,
     private val getBlockedSerialPhoneNumbersUseCase:GetBlockedSerialPhoneNumbersUseCase,
+    private val callLogLocalRepository: CallLogLocalRepository,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -89,6 +92,8 @@ class ViewProfileScreenViewModel @Inject constructor(
         removeFavoriteContactUseCase
     )
     private val viewProfileManager = ViewProfileManager(context, viewProfileUseCase,getGivenNameUseCase,getMyPhoneReportUseCase,profileLocalRepository)
+
+    private val callLogManager = CallLogManager(context, callLogLocalRepository)
 
     suspend fun setPhoneNumber(phone: String) {
         withContext(Dispatchers.IO) {
@@ -130,7 +135,6 @@ class ViewProfileScreenViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             dataViewProfile = response,
-                            success = "Profile loaded successfully"
                         )
                     }
                 }
@@ -138,7 +142,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                 override fun onError(error: String) {
                     _uiState.update {
                         it.copy(
-                            error = error
+                            error = "Profile load fail"
                         )
                     }
                 }
@@ -491,6 +495,8 @@ class ViewProfileScreenViewModel @Inject constructor(
                     }
 
                     if (deleted) {
+
+                        callLogManager.updateNameForPhoneNumberWhenDeleteContact(state.value.dataInContact?.phoneNumber?:phoneNumber)
                         // Cập nhật state sau khi xóa thành công
                         _uiState.update {
                             it.copy(

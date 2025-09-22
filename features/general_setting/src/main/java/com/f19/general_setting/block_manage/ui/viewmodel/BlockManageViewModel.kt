@@ -5,7 +5,6 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
-import com.f19.call.extensions.foregroundStartService
 import com.f19.common.constants.Destination
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.impl.BlockSettingUseCase
@@ -57,7 +56,7 @@ class BlockManageViewModel @Inject constructor(
     fun onEvent(event: BlockManageEvent, navController: androidx.navigation.NavController? = null) {
         when (event) {
             is BlockManageEvent.UpdateSpamList -> {
-                _state.update { it.copy(isLoading = true) }
+//                _state.update { it.copy(isLoading = true) }
 //                context.foregroundStartService("Start")
 //                _state.update { it.copy(isLoading = false, successMessage = "Bắt đầu cập nhật danh sách spam") }
             }

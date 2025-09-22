@@ -63,4 +63,7 @@ interface CallLogDao {
     
     @Delete
     suspend fun deleteCallLogs(callLogEntities: List<CallLogEntity>)
+    
+    @Query("UPDATE call_logs SET name = :name WHERE phone_number = :phoneNumber")
+    suspend fun updateNameByPhoneNumber(phoneNumber: String, name: String): Int
 } 

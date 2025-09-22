@@ -10,4 +10,5 @@ data class CallEndDetail(
     val incomingCallSIM: String?=null,
     val phoneNumber: String?=null,
     val callName: String?=null,
+    val avatar: String?=null,
 ) : Parcelable

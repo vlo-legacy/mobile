@@ -13,7 +13,7 @@ import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.settings.impl.GetConfigUseCaseImpl
 import com.f19.domain.usecase.settings.impl.SetConfigUseCaseImpl
 import com.f19.local.dao.UserSettingDAO
-import com.f19.local.repository.BlockContactRepository
+import com.f19.local.repository.BlockContactOffRepository
 import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.ProfileLocalRepository
 import com.f19.local.repository.SettingLocalRepository
@@ -58,9 +58,8 @@ object DomainModule {
     @Provides
     fun provideGetSpamListUseCase(
         callRepository: CallRepository,
-        blockContactRepository: BlockContactRepository,
     ): GetSpamListUseCase =
-        GetSpamListImpl(callRepository, blockContactRepository)
+        GetSpamListImpl(callRepository)
 
     @Provides
     @Singleton

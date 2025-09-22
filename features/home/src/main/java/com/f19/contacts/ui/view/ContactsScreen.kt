@@ -80,7 +80,6 @@ import com.f19.contacts.ui.state.Seg
 import com.f19.contacts.ui.view.components.AlphabetSidebar
 import com.f19.contacts.ui.view.components.ContactCard
 import com.f19.contacts.ui.viewmodel.ContactsScreenViewModel
-import com.f19.designsystem.components.MaxSizeBox
 import com.f19.designsystem.components.badge.NumberBadge
 import com.f19.designsystem.components.rememberDerivedState
 import com.f19.designsystem.extensions.outsideClickHideKeyboard

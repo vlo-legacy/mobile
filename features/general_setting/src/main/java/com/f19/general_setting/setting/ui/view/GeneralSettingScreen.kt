@@ -1,5 +1,7 @@
 package com.f19.general_setting.setting.ui.view
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -27,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.f19.common.extensions.getFirstCharacterCapitalized
+import com.f19.common.utils.requestDefaultDialer
 import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
 import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
 import com.f19.general_setting.setting.ui.view.widget.SettingItem
@@ -41,7 +44,9 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.f19.call.extensions.isDefaultDialer
 import com.f19.common.utils.PhoneUtil
+import kotlinx.coroutines.delay
 
 private enum class SheetType { Logout, Delete }
 
@@ -58,6 +63,14 @@ fun GeneralSettingScreen(
     // 1 sheet cho mọi trường hợp
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var activeSheet by remember { mutableStateOf<SheetType?>(null) }
+
+    // Launcher cho request default dialer
+    val defaultDialerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        // Xử lý kết quả sau khi user thực hiện thay đổi default dialer
+        // Có thể kiểm tra lại trạng thái default dialer ở đây nếu cần
+    }
 
     // ====== HOST BOTTOM SHEET ======
     if (activeSheet != null) {
@@ -161,6 +174,97 @@ fun GeneralSettingScreen(
                     .weight(1f),
             ) {
                 item {
+
+                    if (!state.isDefaultDialer) {
+                        Box(
+                            modifier = Modifier
+                                .padding(horizontal = 20.dp)
+                                .border(
+                                    width = 2.dp,
+                                    color = Color(0xFFF68511),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(
+                                    vertical = 20.dp,
+                                    horizontal = 20.dp
+                                )
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        painter = painterResource(id = R.drawable.ic_default_dialer),
+                                        contentDescription = "Search",
+                                        tint = Color.Unspecified,
+                                    )
+                                    Spacer(modifier = Modifier.size(10.dp))
+                                    Text(
+                                        text = "Đặt VLO làm ứng dụng gọi mặc định",
+                                        style = TextStyle(
+                                            fontSize = 14.sp,
+                                            lineHeight = 22.sp,
+                                            fontFamily = fzPoppins,
+                                            fontWeight = FontWeight(600),
+                                            color = Color(0xFF000000),
+
+                                            )
+                                    )
+                                }
+                                Spacer(modifier = Modifier.size(10.dp))
+                                Text(
+                                    text = "Cho phép bạn thực hiện các cuộc gọi ngay trên ứng dụng VLO.",
+                                    style = TextStyle(
+                                        fontSize = 12.sp,
+                                        lineHeight = 18.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xE56B6B6B),
+
+                                        )
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .width(108.dp)
+                                            .height(32.dp)
+                                            .clickable {
+                                                // Gọi requestDefaultDialer khi bấm vào nút "Cấp quyền"
+                                                requestDefaultDialer(
+                                                    context = context,
+                                                    launcher = defaultDialerLauncher
+                                                ) { isGranted ->
+                                                    if (isGranted) {
+                                                        viewModel.checkIsDefaultDialer()
+                                                    } else {
+                                                    }
+                                                }
+                                            }
+                                            .background(
+                                                color = Color(0xFF24A85D),
+                                                shape = RoundedCornerShape(size = 27.dp)
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "Cấp quyền",
+                                            style = TextStyle(
+                                                fontSize = 14.sp,
+                                                lineHeight = 22.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(500),
+                                                color = Color(0xFFFFFFFF),
+                                            )
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.size(16.dp))
+                    }
+
                     Box(
                         modifier = Modifier
                             .clickable {

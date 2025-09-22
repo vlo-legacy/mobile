@@ -494,14 +494,16 @@ class ImportSpamForegroundService : Service() {
                         name = it.name,
                         spamType = it.spamType,
                         countryCode = it.countryCode,
+                        type = it.type,
                         score = it.score
                     )
                 }
 
                 // Sử dụng database tương ứng với protection level
-                val database = com.f19.local.dao.BlockContactDatabase.getInstance(this@ImportSpamForegroundService, protectionLevel)
-                val dao = database.BlockContactDAO()
-                dao.insertAll(blockContactEntities)
+
+//                val database = if(protectionLevel)
+//                val dao = database.BlockContactDAO()
+//                dao.insertAll(blockContactEntities)
 
                 Log.d("SpamListImporter", "Successfully saved ${blockContactEntities.size} spam records to database for $protectionLevel")
                 blockContactEntities.size
@@ -626,7 +628,9 @@ class ImportSpamForegroundService : Service() {
                             spamType = spamType.toString(),
                             countryCode = countryCode,
                             score = score,
-                            userId = null
+                            type = "",
+                            userId = null,
+                            avatar = ""
                         )
                     )
                     validRecords++

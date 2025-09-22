@@ -2,8 +2,6 @@ package com.f19.local.mapper
 
 import com.f19.local.model.BlockContactEntity
 import com.f19.model.BlockContact
-import com.f19.model.Quote
-import kotlin.String
 
 fun BlockContactEntity.toModel() = BlockContact(
     phone = phone,
@@ -11,7 +9,9 @@ fun BlockContactEntity.toModel() = BlockContact(
     spamType = spamType,
     countryCode = countryCode,
     score = score,
-    userId = null
+    type = type,
+    userId = null,
+    avatar = ""
 )
 
 fun BlockContact.toEntity() = BlockContactEntity(
@@ -19,6 +19,7 @@ fun BlockContact.toEntity() = BlockContactEntity(
     name = name,
     spamType = spamType,
     countryCode = countryCode,
+    type = type,
     score = score
 )
 

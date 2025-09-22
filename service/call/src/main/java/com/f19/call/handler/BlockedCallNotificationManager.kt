@@ -113,7 +113,7 @@ class BlockedCallNotificationManager(private val context: Context) {
             .setContentIntent(pendingIntent)
             .setStyle(
                 NotificationCompat.BigTextStyle()
-                    .bigText("Cuộc gọi từ số ẩn danh đã bị chặn theo cài đặt của bạn.")
+                    .bigText("Cuộc gọi từ số ẩn danh đã bị chặn.")
             )
             .build()
 

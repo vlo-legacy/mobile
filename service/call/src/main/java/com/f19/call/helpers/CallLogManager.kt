@@ -14,6 +14,7 @@ import com.f19.local.repository.CallLogLocalRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlin.coroutines.resume
@@ -293,7 +294,10 @@ class CallLogManager(
      * Xử lý cuộc gọi mới từ EventBus
      */
     @RequiresApi(Build.VERSION_CODES.O)
-    fun handleNewCallFromEventBus(existingRecentCalls: List<RecentCall>, coroutineScope: CoroutineScope) {
+    fun handleNewCallFromEventBus(
+        existingRecentCalls: List<RecentCall>,
+        coroutineScope: CoroutineScope
+    ) {
         coroutineScope.launch {
             try {
                 Log.d("CallLogDB", "Handling new call from EventBus")
@@ -304,7 +308,10 @@ class CallLogManager(
                 // Sử dụng suspendCoroutine để xử lý callback-based functions
                 val latestCall = suspendCoroutine<RecentCall?> { continuation ->
                     if (context.config.groupSubsequentCalls) {
-                        recentsHelper.getGroupedRecentCalls(existingRecentCalls, queryCount) { calls ->
+                        recentsHelper.getGroupedRecentCalls(
+                            existingRecentCalls,
+                            queryCount
+                        ) { calls ->
                             val result = calls.firstOrNull()
                             continuation.resume(result)
                         }
@@ -335,12 +342,18 @@ class CallLogManager(
     @RequiresApi(Build.VERSION_CODES.O)
     private suspend fun processSingleNewCall(newCall: RecentCall) {
         try {
-            Log.d("CallLogDB", "Processing single new call: ${newCall.phoneNumber} at ${newCall.startTS}")
+            Log.d(
+                "CallLogDB",
+                "Processing single new call: ${newCall.phoneNumber} at ${newCall.startTS}"
+            )
 
             // Lấy ngày hôm nay (00:00:00)
             val today = java.time.LocalDate.now()
-            val todayStart = today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val todayEnd = today.plusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val todayStart =
+                today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val todayEnd =
+                today.plusDays(1).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant()
+                    .toEpochMilli()
 
             // Kiểm tra xem đã có cuộc gọi của số này trong ngày hôm nay chưa
             val existingCallToday = callLogLocalRepository.getCallLogByPhoneAndDate(
@@ -357,10 +370,14 @@ class CallLogManager(
                 )
 
                 callLogLocalRepository.insertCallLog(callEntityWithGrouped)
-                Log.d("CallLogDB", "Added new call for today: ${newCall.phoneNumber} at ${newCall.startTS}")
+                Log.d(
+                    "CallLogDB",
+                    "Added new call for today: ${newCall.phoneNumber} at ${newCall.startTS}"
+                )
             } else {
                 // Đã có cuộc gọi của số này trong ngày hôm nay → update grouped calls
-                val updatedGroupedCalls = (existingCallToday.groupedCalls ?: emptyList()).toMutableList()
+                val updatedGroupedCalls =
+                    (existingCallToday.groupedCalls ?: emptyList()).toMutableList()
 
                 // Kiểm tra xem cuộc gọi này đã có trong groupedCalls chưa
                 val callKey = "${newCall.phoneNumber}_${newCall.startTS}_${newCall.duration}"
@@ -380,7 +397,10 @@ class CallLogManager(
                     val newMainCall = sortedGroupedCalls.first()
 
                     // Cập nhật record cũ với cuộc gọi mới nhất làm main call và giữ nguyên ID
-                    Log.d("CallLogDB", "Updating existing record with new main call: ${newMainCall.startTS}")
+                    Log.d(
+                        "CallLogDB",
+                        "Updating existing record with new main call: ${newMainCall.startTS}"
+                    )
                     val updatedCallEntity = existingCallToday.copy(
                         recentCallId = newMainCall.recentCallId,
                         phoneNumber = newMainCall.phoneNumber,
@@ -400,9 +420,15 @@ class CallLogManager(
                     // Cập nhật record trong database
                     callLogLocalRepository.updateCallLog(updatedCallEntity)
 
-                    Log.d("CallLogDB", "Replaced old record with new main call for ${newCall.phoneNumber} today, total calls: ${sortedGroupedCalls.size}, new main call: ${newMainCall.startTS}")
+                    Log.d(
+                        "CallLogDB",
+                        "Replaced old record with new main call for ${newCall.phoneNumber} today, total calls: ${sortedGroupedCalls.size}, new main call: ${newMainCall.startTS}"
+                    )
                 } else {
-                    Log.d("CallLogDB", "Call already exists in grouped calls: ${newCall.phoneNumber} at ${newCall.startTS}")
+                    Log.d(
+                        "CallLogDB",
+                        "Call already exists in grouped calls: ${newCall.phoneNumber} at ${newCall.startTS}"
+                    )
                 }
             }
 
@@ -422,14 +448,18 @@ class CallLogManager(
 
         // Debug: Log tất cả calls trước khi nhóm
         calls.forEachIndexed { index, call ->
-            Log.d("CallLogDB", "Call $index: ${call.phoneNumber} - ${call.name} - ${call.startTS} - ${call.getDayCode()}")
+            Log.d(
+                "CallLogDB",
+                "Call $index: ${call.phoneNumber} - ${call.name} - ${call.startTS} - ${call.getDayCode()}"
+            )
         }
 
         // Nhóm theo số điện thoại và ngày
         val groupedByPhoneAndDay = calls.groupBy { call ->
             val dayCode = call.getDayCode()
             // Chuẩn hóa số điện thoại để tránh vấn đề format khác nhau
-            val normalizedPhone = call.phoneNumber.replace(" ", "").replace("-", "").replace("+84", "0")
+            val normalizedPhone =
+                call.phoneNumber.replace(" ", "").replace("-", "").replace("+84", "0")
             Pair(normalizedPhone, dayCode)
         }
 
@@ -440,7 +470,10 @@ class CallLogManager(
         for ((key, phoneCalls) in groupedByPhoneAndDay) {
             val (phoneNumber, dayCode) = key
 
-            Log.d("CallLogDB", "Processing group: $phoneNumber on $dayCode with ${phoneCalls.size} calls")
+            Log.d(
+                "CallLogDB",
+                "Processing group: $phoneNumber on $dayCode with ${phoneCalls.size} calls"
+            )
 
             if (phoneCalls.size == 1) {
                 // Chỉ có 1 cuộc gọi trong ngày, không cần nhóm
@@ -453,7 +486,10 @@ class CallLogManager(
 
                 // Debug: Log tất cả calls trong group này
                 sortedCalls.forEachIndexed { index, call ->
-                    Log.d("CallLogDB", "  Group call $index: ${call.id} - ${call.phoneNumber} - ${call.startTS} - type: ${call.type}")
+                    Log.d(
+                        "CallLogDB",
+                        "  Group call $index: ${call.id} - ${call.phoneNumber} - ${call.startTS} - type: ${call.type}"
+                    )
                 }
 
                 // Lấy cuộc gọi đầu tiên (mới nhất) làm main call
@@ -469,7 +505,10 @@ class CallLogManager(
 
                 result.add(groupedRecentCall)
 
-                Log.d("CallLogDB", "Grouped ${phoneCalls.size} calls for $phoneNumber on $dayCode (main: ${mainCall.id}, grouped: ${groupedCalls.map { it.id }})")
+                Log.d(
+                    "CallLogDB",
+                    "Grouped ${phoneCalls.size} calls for $phoneNumber on $dayCode (main: ${mainCall.id}, grouped: ${groupedCalls.map { it.id }})"
+                )
             }
         }
 
@@ -623,23 +662,6 @@ class CallLogManager(
 
     }
 
-    suspend fun getFilteredCallLogsByPage(page: String): List<RecentCall> {
-        val callType = when (page) {
-            "outgoing" -> 2 // OUTGOING
-            "incoming" -> 1 // INCOMING
-            "missed" -> 3 // MISSED
-            "blocked" -> 6 // BLOCKED
-            else -> -1
-        }
-
-        return if (callType != -1) {
-            getFilteredCallLogs(callType)
-        } else {
-            emptyList()
-        }
-    }
-
-
     /**
      * Lấy danh sách cuộc gọi được lọc theo type
      */
@@ -653,7 +675,10 @@ class CallLogManager(
             // Lọc theo type
             val filteredEntities = allCallLogEntities.filter { it.type == callType }
 
-            Log.d("CallLogDB", "Found ${filteredEntities.size} calls for type $callType out of ${allCallLogEntities.size} total calls")
+            Log.d(
+                "CallLogDB",
+                "Found ${filteredEntities.size} calls for type $callType out of ${allCallLogEntities.size} total calls"
+            )
 
             // Chuyển đổi CallLogEntity thành RecentCall
             convertCallLogEntitiesToRecentCalls(filteredEntities)
@@ -762,7 +787,7 @@ class CallLogManager(
 
             // 1. Lọc lấy ID của main call để xóa từ database
             val mainCallIds = recentCalls.map { it.id.toString() }
-            
+
             // 2. Lọc lấy ID của các cuộc gọi trong groupedCalls để xóa lịch sử
             val groupedCallIds = recentCalls.flatMap { recentCall ->
                 recentCall.groupedCalls?.map { it.id } ?: emptyList()
@@ -815,7 +840,10 @@ class CallLogManager(
             if (success) {
                 Log.d("CallLogDB", "Successfully deleted all ${successCount} calls from database")
             } else {
-                Log.w("CallLogDB", "Partially deleted: $successCount/$totalCount calls from database")
+                Log.w(
+                    "CallLogDB",
+                    "Partially deleted: $successCount/$totalCount calls from database"
+                )
             }
 
             success
@@ -837,7 +865,7 @@ class CallLogManager(
             // Sử dụng RecentsHelper để xóa từ device
             recentsHelper.removeRecentCalls(callIds) {
                 Log.d("CallLogDB", "Successfully deleted ${callIds.size} calls from device")
-                
+
                 // Thêm delay nhỏ để đảm bảo database được cập nhật hoàn toàn
                 CoroutineScope(Dispatchers.Main).launch {
                     delay(100) // Delay 100ms
@@ -898,94 +926,56 @@ class CallLogManager(
     }
 
     /**
-     * Force refresh call logs từ database
-     * @param onComplete callback khi hoàn thành
-     */
-    suspend fun forceRefreshCallLogs(onComplete: (List<com.f19.local.entity.CallLogEntity>) -> Unit = {}) {
-        try {
-            Log.d("CallLogDB", "Force refreshing call logs from database")
-            
-            // Thêm delay nhỏ để đảm bảo database transaction hoàn thành
-            delay(200)
-            
-            // Lấy dữ liệu mới nhất từ database
-            val callLogEntities = callLogLocalRepository.getAllCallLogs().first()
-            
-            Log.d("CallLogDB", "Retrieved ${callLogEntities.size} entities from database")
-            
-            onComplete(callLogEntities)
-            
-        } catch (e: Exception) {
-            Log.e("CallLogDB", "Error force refreshing call logs", e)
-            onComplete(emptyList())
-        }
-    }
-
-    /**
-     * Chuyển đổi CallLogEntity thành RecentCall với groupedCalls
-     * Logic này được chuyển từ PhoneScreenViewModel.observeCallLogsFromDatabase()
-     */
-    fun convertCallLogEntitiesToRecentCallsWithGrouped(callLogEntities: List<CallLogEntity>): List<RecentCall> {
-        if (callLogEntities.isEmpty()) return emptyList()
-
-        return callLogEntities.map { entity ->
-            RecentCall(
-                id = entity.id,
-                phoneNumber = entity.phoneNumber,
-                name = entity.name,
-                photoUri = entity.photoUri,
-                startTS = entity.startTS,
-                duration = entity.duration,
-                type = entity.type,
-                simID = entity.simID,
-                simColor = entity.simColor,
-                specificNumber = entity.specificNumber,
-                specificType = entity.specificType,
-                isUnknownNumber = entity.isUnknownNumber,
-                groupedCalls = entity.groupedCalls?.let { groupedCalls ->
-                    groupedCalls.map { groupedEntity ->
-                        RecentCall(
-                            id = groupedEntity.recentCallId,
-                            phoneNumber = groupedEntity.phoneNumber,
-                            name = groupedEntity.name,
-                            photoUri = groupedEntity.photoUri,
-                            startTS = groupedEntity.startTS,
-                            duration = groupedEntity.duration,
-                            type = groupedEntity.type,
-                            simID = groupedEntity.simID,
-                            simColor = groupedEntity.simColor,
-                            specificNumber = groupedEntity.specificNumber,
-                            specificType = groupedEntity.specificType,
-                            isUnknownNumber = groupedEntity.isUnknownNumber
-                        )
-                    }.toMutableList()
-                }
-            )
-        }
-    }
-
-    /**
      * Lấy và chuyển đổi call logs từ database thành RecentCall với groupedCalls
      * @return List<RecentCall> đã được sắp xếp theo thời gian giảm dần
      */
     suspend fun getRecentCallsFromDatabase(): List<CallLogItem> {
         return try {
             Log.d("CallLogDB", "Getting recent calls from database")
-            
+
             val callLogEntities = callLogLocalRepository.getAllCallLogs().first()
             val recentCalls = convertCallLogEntitiesToRecentCalls(callLogEntities)
-            
+
             // Sắp xếp recentCalls theo thời gian giảm dần (mới nhất trước)
             val sortedRecentCalls = recentCalls.sortedByDescending { it.startTS }
-            
+
             Log.d("CallLogDB", "Retrieved ${sortedRecentCalls.size} recent calls from database")
 
             groupCallsByDate(sortedRecentCalls)
-            
+
         } catch (e: Exception) {
             Log.e("CallLogDB", "Error getting recent calls from database", e)
             emptyList()
         }
+    }
+
+    /**
+     * Observe real-time changes từ database và chuyển đổi thành CallLogItem
+     * @return Flow<List<CallLogItem>> tự động cập nhật khi database thay đổi
+     */
+    fun observeRecentCallsFromDatabase(): kotlinx.coroutines.flow.Flow<List<CallLogItem>> {
+        return callLogLocalRepository.getAllCallLogs()
+            .map { callLogEntities ->
+                try {
+                    Log.d(
+                        "CallLogDB",
+                        "Observing database changes: ${callLogEntities.size} entities"
+                    )
+
+                    val recentCalls = convertCallLogEntitiesToRecentCalls(callLogEntities)
+
+                    // Sắp xếp recentCalls theo thời gian giảm dần (mới nhất trước)
+                    val sortedRecentCalls = recentCalls.sortedByDescending { it.startTS }
+
+                    Log.d("CallLogDB", "Converted to ${sortedRecentCalls.size} recent calls")
+
+                    groupCallsByDate(sortedRecentCalls)
+
+                } catch (e: Exception) {
+                    Log.e("CallLogDB", "Error processing database changes", e)
+                    emptyList()
+                }
+            }
     }
 
     private fun groupCallsByDate(recentCalls: List<RecentCall>): List<CallLogItem> {
@@ -1024,28 +1014,149 @@ class CallLogManager(
                 return emptyList()
             }
 
-            Log.d("CallLogDB", "Getting recent calls from database for page: $page (type: $callType)")
-            
+            Log.d(
+                "CallLogDB",
+                "Getting recent calls from database for page: $page (type: $callType)"
+            )
+
             val callLogEntities = callLogLocalRepository.getAllCallLogs().first()
-            
+
             // Lọc theo type
             val filteredEntities = callLogEntities.filter { it.type == callType }
-            
-            Log.d("CallLogDB", "Found ${filteredEntities.size} calls for type $callType out of ${callLogEntities.size} total calls")
-            
+
+            Log.d(
+                "CallLogDB",
+                "Found ${filteredEntities.size} calls for type $callType out of ${callLogEntities.size} total calls"
+            )
+
             val recentCalls = convertCallLogEntitiesToRecentCalls(filteredEntities)
-            
+
             // Sắp xếp recentCalls theo thời gian giảm dần (mới nhất trước)
             val sortedRecentCalls = recentCalls.sortedByDescending { it.startTS }
-            
-            Log.d("CallLogDB", "Retrieved ${sortedRecentCalls.size} recent calls from database for page: $page")
+
+            Log.d(
+                "CallLogDB",
+                "Retrieved ${sortedRecentCalls.size} recent calls from database for page: $page"
+            )
 
             groupCallsByDate(sortedRecentCalls)
-            
+
         } catch (e: Exception) {
             Log.e("CallLogDB", "Error getting recent calls from database for page: $page", e)
             emptyList()
         }
+    }
+
+    /**
+     * Cập nhật tên cho tất cả các cuộc gọi có số điện thoại khớp
+     * @param phoneNumber Số điện thoại cần tìm và cập nhật (có thể là 0389356271 hoặc +84389356271)
+     * @param name Tên mới cần cập nhật
+     */
+    suspend fun updateNameForPhoneNumber(phoneNumber: String, name: String, photo: String) {
+        try {
+            Log.d("CallLogDB", "Updating name for phone number: $phoneNumber to: $name")
+
+            // Normalize số điện thoại để tìm tất cả các format
+            val normalizedNumbers = normalizePhoneNumber(phoneNumber)
+            var totalUpdatedCount = 0
+
+            // Approach 1: Sử dụng @Update với entities để trigger Room Flow
+            for (number in normalizedNumbers) {
+                val callLogsToUpdate =
+                    callLogLocalRepository.getCallLogsByPhoneNumber(number).first()
+                if (callLogsToUpdate.isNotEmpty()) {
+                    val updatedCallLogs = callLogsToUpdate.map { callLog ->
+                        callLog.copy(
+                            name = if (name.isNotEmpty()) {
+                                name
+                            } else phoneNumber, photoUri = if (photo.isNotEmpty()) {
+                                photo
+                            } else ""
+                        )
+                    }
+                    callLogLocalRepository.updateCallLogs(updatedCallLogs)
+                    totalUpdatedCount += updatedCallLogs.size
+                    Log.d(
+                        "CallLogDB",
+                        "Updated ${updatedCallLogs.size} records for format: $number using @Update"
+                    )
+                }
+            }
+
+        } catch (e: Exception) {
+            Log.e("CallLogDB", "Error updating name for phone number: $phoneNumber", e)
+        }
+    }
+
+    suspend fun updateNameForPhoneNumberWhenDeleteContact(phoneNumber: String) {
+        try {
+
+            // Normalize số điện thoại để tìm tất cả các format
+            val normalizedNumbers = normalizePhoneNumber(phoneNumber)
+            var totalUpdatedCount = 0
+
+            // Approach 1: Sử dụng @Update với entities để trigger Room Flow
+            for (number in normalizedNumbers) {
+                val callLogsToUpdate =
+                    callLogLocalRepository.getCallLogsByPhoneNumber(number).first()
+                if (callLogsToUpdate.isNotEmpty()) {
+                    val updatedCallLogs = callLogsToUpdate.map { callLog ->
+                        callLog.copy(name = phoneNumber, photoUri = "")
+                    }
+                    callLogLocalRepository.updateCallLogs(updatedCallLogs)
+                    totalUpdatedCount += updatedCallLogs.size
+                }
+            }
+
+        } catch (e: Exception) {
+            Log.e("CallLogDB", "Error updating name for phone number: $phoneNumber", e)
+        }
+    }
+
+    /**
+     * Normalize số điện thoại để tạo ra tất cả các format có thể
+     * Ví dụ: 0389356271 -> ["0389356271", "+84389356271"]
+     * Ví dụ: +84389356271 -> ["+84389356271", "0389356271"]
+     */
+    private fun normalizePhoneNumber(phoneNumber: String): List<String> {
+        val normalized = mutableListOf<String>()
+        val cleanNumber =
+            phoneNumber.replace("[^+0-9]".toRegex(), "") // Loại bỏ ký tự không phải số
+
+        when {
+            // Số bắt đầu bằng +84 (Vietnam country code)
+            cleanNumber.startsWith("+84") -> {
+                normalized.add(cleanNumber) // +84389356271
+                val localNumber = "0" + cleanNumber.substring(3) // 0389356271
+                normalized.add(localNumber)
+            }
+            // Số bắt đầu bằng 84 (không có +)
+            cleanNumber.startsWith("84") && cleanNumber.length > 10 -> {
+                val withPlus = "+$cleanNumber" // +84389356271
+                normalized.add(withPlus)
+                normalized.add(cleanNumber) // 84389356271
+                val localNumber = "0" + cleanNumber.substring(2) // 0389356271
+                normalized.add(localNumber)
+            }
+            // Số bắt đầu bằng 0 (Vietnam local format)
+            cleanNumber.startsWith("0") && cleanNumber.length >= 10 -> {
+                normalized.add(cleanNumber) // 0389356271
+                val internationalNumber = "+84" + cleanNumber.substring(1) // +84389356271
+                normalized.add(internationalNumber)
+            }
+            // Các trường hợp khác
+            else -> {
+                normalized.add(cleanNumber)
+                // Thử thêm +84 nếu là số 9 chữ số (có thể thiếu 0 đầu)
+                if (cleanNumber.length == 9) {
+                    normalized.add("0$cleanNumber") // 0389356271
+                    normalized.add("+84$cleanNumber") // +84389356271
+                }
+            }
+        }
+
+        // Loại bỏ duplicates và return
+        return normalized.distinct()
     }
 
 }

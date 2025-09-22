@@ -1,0 +1,20 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Outer circle -->
+    <item>
+        <shape android:shape="oval">
+            <size android:width="120dp" android:height="120dp"/>
+            <solid android:color="#F54C59"/> <!-- đỏ đậm -->
+        </shape>
+    </item>
+
+    <!-- Inner circle -->
+    <item
+        android:top="6dp"
+        android:bottom="6dp"
+        android:left="6dp"
+        android:right="6dp">
+        <shape android:shape="oval">
+            <solid android:color="#FE6873"/> <!-- đỏ nhạt hơn -->
+        </shape>
+    </item>
+</layer-list>

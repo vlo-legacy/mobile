@@ -12,6 +12,4 @@ interface GetSpamListUseCase {
         page: Int = 0,
         size: Int = 100
     ): Resource<SpamListDomainEntity>
-    suspend fun saveSpamList(blockContacts: List<BlockContact>)
-    suspend fun getSpamList():Result<List<BlockContact>>
 }

@@ -29,9 +29,7 @@ class ListBlacklistBankAccountViewModel @Inject constructor(
             .distinctUntilChanged()
             .flatMapLatest {
                 repository
-                    .listReportedBankAccountPaginated(
-                        accountNumber = it.queryString,
-                    )
+                    .listReportedBankAccountPaginated(keyWord = it.queryString)
             }
             .cachedIn(viewModelScope)
 

@@ -12,4 +12,5 @@ data class GeneralSettingState(
     val successMessage: String? = null,     // Thông báo thành công
     val isLogoutConfirmed: Boolean = false,
     val totalContactRequest: Long = 0,
+    val isDefaultDialer: Boolean = false,
 )

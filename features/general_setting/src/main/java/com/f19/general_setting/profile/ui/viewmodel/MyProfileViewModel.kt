@@ -201,13 +201,6 @@ class MyProfileViewModel @Inject constructor(
             position = profile.position,
             companyAddress = profile.companyAddress,
             companyWebsite = profile.companyWebsite,
-            relationships = profile.relationships.map { rel ->
-                RelationshipRequest(
-                    name = rel.name,
-                    phone = rel.phone,
-                    familyRelationshipCode = rel.familyRelationshipCode
-                )
-            },
             socialNetworks = profile.socialNetworks.map { net ->
                 SocialNetworkRequest(
                     link = net.link,

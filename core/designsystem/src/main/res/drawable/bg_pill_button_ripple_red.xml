@@ -1,0 +1,4 @@
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#1A000000">   <!-- ripple đen 10% -->
+    <item android:drawable="@drawable/bg_pill_button_red"/>
+</ripple>

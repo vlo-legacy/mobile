@@ -18,7 +18,7 @@ android {
         applicationId = "mobi.vlo.callerid"
         minSdk = 28
         targetSdk = 35
-        versionCode = 14
+        versionCode = 16
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -92,6 +92,9 @@ dependencies {
     // Hilt - DI
     implementation(libs.hilt.android)
     kapt(libs.hilt.android.compiler)
+    
+    // Hilt WorkManager
+    implementation(libs.androidx.hilt.work)
 
     // Firebase
     implementation(platform(libs.firebase.bom.v3270))

@@ -56,4 +56,7 @@ class CallLogLocalRepositoryImpl @Inject constructor(
     }
     
     override suspend fun deleteCallLogById(id: Long) = callLogDao.deleteCallLogById(id)
+    
+    override suspend fun updateNameByPhoneNumber(phoneNumber: String, name: String): Int = 
+        callLogDao.updateNameByPhoneNumber(phoneNumber, name)
 } 

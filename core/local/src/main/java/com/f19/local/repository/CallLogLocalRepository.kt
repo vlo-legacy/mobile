@@ -25,4 +25,5 @@ interface CallLogLocalRepository {
     suspend fun getCallLogsByRecentCallId(recentCallId: String): List<CallLogEntity>
     suspend fun deleteCallLogs(callLogEntities: List<CallLogEntity>)
     suspend fun deleteCallLogById(id: Long)
+    suspend fun updateNameByPhoneNumber(phoneNumber: String, name: String): Int
 }

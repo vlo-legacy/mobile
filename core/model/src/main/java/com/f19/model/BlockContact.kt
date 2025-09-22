@@ -5,10 +5,12 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class BlockContact(
+    val avatar: String,
     val phone: String,
     val name: String?,
     val userId: String?,
     val spamType: String,
+    val type: String,
     val countryCode:String,
     val score:Double,
 ) : Parcelable

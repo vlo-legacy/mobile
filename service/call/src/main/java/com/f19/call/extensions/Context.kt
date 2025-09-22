@@ -74,6 +74,7 @@ import com.f19.call.helpers.isQPlus
 import com.f19.call.model.BlockedNumber
 import com.f19.call.model.ContactInfo
 import com.f19.call.model.SIMAccount
+import com.f19.common.extensions.toNationalPhoneNumber
 import com.f19.local.mapper.toModel
 import com.f19.model.SIMInfo
 import com.google.i18n.phonenumbers.NumberParseException
@@ -448,6 +449,18 @@ fun Context.isDefaultDialer(): Boolean {
     }
 }
 
+fun Context.isDefaultCallScreening(): Boolean {
+    return if (!packageName.startsWith("com.f19.call") && !packageName.startsWith("mobi.vlo.callerid")) {
+        true
+    } else if ((packageName.startsWith("com.f19.call") || packageName.startsWith("mobi.vlo.callerid")) && isQPlus()) {
+        val roleManager = getSystemService(RoleManager::class.java)
+        roleManager!!.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING) && roleManager.isRoleHeld(RoleManager.ROLE_CALL_SCREENING)
+    } else {
+        // Call Screening chỉ có từ Android Q+, nên trả về false cho Android 9 trở xuống
+        false
+    }
+}
+
 fun Context.hasPhonePermissions(): Boolean {
     val hasReadPhoneState = ContextCompat.checkSelfPermission(
         this,
@@ -653,17 +666,22 @@ fun Context.getAlertDialogBuilder() = MaterialAlertDialogBuilder(this)
 fun Context.getSimInfo(): List<SIMInfo> {
     val simInfos = mutableListOf<SIMInfo>()
     try {
+
         val subs: List<SubscriptionInfo> =
             subManager.activeSubscriptionInfoList ?: emptyList()
+        Log.d("TEST","${subManager.getPhoneNumber(SubscriptionManager.DEFAULT_SUBSCRIPTION_ID)}")
 
-        subs.mapNotNull { subInfo ->
+
+        subs.map { subInfo ->
             val slot = subInfo.simSlotIndex
+
+            val subscriptionInfo = subManager.getActiveSubscriptionInfoForSimSlotIndex(slot) as SubscriptionInfo
 
             simInfos.add(
                 SIMInfo(
                     id = slot,
                     label = subInfo.displayName.toString(),
-                    phoneNumber = subInfo.number ?: "",
+                    phoneNumber = subManager.getPhoneNumber(subscriptionInfo.getSubscriptionId()),
                     color = subInfo.iconTint
                 )
             )

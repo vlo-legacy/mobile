@@ -12,6 +12,7 @@ import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
 import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
 import com.f19.call.extensions.getCarrierNameForCall
 import com.f19.call.extensions.getSimLabelForLastIncomingCall
+import com.f19.call.extensions.isDefaultDialer
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.model.CallEndDetail
 import com.f19.call.handler.IncomingCallAlert
@@ -121,7 +122,9 @@ class PhoneStateService : Service() {
 
     private fun onCallEnded(incomingNumber: String?) {
         Log.d(TAG, "Cuộc gọi kết thúc - hiển thị dialog")
-        showPostCallDialog(incomingNumber)
+        if(!isDefaultDialer()){
+            showPostCallDialog(incomingNumber)
+        }
         hasCallStateChanged = false
         stopSelf()
     }
@@ -134,6 +137,7 @@ class PhoneStateService : Service() {
             val spamResult = SpamHelper(this).checkSpamSync(standardizedNumber?:"",phoneNumber?:"")
 
             if(spamResult.isSpam){
+                IncomingCallAlert.closeCurrentDialog()
                 startActivity(SpamCallDialogActivity.getStartIntent(this,spamResult))
             }else{
                 // Đóng tất cả dialog cũ trước khi hiển thị PostCallDialog
@@ -143,8 +147,8 @@ class PhoneStateService : Service() {
                 var isVloAccount=false
                 var callName: String? = null
                 if(spamResult.blockContact!=null){
-                    isVloAccount=spamResult.blockContact.userId!=null
-                    callName=if(spamResult.blockContact.name!=null){spamResult.blockContact.name}else{null}
+                    isVloAccount= spamResult.blockContact.userId?.isNotEmpty() == true
+                    callName =if(spamResult.blockContact.name!=null){spamResult.blockContact.name}else{null}
                 }
                 startActivity(
                     PostCallDialogActivity.getStartIntent(
@@ -153,7 +157,8 @@ class PhoneStateService : Service() {
                             isVloAccount = isVloAccount,
                             incomingCallSIM = this.getSimLabelForLastIncomingCall(),
                             phoneNumber = phoneNumber,
-                            callName =callName
+                            callName =callName,
+                            avatar = spamResult.blockContact?.avatar?:""
                         )
                     )
                 )

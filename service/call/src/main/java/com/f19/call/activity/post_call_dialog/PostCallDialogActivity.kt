@@ -10,12 +10,14 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.Color
 import android.view.ViewGroup
 import androidx.core.net.toUri
+import com.bumptech.glide.Glide
 import com.f19.common.constants.Destination
 import android.view.MotionEvent
 import android.view.View
 import android.annotation.SuppressLint
 import android.provider.CallLog
 import android.widget.TextView
+import android.widget.ImageView
 import android.os.Handler
 import android.os.Looper
 import com.f19.call.extensions.getContactInfo
@@ -31,12 +33,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.databinding.IncomingCallCompleteCardV2Binding
+import com.f19.designsystem.databinding.ItemCircleActionBinding
 import com.f19.resource.R
 import android.view.animation.AnimationUtils
 import android.view.animation.TranslateAnimation
 import com.f19.call.helpers.CallUtils
 import com.f19.model.SIMInfo
 import android.content.SharedPreferences
+import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.widget.ArrayAdapter
@@ -151,32 +155,54 @@ class PostCallDialogActivity : AppCompatActivity() {
         type = callType.toCallTypeText()
         val callSimInfo=guessVnCarrierByPrefix(callEndDetail?.phoneNumber.toString())?:""
         val countryName = PhoneUtil.getCountryNameFromPhone(callEndDetail?.phoneNumber?:"")
-        if (contactInfo != null) {
-            // Hiển thị tên từ danh bạ
-            binding.tvCallerName.text = contactInfo.name
-            binding.tvCallerName.setTextColor(Color.WHITE)
-            
-            // Hiển thị ảnh đại diện hoặc chữ cái đầu tiên
-            if (contactInfo.photoUri != null) {
-                try {
-                    val photoUri = contactInfo.photoUri.toUri()
-                    avatarPhoto.setImageURI(photoUri)
-                    avatarPhoto.visibility = View.VISIBLE
-                    avatarText.visibility = View.GONE
-                } catch (e: Exception) {
-                    // Nếu lỗi load ảnh, hiển thị chữ cái đầu tiên
-                    showInitialLetter(avatarText, contactInfo.name)
-                }
-            } else {
-                // Hiển thị chữ cái đầu tiên của tên
-                showInitialLetter(avatarText, contactInfo.name)
+//        if (contactInfo != null) {
+//            // Hiển thị tên từ danh bạ
+//            binding.tvCallerName.text = contactInfo.name
+//            binding.tvCallerName.setTextColor(Color.WHITE)
+//
+//            // Hiển thị ảnh đại diện hoặc chữ cái đầu tiên
+//            if (contactInfo.photoUri != null) {
+//                try {
+//                    val photoUri = contactInfo.photoUri.toUri()
+//                    avatarPhoto.setImageURI(photoUri)
+//                    avatarPhoto.visibility = View.VISIBLE
+//                    avatarText.visibility = View.GONE
+//                } catch (e: Exception) {
+//                    // Nếu lỗi load ảnh, hiển thị chữ cái đầu tiên
+//                    showInitialLetter(avatarText, contactInfo.name)
+//                }
+//            } else {
+//                // Hiển thị chữ cái đầu tiên của tên
+//                showInitialLetter(avatarText, contactInfo.name)
+//            }
+//        } else {
+//            // Nếu không có trong danh bạ, hiển thị thông tin mặc định
+//            binding.tvCallerName.text = if(callEndDetail?.callName !=null){callEndDetail.callName}else{"Số lạ"}
+//            binding.tvCallerName.setTextColor(Color.WHITE)
+//
+//            showInitialLetter(avatarText, callEndDetail?.callName?.take(1)?:callEndDetail?.phoneNumber?.take(1) ?: "UK")
+//        }
+
+        binding.tvCallerName.text = if(callEndDetail?.callName !=null){callEndDetail.callName}else{"Số lạ"}
+        binding.tvCallerName.setTextColor(Color.WHITE)
+
+        if (callEndDetail?.avatar?.isNotEmpty() == true) {
+            try {
+                // Sử dụng Glide để load ảnh từ URL
+                Glide.with(this)
+                    .load(callEndDetail.avatar)
+                    .circleCrop()
+                    .into(avatarPhoto)
+                
+                avatarPhoto.visibility = View.VISIBLE
+                avatarText.visibility = View.GONE
+            } catch (e: Exception) {
+                // Log lỗi để debug
+                android.util.Log.e("PostCallDialog", "Lỗi load avatar: ${e.message}")
+                showInitialLetter(avatarText, callEndDetail.callName?.take(1)?:callEndDetail.phoneNumber?.take(1) ?: "UK")
             }
         } else {
-            // Nếu không có trong danh bạ, hiển thị thông tin mặc định
-            binding.tvCallerName.text = if(callEndDetail?.callName !=null){callEndDetail.callName}else{"Số lạ"}
-            binding.tvCallerName.setTextColor(Color.WHITE)
-
-            showInitialLetter(avatarText, callEndDetail?.phoneNumber?.take(1) ?: "UK")
+            showInitialLetter(avatarText, callEndDetail?.callName?.take(1)?:callEndDetail?.phoneNumber?.take(1) ?: "UK")
         }
 
         // Hiển thị hoặc ẩn vloAcc dựa trên điều kiện isVloAccount
@@ -190,9 +216,22 @@ class PostCallDialogActivity : AppCompatActivity() {
         startTimeUpdate()
         
         binding.tvCountry.text = countryName
-        binding.tvPhoneNumber.text = "${callEndDetail?.phoneNumber?:""} - ${callSimInfo}"
+        binding.tvPhoneNumber.text = "${callEndDetail?.phoneNumber?:""}"
         binding.btnClose.setOnClickListener {
             finish()
+        }
+        if(callType==CallLog.Calls.INCOMING_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_incoming_call)
+        }else if(callType==CallLog.Calls.OUTGOING_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_outgoing_call)
+        }else if(callType==CallLog.Calls.MISSED_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_missed_call)
+        }else if(callType==CallLog.Calls.REJECTED_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_call_refuse)
+        }else if(callType==CallLog.Calls.BLOCKED_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_number_has_been_blocked)
+        }else if(callType==CallLog.Calls.VOICEMAIL_TYPE){
+            binding.callType.setImageResource(R.drawable.ic_voice_mail)
         }
         val fromDialog=true
         binding.btnViewProfile.setOnClickListener {
@@ -204,11 +243,19 @@ class PostCallDialogActivity : AppCompatActivity() {
                 finish() // Đóng dialog nếu cần
             }
         }
+        val black = ContextCompat.getColor(this, android.R.color.black)
+        binding.includeCall.ivIcon.setImageResource(R.drawable.ic_call_calling_call_log)
+        binding.includeCall.ivIcon.setColorFilter(black, PorterDuff.Mode.SRC_IN)
+        binding.includeMessage.ivIcon.setImageResource(R.drawable.chat)
+        binding.includeMessage.ivIcon.setColorFilter(black, PorterDuff.Mode.SRC_IN)
+        binding.includeSave.ivIcon.setImageResource(R.drawable.ic_add_contact_dial_pad)
+        binding.includeSave.ivIcon.setColorFilter(black, PorterDuff.Mode.SRC_IN)
+        binding.includeBlock.ivIcon.setImageResource(R.drawable.ic_block)
+        binding.includeBlock.ivIcon.setColorFilter(black, PorterDuff.Mode.SRC_IN)
         binding.btnBlock.setOnClickListener {
             handleBlockButtonClick(callEndDetail?.phoneNumber)
         }
-        
-        // Thêm click listener cho các button khác
+
         binding.btnCall.setOnClickListener {
             handleCallButtonClick(callEndDetail?.phoneNumber)
         }
@@ -334,19 +381,19 @@ class PostCallDialogActivity : AppCompatActivity() {
             timeDiff < 60000 -> "vừa xong" // Dưới 1 phút
             timeDiff < 3600000 -> {
                 val minutes = (timeDiff / 60000).toInt()
-                "$minutes phút trước"
+                "$minutes phút"
             }
             timeDiff < 86400000 -> {
                 val hours = (timeDiff / 3600000).toInt()
-                "$hours giờ trước"
+                "$hours giờ"
             }
             else -> {
                 val days = (timeDiff / 86400000).toInt()
-                "$days ngày trước"
+                "$days ngày"
             }
         }
         
-        binding.tvCallInfo.text = "$type - $timeText"
+        binding.tvCallInfo.text = "$timeText"
     }
     
     /**

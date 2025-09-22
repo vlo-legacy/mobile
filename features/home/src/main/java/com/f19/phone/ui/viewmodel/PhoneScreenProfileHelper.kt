@@ -2,13 +2,16 @@ package com.f19.phone.ui.viewmodel
 
 import android.util.Log
 import com.f19.call.extensions.toStandardPhoneNumber
+import com.f19.call.helpers.getPhoneTypeStringV2
 import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoUseCase
+import com.f19.local.model.ApiPhoneCacheEntity
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
 import com.f19.local.repository.ProfileLocalRepository
 import com.f19.local.model.ProfileEntity
+import com.f19.local.repository.ApiPhoneCacheLocalRepository
 import com.f19.model.common.Resource
 import com.f19.model.common.onError
 
@@ -19,6 +22,7 @@ import com.f19.model.common.onError
 class PhoneScreenProfileHelper(
     private val coroutineScope: CoroutineScope,
     private val profileRepository: ProfileLocalRepository,
+    private val apiPhoneCacheLocalRepository: ApiPhoneCacheLocalRepository,
     private val getProfilesBasicInfoUseCase: GetProfilesBasicInfoUseCase?
 ) {
 
@@ -199,6 +203,21 @@ class PhoneScreenProfileHelper(
                             if(profileBasicInfo.name?.isNotEmpty() ?: "".isNotEmpty()||profileBasicInfo.userId?.isNotEmpty() ?: "".isNotEmpty()){
                                 profileRepository.insertProfile(profileEntity)
                             }
+
+                            val cacheEntity = ApiPhoneCacheEntity(
+                                number = profileBasicInfo.phoneNumber.toStandardPhoneNumber(),
+                                classification = profileBasicInfo.classification,
+                                name = profileBasicInfo.name?:"",
+                                phone_id = profileBasicInfo.id?:"",
+                                phone_type = getPhoneTypeStringV2(profileBasicInfo.type),
+                                type = 0,
+                                user_id = profileBasicInfo.userId?:"",
+                                spam_score = 0.0,
+                                created_at = System.currentTimeMillis(),
+                                updated_at = System.currentTimeMillis(),
+                                avatar = profileBasicInfo.avatarUrl?:"",
+                            )
+                            apiPhoneCacheLocalRepository.insertPhoneCache(cacheEntity)
                             Log.d("ProfileHelper", "Profile saved to DB for: ${profileBasicInfo.phoneNumber}")
 
                             // Emit success

@@ -15,6 +15,7 @@ import com.f19.call.extensions.blockByCountryDB
 import com.f19.call.extensions.blockBySerialDB
 import com.f19.call.extensions.contactVloBlockDB
 import com.f19.call.extensions.getRegionAuto
+import com.f19.call.extensions.isDefaultDialer
 import com.f19.call.extensions.userSettingVlo
 import com.f19.common.constants.Destination
 import com.f19.designsystem.constants.AppConstants
@@ -38,6 +39,7 @@ import com.f19.network.api.ProfileManager
 import com.f19.network.api.UserProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -58,6 +60,7 @@ class GeneralSettingViewModel @Inject constructor(
     val state = _state.asStateFlow()
 
     init {
+        checkIsDefaultDialer()
         getProfile()
         getContactRequest()
         viewModelScope.launch {
@@ -68,6 +71,13 @@ class GeneralSettingViewModel @Inject constructor(
                     )
                 }
             }
+        }
+    }
+
+    fun checkIsDefaultDialer(){
+        viewModelScope.launch {
+            delay(5000)
+            _state.update { it.copy(isDefaultDialer = context.isDefaultDialer()) }
         }
     }
 

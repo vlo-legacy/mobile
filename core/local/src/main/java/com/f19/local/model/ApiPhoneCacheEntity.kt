@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 data class ApiPhoneCacheEntity(
     @PrimaryKey
     val number: String,
+    val avatar: String,
     val classification: String,
     val name: String,
     val phone_id: String,

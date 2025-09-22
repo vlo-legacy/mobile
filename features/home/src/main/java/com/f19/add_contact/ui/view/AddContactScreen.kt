@@ -239,7 +239,7 @@ fun AddContactScreen(
                 ){
                     item {
                         TopBar(
-                            showSave = state.phoneNumber.isNotEmpty()&&state.firstName.isNotEmpty()&&state.lastName.isNotEmpty(),
+                            showSave = state.phoneNumber.isNotEmpty(),
                             onBackClick = {
                                 if (fromDialog) {
                                     navController.navigate(NavRoute.HomeRoute.route) {
