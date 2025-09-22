@@ -60,7 +60,6 @@ class GeneralSettingViewModel @Inject constructor(
     val state = _state.asStateFlow()
 
     init {
-        checkIsDefaultDialer()
         getProfile()
         getContactRequest()
         viewModelScope.launch {
@@ -74,12 +73,6 @@ class GeneralSettingViewModel @Inject constructor(
         }
     }
 
-    fun checkIsDefaultDialer(){
-        viewModelScope.launch {
-            delay(5000)
-            _state.update { it.copy(isDefaultDialer = context.isDefaultDialer()) }
-        }
-    }
 
     private fun getContactRequest() {
         viewModelScope.launch {

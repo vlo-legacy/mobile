@@ -74,16 +74,12 @@ fun requestDefaultDialer(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val roleManager = context.getSystemService(RoleManager::class.java)!!
             if (roleManager.isRoleAvailable(RoleManager.ROLE_DIALER)) {
-                // Luôn hiển thị màn hình xin quyền, không kiểm tra isRoleHeld
                 val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_DIALER)
                 launcher.launch(intent)
             } else {
-                // Role không khả dụng trên thiết bị này
-                Log.w("RequestDefaultDialer", "ROLE_DIALER không khả dụng trên thiết bị này")
                 onResult(false)
             }
         } else {
-            // Android 9 và thấp hơn - luôn mở màn hình cài đặt
             val intent = Intent(TelecomManager.ACTION_CHANGE_DEFAULT_DIALER).apply {
                 putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, context.packageName)
             }
