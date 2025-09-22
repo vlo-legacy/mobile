@@ -267,19 +267,21 @@ fun BankAccountItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                modifier = Modifier.size(56.dp)
+                modifier = Modifier
+                    .size(48.dp)
+                    .border(
+                        1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
+                        shape = CircleShape
+                    ),
+                contentAlignment = Alignment.Center
             ) {
                 AsyncImage(
                     model = bankAccount.bankImageUrl,
                     contentDescription = "",
                     modifier = Modifier
-                        .fillMaxSize()
+                        .size(38.dp)
                         .clip(CircleShape)
-                        .border(
-                            1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f),
-                            shape = CircleShape
-                        )
                 )
             }
 
@@ -301,7 +303,7 @@ fun BankAccountItem(
                 Spacer(modifier = Modifier.width(8.dp))
 
                 Text(
-                    text = "${bankAccount.bankCode} · ${bankAccount.accountNumber}",
+                    text = "${bankAccount.bankCode} • ${bankAccount.accountNumber}",
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
                     fontFamily = fzPoppins,

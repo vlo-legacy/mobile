@@ -43,7 +43,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -232,20 +235,20 @@ fun ReportBankScreen(
             Spacer(Modifier.height(24.dp))
 
             InputField(
-                label = stringResource(stringR.string.reportBankAccount_accountHolderField_label),
-                value = uiModel.accountName,
-                hint = stringResource(stringR.string.reportBankAccount_accountHolderField_hint),
-                onValueChange = viewModel::onAccountNameChange,
+                label = stringResource(stringR.string.reportBankAccount_accountNumberField_label),
+                value = uiModel.accountNumber,
+                hint = stringResource(stringR.string.reportBankAccount_accountNumberField_hint),
+                onValueChange = viewModel::onAccountNumberChange,
                 enabled = uiModel.isDataPrefilled.not()
             )
 
             Spacer(Modifier.height(24.dp))
 
             InputField(
-                label = stringResource(stringR.string.reportBankAccount_accountNumberField_label),
-                value = uiModel.accountNumber,
-                hint = stringResource(stringR.string.reportBankAccount_accountNumberField_hint),
-                onValueChange = viewModel::onAccountNumberChange,
+                label = stringResource(stringR.string.reportBankAccount_accountHolderField_label),
+                value = uiModel.accountName,
+                hint = stringResource(stringR.string.reportBankAccount_accountHolderField_hint),
+                onValueChange = viewModel::onAccountNameChange,
                 enabled = uiModel.isDataPrefilled.not()
             )
 
@@ -315,7 +318,14 @@ private fun ColumnScope.InputField(
     trailingContent: @Composable (() -> Unit)? = null,
 ) {
     Text(
-        text = label,
+        text = buildAnnotatedString {
+            append(label)
+            withStyle(
+                style = SpanStyle(color = Color(0xFFE23744))
+            ){
+                append(" *")
+            }
+        },
         fontSize = 16.sp,
         lineHeight = 24.sp,
         color = Color(0xFF595959),
