@@ -6,8 +6,8 @@
     android:foreground="?attr/selectableItemBackgroundBorderless">
     <ImageView
         android:id="@+id/ivIcon"
-        android:layout_width="24dp"
-        android:layout_height="24dp"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
         android:layout_gravity="center"
     android:src="@drawable/ic_sim"/>
 </FrameLayout>

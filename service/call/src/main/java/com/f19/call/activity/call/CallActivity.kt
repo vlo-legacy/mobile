@@ -304,10 +304,10 @@ class CallActivity : ComponentActivity() {
 
     override fun enterPictureInPictureMode() {
         // Kiểm tra xem cuộc gọi có còn hoạt động không
-        if (callViewModel.state.value.callState == CallState.DISCONNECTED) {
-            Log.d("CallActivityLog", "Call already ended, not entering PiP mode")
-            return
-        }
+//        if (callViewModel.state.value.callState == CallState.DISCONNECTED) {
+//            Log.d("CallActivityLog", "Call already ended, not entering PiP mode")
+//            return
+//        }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)) {

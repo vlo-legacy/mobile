@@ -77,9 +77,9 @@ class DialerScreenViewModel @Inject constructor(
             context = context,
             number = number,
             onShowSimSelection = { simAccounts, phoneNumber ->
-                _uiState.update { it.copy(simAccounts = simAccounts) }
                 _uiState.update {
                     it.copy(
+                        simAccounts = simAccounts,
                         showSelectSim = true,
                         phoneCall = phoneNumber
                     )

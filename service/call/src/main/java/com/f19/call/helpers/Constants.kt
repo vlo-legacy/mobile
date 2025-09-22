@@ -213,6 +213,18 @@ fun getCallTypeString(typeNumber: String): String {
     }
 }
 
+fun getCallTypeStringV2(typeNumber: String): String {
+    return when (typeNumber) {
+        "UNKNOWN"->"0"
+        "NORMAL"->"1"
+        "WARNING"->"2"
+        "SPAM"->"3"
+        "SCAM"->"4"
+        "ADVERTISING"->"5"
+        else -> "UNKNOWN"
+    }
+}
+
 fun getPhoneTypeString(typeNumber: String): String {
     return when (typeNumber) {
         "0" -> "PERSONAL"

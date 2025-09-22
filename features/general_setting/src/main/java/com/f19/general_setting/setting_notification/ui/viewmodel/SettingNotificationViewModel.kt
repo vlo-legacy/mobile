@@ -35,7 +35,7 @@ class SettingNotificationViewModel @Inject constructor(
 
                 val isViewMe = userSetting?.isNotificationViewMe ?: true
                 val isSearchMe = userSetting?.isNotificationSearchMe ?: true
-                val isVoiceIncomingCall = userSetting?.voiceIncomingCall ?: true
+                val isVoiceIncomingCall = userSetting?.voiceIncomingCall ?: false
                 val isShowBlockedCall = userSetting?.isNotificationBlockedCall ?: true
 
                 // Cập nhật state với giá trị mới từ local storage

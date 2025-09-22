@@ -78,8 +78,8 @@ class SimpleCallScreeningService : CallScreeningService() {
         when {
             // Nếu là spam -> Block ngay
             spamResult.isBlocked -> {
-                val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
-                showDialog(callDetails, isScreenLocked, true, spamResult.blockContact)
+//                val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
+//                showDialog(callDetails, isScreenLocked, true, spamResult.blockContact)
                 // Hiển thị thông báo cuộc gọi spam bị chặn
                 blockedCallNotificationManager.showBlockedCallNotification(
                     phoneNumber = standardizedNumber,
@@ -110,8 +110,8 @@ class SimpleCallScreeningService : CallScreeningService() {
       */
      private fun handleHiddenNumber(callDetails: Call.Details) {
          if (baseConfig.blockHiddenNumbers) {
-             val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
-             showDialog(callDetails, isScreenLocked, false, null)
+//             val isScreenLocked = (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceLocked
+//             showDialog(callDetails, isScreenLocked, false, null)
              // Hiển thị thông báo cuộc gọi ẩn danh bị chặn
              blockedCallNotificationManager.showBlockedCallNotificationForHiddenNumber()
              respondToCall(callDetails, isBlocked = true)
@@ -138,7 +138,7 @@ class SimpleCallScreeningService : CallScreeningService() {
 
     private fun showDialog(callDetails: Call.Details, isLockScreen: Boolean, isSpamCall: Boolean, blockContact: BlockContact?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q&&!this.isDefaultDialer()&&!isPhoneInContacts(callDetails.handle.schemeSpecificPart)) {
-            if ((callDetails.callDirection == Call.Details.DIRECTION_INCOMING ||callDetails.callDirection == Call.Details.DIRECTION_OUTGOING) && !isLockScreen) {
+            if ((callDetails.callDirection == Call.Details.DIRECTION_INCOMING ||callDetails.callDirection == Call.Details.DIRECTION_OUTGOING)) {
                 val phoneNumber = callDetails.handle.schemeSpecificPart
                 val accountHandle = callDetails.accountHandle   // <-- đúng tên thuộc tính
 
@@ -146,7 +146,8 @@ class SimpleCallScreeningService : CallScreeningService() {
                 val subId = accountHandle?.id?.toIntOrNull()
                 val slotIndex = subId?.let { SubscriptionManager.getSlotIndex(it) }?:0
                 phoneNumber?.let {
-                    incomingCallAlert.showWindow(this, it, isSpamCall, blockContact,slotIndex.toString())
+                    // Truyền callDirection để IncomingCallAlert xử lý đúng logic monitoring
+                    incomingCallAlert.showWindow(this, it, isSpamCall, blockContact, slotIndex.toString(), callDetails.callDirection)
                 }
             }
         }
@@ -170,7 +171,7 @@ class SimpleCallScreeningService : CallScreeningService() {
         try {
             val upsertUserSetting = this.userSettingVlo.getUserSetting()
             val isCallAnnouncementEnabled = runBlocking { 
-                upsertUserSetting.first()?.voiceIncomingCall ?: true 
+                upsertUserSetting.first()?.voiceIncomingCall ?: false
             }
 
             // Chỉ tiếp tục TTS nếu setting cho phép

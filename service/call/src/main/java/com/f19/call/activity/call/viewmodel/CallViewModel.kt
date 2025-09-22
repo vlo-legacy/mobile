@@ -1,26 +1,35 @@
 package com.f19.call.activity.call.viewmodel
 
 import android.content.Context
+import android.content.Intent
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.util.Log
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.activity.call.state.CallState
 import com.f19.call.activity.call.state.CallUiState
 import com.f19.call.extensions.audioManager
+import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getCallDuration
 import com.f19.call.extensions.getStateCompat
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumber
+import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.CallManagerListener
+import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.SingleCall
 import com.f19.call.helpers.SpamHelper
 import com.f19.call.helpers.TwoCalls
 import com.f19.call.helpers.getCallContact
 import com.f19.call.model.AudioRoute
+import com.f19.common.constants.Destination
 import com.f19.common.utils.PhoneUtil
+import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
+import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
+import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.domain.usecase.search.impl.SearchPhoneUseCase
 import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,18 +45,25 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import com.f19.resource.R
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class CallViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val searchPhoneUseCase: SearchPhoneUseCase,
     private val userSettingRepository: UserSettingLocalRepository,
+    private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
+    private val getBlockedCountriesUseCase:GetBlockedCountriesUseCase,
+    private val getBlockedSerialPhoneNumbersUseCase:GetBlockedSerialPhoneNumbersUseCase,
 ) : ViewModel() {
 
     init {
         checkLoginStatus()
     }
+
+    private val blockedContactManager = BlockedContactManager(context, getBlockedContactsUseCase,getBlockedCountriesUseCase,getBlockedSerialPhoneNumbersUseCase)
     private val _state = MutableStateFlow(CallUiState())
     val state = _state.asStateFlow()
 
@@ -62,11 +78,6 @@ class CallViewModel @Inject constructor(
     // Flag để theo dõi việc user đã yêu cầu PiP mode
     private var _userRequestedPiP = MutableStateFlow(false)
     val userRequestedPiP = _userRequestedPiP.asStateFlow()
-
-    // Flag để theo dõi việc user đang xem profile
-//    private var _isViewingProfile = MutableStateFlow(false)
-//    val isViewingProfile = _isViewingProfile.asStateFlow()
-
 
     var onEnableProximity: (() -> Unit)? = null
     var onDisableProximity: (() -> Unit)? = null
@@ -144,13 +155,13 @@ class CallViewModel @Inject constructor(
 //        _state.value = _state.value.copy(callState = callState)
         _state.update { it.copy(callState = callState) }
 
-        if (callState == CallState.DISCONNECTED) {
-            viewModelScope.launch {
-                _eventFinishCall.emit(Unit)
-            }
-        }
-
 //        updateCallAudioState(CallManager.getCallAudioRoute())
+    }
+
+    fun closeCallScreen(){
+        viewModelScope.launch {
+            _eventFinishCall.emit(Unit)
+        }
     }
 
     fun updateCallAudioState(route: AudioRoute?) {
@@ -192,7 +203,21 @@ class CallViewModel @Inject constructor(
                     isSpamPhone = spamResult.isSpam,
                     spamResult=spamResult,
                     countryName = countryName,
-                    isInContacts=isInContacts
+                    isInContacts=isInContacts,
+                )
+            }
+        }
+
+        checkBlock(_state.value.contact?.number ?: "")
+    }
+
+    private fun checkBlock(number:String){
+        viewModelScope.launch {
+            val isInBlock = blockedContactManager.isPhoneInBlock(number)
+
+            _state.update {
+                it.copy(
+                    isBlock = isInBlock
                 )
             }
         }
@@ -200,10 +225,6 @@ class CallViewModel @Inject constructor(
 
     private fun updateCallOnHoldState(call: Call?) {
         val hasCallOnHold = call != null
-//        _state.value.copy(
-//            controlsSingleCall = !hasCallOnHold,
-//            controlsTwoCalls = hasCallOnHold
-//        )
         _state.update {
             it.copy(
                 controlsSingleCall = !hasCallOnHold,
@@ -327,4 +348,115 @@ class CallViewModel @Inject constructor(
         return _state.value.contact?.name ?: "Unknown"
     }
 
+    fun onRecall(){
+        if(_state.value.isLogin){
+            _state.update {
+                it.copy(
+                    showCallUiHandle = true,
+                )
+            }
+        }else{
+
+        }
+    }
+
+    fun onCallUiHandleDismiss() {
+        _state.update { it.copy(showCallUiHandle = false) }
+    }
+
+    fun removeBlockedContact(phone: String) {
+        blockedContactManager.removeBlockedContact(
+            phone = phone,
+            coroutineScope = viewModelScope,
+            onLoading = {
+            },
+            onSuccess = {
+                _state.update { it.copy( isBlock = !it.isBlock) }
+            },
+            onError = { e ->
+            }
+        )
+    }
+
+    fun createBlockedVloContact(
+        name: String? = null,
+        phone: String? = null,
+        address: String? = null,
+        company: String? = null,
+        birthday: String? = null,
+        email: String? = null,
+        note: String? = null,
+    ) {
+        blockedContactManager.createBlockedContactFromPhone(
+            phone = phone.toString(),
+            name = name.toString(),
+            coroutineScope = viewModelScope,
+            onLoading = {
+            },
+            onSuccess = {
+                _state.update {
+                    it.copy(
+                        isBlock = !it.isBlock,
+                    )
+                }
+            },
+            onError = { e ->
+            }
+        )
+    }
+
+    fun onMessage(){
+        val phoneNumber = _state.value.contact?.number
+        if (phoneNumber?.isNotBlank() != true) {
+            Log.w("CallViewModel", "onMessage: Phone number is empty or null")
+            return
+        }
+
+        try {
+            val smsIntent = Intent(Intent.ACTION_SENDTO).apply {
+                data = "sms:$phoneNumber".toUri()
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            
+            if (_state.value.isLogin) {
+
+            } else {
+                context.startActivity(smsIntent)
+            }
+            
+        } catch (e: Exception) {
+            try {
+                val fallbackIntent = Intent(Intent.ACTION_VIEW).apply {
+                    data = "sms:$phoneNumber".toUri()
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                context.startActivity(fallbackIntent)
+            } catch (fallbackException: Exception) {
+            }
+        }
+    }
+
+    fun onAddContrast(){
+        val phoneNumber = _state.value.contact?.number
+        if (phoneNumber?.isNotBlank() != true) {
+            Log.w("CallViewModel", "onAddContrast: Phone number is empty or null")
+            return
+        }
+
+        if (_state.value.isLogin) {
+            try {
+                val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}/${true}"
+                val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
+                    setPackage(context.packageName)
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                }
+                context.startActivity(intent)
+                Log.d("CallViewModel", "onAddContrast: Opening add contact screen for logged in user")
+            } catch (e: Exception) {
+                Log.e("CallViewModel", "onAddContrast: Failed to open add contact screen", e)
+            }
+        } else {
+
+        }
+    }
 }

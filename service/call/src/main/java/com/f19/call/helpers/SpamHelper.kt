@@ -415,18 +415,18 @@ class SpamHelper(
                 
                 when (blockStatus) {
                     "OFF" -> {
-                        isSpamType = cachedData.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
+                        isSpamType = getCallTypeStringV2(cachedData.classification) in setOf(WARNING, SPAM, SCAM, ADVERTISING)
                         needToBlocked = false
                     }
 
                     "BASIC" -> {
-                        isSpamType = cachedData.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
-                        needToBlocked = cachedData.classification in setOf(SCAM, ADVERTISING)
+                        isSpamType = getCallTypeStringV2(cachedData.classification) in setOf(WARNING, SPAM, SCAM, ADVERTISING)
+                        needToBlocked = getCallTypeStringV2(cachedData.classification) in setOf(SCAM, ADVERTISING)
                     }
 
                     "MAXIMUM" -> {
-                        isSpamType = cachedData.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
-                        needToBlocked = cachedData.classification in setOf(WARNING, SPAM, SCAM, ADVERTISING)
+                        isSpamType = getCallTypeStringV2(cachedData.classification) in setOf(WARNING, SPAM, SCAM, ADVERTISING)
+                        needToBlocked = getCallTypeStringV2(cachedData.classification) in setOf(WARNING, SPAM, SCAM, ADVERTISING)
                     }
                     else -> {
                         isSpamType = false
@@ -457,7 +457,7 @@ class SpamHelper(
         return BlockContact(
             phone = originalPhone,
             name = cachedData.name,
-            spamType = getCallTypeString(cachedData.classification),
+            spamType = cachedData.classification,
             countryCode = "",
             score = cachedData.spam_score,
             userId = cachedData.user_id,

@@ -47,6 +47,7 @@ import android.widget.ArrayAdapter
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
+import com.f19.call.extensions.baseConfig
 import com.f19.call.helpers.SimCardInfo
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
@@ -74,7 +75,10 @@ class PostCallDialogActivity : AppCompatActivity() {
 
         fun getStartIntent(context: Context,callEndDetail: CallEndDetail): Intent {
             val openAppIntent = Intent(context, PostCallDialogActivity::class.java)
-            openAppIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            // Sử dụng flags để tạo task riêng biệt và không hiển thị main app phía sau
+            openAppIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or 
+                                 Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                                 Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
             openAppIntent.putExtra(CALL_END_DETAIL, callEndDetail)
             return openAppIntent
         }
@@ -239,6 +243,10 @@ class PostCallDialogActivity : AppCompatActivity() {
                 val deepLinkUri = "vlo_app://${Destination.ViewProfile.path}/${callEndDetail.phoneNumber}/${contactInfo?.id?:""}/$fromDialog"
                 val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
                 intent.setPackage(packageName)
+                // Thêm flags để quay về main app và tạo lại task stack
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or 
+                              Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                              Intent.FLAG_ACTIVITY_TASK_ON_HOME
                 startActivity(intent)
                 finish() // Đóng dialog nếu cần
             }
@@ -465,10 +473,11 @@ class PostCallDialogActivity : AppCompatActivity() {
                 defaultSimIndex = defaultSimIndex
             )
             
-            // Không finish ngay lập tức, để dialog có thể hiển thị
-            // finish() // Đóng dialog sau khi gọi
+            // Đóng dialog sau khi thực hiện gọi (trường hợp không cần chọn SIM)
+            finish()
         } else {
             android.util.Log.w("PostCallDialog", "Phone number is blank or null")
+            finish() // Đóng dialog nếu không có số điện thoại hợp lệ
         }
     }
     
@@ -491,6 +500,8 @@ class PostCallDialogActivity : AppCompatActivity() {
                 startActivity(smsIntent)
                 finish()
             }
+        } else {
+            finish() // Đóng dialog nếu không có số điện thoại hợp lệ
         }
     }
     
@@ -502,8 +513,14 @@ class PostCallDialogActivity : AppCompatActivity() {
                 val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}/${true}"
                 val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
                 intent.setPackage(packageName)
+                // Thêm flags để quay về main app và tạo lại task stack
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or 
+                              Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                              Intent.FLAG_ACTIVITY_TASK_ON_HOME
                 startActivity(intent)
-                finish() // Đóng dialog nếu cần
+                finish() // Đóng dialog sau khi mở màn hình thêm danh bạ
+        } else {
+            finish() // Đóng dialog nếu không có số điện thoại hợp lệ
         }
     }
     
@@ -556,6 +573,8 @@ class PostCallDialogActivity : AppCompatActivity() {
                 // Nếu chưa bị chặn, hiển thị dialog chặn
                 hidePostCallDialogAndShowBlockDialog(phoneNumber)
             }
+        } else {
+            finish() // Đóng dialog nếu không có số điện thoại hợp lệ
         }
     }
     
@@ -695,8 +714,7 @@ class PostCallDialogActivity : AppCompatActivity() {
      * Lấy default SIM index từ SharedPreferences
      */
     private fun getDefaultSimIndex(): String? {
-        val prefs = getSharedPreferences("call_preferences", Context.MODE_PRIVATE)
-        return prefs.getString("default_sim_index", null)
+        return baseConfig.useMainSIM
     }
     
     /**
@@ -750,7 +768,6 @@ class PostCallDialogActivity : AppCompatActivity() {
             .scaleY(0.8f)
             .setDuration(200)
             .withEndAction {
-                // Sau khi ẩn xong, hiển thị dialog bỏ chặn
                 showUnblockConfirmationDialog(phoneNumber)
             }
             .start()

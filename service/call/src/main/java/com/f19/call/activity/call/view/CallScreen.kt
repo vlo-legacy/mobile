@@ -46,10 +46,11 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
 import com.f19.call.activity.call.state.CallState
@@ -61,11 +62,14 @@ import com.f19.call.activity.call.view.components.MoreOptionsBottomSheet
 import com.f19.call.model.AudioRoute
 import com.f19.call.helpers.CallManager
 import com.f19.call.activity.call.view.components.CallDragHandle
+import com.f19.call.activity.call.view.components.CallEndActionsBar
 import com.f19.call.activity.call.viewmodel.CallViewModel
 import com.f19.call.extensions.getDisplayText
 import com.f19.call.extensions.getFormattedDuration
 import com.f19.call.model.CallContact
 import com.f19.call.model.SpamResult
+import com.f19.call_ui_handle.view.CallUiHandle
+import com.f19.call_ui_handle.view.widget.SimSelectionDialog
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.resource.R
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
@@ -132,6 +136,25 @@ fun CallScreen(
                         .fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    if (state.callState == CallState.DISCONNECTED) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End
+                        ) {
+                            IconButton(
+                                modifier = Modifier.padding(all = 20.dp),
+                                onClick = {
+                                    viewModel.closeCallScreen()
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_close),
+                                    tint = Color.White,
+                                    contentDescription = null
+                                )
+                            }
+                        }
+                    }
                     Spacer(modifier = Modifier.height(52.dp))
                     // Avatar component với hiệu ứng ripple
                     AvatarWithRipple(
@@ -143,7 +166,8 @@ fun CallScreen(
                     )
                     Spacer(modifier = Modifier.height(5.dp))
                     Text(
-                        text =if(state.isInContacts) state.contact?.name ?: "" else state.spamResult?.blockContact?.name ?: "",
+                        text = if (state.isInContacts) state.contact?.name
+                            ?: "" else state.spamResult?.blockContact?.name ?: "",
                         style = TextStyle(
                             fontSize = 26.17.sp,
                             fontFamily = fzPoppins,
@@ -251,6 +275,30 @@ fun CallScreen(
                         )
                         Spacer(modifier = Modifier.height(38.dp))
                     }
+                    if (state.callState == CallState.DISCONNECTED) {
+                        Spacer(modifier = Modifier.weight(1f))
+                        CallEndActionsBar(
+                            isBlock = state.isBlock,
+                            onBlock = {
+                                viewModel.createBlockedVloContact(
+                                    phone = state.contact?.number,
+                                    name =if(state.isInContacts) state.contact?.name?:"" else state.spamResult?.blockContact?.name?:""
+
+                                )
+                            },
+                            onRemoveBlock = {
+                                viewModel.removeBlockedContact(
+                                    state.contact?.number ?: ""
+                                )
+                            },
+                            onRecall = {
+                                viewModel.onRecall()
+                                       },
+                            onMessage = { viewModel.onMessage() },
+                            onAddContrast = { viewModel.onAddContrast() }
+                        )
+                        Spacer(modifier = Modifier.height(38.dp))
+                    }
                 }
             }
         }
@@ -315,6 +363,13 @@ fun CallScreen(
                 onMergeCalls = {
                     viewModel.mergeCall()
                 }
+            )
+        }
+
+        if (state.showCallUiHandle == true) {
+            CallUiHandle(
+                phoneNumber = state.contact?.number?:"",
+                onDismiss = { viewModel.onCallUiHandleDismiss() }
             )
         }
     }
@@ -384,7 +439,7 @@ fun AvatarWithRipple(
                 contact = contact,
                 spamResult = spamResult,
                 isSpamPhone = isSpamPhone,
-                        isInContacts=isInContacts
+                isInContacts = isInContacts
             )
 
             // Hiển thị badge xác thực nếu có
@@ -392,7 +447,8 @@ fun AvatarWithRipple(
                 Image(
                     painter = painterResource(id = R.drawable.ic_logo_small),
                     contentDescription = "Verified",
-                    modifier = Modifier.align(Alignment.BottomEnd)
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
                         .size(32.dp)
                         .offset(y = 6.dp, x = 3.dp)
                 )
@@ -405,7 +461,7 @@ fun AvatarWithRipple(
 private fun AvatarContent(
     contact: CallContact?,
     spamResult: SpamResult?,
-    isSpamPhone: Boolean,isInContacts: Boolean
+    isSpamPhone: Boolean, isInContacts: Boolean
 ) {
     when {
         // Ưu tiên hiển thị ảnh từ contact nếu có
@@ -419,14 +475,14 @@ private fun AvatarContent(
         }
 
         spamResult?.blockContact?.name?.isNotEmpty() == true -> {
-            ContactInitials(name = spamResult.blockContact?.name?:"")
+            ContactInitials(name = spamResult.blockContact?.name ?: "")
         }
-        
+
         // Hiển thị tên viết tắt nếu có contact name và không phải spam
-        contact?.name?.isNotEmpty() == true && !isSpamPhone-> {
+        contact?.name?.isNotEmpty() == true && !isSpamPhone -> {
             ContactInitials(name = contact.name)
         }
-        
+
         // Hiển thị ảnh spam mặc định
         isSpamPhone -> {
             SpamCallImage()
@@ -440,6 +496,8 @@ private fun ContactPhoto(photoUri: String) {
         model = photoUri,
         contentDescription = "Contact Photo",
         contentScale = ContentScale.Crop,
+        placeholder = painterResource(R.drawable.user_default),
+        error = painterResource(R.drawable.user_default),
         modifier = Modifier
             .fillMaxSize()
             .clip(CircleShape)

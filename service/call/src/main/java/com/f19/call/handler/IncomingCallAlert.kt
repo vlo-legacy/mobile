@@ -100,7 +100,7 @@ class IncomingCallAlert {
             }
         }
 
-    fun showWindow(context: Context, phone: String, isSpamCall: Boolean, blockContact: BlockContact?, simSlot:String?) {
+    fun showWindow(context: Context, phone: String, isSpamCall: Boolean, blockContact: BlockContact?, simSlot:String?, callDirection: Int? = null) {
         if (windowLayout == null) {
             windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
             windowManager?.let { wm ->
@@ -188,7 +188,12 @@ class IncomingCallAlert {
                 setOnTouchListener()
                 
                 // Bắt đầu theo dõi trạng thái cuộc gọi để tự động đóng dialog
-                startCallStateMonitoring(context)
+                // Chỉ monitor call state cho cuộc gọi đến, không monitor cho cuộc gọi đi
+                if (callDirection == null || callDirection == android.telecom.Call.Details.DIRECTION_INCOMING) {
+                    startCallStateMonitoring(context, callDirection)
+                } else {
+                    android.util.Log.d("IncomingCallAlert", "Skipping call state monitoring for outgoing call")
+                }
             }
         }
     }
@@ -196,7 +201,7 @@ class IncomingCallAlert {
     /**
      * Bắt đầu theo dõi trạng thái cuộc gọi để tự động đóng dialog
      */
-    private fun startCallStateMonitoring(context: Context) {
+    private fun startCallStateMonitoring(context: Context, callDirection: Int? = null) {
         try {
             this.context = context
             telephonyManager = context.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
@@ -207,7 +212,7 @@ class IncomingCallAlert {
             
             phoneStateListener = object : PhoneStateListener() {
                 override fun onCallStateChanged(state: Int, phoneNumber: String?) {
-                    android.util.Log.d("IncomingCallAlert", "Call state changed: $initialCallState -> $state")
+                    android.util.Log.d("IncomingCallAlert", "Call state changed: $initialCallState -> $state (Direction: $callDirection)")
                     
                     // Bỏ qua callback đầu tiên nếu trùng với trạng thái ban đầu
                     if (!isMonitoring) {
@@ -219,28 +224,50 @@ class IncomingCallAlert {
                         isMonitoring = true
                     }
                     
-                    when (state) {
-                        TelephonyManager.CALL_STATE_OFFHOOK -> {
-                            // Cuộc gọi đang diễn ra (đã nhấc máy)
-                            if (initialCallState != TelephonyManager.CALL_STATE_OFFHOOK) {
-                                android.util.Log.d("IncomingCallAlert", "Call answered - closing dialog")
-                                Handler(Looper.getMainLooper()).post {
-                                    closeWindow()
+                    // Xử lý khác nhau cho cuộc gọi đi và cuộc gọi đến
+                    if (callDirection == android.telecom.Call.Details.DIRECTION_OUTGOING) {
+                        // Với cuộc gọi đi: chỉ đóng khi cuộc gọi kết thúc (IDLE)
+                        when (state) {
+                            TelephonyManager.CALL_STATE_IDLE -> {
+                                if (initialCallState != TelephonyManager.CALL_STATE_IDLE) {
+                                    android.util.Log.d("IncomingCallAlert", "Outgoing call ended - closing dialog")
+                                    Handler(Looper.getMainLooper()).post {
+                                        closeWindow()
+                                    }
                                 }
                             }
-                        }
-                        TelephonyManager.CALL_STATE_IDLE -> {
-                            // Cuộc gọi kết thúc hoặc bị từ chối
-                            if (initialCallState != TelephonyManager.CALL_STATE_IDLE) {
-                                android.util.Log.d("IncomingCallAlert", "Call ended/rejected - closing dialog")
-                                Handler(Looper.getMainLooper()).post {
-                                    closeWindow()
-                                }
+                            TelephonyManager.CALL_STATE_OFFHOOK -> {
+                                android.util.Log.d("IncomingCallAlert", "Outgoing call connected - keeping dialog")
+                            }
+                            TelephonyManager.CALL_STATE_RINGING -> {
+                                android.util.Log.d("IncomingCallAlert", "Outgoing call ringing - keeping dialog")
                             }
                         }
-                        TelephonyManager.CALL_STATE_RINGING -> {
-                            // Cuộc gọi đang đổ chuông - giữ dialog
-                            android.util.Log.d("IncomingCallAlert", "Call ringing - keeping dialog")
+                    } else {
+                        // Logic cũ cho cuộc gọi đến
+                        when (state) {
+                            TelephonyManager.CALL_STATE_OFFHOOK -> {
+                                // Cuộc gọi đang diễn ra (đã nhấc máy)
+                                if (initialCallState != TelephonyManager.CALL_STATE_OFFHOOK) {
+                                    android.util.Log.d("IncomingCallAlert", "Incoming call answered - closing dialog")
+                                    Handler(Looper.getMainLooper()).post {
+                                        closeWindow()
+                                    }
+                                }
+                            }
+                            TelephonyManager.CALL_STATE_IDLE -> {
+                                // Cuộc gọi kết thúc hoặc bị từ chối
+                                if (initialCallState != TelephonyManager.CALL_STATE_IDLE) {
+                                    android.util.Log.d("IncomingCallAlert", "Incoming call ended/rejected - closing dialog")
+                                    Handler(Looper.getMainLooper()).post {
+                                        closeWindow()
+                                    }
+                                }
+                            }
+                            TelephonyManager.CALL_STATE_RINGING -> {
+                                // Cuộc gọi đang đổ chuông - giữ dialog
+                                android.util.Log.d("IncomingCallAlert", "Incoming call ringing - keeping dialog")
+                            }
                         }
                     }
                 }

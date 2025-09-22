@@ -25,6 +25,7 @@ import com.f19.call.model.SpamResult
 import com.f19.designsystem.databinding.IncomingCallSpamCompleteCardBinding
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.core.net.toUri
+import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.getLastCallEndTime
 import com.f19.call.extensions.getLastCallType
@@ -68,7 +69,9 @@ class SpamCallDialogActivity : AppCompatActivity(){
 
         fun getStartIntent(context: Context,spamResult: SpamResult): Intent {
             val openAppIntent = Intent(context, SpamCallDialogActivity::class.java)
-            openAppIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            openAppIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                    Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS
             openAppIntent.putExtra(SPAM_RESULT, spamResult)
             return openAppIntent
         }
@@ -190,6 +193,9 @@ class SpamCallDialogActivity : AppCompatActivity(){
                 val deepLinkUri = "vlo_app://${Destination.ViewProfile.path}/${spamResult.blockContact.phone}/${contactInfo?.id?:""}/$fromDialog"
                 val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
                 intent.setPackage(packageName)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                        Intent.FLAG_ACTIVITY_TASK_ON_HOME
                 startActivity(intent)
                 finish() // Đóng dialog nếu cần
             }
@@ -420,10 +426,11 @@ class SpamCallDialogActivity : AppCompatActivity(){
                 defaultSimIndex = defaultSimIndex
             )
 
-            // Không finish ngay lập tức, để dialog có thể hiển thị
-            // finish() // Đóng dialog sau khi gọi
+            // Đóng dialog sau khi thực hiện gọi (trường hợp không cần chọn SIM)
+            finish()
         } else {
             android.util.Log.w("PostCallDialog", "Phone number is blank or null")
+            finish() // Đóng dialog nếu không có số điện thoại hợp lệ
         }
     }
 
@@ -446,6 +453,8 @@ class SpamCallDialogActivity : AppCompatActivity(){
                 startActivity(smsIntent)
                 finish()
             }
+        } else {
+            finish() // Đóng dialog nếu không có số điện thoại hợp lệ
         }
     }
 
@@ -457,8 +466,13 @@ class SpamCallDialogActivity : AppCompatActivity(){
             val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}/${true}"
             val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
             intent.setPackage(packageName)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                    Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                    Intent.FLAG_ACTIVITY_TASK_ON_HOME
             startActivity(intent)
-            finish() // Đóng dialog nếu cần
+            finish() // Đóng dialog sau khi mở màn hình thêm danh bạ
+        } else {
+            finish() // Đóng dialog nếu không có số điện thoại hợp lệ
         }
     }
 
@@ -511,6 +525,8 @@ class SpamCallDialogActivity : AppCompatActivity(){
                 // Nếu chưa bị chặn, hiển thị dialog chặn
                 hidePostCallDialogAndShowBlockDialog(phoneNumber)
             }
+        } else {
+            finish() // Đóng dialog nếu không có số điện thoại hợp lệ
         }
     }
 
@@ -650,8 +666,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
      * Lấy default SIM index từ SharedPreferences
      */
     private fun getDefaultSimIndex(): String? {
-        val prefs = getSharedPreferences("call_preferences", Context.MODE_PRIVATE)
-        return prefs.getString("default_sim_index", null)
+        return baseConfig.useMainSIM
     }
 
     /**

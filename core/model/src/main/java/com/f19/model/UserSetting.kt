@@ -8,6 +8,6 @@ data class UserSetting(
     val sessionToken: String? = null,
     val isNotificationViewMe: Boolean = true,
     val isNotificationSearchMe: Boolean = true,
-    val voiceIncomingCall: Boolean = true,
+    val voiceIncomingCall: Boolean = false,
     val isNotificationBlockedCall: Boolean = true,
 )

@@ -81,6 +81,8 @@
                     android:text="Khoa Trần"
                     android:textColor="@android:color/white"
                     android:textSize="22sp"
+                    android:textFontWeight="600"
+                    android:maxLines="1"
                     android:textStyle="bold" />
 
                 <LinearLayout
@@ -96,7 +98,8 @@
                         android:layout_height="wrap_content"
                         android:text="02973 532 317"
                         android:textColor="#FFFFFF"
-                        android:textSize="14sp" />
+                        android:textFontWeight="500"
+                        android:textSize="18sp" />
                     <Space
                         android:layout_width="8dp"
                         android:layout_height="match_parent" />
@@ -117,7 +120,9 @@
                         android:layout_height="wrap_content"
                         android:text="1 phút"
                         android:textColor="#80FFFFFF"
-                        android:textSize="13sp" />
+                        android:textFontWeight="500"
+                        android:maxLines="1"
+                        android:textSize="14sp" />
                 </LinearLayout>
 
 
@@ -212,7 +217,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Cuộc gọi"
+                        android:text="Gọi điện"
+                        android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
                         android:textSize="14sp" />
@@ -237,7 +243,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Tin nhắn"
+                        android:text="Nhắn tin"
+                        android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
                         android:textSize="14sp" />
@@ -263,6 +270,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="Lưu số"
+                        android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
                         android:textSize="14sp" />
@@ -289,6 +297,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
                         android:text="Chặn số"
+                        android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
                         android:textSize="14sp" />

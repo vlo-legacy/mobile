@@ -14,6 +14,6 @@ data class SettingNotificationState(
 
     val isViewMe: Boolean = true,
     val isSearchMe: Boolean = true,
-    val isVoiceIncomingCall: Boolean = true,
+    val isVoiceIncomingCall: Boolean = false,
     val isShowBlockedCall: Boolean = true,
 )

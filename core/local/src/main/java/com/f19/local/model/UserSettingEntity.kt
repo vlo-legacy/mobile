@@ -12,5 +12,5 @@ data class UserSettingEntity(
     val isNotificationViewMe: Boolean = true,
     val isNotificationSearchMe: Boolean = true,
     val isNotificationBlockedCall: Boolean = true,
-    val voiceIncomingCall: Boolean = true,
+    val voiceIncomingCall: Boolean = false,
 )
