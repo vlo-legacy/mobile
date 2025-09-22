@@ -9,7 +9,7 @@ import com.f19.chat.conversation.data_class.ConversationData
 import com.f19.chat.list_message_spam.event.ListMessageSpamEvent
 import com.f19.chat.list_message_spam.state.ListMessageSpamState
 import com.f19.common.BlockedNumbersManager
-import com.f19.common.utils.getContactNameFromPhoneNumber
+import com.f19.common.utils.ContactUtils.getContactNameFromPhoneNumber
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

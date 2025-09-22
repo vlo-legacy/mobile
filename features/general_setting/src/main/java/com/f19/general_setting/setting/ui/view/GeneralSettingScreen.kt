@@ -44,11 +44,16 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import com.f19.call.extensions.isDefaultDialer
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.f19.common.utils.ContactUtils.isDefaultDialerApp
 import com.f19.common.utils.PhoneUtil
-import kotlinx.coroutines.delay
+import com.f19.common.utils.SmsUtils.hasReadSmsPermission
+import com.f19.common.utils.SmsUtils.isDefaultSmsApp
+import com.f19.designsystem.components.rememberSavableState
 
-private enum class SheetType { Logout, Delete }
+private enum class SheetType { Logout }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,17 +64,29 @@ fun GeneralSettingScreen(
     val state by viewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     // 1 sheet cho mọi trường hợp
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var activeSheet by remember { mutableStateOf<SheetType?>(null) }
 
+    val isDefaultDialerRole = rememberSavableState { isDefaultDialerApp(context) }
+
     // Launcher cho request default dialer
-    val defaultDialerLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        // Xử lý kết quả sau khi user thực hiện thay đổi default dialer
-        // Có thể kiểm tra lại trạng thái default dialer ở đây nếu cần
+    val defaultDialerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val granted = isDefaultDialerApp(context)
+        isDefaultDialerRole.value = granted
+    }
+    DisposableEffect(Unit) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isDefaultDialerRole.value = isDefaultDialerApp(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
     }
 
     // ====== HOST BOTTOM SHEET ======
@@ -102,32 +119,6 @@ fun GeneralSettingScreen(
                         }
                     }
                 )
-
-                SheetType.Delete -> FBottomSheetContent(
-                    title = "Xóa tài khoản này?",
-                    description1 = "Các dữ liệu cài đặt, danh sách chặn, lịch sử tìm kiếm của bạn sẽ bị xoá. Tuy nhiên, báo cáo hay hồ sơ của bạn vẫn hiển thị trên ứng dụng.",
-                    description2 = "Bạn có chắc muốn xoá tài khoản này?",
-                    buttonText = "Xóa tài khoản",
-                    buttonIcon = R.drawable.ic_delete_user,
-                    buttonColor = Color(0xFFE53935),
-                    onConfirm = {
-                        scope.launch {
-                            viewModel.onEvent(
-                                GeneralSettingEvent.DeleteAccountWithUserIdFromRepo,
-                                navController
-                            )
-                            sheetState.hide()
-                            activeSheet = null
-                        }
-                    },
-                    onClose = {
-                        scope.launch {
-                            sheetState.hide()
-                            activeSheet = null
-                        }
-                    }
-                )
-
                 null -> Unit
             }
         }
@@ -175,7 +166,7 @@ fun GeneralSettingScreen(
             ) {
                 item {
 
-                    if (!state.isDefaultDialer) {
+                    if (!isDefaultDialerRole.value) {
                         Box(
                             modifier = Modifier
                                 .padding(horizontal = 20.dp)
@@ -199,7 +190,7 @@ fun GeneralSettingScreen(
                                     )
                                     Spacer(modifier = Modifier.size(10.dp))
                                     Text(
-                                        text = "Đặt VLO làm ứng dụng gọi mặc định",
+                                        text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_title),
                                         style = TextStyle(
                                             fontSize = 14.sp,
                                             lineHeight = 22.sp,
@@ -212,7 +203,7 @@ fun GeneralSettingScreen(
                                 }
                                 Spacer(modifier = Modifier.size(10.dp))
                                 Text(
-                                    text = "Cho phép bạn thực hiện các cuộc gọi ngay trên ứng dụng VLO.",
+                                    text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_subtitle),
                                     style = TextStyle(
                                         fontSize = 12.sp,
                                         lineHeight = 18.sp,
@@ -231,15 +222,11 @@ fun GeneralSettingScreen(
                                             .width(108.dp)
                                             .height(32.dp)
                                             .clickable {
-                                                // Gọi requestDefaultDialer khi bấm vào nút "Cấp quyền"
                                                 requestDefaultDialer(
                                                     context = context,
                                                     launcher = defaultDialerLauncher
                                                 ) { isGranted ->
-                                                    if (isGranted) {
-                                                        viewModel.checkIsDefaultDialer()
-                                                    } else {
-                                                    }
+                                                    isDefaultDialerRole.value = isGranted
                                                 }
                                             }
                                             .background(
@@ -249,7 +236,7 @@ fun GeneralSettingScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
-                                            text = "Cấp quyền",
+                                            text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_button),
                                             style = TextStyle(
                                                 fontSize = 14.sp,
                                                 lineHeight = 22.sp,

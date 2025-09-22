@@ -240,7 +240,8 @@ class AdvancedBlockingViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                success = "Chặn thành công ${response.data} số điện thoại"
+                                success = "Chặn thành công",
+                                blockValue = ""
                             )
                         }
                     }

@@ -356,4 +356,10 @@
     <string name="reportBankAccount_successToast">Report successfully</string>
     <!--    End of Report bank account-->
 
+    <!--    Start Setting Screen-->
+    <string name="settingScreen_requestDialerPermisstionCard_title">Set VLO as the default calling app</string>
+    <string name="settingScreen_requestDialerPermisstionCard_subtitle">Allows you to make calls directly within the VLO app.</string>
+    <string name="settingScreen_requestDialerPermisstionCard_button">Grant permission</string>
+    <!--    End Setting Screen-->
+
 </resources>

@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.NotificationCompat
@@ -17,7 +18,7 @@ import androidx.core.app.Person
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.IconCompat
-import com.f19.common.utils.getContactNameFromPhoneNumber
+import com.f19.common.utils.ContactUtils.getContactNameFromPhoneNumber
 import com.f19.message.sms.DirectReplyReceiver
 import com.f19.message.sms.MarkAsReadReceiver
 import dagger.hilt.android.qualifiers.ApplicationContext

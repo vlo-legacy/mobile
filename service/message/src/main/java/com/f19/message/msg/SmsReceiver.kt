@@ -21,8 +21,8 @@ import com.f19.common.BlockedNumbersManager
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.SpamHelper
 import com.f19.call.helpers.SpamHelperProvider
+import com.f19.common.utils.ContactUtils.getContactNameFromPhoneNumber
 import org.greenrobot.eventbus.EventBus
-import com.f19.common.utils.getContactNameFromPhoneNumber
 
 class SmsReceiver : BroadcastReceiver() {
 
