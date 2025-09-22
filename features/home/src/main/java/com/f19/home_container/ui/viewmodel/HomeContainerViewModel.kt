@@ -1,5 +1,6 @@
 package com.f19.home_container.ui.viewmodel
 
+import com.f19.home_container.ui.state.HomeContainerState
 import android.content.Context
 import android.os.Build
 import android.provider.Settings
@@ -11,14 +12,12 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.foregroundStartService
 import com.f19.call.extensions.isDefaultCallScreening
-import com.f19.call.model.Events
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
 import com.f19.domain.usecase.user.impl.CheckTokenUseCase
 import com.f19.domain.usecase.user.impl.NotificationUseCase
 import com.f19.home_container.ui.event.UIEvent
-import com.f19.home_container.ui.state.HomeContainerState
 import com.f19.local.key.AppKey
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.AppConfig
@@ -26,7 +25,6 @@ import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.response.CheckTokenParam
 import com.f19.model.response.FCMParam
-import com.f19.phone.ui.state.PhoneScreenState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.channels.Channel
@@ -37,7 +35,6 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
 
 @HiltViewModel
@@ -76,8 +73,8 @@ class HomeContainerViewModel @Inject constructor(
         initNotification()
     }
 
-    fun isDefaultCallScreening(){
-        _uiState.update { it.copy(isDefaultCallScreening=context.isDefaultCallScreening()) }
+    fun isDefaultCallScreening() {
+        _uiState.update { it.copy(isDefaultCallScreening = context.isDefaultCallScreening()) }
     }
 
     private fun startBackgroundSpamImport() {
@@ -192,7 +189,7 @@ class HomeContainerViewModel @Inject constructor(
 
                 val fcmParam = createFCMParam()
                 val result = notificationUseCase.execute(fcmParam)
-                
+
                 result
                     .onSuccess { response ->
                         Log.d("HomeContainerViewModel", "Notification API call successful: ${response}")

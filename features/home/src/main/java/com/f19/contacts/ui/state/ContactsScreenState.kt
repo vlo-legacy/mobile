@@ -4,7 +4,7 @@ import com.f19.call.model.RecentCall
 import com.f19.call.model.contacts.Contact
 import com.f19.model.response.BlockedContactToDB
 
-enum class Seg { MY_CONTACT, BLOCK_CONTACT, REPORTED_BANK_ACCOUNT }
+enum class Seg { MY_CONTACT, BLOCK_CONTACT }
 
 data class ContactsScreenState(
     val searchQuery: String = "",

@@ -82,6 +82,7 @@ import com.f19.home_container.update.UpdateState
 import com.f19.home_container.update.UpdateViewModel
 import com.f19.message.presentation.conversationList.MessageListScreenV2
 import com.f19.phone.ui.view.PhoneScreen
+import com.f19.report_bank_account.list_blacklist_bank_account.ListBlacklistBankAccountScreen
 import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
@@ -437,6 +438,22 @@ fun HomeContainerScreen(
                                 viewModel = hiltViewModel(),
                                 navController = navController,
                                 snackbarViewModel = snackbarViewModel,
+                            )
+                        }
+
+                        HomeContainerDestinations.TOOLS -> {
+                            ListBlacklistBankAccountScreen(
+                                navigateToBlacklistBankAccountDetail = { bankAccount ->
+                                    navController.navigate(
+                                        Destination.BlacklistBankAccountDetailScreen(
+                                            bankId = bankAccount.bankId,
+                                            accountNumber = bankAccount.accountNumber
+                                        )
+                                    )
+                                },
+                                navigateToCreateReport = {
+                                    navController.navigate(Destination.AddBlacklistBankAccountScreen())
+                                }
                             )
                         }
 

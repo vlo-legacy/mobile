@@ -75,6 +75,8 @@ sealed class Destination(val path: String) : BaseDestination(path) {
         val contactAddress: String,
     )
 
+    data object ListBacklistBankAccountScreen: Destination(path = "list_backlist_bank_account")
+
     @Serializable
     data class AddBlacklistBankAccountScreen(
         val bankId: String = "",
