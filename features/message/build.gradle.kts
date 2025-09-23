@@ -73,5 +73,5 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(project(":core:local"))
     implementation(project(":service:call"))
-    implementation(project(":service:message"))
+//    implementation(project(":service:message"))
 }

@@ -23,19 +23,6 @@ import com.f19.auth.create_name_screen.navigation.createName
 import com.f19.auth.send_message_screen.navigation.sendMessage
 import com.f19.block_phone_vlo.navigation.blockPhoneVlo
 import com.f19.call_log_all.navigation.callLogAll
-import com.f19.chat.change_password_mesage.navigation.changePasswordMessage
-import com.f19.chat.create_message.navigation.createMessage
-import com.f19.chat.create_password_mesage.navigation.createPasswordMessage
-import com.f19.chat.enter_password_mesage.navigation.enterPasswordMessage
-import com.f19.chat.list_message_spam.navigation.listMessageSpam
-import com.f19.chat.message.navigation.message
-import com.f19.chat.message_archive.navigation.messageArchive
-import com.f19.chat.message_delete.navigation.messageDelete
-import com.f19.chat.message_lock.navigation.messageLock
-import com.f19.chat.message_setting.navigation.messageSetting
-import com.f19.chat.message_star.navigation.messageStar
-import com.f19.chat.search_message.navigation.searchMessage
-import com.f19.chat.setting_password_mesage.navigation.settingPasswordMessage
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
@@ -174,19 +161,19 @@ fun NavGraph(
             route = NavRoute.Message.route
         ) {
             messageGraph(navController = navHostController)
-            message(navController = navHostController)
-            messageSetting(navController = navHostController)
-            messageArchive(navController = navHostController)
-            messageStar(navController = navHostController)
-            messageDelete(navController = navHostController)
-            messageLock(navController = navHostController)
-            createPasswordMessage(navController = navHostController)
-            changePasswordMessage(navController = navHostController)
-            createMessage(navController = navHostController)
-            enterPasswordMessage(navController = navHostController)
-            settingPasswordMessage(navController = navHostController)
-            searchMessage(navController = navHostController)
-            listMessageSpam(navController = navHostController)
+//            message(navController = navHostController)
+//            messageSetting(navController = navHostController)
+//            messageArchive(navController = navHostController)
+//            messageStar(navController = navHostController)
+//            messageDelete(navController = navHostController)
+//            messageLock(navController = navHostController)
+//            createPasswordMessage(navController = navHostController)
+//            changePasswordMessage(navController = navHostController)
+//            createMessage(navController = navHostController)
+//            enterPasswordMessage(navController = navHostController)
+//            settingPasswordMessage(navController = navHostController)
+//            searchMessage(navController = navHostController)
+//            listMessageSpam(navController = navHostController)
         }
 
         composable<Destination.BlacklistBankAccountDetailScreen> {

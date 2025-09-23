@@ -1,7 +1,6 @@
 package com.f19.search_screen.ui.state
 
 import com.f19.call.model.contacts.Contact
-import com.f19.chat.search_message.state.MessageSearchResult
 import com.f19.model.response.BusinessTaxInfoDomainEntity
 import com.f19.model.response.PersonalTaxInfoDomainEntity
 import com.f19.model.response.SearchBankAccountDomainEntity
