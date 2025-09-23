@@ -15,6 +15,7 @@ import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getCallDuration
 import com.f19.call.extensions.getStateCompat
 import com.f19.call.extensions.isPhoneInContacts
+import com.f19.call.extensions.showToast
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallManager
@@ -31,6 +32,7 @@ import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.domain.usecase.search.impl.SearchPhoneUseCase
+//import com.f19.l10n.R
 import com.f19.local.repository.UserSettingLocalRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -349,14 +351,10 @@ class CallViewModel @Inject constructor(
     }
 
     fun onRecall(){
-        if(_state.value.isLogin){
-            _state.update {
-                it.copy(
-                    showCallUiHandle = true,
-                )
-            }
-        }else{
-
+        _state.update {
+            it.copy(
+                showCallUiHandle = true,
+            )
         }
     }
 
@@ -365,17 +363,23 @@ class CallViewModel @Inject constructor(
     }
 
     fun removeBlockedContact(phone: String) {
-        blockedContactManager.removeBlockedContact(
-            phone = phone,
-            coroutineScope = viewModelScope,
-            onLoading = {
-            },
-            onSuccess = {
-                _state.update { it.copy( isBlock = !it.isBlock) }
-            },
-            onError = { e ->
-            }
-        )
+        if((_state.value.isLogin)){
+            blockedContactManager.removeBlockedContact(
+                phone = phone,
+                coroutineScope = viewModelScope,
+                onLoading = {
+                },
+                onSuccess = {
+                    _state.update { it.copy( isBlock = !it.isBlock) }
+                },
+                onError = { e ->
+                }
+            )
+        }else{
+            context.showToast(
+                message = "Vui lòng đăng nhập để sử dụng tính năng"
+            )
+        }
     }
 
     fun createBlockedVloContact(
@@ -387,22 +391,31 @@ class CallViewModel @Inject constructor(
         email: String? = null,
         note: String? = null,
     ) {
-        blockedContactManager.createBlockedContactFromPhone(
-            phone = phone.toString(),
-            name = name.toString(),
-            coroutineScope = viewModelScope,
-            onLoading = {
-            },
-            onSuccess = {
-                _state.update {
-                    it.copy(
-                        isBlock = !it.isBlock,
-                    )
-                }
-            },
-            onError = { e ->
-            }
+        context.showToast(
+            message = "Vui lòng đăng nhập để sử dụng tính năng"
         )
+        if(_state.value.isLogin){
+            blockedContactManager.createBlockedContactFromPhone(
+                phone = phone.toString(),
+                name = name.toString(),
+                coroutineScope = viewModelScope,
+                onLoading = {
+                },
+                onSuccess = {
+                    _state.update {
+                        it.copy(
+                            isBlock = !it.isBlock,
+                        )
+                    }
+                },
+                onError = { e ->
+                }
+            )
+        }else{
+            context.showToast(
+                message = "Vui lòng đăng nhập để sử dụng tính năng"
+            )
+        }
     }
 
     fun onMessage(){
@@ -419,9 +432,11 @@ class CallViewModel @Inject constructor(
             }
             
             if (_state.value.isLogin) {
-
-            } else {
                 context.startActivity(smsIntent)
+            } else {
+                context.showToast(
+                    message = "Vui lòng đăng nhập để sử dụng tính năng"
+                )
             }
             
         } catch (e: Exception) {
@@ -456,7 +471,9 @@ class CallViewModel @Inject constructor(
                 Log.e("CallViewModel", "onAddContrast: Failed to open add contact screen", e)
             }
         } else {
-
+            context.showToast(
+                message = "Vui lòng đăng nhập để sử dụng tính năng"
+            )
         }
     }
 }

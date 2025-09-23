@@ -48,10 +48,10 @@ class BlockedCallNotificationManager(private val context: Context) {
         val displayName = blockContact?.name ?: phoneNumber
         val notificationId = NOTIFICATION_ID_BASE + phoneNumber.hashCode()
         
-        // Tạo intent để mở ứng dụng (tuỳ chọn)
+        // Tạo intent để điều hướng đến màn hình cuộc gọi bị chặn
         val openAppIntent = Intent().apply {
-            action = Intent.ACTION_MAIN
-            addCategory(Intent.CATEGORY_LAUNCHER)
+            action = Intent.ACTION_VIEW
+            data = android.net.Uri.parse("vlo://filtered_call_list/blocked")
             setPackage(context.packageName)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
@@ -91,8 +91,8 @@ class BlockedCallNotificationManager(private val context: Context) {
         val notificationId = NOTIFICATION_ID_BASE + "hidden".hashCode()
         
         val openAppIntent = Intent().apply {
-            action = Intent.ACTION_MAIN
-            addCategory(Intent.CATEGORY_LAUNCHER)
+            action = Intent.ACTION_VIEW
+            data = android.net.Uri.parse("vlo://filtered_call_list/blocked")
             setPackage(context.packageName)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
@@ -128,8 +128,8 @@ class BlockedCallNotificationManager(private val context: Context) {
         val notificationId = NOTIFICATION_ID_BASE + phoneNumber.hashCode()
         
         val openAppIntent = Intent().apply {
-            action = Intent.ACTION_MAIN
-            addCategory(Intent.CATEGORY_LAUNCHER)
+            action = Intent.ACTION_VIEW
+            data = android.net.Uri.parse("vlo://filtered_call_list/blocked")
             setPackage(context.packageName)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }

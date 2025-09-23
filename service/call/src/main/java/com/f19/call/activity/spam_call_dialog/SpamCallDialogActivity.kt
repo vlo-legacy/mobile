@@ -30,6 +30,7 @@ import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.getLastCallEndTime
 import com.f19.call.extensions.getLastCallType
 import com.f19.call.extensions.guessVnCarrierByPrefix
+import com.f19.call.extensions.showToast
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.SimCardInfo
@@ -40,10 +41,12 @@ import com.f19.designsystem.databinding.IncomingCallSpamCompleteCardV2Binding
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
+import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.SIMInfo
 import com.f19.resource.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -56,12 +59,16 @@ class SpamCallDialogActivity : AppCompatActivity(){
     lateinit var getBlockedCountriesUseCase: GetBlockedCountriesUseCase
     @Inject
     lateinit var getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase
+    @Inject
+    lateinit var userSettingRepository: UserSettingLocalRepository
 
     private lateinit var blockedContactManager: BlockedContactManager
     private val coroutineScope = CoroutineScope(Dispatchers.Main)
 
     // Biến để track trạng thái chặn của số điện thoại
     private var isPhoneNumberBlocked = false
+
+    private var isLogin=false
 
     companion object {
         private val SPAM_RESULT :String = "spam_result"
@@ -115,10 +122,9 @@ class SpamCallDialogActivity : AppCompatActivity(){
         currentInstance = this
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
         super.onCreate(savedInstanceState)
-
+        checkIsLogin()
         // Khởi tạo BlockedContactManager
         blockedContactManager = BlockedContactManager(this, getBlockedContactsUseCase,getBlockedCountriesUseCase,getBlockedSerialPhoneNumbersUseCase)
-
         binding = IncomingCallSpamCompleteCardV2Binding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -139,7 +145,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
         val spamResult = intent.getParcelableExtra("spam_result") as? SpamResult
 
         val phoneNumbe= spamResult?.blockContact?.phone.orEmpty()
-
+        checkBlockedStatus(spamResult?.blockContact?.phone.orEmpty())
         binding.tvPhoneNumber.text = phoneNumbe
 
         // Kiểm tra và hiển thị thông tin từ danh bạ
@@ -190,14 +196,20 @@ class SpamCallDialogActivity : AppCompatActivity(){
         val fromDialog=true
         binding.btnViewProfile.setOnClickListener {
             if (spamResult?.blockContact?.phone?.isNotBlank() ?: false) {
-                val deepLinkUri = "vlo_app://${Destination.ViewProfile.path}/${spamResult.blockContact.phone}/${contactInfo?.id?:""}/$fromDialog"
-                val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
-                intent.setPackage(packageName)
-                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                        Intent.FLAG_ACTIVITY_CLEAR_TASK or
-                        Intent.FLAG_ACTIVITY_TASK_ON_HOME
-                startActivity(intent)
-                finish() // Đóng dialog nếu cần
+                if(isLogin){
+                    val deepLinkUri = "vlo_app://${Destination.ViewProfile.path}/${spamResult.blockContact.phone}/${contactInfo?.id?:""}/$fromDialog"
+                    val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
+                    intent.setPackage(packageName)
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                            Intent.FLAG_ACTIVITY_TASK_ON_HOME
+                    startActivity(intent)
+                    finish() // Đóng dialog nếu cần
+                }else{
+                    showToast(
+                        message = "Vui lòng đăng nhập để sử dụng tính năng"
+                    )
+                }
             }
         }
         val red = ContextCompat.getColor(this, android.R.color.holo_red_dark)
@@ -229,10 +241,6 @@ class SpamCallDialogActivity : AppCompatActivity(){
         binding.btnSave.setOnClickListener {
             handleSaveButtonClick(spamResult?.blockContact?.phone)
         }
-
-        // Kiểm tra trạng thái chặn của số điện thoại
-//        checkBlockedStatus(callEndDetail?.phoneNumber)
-
         // Thêm swipe gesture để đóng dialog
         setupSwipeToDismiss()
 
@@ -439,22 +447,26 @@ class SpamCallDialogActivity : AppCompatActivity(){
      */
     private fun handleMessageButtonClick(phoneNumber: String?) {
         if (phoneNumber?.isNotBlank() == true) {
-            try {
-                val smsIntent = Intent(Intent.ACTION_SENDTO).apply {
-                    data = "sms:$phoneNumber".toUri()
+            if(isLogin){
+                try {
+                    val smsIntent = Intent(Intent.ACTION_SENDTO).apply {
+                        data = "sms:$phoneNumber".toUri()
+                    }
+                    startActivity(smsIntent)
+                    finish() // Đóng dialog sau khi mở tin nhắn
+                } catch (e: Exception) {
+                    // Fallback: mở ứng dụng tin nhắn mặc định
+                    val smsIntent = Intent(Intent.ACTION_VIEW).apply {
+                        data = "sms:$phoneNumber".toUri()
+                    }
+                    startActivity(smsIntent)
+                    finish()
                 }
-                startActivity(smsIntent)
-                finish() // Đóng dialog sau khi mở tin nhắn
-            } catch (e: Exception) {
-                // Fallback: mở ứng dụng tin nhắn mặc định
-                val smsIntent = Intent(Intent.ACTION_VIEW).apply {
-                    data = "sms:$phoneNumber".toUri()
-                }
-                startActivity(smsIntent)
-                finish()
+            }else{
+                showToast(
+                    message = "Vui lòng đăng nhập để sử dụng tính năng"
+                )
             }
-        } else {
-            finish() // Đóng dialog nếu không có số điện thoại hợp lệ
         }
     }
 
@@ -463,17 +475,34 @@ class SpamCallDialogActivity : AppCompatActivity(){
      */
     private fun handleSaveButtonClick(phoneNumber: String?) {
         if (phoneNumber?.isNotBlank() ?: false) {
-            val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}/${true}"
-            val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
-            intent.setPackage(packageName)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_CLEAR_TASK or
-                    Intent.FLAG_ACTIVITY_TASK_ON_HOME
-            startActivity(intent)
-            finish() // Đóng dialog sau khi mở màn hình thêm danh bạ
-        } else {
-            finish() // Đóng dialog nếu không có số điện thoại hợp lệ
+            if(isLogin){
+                val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}/${true}"
+                val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
+                intent.setPackage(packageName)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                        Intent.FLAG_ACTIVITY_TASK_ON_HOME
+                startActivity(intent)
+                finish()
+            }else{
+                showToast(
+                    message = "Vui lòng đăng nhập để sử dụng tính năng"
+                )
+            }
         }
+    }
+
+    private fun checkIsLogin(){
+        coroutineScope.launch {
+            try {
+                val userSetting = userSettingRepository.getUserSetting().firstOrNull()
+                val sessionToken = userSetting?.sessionToken
+                isLogin = sessionToken.isNullOrEmpty()==false
+            }catch (e: Exception){
+                isLogin = false
+            }
+        }
+
     }
 
     /**
@@ -483,17 +512,11 @@ class SpamCallDialogActivity : AppCompatActivity(){
         if (phoneNumber?.isNotBlank() == true) {
             coroutineScope.launch {
                 try {
-                    val blockedContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
-                    isPhoneNumberBlocked = blockedContacts.any { contact ->
-                        contact.primaryPhone == phoneNumber ||
-                                contact.primaryPhone?.replace("+84", "0") == phoneNumber ||
-                                contact.primaryPhone?.replace("0", "+84") == phoneNumber
-                    }
+                    isPhoneNumberBlocked = blockedContactManager.isPhoneInBlock(phoneNumber)
 
                     // Cập nhật UI dựa trên trạng thái chặn
                     updateBlockButtonUI()
                 } catch (e: Exception) {
-                    android.util.Log.e("PostCallDialog", "Error checking blocked status", e)
                     // Mặc định là không bị chặn nếu có lỗi
                     isPhoneNumberBlocked = false
                     updateBlockButtonUI()
@@ -518,15 +541,19 @@ class SpamCallDialogActivity : AppCompatActivity(){
      */
     private fun handleBlockButtonClick(phoneNumber: String?) {
         if (phoneNumber?.isNotBlank() == true) {
-            if (isPhoneNumberBlocked) {
-                // Nếu đã bị chặn, hiển thị dialog bỏ chặn
-                hidePostCallDialogAndShowUnblockDialog(phoneNumber)
-            } else {
-                // Nếu chưa bị chặn, hiển thị dialog chặn
-                hidePostCallDialogAndShowBlockDialog(phoneNumber)
+            if(isLogin){
+                if (isPhoneNumberBlocked) {
+                    // Nếu đã bị chặn, hiển thị dialog bỏ chặn
+                    hidePostCallDialogAndShowUnblockDialog(phoneNumber)
+                } else {
+                    // Nếu chưa bị chặn, hiển thị dialog chặn
+                    hidePostCallDialogAndShowBlockDialog(phoneNumber)
+                }
+            }else{
+                showToast(
+                    message = "Vui lòng đăng nhập để sử dụng tính năng"
+                )
             }
-        } else {
-            finish() // Đóng dialog nếu không có số điện thoại hợp lệ
         }
     }
 
