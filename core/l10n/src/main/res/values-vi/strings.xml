@@ -313,8 +313,9 @@
     <string name="contactScreen_blockedContactButton">Thêm vào mục chặn</string>
     <string name="contactScreen_noContactPermissionTitle">Không thể truy cập danh bạ của bạn</string>
     <string name="contactScreen_requestContactPermissionButton">Yêu cầu quyền truy cập</string>
-    <string name="contactScreen_reportBankFilter_emptyStateTitle">Danh sách trống</string>
-    <string name="contactScreen_reportBankFilter_emptyStateSubtitle">Bạn có thể gửi báo cáo và chia sẻ với cộng đồng về các tài khoản ngân hàng lừa đảo</string>
+    <string name="contactScreen_reportBankFilter_emptyStateTitle">Trải nghiệm tính năng báo cáo số tài khoản lừa đảo</string>
+    <string name="contactScreen_reportBankFilter_emptyStateSubtitle">Bạn có thể gửi báo cáo và chia sẻ với cộng đồng về các tài khoản ngân hàng lừa đảo tại đây</string>
+    <string name="contactScreen_reportBankFilter_emptyState_cta">Khám phá ngay</string>
     <string name="contactScreen_reportBankStatus_pending">Chờ duyệt</string>
     <string name="contactScreen_reportBankStatus_approved">Lừa đảo</string>
     <!--    End Contact Screen-->

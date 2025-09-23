@@ -18,6 +18,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,7 +57,6 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import coil.compose.AsyncImage
 import com.f19.common.extensions.safeCollectFlow
-import com.f19.designsystem.components.MaxSizeBox
 import com.f19.designsystem.components.MaxSizeColumn
 import com.f19.designsystem.components.pull_refresh.CustomPullToRefreshBox
 import com.f19.designsystem.components.rememberDerivedState
@@ -78,6 +79,9 @@ fun ListBlacklistBankAccountScreen(
     val reportedBankAccountPaginated = viewModel.reportedBankAccountPaginated.collectAsLazyPagingItems()
 
     val isRefreshing = rememberDerivedState { reportedBankAccountPaginated.loadState.refresh is LoadState.Loading }
+    val isEmpty = rememberDerivedState {
+        reportedBankAccountPaginated.itemCount == 0 && isRefreshing.value.not()
+    }
 
     LaunchedEffect(Unit) {
         lifecycleOwner.safeCollectFlow(BlacklistBankEventBus.events) {
@@ -91,18 +95,20 @@ fun ListBlacklistBankAccountScreen(
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = navigateToCreateReport,
-                shape = CircleShape,
-                containerColor = Color(0xff24A85D),
-                modifier = Modifier.size(51.dp),
-                elevation = FloatingActionButtonDefaults.elevation()
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_plus),
-                    contentDescription = "",
-                    tint = Color.White,
-                )
+            if (isEmpty.value.not()) {
+                FloatingActionButton(
+                    onClick = navigateToCreateReport,
+                    shape = CircleShape,
+                    containerColor = Color(0xff24A85D),
+                    modifier = Modifier.size(51.dp),
+                    elevation = FloatingActionButtonDefaults.elevation()
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_plus),
+                        contentDescription = "",
+                        tint = Color.White,
+                    )
+                }
             }
         }
     ) { innerPadding ->
@@ -167,9 +173,9 @@ fun ListBlacklistBankAccountScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(vertical = 4.dp),
                 ) {
-                    if (reportedBankAccountPaginated.itemCount == 0 && isRefreshing.value.not()) {
+                    if (isEmpty.value) {
                         item {
-                            EmptyReportedBankAccountBackground()
+                            EmptyReportedBankAccountBackground(onClickCTA = navigateToCreateReport)
                         }
                     } else {
                         items(
@@ -197,41 +203,57 @@ fun ListBlacklistBankAccountScreen(
 }
 
 @Composable
-private fun EmptyReportedBankAccountBackground() {
-    MaxSizeBox(
-        contentAlignment = Alignment.Center
+private fun EmptyReportedBankAccountBackground(onClickCTA: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
+        Spacer(Modifier.height(78.dp))
+        Image(
+            painter = painterResource(id = R.drawable.empty_blacklist),
+            contentDescription = "",
+        )
+
+        Spacer(modifier = Modifier.height(44.dp))
+
+        Text(
+            text = stringResource(id = L10nR.string.contactScreen_reportBankFilter_emptyStateTitle),
+            style = TextStyle(
+                fontSize = 18.75.sp,
+                fontFamily = fzPoppins,
+                fontWeight = FontWeight(600),
+                color = Color(0xFF4A4A4A),
+                textAlign = TextAlign.Center,
+            )
+        )
+
+        Spacer(modifier = Modifier.height(22.dp))
+
+        Text(
+            text = stringResource(id = L10nR.string.contactScreen_reportBankFilter_emptyStateSubtitle),
+            style = TextStyle(
+                fontSize = 14.sp,
+                fontFamily = fzPoppins,
+                fontWeight = FontWeight(400),
+                color = Color(0xFF9E9E9E),
+                textAlign = TextAlign.Center
+            ),
+            modifier = Modifier.padding(horizontal = 32.dp)
+        )
+
+        Spacer(modifier = Modifier.height(22.dp))
+
+        Button(
+            onClick = onClickCTA,
+            contentPadding = PaddingValues(vertical = 16.dp, horizontal = 25.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF24A85D),
+                contentColor = Color.White,
+            ),
         ) {
-            Image(
-                painter = painterResource(id = R.drawable.empty_blacklist),
-                contentDescription = "",
-                modifier = Modifier
-                    .height(187.dp)
-                    .width(234.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = stringResource(id = L10nR.string.contactScreen_reportBankFilter_emptyStateTitle),
-                style = TextStyle(
-                    fontSize = 18.75.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(600),
-                    color = Color(0xFF4A4A4A),
-                    textAlign = TextAlign.Center,
-                )
-            )
-            Text(
-                text = stringResource(id = L10nR.string.contactScreen_reportBankFilter_emptyStateSubtitle),
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF9E9E9E),
-                    textAlign = TextAlign.Center
-                ),
-                modifier = Modifier.padding(horizontal = 32.dp)
+                text = stringResource(L10nR.string.contactScreen_reportBankFilter_emptyState_cta),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }
