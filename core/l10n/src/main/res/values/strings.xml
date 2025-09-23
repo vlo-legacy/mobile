@@ -313,8 +313,9 @@
     <string name="contactScreen_blockedContactButton">Add to block list</string>
     <string name="contactScreen_noContactPermissionTitle">Unable to access your contacts</string>
     <string name="contactScreen_requestContactPermissionButton">Request access</string>
-    <string name="contactScreen_reportBankFilter_emptyStateTitle">Empty list</string>
-    <string name="contactScreen_reportBankFilter_emptyStateSubtitle">You can report and share scam bank accounts with the community</string>
+    <string name="contactScreen_reportBankFilter_emptyStateTitle">Experience the feature of reporting fraudulent account numbers</string>
+    <string name="contactScreen_reportBankFilter_emptyStateSubtitle">You can submit reports and share with the community about fraudulent bank accounts here</string>
+    <string name="contactScreen_reportBankFilter_emptyState_cta">Try it now</string>
     <string name="contactScreen_reportBankStatus_pending">Pending review</string>
     <string name="contactScreen_reportBankStatus_approved">Scam</string>
 
