@@ -85,7 +85,7 @@ fun ContactCard(contact: Contact, onDetail: () -> Unit,isInVlo :Boolean) {
             
             Spacer(Modifier.width(16.dp))
             Text(
-                text = contact.name.ifBlank { contact.phoneNumbers[0].value },
+                text = contact.name.ifBlank { contact.phoneNumbers.firstOrNull()?.value ?: "No Name" },
                 style = TextStyle(
                     fontSize = 16.sp,
                     lineHeight = 24.sp,
