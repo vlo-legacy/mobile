@@ -364,4 +364,35 @@
     <string name="settingScreen_requestDialerPermisstionCard_button">Grant permission</string>
     <!--    End Setting Screen-->
 
+    <!--    Start Auth Screen-->
+    <string name="authScreen_errorMessage_invalidPhoneNumber">Invalid phone number.</string>
+    <string name="authScreen_errorMessage_invalidOtp">Invalid OTP code.</string>
+    <string name="authScreen_errorMessage_registrationOTPSpam">You have sent too many registration OTP requests. Please try again later.</string>
+    <string name="authScreen_errorMessage_loginOTPSpam">You have sent too many login OTP requests. Please try again later.</string>
+    <string name="authScreen_errorMessage_invalidNameLength">Invalid name length (minimum 2 characters, maximum 80 characters).</string>
+    <string name="authScreen_errorMessage_consecutiveSpaces">The name must not contain two consecutive spaces.</string>
+    <string name="authScreen_errorMessage_invalidSpecialCharacters">The name can only contain the following special characters: comma (,), hyphen (-), apostrophe (\').</string>
+    <string name="authScreen_errorMessage_invalidWordStart">Each word in the name must start with a letter.</string>
+    <string name="authScreen_errorMessage_unkownError">An error occurred. Please try again later.</string>
+
+    <string name="otpCheckScreen_title">Enter OTP</string>
+    <string name="otpCheckScreen_subtitle">An OTP code is being sent to your phone number: %1$s</string>
+    <string name="otpCheckScreen_submitButton">Confirm</string>
+    <string name="otpCheckScreen_remainTimeResendOtp">You can request a resend after: </string>
+    <string name="otpCheckScreen_resendOtp">Didn’t receive the OTP?</string>
+    <string name="otpCheckScreen_resendOtpButton">Resend</string>
+    <string name="otpCheckScreen_errorOtpMsg">Incorrect OTP, please try again</string>
+
+    <string name="otpSpamScreen_title">You have requested an OTP more than 5 times</string>
+    <string name="otpSpamScreen_subtitle">Please try again later!</string>
+    <string name="otpSpamScreen_retryButton_disable">Retry (%1$s)</string>
+    <string name="otpSpamScreen_retryButton_enable">Retry</string>
+
+    <string name="createNameScreen_title">Complete Profile</string>
+    <string name="createNameScreen_subtitle">Let VLO know your name!</string>
+    <string name="createNameScreen_textFieldTitle">Your Name</string>
+    <string name="createNameScreen_textFieldHint">Enter your name</string>
+    <string name="createNameScreen_submitButoon">Finish</string>
+
+    <!--    End Auth Screen-->
 </resources>

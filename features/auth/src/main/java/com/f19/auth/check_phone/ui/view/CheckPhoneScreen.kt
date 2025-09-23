@@ -87,6 +87,8 @@ import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
 import com.f19.l10n.R as L10nR
 import kotlinx.coroutines.launch
+import androidx.core.net.toUri
+import com.f19.common.utils.PhoneUtil.checkPhoneValid
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,7 +118,9 @@ fun CheckPhoneScreen(
     val imageHeight = DeviceUtils.statusBarHeight() + 264.dp
     val focusManager = LocalFocusManager.current
     val context = LocalContext.current
-    
+
+    var errorMessage by remember { mutableStateOf("") }
+
     // Get app version
     val appVersion = remember {
         try {
@@ -130,55 +134,67 @@ fun CheckPhoneScreen(
         focusManager.clearFocus()
     }
 
-    LaunchedEffect(state.isCreateFlowRegistration) {
-        state.isCreateFlowRegistration.let { bool ->
-            if (bool) {
-                state.createRegistrationFlowResponse?.let {
-                    navController.navigate(
-                        Destination.OtpCheck.withArgs(
-                            state.identifier,
-                            it.flow,
-                            "REGISTER"
-                        )
+    LaunchedEffect(state.phoneNumber) {
+        if (state.phoneNumber.isNotEmpty() && errorMessage.isNotEmpty()) {
+            errorMessage = ""
+        }
+    }
+
+    LaunchedEffect(state.sendOtpRegister) {
+        state.sendOtpRegister?.let {
+            if(!state.error && !state.isSpamOtp)
+                navController.navigate(
+                    Destination.OtpCheck.withArgs(
+                        state.identifier,
+                        it.id,
+                        "REGISTER"
                     )
-                }
-                viewModel.clearOtpData()
-                viewModel.clearCheckPhoneData()
+                )
+            if(state.error){
+                errorMessage = context.getString(com.f19.l10n.R.string.authScreen_errorMessage_invalidPhoneNumber)
             }
-        }
-    }
-    LaunchedEffect(state.isCreateFlowLogin) {
-        state.isCreateFlowLogin.let { bool ->
-            if (bool) {
-
-                state.createLoginFlowResponse?.let {
-                    Log.d("Chuyen Trang","Login")
-                    navController.navigate(
-                        Destination.OtpCheck.withArgs(
-                            state.identifier,
-                            it.flow,
-                            "LOGIN"
+            if(state.isSpamOtp) {
+                state.sendOtpRegister?.let {
+                    it.ui.messages.firstOrNull()?.context?.let { it1 ->
+                        navController.navigate(
+                            Destination.OtpSpamScreen(
+                                it1.expiredAt
+                            )
                         )
-                    )
+                    }
                 }
-                viewModel.clearOtpData()
-                viewModel.clearCheckPhoneData()
             }
+            viewModel.clearOtpData()
         }
     }
 
-    LaunchedEffect(state.error) {
-        state.error?.let { errMsg ->
-            snackbarViewModel.showError(
-                message = errMsg,
-                retryAction = {
+    LaunchedEffect(state.sendOtpLogin) {
+        state.sendOtpLogin?.let {
+            if(!state.error && !state.isSpamOtp){
+                navController.navigate(
+                    Destination.OtpCheck.withArgs(
+                        state.identifier,
+                        it.id,
+                        "LOGIN"
+                    )
+                )
+            }
+            if(state.error){
+                errorMessage = context.getString(com.f19.l10n.R.string.authScreen_errorMessage_invalidPhoneNumber)
+            }
+            if(state.isSpamOtp){
+                state.sendOtpLogin?.let{
+                    it.ui.messages.firstOrNull()?.context?.let{it1 ->
+                        navController.navigate(
+                            Destination.OtpSpamScreen(
+                                it1.expiredAt)
+                        )
+                    }
                 }
-            )
-            viewModel.clearMessage()
+            }
+            viewModel.clearOtpData()
         }
     }
-
-    var showError by remember { mutableStateOf(false) }
 
     val loader = ImageLoader.Builder(LocalContext.current)
         .components {
@@ -198,7 +214,6 @@ fun CheckPhoneScreen(
                     suggested = suggested,
                     filtered = filtered,
                     countrySearch = state.countriesSearch,
-//                selectedCode           = state.countryCode,
                     selectedCountry = state.selectedCountryData,
                     onCountrySelected = { data ->
                         viewModel.onEvent(CheckPhoneScreenEvent.CountrySelected(data))
@@ -224,7 +239,7 @@ fun CheckPhoneScreen(
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.bg_checkphone),
-                    contentDescription = "Hình nền",
+                    contentDescription = "",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -245,37 +260,12 @@ fun CheckPhoneScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.image_phone),
-                            contentDescription = "Biểu tượng điện thoại",
+                            contentDescription = "",
                             modifier = Modifier
                                 .size(46.dp)
                                 .clip(RoundedCornerShape(4.dp))
                         )
                         Spacer(modifier = Modifier.weight(1f))
-//                        Box(
-//                            modifier = Modifier
-//                                .background(
-//                                    color = Color(0x336D6D6D),
-//                                    shape = RoundedCornerShape(8.dp)
-//                                )
-//                                .border(
-//                                    width = 1.dp,
-//                                    color = Color.White.copy(alpha = 0.04f),
-//                                    shape = RoundedCornerShape(8.dp)
-//                                )
-//                                .padding(vertical = 4.dp, horizontal = 10.dp)
-//                                .clickable(
-//                                    onClick = {
-////                                    focusManager.clearFocus()
-//                                    },
-//                                    indication = null,
-//                                    interactionSource = remember { MutableInteractionSource() }
-//                                )
-//                        ) {
-//                            Text(
-//                                text = "ENG >",
-//                                style = MaterialTheme.typography.bodyMedium.copy(color = Color.White)
-//                            )
-//                        }
                     }
                     Spacer(modifier = Modifier.height(24.dp))
                     Text(
@@ -320,15 +310,13 @@ fun CheckPhoneScreen(
                     )
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // TextField phone với country picker
                     PhoneNumberTextField(
                         phoneNumber = state.phoneNumber,
                         countryCode = state.selectedCountryData.code,
                         countryFlagRes = state.selectedCountryData.imageUrl,
                         onEvent = viewModel::onEvent,
-                        showError = showError,
+                        errorMessage = errorMessage,
                         onShowSheet = {
-//                        skipHalfExpanded = !skipHalfExpanded
                             scope.launch { sheetState.show() }
                         }
                     )
@@ -341,10 +329,15 @@ fun CheckPhoneScreen(
                         ),
                         onClick = {
                             if (state.phoneNumber.isBlank()) {
-                                showError = true
+                                errorMessage =
+                                    context.getString(L10nR.string.check_phone_error_empty)
                                 focusManager.clearFocus()
-                            } else {
-                                showError = false
+                            }else if(!checkPhoneValid(state.phoneNumber,state.selectedCountryData.regionCode)){
+                                errorMessage =
+                                    context.getString(L10nR.string.authScreen_errorMessage_invalidPhoneNumber)
+                                focusManager.clearFocus()
+                            }
+                            else {
                                 focusManager.clearFocus()
                                 viewModel.onEvent(CheckPhoneScreenEvent.ContinueClicked)
                             }
@@ -363,7 +356,10 @@ fun CheckPhoneScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = stringResource(id = L10nR.string.check_phone_version, appVersion),
+                            text = stringResource(
+                                id = L10nR.string.check_phone_version,
+                                appVersion
+                            ),
                             style = MaterialTheme.typography.labelMedium.copy(
                                 lineHeight = 19.2.sp,
                                 color = Color(0xFF595959),
@@ -377,9 +373,12 @@ fun CheckPhoneScreen(
                             onTermsClick = { navController.navigate(Destination.TermsOfService.path) },
                             onPrivacyClick = { navController.navigate(Destination.PrivacyPolicy.path) },
                             onEmailClick = {
-                                val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
-                                    data = android.net.Uri.parse("mailto:support@vlocorp.com")
-                                }
+                                val intent =
+                                    android.content.Intent(android.content.Intent.ACTION_SENDTO)
+                                        .apply {
+                                            data =
+                                                "mailto:support@vlocorp.com".toUri()
+                                        }
                                 context.startActivity(intent)
                             }
                         )
@@ -404,12 +403,10 @@ fun CheckPhoneScreen(
             }
         }
     }
-    
-    // Root detection dialog
+
     if (state.isDeviceRooted) {
         RootDetectionDialog(
             onCloseApp = {
-                // Đóng app khi phát hiện root
                 (context as? Activity)?.finishAffinity()
             }
         )
@@ -422,13 +419,11 @@ fun PhoneNumberTextField(
     phoneNumber: String,
     countryCode: String,
     countryFlagRes: String,
-    showError: Boolean,
-//    showSheet: Boolean,
-//    searchQuery: String,
-//    filteredCountries: List<CountryData>,
+    errorMessage: String,
     onEvent: (CheckPhoneScreenEvent) -> Unit,
     onShowSheet: () -> Unit,
 ) {
+    val showError = errorMessage.isNotEmpty()
     var isFocused by remember { mutableStateOf(false) }
     val borderColor = when {
         showError -> Color(0xFFE82B2E)
@@ -436,7 +431,7 @@ fun PhoneNumberTextField(
         else -> Color(0x0D000000)
     }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -463,7 +458,7 @@ fun PhoneNumberTextField(
                         .data(countryFlagRes)
                         .crossfade(true)
                         .build(),
-                    contentDescription = "Cờ quốc gia",
+                    contentDescription = "",
                     modifier = Modifier
                         .size(width = 22.dp, height = 16.dp)
                         .clip(RoundedCornerShape(4.dp)),
@@ -507,7 +502,7 @@ fun PhoneNumberTextField(
                         onEvent(CheckPhoneScreenEvent.PhoneNumberChanged(newValue))
                     }
                 },
-
+                maxLines = 1,
                 modifier = Modifier
                     .weight(1f)
                     .onFocusChanged { focusState -> isFocused = focusState.isFocused },
@@ -523,7 +518,6 @@ fun PhoneNumberTextField(
                         }
                         innerTextField()
 
-                        // Nút clear khi có text
                         if (phoneNumber.isNotEmpty()) {
                             Box(
                                 modifier = Modifier
@@ -555,7 +549,7 @@ fun PhoneNumberTextField(
         if (showError) {
             Spacer(Modifier.height(12.dp))
             Text(
-                stringResource(id = L10nR.string.check_phone_error_empty),
+                errorMessage,
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontWeight = FontWeight.Normal,
                     color = Color(0xFFE82B2E),
@@ -617,7 +611,12 @@ fun CountrySheetContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp),
-            placeholder = { Text(stringResource(id = L10nR.string.check_phone_search_placeholder), color = Color(0xFF8E8E93)) },
+            placeholder = {
+                Text(
+                    stringResource(id = L10nR.string.check_phone_search_placeholder),
+                    color = Color(0xFF8E8E93)
+                )
+            },
             trailingIcon = {
                 if (countrySearchQuery.isNotEmpty()) {
                     IconButton(onClick = { onEvent(CheckPhoneScreenEvent.CountrySearchChanged("")) }) {
@@ -801,15 +800,24 @@ private fun TermsAndPolicyText(
         privacyPolicyString
     )
 
-    val firstIndexOfTerms = remember(baseString, termsOfServiceString) { baseString.indexOf(termsOfServiceString) }
-    val lastIndexOfTerms = remember(firstIndexOfTerms, termsOfServiceString) { firstIndexOfTerms + termsOfServiceString.length }
+    val firstIndexOfTerms =
+        remember(baseString, termsOfServiceString) { baseString.indexOf(termsOfServiceString) }
+    val lastIndexOfTerms = remember(
+        firstIndexOfTerms,
+        termsOfServiceString
+    ) { firstIndexOfTerms + termsOfServiceString.length }
 
-    val firstIndexOfPrivacy = remember(baseString, privacyPolicyString) { baseString.indexOf(privacyPolicyString) }
-    val lastIndexOfPrivacy = remember(firstIndexOfPrivacy, privacyPolicyString) { firstIndexOfPrivacy + privacyPolicyString.length }
+    val firstIndexOfPrivacy =
+        remember(baseString, privacyPolicyString) { baseString.indexOf(privacyPolicyString) }
+    val lastIndexOfPrivacy = remember(
+        firstIndexOfPrivacy,
+        privacyPolicyString
+    ) { firstIndexOfPrivacy + privacyPolicyString.length }
 
     val emailText = "support@vlocorp.com"
     val firstIndexOfEmail = remember(baseString, emailText) { baseString.indexOf(emailText) }
-    val lastIndexOfEmail = remember(firstIndexOfEmail, emailText) { firstIndexOfEmail + emailText.length }
+    val lastIndexOfEmail =
+        remember(firstIndexOfEmail, emailText) { firstIndexOfEmail + emailText.length }
 
     Text(
         text = buildAnnotatedString {

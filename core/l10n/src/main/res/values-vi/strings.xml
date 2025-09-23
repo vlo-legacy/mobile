@@ -362,4 +362,35 @@
     <string name="settingScreen_requestDialerPermisstionCard_subtitle">Cho phép bạn thực hiện các cuộc gọi ngay trên ứng dụng VLO.</string>
     <string name="settingScreen_requestDialerPermisstionCard_button">Cấp quyền</string>
     <!--    End Setting Screen-->
+
+    <!--    Start Auth Screen-->
+    <string name="authScreen_errorMessage_invalidPhoneNumber">Số điện thoại không hợp lệ.</string>
+    <string name="authScreen_errorMessage_invalidOtp">Mã OTP không hợp lệ.</string>
+    <string name="authScreen_errorMessage_registrationOTPSpam">Bạn đã gửi quá nhiều yêu cầu OTP đăng ký. Vui lòng thử lại sau.</string>
+    <string name="authScreen_errorMessage_loginOTPSpam">Bạn đã gửi quá nhiều yêu cầu OTP đăng nhập. Vui lòng thử lại sau.</string>
+    <string name="authScreen_errorMessage_invalidNameLength">Độ dài tên không hợp lệ (tối thiểu 2 ký tự, tối đa 80 ký tự).</string>
+    <string name="authScreen_errorMessage_consecutiveSpaces">Tên không được chứa 2 khoảng trống liên tiếp.</string>
+    <string name="authScreen_errorMessage_invalidSpecialCharacters">Tên chỉ được chứa các ký tự đặc biệt: dấu phẩy (,), dấu gạch ngang (-), dấu nháy (\').</string>
+    <string name="authScreen_errorMessage_invalidWordStart">Các từ trong tên phải bắt đầu bằng chữ cái.</string>
+    <string name="authScreen_errorMessage_unkownError">Xảy ra lỗi.vui lòng thử lại sau.</string>
+
+    <string name="otpCheckScreen_title">Nhập mã OTP</string>
+    <string name="otpCheckScreen_subtitle">Một mã OTP đang được gửi tới số điện thoại của bạn: %1$s</string>
+    <string name="otpCheckScreen_submitButton">Xác nhận</string>
+    <string name="otpCheckScreen_remainTimeResendOtp">Bạn có thể yêu cầu gửi lại sau: </string>
+    <string name="otpCheckScreen_resendOtp">Chưa nhận được mã OTP?</string>
+    <string name="otpCheckScreen_resendOtpButton">Gửi lại</string>
+    <string name="otpCheckScreen_errorOtpMsg">Sai mã OTP, vui lòng thử lại</string>
+
+    <string name="otpSpamScreen_title">Bạn đã yêu cầu gửi OTP quá 5 lần</string>
+    <string name="otpSpamScreen_subtitle">Xin vui lòng thử lại sau!</string>
+    <string name="otpSpamScreen_retryButton_disable">Thử lại (%1$s)</string>
+    <string name="otpSpamScreen_retryButton_enable">Thử lại</string>
+
+    <string name="createNameScreen_title">Hoàn tất hồ sơ</string>
+    <string name="createNameScreen_subtitle">Cho VLO biết tên của bạn nhé!</string>
+    <string name="createNameScreen_textFieldTitle">Tên của bạn</string>
+    <string name="createNameScreen_textFieldHint">Nhập tên</string>
+    <string name="createNameScreen_submitButoon">Hoàn tất</string>
+    <!--    End Auth Screen-->
 </resources>

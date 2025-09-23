@@ -10,7 +10,6 @@ import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.UpdateRegistrationBody
 import com.f19.model.response.AddItemListBankParam
 import com.f19.model.response.AddItemListBankResponse
-import com.f19.model.response.BaseResponse
 import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneResponse
 import com.f19.model.response.CheckTokenParam
@@ -18,17 +17,15 @@ import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.CreateNameResponse
 import com.f19.model.response.EditItemListBankRequest
 import com.f19.model.response.FCMParam
-import com.f19.model.response.FCMResponse
 import com.f19.model.response.GetCountryResponse
 import com.f19.model.response.GetListBankResponse
+import com.f19.model.response.NotificationResponse
 import com.f19.model.response.RegisterResponse
 import com.f19.model.response.SendOtpResponse
 import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SocialMediaResponse
-import com.f19.model.response.SubmitLoginResponse
 import com.f19.model.response.UpdateAvatarResponse
 import com.f19.model.response.UserProfileResponse
-import com.f19.model.response.NotificationResponse
 import com.f19.model.response.VerifyOtpResponse
 import com.f19.model.response.ViewerResponse
 import okhttp3.MultipartBody
@@ -97,7 +94,7 @@ interface UserApi {
     suspend fun submitLogin(
         @Body body: SubmitLoginBody,
         @Query("flow") identifier: String
-    ): Resource<SubmitLoginResponse>
+    ): SendOtpResponse
 
     @POST("self-service/registration")
     @Headers("Content-Type: application/json")

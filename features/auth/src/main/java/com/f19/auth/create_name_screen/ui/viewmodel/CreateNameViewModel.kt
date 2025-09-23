@@ -20,8 +20,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CreateNameViewModel @Inject constructor(
-    private val createNameUseCase2: UpdateRegistrationFlowUseCase,
-    private val createNameUseCase: CreateNameUseCase
+    private val createNameUseCase: UpdateRegistrationFlowUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(CreateNameScreenState())
     val state = _state.asStateFlow()
@@ -37,50 +36,12 @@ class CreateNameViewModel @Inject constructor(
                     _state.update { it.copy(error = "Vui lòng nhập tên") }
                     return
                 }
-                _state.update { it.copy(isLoading = true, error = null) }
+                _state.update { it.copy(isLoading = true, error = null, response = null) }
             }
         }
     }
 
-    fun createName(phoneNumber: String, idCreate: String, fullName: String) {
-        viewModelScope.launch {
-            val request = CreateNameRequest(
-                phoneNumber = phoneNumber, idCreate = idCreate, fullName = fullName
-            )
-            createNameUseCase.execute(request).onSuccess { response ->
-                    if (response.code == 200) {
-                        _state.update {
-                            it.copy(
-                                isLoading = false,
-                                error = null,
-                                successMessage = "Đăng ký thành công",
-                                code = 200
-                            )
-                        }
-                    } else {
-                        val userFriendlyError = "Lỗi cập nhật tên2"
-                        _state.update {
-                            it.copy(
-                                isLoading = false,
-                                error = userFriendlyError,
-                                successMessage = null,
-                                code = null
-                            )
-                        }
-                    }
-                }.onError { err ->
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            error = err.message ?: "Lỗi cập nhật tên1",
-                            successMessage = null,
-                            code = null
-                        )
-                    }
-                }
-        }
-    }
-    fun createName2(phoneNumber: String,fullName: String,otp: String,flow: String,) {
+    fun createName(phoneNumber: String,fullName: String,otp: String,flow: String,) {
         viewModelScope.launch {
             val createName = UpdateRegistrationFlowRequest(
                 csrf_token = "",
@@ -91,22 +52,20 @@ class CreateNameViewModel @Inject constructor(
                     "full_name" to fullName
                 ),
                 flow = flow)
-            createNameUseCase2.execute(createName).onSuccess {
+            createNameUseCase.execute(createName).onSuccess { resp ->
                     _state.update {
                         it.copy(
                             isLoading = false,
                             error = null,
-                            successMessage = "Đăng ký thành công",
-                            code = 200
+                            errorCode = resp.ui.messages.firstOrNull()?.id,
+                            response = resp
                         )
                     }
             }.onFailure { err ->
                 _state.update {
                     it.copy(
                         isLoading = false,
-                        error = err.message ?: "Lỗi cập nhật tên4",
-                        successMessage = null,
-                        code = null
+                        error = err.message ?: "Lỗi cập nhật tên",
                     )
                 }
             }
@@ -114,10 +73,10 @@ class CreateNameViewModel @Inject constructor(
     }
 
     fun clearMessage() {
-        _state.update { it.copy(error = null, successMessage = null) }
+        _state.update { it.copy(error = null) }
     }
 
     fun clearCreateNameData() {
-        _state.update { it.copy(code = null, successMessage = null) }
+        _state.update { it.copy(name = "") }
     }
 }

@@ -5,7 +5,6 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.f19.model.common.Resource
 import com.f19.model.common.map
-import com.f19.model.common.onSuccess
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.CreateNameRequest
 import com.f19.model.request.LoginRequest
@@ -16,9 +15,7 @@ import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.request.toBody
 import com.f19.model.response.AddItemListBankEntity
 import com.f19.model.response.AddItemListBankParam
-import com.f19.model.response.BaseResponse
 import com.f19.model.response.BlackListDomainEntity
-import com.f19.model.response.BlackListResponse
 import com.f19.model.response.CheckPhoneDomainEntity
 import com.f19.model.response.CheckTokenParam
 import com.f19.model.response.CreateFlowDomainEntity
@@ -26,23 +23,16 @@ import com.f19.model.response.CreateNameDomainEntity
 import com.f19.model.response.DeleteAccountParam
 import com.f19.model.response.EditItemListBankParam
 import com.f19.model.response.FCMParam
-import com.f19.model.response.FCMResponse
 import com.f19.model.response.GetCountryDomainEntity
 import com.f19.model.response.GetListBankDomainEntity
-import com.f19.model.response.GetListBankResponse
 import com.f19.model.response.InputAbout
 import com.f19.model.response.NotificationDomainEntity
 import com.f19.model.response.SendOtpDomainEntity
 import com.f19.model.response.SettingBlockEntity
 import com.f19.model.response.SocialMediaDomainEntity
-import com.f19.model.response.SocialMediaResponse
-import com.f19.model.response.SubmitLoginDomainEntity
 import com.f19.model.response.UpdateAvatarDomainEntity
-import com.f19.model.response.UpdateAvatarResponse
 import com.f19.model.response.UserProfileDomainEntity
-import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
-import com.f19.model.response.Viewer
 import com.f19.model.response.ViewerItemDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.UserApi
@@ -91,12 +81,12 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun createRegistrationFlow(): Resource<CreateFlowDomainEntity> =
         userApi.createRegistration().map { it.toDomainEntity() }
 
-    override suspend fun submitLoginFlow(request: SubmitLoginRequest): Resource<SubmitLoginDomainEntity> {
+    override suspend fun submitLoginFlow(request: SubmitLoginRequest): SendOtpDomainEntity{
         val body = request.toBody()
         return userApi.submitLogin(
             body = body,
             identifier = request.flow
-        ).map { it.toDomainEntity() }
+        ).toDomainEntity()
     }
 
     override suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SendOtpDomainEntity {

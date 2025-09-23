@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -25,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material.icons.Icons
@@ -41,8 +44,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -55,6 +60,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -66,6 +74,7 @@ import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -120,6 +129,7 @@ fun MessageDetailScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
+    var isFocused by remember { mutableStateOf(false) }
 
     val viewModel =
         hiltViewModel<MessageDetailViewModel, MessageDetailViewModel.MessageDetailViewModelFactory>(
@@ -502,70 +512,106 @@ fun MessageDetailScreen(
                 }
 
                 else -> {
-                    Column {
-                        OutlinedTextField(
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        BasicTextField(
                             value = messageText.value,
                             onValueChange = viewModel::updateMessageText,
-                            placeholder = {
-                                Text(
-                                    text = stringResource(id = com.f19.l10n.R.string.chatScreen_chatBoxInput_hint),
-                                    fontSize = 18.sp,
-                                    color = Color(0x33000000)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(
+                                    width = 1.dp,
+                                    color = when{
+                                        isFocused -> Color(0xFF24A85D)
+                                        else -> Color.Gray
+                                    },
+                                    shape = RoundedCornerShape(32.dp)
                                 )
-                            },
-                            modifier = Modifier.fillMaxWidth(),
+                                .heightIn(min = 56.dp)
+                                .padding(horizontal = 12.dp, vertical = 12.dp)
+                                .onFocusChanged { focusState ->
+                                    isFocused = focusState.isFocused
+                                },
                             maxLines = 5,
-                            shape = RoundedCornerShape(100.dp)
+                            textStyle = TextStyle(
+                                fontSize = 18.sp,
+                                color = Color.Black
+                            ),
+                            decorationBox = { innerTextField ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    if (chatUiState.value is ChatScreenUiState.MultipleSimState) {
+                                        Spacer(Modifier.width(40.dp))
+                                    }
+                                    Box(
+                                        modifier = Modifier.weight(1f),
+                                        contentAlignment = Alignment.CenterStart
+                                    ) {
+                                        if (messageText.value.isEmpty()) {
+                                            Text(
+                                                text = stringResource(id = com.f19.l10n.R.string.chatScreen_chatBoxInput_hint),
+                                                fontSize = 18.sp,
+                                                color = Color(0x33000000),
+                                            )
+                                        }
+                                        innerTextField()
+                                    }
+                                    Spacer(Modifier.width(48.dp))
+                                }
+                            }
                         )
 
-                        Spacer(modifier = Modifier.height(8.dp))
 
-                        MaxWidthRow(
-                            horizontalArrangement = Arrangement.End,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (chatUiState.value is ChatScreenUiState.MultipleSimState) {
-                                IconButton(
-                                    onClick = viewModel::onSelectSimCard,
-                                    modifier = Modifier.size(48.dp)
-                                ) {
-                                    Icon(
-                                        painter = painterResource(
-                                            when ((chatUiState.value as ChatScreenUiState.MultipleSimState).selectedSimCard.simSlotIndex) {
-                                                0 -> R.drawable.ic_sim1_ct
-                                                1 -> R.drawable.ic_sim2_ct
-                                                else -> R.drawable.ic_sim1_ct
-                                            }
-                                        ),
-                                        contentDescription = "Select SIM",
-                                        tint = Color.Unspecified,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-
-                                Spacer(modifier = Modifier.width(8.dp))
-                            }
-                            FloatingActionButton(
-                                onClick = {
-                                    if (isDefaultSmsRole.value) {
-                                        viewModel.sendMessage()
-                                        scope.launch {
-                                            lazyListState.scrollToTop()
-                                        }
-                                    } else {
-                                        requestDefaultSmsRole(context, requestDefaultSmsRoleLauncher) {}
-                                    }
-                                },
-                                modifier = Modifier.size(36.dp),
-                                containerColor = Color(0xFF4CAF50),
-                                shape = CircleShape,
+                        if (chatUiState.value is ChatScreenUiState.MultipleSimState) {
+                            IconButton(
+                                onClick = viewModel::onSelectSimCard,
+                                modifier = Modifier.align(Alignment.BottomStart)
+                                    .padding(start = 10.dp, bottom = 10.dp)
+                                    .size(40.dp),
                             ) {
                                 Icon(
-                                    painterResource(id = R.drawable.ic_send_mess),
-                                    contentDescription = "Send",
-                                    tint = Color.White
+                                    painter = painterResource(
+                                        when ((chatUiState.value as ChatScreenUiState.MultipleSimState).selectedSimCard.simSlotIndex) {
+                                            0 -> R.drawable.ic_sim1_ct
+                                            1 -> R.drawable.ic_sim2_ct
+                                            else -> R.drawable.ic_sim1_ct
+                                        }
+                                    ),
+                                    contentDescription = "Select SIM",
+                                    tint = Color.Unspecified,
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
+                        }
+
+                        FloatingActionButton(
+                            onClick = {
+                                if (isDefaultSmsRole.value) {
+                                    viewModel.sendMessage()
+                                    scope.launch {
+                                         lazyListState.scrollToTop()
+                                    }
+                                } else {
+                                     requestDefaultSmsRole(context, requestDefaultSmsRoleLauncher) {}
+                                }
+                            },
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(end = 10.dp, bottom = 10.dp)
+                                .size(40.dp),
+                            containerColor = Color(0xFF4CAF50),
+                            shape = CircleShape,
+                        ) {
+                            Icon(
+                                painterResource(id = R.drawable.ic_send_mess),
+                                contentDescription = "Send",
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
                     }
                 }
@@ -598,14 +644,14 @@ fun MessageDetailScreen(
     if (showDeleteConfirmDialog) {
         ConfirmDeleteDialog(
             onConfirm = {
-                if(isDeleteConversation){
+                if (isDeleteConversation) {
                     viewModel.deleteConversation()
                     scope.launch {
                         ConversationEventBus.postEvent(ConversationEvent.ConversationReload)
                     }
                     isDeleteConversation = false
                     onBackPressed()
-                }else{
+                } else {
                     viewModel.deleteSelectedMessages()
                     messagesPaginated.refresh()
                 }
@@ -631,10 +677,10 @@ fun MessageDetailScreen(
             }
         )
     }
-    if(showCallUi){
+    if (showCallUi) {
         CallUiHandle(
             phoneNumber = contactAddress,
-            onDismiss = {showCallUi = false }
+            onDismiss = { showCallUi = false }
         )
     }
 }

@@ -11,9 +11,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -31,6 +33,7 @@ import com.f19.designsystem.components.otpview.OtpInputField
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.delay
+import com.f19.l10n.R as L10nR
 
 @Composable
 fun OtpCheckScreen(
@@ -41,25 +44,22 @@ fun OtpCheckScreen(
     viewModel: OtpCheckViewModel,
     snackbarViewModel: AppSnackbarViewModel,
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     val focusRequesters = remember { List(5) { FocusRequester() } }
     val focusManager = LocalFocusManager.current
     val keyboardManager = LocalSoftwareKeyboardController.current
     var resendTimer by remember { mutableStateOf(180) }
     var isTimerActive by remember { mutableStateOf(true) }
-    LaunchedEffect(Unit) {
-        Log.d("OtpCheckScreen", "phoneNumber: $phoneNumber")
-        Log.d("OtpCheckScreen", "flow: $flow")
-        Log.d("OtpCheckScreen", "step: $step")
-    }
-    // Xử lý focus khi focusedIndex thay đổi
+
+    val currentRoute = navController.currentBackStackEntry?.destination?.route
+
     LaunchedEffect(state.focusedIndex) {
         state.focusedIndex?.let { index ->
             focusRequesters.getOrNull(index)?.requestFocus()
         }
     }
 
-    // Tự động ẩn bàn phím khi nhập đủ OTP
     LaunchedEffect(state.code) {
         val allNumbersEntered = state.code.none { it == null }
         if (allNumbersEntered) {
@@ -69,18 +69,21 @@ fun OtpCheckScreen(
         }
     }
 
-    // Điều hướng khi verify OTP thành công
     LaunchedEffect(state.checkOtpResponse, state.successMessage) {
         val otpCode = state.code.joinToString("") { it?.toString() ?: "" }
-        if (state.successMessage != null && step == "REGISTER" ) {
+        if (state.successMessage != null && step == "REGISTER") {
             navController.navigate(
                 Destination.CreateName.withArgs(
                     phoneNumber,
                     otpCode,
                     flow,
                 )
-            )
-            viewModel.clearMessage() // Xóa thông báo sau khi điều hướng
+            ) {
+                currentRoute?.let { route ->
+                    popUpTo(route) { inclusive = true }
+                }
+            }
+            viewModel.clearMessage()
         }
     }
     LaunchedEffect(state.checkOtpLoginResponse, state.successMessage) {
@@ -89,30 +92,10 @@ fun OtpCheckScreen(
                 popUpTo(0) { inclusive = true }
                 launchSingleTop = true
             }
-            viewModel.clearMessage() // Xóa thông báo sau khi điều hướng
-        }
-    }
-
-    // Xử lý lỗi
-    LaunchedEffect(state.error) {
-        state.error?.let { errMsg ->
-            snackbarViewModel.showError(
-                message = errMsg,
-                retryAction = {
-                    viewModel.onEvent(OtpCheckScreenEvent.ConfirmClicked)
-                    viewModel.verifyOtp(
-                        phoneNumber = phoneNumber,
-                        step = step,
-                        flow = flow,
-                        onSuccess = {}
-                    )
-                }
-            )
             viewModel.clearMessage()
         }
     }
 
-    // Đếm ngược thời gian gửi lại OTP
     LaunchedEffect(isTimerActive, resendTimer) {
         if (isTimerActive && resendTimer > 0) {
             delay(1000L)
@@ -121,6 +104,47 @@ fun OtpCheckScreen(
             isTimerActive = false
         }
     }
+
+    LaunchedEffect(state.isSpamOtp) {
+        if (state.isSpamOtp) {
+            state.checkOtpResponse?.let {
+                it.ui.messages.firstOrNull()?.context?.let { it1 ->
+                    navController.navigate(
+                        Destination.OtpSpamScreen(
+                            it1.expiredAt
+                        )
+                    ) {
+                        currentRoute?.let { route ->
+                            popUpTo(route) { inclusive = true }
+                        }
+                    }
+                }
+            }
+            state.checkOtpLoginResponse?.let {
+                it.ui.messages.firstOrNull()?.context?.let { it1 ->
+                    navController.navigate(
+                        Destination.OtpSpamScreen(
+                            it1.expiredAt
+                        )
+                    ) {
+                        currentRoute?.let { route ->
+                            popUpTo(route) { inclusive = true }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(state.error) {
+        state.error?.let {
+            snackbarViewModel.showError(
+                message = context.getString(L10nR.string.otpCheckScreen_errorOtpMsg),
+            )
+            viewModel.clearMessage()
+        }
+    }
+
 
     LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
         Scaffold(
@@ -144,13 +168,13 @@ fun OtpCheckScreen(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.arrow_back),
-                        contentDescription = "Biểu tượng back",
+                        contentDescription = "",
                         modifier = Modifier.size(20.dp)
                     )
                 }
                 Text(
                     textAlign = TextAlign.Start,
-                    text = "Nhập mã OTP",
+                    text = stringResource(id = L10nR.string.otpCheckScreen_title),
                     style = TextStyle(
                         fontSize = 28.sp,
                         lineHeight = 36.sp,
@@ -161,7 +185,7 @@ fun OtpCheckScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Một mã OTP đang được gửi tới số điện thoại của bạn: $phoneNumber",
+                    text = stringResource(id = L10nR.string.otpCheckScreen_subtitle,phoneNumber),
                     style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
@@ -215,7 +239,6 @@ fun OtpCheckScreen(
                                 phoneNumber = phoneNumber,
                                 step = step,
                                 flow = flow,
-                                onSuccess = {}
                             )
                         },
                         enabled = state.isContinueEnabled,
@@ -230,7 +253,7 @@ fun OtpCheckScreen(
                             .height(56.dp)
                     ) {
                         Text(
-                            "Xác nhận",
+                            text = stringResource(id = L10nR.string.otpCheckScreen_submitButton),
                             textAlign = TextAlign.Center,
                             style = TextStyle(
                                 fontSize = 16.sp,
@@ -255,7 +278,7 @@ fun OtpCheckScreen(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                text = "Bạn có thể yêu cầu gửi lại sau: ",
+                                text = stringResource(id = L10nR.string.otpCheckScreen_remainTimeResendOtp),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     lineHeight = 20.sp,
@@ -266,7 +289,7 @@ fun OtpCheckScreen(
                                 )
                             )
                             Text(
-                                text = "${formatTimeFromSeconds(resendTimer)}s",
+                                text = formatTimeFromSeconds(resendTimer),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     lineHeight = 20.sp,
@@ -279,7 +302,7 @@ fun OtpCheckScreen(
                         }
                     } else {
                         Text(
-                            "Chưa nhận được mã OTP?",
+                            text = stringResource(id = L10nR.string.otpCheckScreen_resendOtp),
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,
@@ -289,32 +312,32 @@ fun OtpCheckScreen(
                                 textAlign = TextAlign.Center
                             )
                         )
-                        TextButton(onClick = {
-                            viewModel.onEvent(OtpCheckScreenEvent.ResendOtpClicked)
-                            viewModel.resendOtp(
-                                phoneNumber = phoneNumber,
-                                step = step,
-                                flow = flow,
-                                onSuccess = { success ->
-                                    if (success) {
-                                        resendTimer = 180
-                                        isTimerActive = true
+
+                        Text(
+                            text = stringResource(id = L10nR.string.otpCheckScreen_resendOtpButton),
+                            style = TextStyle(
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(400),
+                                color = Color(0xFF24A85D),
+                                textAlign = TextAlign.Center
+                            ),
+                            modifier = Modifier.clickable {
+                                viewModel.onEvent(OtpCheckScreenEvent.ResendOtpClicked)
+                                viewModel.resendOtp(
+                                    phoneNumber = phoneNumber,
+                                    step = step,
+                                    flow = flow,
+                                    onSuccess = { success ->
+                                        if (success) {
+                                            resendTimer = 180
+                                            isTimerActive = true
+                                        }
                                     }
-                                }
-                            )
-                        }) {
-                            Text(
-                                "Gửi lại",
-                                style = TextStyle(
-                                    fontSize = 14.sp,
-                                    lineHeight = 20.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0xFF24A85D),
-                                    textAlign = TextAlign.Center
                                 )
-                            )
-                        }
+                            }
+                        )
                     }
                 }
             }

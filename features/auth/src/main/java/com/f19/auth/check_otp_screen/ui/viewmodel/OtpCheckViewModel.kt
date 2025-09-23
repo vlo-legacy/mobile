@@ -86,7 +86,7 @@ class OtpCheckViewModel @Inject constructor(
         }
     }
 
-    fun verifyOtp(phoneNumber: String, step: String, flow: String?, onSuccess: () -> Unit) {
+    fun verifyOtp(phoneNumber: String, step: String, flow: String?) {
         val otpCode = state.value.code.joinToString("") { it?.toString() ?: "" }
         viewModelScope.launch {
             when (step) {
@@ -105,13 +105,12 @@ class OtpCheckViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     checkOtpLoginResponse = resp,
-                                    error =  null,
-                                    successMessage = "Thânh công"
+                                    error =  if (resp.ui.messages.firstOrNull()?.id == 4010008)  "Lỗi" else null,
+                                    successMessage = if (resp.ui.messages.firstOrNull()?.id == 4010008)  null else  "Thành công"
                                 )
                             }
-                            onSuccess()
                         }
-                        .onError { err ->
+                        .onFailure { err ->
                             _state.update {
                                 it.copy(
                                     isLoading = false,
@@ -138,10 +137,10 @@ class OtpCheckViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     checkOtpResponse = response,
-                                    successMessage = if (response.ui.messages.firstOrNull()?.id == 400135)  "Thành công" else null
+                                    successMessage = if (response.ui.messages.firstOrNull()?.id == 400135)  "Thành công" else null,
+                                    error = if (response.ui.messages.firstOrNull()?.id != 400135) "Lỗi" else null
                                 )
                             }
-                            onSuccess()
                         }
                         .onFailure { err ->
                             Log.e("CheckPhoneVM", "Submit login failed", err)
@@ -181,27 +180,37 @@ class OtpCheckViewModel @Inject constructor(
                     )
                     submitLoginFlowUseCase.execute(submitLoginRequest)
                 .onSuccess { resp ->
-                    if (resp.id ==1010014) {
+                    if (resp.ui.messages.firstOrNull()?.id ==1010014) {
                         _state.update {
                             it.copy(
                                 isLoading = false,
                                 error = null,
-                                successMessage = "Gửi lại mã OTP thành công!"
                             )
                         }
                         onSuccess(true)
-                    } else {
+                    }
+                    if(resp.ui.messages.firstOrNull()?.id ==1010024){
                         _state.update {
                             it.copy(
                                 isLoading = false,
-                                error = resp.message ?: "Gửi lại OTP thất bại",
+                                error = null,
+                                isSpamOtp = true,
+                                checkOtpLoginResponse = resp,
+                                )
+                        }
+                    }
+                    else {
+                        _state.update {
+                            it.copy(
+                                isLoading = false,
+                                error =  "Gửi lại OTP thất bại",
                                 successMessage = null
                             )
                         }
                         onSuccess(false)
                     }
                 }
-                .onError { err ->
+                .onFailure { err ->
                     _state.update {
                         it.copy(
                             isLoading = false,
@@ -240,15 +249,25 @@ class OtpCheckViewModel @Inject constructor(
                                     it.copy(
                                         isLoading = false,
                                         error = null,
-                                        successMessage = "Gửi lại mã OTP thành công!"
                                     )
                                 }
                                 onSuccess(true)
-                            } else {
+                            }
+                            if(resp.ui.messages[0].id==1040010){
                                 _state.update {
                                     it.copy(
                                         isLoading = false,
-                                        error = resp.message ?: "Gửi lại OTP thất bại",
+                                        error = null,
+                                        isSpamOtp = true,
+                                        checkOtpResponse = resp
+                                    )
+                                }
+                            }
+                            else {
+                                _state.update {
+                                    it.copy(
+                                        isLoading = false,
+                                        error =  "Gửi lại OTP thất bại",
                                         successMessage = null
                                     )
                                 }

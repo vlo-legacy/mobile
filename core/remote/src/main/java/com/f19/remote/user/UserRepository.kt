@@ -26,12 +26,9 @@ import com.f19.model.response.NotificationDomainEntity
 import com.f19.model.response.SendOtpDomainEntity
 import com.f19.model.response.SettingBlockEntity
 import com.f19.model.response.SocialMediaDomainEntity
-import com.f19.model.response.SubmitLoginDomainEntity
 import com.f19.model.response.UpdateAvatarDomainEntity
 import com.f19.model.response.UserProfileDomainEntity
-import com.f19.model.response.UserProfileResponse
 import com.f19.model.response.VerifyOtpResponse
-import com.f19.model.response.Viewer
 import com.f19.model.response.ViewerItemDomainEntity
 import kotlinx.coroutines.flow.Flow
 import java.io.File
@@ -48,7 +45,7 @@ interface UserRepository {
     suspend fun getCountry(): Resource<GetCountryDomainEntity>
     suspend fun createLoginFlow(): Resource<CreateFlowDomainEntity>
     suspend fun createRegistrationFlow(): Resource<CreateFlowDomainEntity>
-    suspend fun submitLoginFlow(request: SubmitLoginRequest): Resource<SubmitLoginDomainEntity>
+    suspend fun submitLoginFlow(request: SubmitLoginRequest): SendOtpDomainEntity
 
     suspend fun updateRegistrationFlow(request: UpdateRegistrationFlowRequest): SendOtpDomainEntity
     suspend fun getBlockSetting(): Resource<SettingBlockEntity>
