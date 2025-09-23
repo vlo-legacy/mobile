@@ -427,12 +427,12 @@ fun GeneralSettingScreen(
                         )
                     }
                 }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_blacklist_management),
-                        R.drawable.ic_card
-                    ) { viewModel.onEvent(GeneralSettingEvent.ManageSTKClicked, navController) }
-                }
+//                item {
+//                    SettingItem(
+//                        stringResource(id = com.f19.l10n.R.string.gs_blacklist_management),
+//                        R.drawable.ic_card
+//                    ) { viewModel.onEvent(GeneralSettingEvent.ManageSTKClicked, navController) }
+//                }
 //                item {
 //                    SettingItem(
 //                        stringResource(id = com.f19.l10n.R.string.gs_lang),

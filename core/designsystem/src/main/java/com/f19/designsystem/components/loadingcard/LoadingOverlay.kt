@@ -9,6 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import com.f19.designsystem.extensions.consumeTaps
 
 @Composable
 fun LoadingOverlay(isLoading: Boolean,title: String, content: @Composable () -> Unit) {
@@ -20,7 +21,7 @@ fun LoadingOverlay(isLoading: Boolean,title: String, content: @Composable () -> 
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = 0.24f))
-                    .noRippleClickable {}, // Không cho thao tác
+                    .consumeTaps(), // Không cho thao tác
                 contentAlignment = Alignment.Center
             ) {
                 SimpleCardLoading(title = title)
@@ -28,8 +29,3 @@ fun LoadingOverlay(isLoading: Boolean,title: String, content: @Composable () -> 
         }
     }
 }
-
-// Extension nhỏ để block thao tác luôn
-fun Modifier.noRippleClickable(onClick: () -> Unit = {}) = this.then(
-    Modifier.pointerInput(Unit) { /* block click */ }
-)

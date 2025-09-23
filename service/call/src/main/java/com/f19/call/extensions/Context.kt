@@ -669,8 +669,6 @@ fun Context.getSimInfo(): List<SIMInfo> {
 
         val subs: List<SubscriptionInfo> =
             subManager.activeSubscriptionInfoList ?: emptyList()
-        Log.d("TEST","${subManager.getPhoneNumber(SubscriptionManager.DEFAULT_SUBSCRIPTION_ID)}")
-
 
         subs.map { subInfo ->
             val slot = subInfo.simSlotIndex

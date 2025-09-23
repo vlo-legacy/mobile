@@ -353,6 +353,7 @@
     <string name="reportBankAccount_reasonField_hint">Miêu tả hành vi lừa đảo</string>
     <string name="reportBankAccount_submitButton">Submit</string>
     <string name="reportBankAccount_successToast">Gửi báo cáo thành công</string>
+    <string name="reportBankAccount_selectBankBottomSheet_searchBar_hint">Lọc ngân hàng</string>
     <!--    End of Report bank account-->
 
 </resources>
