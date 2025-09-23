@@ -188,14 +188,6 @@ class CheckPhoneViewModel @Inject constructor(
         }
     }
 
-    fun clearCheckPhoneData() {
-        _uiState.update { it.copy(checkPhoneData = null) }
-    }
-
-    fun clearMessage() {
-        _uiState.update { it.copy(error = null) }
-    }
-
     fun onEvent(event: CheckPhoneScreenEvent) {
         when (event) {
             is CheckPhoneScreenEvent.PhoneNumberChanged -> {
@@ -246,7 +238,7 @@ class CheckPhoneViewModel @Inject constructor(
             is CheckPhoneScreenEvent.CountrySearchChanged -> {
                 val q = event.query.trim()
                 val filtered = if (q.isEmpty()) {
-                    state.value.countries // Sử dụng danh sách từ API
+                    state.value.countries
                 } else {
                     state.value.countries.filter {
                         it.name.contains(q, ignoreCase = true) || it.code.contains(q)
@@ -326,11 +318,6 @@ class CheckPhoneViewModel @Inject constructor(
                 val phone = state.value.phoneNumber
 
                 if (flowId.isNullOrBlank() || phone.isBlank()) {
-                    _uiState.update {
-                        it.copy(
-                            error = "Thiếu flow ID hoặc số điện thoại"
-                        )
-                    }
                     return@onEvent
                 }
 
@@ -353,8 +340,9 @@ class CheckPhoneViewModel @Inject constructor(
                                 it.copy(
                                     isLoading = false,
                                     sendOtpRegister = response,
-                                    error = OryMessage.getErrorMessage(response.ui.messages[0].id ),
-                                    updateRegistrationFlowRequest = updateRegistrationFlowRequest
+                                    error = response.ui.nodes[1].messages.firstOrNull()?.id == 4000001,
+                                    updateRegistrationFlowRequest = updateRegistrationFlowRequest,
+                                    isSpamOtp =  response.ui.messages.firstOrNull()?.id == 1040010,
                                 )
                             }
                         }.onFailure {
@@ -375,7 +363,7 @@ class CheckPhoneViewModel @Inject constructor(
                 if (flowId.isNullOrBlank() || phone.isBlank()) {
                     _uiState.update {
                         it.copy(
-                            error = "Thiếu flow ID hoặc số điện thoại"
+                            error = true
                         )
                     }
                     return@onEvent
@@ -398,8 +386,9 @@ class CheckPhoneViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
+                                error = response.ui.nodes[1].messages.firstOrNull()?.id == 4000001,
+                                isSpamOtp = response.ui.messages.firstOrNull()?.id == 1010024,
                                 sendOtpLogin = response,
-                                error = OryMessage.getErrorMessage(response.id),
                                 updateLoginFlowRequest = submitLoginRequest
                             )
                         }
@@ -408,7 +397,7 @@ class CheckPhoneViewModel @Inject constructor(
                             putString(AppKey.COUNTRY_CODE, state.value.selectedCountryData.regionCode)
                             apply()
                         }
-                    }.onError {
+                    }.onFailure {
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
@@ -430,7 +419,8 @@ class CheckPhoneViewModel @Inject constructor(
                 updateRegistrationFlowRequest = null,
                 updateLoginFlowRequest = null,
                 isCreateFlowLogin = false,
-                isCreateFlowRegistration = false
+                isCreateFlowRegistration = false,
+                isSpamOtp = false,
             )
         }
     }

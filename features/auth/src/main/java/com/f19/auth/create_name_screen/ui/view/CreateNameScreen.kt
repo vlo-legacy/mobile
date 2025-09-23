@@ -26,8 +26,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -37,6 +39,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.auth.create_name_screen.ui.event.CreateNameScreenEvent
 import com.f19.auth.create_name_screen.ui.viewmodel.CreateNameViewModel
+import com.f19.auth.utils.ErrorCodeConverter.getErrorMessage
 import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
@@ -44,6 +47,7 @@ import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.model.response.VerifyOtpData
 import com.f19.resource.R
 import fzPoppins
+import com.f19.l10n.R as L10nR
 
 @Composable
 fun CreateNameScreen(
@@ -55,30 +59,29 @@ fun CreateNameScreen(
     otp: String?,
     flow: String?,
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     val focusManager = LocalFocusManager.current
+    var errorMessage by remember { mutableStateOf("") }
 
-    LaunchedEffect(state.successMessage, state.code) {
-        if (state.successMessage != null) {
-            navController.navigate(Destination.HomeContainer.path) {
-                popUpTo(0) { inclusive = true }
-                launchSingleTop = true
+    LaunchedEffect(state.response) {
+        state.response?.let{
+            if(state.errorCode!=null){
+                errorMessage = context.getString(getErrorMessage(state.errorCode)?: com.f19.l10n.R.string.authScreen_errorMessage_unkownError)
             }
-            viewModel.clearCreateNameData()
+            else{
+                navController.navigate(Destination.HomeContainer.path) {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
+                }
+                viewModel.clearCreateNameData()
+            }
         }
     }
 
-    LaunchedEffect(state.error) {
-        state.error?.let { message ->
-            snackbarViewModel.showError(message)
-            viewModel.clearMessage()
-        }
-    }
-
-    LaunchedEffect(state.successMessage) {
-        state.successMessage?.let { message ->
-            snackbarViewModel.showSuccess(message)
-            viewModel.clearMessage()
+    LaunchedEffect(state.name) {
+        if (state.name.isNotEmpty() && errorMessage.isNotEmpty()) {
+            errorMessage = ""
         }
     }
 
@@ -107,12 +110,14 @@ fun CreateNameScreen(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.arrow_back),
-                        contentDescription = "Biểu tượng back",
+                        contentDescription = "",
                         modifier = Modifier.size(20.dp)
                     )
                 }
                 Text(
-                    textAlign = TextAlign.Start, text = "Hoàn tất hồ sơ", style = TextStyle(
+                    textAlign = TextAlign.Start,
+                    text = stringResource(id = L10nR.string.createNameScreen_title),
+                    style = TextStyle(
                         fontSize = 28.sp,
                         lineHeight = 36.sp,
                         fontFamily = fzPoppins,
@@ -122,7 +127,8 @@ fun CreateNameScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Cho VLO biết tên của bạn nhé!", style = TextStyle(
+                    text = stringResource(id = L10nR.string.createNameScreen_subtitle),
+                    style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
                         fontFamily = fzPoppins,
@@ -133,7 +139,8 @@ fun CreateNameScreen(
                 Spacer(modifier = Modifier.height(40.dp))
 
                 Text(
-                    text = "Tên của bạn", style = TextStyle(
+                    text = stringResource(id = L10nR.string.createNameScreen_textFieldTitle),
+                    style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
                         fontFamily = fzPoppins,
@@ -145,17 +152,19 @@ fun CreateNameScreen(
                 NameTextField(
                     onValueChange = { name ->
                         viewModel.onEvent(CreateNameScreenEvent.NameChanged(name))
-                        Log.d("NameInput", name)
-                    })
+                    },
+                    errorMessage = errorMessage
+                )
 
                 Spacer(modifier = Modifier.height(24.dp))
+
                 Row(
                     modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center
                 ) {
                     Button(
                         onClick = {
                             viewModel.onEvent(CreateNameScreenEvent.CompleteClicked)
-                            viewModel.createName2(
+                            viewModel.createName(
                                 phoneNumber = phoneNumber ?: "",
                                 fullName = state.name,
                                 flow=flow?: "",
@@ -174,7 +183,9 @@ fun CreateNameScreen(
                             .height(56.dp)
                     ) {
                         Text(
-                            text = "Hoàn tất", textAlign = TextAlign.Center, style = TextStyle(
+                            text = stringResource(id = L10nR.string.createNameScreen_submitButoon),
+                            textAlign = TextAlign.Center,
+                            style = TextStyle(
                                 fontSize = 16.sp,
                                 lineHeight = 24.sp,
                                 fontFamily = fzPoppins,
@@ -191,53 +202,80 @@ fun CreateNameScreen(
 
 @Composable
 fun NameTextField(
-    onValueChange: (String) -> Unit
+    onValueChange: (String) -> Unit,
+    errorMessage: String
 ) {
     var name by remember { mutableStateOf("") }
     var isFocused by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
+    val hasError = errorMessage.isNotEmpty()
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(Color(0x40ADA4A4), RoundedCornerShape(24.dp))
-            .border(
-                width = 1.dp,
-                color = if (isFocused) Color(0xFF24A85D) else Color.Transparent,
-                shape = RoundedCornerShape(24.dp)
-            )
-            .clickable(
-                onClick = { focusRequester.requestFocus() },
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() })
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        BasicTextField(
-            value = name,
-            onValueChange = {
-                name = it
-                onValueChange(it)
-            },
+    Column {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color.Transparent)
-                .padding(horizontal = 8.dp)
-                .focusRequester(focusRequester)
-                .onFocusChanged { focusState ->
-                    isFocused = focusState.isFocused
+                .background(Color(0x40ADA4A4), RoundedCornerShape(24.dp))
+                .border(
+                    width = 1.dp,
+                    color = when {
+                        hasError -> Color.Red
+                        isFocused -> Color(0xFF24A85D)
+                        else -> Color.Transparent
+                    },
+                    shape = RoundedCornerShape(24.dp)
+                )
+                .clickable(
+                    onClick = { focusRequester.requestFocus() },
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() })
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            BasicTextField(
+                value = name,
+                onValueChange = {
+                    name = it
+                    onValueChange(it)
                 },
-            textStyle = TextStyle(
-                fontFamily = fzPoppins, fontSize = 16.sp, color = Color.Black
-            ),
-            decorationBox = { innerTextField ->
-                if (name.isEmpty()) {
-                    Text(
-                        text = "Nhập tên", style = TextStyle(
-                            fontFamily = fzPoppins, fontSize = 16.sp, color = Color.Gray
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.Transparent)
+                    .padding(horizontal = 8.dp)
+                    .focusRequester(focusRequester)
+                    .onFocusChanged { focusState ->
+                        isFocused = focusState.isFocused
+                    },
+                textStyle = TextStyle(
+                    fontFamily = fzPoppins, fontSize = 16.sp, color = Color.Black
+                ),
+                decorationBox = { innerTextField ->
+                    if (name.isEmpty()) {
+                        Text(
+                            text = stringResource(id = L10nR.string.createNameScreen_textFieldHint),
+                            style = TextStyle(
+                                fontFamily = fzPoppins,
+                                fontSize = 16.sp,
+                                color = Color.Gray
+                            )
                         )
-                    )
+                    }
+                    innerTextField()
                 }
-                innerTextField()
-            })
+            )
+        }
+
+        if (hasError) {
+            Text(
+                text = errorMessage,
+                style = TextStyle(
+                    fontFamily = fzPoppins,
+                    fontSize = 12.sp,
+                    color = Color.Red
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, top = 4.dp)
+            )
+        }
     }
 }

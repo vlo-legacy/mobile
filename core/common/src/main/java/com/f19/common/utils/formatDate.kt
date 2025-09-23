@@ -108,8 +108,8 @@ fun formatDateSeparator(timestamp: Long, context: Context): String {
 }
 
 fun formatTimestamp(timestamp: Long): String {
-    val date = java.util.Date(timestamp)
-    val formatter = java.text.SimpleDateFormat("HH:mm", Locale.getDefault())
+    val date = Date(timestamp)
+    val formatter = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
     return formatter.format(date)
 }
 

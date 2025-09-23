@@ -15,7 +15,6 @@ import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.CallUtils
 import com.f19.call.model.Events
-import com.f19.chat.create_message.viewmodel.NewConversationHelper
 import com.f19.domain.usecase.call.impl.GetProfileByUserIdUseCase
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
@@ -252,11 +251,6 @@ class SearchPhoneDetailViewModel @Inject constructor(
 
             val threadId = getOrCreateThreadId(phoneNumber)
             if (threadId != 0L) {
-                android.util.Log.d("ViewProfileScreenViewModel", "Successfully got threadId: $threadId")
-                // Lưu phoneNumber để MessageViewModel có thể sử dụng cho cuộc trò chuyện mới
-                NewConversationHelper.setPhoneNumberForThread(threadId, phoneNumber)
-
-                // Gọi callback thành công
                 onSuccess(threadId)
             } else {
                 android.util.Log.e("ViewProfileScreenViewModel", "Failed to get threadId for $phoneNumber")
