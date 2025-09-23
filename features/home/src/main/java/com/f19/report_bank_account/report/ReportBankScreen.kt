@@ -12,51 +12,52 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.f19.call.extensions.showToast
 import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.MaxSizeBox
 import com.f19.designsystem.components.MaxSizeColumn
-import com.f19.designsystem.components.MaxWidthColumn
 import com.f19.designsystem.components.rememberState
 import com.f19.designsystem.extensions.consumeTaps
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
@@ -76,6 +77,7 @@ fun ReportBankScreen(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val focusManager = LocalFocusManager.current
 
     val viewModel = hiltViewModel<ReportBankAccountViewModel, ReportBankAccountViewModel.ReportBankAccountViewModelFactory>(
         creationCallback = { factory ->
@@ -83,9 +85,12 @@ fun ReportBankScreen(
         }
     )
 
-    val uiModel by viewModel.uiModel.collectAsState()
-    val listBankState by viewModel.listBankState.collectAsState()
-    val expandedSelectBankDropdown = rememberState { false }
+    val uiModel by viewModel.uiModel.collectAsStateWithLifecycle()
+    val listBankState by viewModel.listBankState.collectAsStateWithLifecycle()
+    val filterBankQueryString by viewModel.bankQueryString.collectAsStateWithLifecycle()
+
+    val isShowSelectBankBottomSheet = rememberState { false }
+    val selectBankBottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     val isLoading = rememberState { true }
 
@@ -99,6 +104,7 @@ fun ReportBankScreen(
                     context.showToast(
                         message = context.getString(stringR.string.reportBankAccount_successToast)
                     )
+                    isLoading.value = true
                     navigateBack()
                 }
                 .onError {
@@ -125,6 +131,20 @@ fun ReportBankScreen(
                 }
         }
     }
+
+    SelectBankBottomSheet(
+        modalSheetState = selectBankBottomSheetState,
+        isShowBottomSheet = isShowSelectBankBottomSheet.value,
+        queryString = filterBankQueryString,
+        onSelectBank = viewModel::onSelectBank,
+        onSearchBank = viewModel::onBankQueryChange,
+        bankList = listBankState.dataOrNull?.content.orEmpty(),
+        onDismiss = {
+            viewModel.onBankQueryChange("")
+            focusManager.clearFocus()
+            isShowSelectBankBottomSheet.value = false
+        }
+    )
 
     MaxSizeColumn(
         modifier = Modifier
@@ -163,74 +183,31 @@ fun ReportBankScreen(
                     horizontal = 20.dp
                 )
         ) {
-            ExposedDropdownMenuBox(
-                expanded = expandedSelectBankDropdown.value,
-                onExpandedChange = {
-                    if (uiModel.isDataPrefilled.not()) {
-                        expandedSelectBankDropdown.value = it
+            InputField(
+                label = stringResource(stringR.string.reportBankAccount_selectBankField_label),
+                value = uiModel.selectedBank.name,
+                hint = stringResource(stringR.string.reportBankAccount_selectBankField_hint),
+                onValueChange = {},
+                enabled = uiModel.isDataPrefilled.not(),
+                readOnly = true,
+                modifier = Modifier.onFocusChanged { focusState ->
+                    if (focusState.isFocused && uiModel.isDataPrefilled.not()) {
+                        isShowSelectBankBottomSheet.value = true
                     }
                 },
-            ) {
-                MaxWidthColumn {
-                    InputField(
-                        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable),
-                        label = stringResource(stringR.string.reportBankAccount_selectBankField_label),
-                        value = uiModel.selectedBank.name,
-                        hint = stringResource(stringR.string.reportBankAccount_selectBankField_hint),
-                        onValueChange = {},
-                        enabled = uiModel.isDataPrefilled.not(),
-                        readOnly = true,
-                        trailingContent = if (uiModel.isDataPrefilled.not()) {
-                            {
-                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedSelectBankDropdown.value)
-                            }
-                        } else null,
-                        leadingContent = {
-                            AsyncImage(
-                                model = uiModel.selectedBank.imageUrl,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .clip(CircleShape),
-                                contentScale = ContentScale.Crop
-                            )
-                        }
-                    )
-                }
-                ExposedDropdownMenu(
-                    expanded = expandedSelectBankDropdown.value,
-                    onDismissRequest = { expandedSelectBankDropdown.value = false },
-                    containerColor = Color.White,
-                ) {
-                    listBankState.onSuccess { listDataDomainEntity ->
-                        listDataDomainEntity.content.forEach { bankInfoDomainEntity ->
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = bankInfoDomainEntity.name,
-                                        fontSize = 16.sp,
-                                        lineHeight = 24.sp,
-                                    )
-                                },
-                                leadingIcon = {
-                                    AsyncImage(
-                                        model = bankInfoDomainEntity.imageUrl,
-                                        contentDescription = "",
-                                        modifier = Modifier
-                                            .size(30.dp)
-                                            .clip(CircleShape),
-                                        contentScale = ContentScale.Crop
-                                    )
-                                },
-                                onClick = {
-                                    viewModel.onSelectBank(bankInfoDomainEntity)
-                                    expandedSelectBankDropdown.value = false
-                                },
-                            )
-                        }
+                leadingContent = if (uiModel.selectedBank.imageUrl.isNotBlank()) {
+                    {
+                        AsyncImage(
+                            model = uiModel.selectedBank.imageUrl,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(24.dp)
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
                     }
-                }
-            }
+                } else null
+            )
 
             Spacer(Modifier.height(24.dp))
 
@@ -239,7 +216,8 @@ fun ReportBankScreen(
                 value = uiModel.accountNumber,
                 hint = stringResource(stringR.string.reportBankAccount_accountNumberField_hint),
                 onValueChange = viewModel::onAccountNumberChange,
-                enabled = uiModel.isDataPrefilled.not()
+                enabled = uiModel.isDataPrefilled.not(),
+                keyboardType = KeyboardType.NumberPassword,
             )
 
             Spacer(Modifier.height(24.dp))
@@ -261,7 +239,8 @@ fun ReportBankScreen(
                 onValueChange = viewModel::onReportReasonChange,
                 minLines = 5,
                 singleLine = false,
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(16.dp),
+                imeAction = ImeAction.Done
             )
         }
         Button(
@@ -313,16 +292,17 @@ private fun ColumnScope.InputField(
     enabled: Boolean = true,
     readOnly: Boolean = false,
     singleLine: Boolean = true,
+    keyboardType: KeyboardType = KeyboardType.Unspecified,
+    imeAction: ImeAction = ImeAction.Next,
     minLines: Int = 1,
     leadingContent: @Composable (() -> Unit)? = null,
-    trailingContent: @Composable (() -> Unit)? = null,
 ) {
     Text(
         text = buildAnnotatedString {
             append(label)
             withStyle(
                 style = SpanStyle(color = Color(0xFFE23744))
-            ){
+            ) {
                 append(" *")
             }
         },
@@ -350,7 +330,10 @@ private fun ColumnScope.InputField(
             lineHeight = 24.sp,
         ),
         leadingIcon = leadingContent,
-        trailingIcon = trailingContent,
+        keyboardOptions = KeyboardOptions(
+            keyboardType = keyboardType,
+            imeAction = imeAction,
+        ),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = Color(0xFF24A85D),
             unfocusedBorderColor = Color(0x0A000000),

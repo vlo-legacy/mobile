@@ -354,6 +354,7 @@
     <string name="reportBankAccount_reasonField_hint">Description of fraudulent behavior</string>
     <string name="reportBankAccount_submitButton">Submit</string>
     <string name="reportBankAccount_successToast">Report successfully</string>
+    <string name="reportBankAccount_selectBankBottomSheet_searchBar_hint">Filter bank</string>
     <!--    End of Report bank account-->
 
     <!--    Start Setting Screen-->
