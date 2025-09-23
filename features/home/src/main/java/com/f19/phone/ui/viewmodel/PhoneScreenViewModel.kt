@@ -21,7 +21,6 @@ import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.helpers.RecentsHelper
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.RecentCall
-import com.f19.chat.create_message.viewmodel.NewConversationHelper
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
@@ -615,9 +614,6 @@ class PhoneScreenViewModel @Inject constructor(
                     "ViewProfileScreenViewModel",
                     "Successfully got threadId: $threadId"
                 )
-                // Lưu phoneNumber để MessageViewModel có thể sử dụng cho cuộc trò chuyện mới
-                NewConversationHelper.setPhoneNumberForThread(threadId, phoneNumber)
-
                 // Gọi callback thành công
                 onSuccess(threadId)
             } else {

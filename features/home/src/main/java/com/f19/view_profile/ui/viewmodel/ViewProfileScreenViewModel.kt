@@ -23,7 +23,6 @@ import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.ViewProfileManager
-import com.f19.chat.create_message.viewmodel.NewConversationHelper
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
@@ -331,10 +330,6 @@ class ViewProfileScreenViewModel @Inject constructor(
                     "ViewProfileScreenViewModel",
                     "Successfully got threadId: $threadId"
                 )
-                // Lưu phoneNumber để MessageViewModel có thể sử dụng cho cuộc trò chuyện mới
-                NewConversationHelper.setPhoneNumberForThread(threadId, phoneNumber)
-
-                // Gọi callback thành công
                 onSuccess(threadId)
             } else {
                 android.util.Log.e(

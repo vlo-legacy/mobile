@@ -133,11 +133,11 @@ dependencies {
     implementation(project(":core:notification"))
     implementation(project(":core:network"))
     implementation(project(":features:home"))
-    implementation(project(":features:chat"))
+//    implementation(project(":features:chat"))
     implementation(project(":features:auth"))
     implementation(project(":features:general_setting"))
     implementation(project(":features:message"))
-    implementation(project(":service:message"))
+//    implementation(project(":service:message"))
     implementation(project(":service:call"))
     implementation(libs.firebase.messaging)
 }
