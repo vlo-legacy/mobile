@@ -97,6 +97,11 @@ sealed class Destination(val path: String) : BaseDestination(path) {
         val accountNumber: String
     )
 
+    @Serializable
+    data class OtpSpamScreen(
+        val expiredAt: String
+    )
+
     data object Contacts : Destination(path = "contacts"){}
     data object Account : Destination(path = "account"){}
     data object Setting : Destination(path = "setting"){}

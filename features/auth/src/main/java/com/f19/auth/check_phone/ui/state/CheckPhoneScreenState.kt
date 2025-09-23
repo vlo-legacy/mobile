@@ -5,11 +5,7 @@ import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.response.CheckPhoneData
 import com.f19.model.response.CreateFlowDomainEntity
-import com.f19.model.response.CreateFlowResponse
 import com.f19.model.response.SendOtpDomainEntity
-import com.f19.model.response.SendOtpResponse
-import com.f19.model.response.SubmitLoginDomainEntity
-import com.f19.model.response.SubmitLoginResponse
 
 data class CheckPhoneScreenState(
     val phoneNumber: String = "",
@@ -26,16 +22,17 @@ data class CheckPhoneScreenState(
     val countries: List<CountryData> = emptyList(),
     val countriesSearch: List<CountryData> = emptyList(),
     val isLoading: Boolean = false,
-    val error: String? = null,
+    val error: Boolean = false,
     val checkPhoneData: CheckPhoneData? = null,
     val isCreateFlowLogin: Boolean = false,
     val createLoginFlowResponse: CreateFlowDomainEntity? = null,
     val isCreateFlowRegistration: Boolean = false,
     val createRegistrationFlowResponse: CreateFlowDomainEntity? = null,
     val sendOtpRegister: SendOtpDomainEntity? = null,
-    val sendOtpLogin: SubmitLoginDomainEntity? = null,
+    val sendOtpLogin: SendOtpDomainEntity? = null,
     val updateRegistrationFlowRequest: UpdateRegistrationFlowRequest? = null,
     val updateLoginFlowRequest: SubmitLoginRequest? = null,
     // Root detection
     val isDeviceRooted: Boolean = false,
+    val isSpamOtp: Boolean = false,
 )

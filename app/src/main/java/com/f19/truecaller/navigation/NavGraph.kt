@@ -20,6 +20,7 @@ import com.f19.add_favorite_contact.navigation.addFavoriteContact
 import com.f19.auth.check_otp_screen.navigation.otpCheck
 import com.f19.auth.check_phone.navigation.checkPhone
 import com.f19.auth.create_name_screen.navigation.createName
+import com.f19.auth.otp_spam_screen.OtpSpamScreen
 import com.f19.auth.send_message_screen.navigation.sendMessage
 import com.f19.block_phone_vlo.navigation.blockPhoneVlo
 import com.f19.call_log_all.navigation.callLogAll
@@ -220,6 +221,15 @@ fun NavGraph(
                 bankId = args.bankId,
                 accountNumber = args.accountNumber,
                 onClickBack = navHostController::navigateUp,
+            )
+        }
+
+        composable<Destination.OtpSpamScreen> {
+            val args = it.toRoute<Destination.OtpSpamScreen>()
+
+            OtpSpamScreen(
+                expiredAt = args.expiredAt,
+                onBackPress = navHostController::navigateUp
             )
         }
     }

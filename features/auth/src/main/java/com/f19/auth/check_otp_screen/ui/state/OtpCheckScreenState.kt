@@ -1,7 +1,6 @@
 package com.f19.auth.check_otp_screen.ui.state
 
 import com.f19.model.response.SendOtpDomainEntity
-import com.f19.model.response.SubmitLoginDomainEntity
 import com.f19.model.response.VerifyOtpData
 
 data class OtpCheckScreenState(
@@ -13,5 +12,8 @@ data class OtpCheckScreenState(
     val successMessage: String? = null,     // Thông báo thành công
     val verifyOtpData: VerifyOtpData? = null,
     val checkOtpResponse: SendOtpDomainEntity? = null,
-    val checkOtpLoginResponse: SubmitLoginDomainEntity? = null
+    val checkOtpLoginResponse: SendOtpDomainEntity? = null,
+    val errorCode: Int? = null,
+    val isSuccessResponse: Boolean = false,
+    val isSpamOtp: Boolean = false,
 )
