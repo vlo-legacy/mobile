@@ -214,7 +214,10 @@ class ContactToFavouriteViewModel @Inject constructor(
 
             _uiState.update { 
                 it.copy(
-                    allContacts = allContacts,
+                    allContacts = allContacts
+                        .filter { contact ->
+                            contact.phoneNumbers.any { it.value.isNotBlank() }
+                        },
                 )
             }
         }
