@@ -673,13 +673,11 @@ fun Context.getSimInfo(): List<SIMInfo> {
         subs.map { subInfo ->
             val slot = subInfo.simSlotIndex
 
-            val subscriptionInfo = subManager.getActiveSubscriptionInfoForSimSlotIndex(slot) as SubscriptionInfo
-
             simInfos.add(
                 SIMInfo(
                     id = slot,
                     label = subInfo.displayName.toString(),
-                    phoneNumber = subManager.getPhoneNumber(subscriptionInfo.getSubscriptionId()),
+                    phoneNumber = subManager.getPhoneNumber(subInfo.subscriptionId),
                     color = subInfo.iconTint
                 )
             )

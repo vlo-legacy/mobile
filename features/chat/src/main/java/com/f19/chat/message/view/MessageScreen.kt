@@ -72,7 +72,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.filled.ArrowBack
 import com.f19.common.utils.formatDateSeparator
 import com.f19.common.utils.ShortCodeUtils
-import com.f19.common.utils.getContactNameFromPhoneNumber
 import com.f19.common.Events
 import com.f19.common.BlockedNumbersManager
 import org.greenrobot.eventbus.EventBus
@@ -83,6 +82,7 @@ import androidx.core.net.toUri
 import com.f19.common.constants.Destination
 import android.provider.Telephony
 import android.util.Log
+import com.f19.common.utils.ContactUtils.getContactNameFromPhoneNumber
 import kotlin.math.max
 
 @SuppressLint("StateFlowValueCalledInComposition")

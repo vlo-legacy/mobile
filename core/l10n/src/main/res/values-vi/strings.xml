@@ -356,4 +356,9 @@
     <string name="reportBankAccount_selectBankBottomSheet_searchBar_hint">Lọc ngân hàng</string>
     <!--    End of Report bank account-->
 
+    <!--    Start Setting Screen-->
+    <string name="settingScreen_requestDialerPermisstionCard_title">Đặt VLO làm ứng dụng gọi mặc định</string>
+    <string name="settingScreen_requestDialerPermisstionCard_subtitle">Cho phép bạn thực hiện các cuộc gọi ngay trên ứng dụng VLO.</string>
+    <string name="settingScreen_requestDialerPermisstionCard_button">Cấp quyền</string>
+    <!--    End Setting Screen-->
 </resources>
