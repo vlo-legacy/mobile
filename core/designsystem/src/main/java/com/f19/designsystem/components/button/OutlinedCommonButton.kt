@@ -10,7 +10,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton as M3OutlinedButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -52,7 +52,7 @@ fun OutlinedCommonButton(
         buttonColor.copy(alpha = 0.1f)
     }
     
-    M3OutlinedButton(
+    OutlinedButton(
         onClick = onClick,
         modifier = modifier.height(height).widthIn(min = 64.dp),
         enabled = enabled,

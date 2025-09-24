@@ -1,9 +1,9 @@
 package com.f19.auth.check_phone.ui.state
 
-import com.f19.auth.check_phone.ui.view.CountryData
 import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
 import com.f19.model.response.CheckPhoneData
+import com.f19.model.response.CountryData
 import com.f19.model.response.CreateFlowDomainEntity
 import com.f19.model.response.SendOtpDomainEntity
 

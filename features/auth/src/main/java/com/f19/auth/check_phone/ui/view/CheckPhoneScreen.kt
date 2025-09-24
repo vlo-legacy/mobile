@@ -90,6 +90,7 @@ import com.f19.l10n.R as L10nR
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
 import com.f19.common.utils.PhoneUtil.checkPhoneValid
+import com.f19.designsystem.components.sheet.CountrySheetContent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -199,12 +200,6 @@ fun CheckPhoneScreen(
         }
     }
 
-    val loader = ImageLoader.Builder(LocalContext.current)
-        .components {
-            add(SvgDecoder.Factory())
-        }
-        .build()
-
     if (state.showCountrySheet) {
         ModalBottomSheet(
             onDismissRequest = {   viewModel.onEvent(CheckPhoneScreenEvent.ToggleCountrySheet) },
@@ -214,7 +209,9 @@ fun CheckPhoneScreen(
         ) {
             CountrySheetContent(
                 countrySearchQuery = state.countrySearchQuery,
-                onSearchQueryChanged = viewModel::onEvent,
+                onSearchQueryChanged = { query ->
+                    viewModel.onEvent(CheckPhoneScreenEvent.CountrySearchChanged(query))
+                },
                 suggested = suggested,
                 filtered = filtered,
                 countrySearch = state.countriesSearch,
@@ -222,11 +219,9 @@ fun CheckPhoneScreen(
                 onCountrySelected = { data ->
                     viewModel.onEvent(CheckPhoneScreenEvent.CountrySelected(data))
                 },
-                onEvent = viewModel::onEvent,
                 onClose = {
                     viewModel.onEvent(CheckPhoneScreenEvent.ToggleCountrySheet) },
                 sheetHeight = twoThirdsHeight,
-                imageLoader = loader
             )
         }
     }
@@ -565,267 +560,6 @@ fun PhoneNumberTextField(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun CountrySheetContent(
-    selectedCountry: CountryData,
-    countrySearchQuery: String,
-//    onSearchQueryChanged: (String) -> Unit,
-    onSearchQueryChanged: (CheckPhoneScreenEvent) -> Unit,
-    countrySearch: List<CountryData>,
-    suggested: List<CountryData>,
-    filtered: List<CountryData>,
-    onEvent: (CheckPhoneScreenEvent) -> Unit,
-    onCountrySelected: (CountryData) -> Unit,
-    onClose: () -> Unit,
-    sheetHeight: Dp,
-    modifier: Modifier = Modifier,
-    imageLoader: ImageLoader,
-) {
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(sheetHeight)
-            .padding(horizontal = 20.dp)
-    ) {
-        Image(
-            painter = painterResource(R.drawable.ic_close),
-            contentDescription = "Đóng",
-            colorFilter = ColorFilter.tint(Color.Black),
-            modifier = Modifier
-                .size(12.dp)
-                .align(Alignment.End)
-                .clickable { onClose() }
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        OutlinedTextField(
-            value = countrySearchQuery,
-            onValueChange = {
-                onSearchQueryChanged(CheckPhoneScreenEvent.CountrySearchChanged(it))
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            placeholder = {
-                Text(
-                    stringResource(id = L10nR.string.check_phone_search_placeholder),
-                    color = Color(0xFF8E8E93)
-                )
-            },
-            trailingIcon = {
-                if (countrySearchQuery.isNotEmpty()) {
-                    IconButton(onClick = { onEvent(CheckPhoneScreenEvent.CountrySearchChanged("")) }) {
-                        Icon(Icons.Default.Close, contentDescription = "Xóa")
-                    }
-                }
-            },
-
-            leadingIcon = {
-                Icon(Icons.Default.Search, contentDescription = null, tint = Color(0xFF595959))
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(100.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                cursorColor = Color.Black,
-                focusedTextColor = Color.Black,
-                focusedBorderColor = Color.Transparent,
-                unfocusedBorderColor = Color.Transparent
-            )
-        )
-
-        Spacer(Modifier.height(24.dp))
-
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) {
-            if (countrySearch.isNotEmpty()) {
-                itemsIndexed(countrySearch) { index, c ->
-                    val isFirst = index == 0
-                    val isLast = index == countrySearch.lastIndex
-                    val cornerRadius = when {
-                        countrySearch.size == 1 -> RoundedCornerShape(20.dp)
-                        isFirst -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-                        isLast -> RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
-                        else -> RoundedCornerShape(0.dp)
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(cornerRadius)
-                            .background(Color.White)
-                    ) {
-                        CountryOption(
-                            imageUrl = c.imageUrl,
-                            countryName = "${c.name} (${c.code})",
-                            isSelected = c.code == selectedCountry.code,
-                            onClick = {
-                                onCountrySelected(c)
-                            },
-                            imageLoader = imageLoader
-                        )
-                    }
-                }
-            } else {
-                if (suggested.isNotEmpty()) {
-                    item {
-                        Text(
-                            stringResource(id = L10nR.string.check_phone_suggested_countries),
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                color = Color(0xFF595959)
-                            ),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-
-                    item {
-                        Spacer(Modifier.height(8.dp))
-                    }
-
-                    itemsIndexed(suggested) { index, c ->
-                        val isFirst = index == 0
-                        val isLast = index == suggested.lastIndex
-                        val cornerRadius = when {
-                            suggested.size == 1 -> RoundedCornerShape(20.dp)
-                            isFirst -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-                            isLast -> RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
-                            else -> RoundedCornerShape(0.dp)
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(cornerRadius)
-                                .background(Color.White)
-                        ) {
-                            CountryOption(
-                                imageUrl = c.imageUrl,
-                                countryName = "${c.name} (${c.code})",
-                                isSelected = c.code == selectedCountry.code,
-                                onClick = {
-                                    onCountrySelected(c)
-                                },
-                                imageLoader = imageLoader
-                            )
-                        }
-                    }
-
-                    item {
-                        Spacer(Modifier.height(24.dp))
-                    }
-                }
-
-                item {
-                    Text(
-                        stringResource(id = L10nR.string.check_phone_all_countries),
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            color = Color(0xFF595959)
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                item {
-                    Spacer(Modifier.height(8.dp))
-                }
-
-                itemsIndexed(filtered) { index, c ->
-                    val isFirst = index == 0
-                    val isLast = index == filtered.lastIndex
-                    val cornerRadius = when {
-                        filtered.size == 1 -> RoundedCornerShape(20.dp)
-                        isFirst -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-                        isLast -> RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
-                        else -> RoundedCornerShape(0.dp)
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(cornerRadius)
-                            .background(Color.White)
-                    ) {
-                        CountryOption(
-                            imageUrl = c.imageUrl,
-                            countryName = "${c.name} (${c.code})",
-                            isSelected = c.code == selectedCountry.code,
-                            onClick = {
-                                onCountrySelected(c)
-                            },
-                            imageLoader = imageLoader
-                        )
-                    }
-                }
-
-                item {
-                    Spacer(Modifier.height(48.dp))
-                }
-            }
-        }
-    }
-}
-
-
-@Composable
-fun CountryOption(
-    imageUrl: String,
-    countryName: String,
-    onClick: () -> Unit,
-    isSelected: Boolean,
-    imageLoader: ImageLoader,
-) {
-
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(vertical = 16.dp, horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(imageUrl)
-                    .crossfade(true)
-                    .build(),
-                imageLoader = imageLoader,
-                contentDescription = "Cờ của $countryName",
-                modifier = Modifier
-                    .size(width = 28.dp, height = 20.dp)
-                    .clip(RoundedCornerShape(4.dp)),
-                contentScale = ContentScale.Crop
-            )
-            Spacer(Modifier.width(12.dp))
-
-            Text(
-                text = countryName,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    color = Color(0xFF131313),
-                    textAlign = TextAlign.Start
-                ),
-                modifier = Modifier.weight(1f)
-            )
-
-            if (isSelected) {
-                Icon(
-                    painter = painterResource(id = R.drawable.check),
-                    contentDescription = "Đã chọn",
-                    modifier = Modifier.size(20.dp),
-                    tint = Color(0xFF24A85D)
-                )
-            }
-        }
-    }
-}
-
-
 @Composable
 private fun TermsAndPolicyText(
     onTermsClick: () -> Unit,
@@ -911,10 +645,3 @@ private fun TermsAndPolicyText(
         )
     )
 }
-
-data class CountryData(
-    val imageUrl: String,
-    val name: String,
-    val code: String,
-    val regionCode: String,
-)

@@ -1,24 +1,38 @@
 package com.f19.add_contact.ui.view
 
-import androidx.compose.runtime.collectAsState
-import com.f19.add_contact.ui.event.AddContactScreenEvent
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.ModalBottomSheetLayout
+import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -26,44 +40,22 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
-import com.f19.add_contact.ui.viewmodel.AddContactScreenViewModel
-import com.f19.resource.R
-import fzPoppins
-import androidx.compose.material3.Icon
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.FileProvider
-import coil.compose.AsyncImage
-import androidx.compose.ui.layout.ContentScale
-import android.Manifest
-import android.content.pm.PackageManager
-import android.widget.Toast
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.ModalBottomSheetLayout
-import androidx.compose.material.ModalBottomSheetValue
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.rememberModalBottomSheetState
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
-import com.f19.block_phone_vlo.ui.state.CountryData
-import com.f19.block_phone_vlo.ui.view.CountryOption
+import com.f19.add_contact.ui.event.AddContactScreenEvent
+import com.f19.add_contact.ui.viewmodel.AddContactScreenViewModel
 import com.f19.common.constants.NavRoute
-import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.sheet.CountrySheetContent
-import com.f19.designsystem.components.sheet.SectionInfo
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
+import com.f19.resource.R
+import fzPoppins
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
@@ -184,9 +176,9 @@ fun AddContactScreen(
             sheetBackgroundColor = Color(0xffF2F3F5),
             sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
             sheetContent = {
-                CountrySheetContent<CountryData>(
-                    selectedItem = state.selectedCountryData,
-                    searchQuery = state.countrySearchQuery,
+                CountrySheetContent(
+                    selectedCountry = state.selectedCountryData,
+                    countrySearchQuery = state.countrySearchQuery,
                     onSearchQueryChanged = { query ->
                         viewModel.handleEvent(
                             AddContactScreenEvent.CountrySearchQueryChanged(
@@ -194,30 +186,11 @@ fun AddContactScreen(
                             )
                         )
                     },
-                    searchResults = state.filteredCountries,
-                    suggestions = state.suggestedCountries,
-                    allItems = state.allCountries,
+                    countrySearch = state.filteredCountries,
+                    suggested = state.suggestedCountries,
+                    filtered = state.allCountries,
                     sheetHeight = twoThirdsHeight,
-                    closeIcon = R.drawable.ic_close,
-                    placeholder = "Tìm kiếm mã quốc gia",
-                    sections = listOf(
-                        SectionInfo(title = "Kết quả tìm kiếm") { state.filteredCountries },
-                        SectionInfo(title = "Gợi ý") { state.suggestedCountries },
-                        SectionInfo(title = "Tất cả quốc gia") { state.allCountries }
-                    ),
-                    itemContent = { country, isSelected, onClick ->
-                        CountryOption(
-                            imageUrl = country.imageUrl,
-                            countryName = "${country.name} (${country.code})",
-                            isSelected = isSelected,
-                            onClick = {
-                                viewModel.handleEvent(AddContactScreenEvent.CountrySelected(country))
-                                scope.launch { sheetState.hide() }
-                            },
-                            imageLoader = loader
-                        )
-                    },
-                    onItemSelected = { country ->
+                    onCountrySelected = { country ->
                         viewModel.handleEvent(AddContactScreenEvent.CountrySelected(country))
                         scope.launch { sheetState.hide() }
                     },
