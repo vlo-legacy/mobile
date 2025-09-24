@@ -7,11 +7,13 @@ import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.app.Activity
 import android.app.Dialog
+import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.app.role.RoleManager
 import android.content.ComponentName
 import android.content.ContentValues
 import android.content.Context
+import android.content.Context.KEYGUARD_SERVICE
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.Cursor
@@ -907,3 +909,14 @@ fun Context.getSimLabelForLastIncomingCall(): String {
     return "Unknown"
 }
 
+fun Context.isScreenLocked(): Boolean {
+    val keyguardManager = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+    return keyguardManager.isKeyguardLocked
+}
+
+fun Context.hasReadSmsPermission(): Boolean {
+    return ContextCompat.checkSelfPermission(
+        this,
+        Manifest.permission.READ_SMS
+    ) == PackageManager.PERMISSION_GRANTED
+}

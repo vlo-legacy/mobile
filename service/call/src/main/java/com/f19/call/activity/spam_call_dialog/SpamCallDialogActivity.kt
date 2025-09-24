@@ -30,6 +30,7 @@ import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.getLastCallEndTime
 import com.f19.call.extensions.getLastCallType
 import com.f19.call.extensions.guessVnCarrierByPrefix
+import com.f19.call.extensions.hasReadSmsPermission
 import com.f19.call.extensions.showToast
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallUtils
@@ -452,7 +453,17 @@ class SpamCallDialogActivity : AppCompatActivity(){
                     val smsIntent = Intent(Intent.ACTION_SENDTO).apply {
                         data = "sms:$phoneNumber".toUri()
                     }
-                    startActivity(smsIntent)
+                    if(hasReadSmsPermission()){
+                        val messageIntent = Intent().apply {
+                            setClassName("com.f19.truecaller", "com.f19.truecaller.MainActivity")
+                            action = Intent.ACTION_SENDTO
+                            data = Uri.parse("smsto:$phoneNumber")
+                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(messageIntent)
+                    }else{
+                        startActivity(smsIntent)
+                    }
                     finish() // Đóng dialog sau khi mở tin nhắn
                 } catch (e: Exception) {
                     // Fallback: mở ứng dụng tin nhắn mặc định

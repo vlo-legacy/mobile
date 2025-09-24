@@ -17,7 +17,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
-import android.telecom.Call
 import android.util.Log
 import android.util.Rational
 import android.view.WindowManager
@@ -28,7 +27,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.core.content.ContextCompat
 import androidx.compose.ui.Modifier
-import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
@@ -550,7 +548,7 @@ class CallActivity : ComponentActivity() {
             val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
             proximityWakeLock = powerManager.newWakeLock(
                 PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK,
-                "org.fossify.phone:wake_lock"
+                "org.f19.truecaller:full_wake_lock"
             )
             proximityWakeLock!!.acquire(60 * 60 * 1000L)
         }
@@ -564,7 +562,6 @@ class CallActivity : ComponentActivity() {
 
     @SuppressLint("NewApi")
     private fun addLockScreenFlags() {
-        // Luôn hiển thị trên lock screen và bật màn hình
         if (isOreoMr1Plus()) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -577,36 +574,17 @@ class CallActivity : ComponentActivity() {
             )
         }
 
-        // Dismiss keyguard nếu có thể
         if (isOreoPlus()) {
-            try {
-                (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).requestDismissKeyguard(
-                    this,
-                    null
-                )
-            } catch (e: Exception) {
-                // Ignore nếu không thể dismiss keyguard
-            }
+            (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).requestDismissKeyguard(this, null)
         } else {
             window.addFlags(WindowManager.LayoutParams.FLAG_DISMISS_KEYGUARD)
         }
 
-        // Thêm flags để đảm bảo full screen
-        window.addFlags(
-            WindowManager.LayoutParams.FLAG_FULLSCREEN
-                    or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
-        )
-
-        // Bật màn hình và giữ sáng
         try {
             val powerManager = getSystemService(POWER_SERVICE) as PowerManager
-            screenOnWakeLock = powerManager.newWakeLock(
-                PowerManager.FULL_WAKE_LOCK,
-                "org.f19.truecaller:full_wake_lock"
-            )
+            screenOnWakeLock = powerManager.newWakeLock(PowerManager.FULL_WAKE_LOCK, "org.fossify.phone:full_wake_lock")
             screenOnWakeLock!!.acquire(5 * 1000L)
         } catch (e: Exception) {
-            // Ignore nếu không thể acquire wake lock
         }
     }
 }

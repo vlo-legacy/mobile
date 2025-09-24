@@ -1,7 +1,10 @@
 package com.f19.call.activity.call.viewmodel
 
+import android.app.KeyguardManager
 import android.content.Context
+import android.content.Context.KEYGUARD_SERVICE
 import android.content.Intent
+import android.net.Uri
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.util.Log
@@ -14,7 +17,9 @@ import com.f19.call.extensions.audioManager
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getCallDuration
 import com.f19.call.extensions.getStateCompat
+import com.f19.call.extensions.hasReadSmsPermission
 import com.f19.call.extensions.isPhoneInContacts
+import com.f19.call.extensions.isScreenLocked
 import com.f19.call.extensions.showToast
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.BlockedContactManager
@@ -157,7 +162,12 @@ class CallViewModel @Inject constructor(
 //        _state.value = _state.value.copy(callState = callState)
         _state.update { it.copy(callState = callState) }
 
-//        updateCallAudioState(CallManager.getCallAudioRoute())
+        if (callState == CallState.DISCONNECTED&&context.isScreenLocked()) {
+            viewModelScope.launch {
+                _eventFinishCall.emit(Unit)
+            }
+        }
+
     }
 
     fun closeCallScreen(){
@@ -432,7 +442,17 @@ class CallViewModel @Inject constructor(
             }
             
             if (_state.value.isLogin) {
-                context.startActivity(smsIntent)
+                if(context.hasReadSmsPermission()){
+                    val messageIntent = Intent().apply {
+                        setClassName(context, "com.f19.truecaller.MainActivity")
+                        setAction(Intent.ACTION_SENDTO)
+                        setData(Uri.parse("smsto:$phoneNumber"))
+                        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    context.startActivity(messageIntent)
+                }else{
+                    context.startActivity(smsIntent)
+                }
             } else {
                 context.showToast(
                     message = "Vui lòng đăng nhập để sử dụng tính năng"
