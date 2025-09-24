@@ -257,7 +257,8 @@ class CheckPhoneViewModel @Inject constructor(
                         selectedCountryData = event.selectedCountry,
                         showCountrySheet = false,
                         countrySearchQuery = "",
-                        countriesSearch = emptyList()
+                        countriesSearch = emptyList(),
+
                     )
                 }
             }
