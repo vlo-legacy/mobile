@@ -366,6 +366,7 @@ class GeneralSettingViewModel @Inject constructor(
         context.blockBySerialDB.deleteAll()
         context.blockByCountryDB.deleteAll()
         context.contactVloBlockDB.deleteAll()
+        context.userSettingVlo.deleteUserSetting()
         context.baseConfig.isBlockForeignNumbersVlo=false
         context.baseConfig.isBlockUnknownNumbersVlo=false
         context.baseConfig.blockStatusVlo=null

@@ -24,9 +24,7 @@ fun SessionExpiredHandler(
 
     LaunchedEffect(Unit) {
         lifecycleOwner.safeCollectFlow(mainViewModel.tokenExpiredFlow) {
-            navHostController.navigate(NavRoute.AuthRoute.route) {
-                popUpTo(0) { inclusive = true }
-            }
+            mainViewModel.forceLogout()
             showSessionExpiredDialog.value = true
         }
     }
