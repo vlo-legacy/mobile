@@ -17,6 +17,10 @@
     <string name="mn_home">Home</string>
     <string name="mn_favorite">Favorite</string>
     <string name="mn_profile">Profile</string>
+    <string name="sessionExpiredDialog_title">Session Expired</string>
+    <string name="sessionExpiredDialog_message">Please log in again.</string>
+    <string name="sessionExpiredDialog_confirmButton">OK</string>
+
     <!-- End - Home Menu -->
 
     <!-- Begin - Profile Menu -->

@@ -7,15 +7,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.navigation.NavHostController
-import com.f19.common.constants.NavRoute
 import com.f19.common.extensions.safeCollectFlow
+import com.f19.l10n.R
 import com.f19.truecaller.viewmodel.MainViewModel
 
 @Composable
 fun SessionExpiredHandler(
-    navHostController: NavHostController,
     mainViewModel: MainViewModel,
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -32,13 +31,13 @@ fun SessionExpiredHandler(
     if (showSessionExpiredDialog.value) {
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("Phiên đăng nhập hết hạn") },
-            text = { Text("Vui lòng đăng nhập lại.") },
+            title = { Text(stringResource(id = R.string.sessionExpiredDialog_title)) },
+            text = { Text(stringResource(id = R.string.sessionExpiredDialog_message)) },
             confirmButton = {
                 TextButton(onClick = {
                     showSessionExpiredDialog.value = false
                 }) {
-                    Text("OK")
+                    Text(stringResource(id = R.string.sessionExpiredDialog_confirmButton))
                 }
             }
         )
