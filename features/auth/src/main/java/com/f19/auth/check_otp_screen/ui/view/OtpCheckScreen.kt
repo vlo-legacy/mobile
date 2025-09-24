@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -288,6 +289,9 @@ fun OtpCheckScreen(
                                     textAlign = TextAlign.Center
                                 )
                             )
+
+                            Spacer(modifier = Modifier.width(4.dp))
+
                             Text(
                                 text = " ${formatTimeFromSeconds(resendTimer)}",
                                 style = TextStyle(
@@ -312,6 +316,8 @@ fun OtpCheckScreen(
                                 textAlign = TextAlign.Center
                             )
                         )
+
+                        Spacer(modifier = Modifier.width(4.dp))
 
                         Text(
                             text = stringResource(id = L10nR.string.otpCheckScreen_resendOtpButton),

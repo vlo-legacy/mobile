@@ -3,12 +3,18 @@ package com.f19.truecaller.viewmodel
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import androidx.core.content.edit
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.blockByCountryDB
+import com.f19.call.extensions.blockBySerialDB
+import com.f19.call.extensions.contactVloBlockDB
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.user.impl.CheckTokenUseCase
+import com.f19.local.key.AppKey
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.AppConfig
 import com.f19.model.common.onError
@@ -122,17 +128,28 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    private fun forceLogout() {
+    fun forceLogout() {
         viewModelScope.launch {
             try {
                 userSettingRepository.clearSessionToken()
                 _hasToken.value = false
                 _authState.value = AuthState.UNAUTHENTICATED
                 _shouldLogout.value = true
+                clearCache()
             } catch (e: Exception) {
                 // Log error
             }
         }
+    }
+    private suspend fun clearCache(){
+        context.blockBySerialDB.deleteAll()
+        context.blockByCountryDB.deleteAll()
+        context.contactVloBlockDB.deleteAll()
+        context.baseConfig.isBlockForeignNumbersVlo=false
+        context.baseConfig.isBlockUnknownNumbersVlo=false
+        context.baseConfig.blockStatusVlo=null
+        val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
+        prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, false) }
     }
 
     // Method để reset logout flag sau khi đã navigate

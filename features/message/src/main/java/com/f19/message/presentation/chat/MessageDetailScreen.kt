@@ -796,7 +796,15 @@ private fun MessageBubble(
     MaxWidthColumn(horizontalAlignment = Alignment.End) {
         MaxWidthRow(
             horizontalArrangement = if (isFromUser) Arrangement.End else Arrangement.Start,
-            verticalAlignment = Alignment.Top
+            verticalAlignment = Alignment.Top,
+            modifier = Modifier
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onLongClick()
+                    }
+                )
         ) {
             if (isSelectionMode && !isFromUser) {
                 Icon(
@@ -828,13 +836,6 @@ private fun MessageBubble(
                     .weight(weight = 1f, fill = false)
                     .then(backgroundModifier)
                     .clip(bubbleShape)
-                    .combinedClickable(
-                        onClick = onClick,
-                        onLongClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onLongClick()
-                        }
-                    )
                     .padding(10.dp)
             ) {
                 val inlineContentSimIconId = remember { "inlineContentSimIcon" }
