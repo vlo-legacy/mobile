@@ -1,10 +1,15 @@
 package com.f19.general_setting.list_block.ui.viewmodel
 
+import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.model.Events
 import com.f19.domain.usecase.call.impl.DeleteBlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.impl.DeleteBlockCountriesUseCase
+import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
+import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.general_setting.list_block.ui.event.ListBlockEvent
 import com.f19.general_setting.list_block.ui.state.ListBlockState
@@ -17,6 +22,7 @@ import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.response.BlockedContactToDB
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -26,15 +32,25 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ListBlockViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val contactVloBlockRepository: ContactVloBlockRepository,
     private val blockBySerialRepository: BlockBySerialLocalRepository,
     private val blockByCountryRepository: BlockByCountryLocalRepository,
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
     private val deleteBlockCountriesUseCase: DeleteBlockCountriesUseCase,
     private val deleteBlockBySerialPhoneNumberUseCase: DeleteBlockBySerialPhoneNumberUseCase,
+    private val getBlockedCountriesUseCase: GetBlockedCountriesUseCase,
+    private val getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ListBlockState())
     val state = _state.asStateFlow()
+
+    private val blockedContactManager = BlockedContactManager(
+        context,
+        getBlockedContactsUseCase,
+        getBlockedCountriesUseCase,
+        getBlockedSerialPhoneNumbersUseCase
+    )
 
     init {
         loadAllData()
@@ -46,21 +62,21 @@ class ListBlockViewModel @Inject constructor(
                 _state.update { it.copy(successMessage = "Chuyển đến chặn theo nhóm số") }
             }
 
-            is ListBlockEvent.LoadAllData -> {
-                loadAllData()
-            }
+//            is ListBlockEvent.LoadAllData -> {
+//                loadAllData()
+//            }
 
-            is ListBlockEvent.LoadBlockedContacts -> {
-                loadBlockedContacts()
-            }
-
-            is ListBlockEvent.LoadBlockedSerials -> {
-                loadBlockedSerials()
-            }
-
-            is ListBlockEvent.LoadBlockedCountries -> {
-                loadBlockedCountries()
-            }
+//            is ListBlockEvent.LoadBlockedContacts -> {
+//                loadBlockedContacts()
+//            }
+//
+//            is ListBlockEvent.LoadBlockedSerials -> {
+//                loadBlockedSerials()
+//            }
+//
+//            is ListBlockEvent.LoadBlockedCountries -> {
+//                loadBlockedCountries()
+//            }
 
             is ListBlockEvent.TabChanged -> {
                 _state.update { it.copy(selectedTab = event.tab) }
@@ -125,90 +141,105 @@ class ListBlockViewModel @Inject constructor(
     }
 
     private fun loadAllData() {
-        viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
-            try {
-                loadBlockedContacts()
-                loadBlockedSerials()
-                loadBlockedCountries()
-                _state.update { it.copy(isLoading = false) }
-            } catch (e: Exception) {
+        fetchBlockedContactsVlo()
+        setupBlockedContactsObserver()
+        setupBlockedCountriesObserver()
+        setupBlockedSerialPhoneNumbersObserver()
+    }
+
+
+    private fun setupBlockedContactsObserver() {
+        blockedContactManager.setupBlockedContactsObserver(
+            coroutineScope = viewModelScope,
+            onContactsChanged = { contacts ->
                 _state.update {
                     it.copy(
-                        isLoading = false,
-                        error = "Lỗi khi tải dữ liệu: ${e.message}"
+                        blockedContacts = contacts,
                     )
                 }
+            },
+            onError = { e ->
+                Log.e("setupBlockedContactsObserver", "Error observing blocked contacts", e)
             }
-        }
+        )
     }
 
-    private fun loadBlockedContacts() {
-        viewModelScope.launch {
-            try {
-                contactVloBlockRepository.getAllContacts().collect { contacts ->
-                    val contactList = contacts ?: emptyList()
-                    _state.update { it.copy(blockedContacts = contactList) }
-                }
-            } catch (e: Exception) {
-                _state.update {
-                    it.copy(error = "Lỗi khi tải danh sách số bị chặn: ${e.message}")
-                }
+    private fun setupBlockedCountriesObserver(){
+        blockedContactManager.setupBlockedCountriesObserver(
+            coroutineScope = viewModelScope,
+            onCountriesChanged = {countries ->
+                _state.update { it.copy(blockedCountries = countries) }
+            },
+            onError = { e ->
+                Log.e("setupBlockedContactsObserver", "Error observing blocked contacts", e)
             }
-        }
+        )
     }
 
-    private fun loadBlockedSerials() {
-        viewModelScope.launch {
-            try {
-                blockBySerialRepository.getAllSerials().collect { serials ->
-                    val serialList = serials ?: emptyList()
-                    _state.update { it.copy(blockedSerials = serialList) }
-                }
-            } catch (e: Exception) {
-                _state.update {
-                    it.copy(error = "Lỗi khi tải danh sách seri bị chặn: ${e.message}")
-                }
+    private fun setupBlockedSerialPhoneNumbersObserver(){
+        blockedContactManager.setupBlockedSerialPhoneNumbersObserver(
+            coroutineScope = viewModelScope,
+            onSerialPhoneNumbersChanged = {serials ->
+                _state.update { it.copy(blockedSerials = serials) }
+            },
+            onError = { e ->
+                Log.e("setupBlockedContactsObserver", "Error observing blocked contacts", e)
             }
-        }
+        )
     }
 
-    private fun loadBlockedCountries() {
-        viewModelScope.launch {
-            try {
-                blockByCountryRepository.getAllCountries().collect { countries ->
-                    val countryList = countries ?: emptyList()
-                    _state.update { it.copy(blockedCountries = countryList) }
-                }
-            } catch (e: Exception) {
-                _state.update {
-                    it.copy(error = "Lỗi khi tải danh sách quốc gia bị chặn: ${e.message}")
-                }
-            }
-        }
+    fun fetchBlockedContactsVlo() {
+
+        blockedContactManager.fetchBlockedContacts(
+            coroutineScope = viewModelScope,
+            onLoading = {
+                _state.update { it.copy(isLoading = true) }
+            },
+            onSuccess = {
+                _state.update { it.copy(isLoading = false) }
+            },
+            onError = { e ->
+                Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo", e)
+                _state.update { it.copy(isLoading = false) }
+            })
     }
 
 
     private fun deleteBlockedContact(contact: BlockedContactToDB) {
-        viewModelScope.launch {
-            _state.update { it.copy(isLoading = true) }
+//        viewModelScope.launch {
+//            _state.update { it.copy(isLoading = true) }
+//
+//            // Gọi API để xóa số khỏi danh sách chặn
+//            getBlockedContactsUseCase.removeBlockedContact(contact.primaryPhone.toString())
+//                .onSuccess {
+//                    _state.update { it.copy(isLoading = false) }
+//                    EventBus.getDefault().post(Events.RefreshBlockedContacts)
+//                    clearSelectedStates()
+//                }
+//                .onError { exception ->
+//                    _state.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            error = exception.message ?: "Lỗi khi xóa số khỏi danh sách chặn"
+//                        )
+//                    }
+//                }
+//        }
 
-            // Gọi API để xóa số khỏi danh sách chặn
-            getBlockedContactsUseCase.removeBlockedContact(contact.primaryPhone.toString())
-                .onSuccess {
-                    _state.update { it.copy(isLoading = false) }
-                    EventBus.getDefault().post(Events.RefreshBlockedContacts)
-                    clearSelectedStates()
-                }
-                .onError { exception ->
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            error = exception.message ?: "Lỗi khi xóa số khỏi danh sách chặn"
-                        )
-                    }
-                }
-        }
+        blockedContactManager.removeBlockedContact(
+            phone = contact.primaryPhone,
+            coroutineScope = viewModelScope,
+            onLoading = {
+                _state.update { it.copy(isLoading = true) }
+            },
+            onSuccess = {
+                _state.update { it.copy(isLoading = false,) }
+            },
+            onError = { e ->
+                Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo")
+                _state.update { it.copy(isLoading = false) }
+            }
+        )
     }
 
     private fun deleteBlockedSerial(serial: BlockBySerialEntity) {
@@ -226,8 +257,6 @@ class ListBlockViewModel @Inject constructor(
                                 successMessage = "Đã xóa seri ${serial.blockValue} khỏi danh sách chặn"
                             )
                         }
-                        // Reload data
-                        loadBlockedSerials()
                         // Clear selected states sau khi xóa thành công
                         clearSelectedStates()
                     }
@@ -265,8 +294,6 @@ class ListBlockViewModel @Inject constructor(
                                 successMessage = "Đã xóa quốc gia ${country.countryName} khỏi danh sách chặn"
                             )
                         }
-                        // Reload data
-                        loadBlockedCountries()
                         // Clear selected states sau khi xóa thành công
                         clearSelectedStates()
                     }

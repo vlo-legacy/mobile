@@ -9,6 +9,7 @@ import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.hasContactsPermissions
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
+import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.RecentsHelper
@@ -18,6 +19,8 @@ import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.RecentCall
 import com.f19.contacts.ui.state.ContactsScreenState
 import com.f19.contacts.ui.state.Seg
+import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
+import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.local.repository.ProfileLocalRepository
 import com.f19.model.common.onError
@@ -42,6 +45,8 @@ class ContactsScreenViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
     private val profileLocalRepository: ProfileLocalRepository,
+    private val getBlockedCountriesUseCase: GetBlockedCountriesUseCase,
+    private val getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ContactsScreenState())
@@ -58,6 +63,13 @@ class ContactsScreenViewModel @Inject constructor(
     val contactProfileMap = _contactProfileMap.asStateFlow()
 
     val sectionMap = mutableMapOf<Char, Int>()
+
+    private val blockedContactManager = BlockedContactManager(
+        context,
+        getBlockedContactsUseCase,
+        getBlockedCountriesUseCase,
+        getBlockedSerialPhoneNumbersUseCase
+    )
 
     init {
         if(hasContactsPermissions()){
@@ -84,21 +96,21 @@ class ContactsScreenViewModel @Inject constructor(
      * UI sẽ tự động cập nhật khi database thay đổi
      */
     private fun setupBlockedContactsObserver() {
-        viewModelScope.launch {
-            try {
-                // Lấy Flow từ database để lắng nghe thay đổi
-                getBlockedContactsUseCase.getBlockedContactsFlow().collectLatest { contacts ->
-                    _uiState.update {
-                        it.copy(
-                            blockContactsVlo = contacts ?: emptyList(),
-                            filteredBlockContacts = contacts ?: emptyList(), // Khởi tạo filteredBlockContacts
-                            isLoading = false
-                        ) 
-                    }
+        blockedContactManager.setupBlockedContactsObserver(
+            coroutineScope = viewModelScope,
+            onContactsChanged = { contacts ->
+                _uiState.update {
+                    it.copy(
+                        blockContactsVlo = contacts,
+                        filteredBlockContacts = contacts ?: emptyList(),
+                        isLoading = false
+                    )
                 }
-            } catch (e: Exception) {
+            },
+            onError = { e ->
+                Log.e("setupBlockedContactsObserver", "Error observing blocked contacts", e)
             }
-        }
+        )
     }
 
     fun getContacts(){
@@ -149,35 +161,48 @@ class ContactsScreenViewModel @Inject constructor(
     }
 
      fun fetchBlockedContactsVlo() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            
-            try {
-                val localContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
-                
-                if (localContacts.isEmpty()) {
-                    loadBlockedContactsFromAPIAndSaveToDB()
-                } else {
-                    _uiState.update { it.copy(isLoading = false) }
-                }
-            } catch (e: Exception) {
-                _uiState.update { it.copy(isLoading = false) }
-            }
-        }
+//        viewModelScope.launch {
+//            _uiState.update { it.copy(isLoading = true) }
+//
+//            try {
+//                val localContacts = getBlockedContactsUseCase.getBlockedContacts().getOrNull() ?: emptyList()
+//
+//                if (localContacts.isEmpty()) {
+//                    loadBlockedContactsFromAPIAndSaveToDB()
+//                } else {
+//                    _uiState.update { it.copy(isLoading = false) }
+//                }
+//            } catch (e: Exception) {
+//                _uiState.update { it.copy(isLoading = false) }
+//            }
+//        }
+
+         blockedContactManager.fetchBlockedContacts(
+             coroutineScope = viewModelScope,
+             onLoading = {
+                 _uiState.update { it.copy(isLoading = true) }
+             },
+             onSuccess = {
+                 _uiState.update { it.copy(isLoading = false) }
+             },
+             onError = { e ->
+                 Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo", e)
+                 _uiState.update { it.copy(isLoading = false) }
+             })
     }
 
-    private suspend fun loadBlockedContactsFromAPIAndSaveToDB() {
-        try {
-            getBlockedContactsUseCase.execute().onSuccess { response ->
-                // Dữ liệu sẽ được cập nhật tự động qua Flow observer sau khi lưu vào DB
-                _uiState.update { it.copy(isLoading = false) }
-            }.onError { ex ->
-                _uiState.update { it.copy(isLoading = false) }
-            }
-        } catch (e: Exception) {
-            _uiState.update { it.copy(isLoading = false) }
-        }
-    }
+//    private suspend fun loadBlockedContactsFromAPIAndSaveToDB() {
+//        try {
+//            getBlockedContactsUseCase.execute().onSuccess { response ->
+//                // Dữ liệu sẽ được cập nhật tự động qua Flow observer sau khi lưu vào DB
+//                _uiState.update { it.copy(isLoading = false) }
+//            }.onError { ex ->
+//                _uiState.update { it.copy(isLoading = false) }
+//            }
+//        } catch (e: Exception) {
+//            _uiState.update { it.copy(isLoading = false) }
+//        }
+//    }
 
     private fun buildSectionMap() {
         sectionMap.clear()
@@ -230,24 +255,38 @@ class ContactsScreenViewModel @Inject constructor(
     }
 
     fun removeBlockedContact(phone: String) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-
-            try {
-                getBlockedContactsUseCase.removeBlockedContact(phone).onSuccess { response ->
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            unblockSuccess = !it.unblockSuccess  // Trigger UI update
-                        )
-                    }
-                }.onError { ex ->
-                    _uiState.update { it.copy(isLoading = false) }
-                }
-            } catch (e: Exception) {
+        blockedContactManager.removeBlockedContact(
+            phone = phone,
+            coroutineScope = viewModelScope,
+            onLoading = {
+                _uiState.update { it.copy(isLoading = true) }
+            },
+            onSuccess = {
+                _uiState.update { it.copy(isLoading = false, unblockSuccess = !it.unblockSuccess) }
+            },
+            onError = { e ->
+                Log.e("fetchBlockedContactsVlo", "Error in fetchBlockedContactsVlo")
                 _uiState.update { it.copy(isLoading = false) }
             }
-        }
+        )
+//        viewModelScope.launch {
+//            _uiState.update { it.copy(isLoading = true) }
+//
+//            try {
+//                getBlockedContactsUseCase.removeBlockedContact(phone).onSuccess { response ->
+//                    _uiState.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            unblockSuccess = !it.unblockSuccess  // Trigger UI update
+//                        )
+//                    }
+//                }.onError { ex ->
+//                    _uiState.update { it.copy(isLoading = false) }
+//                }
+//            } catch (e: Exception) {
+//                _uiState.update { it.copy(isLoading = false) }
+//            }
+//        }
     }
 
     /**
@@ -311,32 +350,52 @@ class ContactsScreenViewModel @Inject constructor(
         email: String? = null,
         note: String? = null,
     ) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
+//        viewModelScope.launch {
+//            _uiState.update { it.copy(isLoading = true) }
+//
+//            try {
+//                val request = CreateBlockContactRequest(
+//                    primaryPhone = phone?.toStandardPhoneNumber(),
+//                    fileAs = name,
+//                )
+//
+//                getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
+//                    // UI sẽ tự động cập nhật qua Flow observer
+//                    _uiState.update {
+//                        it.copy(
+//                            isLoading = false,
+//                            blockSuccess = !it.blockSuccess  // Trigger UI update
+//                        )
+//                    }
+//                }.onError { ex ->
+//                    Log.e("createBlockedContact", "Failed to create blocked contact", ex)
+//                    _uiState.update { it.copy(isLoading = false) }
+//                }
+//            } catch (e: Exception) {
+//                Log.e("createBlockedContact", "Exception creating blocked contact", e)
+//                _uiState.update { it.copy(isLoading = false) }
+//            }
+//        }
 
-            try {
-                val request = CreateBlockContactRequest(
-                    primaryPhone = phone?.toStandardPhoneNumber(),
-                    fileAs = name,
-                )
-
-                getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
-                    // UI sẽ tự động cập nhật qua Flow observer
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            blockSuccess = !it.blockSuccess  // Trigger UI update
-                        )
-                    }
-                }.onError { ex ->
-                    Log.e("createBlockedContact", "Failed to create blocked contact", ex)
-                    _uiState.update { it.copy(isLoading = false) }
+        blockedContactManager.createBlockedContactFromPhone(
+            phone = phone.toString(),
+            name = name.toString(),
+            coroutineScope = viewModelScope,
+            onLoading = {
+                _uiState.update { it.copy(isLoading = true) }
+            },
+            onSuccess = {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        blockSuccess = !it.blockSuccess  // Trigger UI update
+                    )
                 }
-            } catch (e: Exception) {
-                Log.e("createBlockedContact", "Exception creating blocked contact", e)
+            },
+            onError = { e ->
                 _uiState.update { it.copy(isLoading = false) }
             }
-        }
+        )
     }
 
     /**

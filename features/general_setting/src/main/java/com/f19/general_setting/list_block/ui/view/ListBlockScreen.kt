@@ -215,72 +215,61 @@ fun ListBlockScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Loading indicator
-            if (state.isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(color = Color(0xFF24A85D))
-                }
-            } else {
-                // Danh sách số bị chặn
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    if (currentList.isEmpty()) {
-                        item {
-                            Spacer(modifier = Modifier.height(60.dp))
-                            Image(
-                                painter = painterResource(id = R.drawable.empty_log_call_list),
-                                contentDescription = null,
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (currentList.isEmpty()) {
+                    item {
+                        Spacer(modifier = Modifier.height(60.dp))
+                        Image(
+                            painter = painterResource(id = R.drawable.empty_log_call_list),
+                            contentDescription = null,
+                        )
+                        Spacer(modifier = Modifier.height(40.dp))
+                        Text(
+                            text = "Bạn chưa chặn gì",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp),
+                            style = TextStyle(
+                                fontSize = 18.75.sp,
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(600),
+                                color = Color(0xFF4A4A4A),
+                                textAlign = TextAlign.Center,
                             )
-                            Spacer(modifier = Modifier.height(40.dp))
-                            Text(
-                                text = "Bạn chưa chặn gì",
+                        )
+                    }
+                } else {
+                    items(currentList) { number ->
+                        BlockedNumberItem(
+                            number = number,
+                            onClick = {
+                                when (number.entity) {
+                                    is BlockedContactToDB -> {
+                                        viewModel.onEvent(ListBlockEvent.SelectBlockedContact(number.entity))
+                                    }
+                                    is BlockBySerialEntity -> {
+                                        viewModel.onEvent(ListBlockEvent.SelectBlockedSerial(number.entity))
+                                    }
+                                    is BlockByCountryEntity -> {
+                                        viewModel.onEvent(ListBlockEvent.SelectBlockedCountry(number.entity))
+                                    }
+                                    else -> {}
+                                }
+                                showUnBlocDialog = true
+                            },
+                        )
+                        if (number != currentList.last()) {
+                            Divider(
+                                color = Color(0xFFF5F5F5),
+                                thickness = 1.dp,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 24.dp),
-                                style = TextStyle(
-                                    fontSize = 18.75.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(600),
-                                    color = Color(0xFF4A4A4A),
-                                    textAlign = TextAlign.Center,
-                                )
                             )
-                        }
-                    } else {
-                        items(currentList) { number ->
-                            BlockedNumberItem(
-                                number = number,
-                                onClick = {
-                                    when (number.entity) {
-                                        is BlockedContactToDB -> {
-                                            viewModel.onEvent(ListBlockEvent.SelectBlockedContact(number.entity))
-                                        }
-                                        is BlockBySerialEntity -> {
-                                            viewModel.onEvent(ListBlockEvent.SelectBlockedSerial(number.entity))
-                                        }
-                                        is BlockByCountryEntity -> {
-                                            viewModel.onEvent(ListBlockEvent.SelectBlockedCountry(number.entity))
-                                        }
-                                        else -> {}
-                                    }
-                                    showUnBlocDialog = true
-                                },
-                            )
-                            if (number != currentList.last()) {
-                                Divider(
-                                    color = Color(0xFFF5F5F5),
-                                    thickness = 1.dp,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                )
-                            }
                         }
                     }
                 }

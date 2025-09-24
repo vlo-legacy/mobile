@@ -48,6 +48,7 @@ fun String.phoneNumberStandardization(phone: String, countryIso: String = "VN"):
 /**
  * Tối ưu: Chuyển số điện thoại thành format chuẩn quốc tế: mã quốc gia + số (vd: 84977470374, 1234567890)
  * Tự động detect country code từ số điện thoại, fallback về VN nếu không detect được
+ * Xử lý cả số ngắn không đủ chiều dài
  * 
  * @return Số điện thoại đã chuẩn hóa dạng mã quốc gia + số (không có dấu + ở đầu)
  * 
@@ -56,6 +57,9 @@ fun String.phoneNumberStandardization(phone: String, countryIso: String = "VN"):
  * - "+84 977 470 374".toStandardPhoneNumber() -> "84977470374" (detect từ +84)
  * - "+1-555-1234".toStandardPhoneNumber() -> "15551234" (detect từ +1)
  * - "+81-90-1234-5678".toStandardPhoneNumber() -> "819012345678" (detect từ +81)
+ * - "0987".toStandardPhoneNumber() -> "84987" (số ngắn VN)
+ * - "84987".toStandardPhoneNumber() -> "84987" (số ngắn có mã VN)
+ * - "987".toStandardPhoneNumber() -> "84987" (số ngắn không có mã)
  */
 private val phoneUtilInstance = PhoneNumberUtil.getInstance()
 
@@ -64,31 +68,58 @@ fun String.toStandardPhoneNumber(): String {
     if (this.isBlank()) return this
     
     return try {
-        // Fast path: Nếu đã là số chuẩn (chỉ digits và có độ dài hợp lệ)
         val digitsOnly = this.replace(Regex("[^0-9]"), "")
-        if (digitsOnly.length >= 10 && digitsOnly.length <= 15) {
-            // Kiểm tra nếu đã có country code
-            when {
-                digitsOnly.length == 10 && !digitsOnly.startsWith("0") -> return "1$digitsOnly" // US 10-digit
-                digitsOnly.length == 11 && digitsOnly.startsWith("1") -> return digitsOnly // US/Canada
-                digitsOnly.length >= 11 && digitsOnly.startsWith("7") -> return digitsOnly // Russia
-                digitsOnly.length >= 12 && digitsOnly.startsWith("44") -> return digitsOnly // UK
-                digitsOnly.length >= 12 && digitsOnly.startsWith("49") -> return digitsOnly // Germany  
-                digitsOnly.length >= 12 && digitsOnly.startsWith("33") -> return digitsOnly // France
-                digitsOnly.length >= 11 && digitsOnly.startsWith("81") -> return digitsOnly // Japan
-                digitsOnly.length >= 11 && digitsOnly.startsWith("82") -> return digitsOnly // South Korea
-                digitsOnly.length >= 11 && digitsOnly.startsWith("86") -> return digitsOnly // China
-                digitsOnly.length >= 12 && digitsOnly.startsWith("91") -> return digitsOnly // India
-                digitsOnly.length >= 11 && digitsOnly.startsWith("84") -> return digitsOnly // Vietnam
-                digitsOnly.length >= 10 && digitsOnly.startsWith("65") -> return digitsOnly // Singapore
-                digitsOnly.length >= 11 && digitsOnly.startsWith("60") -> return digitsOnly // Malaysia
-                digitsOnly.length >= 11 && digitsOnly.startsWith("66") -> return digitsOnly // Thailand
-                digitsOnly.length >= 11 && digitsOnly.startsWith("62") -> return digitsOnly // Indonesia
-                digitsOnly.length >= 11 && digitsOnly.startsWith("63") -> return digitsOnly // Philippines
+        
+        // Xử lý số ngắn (không đủ chiều dài)
+        if (digitsOnly.length < 10) {
+            return when {
+                // Số đã có mã VN 84 ở đầu (vd: 84987 -> 84987)
+                digitsOnly.startsWith("84") && digitsOnly.length >= 3 -> digitsOnly
+                // Số bắt đầu bằng 0 (vd: 0987 -> 84987)
+                digitsOnly.startsWith("0") && digitsOnly.length >= 2 -> "84${digitsOnly.substring(1)}"
+                // Số không bắt đầu bằng 0 hoặc 84 (vd: 987 -> 84987)
+                else -> "84$digitsOnly"
             }
         }
         
-        
+        // Fast path: Nếu đã là số chuẩn (chỉ digits và có độ dài hợp lệ)
+        if (digitsOnly.length >= 10 && digitsOnly.length <= 15) {
+            // Kiểm tra nếu đã có country code - sửa logic để chính xác hơn
+            when {
+                // US 10-digit không có country code
+                digitsOnly.length == 10 && !digitsOnly.startsWith("0") -> return "1$digitsOnly"
+                // US/Canada với country code 1
+                digitsOnly.length == 11 && digitsOnly.startsWith("1") -> return digitsOnly
+                // Russia với country code 7 (10-11 digits sau country code)
+                (digitsOnly.length == 11 || digitsOnly.length == 12) && digitsOnly.startsWith("7") -> return digitsOnly
+                // UK với country code 44 (10-11 digits sau country code)
+                (digitsOnly.length >= 12 && digitsOnly.length <= 13) && digitsOnly.startsWith("44") -> return digitsOnly
+                // Germany với country code 49 (10-11 digits sau country code)  
+                (digitsOnly.length >= 12 && digitsOnly.length <= 13) && digitsOnly.startsWith("49") -> return digitsOnly
+                // France với country code 33 (9 digits sau country code)
+                digitsOnly.length == 11 && digitsOnly.startsWith("33") -> return digitsOnly
+                // Japan với country code 81 (10-11 digits sau country code)
+                (digitsOnly.length >= 12 && digitsOnly.length <= 13) && digitsOnly.startsWith("81") -> return digitsOnly
+                // South Korea với country code 82 (8-9 digits sau country code)
+                (digitsOnly.length >= 10 && digitsOnly.length <= 11) && digitsOnly.startsWith("82") -> return digitsOnly
+                // China với country code 86 (11 digits sau country code)
+                digitsOnly.length == 13 && digitsOnly.startsWith("86") -> return digitsOnly
+                // India với country code 91 (10 digits sau country code)
+                digitsOnly.length == 12 && digitsOnly.startsWith("91") -> return digitsOnly
+                // Vietnam với country code 84 (9 digits sau country code)
+                digitsOnly.length == 11 && digitsOnly.startsWith("84") -> return digitsOnly
+                // Singapore với country code 65 (8 digits sau country code)
+                digitsOnly.length == 10 && digitsOnly.startsWith("65") -> return digitsOnly
+                // Malaysia với country code 60 (9-10 digits sau country code)
+                (digitsOnly.length >= 11 && digitsOnly.length <= 12) && digitsOnly.startsWith("60") -> return digitsOnly
+                // Thailand với country code 66 (8-9 digits sau country code)
+                (digitsOnly.length >= 10 && digitsOnly.length <= 11) && digitsOnly.startsWith("66") -> return digitsOnly
+                // Indonesia với country code 62 (8-12 digits sau country code)
+                (digitsOnly.length >= 10 && digitsOnly.length <= 14) && digitsOnly.startsWith("62") -> return digitsOnly
+                // Philippines với country code 63 (10 digits sau country code)
+                digitsOnly.length == 12 && digitsOnly.startsWith("63") -> return digitsOnly
+            }
+        }
         
         // Auto-detect country từ số điện thoại
         val detectedCountry = detectCountryFromNumber(this)
@@ -113,6 +144,7 @@ fun String.toStandardPhoneNumber(): String {
 /**
  * Tối ưu: Chuyển số điện thoại thành format chuẩn quốc tế với dấu +: +mã quốc gia + số (vd: +84977470374, +1234567890)
  * Tự động detect country code từ số điện thoại, fallback về VN nếu không detect được
+ * Xử lý cả số ngắn không đủ chiều dài
  * 
  * @return Số điện thoại đã chuẩn hóa dạng +mã quốc gia + số (có dấu + ở đầu)
  * 
@@ -121,48 +153,65 @@ fun String.toStandardPhoneNumber(): String {
  * - "+84 977 470 374".toStandardPhoneNumberWithPlus() -> "+84977470374" (detect từ +84)
  * - "+1-555-1234".toStandardPhoneNumberWithPlus() -> "+15551234" (detect từ +1)
  * - "+81-90-1234-5678".toStandardPhoneNumberWithPlus() -> "+819012345678" (detect từ +81)
+ * - "0987".toStandardPhoneNumberWithPlus() -> "+84987" (số ngắn VN)
+ * - "84987".toStandardPhoneNumberWithPlus() -> "+84987" (số ngắn có mã VN)
+ * - "987".toStandardPhoneNumberWithPlus() -> "+84987" (số ngắn không có mã)
  */
 fun String.toStandardPhoneNumberWithPlus(): String {
     if (this.isBlank()) return this
     
     return try {
-        // Fast path: Nếu đã là số chuẩn (chỉ digits và có độ dài hợp lệ)
         val digitsOnly = this.replace(Regex("[^0-9]"), "")
-        if (digitsOnly.length >= 10 && digitsOnly.length <= 15) {
-            // Kiểm tra nếu đã có country code
-            when {
-                digitsOnly.length == 10 && !digitsOnly.startsWith("0") -> return "+1$digitsOnly" // US 10-digit
-                digitsOnly.length == 11 && digitsOnly.startsWith("1") -> return "+$digitsOnly" // US/Canada
-                digitsOnly.length >= 11 && digitsOnly.startsWith("7") -> return "+$digitsOnly" // Russia
-                digitsOnly.length >= 12 && digitsOnly.startsWith("44") -> return "+$digitsOnly" // UK
-                digitsOnly.length >= 12 && digitsOnly.startsWith("49") -> return "+$digitsOnly" // Germany  
-                digitsOnly.length >= 12 && digitsOnly.startsWith("33") -> return "+$digitsOnly" // France
-                digitsOnly.length >= 11 && digitsOnly.startsWith("81") -> return "+$digitsOnly" // Japan
-                digitsOnly.length >= 11 && digitsOnly.startsWith("82") -> return "+$digitsOnly" // South Korea
-                digitsOnly.length >= 11 && digitsOnly.startsWith("86") -> return "+$digitsOnly" // China
-                digitsOnly.length >= 12 && digitsOnly.startsWith("91") -> return "+$digitsOnly" // India
-                digitsOnly.length >= 11 && digitsOnly.startsWith("84") -> return "+$digitsOnly" // Vietnam
-                digitsOnly.length >= 10 && digitsOnly.startsWith("65") -> return "+$digitsOnly" // Singapore
-                digitsOnly.length >= 11 && digitsOnly.startsWith("60") -> return "+$digitsOnly" // Malaysia
-                digitsOnly.length >= 11 && digitsOnly.startsWith("66") -> return "+$digitsOnly" // Thailand
-                digitsOnly.length >= 11 && digitsOnly.startsWith("62") -> return "+$digitsOnly" // Indonesia
-                digitsOnly.length >= 11 && digitsOnly.startsWith("63") -> return "+$digitsOnly" // Philippines
+        
+        // Xử lý số ngắn (không đủ chiều dài)
+        if (digitsOnly.length < 10) {
+            return when {
+                // Số đã có mã VN 84 ở đầu (vd: 84987 -> +84987)
+                digitsOnly.startsWith("84") && digitsOnly.length >= 3 -> "+$digitsOnly"
+                // Số bắt đầu bằng 0 (vd: 0987 -> +84987)
+                digitsOnly.startsWith("0") && digitsOnly.length >= 2 -> "+84${digitsOnly.substring(1)}"
+                // Số không bắt đầu bằng 0 hoặc 84 (vd: 987 -> +84987)
+                else -> "+84$digitsOnly"
             }
         }
         
-        // Xử lý số ngắn: bỏ số 0 đầu và thêm country code VN
-        if (digitsOnly.length < 7) {
-            // Nếu đã có dấu + và country code thì trả về nguyên bản
-            if (this.startsWith("+")) {
-                return this
+        // Fast path: Nếu đã là số chuẩn (chỉ digits và có độ dài hợp lệ)
+        if (digitsOnly.length >= 10 && digitsOnly.length <= 15) {
+            // Kiểm tra nếu đã có country code - sửa logic để chính xác hơn
+            when {
+                // US 10-digit không có country code
+                digitsOnly.length == 10 && !digitsOnly.startsWith("0") -> return "+1$digitsOnly"
+                // US/Canada với country code 1
+                digitsOnly.length == 11 && digitsOnly.startsWith("1") -> return "+$digitsOnly"
+                // Russia với country code 7 (10-11 digits sau country code)
+                (digitsOnly.length == 11 || digitsOnly.length == 12) && digitsOnly.startsWith("7") -> return "+$digitsOnly"
+                // UK với country code 44 (10-11 digits sau country code)
+                (digitsOnly.length >= 12 && digitsOnly.length <= 13) && digitsOnly.startsWith("44") -> return "+$digitsOnly"
+                // Germany với country code 49 (10-11 digits sau country code)  
+                (digitsOnly.length >= 12 && digitsOnly.length <= 13) && digitsOnly.startsWith("49") -> return "+$digitsOnly"
+                // France với country code 33 (9 digits sau country code)
+                digitsOnly.length == 11 && digitsOnly.startsWith("33") -> return "+$digitsOnly"
+                // Japan với country code 81 (10-11 digits sau country code)
+                (digitsOnly.length >= 12 && digitsOnly.length <= 13) && digitsOnly.startsWith("81") -> return "+$digitsOnly"
+                // South Korea với country code 82 (8-9 digits sau country code)
+                (digitsOnly.length >= 10 && digitsOnly.length <= 11) && digitsOnly.startsWith("82") -> return "+$digitsOnly"
+                // China với country code 86 (11 digits sau country code)
+                digitsOnly.length == 13 && digitsOnly.startsWith("86") -> return "+$digitsOnly"
+                // India với country code 91 (10 digits sau country code)
+                digitsOnly.length == 12 && digitsOnly.startsWith("91") -> return "+$digitsOnly"
+                // Vietnam với country code 84 (9 digits sau country code)
+                digitsOnly.length == 11 && digitsOnly.startsWith("84") -> return "+$digitsOnly"
+                // Singapore với country code 65 (8 digits sau country code)
+                digitsOnly.length == 10 && digitsOnly.startsWith("65") -> return "+$digitsOnly"
+                // Malaysia với country code 60 (9-10 digits sau country code)
+                (digitsOnly.length >= 11 && digitsOnly.length <= 12) && digitsOnly.startsWith("60") -> return "+$digitsOnly"
+                // Thailand với country code 66 (8-9 digits sau country code)
+                (digitsOnly.length >= 10 && digitsOnly.length <= 11) && digitsOnly.startsWith("66") -> return "+$digitsOnly"
+                // Indonesia với country code 62 (8-12 digits sau country code)
+                (digitsOnly.length >= 10 && digitsOnly.length <= 14) && digitsOnly.startsWith("62") -> return "+$digitsOnly"
+                // Philippines với country code 63 (10 digits sau country code)
+                digitsOnly.length == 12 && digitsOnly.startsWith("63") -> return "+$digitsOnly"
             }
-            
-            val cleanNumber = if (digitsOnly.startsWith("0")) {
-                digitsOnly.substring(1)
-            } else {
-                digitsOnly
-            }
-            return "+84$cleanNumber"
         }
         
         // Auto-detect country từ số điện thoại

@@ -259,6 +259,62 @@ class BlockedContactManager(
             }
         }
     }
+
+    /**
+     * Thiết lập observer để lắng nghe thay đổi blocked serial phone numbers từ database
+     * UI sẽ tự động cập nhật khi database thay đổi
+     */
+    fun setupBlockedSerialPhoneNumbersObserver(
+        coroutineScope: CoroutineScope,
+        onSerialPhoneNumbersChanged: (List<BlockBySerialEntity>) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        coroutineScope.launch {
+            try {
+                // Lấy Flow từ database để lắng nghe thay đổi
+                getBlockedSerialPhoneNumbersUseCase.getBlockedSerialPhoneNumbersFlow().collectLatest { serialPhoneNumbers ->
+                    Log.d(
+                        "BlockedContactManager",
+                        "Serial phone numbers database changed: ${serialPhoneNumbers?.size ?: 0} items"
+                    )
+                    // Chuyển đổi từ DomainEntity sang Entity sử dụng extension function có sẵn
+                    val entities = serialPhoneNumbers?.map { it.toBlockBySerialEntity() } ?: emptyList()
+                    onSerialPhoneNumbersChanged(entities)
+                }
+            } catch (e: Exception) {
+                Log.e("BlockedContactManager", "Error observing blocked serial phone numbers", e)
+                onError(e)
+            }
+        }
+    }
+
+    /**
+     * Thiết lập observer để lắng nghe thay đổi blocked countries từ database
+     * UI sẽ tự động cập nhật khi database thay đổi
+     */
+    fun setupBlockedCountriesObserver(
+        coroutineScope: CoroutineScope,
+        onCountriesChanged: (List<BlockByCountryEntity>) -> Unit,
+        onError: (Exception) -> Unit
+    ) {
+        coroutineScope.launch {
+            try {
+                // Lấy Flow từ database để lắng nghe thay đổi
+                getBlockedCountriesUseCase.getBlockedCountriesFlow().collectLatest { countries ->
+                    Log.d(
+                        "BlockedContactManager",
+                        "Countries database changed: ${countries?.size ?: 0} items"
+                    )
+                    // Chuyển đổi từ DomainEntity sang Entity sử dụng extension function có sẵn
+                    val entities = countries?.map { it.toBlockByCountryEntity() } ?: emptyList()
+                    onCountriesChanged(entities)
+                }
+            } catch (e: Exception) {
+                Log.e("BlockedContactManager", "Error observing blocked countries", e)
+                onError(e)
+            }
+        }
+    }
 }
 
 /**

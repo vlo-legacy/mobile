@@ -3,6 +3,7 @@ package com.f19.domain.usecase.contact.impl
 import android.content.Context
 import android.util.Log
 import com.f19.common.utils.HashUtils
+import com.f19.common.utils.toStandardPhoneNumber
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.di.ErrorUtils
 import com.f19.local.repository.ContactVloBlockRepository
@@ -37,7 +38,7 @@ class GetBlockedContactsUseCase @Inject constructor(
                     val blockedContactsToDB: List<BlockedContactToDB> = contacts.map { contact ->
                         BlockedContactToDB(
                             id = contact.id,
-                            primaryPhone = contact.primaryPhone,
+                            primaryPhone = contact.primaryPhone.toStandardPhoneNumber(),
                             fileAs = contact.fileAs,
                             createdAt = now,
                             updatedAt = now,
@@ -81,7 +82,7 @@ class GetBlockedContactsUseCase @Inject constructor(
     suspend fun removeBlockedContact(phone: String) =
         repo.removeBlockedContact(phone)
             .onSuccess {
-                contactVloBlockRepo.deleteContactByPhone(phone)
+                contactVloBlockRepo.deleteContactByPhone(phone.toStandardPhoneNumber())
             }
 
     /**
@@ -91,11 +92,11 @@ class GetBlockedContactsUseCase @Inject constructor(
      */
     suspend fun isPhoneBlocked(phone: String): Boolean {
         return try {
-            contactVloBlockRepo.isPhoneBlocked(phone)
+            contactVloBlockRepo.isPhoneBlocked(phone.toStandardPhoneNumber())
         } catch (e: Exception) {
             Log.e("GetBlockedContactsUseCase", "Error checking if phone is blocked: $phone", e)
             false
         }
     }
 
-} 
+}

@@ -8,10 +8,10 @@ sealed class ListBlockEvent {
     object BlockByGroupClicked : ListBlockEvent()
     
     // Load dữ liệu
-    object LoadBlockedContacts : ListBlockEvent()
-    object LoadBlockedSerials : ListBlockEvent()
-    object LoadBlockedCountries : ListBlockEvent()
-    object LoadAllData : ListBlockEvent()
+//    object LoadBlockedContacts : ListBlockEvent()
+//    object LoadBlockedSerials : ListBlockEvent()
+//    object LoadBlockedCountries : ListBlockEvent()
+//    object LoadAllData : ListBlockEvent()
     
     // Thay đổi tab
     data class TabChanged(val tab: String) : ListBlockEvent()
