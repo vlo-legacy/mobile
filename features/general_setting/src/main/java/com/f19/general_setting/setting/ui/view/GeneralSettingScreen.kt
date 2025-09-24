@@ -51,6 +51,8 @@ import com.f19.common.utils.ContactUtils.isDefaultDialerApp
 import com.f19.common.utils.PhoneUtil
 import com.f19.common.utils.SmsUtils.hasReadSmsPermission
 import com.f19.common.utils.SmsUtils.isDefaultSmsApp
+import com.f19.designsystem.components.MaxWidthColumn
+import com.f19.designsystem.components.MaxWidthRow
 import com.f19.designsystem.components.rememberSavableState
 
 private enum class SheetType { Logout }
@@ -176,13 +178,13 @@ fun GeneralSettingScreen(
                                     shape = RoundedCornerShape(10.dp)
                                 )
                         ) {
-                            Column(
+                            MaxWidthColumn(
                                 modifier = Modifier.padding(
                                     vertical = 20.dp,
                                     horizontal = 20.dp
                                 )
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                MaxWidthRow(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(
                                         painter = painterResource(id = R.drawable.ic_default_dialer),
                                         contentDescription = "Search",
@@ -219,8 +221,7 @@ fun GeneralSettingScreen(
                                 ) {
                                     Box(
                                         modifier = Modifier
-                                            .width(108.dp)
-                                            .height(32.dp)
+                                            .clip(shape = RoundedCornerShape(size = 27.dp))
                                             .clickable {
                                                 requestDefaultDialer(
                                                     context = context,
@@ -229,10 +230,8 @@ fun GeneralSettingScreen(
                                                     isDefaultDialerRole.value = isGranted
                                                 }
                                             }
-                                            .background(
-                                                color = Color(0xFF24A85D),
-                                                shape = RoundedCornerShape(size = 27.dp)
-                                            ),
+                                            .background(color = Color(0xFF24A85D))
+                                            .padding(vertical = 5.dp, horizontal = 15.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
