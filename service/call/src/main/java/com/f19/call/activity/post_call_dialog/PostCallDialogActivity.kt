@@ -228,7 +228,7 @@ class PostCallDialogActivity : AppCompatActivity() {
         updateCallTimeText()
         startTimeUpdate()
         
-        binding.tvCountry.text = countryName
+        binding.tvCountry.text = countryName ?:""
         binding.tvPhoneNumber.text = "${callEndDetail?.phoneNumber?:""}"
         binding.btnClose.setOnClickListener {
             finish()

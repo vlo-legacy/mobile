@@ -173,7 +173,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
         updateCallTimeText()
         startTimeUpdate()
 
-        binding.tvCountry.text = countryName
+        binding.tvCountry.text = countryName ?: "Không xác định"
         binding.tvPhoneNumber.text = "${spamResult?.blockContact?.phone?:""}"
         binding.btnClose.setOnClickListener {
             finish()

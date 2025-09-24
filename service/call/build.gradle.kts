@@ -63,7 +63,6 @@ dependencies {
     // Hilt
     implementation(libs.hilt.android)
     implementation(libs.androidx.benchmark.common)
-    implementation(libs.firebase.crashlytics.buildtools)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.material)
     kapt(libs.hilt.android.compiler)
