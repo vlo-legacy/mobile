@@ -84,6 +84,13 @@ fun NavGraph(
         }
     }
 
+    LaunchedEffect(numberFromOtherApp) {
+        if (numberFromOtherApp.isNotEmpty()) {
+            navHostController.navigate(NavRoute.HomeRoute.route) {
+            }
+        }
+    }
+
     if (authState == null) {
         Box(
             modifier = modifier.fillMaxSize(),
