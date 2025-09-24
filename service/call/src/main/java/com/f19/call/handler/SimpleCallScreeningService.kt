@@ -13,6 +13,7 @@ import androidx.annotation.RequiresApi
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.getMyContactsCursor
+import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.isDefaultDialer
 import com.f19.call.extensions.isNumberBlocked
 import com.f19.call.extensions.normalizePhoneNumber
@@ -157,6 +158,12 @@ class SimpleCallScreeningService : CallScreeningService() {
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun startPhoneStateService(context: Context, phoneNumber: String) {
         try {
+            // Kiểm tra quyền READ_PHONE_STATE trước khi khởi động service
+            if (!context.hasPermission(com.f19.call.helpers.PERMISSION_READ_PHONE_STATE)) {
+                Log.w("SimpleCallScreening", "Không có quyền READ_PHONE_STATE, không thể khởi động PhoneStateService")
+                return
+            }
+            
             val intent = Intent(context, PhoneStateService::class.java).apply {
                 action = "START_PHONE_STATE_MONITORING"
                 putExtra("EXTRA_PHONE_NUMBER", phoneNumber)

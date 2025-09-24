@@ -73,24 +73,31 @@ class DialerScreenViewModel @Inject constructor(
 //    }
 
     fun callHandle(number: String) {
-        CallUtils.handleCall(
-            context = context,
-            number = number,
-            onShowSimSelection = { simAccounts, phoneNumber ->
-                _uiState.update {
-                    it.copy(
-                        simAccounts = simAccounts,
-                        showSelectSim = true,
-                        phoneCall = phoneNumber
-                    )
-                }
-            },
-            defaultSimIndex = context.baseConfig.useMainSIM
-        )
+//        CallUtils.handleCall(
+//            context = context,
+//            number = number,
+//            onShowSimSelection = { simAccounts, phoneNumber ->
+//                _uiState.update {
+//                    it.copy(
+//                        simAccounts = simAccounts,
+//                        showSelectSim = true,
+//                        phoneCall = phoneNumber
+//                    )
+//                }
+//            },
+//            defaultSimIndex = context.baseConfig.useMainSIM
+//        )
+
+        _uiState.update {
+            it.copy(
+                showCallUiHandle = true,
+                phoneCall = number
+            )
+        }
     }
 
     fun onDialogDismiss() {
-        _uiState.update { it.copy(showSelectSim = false) }
+        _uiState.update { it.copy(showCallUiHandle = false) }
     }
 
     fun onSimChosen(simIndex: Int, setDefault: Boolean, pendingNumber: String) {

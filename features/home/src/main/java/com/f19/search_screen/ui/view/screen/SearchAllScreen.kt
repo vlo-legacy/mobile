@@ -73,6 +73,7 @@ fun SearchAllScreen(
     onDetailTaxBusiness: (SearchDetailInfo?) -> Unit = {},
     onSearchVlo: () -> Unit,
     onDeleteHistoryClick: () -> Unit,
+    onCall:(String) -> Unit,
 ) {
     val keyboardManager = LocalSoftwareKeyboardController.current
     val topConversationSearchResult = rememberDerivedState {
@@ -360,7 +361,8 @@ fun SearchAllScreen(
                             ContactCard(
                                 contact = contact,
                                 onDetailToViewProfile = { phone, contactId -> onDetailToViewProfile(phone, contactId) },
-                                state.searchQuery
+                                state.searchQuery,
+                                onCall = onCall
                             )
                         }
                     }

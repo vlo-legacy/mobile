@@ -69,7 +69,6 @@ import com.f19.call.extensions.getFormattedDuration
 import com.f19.call.model.CallContact
 import com.f19.call.model.SpamResult
 import com.f19.call_ui_handle.view.CallUiHandle
-import com.f19.call_ui_handle.view.widget.SimSelectionDialog
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.resource.R
 import com.google.accompanist.systemuicontroller.rememberSystemUiController

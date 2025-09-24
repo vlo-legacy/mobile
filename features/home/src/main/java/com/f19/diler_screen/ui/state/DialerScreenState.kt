@@ -7,7 +7,7 @@ import com.f19.model.SIMInfo
 data class DialerScreenState(
     val phoneCall:String="",
     val simAccounts: List<SIMInfo> = emptyList(),
-    val showSelectSim: Boolean? = false,
+    val showCallUiHandle: Boolean = false,
     val allContacts: ArrayList<Contact> = arrayListOf(),
     val matchingContacts: List<Contact> = arrayListOf()
 )

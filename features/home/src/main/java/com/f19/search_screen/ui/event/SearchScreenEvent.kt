@@ -15,4 +15,6 @@ sealed class SearchScreenEvent {
     object OnSearchSMS : SearchScreenEvent()
     object OnSearchHotline : SearchScreenEvent()
     object OnSearchAllVLo : SearchScreenEvent()
+    data class OnCall(val phoneNumber: String) : SearchScreenEvent()
+    object OnCallUiHandleDismiss : SearchScreenEvent()
 }

@@ -36,6 +36,8 @@ data class SearchScreenState(
     val showTaxSearchOptions: Boolean = true,
 
     val searchedSeg: Seg? = null,
+    val showCallUiHandle: Boolean = false,
+    val phoneNumberToCall: String= "",
 )
 
 enum class Seg { ALL, PHONE_NUMBER, SMS, HOTLINE, STK, PERSONAL_TAX_IDENTIFICATION_NUMBER, BUSINESS_TAX_IDENTIFICATION_NUMBER }

@@ -394,7 +394,17 @@ class SearchScreenViewModel @Inject constructor(
             is SearchScreenEvent.NavigateBack -> {
 
             }
-
+            is SearchScreenEvent.OnCall->{
+                _uiState.update {
+                    it.copy(
+                        showCallUiHandle = true,
+                        phoneNumberToCall= event.phoneNumber
+                    )
+                }
+            }
+            is SearchScreenEvent.OnCallUiHandleDismiss->{
+                _uiState.update { it.copy(showCallUiHandle = false) }
+            }
             is SearchScreenEvent.OnSegmentSelected -> {
                 _uiState.update {
                     it.copy(

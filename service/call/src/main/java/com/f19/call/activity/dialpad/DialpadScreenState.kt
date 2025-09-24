@@ -8,7 +8,7 @@ data class DialpadScreenState(
     val searchPhoneNumber: String="",
     val phoneCall:String="",
     val simAccounts: List<SIMInfo> = emptyList(),
-    val showSelectSim: Boolean? = false,
+    val showCallUiHandle: Boolean? = false,
     val allContacts: ArrayList<Contact> = arrayListOf(),
     val hasValidToken: Boolean = false,
 )
