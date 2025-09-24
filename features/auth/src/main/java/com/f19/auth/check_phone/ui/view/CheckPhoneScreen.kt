@@ -1,7 +1,6 @@
 package com.f19.auth.check_phone.ui.view
 
 import android.app.Activity
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,22 +22,24 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.ModalBottomSheetLayout
-import androidx.compose.material.ModalBottomSheetValue
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -105,11 +106,11 @@ fun CheckPhoneScreen(
     val twoThirdsHeight = with(LocalDensity.current) {
         (screenHeightDp.dp * 5f / 6f)
     }
-    var skipHalfExpanded by remember { mutableStateOf(true) }
+
     val sheetState = rememberModalBottomSheetState(
-        initialValue = ModalBottomSheetValue.Hidden,
-        skipHalfExpanded = skipHalfExpanded
+        skipPartiallyExpanded = true
     )
+
     val scope = rememberCoroutineScope()
 //    val scroll = rememberScrollState()
 
@@ -120,7 +121,6 @@ fun CheckPhoneScreen(
     val context = LocalContext.current
 
     var errorMessage by remember { mutableStateOf("") }
-
     // Get app version
     val appVersion = remember {
         try {
@@ -142,7 +142,7 @@ fun CheckPhoneScreen(
 
     LaunchedEffect(state.sendOtpRegister) {
         state.sendOtpRegister?.let {
-            if(!state.error && !state.isSpamOtp)
+            if (!state.error && !state.isSpamOtp)
                 navController.navigate(
                     Destination.OtpCheck.withArgs(
                         state.identifier,
@@ -150,10 +150,11 @@ fun CheckPhoneScreen(
                         "REGISTER"
                     )
                 )
-            if(state.error){
-                errorMessage = context.getString(com.f19.l10n.R.string.authScreen_errorMessage_invalidPhoneNumber)
+            if (state.error) {
+                errorMessage =
+                    context.getString(com.f19.l10n.R.string.authScreen_errorMessage_invalidPhoneNumber)
             }
-            if(state.isSpamOtp) {
+            if (state.isSpamOtp) {
                 state.sendOtpRegister?.let {
                     it.ui.messages.firstOrNull()?.context?.let { it1 ->
                         navController.navigate(
@@ -170,7 +171,7 @@ fun CheckPhoneScreen(
 
     LaunchedEffect(state.sendOtpLogin) {
         state.sendOtpLogin?.let {
-            if(!state.error && !state.isSpamOtp){
+            if (!state.error && !state.isSpamOtp) {
                 navController.navigate(
                     Destination.OtpCheck.withArgs(
                         state.identifier,
@@ -179,15 +180,17 @@ fun CheckPhoneScreen(
                     )
                 )
             }
-            if(state.error){
-                errorMessage = context.getString(com.f19.l10n.R.string.authScreen_errorMessage_invalidPhoneNumber)
+            if (state.error) {
+                errorMessage =
+                    context.getString(com.f19.l10n.R.string.authScreen_errorMessage_invalidPhoneNumber)
             }
-            if(state.isSpamOtp){
-                state.sendOtpLogin?.let{
-                    it.ui.messages.firstOrNull()?.context?.let{it1 ->
+            if (state.isSpamOtp) {
+                state.sendOtpLogin?.let {
+                    it.ui.messages.firstOrNull()?.context?.let { it1 ->
                         navController.navigate(
                             Destination.OtpSpamScreen(
-                                it1.expiredAt)
+                                it1.expiredAt
+                            )
                         )
                     }
                 }
@@ -202,204 +205,209 @@ fun CheckPhoneScreen(
         }
         .build()
 
-    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
-        ModalBottomSheetLayout(
+    if (state.showCountrySheet) {
+        ModalBottomSheet(
+            onDismissRequest = {   viewModel.onEvent(CheckPhoneScreenEvent.ToggleCountrySheet) },
             sheetState = sheetState,
-            sheetBackgroundColor = Color(0xffF2F3F5),
-            sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            sheetContent = {
-                CountrySheetContent(
-                    countrySearchQuery = state.countrySearchQuery,
-                    onSearchQueryChanged = viewModel::onEvent,
-                    suggested = suggested,
-                    filtered = filtered,
-                    countrySearch = state.countriesSearch,
-                    selectedCountry = state.selectedCountryData,
-                    onCountrySelected = { data ->
-                        viewModel.onEvent(CheckPhoneScreenEvent.CountrySelected(data))
-                        scope.launch { sheetState.hide() }
-                        viewModel.onEvent(CheckPhoneScreenEvent.GetAllCountry)
-                    },
-                    onEvent = viewModel::onEvent,
-                    onClose = { scope.launch { sheetState.hide() } },
-                    sheetHeight = twoThirdsHeight,
-                    imageLoader = loader
-                )
-            }
+            containerColor = Color(0xffF2F3F5),
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
         ) {
+            CountrySheetContent(
+                countrySearchQuery = state.countrySearchQuery,
+                onSearchQueryChanged = viewModel::onEvent,
+                suggested = suggested,
+                filtered = filtered,
+                countrySearch = state.countriesSearch,
+                selectedCountry = state.selectedCountryData,
+                onCountrySelected = { data ->
+                    viewModel.onEvent(CheckPhoneScreenEvent.CountrySelected(data))
+                },
+                onEvent = viewModel::onEvent,
+                onClose = {
+                    viewModel.onEvent(CheckPhoneScreenEvent.ToggleCountrySheet) },
+                sheetHeight = twoThirdsHeight,
+                imageLoader = loader
+            )
+        }
+    }
+
+    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White)
+                .clickable(
+                    onClick = { focusManager.clearFocus() },
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() }
+                )
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.bg_checkphone),
+                contentDescription = "",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(imageHeight)
+                    .align(Alignment.TopCenter)
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp, vertical = 16.dp)
+            ) {
+                Spacer(modifier = Modifier.height(24.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.image_phone),
+                        contentDescription = "",
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(
+                    text = stringResource(id = L10nR.string.check_phone_greeting),
+                    textAlign = TextAlign.Start,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(id = L10nR.string.check_phone_subtitle),
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(
+                            onClick = {
+                                focusManager.clearFocus()
+                            },
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() }
+                        ),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = Color(0xFF595959)
+                    )
+                )
+                Spacer(modifier = Modifier.height(64.dp))
+                Text(
+                    text = stringResource(id = L10nR.string.check_phone_phone_number_label),
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(
+                            onClick = {
+//                                focusManager.clearFocus()
+                            },
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() }
+                        ),
+                    color = Color(0xFF595959)
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+
+                PhoneNumberTextField(
+                    phoneNumber = state.phoneNumber,
+                    countryCode = state.selectedCountryData.code,
+                    countryFlagRes = state.selectedCountryData.imageUrl,
+                    onEvent = viewModel::onEvent,
+                    errorMessage = errorMessage,
+                    onShowSheet = {
+                        viewModel.onEvent(CheckPhoneScreenEvent.ToggleCountrySheet)
+                    }
+                )
+
+                Spacer(Modifier.height(32.dp))
+                GradientButton(
+                    text = stringResource(id = L10nR.string.check_phone_access_button),
+                    gradient = Brush.horizontalGradient(
+                        listOf(Color(0xFF24A85D), Color(0xFF24A85D))
+                    ),
+                    onClick = {
+                        if (state.phoneNumber.isBlank()) {
+                            errorMessage =
+                                context.getString(L10nR.string.check_phone_error_empty)
+                            focusManager.clearFocus()
+                        } else if (!checkPhoneValid(
+                                state.phoneNumber,
+                                state.selectedCountryData.regionCode
+                            )
+                        ) {
+                            errorMessage =
+                                context.getString(L10nR.string.authScreen_errorMessage_invalidPhoneNumber)
+                            focusManager.clearFocus()
+                        } else {
+                            focusManager.clearFocus()
+                            viewModel.onEvent(CheckPhoneScreenEvent.ContinueClicked)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = stringResource(
+                            id = L10nR.string.check_phone_version,
+                            appVersion
+                        ),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            lineHeight = 19.2.sp,
+                            color = Color(0xFF595959),
+                            textAlign = TextAlign.Center
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    TermsAndPolicyText(
+                        onTermsClick = { navController.navigate(Destination.TermsOfService.path) },
+                        onPrivacyClick = { navController.navigate(Destination.PrivacyPolicy.path) },
+                        onEmailClick = {
+                            val intent =
+                                android.content.Intent(android.content.Intent.ACTION_SENDTO)
+                                    .apply {
+                                        data =
+                                            "mailto:support@vlocorp.com".toUri()
+                                    }
+                            context.startActivity(intent)
+                        }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight()))
+            }
+        }
+
+        if (state.isLoading) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.White)
-                    .clickable(
-                        onClick = { focusManager.clearFocus() },
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    )
+                    .background(Color.Black.copy(alpha = 0.4f)),
+                contentAlignment = Alignment.Center
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.bg_checkphone),
-                    contentDescription = "",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(imageHeight)
-                        .align(Alignment.TopCenter)
+                CircularProgressIndicator(
+                    color = Color.Green,
+                    modifier = Modifier.size(48.dp)
                 )
-
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 24.dp, vertical = 16.dp)
-                ) {
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.image_phone),
-                            contentDescription = "",
-                            modifier = Modifier
-                                .size(46.dp)
-                                .clip(RoundedCornerShape(4.dp))
-                        )
-                        Spacer(modifier = Modifier.weight(1f))
-                    }
-                    Spacer(modifier = Modifier.height(24.dp))
-                    Text(
-                        text = stringResource(id = L10nR.string.check_phone_greeting),
-                        textAlign = TextAlign.Start,
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(id = L10nR.string.check_phone_subtitle),
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(
-                                onClick = {
-                                    focusManager.clearFocus()
-                                },
-                                indication = null,
-                                interactionSource = remember { MutableInteractionSource() }
-                            ),
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            color = Color(0xFF595959)
-                        )
-                    )
-                    Spacer(modifier = Modifier.height(64.dp))
-                    Text(
-                        text = stringResource(id = L10nR.string.check_phone_phone_number_label),
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(
-                                onClick = {
-//                                focusManager.clearFocus()
-                                },
-                                indication = null,
-                                interactionSource = remember { MutableInteractionSource() }
-                            ),
-                        color = Color(0xFF595959)
-                    )
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    PhoneNumberTextField(
-                        phoneNumber = state.phoneNumber,
-                        countryCode = state.selectedCountryData.code,
-                        countryFlagRes = state.selectedCountryData.imageUrl,
-                        onEvent = viewModel::onEvent,
-                        errorMessage = errorMessage,
-                        onShowSheet = {
-                            scope.launch { sheetState.show() }
-                        }
-                    )
-
-                    Spacer(Modifier.height(32.dp))
-                    GradientButton(
-                        text = stringResource(id = L10nR.string.check_phone_access_button),
-                        gradient = Brush.horizontalGradient(
-                            listOf(Color(0xFF24A85D), Color(0xFF24A85D))
-                        ),
-                        onClick = {
-                            if (state.phoneNumber.isBlank()) {
-                                errorMessage =
-                                    context.getString(L10nR.string.check_phone_error_empty)
-                                focusManager.clearFocus()
-                            }else if(!checkPhoneValid(state.phoneNumber,state.selectedCountryData.regionCode)){
-                                errorMessage =
-                                    context.getString(L10nR.string.authScreen_errorMessage_invalidPhoneNumber)
-                                focusManager.clearFocus()
-                            }
-                            else {
-                                focusManager.clearFocus()
-                                viewModel.onEvent(CheckPhoneScreenEvent.ContinueClicked)
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(
-                            color = Color.White,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = stringResource(
-                                id = L10nR.string.check_phone_version,
-                                appVersion
-                            ),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                lineHeight = 19.2.sp,
-                                color = Color(0xFF595959),
-                                textAlign = TextAlign.Center
-                            )
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        TermsAndPolicyText(
-                            onTermsClick = { navController.navigate(Destination.TermsOfService.path) },
-                            onPrivacyClick = { navController.navigate(Destination.PrivacyPolicy.path) },
-                            onEmailClick = {
-                                val intent =
-                                    android.content.Intent(android.content.Intent.ACTION_SENDTO)
-                                        .apply {
-                                            data =
-                                                "mailto:support@vlocorp.com".toUri()
-                                        }
-                                context.startActivity(intent)
-                            }
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(DeviceUtils.navigationBarHeight()))
-                }
-            }
-
-            if (state.isLoading) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color.Black.copy(alpha = 0.4f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        color = Color.Green,
-                        modifier = Modifier.size(48.dp)
-                    )
-                }
             }
         }
     }
@@ -444,12 +452,9 @@ fun PhoneNumberTextField(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Picker country
             Row(
                 modifier = Modifier.clickable {
-                    onEvent(CheckPhoneScreenEvent.ToggleCountrySheet)
                     onShowSheet()
-//                    coroutineScope.launch { sheetState.expand() }
                 },
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -577,19 +582,13 @@ fun CountrySheetContent(
     modifier: Modifier = Modifier,
     imageLoader: ImageLoader,
 ) {
-    // Scroll state cho phần nội dung bên trong
-    val scrollState = rememberScrollState()
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .height(sheetHeight)
-            .verticalScroll(scrollState)
             .padding(horizontal = 20.dp)
     ) {
-        Spacer(Modifier.height(24.dp))
-
-        // Nút đóng
         Image(
             painter = painterResource(R.drawable.ic_close),
             contentDescription = "Đóng",
@@ -602,7 +601,6 @@ fun CountrySheetContent(
 
         Spacer(Modifier.height(24.dp))
 
-        // Search field
         OutlinedTextField(
             value = countrySearchQuery,
             onValueChange = {
@@ -641,15 +639,29 @@ fun CountrySheetContent(
         )
 
         Spacer(Modifier.height(24.dp))
-        if (countrySearch.isNotEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color.White)
-            ) {
-                Column {
-                    countrySearch.forEach { c ->
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
+            if (countrySearch.isNotEmpty()) {
+                itemsIndexed(countrySearch) { index, c ->
+                    val isFirst = index == 0
+                    val isLast = index == countrySearch.lastIndex
+                    val cornerRadius = when {
+                        countrySearch.size == 1 -> RoundedCornerShape(20.dp)
+                        isFirst -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                        isLast -> RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
+                        else -> RoundedCornerShape(0.dp)
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(cornerRadius)
+                            .background(Color.White)
+                    ) {
                         CountryOption(
                             imageUrl = c.imageUrl,
                             countryName = "${c.name} (${c.code})",
@@ -661,27 +673,38 @@ fun CountrySheetContent(
                         )
                     }
                 }
-            }
-        } else {
-            // Phần "Đề xuất"
-            if (suggested.isNotEmpty()) {
-                Text(
-                    stringResource(id = L10nR.string.check_phone_suggested_countries),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = Color(0xFF595959)
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                Spacer(Modifier.height(8.dp))
+            } else {
+                if (suggested.isNotEmpty()) {
+                    item {
+                        Text(
+                            stringResource(id = L10nR.string.check_phone_suggested_countries),
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                color = Color(0xFF595959)
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(Color.White)
-                ) {
-                    Column {
-                        suggested.forEach { c ->
+                    item {
+                        Spacer(Modifier.height(8.dp))
+                    }
+
+                    itemsIndexed(suggested) { index, c ->
+                        val isFirst = index == 0
+                        val isLast = index == suggested.lastIndex
+                        val cornerRadius = when {
+                            suggested.size == 1 -> RoundedCornerShape(20.dp)
+                            isFirst -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                            isLast -> RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
+                            else -> RoundedCornerShape(0.dp)
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(cornerRadius)
+                                .background(Color.White)
+                        ) {
                             CountryOption(
                                 imageUrl = c.imageUrl,
                                 countryName = "${c.name} (${c.code})",
@@ -693,27 +716,42 @@ fun CountrySheetContent(
                             )
                         }
                     }
-                }
-                Spacer(Modifier.height(24.dp))
-            }
-            // Phần "Tất cả quốc gia"
-            Text(
-                stringResource(id = L10nR.string.check_phone_all_countries),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = Color(0xFF595959)
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(Modifier.height(8.dp))
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color.White)
-            ) {
-                Column {
-                    filtered.forEach { c ->
+                    item {
+                        Spacer(Modifier.height(24.dp))
+                    }
+                }
+
+                item {
+                    Text(
+                        stringResource(id = L10nR.string.check_phone_all_countries),
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            color = Color(0xFF595959)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                item {
+                    Spacer(Modifier.height(8.dp))
+                }
+
+                itemsIndexed(filtered) { index, c ->
+                    val isFirst = index == 0
+                    val isLast = index == filtered.lastIndex
+                    val cornerRadius = when {
+                        filtered.size == 1 -> RoundedCornerShape(20.dp)
+                        isFirst -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+                        isLast -> RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp)
+                        else -> RoundedCornerShape(0.dp)
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(cornerRadius)
+                            .background(Color.White)
+                    ) {
                         CountryOption(
                             imageUrl = c.imageUrl,
                             countryName = "${c.name} (${c.code})",
@@ -725,9 +763,11 @@ fun CountrySheetContent(
                         )
                     }
                 }
-            }
 
-            Spacer(Modifier.height(48.dp))
+                item {
+                    Spacer(Modifier.height(48.dp))
+                }
+            }
         }
     }
 }

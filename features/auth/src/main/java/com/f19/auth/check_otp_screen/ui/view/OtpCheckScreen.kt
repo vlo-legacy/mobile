@@ -289,7 +289,7 @@ fun OtpCheckScreen(
                                 )
                             )
                             Text(
-                                text = formatTimeFromSeconds(resendTimer),
+                                text = " ${formatTimeFromSeconds(resendTimer)}",
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     lineHeight = 20.sp,
