@@ -219,19 +219,29 @@ class SearchPhoneDetailViewModel @Inject constructor(
     }
 
     fun callHandle(number: String) {
-        CallUtils.handleCall(
-            context = context,
-            number = number,
-            onShowSimSelection = { simAccounts, phoneNumber ->
-                _uiState.update { it.copy(simAccounts = simAccounts) }
-                _uiState.update {
-                    it.copy(
-                        showSelectSim = true,
-                    )
-                }
-            },
-            defaultSimIndex = context.baseConfig.useMainSIM
-        )
+//        CallUtils.handleCall(
+//            context = context,
+//            number = number,
+//            onShowSimSelection = { simAccounts, phoneNumber ->
+//                _uiState.update { it.copy(simAccounts = simAccounts) }
+//                _uiState.update {
+//                    it.copy(
+//                        showSelectSim = true,
+//                    )
+//                }
+//            },
+//            defaultSimIndex = context.baseConfig.useMainSIM
+//        )
+
+        _uiState.update {
+            it.copy(
+                showCallUiHandle = true,
+            )
+        }
+    }
+
+    fun onCallUiHandleDismiss(){
+        _uiState.update { it.copy(showCallUiHandle = false) }
     }
 
     fun navigateToConversationWithCallback(

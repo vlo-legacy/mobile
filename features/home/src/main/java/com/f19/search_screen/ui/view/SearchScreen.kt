@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.f19.call.model.Events
+import com.f19.call_ui_handle.view.CallUiHandle
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
@@ -381,7 +382,10 @@ fun SearchScreen(
                                 onSearchVlo = {
                                     viewModel.onEvent(SearchScreenEvent.OnSearchAllVLo)
                                 },
-                                onDeleteHistoryClick = viewModel::deleteAllSearchHistories
+                                onDeleteHistoryClick = viewModel::deleteAllSearchHistories,
+                                onCall =  {it->
+                                    viewModel.onEvent(SearchScreenEvent.OnCall(it))
+                                },
                             )
 
                             Seg.PHONE_NUMBER -> SearchPhoneScreen(
@@ -402,7 +406,10 @@ fun SearchScreen(
                                         Destination.ViewProfile.withArgs(phoneNumber,contactId, "false")
                                     )
                                 },
-                                onDeleteHistoryClick = viewModel::deleteAllSearchHistories
+                                onDeleteHistoryClick = viewModel::deleteAllSearchHistories,
+                                onCall =  {it->
+                                    viewModel.onEvent(SearchScreenEvent.OnCall(it))
+                                },
                             )
 
                             Seg.SMS -> SearchSmsScreen(
@@ -499,6 +506,13 @@ fun SearchScreen(
                             )
                         }
                     }
+                }
+
+                if (state.showCallUiHandle) {
+                    CallUiHandle(
+                        phoneNumber = state.phoneNumberToCall,
+                        onDismiss = { viewModel.onEvent(SearchScreenEvent.OnCallUiHandleDismiss) }
+                    )
                 }
             }
         )

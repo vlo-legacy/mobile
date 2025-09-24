@@ -33,9 +33,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.ui.res.stringResource
 import com.f19.call.activity.dialpad.widget.DialPad
 import com.f19.call.activity.dialpad.widget.DialerContactCard
+import com.f19.call_ui_handle.view.CallUiHandle
 import com.f19.designsystem.components.dialog.SimSelectionDialog
 import fzPoppins
 
@@ -143,15 +143,10 @@ fun DialpadScreen(
             }
         }
 
-        if (state.showSelectSim == true) {
-            SimSelectionDialog(
-                simAccounts = state.simAccounts,
+        if (state.showCallUiHandle == true) {
+            CallUiHandle(
                 phoneNumber = state.phoneCall,
-                currentDefaultSim = 0,
-                onDismiss = { viewModel.onDialogDismiss() },
-                onConfirm = { sim, setDefault ->
-                    viewModel.onSimChosen(sim, setDefault, state.phoneCall)
-                }
+                onDismiss = { viewModel.onDialogDismiss() }
             )
         }
     }

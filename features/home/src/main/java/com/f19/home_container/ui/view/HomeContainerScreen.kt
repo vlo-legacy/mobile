@@ -1,5 +1,4 @@
 import android.Manifest
-import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -49,10 +48,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import com.f19.common.utils.requestDefaultCallScreening
-import com.f19.common.utils.handleCallScreeningResult
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import androidx.core.content.ContextCompat
@@ -64,11 +63,12 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
-import com.f19.call.extensions.isDefaultCallScreening
 import com.f19.call.model.Events
 import com.f19.common.constants.Destination
 import com.f19.common.constants.Destination.MessageDetail
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.common.utils.handleCallScreeningResult
+import com.f19.common.utils.requestDefaultCallScreening
 import com.f19.contacts.ui.view.ContactsScreen
 import com.f19.designsystem.components.rememberSavableState
 import com.f19.diler_screen.ui.view.DialerScreen
@@ -97,7 +97,7 @@ fun HomeContainerScreen(
     navController: NavHostController,
     snackbarViewModel: AppSnackbarViewModel,
     updateViewModel: UpdateViewModel = hiltViewModel(),
-    contact: String
+    contact: String,
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -261,9 +261,9 @@ fun HomeContainerScreen(
                 viewModel.isDefaultCallScreening()
             }
         }
-        
+
         (context as? LifecycleOwner)?.lifecycle?.addObserver(lifecycleObserver)
-        
+
         onDispose {
             (context as? LifecycleOwner)?.lifecycle?.removeObserver(lifecycleObserver)
         }
@@ -305,28 +305,28 @@ fun HomeContainerScreen(
     }
 
 
-    if (allMandatoryGranted&&state.isDefaultCallScreening) {
+    if (allMandatoryGranted && state.isDefaultCallScreening) {
         val layoutType = NavigationSuiteScaffoldDefaults
             .calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
         val navigationSuiteItemColors = NavigationSuiteItemColors(
             navigationBarItemColors = NavigationBarItemDefaults.colors(
                 selectedIconColor = NavigationDefaults.navigationSelectedItemColor(),
                 unselectedIconColor = NavigationDefaults.navigationContentColor(),
-                selectedTextColor = NavigationDefaults.navigationSelectedItemColor(),
+                selectedTextColor = NavigationDefaults.navigationSelectedItemTextColor(),
                 unselectedTextColor = NavigationDefaults.navigationContentColor(),
                 indicatorColor = NavigationDefaults.navigationIndicatorColor(),
             ),
             navigationRailItemColors = NavigationRailItemDefaults.colors(
                 selectedIconColor = NavigationDefaults.navigationSelectedItemColor(),
                 unselectedIconColor = NavigationDefaults.navigationContentColor(),
-                selectedTextColor = NavigationDefaults.navigationSelectedItemColor(),
+                selectedTextColor = NavigationDefaults.navigationSelectedItemTextColor(),
                 unselectedTextColor = NavigationDefaults.navigationContentColor(),
                 indicatorColor = NavigationDefaults.navigationIndicatorColor(),
             ),
             navigationDrawerItemColors = NavigationDrawerItemDefaults.colors(
                 selectedIconColor = NavigationDefaults.navigationSelectedItemColor(),
                 unselectedIconColor = NavigationDefaults.navigationContentColor(),
-                selectedTextColor = NavigationDefaults.navigationSelectedItemColor(),
+                selectedTextColor = NavigationDefaults.navigationSelectedItemTextColor(),
                 unselectedTextColor = NavigationDefaults.navigationContentColor(),
             ),
         )
@@ -359,7 +359,14 @@ fun HomeContainerScreen(
                                     modifier = Modifier.size(24.dp)
                                 )
                             },
-                            label = { Text(stringResource(tab.label)) },
+                            label = {
+                                Text(
+                                    stringResource(tab.label),
+                                    fontSize = 10.sp,
+                                    lineHeight = 14.sp,
+                                    fontWeight = FontWeight.Medium
+                                )
+                            },
                         )
                     }
                 })
@@ -484,7 +491,7 @@ fun HomeContainerScreen(
                             context = context,
                             launcher = roleLauncher
                         ) { isGranted ->
-                            if(isGranted){
+                            if (isGranted) {
                                 viewModel.isDefaultCallScreening()
                             }
                         }

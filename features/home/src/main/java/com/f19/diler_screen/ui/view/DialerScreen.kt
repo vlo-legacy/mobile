@@ -46,8 +46,8 @@ import com.f19.diler_screen.ui.view.compose.DialerContactCard
 import com.f19.diler_screen.ui.viewmodel.DialerScreenViewModel
 import com.f19.resource.R
 import fzPoppins
-import androidx.compose.foundation.lazy.grid.items
 import androidx.navigation.NavController
+import com.f19.call_ui_handle.view.CallUiHandle
 import com.f19.common.constants.Destination
 import com.f19.call_ui_handle.view.widget.SimSelectionDialog
 import com.f19.diler_screen.ui.view.compose.DialPad
@@ -223,15 +223,10 @@ fun DialerScreen(
                 }
             }
         }
-        if (state.showSelectSim == true) {
-            SimSelectionDialog(
-                simAccounts = state.simAccounts,
+        if (state.showCallUiHandle) {
+            CallUiHandle(
                 phoneNumber = state.phoneCall,
-                currentDefaultSim = 0,
-                onDismiss = { viewModel.onDialogDismiss() },
-                onConfirm = { sim, setDefault ->
-                    viewModel.onSimChosen(sim, setDefault, state.phoneCall)
-                }
+                onDismiss = { viewModel.onDialogDismiss() }
             )
         }
     }

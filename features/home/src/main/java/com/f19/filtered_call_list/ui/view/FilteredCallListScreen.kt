@@ -567,6 +567,13 @@ fun FilteredCallListScreen(
                     onDismiss = { viewModel.onCallUiHandleDismiss() }
                 )
             }
+            if (state.showSetDefaultSim) {
+                CallUiHandle(
+                    phoneNumber = state.phoneNumber,
+                    onDismiss = { viewModel.onSetDefaultSimDismiss() },
+                    showSetDefaultSim = true
+                )
+            }
         }
     }
 }

@@ -9,7 +9,9 @@ object NavigationDefaults {
     fun navigationContentColor() = Color(0xff8E8E93)
 
     @Composable
-    fun navigationSelectedItemColor() = Color(0xFF24A85D)
+    fun navigationSelectedItemColor() = Color(0xFF15603E)
+
+    fun navigationSelectedItemTextColor() = Color(0xFF24A85D)
 
     @Composable
     fun navigationIndicatorColor() = Color(0xFFD0FECF)

@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
-import com.f19.call_ui_handle.view.widget.SimSelectionDialog
+import com.f19.call_ui_handle.view.CallUiHandle
 import com.f19.common.constants.Destination
 import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
@@ -49,6 +49,7 @@ import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.resource.R
 import com.f19.search_phone_detail.ui.components.RequestContactCard
 import com.f19.search_phone_detail.ui.viewmodel.SearchPhoneDetailViewModel
+import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.view_profile.ui.state.typeCode
 import com.f19.view_profile.ui.view.components.ProfileActionButton
 import fzPoppins
@@ -428,15 +429,11 @@ fun SearchPhoneDetailScreen(
                 }
 
             }
-            if (uiState.showSelectSim == true) {
-                SimSelectionDialog(
-                    simAccounts = uiState.simAccounts,
+
+            if (uiState.showCallUiHandle) {
+                CallUiHandle(
                     phoneNumber = uiState.dataViewProfile?.phoneNumber.toString(),
-                    currentDefaultSim = 0,
-                    onDismiss = { viewModel.onDialogDismiss() },
-                    onConfirm = { sim, setDefault ->
-                        viewModel.onSimChosen(sim, setDefault, uiState.dataViewProfile?.phoneNumber.toString())
-                    }
+                    onDismiss = { viewModel.onCallUiHandleDismiss() }
                 )
             }
         }

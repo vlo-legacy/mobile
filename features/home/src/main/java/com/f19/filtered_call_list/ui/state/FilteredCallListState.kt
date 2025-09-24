@@ -19,6 +19,7 @@ data class FilteredCallListState(
     val selectionMode: Boolean = false,
     val phoneNumber: String = "",
     val showCallUiHandle: Boolean = false,
+    val showSetDefaultSim: Boolean = false,
     val allContacts: ArrayList<Contact> = arrayListOf(),
     val matchingContacts: List<Contact> = arrayListOf(),
     // Dial Pad data

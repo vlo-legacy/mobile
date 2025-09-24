@@ -39,7 +39,8 @@ import kotlin.Unit
 fun ContactCard(
     contact: Contact, 
     onDetailToViewProfile: (String, String) -> Unit,
-    query: String
+    query: String,
+    onCall:(String)-> Unit
 ) {
     Box(
         modifier = Modifier
@@ -108,7 +109,7 @@ fun ContactCard(
             // Call Icon
             IconButton(
                 onClick = {
-                    // Handle call action
+                    onCall(contact.phoneNumbers.firstOrNull()?.value ?: "")
                 },
                 modifier = Modifier.size(48.dp)
             ) {

@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.resource.R
+import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.view.SearchDetailInfo
 import com.f19.search_screen.ui.view.component.ContactCard
@@ -54,6 +55,7 @@ fun SearchPhoneScreen(
     onDeleteHistoryClick: () -> Unit,
     onDetail: (SearchDetailInfo?) -> Unit,
     onDetailToViewProfile: (String, String) -> Unit,
+    onCall : (String) -> Unit,
 ) {
     val keyboardManager = LocalSoftwareKeyboardController.current
     Box(
@@ -210,7 +212,8 @@ fun SearchPhoneScreen(
                             ContactCard(
                                 contact = contact,
                                 onDetailToViewProfile = { phoneNumber, contactId -> onDetailToViewProfile(phoneNumber, contactId) },
-                                state.searchQuery
+                                state.searchQuery,
+                                onCall = onCall
                             )
                         }
 

@@ -296,6 +296,10 @@ class FilteredCallListViewModel @Inject constructor(
         _state.update { it.copy(showCallUiHandle = false) }
     }
 
+    fun onSetDefaultSimDismiss() {
+        _state.update { it.copy(showSetDefaultSim = false) }
+    }
+
     fun blockSelected() {
         Log.d("FilteredCallListViewModel", "Blocking ${_state.value.selectedItems.size} selected calls")
 
@@ -380,11 +384,9 @@ class FilteredCallListViewModel @Inject constructor(
     }
 
     fun showDefaultSimSelection() {
-        // Hiển thị CallUiHandle dialog để cài đặt sim mặc định
         _state.update {
             it.copy(
-                showCallUiHandle = true,
-                phoneNumber = "" // Không cần số điện thoại cho việc cài đặt sim mặc định
+                showSetDefaultSim = true,
             )
         }
     }

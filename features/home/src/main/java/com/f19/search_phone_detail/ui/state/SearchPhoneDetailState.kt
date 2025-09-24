@@ -19,4 +19,5 @@ data class SearchPhoneDetailState(
     val isFavourite: Boolean = false,
     val isBlock: Boolean = false,
     val reportCount: Int = 0,
+    val showCallUiHandle: Boolean = false,
 )

@@ -43,11 +43,13 @@ import android.content.SharedPreferences
 import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.widget.ArrayAdapter
 import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.hasReadSmsPermission
 import com.f19.call.extensions.showToast
 import com.f19.call.helpers.SimCardInfo
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
@@ -506,7 +508,17 @@ class PostCallDialogActivity : AppCompatActivity() {
                     val smsIntent = Intent(Intent.ACTION_SENDTO).apply {
                         data = "sms:$phoneNumber".toUri()
                     }
-                    startActivity(smsIntent)
+                    if(hasReadSmsPermission()){
+                        val messageIntent = Intent().apply {
+                            setClassName("com.f19.truecaller", "com.f19.truecaller.MainActivity")
+                            action = Intent.ACTION_SENDTO
+                            data = Uri.parse("smsto:$phoneNumber")
+                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        startActivity(messageIntent)
+                    }else{
+                        startActivity(smsIntent)
+                    }
                     finish() // Đóng dialog sau khi mở tin nhắn
                 } catch (e: Exception) {
                     // Fallback: mở ứng dụng tin nhắn mặc định
