@@ -920,3 +920,18 @@ fun Context.hasReadSmsPermission(): Boolean {
         Manifest.permission.READ_SMS
     ) == PackageManager.PERMISSION_GRANTED
 }
+
+fun Context.isUssdOrMmiCall(phoneNumber: String?): Boolean {
+    if (phoneNumber.isNullOrBlank()) return false
+
+    val num = phoneNumber.trim()
+
+    // Loại trừ emergency numbers (110, 113, 115...)
+    if (PhoneNumberUtils.isEmergencyNumber(num)) return false
+
+    // Nếu bắt đầu bằng * hoặc # và chỉ chứa *, #, số
+    val onlyMmiChars = num.all { it.isDigit() || it == '*' || it == '#' }
+    val looksLikeMmi = (num.startsWith("*") || num.startsWith("#")) && onlyMmiChars
+
+    return looksLikeMmi
+}

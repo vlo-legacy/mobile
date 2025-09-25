@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.telecom.Call
 import android.telecom.CallScreeningService
+import android.telephony.PhoneNumberUtils
 import android.telephony.SubscriptionManager
 import android.util.Log
 import android.widget.TextView
@@ -28,6 +29,7 @@ import com.f19.model.BlockContact
 import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
 import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
 import com.f19.call.extensions.isPhoneInContacts
+import com.f19.call.extensions.isUssdOrMmiCall
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
@@ -40,6 +42,12 @@ class SimpleCallScreeningService : CallScreeningService() {
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun onScreenCall(callDetails: Call.Details) {
         val number = callDetails.handle?.schemeSpecificPart
+
+        // Kiểm tra nếu là cuộc gọi USSD/MMI thì bỏ qua tất cả xử lý
+        if (isUssdOrMmiCall(number)) {
+            respondToCall(callDetails, isBlocked = false)
+            return
+        }
 
         IncomingCallAlert.closeCurrentDialog()
         PostCallDialogActivity.closeCurrentDialog()
