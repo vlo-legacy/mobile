@@ -12,11 +12,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
 import com.f19.common.constants.Destination.MessageDetail
 import com.f19.common.snackbarhost.AppSnackbarViewModel
-import com.f19.message.notification.SmsNotificationService.Companion.DESTINATION_MESSAGE_DETAIL
-import com.f19.message.notification.SmsNotificationService.Companion.EXTRA_ADDRESS
-import com.f19.message.notification.SmsNotificationService.Companion.EXTRA_CONTACT_NAME
-import com.f19.message.notification.SmsNotificationService.Companion.EXTRA_NAVIGATE_TO
-import com.f19.message.notification.SmsNotificationService.Companion.EXTRA_THREAD_ID
 import com.f19.truecaller.navigation.NavGraph
 import com.f19.truecaller.viewmodel.MainViewModel
 
