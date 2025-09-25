@@ -102,7 +102,7 @@ val Context.subManager: SubscriptionManager get() = getSystemService(Context.TEL
 fun Context.isPhoneInContacts(phoneNumber: String): Boolean {
     val uri = Uri.withAppendedPath(
         ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-        Uri.encode(phoneNumber.toNationalPhoneNumber())
+        Uri.encode(phoneNumber)
     )
     Log.d("SpamHelper", "Số ${phoneNumber.toNationalPhoneNumber()}")
 
