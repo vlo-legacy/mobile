@@ -18,6 +18,8 @@ import androidx.core.app.Person
 import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.IconCompat
+import androidx.core.net.toUri
+import com.f19.common.constants.Destination
 import com.f19.common.utils.ContactUtils.getContactNameFromPhoneNumber
 import com.f19.message.sms.DirectReplyReceiver
 import com.f19.message.sms.MarkAsReadReceiver
@@ -38,16 +40,11 @@ class SmsNotificationService @Inject constructor(
         private const val READ_ACTION = "sms.action.mark_as_read"
         private const val REPLY_ACTION = "sms.action.reply"
 
-        const val EXTRA_NAVIGATE_TO = "navigate_to"
         const val EXTRA_THREAD_ID = "THREAD_ID"
         const val EXTRA_ADDRESS = "ADDRESS"
-        const val EXTRA_CONTACT_NAME = "contact_name"
-        const val EXTRA_CONTACT_ADDRESS = "contact_address"
         const val EXTRA_SUBSCRIPTION_ID = "SUBSCRIPTION_ID"
 
         const val REMOTE_INPUT_REPLY = "REPLY_TEXT"
-        const val DESTINATION_MESSAGE_DETAIL = "message_detail"
-        const val CLASS_NAME = "com.f19.truecaller.MainActivity"
     }
 
     private val messagingStyles = mutableMapOf<Long, NotificationCompat.MessagingStyle>()
@@ -73,13 +70,10 @@ class SmsNotificationService @Inject constructor(
 
         val displayName = contactName ?: getContactNameFromPhoneNumber(context, address) ?: address
 
-        val messageIntent = Intent().apply {
-            setClassName(context, CLASS_NAME)
-            putExtra(EXTRA_NAVIGATE_TO, DESTINATION_MESSAGE_DETAIL)
-            putExtra(EXTRA_THREAD_ID, threadId)
-            putExtra(EXTRA_CONTACT_ADDRESS, address)
-            putExtra(EXTRA_CONTACT_NAME, displayName)
-            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+        val deepLinkUri = "vlo_app://${Destination.HomeContainer.path}/${address}"
+        val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
+            setPackage(context.packageName)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         val contentPendingIntent = PendingIntent.getActivity(
             context,

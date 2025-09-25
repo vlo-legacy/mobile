@@ -102,7 +102,7 @@ val Context.subManager: SubscriptionManager get() = getSystemService(Context.TEL
 fun Context.isPhoneInContacts(phoneNumber: String): Boolean {
     val uri = Uri.withAppendedPath(
         ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-        Uri.encode(phoneNumber.toNationalPhoneNumber())
+        Uri.encode(phoneNumber)
     )
     Log.d("SpamHelper", "Số ${phoneNumber.toNationalPhoneNumber()}")
 
@@ -138,7 +138,6 @@ fun Context.getContactInfo(phoneNumber: String): ContactInfo? {
         if (cursor != null && cursor.moveToFirst()) {
             val contactId = cursor.getLong(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup._ID))
 
-            // Lấy thông tin chi tiết từ contact
             val firstName = getContactFirstName(contactId)
             val lastName = getContactLastName(contactId)
             val countryCode = getContactCountryCode(contactId, phoneNumber)

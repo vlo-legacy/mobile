@@ -52,11 +52,6 @@ class MainViewModel @Inject constructor(
         UNAUTHENTICATED // Không có token -> vào Auth
     }
 
-    private val _pendingIntent = MutableStateFlow<Intent?>(null)
-    val pendingIntent: StateFlow<Intent?> = _pendingIntent.asStateFlow()
-
-    private val _contactFromOtherApp = MutableStateFlow("")
-    val contactFromOtherApp = _contactFromOtherApp.asStateFlow()
 
     private val _authState = MutableStateFlow<AuthState?>(null)
     val authState: StateFlow<AuthState?> = _authState
@@ -72,12 +67,6 @@ class MainViewModel @Inject constructor(
     init {
         loadConfig()
         checkInitialAuthState()
-    }
-    fun setPendingIntent(intent: Intent?) {
-        _pendingIntent.value = intent
-    }
-    fun setContactFromOtherApp(number: String) {
-        _contactFromOtherApp.value = number
     }
 
     private fun loadConfig() {

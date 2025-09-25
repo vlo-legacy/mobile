@@ -256,7 +256,7 @@ fun CheckPhoneScreen(
                 }
                 Spacer(modifier = Modifier.height(24.dp))
                 Text(
-                    text = stringResource(id = L10nR.string.check_phone_greeting),
+                    text = stringResource(id = L10nR.string.checkPhoneScreen_greeting),
                     textAlign = TextAlign.Start,
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontWeight = FontWeight.SemiBold,
@@ -265,7 +265,7 @@ fun CheckPhoneScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = stringResource(id = L10nR.string.check_phone_subtitle),
+                    text = stringResource(id = L10nR.string.checkPhoneScreen_subtitle),
                     textAlign = TextAlign.Start,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -282,7 +282,7 @@ fun CheckPhoneScreen(
                 )
                 Spacer(modifier = Modifier.height(64.dp))
                 Text(
-                    text = stringResource(id = L10nR.string.check_phone_phone_number_label),
+                    text = stringResource(id = L10nR.string.checkPhoneScreen_phoneNumberInput_label),
                     textAlign = TextAlign.Start,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -310,14 +310,14 @@ fun CheckPhoneScreen(
 
                 Spacer(Modifier.height(32.dp))
                 GradientButton(
-                    text = stringResource(id = L10nR.string.check_phone_access_button),
+                    text = stringResource(id = L10nR.string.checkPhoneScreen_accessButton),
                     gradient = Brush.horizontalGradient(
                         listOf(Color(0xFF24A85D), Color(0xFF24A85D))
                     ),
                     onClick = {
                         if (state.phoneNumber.isBlank()) {
                             errorMessage =
-                                context.getString(L10nR.string.check_phone_error_empty)
+                                context.getString(L10nR.string.checkPhoneScreen_errorMessage_empty)
                             focusManager.clearFocus()
                         } else if (!checkPhoneValid(
                                 state.phoneNumber,
@@ -347,7 +347,7 @@ fun CheckPhoneScreen(
                 ) {
                     Text(
                         text = stringResource(
-                            id = L10nR.string.check_phone_version,
+                            id = L10nR.string.checkPhoneScreen_version,
                             appVersion
                         ),
                         style = MaterialTheme.typography.labelMedium.copy(
@@ -555,7 +555,7 @@ private fun TermsAndPolicyText(
     val termsOfServiceString = stringResource(id = L10nR.string.all_terms_of_service)
     val privacyPolicyString = stringResource(id = L10nR.string.all_privacy_policy)
     val baseString = stringResource(
-        id = L10nR.string.check_phone_terms_text,
+        id = L10nR.string.checkPhoneScreen_terms,
         termsOfServiceString,
         privacyPolicyString
     )

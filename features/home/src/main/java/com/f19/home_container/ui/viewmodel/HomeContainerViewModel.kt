@@ -57,6 +57,9 @@ class HomeContainerViewModel @Inject constructor(
     private val _uiEvent = Channel<UIEvent>(Channel.BUFFERED)
     val uiEvent = _uiEvent.receiveAsFlow()
 
+    private val _contact = MutableStateFlow("")
+    val contact = _contact.asStateFlow()
+
     init {
 //        EventBus.getDefault().post(Events.InitCallLogIfPermissionGranted)
 
@@ -71,6 +74,10 @@ class HomeContainerViewModel @Inject constructor(
 //        startBackgroundSpamImport()
 
         initNotification()
+    }
+
+    fun setContact(contact: String){
+        _contact.value = contact
     }
 
     fun isDefaultCallScreening() {

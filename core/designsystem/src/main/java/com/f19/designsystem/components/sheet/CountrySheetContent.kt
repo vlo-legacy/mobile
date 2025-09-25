@@ -87,7 +87,7 @@ fun CountrySheetContent(
                 .height(56.dp),
             placeholder = {
                 Text(
-                    stringResource(id = com.f19.l10n.R.string.check_phone_search_placeholder),
+                    stringResource(id = com.f19.l10n.R.string.checkPhoneScreen_countrySearchPlaceholder),
                     color = Color(0xFF8E8E93)
                 )
             },
@@ -152,7 +152,7 @@ fun CountrySheetContent(
                 if (suggested.isNotEmpty()) {
                     item {
                         Text(
-                            stringResource(id = com.f19.l10n.R.string.check_phone_suggested_countries),
+                            stringResource(id = com.f19.l10n.R.string.checkPhoneScreen_suggestedCountries),
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 color = Color(0xFF595959)
                             ),
@@ -197,7 +197,7 @@ fun CountrySheetContent(
 
                 item {
                     Text(
-                        stringResource(id = com.f19.l10n.R.string.check_phone_all_countries),
+                        stringResource(id = com.f19.l10n.R.string.checkPhoneScreen_allCountries),
                         style = MaterialTheme.typography.bodyMedium.copy(
                             color = Color(0xFF595959)
                         ),
