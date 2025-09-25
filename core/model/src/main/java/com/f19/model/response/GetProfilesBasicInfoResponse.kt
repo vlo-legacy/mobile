@@ -49,5 +49,7 @@ data class ProfileBasicInfo(
     @SerializedName("companyWebsite")
     val companyWebsite: String?,
     @SerializedName("requestStatus")
-    val requestStatus: String?
+    val requestStatus: String?,
+    @SerializedName("givenName")
+    val givenName: String?
 )

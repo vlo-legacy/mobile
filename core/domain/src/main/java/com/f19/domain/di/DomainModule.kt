@@ -7,6 +7,7 @@ import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.UpdateCallLogFromProfileUseCase
 import com.f19.domain.usecase.call.impl.GetProfileFromLocalUseCaseImpl
 import com.f19.domain.usecase.call.impl.GetSpamListImpl
+import com.f19.domain.usecase.call.impl.GetNotSpamFeedbackUseCase
 import com.f19.domain.usecase.call.impl.UpdateCallLogFromProfileUseCaseImpl
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.settings.SetConfigUseCase
@@ -82,5 +83,12 @@ object DomainModule {
         callLogLocalRepository: CallLogLocalRepository,
     ): UpdateCallLogFromProfileUseCase =
         UpdateCallLogFromProfileUseCaseImpl(callLogLocalRepository)
+
+    @Singleton
+    @Provides
+    fun provideGetNotSpamFeedbackUseCase(
+        callRepository: CallRepository,
+    ): GetNotSpamFeedbackUseCase =
+        GetNotSpamFeedbackUseCase(callRepository)
 
 }

@@ -10,6 +10,7 @@ import com.f19.model.response.BlockBySerialPhoneNumberDomainEntity
 import com.f19.model.response.GetBlockedCountriesDomainEntity
 import com.f19.model.response.GetBlockedSerialPhoneNumbersDomainEntity
 import com.f19.model.response.GetGivenNameDomainEntity
+import com.f19.model.response.NotSpamFeedbackDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.CallApi
 import com.f19.remote.call.CallRepository
@@ -69,5 +70,8 @@ class CallRepositoryImpl @Inject constructor(
 
     override suspend fun getBlockedSerialPhoneNumbers(page: Int, size: Int) =
         callApi.getBlockedSerialPhoneNumbers(page, size).map { it.toDomainEntity() }
+
+    override suspend fun getNotSpamFeedback(phoneNumber: String): Resource<NotSpamFeedbackDomainEntity> =
+        callApi.getNotSpamFeedback(phoneNumber).map { it.toDomainEntity() }
 
 }

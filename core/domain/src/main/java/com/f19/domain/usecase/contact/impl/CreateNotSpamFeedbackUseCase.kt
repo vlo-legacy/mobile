@@ -1,7 +1,6 @@
 package com.f19.domain.usecase.contact.impl
 
 import com.f19.model.request.CreateNotSpamFeedbackRequest
-import com.f19.model.response.CreateNotSpamFeedbackResponse
 import com.f19.remote.repository.ContactVloRepository
 import javax.inject.Inject
 

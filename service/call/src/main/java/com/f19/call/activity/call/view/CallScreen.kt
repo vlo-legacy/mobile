@@ -51,6 +51,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import coil3.compose.AsyncImage
 import com.f19.call.activity.call.state.CallState
@@ -166,7 +167,7 @@ fun CallScreen(
                     Spacer(modifier = Modifier.height(5.dp))
                     Text(
                         text = if (state.isInContacts) state.contact?.name
-                            ?: "" else state.spamResult?.blockContact?.name ?: "",
+                            ?: "" else state.spamResult?.blockContact?.name ?: state.contact?.name?:"",
                         style = TextStyle(
                             fontSize = 26.17.sp,
                             fontFamily = fzPoppins,
@@ -499,7 +500,8 @@ private fun ContactPhoto(photoUri: String) {
         error = painterResource(R.drawable.user_default),
         modifier = Modifier
             .fillMaxSize()
-            .clip(CircleShape)
+            .clip(CircleShape),
+        colorFilter = ColorFilter.tint(Color.White)
     )
 }
 

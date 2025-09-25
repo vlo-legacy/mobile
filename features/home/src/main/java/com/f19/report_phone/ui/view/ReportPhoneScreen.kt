@@ -137,6 +137,9 @@ fun ReportPhoneScreen(
 //            )
             Toast.makeText(context, success, Toast.LENGTH_SHORT).show()
             viewModel.clearMessage()
+            
+            // Tự động navigate up sau khi báo cáo thành công
+            navController.navigateUp()
         }
     }
 

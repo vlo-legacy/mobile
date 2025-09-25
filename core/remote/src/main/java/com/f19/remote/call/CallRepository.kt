@@ -11,6 +11,7 @@ import com.f19.model.response.ProfileByUserIdDomainEntity
 import com.f19.model.response.ServerPublicKeyDomainEntity
 import com.f19.model.response.SpamListDomainEntity
 import com.f19.model.response.ViewProfileDomainEntity
+import com.f19.model.response.NotSpamFeedbackDomainEntity
 
 interface CallRepository {
     suspend fun getServerPublicKey(request: GetServerPublicKeyRequest): Resource<ServerPublicKeyDomainEntity>
@@ -43,4 +44,6 @@ interface CallRepository {
     suspend fun getBlockedCountries(page: Int, size: Int): Resource<GetBlockedCountriesDomainEntity>
 
     suspend fun getBlockedSerialPhoneNumbers(page: Int, size: Int): Resource<GetBlockedSerialPhoneNumbersDomainEntity>
+
+    suspend fun getNotSpamFeedback(phoneNumber: String): Resource<NotSpamFeedbackDomainEntity>
 }

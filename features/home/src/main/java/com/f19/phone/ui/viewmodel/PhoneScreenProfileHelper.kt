@@ -196,7 +196,8 @@ class PhoneScreenProfileHelper(
                                 companyAddress = profileBasicInfo.companyAddress,
                                 companyWebsite = profileBasicInfo.companyWebsite,
                                 createdAt = System.currentTimeMillis(),
-                                updatedAt = System.currentTimeMillis()
+                                updatedAt = System.currentTimeMillis(),
+                                givenName = profileBasicInfo.givenName
                             )
 
                             // Lưu vào database

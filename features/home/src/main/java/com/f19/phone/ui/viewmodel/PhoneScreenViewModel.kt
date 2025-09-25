@@ -51,10 +51,6 @@ import kotlin.collections.map
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.FavoriteContactManager
-import com.f19.call.helpers.ImageHelper.bitmapToBase64
-import com.f19.call.helpers.InitializeContactsManager
-import com.f19.call.helpers.SimInfoHelper
-import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
@@ -62,12 +58,8 @@ import com.f19.domain.usecase.user.impl.BlockSettingUseCase
 import com.f19.local.repository.ApiPhoneCacheLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
-import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
-import kotlin.collections.flatMap
-import kotlin.collections.map
 import kotlin.collections.toSet
-import kotlin.coroutines.suspendCoroutine
 
 @HiltViewModel
 class PhoneScreenViewModel @Inject constructor(
@@ -95,7 +87,7 @@ class PhoneScreenViewModel @Inject constructor(
         coroutineScope = viewModelScope,
         profileRepository = profileLocalRepository,
         getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase,
-                apiPhoneCacheLocalRepository=apiPhoneCacheLocalRepository
+        apiPhoneCacheLocalRepository = apiPhoneCacheLocalRepository
     )
 
     private val _uiState = MutableStateFlow(PhoneScreenState())
@@ -152,7 +144,7 @@ class PhoneScreenViewModel @Inject constructor(
 
         loadSimCount()
         getBlockSetting()
-        
+
         // Trigger CSV import sau khi user login và vào PhoneScreen
         triggerCSVImportIfNeeded(context, csvImportScheduler)
     }
@@ -732,7 +724,11 @@ class PhoneScreenViewModel @Inject constructor(
         profileData: ProfileEntity,
     ): RecentCall {
         return call.copy(
-            name = profileData.name.toString(),
+            name = if (profileData.givenName?.isNotEmpty() == true) {
+                profileData.givenName.toString()
+            } else {
+                profileData.name.toString()
+            },
             photoUri = if (call.photoUri.isBlank()) {
                 profileData.avatarUrl ?: call.photoUri
             } else {
@@ -769,7 +765,8 @@ class PhoneScreenViewModel @Inject constructor(
                 val updatedAllLogs = currentAllLogs.map { callLogItem ->
                     when (callLogItem) {
                         is RecentCall -> {
-                            val profile = profileMap[callLogItem.phoneNumber.toStandardPhoneNumber()]
+                            val profile =
+                                profileMap[callLogItem.phoneNumber.toStandardPhoneNumber()]
                             if (profile != null) {
                                 // Kiểm tra xem số điện thoại có trong danh bạ không
                                 // Nếu có trong danh bạ thì không cần update, nếu không có mới update
@@ -807,7 +804,8 @@ class PhoneScreenViewModel @Inject constructor(
 
                 // Cập nhật state trên Main thread
                 withContext(Dispatchers.Main) {
-                    _uiState.update { currentState -> val updatedRecentCalls = updatedAllLogs.filterIsInstance<RecentCall>()
+                    _uiState.update { currentState ->
+                        val updatedRecentCalls = updatedAllLogs.filterIsInstance<RecentCall>()
                         currentState.copy(
                             allLogs = updatedAllLogs,
                             recentCalls = updatedRecentCalls

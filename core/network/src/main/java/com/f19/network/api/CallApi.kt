@@ -11,6 +11,7 @@ import com.f19.model.response.GetGivenNameResponse
 import com.f19.model.response.GetProfileByUserIdResponse
 import com.f19.model.response.GetServerPublicKeyResponse
 import com.f19.model.response.GetSpamListResponse
+import com.f19.model.response.NotSpamFeedbackResponse
 import com.f19.model.response.ViewProfileResponse
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -82,4 +83,9 @@ interface CallApi {
         @Query("page") page: Int,
         @Query("size") size: Int,
     ): Resource<GetBlockedSerialPhoneNumbersResponse>
+
+    @GET("v1/phone-numbers/{phoneNumber}/not-spam-feedback/me")
+    suspend fun getNotSpamFeedback(
+        @Path("phoneNumber") phoneNumber: String,
+    ): Resource<NotSpamFeedbackResponse>
 }

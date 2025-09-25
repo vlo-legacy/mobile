@@ -23,7 +23,8 @@ fun ViewProfileDomainEntity.toProfileEntity(phoneNumber: String): ProfileEntity 
         companyWebsite = this.companyWebsite,
         userHaveReported = null, // Will be updated later by getMyPhoneReportUseCase
         createdAt = System.currentTimeMillis(),
-        updatedAt = System.currentTimeMillis()
+        updatedAt = System.currentTimeMillis(),
+        givenName = this.givenName
     )
 }
 
@@ -46,6 +47,7 @@ fun ProfileEntity.toDomainEntity(): ViewProfileDomainEntity {
         position = this.position?:"",
         companyAddress = this.companyAddress?:"",
         companyWebsite = this.companyWebsite?:"",
+        givenName=this.givenName?:"",
     )
 }
 

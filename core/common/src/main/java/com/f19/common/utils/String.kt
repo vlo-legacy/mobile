@@ -64,9 +64,11 @@ private val phoneUtilInstance = PhoneNumberUtil.getInstance()
 
 fun String.toStandardPhoneNumber(): String {
     if (this.isBlank()) return this
-
+    // Loại bỏ tất cả dấu cách trước
+    val noSpaces = this.replace(" ", "")
+    val digitsOnly = noSpaces.replace(Regex("[^0-9]"), "")
     return try {
-        val digitsOnly = this.replace(Regex("[^0-9]"), "")
+
 
         // Xử lý số ngắn (không đủ chiều dài)
         if (digitsOnly.length < 10) {
@@ -120,22 +122,22 @@ fun String.toStandardPhoneNumber(): String {
         }
 
         // Auto-detect country từ số điện thoại
-        val detectedCountry = detectCountryFromNumber(this)
+        val detectedCountry = detectCountryFromNumber(noSpaces)
 
         // Parse với PhoneNumberUtil
         val parsedNumber = when {
-            this.startsWith("+") -> phoneUtilInstance.parse(this, null)
-            else -> phoneUtilInstance.parse(this, detectedCountry)
+            noSpaces.startsWith("+") -> phoneUtilInstance.parse(noSpaces, null)
+            else -> phoneUtilInstance.parse(noSpaces, detectedCountry)
         }
 
         if (phoneUtilInstance.isValidNumber(parsedNumber)) {
             // Format: country code + national number (không có dấu + ở đầu)
             "${parsedNumber.countryCode}${parsedNumber.nationalNumber}"
         } else {
-            fallbackStandardization(this, detectedCountry)
+            fallbackStandardization(noSpaces, detectedCountry)
         }
     } catch (e: Exception) {
-        fallbackStandardization(this, detectCountryFromNumber(this))
+        fallbackStandardization(noSpaces, detectCountryFromNumber(noSpaces))
     }
 }
 
@@ -157,9 +159,10 @@ fun String.toStandardPhoneNumber(): String {
  */
 fun String.toStandardPhoneNumberWithPlus(): String {
     if (this.isBlank()) return this
-
+    // Loại bỏ tất cả dấu cách trước
+    val noSpaces = this.replace(" ", "")
+    val digitsOnly = noSpaces.replace(Regex("[^0-9]"), "")
     return try {
-        val digitsOnly = this.replace(Regex("[^0-9]"), "")
 
         // Xử lý số ngắn (không đủ chiều dài)
         if (digitsOnly.length < 10) {
@@ -213,22 +216,22 @@ fun String.toStandardPhoneNumberWithPlus(): String {
         }
 
         // Auto-detect country từ số điện thoại
-        val detectedCountry = detectCountryFromNumber(this)
+        val detectedCountry = detectCountryFromNumber(noSpaces)
 
         // Parse với PhoneNumberUtil
         val parsedNumber = when {
-            this.startsWith("+") -> phoneUtilInstance.parse(this, null)
-            else -> phoneUtilInstance.parse(this, detectedCountry)
+            noSpaces.startsWith("+") -> phoneUtilInstance.parse(noSpaces, null)
+            else -> phoneUtilInstance.parse(noSpaces, detectedCountry)
         }
 
         if (phoneUtilInstance.isValidNumber(parsedNumber)) {
             // Format: +country code + national number (có dấu + ở đầu)
             "+${parsedNumber.countryCode}${parsedNumber.nationalNumber}"
         } else {
-            fallbackStandardizationWithPlus(this, detectedCountry)
+            fallbackStandardizationWithPlus(noSpaces, detectedCountry)
         }
     } catch (e: Exception) {
-        fallbackStandardizationWithPlus(this, detectCountryFromNumber(this))
+        fallbackStandardizationWithPlus(noSpaces, detectCountryFromNumber(noSpaces))
     }
 }
 

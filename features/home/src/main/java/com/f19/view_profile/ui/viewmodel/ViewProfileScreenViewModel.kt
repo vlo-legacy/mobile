@@ -18,6 +18,7 @@ import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.openOnGoogleSearch
 import com.f19.call.extensions.shareNativeModel
+import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.CallUtils
@@ -26,6 +27,7 @@ import com.f19.call.helpers.ViewProfileManager
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
+import com.f19.domain.usecase.call.impl.GetNotSpamFeedbackUseCase
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
 import com.f19.model.response.ViewProfileDomainEntity
@@ -35,6 +37,7 @@ import com.f19.domain.usecase.contact.impl.GetMyPhoneReportUseCase
 import com.f19.domain.usecase.contact.impl.GetPhoneReportCountUseCase
 import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.SetGivenNameUseCase
+import com.f19.local.repository.ApiPhoneCacheLocalRepository
 import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.CallLogRepository
 import com.f19.local.repository.FavoriteContactLocalRepository
@@ -67,12 +70,14 @@ class ViewProfileScreenViewModel @Inject constructor(
     private val getPhoneReportCountUseCase: GetPhoneReportCountUseCase,
     private val setGivenNameUseCase: SetGivenNameUseCase,
     private val createNotSpamFeedbackUseCase: CreateNotSpamFeedbackUseCase,
-    private val getGivenNameUseCase:GetGivenNameUseCase,
+//    private val getGivenNameUseCase:GetGivenNameUseCase,
     private val getMyPhoneReportUseCase: GetMyPhoneReportUseCase,
     private val profileLocalRepository: ProfileLocalRepository,
     private val getBlockedCountriesUseCase:GetBlockedCountriesUseCase,
     private val getBlockedSerialPhoneNumbersUseCase:GetBlockedSerialPhoneNumbersUseCase,
     private val callLogLocalRepository: CallLogLocalRepository,
+    private val apiPhoneCacheLocalRepository: ApiPhoneCacheLocalRepository,
+    private val getNotSpamFeedbackUseCase: GetNotSpamFeedbackUseCase,
     @ApplicationContext private val context: Context,
 ) : ViewModel() {
 
@@ -90,7 +95,7 @@ class ViewProfileScreenViewModel @Inject constructor(
         null,
         removeFavoriteContactUseCase
     )
-    private val viewProfileManager = ViewProfileManager(context, viewProfileUseCase,getGivenNameUseCase,getMyPhoneReportUseCase,profileLocalRepository)
+    private val viewProfileManager = ViewProfileManager(context, viewProfileUseCase,getMyPhoneReportUseCase,profileLocalRepository, apiPhoneCacheLocalRepository,getNotSpamFeedbackUseCase )
 
     private val callLogManager = CallLogManager(context, callLogLocalRepository)
 
@@ -109,10 +114,9 @@ class ViewProfileScreenViewModel @Inject constructor(
             if (hasCallLogPermission()) {
                 getCallHistory(phone)
             }
-            getReportCount(phone)
-            checkMyPhoneReportStatus(phone)
+            getReportCount(phone.toStandardPhoneNumber())
+            checkMyPhoneReportStatus(phone.toStandardPhoneNumber())
         } else {
-            // Nếu không có phone number, sử dụng default hoặc hiển thị lỗi
             _uiState.update { it.copy(error = "Phone number is required") }
         }
     }
@@ -136,6 +140,31 @@ class ViewProfileScreenViewModel @Inject constructor(
                             dataViewProfile = response,
                         )
                     }
+                }
+
+                override fun onError(error: String) {
+                    _uiState.update {
+                        it.copy(
+                            error = "Profile load fail"
+                        )
+                    }
+                }
+            }
+        )
+    }
+
+    private fun refreshProfile(phone: String) {
+        viewProfileManager.refreshProfile(
+            phone = phone,
+            coroutineScope = viewModelScope,
+            callback = object : ViewProfileManager.ViewProfileCallback {
+                override fun onSuccess(response: ViewProfileDomainEntity) {
+                    _uiState.update {
+                        it.copy(
+                            dataViewProfile = response,
+                        )
+                    }
+                    checkMyPhoneReportStatus(phone.toStandardPhoneNumber())
                 }
 
                 override fun onError(error: String) {
@@ -585,7 +614,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                             success = "Đặt tên riêng thành công"
                         )
                     }
-                    getProfile(phoneNumber)
+                    refreshProfile(phoneNumber)
                 }
                 .onError { exception ->
                     _uiState.update {
@@ -614,15 +643,14 @@ class ViewProfileScreenViewModel @Inject constructor(
                             phone = phoneNumber,
                             coroutineScope = viewModelScope
                         ) { userHaveReported ->
-                            _uiState.update { 
-                                it.copy(userHaveReported = userHaveReported) 
-                            }
+                            refreshProfile(phoneNumber)
                         }
                         
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                success = "Gỡ spam thành công"
+                                success = "Gỡ spam thành công",
+                                hasRemovedSpam = true
                             )
                         }
                     }
@@ -657,17 +685,44 @@ class ViewProfileScreenViewModel @Inject constructor(
                     it.copy(userHaveReported = userHaveReported) 
                 }
                 Log.d("ViewProfileScreenViewModel", "Updated userHaveReported status: $userHaveReported for phone: $phone")
+                
+                // Cũng check trạng thái gỡ spam
+                checkHasRemovedSpamStatus(phone)
             }
         )
+    }
+    
+    /**
+     * Check if user has already removed spam for this phone number
+     */
+    fun checkHasRemovedSpamStatus(phone: String) {
+        viewModelScope.launch {
+            try {
+                getNotSpamFeedbackUseCase.invoke(phone)
+                    .onSuccess { response ->
+                        // Nếu content.id không rỗng nghĩa là user đã gỡ spam
+                        val hasRemovedSpam = response.content?.id?.isNotEmpty() == true
+                        _uiState.update { 
+                            it.copy(hasRemovedSpam = hasRemovedSpam) 
+                        }
+                        Log.d("ViewProfileScreenViewModel", "Updated hasRemovedSpam status: $hasRemovedSpam for phone: $phone")
+                    }
+                    .onError { ex ->
+                        Log.e("ViewProfileScreenViewModel", "Failed to check hasRemovedSpam status for phone: $phone", ex)
+                    }
+            } catch (e: Exception) {
+                Log.e("ViewProfileScreenViewModel", "Exception in checkHasRemovedSpamStatus for phone: $phone", e)
+            }
+        }
     }
     
     /**
      * Refresh userHaveReported status
      * This should be called when returning from ReportPhone screen
      */
-    fun refreshUserHaveReportedStatus() {
-        if (phoneNumber.isNotEmpty()) {
-            checkMyPhoneReportStatus(phoneNumber)
+    fun refreshUserHaveReportedStatus(phone: String) {
+        if (phone.isNotEmpty()) {
+            checkMyPhoneReportStatus(phone)
         }
     }
 }

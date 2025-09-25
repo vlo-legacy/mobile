@@ -42,6 +42,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -105,6 +106,22 @@ fun ViewProfileScreen(
     LaunchedEffect(phoneNumber) {
         if (phoneNumber.isNotEmpty()) {
             viewModel.setPhoneNumber(phoneNumber)
+        }
+    }
+
+    // Refresh trạng thái gỡ spam mỗi khi màn hình được hiển thị lại
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                if (phoneNumber.isNotEmpty()) {
+                    viewModel.refreshUserHaveReportedStatus(phoneNumber)
+                }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
         }
     }
 
@@ -469,9 +486,12 @@ fun ViewProfileScreen(
                                                 val displayText = if (state.isInContacts) {
                                                     state.dataInContact?.name ?: phoneNumber
                                                 } else {
-                                                    (if (state.dataViewProfile?.name?.isNotEmpty()
-                                                            ?: "".isNotEmpty()
+                                                    (if (state.dataViewProfile?.givenName?.isNotEmpty()
+                                                            ==true
                                                     ) {
+                                                        state.dataViewProfile?.givenName
+                                                    }else if(state.dataViewProfile?.name?.isNotEmpty()
+                                                        ==true){
                                                         state.dataViewProfile?.name
                                                     } else {
                                                         phoneNumber
@@ -597,34 +617,37 @@ fun ViewProfileScreen(
                                             },
                                             type != null && type > 1
                                         )
-                                        ProfileActionButton(
-                                            R.drawable.ic_flag,
-                                            when (state.userHaveReported) {
-                                                false -> "Báo Cáo"
-                                                true -> "Gỡ spam"
-                                                else -> "Báo Cáo"
-                                            },
-                                            {
+                                        // Chỉ hiển thị button nếu user chưa gỡ spam
+                                        if (!state.hasRemovedSpam) {
+                                            ProfileActionButton(
+                                                R.drawable.ic_flag,
                                                 when (state.userHaveReported) {
-                                                    false -> {
-                                                        navController.navigate(
-                                                            Destination.ReportPhone.withArgs(
-                                                                phoneNumber
+                                                    false -> "Báo Cáo"
+                                                    true -> "Gỡ spam"
+                                                    else -> "Báo Cáo"
+                                                },
+                                                {
+                                                    when (state.userHaveReported) {
+                                                        false -> {
+                                                            navController.navigate(
+                                                                Destination.ReportPhone.withArgs(
+                                                                    phoneNumber
+                                                                )
                                                             )
-                                                        )
-                                                    }
+                                                        }
 
-                                                    true -> {
-                                                        showRemoveSpamDialog = true
-                                                    }
+                                                        true -> {
+                                                            showRemoveSpamDialog = true
+                                                        }
 
-                                                    else -> {
+                                                        else -> {
 
+                                                        }
                                                     }
-                                                }
-                                            },
-                                            type != null && type > 1
-                                        )
+                                                },
+                                                type != null && type > 1
+                                            )
+                                        }
                                         if (state.isInContacts) ProfileActionButton(
                                             if (state.isFavourite) R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
                                             if (state.isFavourite) "Bỏ thích" else "Thích",
@@ -1032,7 +1055,7 @@ fun SetPrivateNameSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Đặt tên riêng",
+                    text = "Tên gợi ý",
                     style = TextStyle(
                         fontSize = 24.sp,
                         lineHeight = 32.sp,
@@ -1104,32 +1127,6 @@ fun SetPrivateNameSheet(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
-
-            // Privacy note
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,   // <- canh giữa theo chiều ngang
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_lock),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = Color(0xFF999999)
-                )
-                Spacer(modifier = Modifier.size(8.dp))
-                Text(
-                    text = "Tên này sẽ chỉ được hiển thị với bạn",
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF595959),
-
-                        )
-                )
-            }
 
             Spacer(modifier = Modifier.height(24.dp))
 

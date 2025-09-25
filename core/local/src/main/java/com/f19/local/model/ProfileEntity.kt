@@ -25,6 +25,7 @@ data class ProfileEntity(
     val companyAddress: String?,
     val companyWebsite: String?,
     val userHaveReported: Boolean? = null,
+    val givenName: String?,
     val createdAt: Long = System.currentTimeMillis(),
     val updatedAt: Long = System.currentTimeMillis()
 )

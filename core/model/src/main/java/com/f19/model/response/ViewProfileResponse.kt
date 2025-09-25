@@ -25,6 +25,7 @@ data class DataViewProfile(
     val position: String?,
     val companyAddress: String?,
     val companyWebsite: String?,
+    val givenName: String?,
 )
 
 data class ViewProfileDomainEntity(
@@ -45,6 +46,7 @@ data class ViewProfileDomainEntity(
     val position: String = "",
     val companyAddress: String = "",
     val companyWebsite: String = "",
+    val givenName: String = "",
 )
 
 fun ViewProfileResponse.toDomainEntity(): ViewProfileDomainEntity {
@@ -66,5 +68,6 @@ fun ViewProfileResponse.toDomainEntity(): ViewProfileDomainEntity {
         position = data?.position ?: "",
         companyAddress = data?.companyAddress ?: "",
         companyWebsite = data?.companyWebsite ?: "",
+        givenName =  data?.givenName ?: "",
     )
 }

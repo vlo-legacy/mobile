@@ -8,28 +8,13 @@ import com.f19.model.request.CreatePhoneReportRequest
 import com.f19.model.request.SetGivenNameRequest
 import com.f19.model.request.SyncContactsRequest
 import com.f19.model.response.CreateBlockedContactDomainEntity
-import com.f19.model.response.CreateBlockedContactResponse
 import com.f19.model.response.CreateFavoriteContactDomainEntity
-import com.f19.model.response.CreateFavoriteContactResponse
-import com.f19.model.response.CreateMultipleFavoriteContactsResponse
-import com.f19.model.response.CreateNotSpamFeedbackResponse
-import com.f19.model.response.CreatePhoneReportResponse
 import com.f19.model.response.GetBlockedContactsDomainEntity
-import com.f19.model.response.GetBlockedContactsResponse
 import com.f19.model.response.GetContactsStatusDomainEntity
-import com.f19.model.response.GetContactsStatusResponse
 import com.f19.model.response.GetFavoriteContactsDomainEntity
-import com.f19.model.response.GetFavoriteContactsResponse
 import com.f19.model.response.PhoneReportCountDomainEntity
-import com.f19.model.response.PhoneReportCountResponse
 import com.f19.model.response.PhoneReportMeDomainEntity
-import com.f19.model.response.PhoneReportMeResponse
 import com.f19.model.response.PhoneReportsDomainEntity
-import com.f19.model.response.PhoneReportsResponse
-import com.f19.model.response.RemoveBlockedContactResponse
-import com.f19.model.response.RemoveFavoriteContactResponse
-import com.f19.model.response.SetGivenNameResponse
-import com.f19.model.response.SyncContactsResponse
 
 interface ContactVloRepository {
     suspend fun getBlockedContacts(page: Int = 0, size: Int = 10,): Resource<GetBlockedContactsDomainEntity>

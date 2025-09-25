@@ -5,9 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.helpers.ViewProfileManager
 import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
+import com.f19.domain.usecase.call.impl.GetNotSpamFeedbackUseCase
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.CreatePhoneReportUseCase
 import com.f19.domain.usecase.contact.impl.GetMyPhoneReportUseCase
+import com.f19.local.repository.ApiPhoneCacheLocalRepository
 import com.f19.local.repository.ProfileLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
@@ -31,7 +33,9 @@ class ReportPhoneViewModel @Inject constructor(
     private val viewProfileUseCase: ViewProfileUseCase,
     private val getGivenNameUseCase: GetGivenNameUseCase,
     private val getMyPhoneReportUseCase: GetMyPhoneReportUseCase,
-    private val profileLocalRepository: ProfileLocalRepository
+    private val profileLocalRepository: ProfileLocalRepository,
+    private val apiPhoneCacheLocalRepository: ApiPhoneCacheLocalRepository,
+    private val getNotSpamFeedbackUseCase: GetNotSpamFeedbackUseCase,
 ) : ViewModel() {
     
     private val _state = MutableStateFlow(ReportPhoneState())
@@ -40,9 +44,11 @@ class ReportPhoneViewModel @Inject constructor(
     private val viewProfileManager = ViewProfileManager(
         context = context,
         viewProfileUseCase = viewProfileUseCase,
-        getGivenNameUseCase = getGivenNameUseCase,
+//        getGivenNameUseCase = getGivenNameUseCase,
         getMyPhoneReportUseCase = getMyPhoneReportUseCase,
-        profileLocalRepository = profileLocalRepository
+        profileLocalRepository = profileLocalRepository,
+        apiPhoneCacheLocalRepository=apiPhoneCacheLocalRepository,
+        getNotSpamFeedbackUseCase= getNotSpamFeedbackUseCase
     )
     
     fun onEvent(event: ReportPhoneEvent) {
