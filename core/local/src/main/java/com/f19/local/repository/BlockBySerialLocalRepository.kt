@@ -19,4 +19,5 @@ interface BlockBySerialLocalRepository {
     suspend fun deleteSerialByBlockValue(blockValue: String)
     suspend fun deleteAllSerials()
     suspend fun getSerialsCount(): Int
+    suspend fun deleteByIdToDelete(id: String)
 }

@@ -247,10 +247,10 @@ class ListBlockViewModel @Inject constructor(
             _state.update { it.copy(isLoading = true) }
             try {
                 // Gọi API để xóa trên server trước
-                deleteBlockBySerialPhoneNumberUseCase(serial.id)
+                deleteBlockBySerialPhoneNumberUseCase(serial.idToDelete)
                     .onSuccess { response ->
                         // Nếu API thành công, xóa khỏi local database
-                        blockBySerialRepository.deleteSerial(serial)
+                        blockBySerialRepository.deleteByIdToDelete(serial.idToDelete)
                         _state.update {
                             it.copy(
                                 isLoading = false,
@@ -287,7 +287,7 @@ class ListBlockViewModel @Inject constructor(
                 deleteBlockCountriesUseCase(country.countryCode)
                     .onSuccess { response ->
                         // Nếu API thành công, xóa khỏi local database
-                        blockByCountryRepository.deleteCountry(country)
+                        blockByCountryRepository.deleteCountryByPhoneCode(country.phoneCode.removePrefix("+"))
                         _state.update {
                             it.copy(
                                 isLoading = false,

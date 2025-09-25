@@ -17,23 +17,25 @@ class GetBlockedSerialPhoneNumbersUseCase @Inject constructor(
     /**
      * Lấy Flow để lắng nghe thay đổi blocked serial phone numbers từ local database
      */
-    fun getBlockedSerialPhoneNumbersFlow(): Flow<List<BlockedSerialPhoneNumberItemDomainEntity>?> {
-        return localRepository.getAllSerials().map { entities ->
-            entities?.map { entity ->
-                entity.toDomainEntity()
-            }
-        }
+    fun getBlockedSerialPhoneNumbersFlow(): Flow<List<BlockBySerialEntity>?> {
+        return localRepository.getAllSerials()
+//            .map { entities ->
+//            entities?.map { entity ->
+//                entity.toDomainEntity()
+//            }
+//        }
     }
 }
 
 /**
  * Extension function để chuyển đổi BlockBySerialEntity sang BlockedSerialPhoneNumberItemDomainEntity
  */
-private fun BlockBySerialEntity.toDomainEntity(): BlockedSerialPhoneNumberItemDomainEntity {
-    return BlockedSerialPhoneNumberItemDomainEntity(
-        id = this.id,
-        serialType = this.serialType,
-        phoneNumberValid = this.blockValue,
-        createdAt = this.createdAt.toString()
-    )
-}
+//private fun BlockBySerialEntity.toDomainEntity(): BlockedSerialPhoneNumberItemDomainEntity {
+//    return BlockedSerialPhoneNumberItemDomainEntity(
+//        id = this.id,
+//        serialType = this.serialType,
+//        phoneNumberValid = this.blockValue,
+//        createdAt = this.createdAt.toString(),
+//
+//    )
+//}

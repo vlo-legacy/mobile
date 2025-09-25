@@ -60,4 +60,7 @@ interface BlockBySerialDAO {
     // Utility operations
     @Query("SELECT COUNT(*) FROM blockBySerial")
     suspend fun getCount(): Int
+
+    @Query("DELETE FROM blockBySerial WHERE idToDelete = :idToDelete")
+    suspend fun deleteByIdToDeleteValue(idToDelete: String)
 } 

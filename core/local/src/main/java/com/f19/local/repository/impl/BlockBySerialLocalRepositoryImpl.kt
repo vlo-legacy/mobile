@@ -61,4 +61,8 @@ class BlockBySerialLocalRepositoryImpl @Inject constructor(
     override suspend fun getSerialsCount(): Int {
         return blockBySerialDAO.getCount()
     }
+
+    override suspend fun deleteByIdToDelete(id: String) {
+        blockBySerialDAO.deleteByIdToDeleteValue(id)
+    }
 }

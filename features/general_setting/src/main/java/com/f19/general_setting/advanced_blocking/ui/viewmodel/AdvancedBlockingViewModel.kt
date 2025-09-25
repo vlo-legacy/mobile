@@ -1,16 +1,20 @@
 package com.f19.general_setting.advanced_blocking.ui.viewmodel
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.blockByCountryDB
 import com.f19.call.extensions.blockBySerialDB
 import com.f19.call.extensions.formatPhoneNumber
 import com.f19.call.extensions.toStandardPhoneNumber
+import com.f19.call.helpers.BlockedContactManager
 import com.f19.domain.usecase.call.impl.BlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.impl.BlockCountriesUseCase
 import com.f19.domain.usecase.call.impl.DeleteBlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.impl.DeleteBlockCountriesUseCase
+import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
+import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.domain.usecase.user.impl.GetCountryUseCase
 import com.f19.general_setting.advanced_blocking.ui.state.AdvancedBlockingState
@@ -43,69 +47,105 @@ class AdvancedBlockingViewModel @Inject constructor(
     private val blockByCountryRepository: BlockByCountryLocalRepository,
     private val deleteBlockCountriesUseCase: DeleteBlockCountriesUseCase,
     private val deleteBlockBySerialPhoneNumberUseCase: DeleteBlockBySerialPhoneNumberUseCase,
+    private val getBlockedContactsUseCase: GetBlockedContactsUseCase,
+    private val getBlockedCountriesUseCase: GetBlockedCountriesUseCase,
+    private val getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AdvancedBlockingState())
     val state = _uiState.asStateFlow()
+
+    private val blockedContactManager = BlockedContactManager(
+        context,
+        getBlockedContactsUseCase,
+        getBlockedCountriesUseCase,
+        getBlockedSerialPhoneNumbersUseCase
+    )
 
     init {
         loadAllData()
     }
 
     private fun loadAllData() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true) }
-            try {
-                loadBlockedSerials()
-                loadBlockedCountries()
-                _uiState.update { it.copy(isLoading = false) }
-            } catch (e: Exception) {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        error = "Lỗi khi tải dữ liệu: ${e.message}"
-                    )
-                }
-            }
-        }
+//        viewModelScope.launch {
+//            _uiState.update { it.copy(isLoading = true) }
+//            try {
+//                loadBlockedSerials()
+//                loadBlockedCountries()
+//                _uiState.update { it.copy(isLoading = false) }
+//            } catch (e: Exception) {
+//                _uiState.update {
+//                    it.copy(
+//                        isLoading = false,
+//                        error = "Lỗi khi tải dữ liệu: ${e.message}"
+//                    )
+//                }
+//            }
+//        }
+        loadBlockedSerials()
+        loadBlockedCountries()
     }
 
     private fun loadBlockedSerials() {
-        viewModelScope.launch {
-            try {
-                blockBySerialRepository.getAllSerials().collect { serials ->
-                    val serialList = serials ?: emptyList()
-                    _uiState.update { it.copy(blockedSerials = serialList) }
-                }
-            } catch (e: Exception) {
+//        viewModelScope.launch {
+//            try {
+//                blockBySerialRepository.getAllSerials().collect { serials ->
+//                    val serialList = serials ?: emptyList()
+//                    _uiState.update { it.copy(blockedSerials = serialList) }
+//                }
+//            } catch (e: Exception) {
+//                _uiState.update {
+//                    it.copy(error = "Lỗi khi tải danh sách seri bị chặn: ${e.message}")
+//                }
+//            }
+//        }
+
+        blockedContactManager.setupBlockedSerialPhoneNumbersObserver(
+            coroutineScope = viewModelScope,
+            onSerialPhoneNumbersChanged = {serials ->
+                _uiState.update { it.copy(blockedSerials = serials) }
+            },
+            onError = { e ->
                 _uiState.update {
-                    it.copy(error = "Lỗi khi tải danh sách seri bị chặn: ${e.message}")
+                    it.copy(error = "Lỗi khi tải danh sách seri bị chặn")
                 }
             }
-        }
+        )
     }
 
     private fun loadBlockedCountries() {
-        viewModelScope.launch {
-            try {
-                blockByCountryRepository.getAllCountries().collect { countries ->
-                    val countryList = countries ?: emptyList()
-                    _uiState.update { it.copy(blockedCountries = countryList) }
-                }
-            } catch (e: Exception) {
+//        viewModelScope.launch {
+//            try {
+//                blockByCountryRepository.getAllCountries().collect { countries ->
+//                    val countryList = countries ?: emptyList()
+//                    _uiState.update { it.copy(blockedCountries = countryList) }
+//                }
+//            } catch (e: Exception) {
+//                _uiState.update {
+//                    it.copy(error = "Lỗi khi tải danh sách quốc gia bị chặn: ${e.message}")
+//                }
+//            }
+//        }
+
+        blockedContactManager.setupBlockedCountriesObserver(
+            coroutineScope = viewModelScope,
+            onCountriesChanged = {countries ->
+                _uiState.update { it.copy(blockedCountries = countries) }
+            },
+            onError = { e ->
                 _uiState.update {
-                    it.copy(error = "Lỗi khi tải danh sách quốc gia bị chặn: ${e.message}")
+                    it.copy(error = "Lỗi khi tải danh sách quốc gia bị chặn")
                 }
             }
-        }
+        )
     }
 
     fun deleteBlockedSerial(serial: BlockBySerialEntity) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
             try {
-                deleteBlockBySerialPhoneNumberUseCase(serial.id)
+                deleteBlockBySerialPhoneNumberUseCase(serial.idToDelete)
                     .onSuccess { response ->
-                        blockBySerialRepository.deleteSerial(serial)
+                        blockBySerialRepository.deleteByIdToDelete(serial.idToDelete)
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
@@ -113,7 +153,7 @@ class AdvancedBlockingViewModel @Inject constructor(
                             )
                         }
                         // Reload data
-                        loadBlockedSerials()
+//                        loadBlockedSerials()
                     }
                     .onError { exception ->
                         _uiState.update {
@@ -140,14 +180,14 @@ class AdvancedBlockingViewModel @Inject constructor(
             try {
                 deleteBlockCountriesUseCase(country.countryCode)
                     .onSuccess { response ->
-                        blockByCountryRepository.deleteCountry(country)
+                        blockByCountryRepository.deleteCountryByPhoneCode(country.phoneCode.removePrefix("+"))
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
                                 success = "Đã xóa quốc gia ${country.countryName} khỏi danh sách chặn"
                             )
                         }
-                        loadBlockedCountries()
+//                        loadBlockedCountries()
                     }
                     .onError { exception ->
                         _uiState.update {
@@ -229,9 +269,9 @@ class AdvancedBlockingViewModel @Inject constructor(
                     .onSuccess { response ->
                         try {
                             val blockBySerialEntity = BlockBySerialEntity(
-                                id = response.data,
                                 blockValue = currentState.blockValue,
-                                serialType = currentState.selectedMatchType.name
+                                serialType = currentState.selectedMatchType.name,
+                                idToDelete = response.data,
                             )
                             context.blockBySerialDB.insert(blockBySerialEntity)
                         } catch (_: Exception) {

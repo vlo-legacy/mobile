@@ -273,13 +273,13 @@ class BlockedContactManager(
             try {
                 // Lấy Flow từ database để lắng nghe thay đổi
                 getBlockedSerialPhoneNumbersUseCase.getBlockedSerialPhoneNumbersFlow().collectLatest { serialPhoneNumbers ->
-                    Log.d(
-                        "BlockedContactManager",
-                        "Serial phone numbers database changed: ${serialPhoneNumbers?.size ?: 0} items"
-                    )
-                    // Chuyển đổi từ DomainEntity sang Entity sử dụng extension function có sẵn
-                    val entities = serialPhoneNumbers?.map { it.toBlockBySerialEntity() } ?: emptyList()
-                    onSerialPhoneNumbersChanged(entities)
+//                    Log.d(
+//                        "BlockedContactManager",
+//                        "Serial phone numbers database changed: ${serialPhoneNumbers?.size ?: 0} items"
+//                    )
+//                    // Chuyển đổi từ DomainEntity sang Entity sử dụng extension function có sẵn
+//                    val entities = serialPhoneNumbers?.map { it.toBlockBySerialEntity() } ?: emptyList()
+                    onSerialPhoneNumbersChanged(serialPhoneNumbers?:emptyList())
                 }
             } catch (e: Exception) {
                 Log.e("BlockedContactManager", "Error observing blocked serial phone numbers", e)
@@ -322,14 +322,14 @@ class BlockedContactManager(
  */
 private fun BlockedSerialPhoneNumberItemDomainEntity.toBlockBySerialEntity(): BlockBySerialEntity {
     return BlockBySerialEntity(
-        id = this.id.ifEmpty { "serial_${System.currentTimeMillis()}_${this.phoneNumberValid}" },
         blockValue = this.phoneNumberValid,
         serialType = this.serialType,
         createdAt = try {
             this.createdAt.toLongOrNull() ?: System.currentTimeMillis()
         } catch (e: Exception) {
             System.currentTimeMillis()
-        }
+        },
+        idToDelete = this.id.ifEmpty { "serial_${System.currentTimeMillis()}_${this.phoneNumberValid}" },
     )
 }
 
