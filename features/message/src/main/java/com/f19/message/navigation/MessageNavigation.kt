@@ -3,6 +3,7 @@ package com.f19.message.navigation
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.f19.common.constants.Destination
@@ -17,7 +18,14 @@ fun NavGraphBuilder.messageGraph(
     navigation<Destination.MessageScreen>(
         startDestination = Destination.MessageCollection,
     ) {
-        composable<Destination.MessageCollection> {
+        composable<Destination.MessageCollection>(
+            deepLinks = listOf(
+                navDeepLink {
+                    uriPattern = "vlo_app://message_collection/{contact}"
+                }
+            ),
+        ) { backStackEntry ->
+            val contact = backStackEntry.arguments?.getString("contact") ?: ""
             MessageListScreenV2(
                 onNavigateToMessageDetail = { conversation ->
                     navController.navigate(
@@ -32,7 +40,7 @@ fun NavGraphBuilder.messageGraph(
                 onClickSearch = {
                     navController.navigate(Destination.SearchMessageScreenV2)
                 },
-                contact = ""
+                contact = contact
             )
         }
 

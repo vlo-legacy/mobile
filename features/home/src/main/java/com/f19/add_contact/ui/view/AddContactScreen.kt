@@ -1,69 +1,63 @@
 package com.f19.add_contact.ui.view
 
-import androidx.compose.runtime.collectAsState
-import com.f19.add_contact.ui.event.AddContactScreenEvent
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.ModalBottomSheetLayout
+import androidx.compose.material.ModalBottomSheetValue
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CameraAlt
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
-import com.f19.add_contact.ui.viewmodel.AddContactScreenViewModel
-import com.f19.resource.R
-import fzPoppins
-import androidx.compose.material3.Icon
-import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.FileProvider
-import coil.compose.AsyncImage
-import androidx.compose.ui.layout.ContentScale
-import android.Manifest
-import android.content.pm.PackageManager
-import android.widget.Toast
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.ModalBottomSheetLayout
-import androidx.compose.material.ModalBottomSheetValue
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.rememberModalBottomSheetState
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.navigation.NavController
+import coil.compose.AsyncImage
 import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
-import com.f19.block_phone_vlo.ui.state.CountryData
-import com.f19.block_phone_vlo.ui.view.CountryOption
+import com.f19.add_contact.ui.event.AddContactScreenEvent
+import com.f19.add_contact.ui.viewmodel.AddContactScreenViewModel
 import com.f19.common.constants.NavRoute
-import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.common.utils.PhoneUtil.checkPhoneValid
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.sheet.CountrySheetContent
-import com.f19.designsystem.components.sheet.SectionInfo
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
+import com.f19.resource.R
+import fzPoppins
 import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
@@ -184,9 +178,9 @@ fun AddContactScreen(
             sheetBackgroundColor = Color(0xffF2F3F5),
             sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
             sheetContent = {
-                CountrySheetContent<CountryData>(
-                    selectedItem = state.selectedCountryData,
-                    searchQuery = state.countrySearchQuery,
+                CountrySheetContent(
+                    selectedCountry = state.selectedCountryData,
+                    countrySearchQuery = state.countrySearchQuery,
                     onSearchQueryChanged = { query ->
                         viewModel.handleEvent(
                             AddContactScreenEvent.CountrySearchQueryChanged(
@@ -194,30 +188,11 @@ fun AddContactScreen(
                             )
                         )
                     },
-                    searchResults = state.filteredCountries,
-                    suggestions = state.suggestedCountries,
-                    allItems = state.allCountries,
+                    countrySearch = state.filteredCountries,
+                    suggested = state.suggestedCountries,
+                    filtered = state.allCountries,
                     sheetHeight = twoThirdsHeight,
-                    closeIcon = R.drawable.ic_close,
-                    placeholder = "Tìm kiếm mã quốc gia",
-                    sections = listOf(
-                        SectionInfo(title = "Kết quả tìm kiếm") { state.filteredCountries },
-                        SectionInfo(title = "Gợi ý") { state.suggestedCountries },
-                        SectionInfo(title = "Tất cả quốc gia") { state.allCountries }
-                    ),
-                    itemContent = { country, isSelected, onClick ->
-                        CountryOption(
-                            imageUrl = country.imageUrl,
-                            countryName = "${country.name} (${country.code})",
-                            isSelected = isSelected,
-                            onClick = {
-                                viewModel.handleEvent(AddContactScreenEvent.CountrySelected(country))
-                                scope.launch { sheetState.hide() }
-                            },
-                            imageLoader = loader
-                        )
-                    },
-                    onItemSelected = { country ->
+                    onCountrySelected = { country ->
                         viewModel.handleEvent(AddContactScreenEvent.CountrySelected(country))
                         scope.launch { sheetState.hide() }
                     },
@@ -253,8 +228,11 @@ fun AddContactScreen(
                                 // Check permission before saving
                                 when (PackageManager.PERMISSION_GRANTED) {
                                     ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) -> {
-                                        viewModel.handleEvent(AddContactScreenEvent.SaveContact)
-                                        navController.navigateUp()
+                                        if(checkPhoneValid(state.phoneNumber,state.selectedCountryData.regionCode)){
+                                            viewModel.handleEvent(AddContactScreenEvent.SaveContact)
+                                            navController.navigateUp()
+                                        }
+                                        else showError = true
                                     }
                                     else -> {
                                         permissionLauncher.launch(arrayOf(Manifest.permission.WRITE_CONTACTS))
@@ -276,30 +254,28 @@ fun AddContactScreen(
                                 .padding(horizontal = 20.dp),
                             verticalArrangement = Arrangement.spacedBy(24.dp)
                         ) {
-                            // First Name Field
                             InputField(
-                                label = "Tên",
+                                label = stringResource(id = com.f19.l10n.R.string.editContactScreen_firstnameInputField_label),
                                 value = state.firstName,
                                 error = state.firstNameError,
                                 onValueChange = { viewModel.handleEvent(AddContactScreenEvent.UpdateFirstName(it)) },
                                 isRequired = true,
-                                placeholderText = "Nhập tên"
+                                placeholderText = stringResource(id = com.f19.l10n.R.string.editContactScreen_firstnameInputField_placeholder)
                             )
 
-                            // Last Name Field
                             InputField(
-                                label = "Họ",
+                                label = stringResource(id = com.f19.l10n.R.string.editContactScreen_lastnameInputField_label),
                                 value = state.lastName,
                                 onValueChange = { viewModel.handleEvent(AddContactScreenEvent.UpdateLastName(it)) },
                                 isRequired = false,
-                                placeholderText = "Nhập họ"
+                                placeholderText = stringResource(id = com.f19.l10n.R.string.editContactScreen_lastnameInputField_placeholder)
                             )
 
                             Row(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Số điện thoại",
+                                    text = stringResource(id = com.f19.l10n.R.string.editContactScreen_phoneInputField_label),
                                     style = TextStyle(
                                         fontSize = 16.sp,
                                         lineHeight = 24.sp,
@@ -373,7 +349,7 @@ fun AddContactScreen(
                         },
                         title = {
                             Text(
-                                text = "Quyền truy cập bị từ chối",
+                                text = stringResource(id = com.f19.l10n.R.string.editContactScreen_requestContactPermission_title),
                                 style = TextStyle(
                                     fontSize = 18.sp,
                                     fontFamily = fzPoppins,
@@ -384,7 +360,7 @@ fun AddContactScreen(
                         },
                         text = {
                             Text(
-                                text = "Ứng dụng cần quyền truy cập danh bạ để lưu liên hệ mới. Vui lòng cấp quyền trong Cài đặt.",
+                                text = stringResource(id = com.f19.l10n.R.string.editContactScreen_requestContactPermission_subtitle),
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     fontFamily = fzPoppins,
@@ -400,7 +376,7 @@ fun AddContactScreen(
                                 }
                             ) {
                                 Text(
-                                    text = "Đóng",
+                                    text = stringResource(id = com.f19.l10n.R.string.editContactScreen_requestContactPermission_button),
                                     style = TextStyle(
                                         fontSize = 16.sp,
                                         fontFamily = fzPoppins,
@@ -441,7 +417,7 @@ fun TopBar(
         Spacer(modifier = Modifier.width(16.dp))
         // Title
         Text(
-            text = "Người liên hệ mới",
+            text = stringResource(id = com.f19.l10n.R.string.addContactScreen_title),
             style = TextStyle(
                 fontSize = 18.sp,
                 fontFamily = fzPoppins,
@@ -758,7 +734,8 @@ fun PhoneNumberTextField(
     var isFocused by remember { mutableStateOf(false) }
 
     val borderColor by animateColorAsState(
-        targetValue = when {      // lỗi -> đỏ
+        targetValue = when {
+            showError -> Color.Red
             isFocused -> Color(0xFF24A85D)        // đang focus -> xanh
             else -> Color(0x0A000000)            // bình thường -> trong suốt (hoặc màu xám nhạt nếu muốn)
         },
@@ -848,7 +825,7 @@ fun PhoneNumberTextField(
                     Box {
                         if (phoneNumber.isEmpty()) {
                             Text(
-                                text = "Vd:012345678",
+                                stringResource(id = com.f19.l10n.R.string.all_phoneNumberInputHint),
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     lineHeight = 24.sp,
@@ -867,7 +844,7 @@ fun PhoneNumberTextField(
         if (showError) {
             Spacer(Modifier.height(12.dp))
             Text(
-                "Không để trống số điện thoại, vui lòng nhập",
+                stringResource(id = com.f19.l10n.R.string.all_errorMessage_invalidPhoneNumber),
                 style = TextStyle(
                     fontSize = 12.sp,
                     lineHeight = 16.sp,

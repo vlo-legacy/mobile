@@ -454,11 +454,10 @@ class SpamCallDialogActivity : AppCompatActivity(){
                         data = "sms:$phoneNumber".toUri()
                     }
                     if(hasReadSmsPermission()){
-                        val messageIntent = Intent().apply {
-                            setClassName("com.f19.truecaller", "com.f19.truecaller.MainActivity")
-                            action = Intent.ACTION_SENDTO
-                            data = Uri.parse("smsto:$phoneNumber")
-                            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                        val deepLinkUri = "vlo_app://${Destination.HomeContainer.path}/${phoneNumber}"
+                        val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
+                            setPackage(packageName)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
                         }
                         startActivity(messageIntent)
                     }else{

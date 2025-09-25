@@ -68,6 +68,7 @@ dependencies {
 //    implementation(project(":service:call"))
 
     // coil
-    implementation(libs.coil.kt.coil.compose)
-    implementation(libs.coil)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.compose.svg)
 }

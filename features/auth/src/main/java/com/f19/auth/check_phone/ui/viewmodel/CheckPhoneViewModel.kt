@@ -6,8 +6,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.state.CheckPhoneScreenState
-import com.f19.auth.check_phone.ui.view.CountryData
-import com.f19.common.utils.OryMessage
 import com.f19.common.utils.PhoneUtil
 import com.f19.domain.usecase.user.impl.CheckPhoneUseCase
 import com.f19.domain.usecase.user.impl.CreateLoginFlowUseCase
@@ -22,6 +20,7 @@ import com.f19.model.common.onSuccess
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.SubmitLoginRequest
 import com.f19.model.request.UpdateRegistrationFlowRequest
+import com.f19.model.response.CountryData
 import com.scottyab.rootbeer.RootBeer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -115,9 +114,8 @@ class CheckPhoneViewModel @Inject constructor(
     }
 
     private fun extractCountryCodeAndPhone(fullPhoneNumber: String): Pair<String, String> {
-        // Ưu tiên dò theo danh sách mã quốc gia đã tải để tránh regex ăn tham lam
         val normalized = fullPhoneNumber.trim()
-        val codes = state.value.countries.map { it.code }.sortedByDescending { it.length }
+        val codes = state.value.countries.map { it.code}.sortedByDescending { it.length }
         for (code in codes) {
             if (normalized.startsWith(code)) {
                 val local = normalized.removePrefix(code).trimStart()

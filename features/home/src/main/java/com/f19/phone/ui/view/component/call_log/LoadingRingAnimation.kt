@@ -37,11 +37,9 @@ fun LoadingRingAnimation(
             // Bắt đầu loading → hiển thị animation
             showAnimation = true
             stopRequested = false
-            println("LoadingRingAnimation: Started loading animation")
         } else {
             // Dừng loading → đánh dấu cần dừng sau vòng hiện tại
             stopRequested = true
-            println("LoadingRingAnimation: Stopping loading animation")
         }
     }
 
@@ -74,11 +72,9 @@ fun LoadingRingAnimation(
         content()
 
         if (!showAnimation) {
-            println("LoadingRingAnimation: Animation hidden (showAnimation = false)")
             return@Box
         }
 
-        println("LoadingRingAnimation: Drawing animation with angle = $angle")
         Canvas(
             modifier = Modifier
                 .size(indicatorSize)
