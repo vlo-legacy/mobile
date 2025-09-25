@@ -191,7 +191,7 @@ class FavoriteContactManager (
                 val favoriteContact = ContactLocal(
                     id = contact.id.toString(),
                     name = contact.name,
-                    phoneNumbers = contact.phoneNumbers.firstOrNull()?.normalizedNumber ?: "",
+                    phoneNumbers = contact.phoneNumbers.firstOrNull()?.value?.toStandardPhoneNumberWithPlus() ?: "",
                     photoUri = contact.photoUri,
                     starred = 1, // Luôn set starred = 1 khi thêm vào favorite
                 )
@@ -205,7 +205,7 @@ class FavoriteContactManager (
 
                 val request = CreateContactRequest(
                     contactId = contact.contactId.toString(),
-                    primaryPhone = contact.phoneNumbers[0].normalizedNumber,
+                    primaryPhone = contact.phoneNumbers.firstOrNull()?.value?.toStandardPhoneNumberWithPlus() ?: "",
                     fileAs = contact.name,
                 )
                 createFavoriteContactUseCase.execute(request).onSuccess { response ->
