@@ -10,7 +10,20 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,8 +36,26 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.rememberModalBottomSheetState
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Divider
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,6 +65,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -48,6 +80,7 @@ import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
+import com.f19.common.utils.PhoneUtil.checkPhoneValid
 import com.f19.delete_contact.ui.event.EditContactScreenEvent
 import com.f19.delete_contact.ui.viewmodel.EditContactScreenViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
@@ -65,9 +98,9 @@ import java.util.Locale
 fun EditContactScreen(
     navController: NavController,
     viewModel: EditContactScreenViewModel,
-    phoneNumber:String,
-    firstName:String,
-    lastName:String,
+    phoneNumber: String,
+    firstName: String,
+    lastName: String,
 ) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
@@ -127,7 +160,7 @@ fun EditContactScreen(
             add(SvgDecoder.Factory())
         }
         .build()
-    
+
     // Permission launcher
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -141,7 +174,7 @@ fun EditContactScreen(
             viewModel.handleEvent(EditContactScreenEvent.ShowPermissionDeniedDialog)
         }
     }
-    
+
     // Camera launcher
     var currentPhotoUri by remember { mutableStateOf<Uri?>(null) }
     val cameraLauncher = rememberLauncherForActivityResult(
@@ -152,7 +185,7 @@ fun EditContactScreen(
             viewModel.handleEvent(EditContactScreenEvent.HideImagePickerBottomSheet)
         }
     }
-    
+
     // Gallery launcher
     val galleryLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -162,7 +195,7 @@ fun EditContactScreen(
             viewModel.handleEvent(EditContactScreenEvent.HideImagePickerBottomSheet)
         }
     }
-    
+
     // Create temporary file for camera
     fun createImageFile(): File {
         val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
@@ -170,7 +203,7 @@ fun EditContactScreen(
         return File.createTempFile("JPEG_${timeStamp}_", ".jpg", storageDir)
     }
 
-    LoadingOverlay(isLoading = state.isLoading, title = "Loading ..."){
+    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
 
         ModalBottomSheetLayout(
             sheetState = sheetState,
@@ -200,17 +233,19 @@ fun EditContactScreen(
                     }
                 )
             }
-        ){
+        ) {
             Scaffold(
 
             ) { padding ->
                 LazyColumn(
                     modifier = Modifier
                         .padding(padding)
-                        .fillMaxSize().outsideClickHideKeyboard().imePadding()
+                        .fillMaxSize()
+                        .outsideClickHideKeyboard()
+                        .imePadding()
                         .background(Color.White),
                     contentPadding = PaddingValues(bottom = 24.dp),
-                ){
+                ) {
                     item {
                         TopBar(
                             showSave = state.phoneNumber.isNotEmpty(),
@@ -220,9 +255,19 @@ fun EditContactScreen(
                             onSaveClick = {
                                 // Check permission before updating contact
                                 when (PackageManager.PERMISSION_GRANTED) {
-                                    ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) -> {
-                                        viewModel.handleEvent(EditContactScreenEvent.UpdateContact)
+                                    ContextCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.WRITE_CONTACTS
+                                    ) -> {
+                                        if (checkPhoneValid(
+                                                state.phoneNumber,
+                                                state.selectedCountryData.regionCode
+                                            )
+                                        ) {
+                                            viewModel.handleEvent(EditContactScreenEvent.UpdateContact)
+                                        } else showError = true
                                     }
+
                                     else -> {
                                         permissionLauncher.launch(arrayOf(Manifest.permission.WRITE_CONTACTS))
                                     }
@@ -245,28 +290,40 @@ fun EditContactScreen(
                         ) {
                             // First Name Field
                             InputField(
-                                label = "Tên",
+                                label = stringResource(id = com.f19.l10n.R.string.editContactScreen_firstnameInputField_label),
                                 value = state.firstName,
 //                                error = state.firstNameError,
-                                onValueChange = { viewModel.handleEvent(EditContactScreenEvent.UpdateFirstName(it)) },
+                                onValueChange = {
+                                    viewModel.handleEvent(
+                                        EditContactScreenEvent.UpdateFirstName(
+                                            it
+                                        )
+                                    )
+                                },
                                 isRequired = false,
-                                placeholderText = "Nhập tên"
+                                placeholderText = stringResource(id = com.f19.l10n.R.string.editContactScreen_firstnameInputField_placeholder)
                             )
 
                             // Last Name Field
                             InputField(
-                                label = "Họ",
+                                label = stringResource(id = com.f19.l10n.R.string.editContactScreen_lastnameInputField_label),
                                 value = state.lastName,
-                                onValueChange = { viewModel.handleEvent(EditContactScreenEvent.UpdateLastName(it)) },
+                                onValueChange = {
+                                    viewModel.handleEvent(
+                                        EditContactScreenEvent.UpdateLastName(
+                                            it
+                                        )
+                                    )
+                                },
                                 isRequired = false,
-                                placeholderText = "Nhập họ"
+                                placeholderText = stringResource(id = com.f19.l10n.R.string.editContactScreen_lastnameInputField_placeholder)
                             )
 
                             Row(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Số điện thoại",
+                                    text = stringResource(id = com.f19.l10n.R.string.editContactScreen_phoneInputField_label),
                                     style = TextStyle(
                                         fontSize = 16.sp,
                                         lineHeight = 24.sp,
@@ -340,7 +397,7 @@ fun EditContactScreen(
                         },
                         title = {
                             Text(
-                                text = "Quyền truy cập bị từ chối",
+                                text = stringResource(id = com.f19.l10n.R.string.editContactScreen_requestContactPermission_title),
                                 style = TextStyle(
                                     fontSize = 18.sp,
                                     fontFamily = fzPoppins,
@@ -351,7 +408,7 @@ fun EditContactScreen(
                         },
                         text = {
                             Text(
-                                text = "Ứng dụng cần quyền truy cập danh bạ để sửa liên hệ. Vui lòng cấp quyền trong Cài đặt.",
+                                text = stringResource(id = com.f19.l10n.R.string.editContactScreen_requestContactPermission_subtitle),
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     fontFamily = fzPoppins,
@@ -367,7 +424,7 @@ fun EditContactScreen(
                                 }
                             ) {
                                 Text(
-                                    text = "Đóng",
+                                    text = stringResource(id = com.f19.l10n.R.string.editContactScreen_requestContactPermission_button),
                                     style = TextStyle(
                                         fontSize = 16.sp,
                                         fontFamily = fzPoppins,
@@ -408,7 +465,7 @@ fun TopBar(
         Spacer(modifier = Modifier.width(16.dp))
         // Title
         Text(
-            text = "Sửa liên hệ",
+            text = stringResource(id = com.f19.l10n.R.string.editContactScreen_title),
             style = TextStyle(
                 fontSize = 18.sp,
                 fontFamily = fzPoppins,
@@ -421,7 +478,7 @@ fun TopBar(
         )
 
         // Save button
-        if(showSave)Icon(
+        if (showSave) Icon(
             painter = painterResource(id = R.drawable.check),
             contentDescription = "Save",
             modifier = Modifier
@@ -512,11 +569,11 @@ fun InputField(
     error: String? = null,
     onValueChange: (String) -> Unit,
     isRequired: Boolean,
-    placeholderText:String
+    placeholderText: String
 ) {
-    Column (
+    Column(
         modifier = Modifier.fillMaxWidth()
-    ){
+    ) {
         // Label
         Row(
             verticalAlignment = Alignment.CenterVertically
@@ -531,7 +588,7 @@ fun InputField(
                     color = Color(0xFF595959),
                 )
             )
-            if(isRequired)Text(
+            if (isRequired) Text(
                 text = " *",
                 style = TextStyle(
                     fontSize = 16.sp,
@@ -615,10 +672,12 @@ fun ImagePickerBottomSheet(
                     textAlign = TextAlign.Center,
                     letterSpacing = 0.25.sp,
                 ),
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp).fillMaxWidth(),
+                modifier = Modifier
+                    .padding(horizontal = 20.dp, vertical = 16.dp)
+                    .fillMaxWidth(),
                 textAlign = TextAlign.Center
             )
-            
+
             // Options
             Column(
                 modifier = Modifier.fillMaxWidth()
@@ -629,20 +688,20 @@ fun ImagePickerBottomSheet(
                     text = "Chụp ảnh",
                     onClick = onTakePhoto
                 )
-                
+
                 Divider(
                     modifier = Modifier.padding(horizontal = 20.dp),
                     color = Color(0xFFF0F0F0),
                     thickness = 1.dp
                 )
-                
+
                 // Choose from Gallery Option
                 ImagePickerOption(
                     icon = R.drawable.ic_image, // TODO: Replace with proper gallery icon
                     text = "Chọn ảnh từ thư viện",
                     onClick = onChooseFromGallery
                 )
-                
+
                 // Delete Photo Option (only show if has current photo)
                 if (hasCurrentPhoto) {
                     Divider(
@@ -650,7 +709,7 @@ fun ImagePickerBottomSheet(
                         color = Color(0xFFF0F0F0),
                         thickness = 1.dp
                     )
-                    
+
                     ImagePickerOption(
                         icon = R.drawable.ic_remove_2, // TODO: Replace with proper delete icon
                         text = "Xóa ảnh hiện tại",
@@ -680,9 +739,9 @@ fun ImagePickerOption(
             contentDescription = null,
             modifier = Modifier.size(24.dp),
         )
-        
+
         Spacer(modifier = Modifier.width(16.dp))
-        
+
         Text(
             text = text,
             style = TextStyle(
@@ -712,6 +771,7 @@ fun PhoneNumberTextField(
 
     val borderColor by animateColorAsState(
         targetValue = when {      // lỗi -> đỏ
+            showError -> Color.Red
             isFocused -> Color(0xFF24A85D)        // đang focus -> xanh
             else -> Color(0x0A000000)            // bình thường -> trong suốt (hoặc màu xám nhạt nếu muốn)
         },
@@ -801,7 +861,7 @@ fun PhoneNumberTextField(
                     Box {
                         if (phoneNumber.isEmpty()) {
                             Text(
-                                text = "Vd:012345678",
+                                stringResource(id = com.f19.l10n.R.string.all_phoneNumberInputHint),
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     lineHeight = 24.sp,
@@ -820,7 +880,7 @@ fun PhoneNumberTextField(
         if (showError) {
             Spacer(Modifier.height(12.dp))
             Text(
-                "Không để trống số điện thoại, vui lòng nhập",
+                stringResource(id = com.f19.l10n.R.string.all_errorMessage_invalidPhoneNumber),
                 style = TextStyle(
                     fontSize = 12.sp,
                     lineHeight = 16.sp,

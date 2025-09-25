@@ -67,6 +67,7 @@ import com.f19.block_phone_vlo.ui.event.BlockPhoneVloEvent
 import com.f19.block_phone_vlo.ui.view.components.BlockedNumbersCard
 import com.f19.block_phone_vlo.ui.viewmodel.BlockPhoneVloViewModel
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.common.utils.PhoneUtil.checkPhoneValid
 import com.f19.designsystem.components.button.OutlinedCommonButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.sheet.CountrySheetContent
@@ -197,7 +198,7 @@ fun BlockPhoneVloScreen(
                             IconButton(onClick = { navController.navigateUp() }) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_close),
-                                    contentDescription = "Back",
+                                    contentDescription = "",
                                     tint = Color(0xFF333333),
                                     modifier = Modifier.size(12.dp)
                                 )
@@ -250,6 +251,7 @@ fun BlockPhoneVloScreen(
                             value = state.contactName,
                             onValueChange = { newValue ->
                                 viewModel.onEvent(BlockPhoneVloEvent.ContactNameChanged(newValue))
+                                showError = false
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -288,7 +290,9 @@ fun BlockPhoneVloScreen(
                         Spacer(modifier = Modifier.height(24.dp))
                         OutlinedCommonButton(
                             onClick = {
-                                viewModel.onEvent(BlockPhoneVloEvent.BlockPhoneClicked)
+                                if(checkPhoneValid(state.phoneNumber,state.selectedCountryData.regionCode)){
+                                    viewModel.onEvent(BlockPhoneVloEvent.BlockPhoneClicked)
+                                }else showError = true
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -362,7 +366,7 @@ fun PhoneNumberTextField(
                         .data(countryFlagRes)
                         .crossfade(true)
                         .build(),
-                    contentDescription = "Cờ quốc gia",
+                    contentDescription = "",
                     modifier = Modifier
                         .size(width = 22.dp, height = 16.dp)
                         .clip(RoundedCornerShape(4.dp)),
@@ -421,7 +425,7 @@ fun PhoneNumberTextField(
                     Box {
                         if (phoneNumber.isEmpty()) {
                             Text(
-                                text = "Vd:012345678",
+                                text = stringResource(id = com.f19.l10n.R.string.all_phoneNumberInputHint),
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     lineHeight = 24.sp,
@@ -440,7 +444,7 @@ fun PhoneNumberTextField(
         if (showError) {
             Spacer(Modifier.height(12.dp))
             Text(
-                "Không để trống số điện thoại, vui lòng nhập",
+                stringResource(com.f19.l10n.R.string.all_errorMessage_invalidPhoneNumber),
                 style = TextStyle(
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
@@ -478,7 +482,7 @@ fun CountryOption(
                     .crossfade(true)
                     .build(),
                 imageLoader = imageLoader,
-                contentDescription = "Cờ của $countryName",
+                contentDescription = "",
                 modifier = Modifier
                     .size(width = 28.dp, height = 20.dp)
                     .clip(RoundedCornerShape(4.dp)),
@@ -503,7 +507,7 @@ fun CountryOption(
             if (isSelected) {
                 Icon(
                     painter = painterResource(id = R.drawable.check),
-                    contentDescription = "Đã chọn",
+                    contentDescription = "",
                     modifier = Modifier.size(20.dp),
                     tint = Color(0xFF24A85D)
                 )

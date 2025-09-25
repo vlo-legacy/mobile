@@ -169,7 +169,6 @@ class BlockPhoneVloViewModel @Inject constructor(
             }
 
             is BlockPhoneVloEvent.BlockPhoneClicked -> {
-                // Gọi API để thêm số vào danh sách chặn
                 addBlockedContact()
             }
 

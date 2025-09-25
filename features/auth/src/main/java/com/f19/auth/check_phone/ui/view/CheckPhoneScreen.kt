@@ -16,28 +16,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -54,7 +45,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -69,15 +59,12 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import coil3.svg.SvgDecoder
 import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.viewmodel.CheckPhoneViewModel
 import com.f19.common.constants.Destination
@@ -87,7 +74,6 @@ import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
 import com.f19.l10n.R as L10nR
-import kotlinx.coroutines.launch
 import androidx.core.net.toUri
 import com.f19.common.utils.PhoneUtil.checkPhoneValid
 import com.f19.designsystem.components.sheet.CountrySheetContent
@@ -153,7 +139,7 @@ fun CheckPhoneScreen(
                 )
             if (state.error) {
                 errorMessage =
-                    context.getString(com.f19.l10n.R.string.authScreen_errorMessage_invalidPhoneNumber)
+                    context.getString(com.f19.l10n.R.string.all_errorMessage_invalidPhoneNumber)
             }
             if (state.isSpamOtp) {
                 state.sendOtpRegister?.let {
@@ -183,7 +169,7 @@ fun CheckPhoneScreen(
             }
             if (state.error) {
                 errorMessage =
-                    context.getString(com.f19.l10n.R.string.authScreen_errorMessage_invalidPhoneNumber)
+                    context.getString(com.f19.l10n.R.string.all_errorMessage_invalidPhoneNumber)
             }
             if (state.isSpamOtp) {
                 state.sendOtpLogin?.let {
@@ -339,7 +325,7 @@ fun CheckPhoneScreen(
                             )
                         ) {
                             errorMessage =
-                                context.getString(L10nR.string.authScreen_errorMessage_invalidPhoneNumber)
+                                context.getString(L10nR.string.all_errorMessage_invalidPhoneNumber)
                             focusManager.clearFocus()
                         } else {
                             focusManager.clearFocus()
@@ -510,7 +496,7 @@ fun PhoneNumberTextField(
                     Box {
                         if (phoneNumber.isEmpty()) {
                             Text(
-                                text = stringResource(id = L10nR.string.check_phone_placeholder),
+                                text = stringResource(id = L10nR.string.all_phoneNumberInputHint),
                                 style = MaterialTheme.typography.bodyLarge.copy(
                                     color = Color(0xFFA1A1A1)
                                 ),

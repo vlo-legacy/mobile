@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -51,6 +52,7 @@ import coil3.svg.SvgDecoder
 import com.f19.add_contact.ui.event.AddContactScreenEvent
 import com.f19.add_contact.ui.viewmodel.AddContactScreenViewModel
 import com.f19.common.constants.NavRoute
+import com.f19.common.utils.PhoneUtil.checkPhoneValid
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.sheet.CountrySheetContent
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
@@ -226,8 +228,11 @@ fun AddContactScreen(
                                 // Check permission before saving
                                 when (PackageManager.PERMISSION_GRANTED) {
                                     ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) -> {
-                                        viewModel.handleEvent(AddContactScreenEvent.SaveContact)
-                                        navController.navigateUp()
+                                        if(checkPhoneValid(state.phoneNumber,state.selectedCountryData.regionCode)){
+                                            viewModel.handleEvent(AddContactScreenEvent.SaveContact)
+                                            navController.navigateUp()
+                                        }
+                                        else showError = true
                                     }
                                     else -> {
                                         permissionLauncher.launch(arrayOf(Manifest.permission.WRITE_CONTACTS))
@@ -249,30 +254,28 @@ fun AddContactScreen(
                                 .padding(horizontal = 20.dp),
                             verticalArrangement = Arrangement.spacedBy(24.dp)
                         ) {
-                            // First Name Field
                             InputField(
-                                label = "Tên",
+                                label = stringResource(id = com.f19.l10n.R.string.editContactScreen_firstnameInputField_label),
                                 value = state.firstName,
                                 error = state.firstNameError,
                                 onValueChange = { viewModel.handleEvent(AddContactScreenEvent.UpdateFirstName(it)) },
                                 isRequired = true,
-                                placeholderText = "Nhập tên"
+                                placeholderText = stringResource(id = com.f19.l10n.R.string.editContactScreen_firstnameInputField_placeholder)
                             )
 
-                            // Last Name Field
                             InputField(
-                                label = "Họ",
+                                label = stringResource(id = com.f19.l10n.R.string.editContactScreen_lastnameInputField_label),
                                 value = state.lastName,
                                 onValueChange = { viewModel.handleEvent(AddContactScreenEvent.UpdateLastName(it)) },
                                 isRequired = false,
-                                placeholderText = "Nhập họ"
+                                placeholderText = stringResource(id = com.f19.l10n.R.string.editContactScreen_lastnameInputField_placeholder)
                             )
 
                             Row(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Số điện thoại",
+                                    text = stringResource(id = com.f19.l10n.R.string.editContactScreen_phoneInputField_label),
                                     style = TextStyle(
                                         fontSize = 16.sp,
                                         lineHeight = 24.sp,
@@ -346,7 +349,7 @@ fun AddContactScreen(
                         },
                         title = {
                             Text(
-                                text = "Quyền truy cập bị từ chối",
+                                text = stringResource(id = com.f19.l10n.R.string.editContactScreen_requestContactPermission_title),
                                 style = TextStyle(
                                     fontSize = 18.sp,
                                     fontFamily = fzPoppins,
@@ -357,7 +360,7 @@ fun AddContactScreen(
                         },
                         text = {
                             Text(
-                                text = "Ứng dụng cần quyền truy cập danh bạ để lưu liên hệ mới. Vui lòng cấp quyền trong Cài đặt.",
+                                text = stringResource(id = com.f19.l10n.R.string.editContactScreen_requestContactPermission_subtitle),
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     fontFamily = fzPoppins,
@@ -373,7 +376,7 @@ fun AddContactScreen(
                                 }
                             ) {
                                 Text(
-                                    text = "Đóng",
+                                    text = stringResource(id = com.f19.l10n.R.string.editContactScreen_requestContactPermission_button),
                                     style = TextStyle(
                                         fontSize = 16.sp,
                                         fontFamily = fzPoppins,
@@ -414,7 +417,7 @@ fun TopBar(
         Spacer(modifier = Modifier.width(16.dp))
         // Title
         Text(
-            text = "Người liên hệ mới",
+            text = stringResource(id = com.f19.l10n.R.string.addContactScreen_title),
             style = TextStyle(
                 fontSize = 18.sp,
                 fontFamily = fzPoppins,
@@ -731,7 +734,8 @@ fun PhoneNumberTextField(
     var isFocused by remember { mutableStateOf(false) }
 
     val borderColor by animateColorAsState(
-        targetValue = when {      // lỗi -> đỏ
+        targetValue = when {
+            showError -> Color.Red
             isFocused -> Color(0xFF24A85D)        // đang focus -> xanh
             else -> Color(0x0A000000)            // bình thường -> trong suốt (hoặc màu xám nhạt nếu muốn)
         },
@@ -821,7 +825,7 @@ fun PhoneNumberTextField(
                     Box {
                         if (phoneNumber.isEmpty()) {
                             Text(
-                                text = "Vd:012345678",
+                                stringResource(id = com.f19.l10n.R.string.all_phoneNumberInputHint),
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     lineHeight = 24.sp,
@@ -840,7 +844,7 @@ fun PhoneNumberTextField(
         if (showError) {
             Spacer(Modifier.height(12.dp))
             Text(
-                "Không để trống số điện thoại, vui lòng nhập",
+                stringResource(id = com.f19.l10n.R.string.all_errorMessage_invalidPhoneNumber),
                 style = TextStyle(
                     fontSize = 12.sp,
                     lineHeight = 16.sp,

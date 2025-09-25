@@ -10,6 +10,9 @@
     <string name="all_yesterday">Hôm qua</string>
     <string name="all_today">Hôm nay</string>
     <string name="all_toast_unexpectedError">Đã có lỗi xảy ra</string>
+    <string name="all_errorMessage_invalidPhoneNumber">Số điện thoại không hợp lệ.</string>
+    <string name="all_phoneNumberInputHint">Ví dụ: 0912345678</string>
+
     <!-- End - Common -->
 
     <!-- Begin - Home Menu -->
@@ -57,7 +60,6 @@
     <string name="check_phone_access_button">Truy cập ngay</string>
     <string name="check_phone_version">Phiên bản %s</string>
     <string name="check_phone_terms_text">Sử dụng VLO đồng nghĩa bạn đã đồng ý với %1$s và %2$s của chúng tôi. \nLiên hệ hỗ trợ support@vlocorp.com</string>
-    <string name="check_phone_placeholder">Vd:912345678</string>
     <string name="check_phone_error_empty">Không để trống số điện thoại, vui lòng nhập</string>
     <string name="check_phone_search_placeholder">Tìm kiếm mã quốc gia</string>
     <string name="check_phone_suggested_countries">Mã quốc gia đề xuất</string>
@@ -321,6 +323,17 @@
     <string name="contactScreen_reportBankFilter_emptyState_cta">Khám phá ngay</string>
     <string name="contactScreen_reportBankStatus_pending">Chờ duyệt</string>
     <string name="contactScreen_reportBankStatus_approved">Lừa đảo</string>
+
+    <string name="addContactScreen_title">Người liên hệ mới</string>
+    <string name="editContactScreen_title">Sửa liên hệ</string>
+    <string name="editContactScreen_firstnameInputField_label">Tên</string>
+    <string name="editContactScreen_firstnameInputField_placeholder">Nhập tên</string>
+    <string name="editContactScreen_lastnameInputField_label">Họ</string>
+    <string name="editContactScreen_lastnameInputField_placeholder">Nhập họ</string>
+    <string name="editContactScreen_phoneInputField_label">Số điện thoại</string>
+    <string name="editContactScreen_requestContactPermission_title">Quyền truy cập bị từ chối</string>
+    <string name="editContactScreen_requestContactPermission_subtitle">Ứng dụng cần quyền truy cập danh bạ để lưu liên hệ mới. Vui lòng cấp quyền trong Cài đặt.</string>
+    <string name="editContactScreen_requestContactPermission_button">Đóng</string>
     <!--    End Contact Screen-->
 
     <!--    Start of Blacklist bank account-->
@@ -367,7 +380,6 @@
     <!--    End Setting Screen-->
 
     <!--    Start Auth Screen-->
-    <string name="authScreen_errorMessage_invalidPhoneNumber">Số điện thoại không hợp lệ.</string>
     <string name="authScreen_errorMessage_invalidOtp">Mã OTP không hợp lệ.</string>
     <string name="authScreen_errorMessage_registrationOTPSpam">Bạn đã gửi quá nhiều yêu cầu OTP đăng ký. Vui lòng thử lại sau.</string>
     <string name="authScreen_errorMessage_loginOTPSpam">Bạn đã gửi quá nhiều yêu cầu OTP đăng nhập. Vui lòng thử lại sau.</string>
