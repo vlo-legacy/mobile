@@ -4,7 +4,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 
 sealed class ConversationEvent {
-    data object ConversationReload : ConversationEvent()
+    data object ReceiveNewMessage : ConversationEvent()
 }
 
 object ConversationEventBus {
