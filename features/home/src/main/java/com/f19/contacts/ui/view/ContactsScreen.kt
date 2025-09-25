@@ -465,11 +465,19 @@ fun ContactsScreen(
                         if (viewModel.hasContactsPermissions()) {
                             val displayContacts =
                                 if (state.searchQuery.isEmpty()) state.allContacts else state.filteredContacts
+                            val groupedContacts = displayContacts
+                                .filter { contact ->
+                                    contact.phoneNumbers.any { it.value.isNotBlank() }
+                                }
+                                .groupBy { contact ->
+                                    contact.name.firstOrNull()?.uppercaseChar() ?: '#'
+                                }
+                                .toSortedMap()
                             if (displayContacts.isNotEmpty()) {
                                 LazyColumn(
                                     state = listState,
                                 ) {
-                                    state.groupedContacts.forEach { (letter, contacts) ->
+                                    groupedContacts.forEach { (letter, contacts) ->
                                         if (state.searchQuery.isEmpty()) {
                                             item {
                                                 Box(

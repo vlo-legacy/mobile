@@ -159,24 +159,24 @@ fun MessageListScreenV2(
         mutableStateOf(contact.isNotEmpty() && contact == processedContact)
     }
 
-    DisposableEffect(context) {
-        val contentResolver = context.contentResolver
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                conversationPaginated.refresh()
-            }
-        }
-
-        contentResolver.registerContentObserver(
-            "content://sms/".toUri(),
-            true,
-            observer
-        )
-
-        onDispose {
-            contentResolver.unregisterContentObserver(observer)
-        }
-    }
+//    DisposableEffect(context) {
+//        val contentResolver = context.contentResolver
+//        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+//            override fun onChange(selfChange: Boolean) {
+//                conversationPaginated.refresh()
+//            }
+//        }
+//
+//        contentResolver.registerContentObserver(
+//            "content://sms/".toUri(),
+//            true,
+//            observer
+//        )
+//
+//        onDispose {
+//            contentResolver.unregisterContentObserver(observer)
+//        }
+//    }
 
     DisposableEffect(Unit) {
         val observer = LifecycleEventObserver { _, event ->

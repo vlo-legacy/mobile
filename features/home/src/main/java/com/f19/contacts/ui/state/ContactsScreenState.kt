@@ -11,7 +11,6 @@ data class ContactsScreenState(
     val allContacts: ArrayList<Contact> = arrayListOf(),
     val filteredContacts: ArrayList<Contact> = arrayListOf(),
     val filteredBlockContacts: List<BlockedContactToDB> = arrayListOf(),
-    val groupedContacts: Map<Char, List<Contact>> = emptyMap(),
     val isLoading: Boolean = false,
     var blockContactsVlo: List<BlockedContactToDB> = arrayListOf(),
     val segFilter: Seg = Seg.MY_CONTACT,

@@ -141,23 +141,9 @@ class ContactsScreenViewModel @Inject constructor(
 //            }
 
             buildSectionMap()
-            updateGroupedContacts(allContacts)
             // Kiểm tra profile cho tất cả contacts
             checkProfilesForContacts(allContacts)
         }
-    }
-
-    private fun updateGroupedContacts(contacts: List<Contact>){
-        val currentState = _uiState.value
-        val grouped = contacts
-            .filter { contact ->
-                contact.phoneNumbers.any { it.value.isNotBlank() }
-            }
-            .groupBy { contact ->
-                contact.name.firstOrNull()?.uppercaseChar() ?: '#'
-            }
-            .toSortedMap()
-        _uiState.update{ currentState.copy(groupedContacts = grouped)}
     }
 
      fun fetchBlockedContactsVlo() {
@@ -418,7 +404,6 @@ class ContactsScreenViewModel @Inject constructor(
                     filteredBlockContacts = it.blockContactsVlo
                 )
             }
-            updateGroupedContacts(_uiState.value.allContacts)
 
         } else {
             // Tìm kiếm trong MY_CONTACT
@@ -430,8 +415,6 @@ class ContactsScreenViewModel @Inject constructor(
             val filteredBlockContacts = _uiState.value.blockContactsVlo.filter { blockedContact ->
                 searchInBlockedContact(blockedContact, query)
             }
-
-            updateGroupedContacts(filteredContacts)
 
             _uiState.update { 
                 it.copy(
