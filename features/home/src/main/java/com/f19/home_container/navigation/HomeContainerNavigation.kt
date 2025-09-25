@@ -13,7 +13,6 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 fun NavGraphBuilder.homeContainer(
     navController: NavHostController,
     snackbarViewModel: AppSnackbarViewModel,
-    number: String
 ) {
     composable(
         route = Destination.HomeContainer.path,
@@ -23,7 +22,7 @@ fun NavGraphBuilder.homeContainer(
             }
         )
     ) { backStackEntry ->
-        val contact = backStackEntry.arguments?.getString("contact") ?: number
+        val contact = backStackEntry.arguments?.getString("contact") ?: ""
         HomeContainerRouter(
             navController = navController,
             snackbarViewModel = snackbarViewModel,

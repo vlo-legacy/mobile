@@ -354,7 +354,7 @@ fun ContactsScreen(
                             LazyColumn(
                                 state = listState,
                             ) {
-                                items(displayList, key = { it.primaryPhone!! }) { blockedContact ->
+                                items(displayList, key = { it.primaryPhone }) { blockedContact ->
                                     BlockContactCard(
                                         blockedNumber = blockedContact,
                                         actionClick = {
@@ -470,7 +470,6 @@ fun ContactsScreen(
                                     state = listState,
                                 ) {
                                     state.groupedContacts.forEach { (letter, contacts) ->
-                                        // Header chữ cái (chỉ hiển thị khi không tìm kiếm hoặc có kết quả)
                                         if (state.searchQuery.isEmpty()) {
                                             item {
                                                 Box(
@@ -579,7 +578,6 @@ fun ContactsScreen(
                                 Text(
                                     text = stringResource(id = L10nR.string.contactScreen_requestContactPermissionButton),
                                     modifier = Modifier.clickable {
-                                        // Yêu cầu quyền READ_CONTACTS và WRITE_CONTACTS
                                         val permissions = arrayOf(
                                             android.Manifest.permission.READ_CONTACTS,
                                             android.Manifest.permission.WRITE_CONTACTS
@@ -590,26 +588,12 @@ fun ContactsScreen(
                                         fontSize = 14.sp,
                                         fontFamily = fzPoppins,
                                         fontWeight = FontWeight(400),
-                                        color = Color(0xFF0066CC), // Màu xanh để thể hiện có thể click
+                                        color = Color(0xFF0066CC),
                                         textAlign = TextAlign.Center,
                                         textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
                                     )
                                 )
                             }
-                        }
-                    }
-                }
-            }
-            if (selectedSeg == Seg.MY_CONTACT && state.searchQuery.isEmpty()) {
-                AlphabetSidebar(
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 8.dp, top = 20.dp),
-                    availableLetters = state.groupedContacts.keys.toList()
-                ) { selectedLetter ->
-                    viewModel.sectionMap[selectedLetter]?.let { index ->
-                        coroutineScope.launch {
-                            listState.animateScrollToItem(index)
                         }
                     }
                 }

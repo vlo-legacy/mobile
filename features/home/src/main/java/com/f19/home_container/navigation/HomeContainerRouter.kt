@@ -20,11 +20,12 @@ fun HomeContainerRouter(
     updateViewModel: UpdateViewModel = hiltViewModel(),
     contact: String
 ) {
+    viewModel.setContact(contact)
+
     HomeContainerScreen(
         viewModel = viewModel,
         navController = navController,
         snackbarViewModel = snackbarViewModel,
         updateViewModel = updateViewModel,
-        contact = contact
     )
 }

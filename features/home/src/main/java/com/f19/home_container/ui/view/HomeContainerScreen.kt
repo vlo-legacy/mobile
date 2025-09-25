@@ -97,7 +97,6 @@ fun HomeContainerScreen(
     navController: NavHostController,
     snackbarViewModel: AppSnackbarViewModel,
     updateViewModel: UpdateViewModel = hiltViewModel(),
-    contact: String,
 ) {
     val context = LocalContext.current
     val activity = LocalActivity.current
@@ -106,10 +105,12 @@ fun HomeContainerScreen(
 
     val state by viewModel.state.collectAsState()
 
+    val currentContact by viewModel.contact.collectAsState()
+
     // Trang hiện tại
     var currentTab by rememberSaveable {
         mutableStateOf(
-            if (contact.isNotEmpty()) HomeContainerDestinations.CONVERSATION
+            if (currentContact.isNotEmpty()) HomeContainerDestinations.CONVERSATION
             else HomeContainerDestinations.PHONE
         )
     }
@@ -117,6 +118,11 @@ fun HomeContainerScreen(
     val updateState by updateViewModel.updateState.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
 
+    LaunchedEffect(currentTab) {
+        if (currentTab != HomeContainerDestinations.CONVERSATION && currentContact.isNotEmpty()) {
+            viewModel.setContact("")
+        }
+    }
 
     // Launcher cho app update
     val updateLauncher = rememberLauncherForActivityResult(
@@ -432,7 +438,7 @@ fun HomeContainerScreen(
                                 onClickSearch = {
                                     navController.navigate(Destination.SearchMessageScreenV2)
                                 },
-                                contact = contact
+                                contact = currentContact
                             )
 //                            ConversationScreen(
 //                                navController = navController,
