@@ -5,6 +5,7 @@ import androidx.annotation.RequiresApi
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 
@@ -12,10 +13,17 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 fun NavGraphBuilder.homeContainer(
     navController: NavHostController,
     snackbarViewModel: AppSnackbarViewModel,
-    contact: String = ""
+    number: String
 ) {
-
-    composable(route = Destination.HomeContainer.path) {
+    composable(
+        route = Destination.HomeContainer.path,
+        deepLinks = listOf(
+            navDeepLink {
+                uriPattern = "vlo_app://${Destination.HomeContainer.path}/{contact}"
+            }
+        )
+    ) { backStackEntry ->
+        val contact = backStackEntry.arguments?.getString("contact") ?: number
         HomeContainerRouter(
             navController = navController,
             snackbarViewModel = snackbarViewModel,
