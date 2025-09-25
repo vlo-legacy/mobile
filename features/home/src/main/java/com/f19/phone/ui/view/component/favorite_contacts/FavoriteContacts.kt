@@ -61,41 +61,42 @@ fun FavoriteContacts(
 
     ) {
         items(vm.dragFavoriteList, key = { it.key }) {
-            ReorderableItem(reorderableLazyGridState, key = it.key) { item ->
+//            ReorderableItem(reorderableLazyGridState, key = it.key) { item ->
 
                 DraggableContactItem(
                     item = it,
-                    modifier = Modifier.draggableHandle(
-                        onDragStarted = {
-                            isDragging = true
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
-                        },
-                        onDragStopped = {
-                            isDragging = false
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                            
-                            // Hủy job cũ nếu có
-                            dragEndJob?.cancel()
-                            
-                            // Tạo job mới để delay cập nhật database
-                            dragEndJob = coroutineScope.launch {
-                                delay(800) // Đợi 800ms để đảm bảo kéo thả thực sự hoàn tất
-                                if (!isDragging) {
-                                    // Kiểm tra xem thứ tự có thay đổi không
-                                    val currentOrder = vm.dragFavoriteList.map { it.key }
-                                    val currentTime = System.currentTimeMillis()
-                                    
-                                    if (currentOrder != originalOrder && 
-                                        currentTime - lastUpdateTime > 1000) { // Debounce 1 giây
-                                        // Chỉ cập nhật database khi thứ tự thực sự thay đổi và đã qua debounce
-                                        vm.updateFavoriteContactsOrder()
-                                        originalOrder = currentOrder
-                                        lastUpdateTime = currentTime
-                                    }
-                                }
-                            }
-                        },
-                    ),
+                    modifier = Modifier,
+//                    modifier = Modifier.draggableHandle(
+//                        onDragStarted = {
+//                            isDragging = true
+//                            hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
+//                        },
+//                        onDragStopped = {
+//                            isDragging = false
+//                            hapticFeedback.performHapticFeedback(HapticFeedbackType.GestureEnd)
+//
+//                            // Hủy job cũ nếu có
+//                            dragEndJob?.cancel()
+//
+//                            // Tạo job mới để delay cập nhật database
+//                            dragEndJob = coroutineScope.launch {
+//                                delay(800) // Đợi 800ms để đảm bảo kéo thả thực sự hoàn tất
+//                                if (!isDragging) {
+//                                    // Kiểm tra xem thứ tự có thay đổi không
+//                                    val currentOrder = vm.dragFavoriteList.map { it.key }
+//                                    val currentTime = System.currentTimeMillis()
+//
+//                                    if (currentOrder != originalOrder &&
+//                                        currentTime - lastUpdateTime > 1000) { // Debounce 1 giây
+//                                        // Chỉ cập nhật database khi thứ tự thực sự thay đổi và đã qua debounce
+//                                        vm.updateFavoriteContactsOrder()
+//                                        originalOrder = currentOrder
+//                                        lastUpdateTime = currentTime
+//                                    }
+//                                }
+//                            }
+//                        },
+//                    ),
                     onClick = {
                         vm.callHandle(it.phoneNum)
                     },
@@ -142,5 +143,5 @@ fun FavoriteContacts(
                 )
             }
         }
-    }
+//    }
 }
