@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -37,9 +38,11 @@ import fzPoppins
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ContactCard(contact: Contact, onDetail: () -> Unit,isInVlo :Boolean) {
-    Column(modifier = Modifier.clickable { onDetail() }) {
+    Column(modifier = Modifier
+        .clickable { onDetail() }
+        .padding(horizontal = 20.dp, vertical = 16.dp)
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            Spacer(Modifier.width(20.dp))
             if (contact.photoUri.isNotEmpty()) {
                 AsyncImage(
                     model = contact.photoUri,
@@ -50,9 +53,7 @@ fun ContactCard(contact: Contact, onDetail: () -> Unit,isInVlo :Boolean) {
                         .clip(CircleShape)
                 )
             }else{
-                Box(
-
-                ){
+                Box{
                     Box(
                         modifier = Modifier
                             .size(48.dp)
@@ -94,50 +95,6 @@ fun ContactCard(contact: Contact, onDetail: () -> Unit,isInVlo :Boolean) {
                     color = Color(0xFF131313)
                 )
             )
-            // Tên được chia thành hai phần với màu sắc khác nhau
-//            Column(
-//                modifier = Modifier.weight(1f)
-//            ) {
-//                val nameParts = contact.name.trim().split("\\s+".toRegex()).filter { it.isNotEmpty() }
-//                if (nameParts.size >= 2) {
-//                    // Nếu có ít nhất 2 phần tên
-//                    Row {
-//                        Text(
-//                            text = nameParts[0],
-//                            style = TextStyle(
-//                                fontSize = 16.sp,
-//                                lineHeight = 24.sp,
-//                                fontFamily = fzPoppins,
-//                                fontWeight = FontWeight(500),
-//                                color = Color(0xFF24A85D) // Màu xanh
-//                            )
-//                        )
-//                        Text(
-//                            text = " ${nameParts.drop(1).joinToString(" ")}",
-//                            style = TextStyle(
-//                                fontSize = 16.sp,
-//                                lineHeight = 24.sp,
-//                                fontFamily = fzPoppins,
-//                                fontWeight = FontWeight(500),
-//                                color = Color(0xFF131313) // Màu đen
-//                            )
-//                        )
-//                    }
-//                } else {
-//                    // Nếu chỉ có 1 phần tên
-//                    Text(
-//                        text = contact.name,
-//                        style = TextStyle(
-//                            fontSize = 16.sp,
-//                            lineHeight = 24.sp,
-//                            fontFamily = fzPoppins,
-//                            fontWeight = FontWeight(500),
-//                            color = Color(0xFF24A85D) // Màu xanh
-//                        )
-//                    )
-//                }
-//            }
         }
-        Spacer(Modifier.height(12.dp))
     }
 }

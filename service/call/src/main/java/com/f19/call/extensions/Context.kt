@@ -124,7 +124,7 @@ fun Context.isPhoneInContacts(phoneNumber: String): Boolean {
 fun Context.getContactInfo(phoneNumber: String): ContactInfo? {
     val uri = Uri.withAppendedPath(
         ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-        Uri.encode(phoneNumber)
+        Uri.encode(phoneNumber.toNationalPhoneNumber())
     )
     val projection = arrayOf(
         ContactsContract.PhoneLookup._ID,
@@ -138,7 +138,6 @@ fun Context.getContactInfo(phoneNumber: String): ContactInfo? {
         if (cursor != null && cursor.moveToFirst()) {
             val contactId = cursor.getLong(cursor.getColumnIndexOrThrow(ContactsContract.PhoneLookup._ID))
 
-            // Lấy thông tin chi tiết từ contact
             val firstName = getContactFirstName(contactId)
             val lastName = getContactLastName(contactId)
             val countryCode = getContactCountryCode(contactId, phoneNumber)

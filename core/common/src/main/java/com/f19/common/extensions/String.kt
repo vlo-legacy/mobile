@@ -1,6 +1,7 @@
 package com.f19.common.extensions
 
-import com.google.i18n.phonenumbers.PhoneNumberUtil
+import com.f19.common.utils.PhoneUtil
+import com.f19.common.utils.normalizePhoneNumber
 import java.util.Locale
 
 /**
@@ -15,25 +16,12 @@ fun String.getFirstCharacterCapitalized(): String {
     }
 }
 
-fun String.toNationalPhoneNumber():String {
-    // Kiểm tra chuỗi rỗng hoặc null
+fun String.toNationalPhoneNumber(): String {
     if (this.isBlank()) {
         return this
     }
-    
-    return try {
-        val phoneUtil = PhoneNumberUtil.getInstance()
-        val country = Locale.getDefault().country
 
-        val parsedNumber = phoneUtil.parse(this, country)
-
-        if (phoneUtil.isValidNumber(parsedNumber)) {
-            val national = phoneUtil.format(parsedNumber, PhoneNumberUtil.PhoneNumberFormat.NATIONAL)
-            return (national.replace(Regex("[\\s().-]"), ""))
-        }
-        this
-    } catch (e: Exception) {
-        // Nếu không thể parse được số điện thoại, trả về chuỗi gốc
-        this
-    }
+    val country = Locale.getDefault().country
+    val localPhoneNumber = PhoneUtil.formatPhoneToLocal(this, country) ?: this
+    return localPhoneNumber.normalizePhoneNumber()
 }

@@ -60,8 +60,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
@@ -457,35 +462,56 @@ fun ViewProfileScreen(
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
+                                        val inlineContentEditIconId = remember {"editIcon"}
+
                                         Text(
-                                            text = if (state.isInContacts) {
-                                                state.dataInContact?.name ?: phoneNumber
-                                            } else {
-                                                (if (state.dataViewProfile?.name?.isNotEmpty()
-                                                        ?: "".isNotEmpty()
-                                                ) {
-                                                    state.dataViewProfile?.name
+                                            text = buildAnnotatedString {
+                                                val displayText = if (state.isInContacts) {
+                                                    state.dataInContact?.name ?: phoneNumber
                                                 } else {
-                                                    phoneNumber
-                                                }).toString()
+                                                    (if (state.dataViewProfile?.name?.isNotEmpty()
+                                                            ?: "".isNotEmpty()
+                                                    ) {
+                                                        state.dataViewProfile?.name
+                                                    } else {
+                                                        phoneNumber
+                                                    }).toString()
+                                                }
+                                                append(displayText)
+                                                append(" ")
+                                                appendInlineContent(inlineContentEditIconId, "[edit]")
                                             },
+                                            inlineContent = mapOf(
+                                                inlineContentEditIconId to InlineTextContent(
+                                                    placeholder = Placeholder(
+                                                        width = 24.sp,
+                                                        height = 24.sp,
+                                                        placeholderVerticalAlign = PlaceholderVerticalAlign.Center
+                                                    ),
+                                                    children = {
+                                                        IconButton(
+                                                            onClick = { showSetPrivateNameSheet = true },
+                                                            modifier = Modifier.size(24.dp)
+                                                        ) {
+                                                            Icon(
+                                                                painter = painterResource(id = R.drawable.ic_edit),
+                                                                contentDescription = "Edit",
+                                                                tint = Color(0xff4253F0),
+                                                                modifier = Modifier.size(18.dp)
+                                                            )
+                                                        }
+                                                    }
+                                                )
+                                            ),
                                             style = TextStyle(
                                                 fontSize = 24.sp,
                                                 lineHeight = 36.sp,
                                                 fontFamily = fzPoppins,
                                                 fontWeight = FontWeight(600),
                                                 color = Color(0xFF000000),
-
                                                 textAlign = TextAlign.Center,
                                             )
                                         )
-                                        IconButton(onClick = { showSetPrivateNameSheet = true }) {
-                                            Icon(
-                                                painter = painterResource(id = R.drawable.ic_edit),
-                                                contentDescription = "Edit",
-                                                tint = Color(0xff4253F0)
-                                            )
-                                        }
                                     }
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically
@@ -607,7 +633,7 @@ fun ViewProfileScreen(
                                                     viewModel.removeFavoriteVloContact(phoneNumber)
                                                 } else {
                                                     viewModel.createFavoriteVloContact(
-                                                        state.dataInContact?.id.toString(),
+                                                        state.dataInContact?.id,
                                                     )
 
                                                 }

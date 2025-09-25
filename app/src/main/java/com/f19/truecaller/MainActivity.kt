@@ -28,10 +28,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.animation.doOnEnd
+import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.f19.common.constants.Destination
 import com.f19.common.logging.AppLogger
 import com.f19.common.snackbarhost.AppSnackbarMessage
 import com.f19.common.snackbarhost.AppSnackbarViewModel
@@ -82,7 +84,14 @@ class MainActivity : AppCompatActivity() {
                     val data = incomingIntent.data
                     data?.let { uri ->
                         val phoneNumber = uri.schemeSpecificPart.split("?")[0]
-                        viewModel.setContactFromOtherApp(phoneNumber)
+
+                        val deepLinkUri = "vlo_app://${Destination.HomeContainer.path}/${phoneNumber}"
+                        val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
+                            setPackage(packageName)
+                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                        }
+
+                        startActivity(messageIntent)
                     }
                 }
                 else -> {}
@@ -179,7 +188,6 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        viewModel.setPendingIntent(intent)
     }
 }
 

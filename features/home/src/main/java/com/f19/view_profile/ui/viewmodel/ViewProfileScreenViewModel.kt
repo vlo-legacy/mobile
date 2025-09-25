@@ -213,23 +213,25 @@ class ViewProfileScreenViewModel @Inject constructor(
 
     //them vao dsach yeu thich
     fun createFavoriteVloContact(
-        contactId: String? = null,
+        contactId: Long? = null,
     ) {
-        favoriteContactManager.addToFavoritesWithContactId(
-            viewModelScope,
-            contactId.toString(),
-            {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        isFavourite = !it.isFavourite,
-                    )
+        contactId?.let {
+            favoriteContactManager.addToFavoritesWithContactId(
+                viewModelScope,
+                contactId,
+                {
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isFavourite = !it.isFavourite,
+                        )
+                    }
+                },
+                { e ->
+                    _uiState.update { it.copy(isLoading = false, error = e) }
                 }
-            },
-            { e ->
-                _uiState.update { it.copy(isLoading = false, error = e) }
-            }
-        )
+            )
+        }
     }
 
     fun removeFavoriteVloContact(phone: String? = null) {

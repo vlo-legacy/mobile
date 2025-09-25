@@ -53,20 +53,16 @@
     <string name="audio_route_wired_headset">Wired Headset</string>
     <string name="audio_route_wired_or_earpiece">Wired or Earpiece</string>
 
-    <string name="check_phone_greeting">Hello!</string>
-    <string name="check_phone_subtitle">Hãy để VLO trở thành trợ thủ nhận diện thông minh, kết nối an toàn của bạn!</string>
-    <string name="check_phone_phone_number_label">Số điện thoại</string>
-    <string name="check_phone_access_button">Truy cập ngay</string>
-    <string name="check_phone_version">Phiên bản %s</string>
-    <string name="check_phone_terms_text">Sử dụng VLO đồng nghĩa bạn đã đồng ý với %1$s và %2$s của chúng tôi. \nLiên hệ hỗ trợ support@vlocorp.com</string>
-    <string name="check_phone_error_empty">Không để trống số điện thoại, vui lòng nhập</string>
-    <string name="check_phone_search_placeholder">Tìm kiếm mã quốc gia</string>
-    <string name="check_phone_suggested_countries">Mã quốc gia đề xuất</string>
-    <string name="check_phone_all_countries">Tất cả quốc gia</string>
-    <string name="check_phone_continue_with">Tiếp tục với</string>
-    <string name="check_phone_enter_other_number">Nhập số khác</string>
-    <string name="check_phone_continue">Tiếp tục</string>
-    <string name="check_phone_cancel">Hủy</string>
+    <string name="checkPhoneScreen_greeting">Hello!</string>
+    <string name="checkPhoneScreen_subtitle">Let VLO be your smart assistant for identification and secure connections!</string>
+    <string name="checkPhoneScreen_phoneNumberInput_label">Phone Number</string>
+    <string name="checkPhoneScreen_accessButton">Access Now</string>
+    <string name="checkPhoneScreen_version">Version %s</string>
+    <string name="checkPhoneScreen_terms">By using VLO, you agree to our %1$s and %2$s. \nFor support, contact support@vlocorp.com</string>
+    <string name="checkPhoneScreen_errorMessage_empty">Phone number cannot be empty, please enter one</string>
+    <string name="checkPhoneScreen_countrySearchPlaceholder">Search country code</string>
+    <string name="checkPhoneScreen_suggestedCountries">Suggested country codes</string>
+    <string name="checkPhoneScreen_allCountries">All countries</string>
     <!-- End - Check Phone Screen -->
 
     <!--    Begin Permission Lock-->

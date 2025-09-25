@@ -73,7 +73,6 @@ fun NavGraph(
 
     val authState = mainViewModel.authState.collectAsState().value
     val shouldLogout = mainViewModel.shouldLogout.collectAsState().value
-    val numberFromOtherApp = mainViewModel.contactFromOtherApp.collectAsState().value
 
     LaunchedEffect(shouldLogout) {
         if (shouldLogout) {
@@ -118,7 +117,7 @@ fun NavGraph(
             startDestination = Destination.HomeContainer.path,
             route = NavRoute.HomeRoute.route
         ) {
-            homeContainer(navController = navHostController, snackbarViewModel = snackbarViewModel, number = numberFromOtherApp)
+            homeContainer(navController = navHostController, snackbarViewModel = snackbarViewModel)
             viewProfile(navController = navHostController, snackbarViewModel = snackbarViewModel)
             search(navController = navHostController, snackbarViewModel = snackbarViewModel)
             addFavoriteContact(navController = navHostController, snackbarViewModel = snackbarViewModel)
