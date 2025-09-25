@@ -18,6 +18,7 @@ import android.animation.ValueAnimator
 import com.f19.call.extensions.getContactInfo
 import com.f19.call.helpers.TTSHelper
 import com.f19.designsystem.R
+import com.f19.l10n.R as L10nR
 import kotlinx.coroutines.runBlocking
 import com.f19.model.BlockContact
 import androidx.core.net.toUri
@@ -159,13 +160,13 @@ class IncomingCallAlert {
                 } else {
                     // Nếu không có trong danh bạ, hiển thị spam type như cũ
                     val typeLabel = windowLayout!!.findViewById<TextView>(R.id.textViewSim)
-                    val spamTypeText = "UNKNOWN"
+                    val spamTypeText = context.getString(L10nR.string.incomingCallAlert_unknown)
                     typeLabel.text = spamTypeText.uppercase()
                     typeLabel.visibility = View.VISIBLE
 
-                    showAvatar(avatarContainer, "!", "")
+                    showAvatar(avatarContainer, context.getString(L10nR.string.incomingCallAlert_exclamation), "")
                     val sim = windowLayout!!.findViewById<TextView>(R.id.textViewSim)
-                    sim.text=if(simSlot=="0"){"1"}else {"2"}
+                    sim.text=if(simSlot=="0"){context.getString(L10nR.string.incomingCallAlert_sim1)}else {context.getString(L10nR.string.incomingCallAlert_sim2)}
                     typeLabel.visibility = View.VISIBLE
                 }
                 // Setup close button

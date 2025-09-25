@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,7 +51,7 @@ fun BlockContactCard(blockedNumber: BlockedContactToDB, actionClick: () -> Unit)
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column {
+            Column (modifier = Modifier.weight(1f)){
                 Text(
                     (if (blockedNumber.fileAs?.isEmpty() ?: "".isEmpty()) {
                         blockedNumber.primaryPhone.toString()
@@ -81,9 +82,18 @@ fun BlockContactCard(blockedNumber: BlockedContactToDB, actionClick: () -> Unit)
                 )
             }
             Image(
-                painter = painterResource(id = R.drawable.un_block),
+                painter = painterResource(id = R.drawable.ic_unblock),
                 contentDescription = null,
             )
+            Spacer(modifier = Modifier.size(6.dp))
+            Text(stringResource(com.f19.l10n.R.string.blockContactCard_unblock), style = TextStyle(
+                fontSize = 12.sp,
+                lineHeight = 24.sp,
+                fontFamily = fzPoppins,
+                fontWeight = FontWeight(400),
+                color = Color(0xFF333333),
+
+                ))
         }
         Spacer(modifier = Modifier.size(13.5.dp))
         HorizontalDivider(

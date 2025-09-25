@@ -51,7 +51,7 @@ fun SettingNotificationScreen(
                         IconButton(onClick = { navController.navigateUp() }) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = stringResource(com.f19.l10n.R.string.settingNotificationScreen_contentDescription_back),
                                 tint = Color(0xFF595959)
                             )
                         }
@@ -76,8 +76,8 @@ fun SettingNotificationScreen(
         ) {
             SettingSection(title = stringResource(id = com.f19.l10n.R.string.sn_call)) {
                 SettingToggleRow(
-                    title = "Thông báo bằng giọng nói",
-                    description = "Tên người gọi sẽ được đọc lớn khi có cuộc gọi\nđến",
+                    title = stringResource(com.f19.l10n.R.string.settingNotificationScreen_voiceNotification_title),
+                    description = stringResource(com.f19.l10n.R.string.settingNotificationScreen_voiceNotification_description),
                     checked = state.isVoiceIncomingCall,
                     onCheckedChange = {
                         viewModel.onEvent(SettingNotificationEvent.ToggleVoiceIncomingCall(it))
@@ -85,8 +85,8 @@ fun SettingNotificationScreen(
                 )
                 Spacer(Modifier.height(5.dp))
                 SettingToggleRow(
-                    title = "Cuộc gọi bị chặn",
-                    description = "Nhận thông báo đẩy từ các cuộc gọi trong danh sách chặn của bạn",
+                    title = stringResource(com.f19.l10n.R.string.settingNotificationScreen_blockedCall_title),
+                    description = stringResource(com.f19.l10n.R.string.settingNotificationScreen_blockedCall_description),
                     checked = state.isShowBlockedCall,
                     onCheckedChange = {
                         viewModel.onEvent(SettingNotificationEvent.ToggleBlockedCall(it))
@@ -107,8 +107,8 @@ fun SettingNotificationScreen(
                 )
                 Spacer(Modifier.height(5.dp))
                 SettingToggleRow(
-                    title = "Thông báo ai đã tìm kiếm tôi",
-                    description = "Nhận thông báo khi ai đó đã tìm kiếm bạn",
+                    title = stringResource(com.f19.l10n.R.string.settingNotificationScreen_searchNotification_title),
+                    description = stringResource(com.f19.l10n.R.string.settingNotificationScreen_searchNotification_description),
                     checked = state.isSearchMe,
                     onCheckedChange = {
                         viewModel.onEvent(SettingNotificationEvent.ToggleWhoSearchMe(it))

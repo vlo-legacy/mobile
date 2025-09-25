@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.BottomSheetScaffold
 import androidx.compose.material.rememberBottomSheetScaffoldState
@@ -158,7 +159,7 @@ fun DialerScreen(
                         }
                         Spacer(modifier = Modifier.width(16.dp))
                         Text(
-                            text = "Gần đây",
+                            text = stringResource(com.f19.l10n.R.string.dialerScreen_recent),
                             style = TextStyle(
                                 fontSize = 18.sp,
                                 fontFamily = fzPoppins,
@@ -171,7 +172,7 @@ fun DialerScreen(
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
-                        text = "DANH BẠ",
+                        text = stringResource(com.f19.l10n.R.string.dialerScreen_contacts),
                         style = TextStyle(
                             fontSize = 12.sp,
                             lineHeight = 16.sp,

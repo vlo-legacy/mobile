@@ -30,6 +30,9 @@ class ChangeLanguageViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(ChangeLanguageState())
     val state = _state.asStateFlow()
+    
+    // Thêm biến để ngăn chặn việc chuyển ngôn ngữ liên tục
+    private var isLanguageChanging = false
 
     init {
         loadCurrentLanguage()
@@ -38,12 +41,23 @@ class ChangeLanguageViewModel @Inject constructor(
     fun onEvent(event: ChangeLanguageEvent) {
         when (event) {
             is ChangeLanguageEvent.SelectLanguage -> {
+                // Kiểm tra xem có đang trong quá trình chuyển ngôn ngữ không
+                if (isLanguageChanging) {
+                    Log.w("LanguageChange", "Language change already in progress, ignoring request")
+                    return
+                }
+                
                 _state.update {
                     it.copy(selectedLanguage = event.languageCode)
                 }
+                saveLanguage()
             }
 
             is ChangeLanguageEvent.SaveLanguage -> {
+                if (isLanguageChanging) {
+                    Log.w("LanguageChange", "Language change already in progress, ignoring save request")
+                    return
+                }
                 saveLanguage()
             }
 
@@ -75,14 +89,18 @@ class ChangeLanguageViewModel @Inject constructor(
     private fun saveLanguage() {
         viewModelScope.launch {
             try {
+                isLanguageChanging = true
                 _state.update { it.copy(isLoading = true) }
 
                 val selectedLanguage = _state.value.selectedLanguage
                 
-                // 1. Lưu ngôn ngữ vào config
+                // 1. Lưu ngôn ngữ vào config trước
                 setConfigUseCase.updateLanguage(selectedLanguage)
                 
-                // 2. Áp dụng ngôn ngữ mới ngay lập tức
+                // 2. Đợi một chút để đảm bảo DataStore đã được cập nhật
+                kotlinx.coroutines.delay(2000)
+                
+                // 3. Áp dụng ngôn ngữ mới
                 applyLanguageChange(selectedLanguage)
 
                 _state.update {
@@ -99,6 +117,9 @@ class ChangeLanguageViewModel @Inject constructor(
                         error = "Lỗi lưu ngôn ngữ: ${e.message}"
                     )
                 }
+            } finally {
+                // Reset flag sau khi hoàn thành
+                isLanguageChanging = false
             }
         }
     }
@@ -106,10 +127,18 @@ class ChangeLanguageViewModel @Inject constructor(
     // Thêm function này để áp dụng ngôn ngữ mới
     private suspend fun applyLanguageChange(languageCode: String) {
         withContext(Dispatchers.Main) {
-            if (languageCode.isNotEmpty()) {
-                val locale = Locale(languageCode)
-                val localeList = LocaleListCompat.forLanguageTags(locale.toLanguageTag())
-                AppCompatDelegate.setApplicationLocales(localeList)
+            try {
+                if (languageCode.isNotEmpty()) {
+                    val locale = Locale(languageCode)
+                    val localeList = LocaleListCompat.forLanguageTags(locale.toLanguageTag())
+                    AppCompatDelegate.setApplicationLocales(localeList)
+                    Log.d("LanguageChange", "Language applied successfully: $languageCode")
+                } else {
+                    Log.w("LanguageChange", "Empty language code provided")
+                }
+            } catch (e: Exception) {
+                Log.e("LanguageChange", "Failed to apply language: $languageCode", e)
+                throw e
             }
         }
     }

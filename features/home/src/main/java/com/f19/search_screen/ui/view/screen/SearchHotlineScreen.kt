@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -68,12 +69,12 @@ fun SearchHotlineScreen(
                             Row {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_search_history),
-                                    contentDescription = "Search",
+                                    contentDescription = stringResource(com.f19.l10n.R.string.searchHotlineScreen_contentDescription_search),
                                     tint = Color.Unspecified,
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = "Tìm kiếm gần đây",
+                                    text = stringResource(com.f19.l10n.R.string.searchHotlineScreen_recentSearch_title),
                                     style = TextStyle(
                                         fontSize = 14.sp,
                                         fontFamily = fzPoppins,
@@ -104,7 +105,7 @@ fun SearchHotlineScreen(
                                 horizontalArrangement = Arrangement.End
                             ) {
                                 Text(
-                                    text = "Xóa lịch sử tìm kiếm",
+                                    text = stringResource(com.f19.l10n.R.string.searchHotlineScreen_deleteHistory),
                                     style = TextStyle(
                                         fontSize = 12.sp,
                                         fontFamily = fzPoppins,
@@ -127,7 +128,7 @@ fun SearchHotlineScreen(
                 else -> {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "VLO",
+                        text = stringResource(com.f19.l10n.R.string.searchHotlineScreen_vlo_title),
                         style = TextStyle(
                             fontSize = 14.sp,
                             lineHeight = 24.sp,
@@ -155,7 +156,7 @@ fun SearchHotlineScreen(
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_search_vlo),
-                                contentDescription = "Search",
+                                contentDescription = stringResource(com.f19.l10n.R.string.searchHotlineScreen_contentDescription_search),
                                 tint = Color.Unspecified,
                             )
 
@@ -164,13 +165,13 @@ fun SearchHotlineScreen(
                             Text(
                                 text = buildAnnotatedString {
                                     withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                        append("Tìm kiếm ")
+                                        append(stringResource(com.f19.l10n.R.string.searchHotlineScreen_searchVlo_prefix))
                                     }
                                     withStyle(style = SpanStyle(fontWeight = FontWeight(500))) {
                                         append("\"${state.searchQuery}\"")
                                     }
                                     withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                        append(" trên VLO")
+                                        append(stringResource(com.f19.l10n.R.string.searchHotlineScreen_searchVlo_suffix))
                                     }
                                 },
                                 style = TextStyle(
@@ -212,8 +213,8 @@ fun HotlineSearchResultItem(
     onItemClick: () -> Unit,
 ) {
     val avatarColor = getHotlineAvatarColor(hotline.name)
-    val displayName = hotline.name.ifEmpty { "Không có tên" }
-    val phoneNumber = hotline.number.ifEmpty { "Không có số" }
+    val displayName = hotline.name.ifEmpty { stringResource(com.f19.l10n.R.string.searchHotlineScreen_noName) }
+    val phoneNumber = hotline.number.ifEmpty { stringResource(com.f19.l10n.R.string.searchHotlineScreen_noNumber) }
 
     Row(
         modifier = Modifier
@@ -231,7 +232,7 @@ fun HotlineSearchResultItem(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = displayName.firstOrNull()?.uppercase() ?: "H",
+                text = displayName.firstOrNull()?.uppercase() ?: stringResource(com.f19.l10n.R.string.searchHotlineScreen_defaultInitial),
                 color = Color.White,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp
@@ -273,7 +274,7 @@ fun HotlineSearchResultItem(
                 // Spam score
                 if (hotline.spam_score > 0) {
                     Text(
-                        text = "Spam score: ${String.format("%.2f", hotline.spam_score)}",
+                        text = stringResource(com.f19.l10n.R.string.searchHotlineScreen_spamScore, String.format("%.2f", hotline.spam_score)),
                         style = TextStyle(
                             fontSize = 11.sp,
                             fontWeight = FontWeight(400),
@@ -288,10 +289,10 @@ fun HotlineSearchResultItem(
                 if (hotline.phone_type.isNotEmpty()) {
                     Text(
                         text = when (hotline.phone_type) {
-                            "1" -> "Cá nhân"
-                            "2" -> "Doanh nghiệp"
-                            "3" -> "Hotline"
-                            else -> "Khác"
+                            "1" -> stringResource(com.f19.l10n.R.string.searchHotlineScreen_phoneType_personal)
+                            "2" -> stringResource(com.f19.l10n.R.string.searchHotlineScreen_phoneType_business)
+                            "3" -> stringResource(com.f19.l10n.R.string.searchHotlineScreen_phoneType_hotline)
+                            else -> stringResource(com.f19.l10n.R.string.searchHotlineScreen_phoneType_other)
                         },
                         style = TextStyle(
                             fontSize = 11.sp,
@@ -314,7 +315,7 @@ fun HotlineSearchResultItem(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "✓",
+                        text = stringResource(com.f19.l10n.R.string.searchHotlineScreen_verified),
                         color = Color.White,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold

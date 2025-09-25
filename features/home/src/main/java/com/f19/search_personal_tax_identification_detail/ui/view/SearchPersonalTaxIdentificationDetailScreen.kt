@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -97,7 +98,7 @@ fun SearchPersonalTaxIdentificationDetailScreen(
     Scaffold(
         topBar = {
             TopBarCustom(
-                title = "Chi tiết MST cá nhân",
+                title = stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_title),
                 titleStyle = TextStyle(
                     fontSize = 18.sp,
                     fontFamily = fzPoppins,
@@ -107,7 +108,7 @@ fun SearchPersonalTaxIdentificationDetailScreen(
                 ),
                 iconColor = Color.Black,
                 iconPainter = painterResource(id = R.drawable.ic_back),
-                iconContentDescription = "Quay lại",
+                iconContentDescription = stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_back),
                 onIconClick = { navController.navigateUp() }
             )
         }
@@ -145,17 +146,17 @@ fun SearchPersonalTaxIdentificationDetailScreen(
             Spacer(modifier = Modifier.size(24.dp))
             InfoListCard(
                 items = listOf(
-                    InfoListItem("Mã số thuế", displayTaxInfo?.taxNumber ?: "..."),
-                    InfoListItem("Tên người nộp thuế", displayTaxInfo?.fullName ?: "..."),
-                    InfoListItem("Cơ quan thuế", displayTaxInfo?.taxOffice ?: "..."),
-                    InfoListItem("Số CMT/Thẻ căn cước", displayTaxInfo?.identityNumber ?: "..."),
-                    InfoListItem("Ngày sinh", displayTaxInfo?.birthDate?.let { formatDate(it) } ?: "..."),
-                    InfoListItem("Giới tính", displayTaxInfo?.gender?.let { formatGender(it) } ?: "..."),
-                    InfoListItem("Địa chỉ", displayTaxInfo?.address ?: "..."),
-                    InfoListItem("Email liên hệ", displayTaxInfo?.contactEmail ?: "..."),
-                    InfoListItem("Số điện thoại", displayTaxInfo?.contactPhone ?: "..."),
-                    InfoListItem("Địa chỉ đăng ký", displayTaxInfo?.registeredAddress ?: "..."),
-                    InfoListItem("Trạng thái", displayTaxInfo?.status?.let { formatStatus(it) } ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_taxNumber), displayTaxInfo?.taxNumber ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_taxpayerName), displayTaxInfo?.fullName ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_taxOffice), displayTaxInfo?.taxOffice ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_identityNumber), displayTaxInfo?.identityNumber ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_birthDate), displayTaxInfo?.birthDate?.let { formatDate(it) } ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_gender), displayTaxInfo?.gender?.let { formatGender(it) } ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_address), displayTaxInfo?.address ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_contactEmail), displayTaxInfo?.contactEmail ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_contactPhone), displayTaxInfo?.contactPhone ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_registeredAddress), displayTaxInfo?.registeredAddress ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_status), displayTaxInfo?.status?.let { formatStatus(it) } ?: "..."),
                 ),
                 titleTextStyle = TextStyle(
                     fontSize = 12.sp,
@@ -178,7 +179,7 @@ fun SearchPersonalTaxIdentificationDetailScreen(
             InfoListCard(
                 items = listOf(
                     InfoListItem(
-                        title = "Tìm kiếm trên web",
+                        title = stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_searchOnWeb),
                         leadingIcon = painterResource(id = R.drawable.ic_web_search),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
                         onClick = {
@@ -188,7 +189,7 @@ fun SearchPersonalTaxIdentificationDetailScreen(
                         }
                     ),
                     InfoListItem(
-                        title = "Chia sẻ mã số thuế",
+                        title = stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_shareTaxNumber),
                         leadingIcon = painterResource(id = R.drawable.ic_share),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
                         onClick = {
@@ -228,19 +229,21 @@ private fun formatDate(dateString: String): String {
     }
 }
 
+@Composable
 private fun formatGender(gender: Int): String {
     return when (gender) {
-        1 -> "Nam"
-        2 -> "Nữ"
-        else -> "Không xác định"
+        1 -> stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_gender_male)
+        2 -> stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_gender_female)
+        else -> stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_gender_unknown)
     }
 }
 
+@Composable
 private fun formatStatus(status: String): String {
     return when (status.uppercase()) {
-        "ACTIVE" -> "Đang hoạt động"
-        "INACTIVE" -> "Không hoạt động"
-        "SUSPENDED" -> "Tạm ngưng"
+        "ACTIVE" -> stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_status_active)
+        "INACTIVE" -> stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_status_inactive)
+        "SUSPENDED" -> stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_status_suspended)
         else -> status
     }
 }

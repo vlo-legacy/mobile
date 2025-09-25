@@ -80,6 +80,15 @@ fun SearchAllScreen(
         paginatedConversation.itemSnapshotList.take(3).filterNotNull()
     }
 
+    // Lấy string resources cho section headers
+    val contactsSectionTitle = stringResource(com.f19.l10n.R.string.searchAllScreen_section_contacts)
+    val smsSectionTitle = stringResource(com.f19.l10n.R.string.searchAllScreen_section_sms)
+    val phoneNumberSectionTitle = stringResource(com.f19.l10n.R.string.searchAllScreen_section_phoneNumber)
+    val hotlineSectionTitle = stringResource(com.f19.l10n.R.string.searchAllScreen_section_hotline)
+    val bankAccountSectionTitle = stringResource(com.f19.l10n.R.string.searchAllScreen_section_bankAccount)
+    val personalTaxIdSectionTitle = stringResource(com.f19.l10n.R.string.searchAllScreen_section_personalTaxId)
+    val businessTaxIdSectionTitle = stringResource(com.f19.l10n.R.string.searchAllScreen_section_businessTaxId)
+
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -91,12 +100,12 @@ fun SearchAllScreen(
                         Row {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_search_history),
-                                contentDescription = "Search",
+                                contentDescription = stringResource(com.f19.l10n.R.string.searchAllScreen_contentDescription_search),
                                 tint = Color.Unspecified,
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Tìm kiếm gần đây",
+                                text = stringResource(com.f19.l10n.R.string.searchAllScreen_recentSearch_title),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontFamily = fzPoppins,
@@ -110,7 +119,7 @@ fun SearchAllScreen(
                         Spacer(modifier = Modifier.height(20.dp))
                         if (state.profileHistories.isNotEmpty()) {
                             Text(
-                                "Số điện thoại", style = TextStyle(
+                                stringResource(com.f19.l10n.R.string.searchAllScreen_history_phoneNumber), style = TextStyle(
                                     fontSize = 14.sp,
                                     fontFamily = fzPoppins,
                                     fontWeight = FontWeight(400),
@@ -137,7 +146,7 @@ fun SearchAllScreen(
                         }
                         if (state.hotlineHistories.isNotEmpty()) {
                             Text(
-                                "Số hotline", style = TextStyle(
+                                stringResource(com.f19.l10n.R.string.searchAllScreen_history_hotline), style = TextStyle(
                                     fontSize = 14.sp,
                                     fontFamily = fzPoppins,
                                     fontWeight = FontWeight(400),
@@ -164,7 +173,7 @@ fun SearchAllScreen(
                         }
                         if (state.bankAccountHistories.isNotEmpty()) {
                             Text(
-                                "Số TK ngân hàng", style = TextStyle(
+                                stringResource(com.f19.l10n.R.string.searchAllScreen_history_bankAccount), style = TextStyle(
                                     fontSize = 14.sp,
                                     fontFamily = fzPoppins,
                                     fontWeight = FontWeight(400),
@@ -191,7 +200,7 @@ fun SearchAllScreen(
                         }
                         if (state.personalTaxHistories.isNotEmpty()) {
                             Text(
-                                "MST cá nhân", style = TextStyle(
+                                stringResource(com.f19.l10n.R.string.searchAllScreen_history_personalTaxId), style = TextStyle(
                                     fontSize = 14.sp,
                                     fontFamily = fzPoppins,
                                     fontWeight = FontWeight(400),
@@ -221,7 +230,7 @@ fun SearchAllScreen(
                         }
                         if (state.businessTaxHistories.isNotEmpty()) {
                             Text(
-                                "MST doanh nghiệp", style = TextStyle(
+                                stringResource(com.f19.l10n.R.string.searchAllScreen_history_businessTaxId), style = TextStyle(
                                     fontSize = 14.sp,
                                     fontFamily = fzPoppins,
                                     fontWeight = FontWeight(400),
@@ -257,7 +266,7 @@ fun SearchAllScreen(
                             horizontalArrangement = Arrangement.End
                         ) {
                             Text(
-                                text = "Xóa lịch sử tìm kiếm",
+                                text = stringResource(com.f19.l10n.R.string.searchAllScreen_deleteHistory),
                                 style = TextStyle(
                                     fontSize = 12.sp,
                                     fontFamily = fzPoppins,
@@ -282,7 +291,7 @@ fun SearchAllScreen(
                 ) {
                     item {
                         Text(
-                            text = "VLO",
+                            text = stringResource(com.f19.l10n.R.string.searchAllScreen_vlo_title),
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 lineHeight = 24.sp,
@@ -310,7 +319,7 @@ fun SearchAllScreen(
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_search_vlo),
-                                    contentDescription = "Search",
+                                    contentDescription = stringResource(com.f19.l10n.R.string.searchAllScreen_contentDescription_search),
                                     tint = Color.Unspecified,
                                 )
 
@@ -319,13 +328,13 @@ fun SearchAllScreen(
                                 Text(
                                     text = buildAnnotatedString {
                                         withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                            append("Tìm kiếm ")
+                                            append(stringResource(com.f19.l10n.R.string.searchAllScreen_searchVlo_prefix))
                                         }
                                         withStyle(style = SpanStyle(fontWeight = FontWeight(500))) {
                                             append("\"${state.searchQuery}\"")
                                         }
                                         withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                            append(" trên VLO")
+                                            append(stringResource(com.f19.l10n.R.string.searchAllScreen_searchVlo_suffix))
                                         }
                                     },
                                     style = TextStyle(
@@ -353,7 +362,7 @@ fun SearchAllScreen(
 
 
                     if (state.matchingContacts.isNotEmpty()) {
-                        sectionHeader("Danh bạ")
+                        sectionHeader(contactsSectionTitle)
                         items(
                             items = state.matchingContacts,
                             key = { "contact_${it.id ?: it.hashCode()}" }
@@ -369,7 +378,7 @@ fun SearchAllScreen(
 
                     // ===== SMS =====
                     if (paginatedConversation.itemCount > 0) {
-                        sectionHeader("SMS")
+                        sectionHeader(smsSectionTitle)
                         itemsIndexed(
                             items = topConversationSearchResult.value,
                             key = { _, it -> "sms_${it.threadId}" }
@@ -390,7 +399,7 @@ fun SearchAllScreen(
                     }
 
                     if (state.searchPhoneResults.isNotEmpty()) {
-                        sectionHeader("Số điện thoại")
+                        sectionHeader(phoneNumberSectionTitle)
                         items(
                             items = state.searchPhoneResults,
                             key = { "phone_${it.user_id ?: it.hashCode()}" }
@@ -403,7 +412,7 @@ fun SearchAllScreen(
                     }
 
                     if (state.searchHotlineResults.isNotEmpty()) {
-                        sectionHeader("Hotline")
+                        sectionHeader(hotlineSectionTitle)
                         items(
                             items = state.searchHotlineResults,
                             key = { "hotline_${it.user_id ?: it.hashCode()}" }
@@ -418,7 +427,7 @@ fun SearchAllScreen(
                     }
 
                     if (state.searchBankAccountResults.isNotEmpty()) {
-                        sectionHeader("STK Bank")
+                        sectionHeader(bankAccountSectionTitle)
                         items(
                             items = state.searchBankAccountResults,
                             key = { "bank_${it.bank_account_id ?: it.hashCode()}" }
@@ -432,7 +441,7 @@ fun SearchAllScreen(
 
                     // ===== MST cá nhân =====
                     if (state.searchPersonalTaxResults.isNotEmpty()) {
-                        sectionHeader("MST cá nhân")
+                        sectionHeader(personalTaxIdSectionTitle)
                         items(
                             items = state.searchPersonalTaxResults,
                             key = { "personal_tax_${it.id ?: it.hashCode()}" }
@@ -446,7 +455,7 @@ fun SearchAllScreen(
 
                     // ===== MST doanh nghiệp =====
                     if (state.searchBusinessTaxResults.isNotEmpty()) {
-                        sectionHeader("MST doanh nghiệp")
+                        sectionHeader(businessTaxIdSectionTitle)
                         items(
                             items = state.searchBusinessTaxResults,
                             key = { "business_tax_${it.id ?: it.hashCode()}" }

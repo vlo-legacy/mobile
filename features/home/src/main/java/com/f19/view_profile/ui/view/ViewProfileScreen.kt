@@ -64,6 +64,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.TextStyle
@@ -214,7 +215,7 @@ fun ViewProfileScreen(
         2, 3, 4, 5 -> R.drawable.view_profile_spam
         else -> R.drawable.ic_call_test
     }
-    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+    LoadingOverlay(isLoading = state.isLoading, title = stringResource(com.f19.l10n.R.string.viewProfileScreen_loading)) {
         // Dialog xác nhận xóa liên hệ
         if (showDeleteContactConfirmDialog) {
             AlertDialog(
@@ -224,7 +225,7 @@ fun ViewProfileScreen(
                 tonalElevation = 8.dp,
                 title = {
                     Text(
-                        text = "Xóa liên hệ",
+                        text = stringResource(com.f19.l10n.R.string.viewProfileScreen_deleteContact_title),
                         style = TextStyle(
                             fontSize = 16.sp,
                             fontFamily = fzPoppins,
@@ -235,7 +236,7 @@ fun ViewProfileScreen(
                 },
                 text = {
                     Text(
-                        text = "Bạn có chắc chắn muốn xóa liên hệ này khỏi danh bạ?",
+                        text = stringResource(com.f19.l10n.R.string.viewProfileScreen_deleteContact_message),
                         style = TextStyle(
                             fontSize = 12.sp,
                             fontFamily = fzPoppins,
@@ -256,7 +257,7 @@ fun ViewProfileScreen(
                         ),
                         shape = RoundedCornerShape(100.dp)
                     ) {
-                        Text("Xóa")
+                        Text(stringResource(com.f19.l10n.R.string.viewProfileScreen_deleteContact_confirm))
                     }
                 },
                 dismissButton = {
@@ -269,7 +270,7 @@ fun ViewProfileScreen(
                             containerColor = Color(0xFFFFFFFF)
                         )
                     ) {
-                        Text("Hủy")
+                        Text(stringResource(com.f19.l10n.R.string.viewProfileScreen_deleteContact_cancel))
                     }
                 }
             )
@@ -306,10 +307,6 @@ fun ViewProfileScreen(
 //                        )
 //                    }
                         IconButton(onClick = {
-                            Log.d(
-                                "HIASS AEM",
-                                "fromDialog: $fromDialog, isInActivity: $isInActivity"
-                            )
                             if (isInActivity) {
                                 // Nếu đang chạy trong ViewProfileActivity, finish activity một cách an toàn
                                 val activity = context as? android.app.Activity
@@ -336,12 +333,12 @@ fun ViewProfileScreen(
                         }) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_back),
-                                contentDescription = "Back",
+                                contentDescription = stringResource(com.f19.l10n.R.string.viewProfileScreen_back),
                                 tint = Color.White
                             )
                         }
                         Text(
-                            text = "VLO ĐÃ KIỂM CHỨNG",
+                            text = stringResource(com.f19.l10n.R.string.viewProfileScreen_vloVerified),
                             modifier = Modifier
                                 .weight(1f),
                             style = TextStyle(
@@ -364,7 +361,7 @@ fun ViewProfileScreen(
                             ) {
                                 Icon(
                                     Icons.Default.MoreVert,
-                                    contentDescription = "More",
+                                    contentDescription = stringResource(com.f19.l10n.R.string.viewProfileScreen_more),
                                     tint = Color.White
                                 )
                             }
@@ -382,7 +379,7 @@ fun ViewProfileScreen(
                             ) {
                                 SearchMenuItem(
                                     R.drawable.ic_share_3,
-                                    "Chia sẻ",
+                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_share),
                                     iconColor = Color.Black
                                 ) {
                                     viewModel.sharePhoneNumber()
@@ -390,7 +387,7 @@ fun ViewProfileScreen(
                                 }
                                 if (state.isInContacts) SearchMenuItem(
                                     R.drawable.ic_edit_2,
-                                    "Chỉnh sửa",
+                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_edit),
                                     iconColor = Color.Black
                                 ) {
                                     menuExpanded = false
@@ -404,7 +401,7 @@ fun ViewProfileScreen(
                                 }
                                 SearchMenuItem(
                                     R.drawable.ic_copy_message,
-                                    "Sao chép tên",
+                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_copyName),
                                     iconColor = Color.Black
                                 ) {
                                     viewModel.copyContactName()
@@ -412,7 +409,7 @@ fun ViewProfileScreen(
                                 }
                                 SearchMenuItem(
                                     R.drawable.ic_web_search,
-                                    "Tìm kiếm trang web",
+                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_searchOnWeb),
                                     iconColor = Color.Black
                                 ) {
                                     viewModel.searchPhoneOnWeb()
@@ -420,7 +417,7 @@ fun ViewProfileScreen(
                                 }
                                 SearchMenuItem(
                                     R.drawable.ic_copy_message,
-                                    "Sao chép số điện thoại",
+                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_copyPhoneNumber),
                                     iconColor = Color.Black
                                 ) {
                                     viewModel.copyPhoneNumber()
@@ -428,7 +425,7 @@ fun ViewProfileScreen(
                                 }
                                 SearchMenuItem(
                                     R.drawable.ic_copy_message,
-                                    "Sao chép liên hệ",
+                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_copyContact),
                                     iconColor = Color.Black
                                 ) {
                                     viewModel.copyContactInfo()
@@ -438,7 +435,7 @@ fun ViewProfileScreen(
                                 if (state.isInContacts) {
                                     SearchMenuItem(
                                         R.drawable.ic_delete_user,
-                                        "Xóa bỏ liên hệ",
+                                        stringResource(com.f19.l10n.R.string.viewProfileScreen_removeContact),
                                         iconColor = Color.Black
                                     ) {
                                         showDeleteContactConfirmDialog = true
@@ -515,7 +512,7 @@ fun ViewProfileScreen(
                                                         ) {
                                                             Icon(
                                                                 painter = painterResource(id = R.drawable.ic_edit),
-                                                                contentDescription = "Edit",
+                                                                contentDescription = stringResource(com.f19.l10n.R.string.viewProfileScreen_editIcon),
                                                                 tint = Color(0xff4253F0),
                                                                 modifier = Modifier.size(18.dp)
                                                             )
@@ -554,7 +551,7 @@ fun ViewProfileScreen(
                                             modifier = Modifier.size(width = 16.dp, height = 16.dp),
                                         )
                                         Text(
-                                            text = if (state.isInContacts) "Trong danh bạ" else "Không có trong danh bạ",
+                                            text = if (state.isInContacts) stringResource(com.f19.l10n.R.string.viewProfileScreen_inContacts) else stringResource(com.f19.l10n.R.string.viewProfileScreen_notInContacts),
                                             style = TextStyle(
                                                 fontSize = 14.sp,
                                                 lineHeight = 36.sp,
@@ -574,7 +571,7 @@ fun ViewProfileScreen(
                                     ) {
                                         ProfileActionButton(
                                             R.drawable.ic_call_calling_profile,
-                                            "Gọi",
+                                            stringResource(com.f19.l10n.R.string.viewProfileScreen_call),
                                             {
                                                 viewModel.callHandle(phoneNumber)
                                             },
@@ -582,7 +579,7 @@ fun ViewProfileScreen(
                                         )
                                         ProfileActionButton(
                                             R.drawable.ic_messages,
-                                            "Tin Nhắn",
+                                            stringResource(com.f19.l10n.R.string.viewProfileScreen_message),
                                             {
                                                 val currentPhoneNumber =
                                                     state.dataViewProfile?.phoneNumber
@@ -622,9 +619,9 @@ fun ViewProfileScreen(
                                             ProfileActionButton(
                                                 R.drawable.ic_flag,
                                                 when (state.userHaveReported) {
-                                                    false -> "Báo Cáo"
-                                                    true -> "Gỡ spam"
-                                                    else -> "Báo Cáo"
+                                                    false -> stringResource(com.f19.l10n.R.string.viewProfileScreen_report)
+                                                    true -> stringResource(com.f19.l10n.R.string.viewProfileScreen_removeSpam)
+                                                    else -> stringResource(com.f19.l10n.R.string.viewProfileScreen_report)
                                                 },
                                                 {
                                                     when (state.userHaveReported) {
@@ -650,7 +647,7 @@ fun ViewProfileScreen(
                                         }
                                         if (state.isInContacts) ProfileActionButton(
                                             if (state.isFavourite) R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
-                                            if (state.isFavourite) "Bỏ thích" else "Thích",
+                                            if (state.isFavourite) stringResource(com.f19.l10n.R.string.viewProfileScreen_unlike) else stringResource(com.f19.l10n.R.string.viewProfileScreen_like),
                                             {
                                                 if (state.isFavourite) {
                                                     viewModel.removeFavoriteVloContact(phoneNumber)
@@ -665,7 +662,7 @@ fun ViewProfileScreen(
                                         )
                                         ProfileActionButton(
                                             R.drawable.ic_profile_block,
-                                            if (state.isBlock) "Bỏ chặn" else "Chặn",
+                                            if (state.isBlock) stringResource(com.f19.l10n.R.string.viewProfileScreen_unblock) else stringResource(com.f19.l10n.R.string.viewProfileScreen_block),
                                             {
                                                 if (state.isBlock) {
                                                     viewModel.removeBlockedContact(phoneNumber)
@@ -690,32 +687,32 @@ fun ViewProfileScreen(
                                     ) {
                                         DetailItem(
                                             icon = R.drawable.ic_phone_profile,
-                                            label = "Số điện thoại",
+                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_phoneNumber),
                                             value = phoneNumber,
                                         )
                                         DetailItem(
                                             icon = R.drawable.calendar,
-                                            label = "Ngày tháng Năm sinh",
+                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_birthDate),
                                             value = state.dataViewProfile?.birthDate.orDots()
                                         )
                                         DetailItem(
                                             icon = R.drawable.ic_briefcase,
-                                            label = "Nghề nghiệp",
+                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_occupation),
                                             value = state.dataViewProfile?.position.orDots()
                                         )
                                         DetailItem(
                                             icon = R.drawable.ic_building,
-                                            label = "Cơ quan",
+                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_company),
                                             value = state.dataViewProfile?.companyName.orDots()
                                         )
                                         DetailItem(
                                             icon = R.drawable.ic_house,
-                                            label = "Nơi ở hiện nay",
+                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_address),
                                             value = state.dataViewProfile?.address.orDots()
                                         )
                                         DetailItem(
                                             icon = R.drawable.ic_user_edit,
-                                            label = "Giới thiệu bản thân",
+                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_description),
                                             value = state.dataViewProfile?.description.orDots()
                                         )
                                         HorizontalDivider(
@@ -740,7 +737,7 @@ fun ViewProfileScreen(
                                         ) {
                                             Column {
                                                 Text(
-                                                    "Báo cáo", style = TextStyle(
+                                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_report), style = TextStyle(
                                                         fontSize = 16.sp,
                                                         fontFamily = fzPoppins,
                                                         fontWeight = FontWeight(500),
@@ -750,7 +747,7 @@ fun ViewProfileScreen(
                                                 )
                                                 Spacer(Modifier.height(8.dp))
                                                 Text(
-                                                    "${state.reportCount} lượt báo cáo",
+                                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_reportCount, state.reportCount),
                                                     style = TextStyle(
                                                         fontSize = 14.sp,
                                                         lineHeight = 24.sp,
@@ -789,7 +786,7 @@ fun ViewProfileScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                "Lưu vào danh bạ", style = TextStyle(
+                                                stringResource(com.f19.l10n.R.string.viewProfileScreen_saveToContacts), style = TextStyle(
                                                     fontSize = 16.sp,
                                                     fontFamily = fzPoppins,
                                                     fontWeight = FontWeight(500),
@@ -815,7 +812,7 @@ fun ViewProfileScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                "Tìm kiếm trên web", style = TextStyle(
+                                                stringResource(com.f19.l10n.R.string.viewProfileScreen_searchOnWeb), style = TextStyle(
                                                     fontSize = 16.sp,
                                                     fontFamily = fzPoppins,
                                                     fontWeight = FontWeight(500),
@@ -841,7 +838,7 @@ fun ViewProfileScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Text(
-                                                "Chia sẻ số điện thoại", style = TextStyle(
+                                                stringResource(com.f19.l10n.R.string.viewProfileScreen_sharePhoneNumber), style = TextStyle(
                                                     fontSize = 16.sp,
                                                     fontFamily = fzPoppins,
                                                     fontWeight = FontWeight(500),
@@ -873,7 +870,7 @@ fun ViewProfileScreen(
                                     ) {
                                         Column(modifier = Modifier.padding(20.dp)) {
                                             Text(
-                                                "Lịch sử cuộc gọi",
+                                                stringResource(com.f19.l10n.R.string.viewProfileScreen_callHistory),
                                                 style = TextStyle(
                                                     fontSize = 14.sp,
                                                     lineHeight = 36.sp,
@@ -891,7 +888,7 @@ fun ViewProfileScreen(
                                             )
                                             Spacer(Modifier.height(12.dp))
                                             Text(
-                                                text = "Xem toàn bộ",
+                                                text = stringResource(com.f19.l10n.R.string.viewProfileScreen_viewAll),
                                                 modifier = Modifier
                                                     .align(Alignment.CenterHorizontally)
                                                     .clickable {
@@ -930,7 +927,7 @@ fun ViewProfileScreen(
                             if (state.isInContacts) {
                                 AsyncImage(
                                     model = state.dataInContact?.photoUri,
-                                    contentDescription = "Avatar",
+                                    contentDescription = stringResource(com.f19.l10n.R.string.viewProfileScreen_avatar),
                                     contentScale = ContentScale.Fit,
                                     placeholder = painterResource(R.drawable.user_default),
                                     error = painterResource(R.drawable.user_default),
@@ -945,7 +942,7 @@ fun ViewProfileScreen(
                                     AsyncImage(
                                         model = "${state.dataViewProfile?.avatarUrl}"
                                             ?: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
-                                        contentDescription = "Avatar",
+                                        contentDescription = stringResource(com.f19.l10n.R.string.viewProfileScreen_avatar),
                                         contentScale = ContentScale.Fit,
                                         placeholder = painterResource(R.drawable.user_default),
                                         error = painterResource(R.drawable.user_default),
@@ -968,7 +965,7 @@ fun ViewProfileScreen(
                             if (state.isFavourite) {
                                 Image(
                                     painter = painterResource(id = R.drawable.ic_tym_view_profile), // ảnh bạn up lên
-                                    contentDescription = "Verified",
+                                    contentDescription = stringResource(com.f19.l10n.R.string.viewProfileScreen_avatar),
                                     modifier = Modifier
                                         .size(20.dp)
                                         .align(Alignment.BottomEnd)
@@ -1055,7 +1052,7 @@ fun SetPrivateNameSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Tên gợi ý",
+                    text = stringResource(com.f19.l10n.R.string.viewProfileScreen_privateNameSheet_title),
                     style = TextStyle(
                         fontSize = 24.sp,
                         lineHeight = 32.sp,
@@ -1068,7 +1065,7 @@ fun SetPrivateNameSheet(
                 IconButton(onClick = onDismiss) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_close),
-                        contentDescription = "Close",
+                        contentDescription = stringResource(com.f19.l10n.R.string.viewProfileScreen_privateNameSheet_close),
                         tint = Color(0xFF666666)
                     )
                 }
@@ -1088,7 +1085,7 @@ fun SetPrivateNameSheet(
                     ),
                 placeholder = {
                     Text(
-                        text = "Nhập tên riêng",
+                        text = stringResource(com.f19.l10n.R.string.viewProfileScreen_privateNameSheet_placeholder),
                         style = TextStyle(
                             fontSize = 16.sp,
                             fontFamily = fzPoppins,
@@ -1144,7 +1141,7 @@ fun SetPrivateNameSheet(
                 shape = RoundedCornerShape(100.dp)
             ) {
                 Text(
-                    text = "Lưu lại",
+                    text = stringResource(com.f19.l10n.R.string.viewProfileScreen_privateNameSheet_save),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = fzPoppins,

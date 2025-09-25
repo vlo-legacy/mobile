@@ -52,8 +52,8 @@ fun CallActionsBar(
     onMore: () -> Unit,
     onPauseCall: () -> Unit,
 ) {
-    // Logic để xác định khi nào nút "Giữ máy" được enable
-    val isPauseCallEnabled = callState == CallState.ACTIVE ||callState == CallState.CONNECTING && controlsSingleCall
+    // Logic để xác định khi nào nút "Giữ máy" được enable - khi cuộc gọi đã kết nối hoặc đang hold
+    val isPauseCallEnabled = (callState == CallState.ACTIVE || callState == CallState.HOLDING) && controlsSingleCall
     
     Row(
         modifier = Modifier

@@ -35,6 +35,7 @@ import kotlinx.coroutines.delay
 import com.f19.call.activity.call.view.CallScreen
 import com.f19.call.activity.call.viewmodel.CallViewModel
 import com.f19.call.extensions.audioManager
+import com.f19.call.model.AudioRoute
 import com.f19.call.extensions.config
 import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.NoCall
@@ -389,6 +390,15 @@ class CallActivity : ComponentActivity() {
                 )
             }
 
+            CallState.HOLDING -> {
+                actions += ra(
+                    com.f19.resource.R.drawable.ic_call_cancel_small,
+                    "End",
+                    "End connecting call",
+                    pi(ACTION_DECLINE_CALL, 101)
+                )
+            }
+
             // Đang đàm thoại -> Mute, Speaker, End
             CallState.ACTIVE -> {
                 // Mute button với icon thay đổi theo trạng thái
@@ -404,23 +414,29 @@ class CallActivity : ComponentActivity() {
                     pi(ACTION_TOGGLE_MUTE, 300)
                 )
 
-                // Speaker button với icon thay đổi theo trạng thái
+                // Speaker button với icon theo currentAudioRoute
+                val currentAudioRoute = CallManager.getCallAudioRoute()
+                val speakerIcon = currentAudioRoute?.iconRes ?: com.f19.resource.R.drawable.ic_volume_down_vector
+                val speakerTitle = when (currentAudioRoute) {
+                    AudioRoute.SPEAKER -> "Speaker"
+                    AudioRoute.BLUETOOTH -> "Bluetooth"
+                    AudioRoute.WIRED_HEADSET -> "Headset"
+                    AudioRoute.EARPIECE -> "Earpiece"
+                    else -> "Audio"
+                }
+                actions += ra(
+                    speakerIcon,
+                    speakerTitle,
+                    "Switch audio route",
+                    pi(ACTION_TOGGLE_SPEAKER, 302)
+                )
+                
+                // End call button
                 actions += ra(
                     com.f19.resource.R.drawable.ic_call_cancel_small,
                     "End",
                     "End call",
                     pi(ACTION_END_CALL, 301)
-                )
-                val speakerIcon = if (callViewModel.state.value.isSpeakerOn) {
-                    com.f19.resource.R.drawable.ic_volume_up_vector
-                } else {
-                    com.f19.resource.R.drawable.ic_volume_down_vector
-                }
-                actions += ra(
-                    speakerIcon,
-                    if (callViewModel.state.value.isSpeakerOn) "Speaker On" else "Speaker Off",
-                    if (callViewModel.state.value.isSpeakerOn) "Turn off speaker" else "Turn on speaker",
-                    pi(ACTION_TOGGLE_SPEAKER, 302)
                 )
             }
 
@@ -548,7 +564,7 @@ class CallActivity : ComponentActivity() {
             val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
             proximityWakeLock = powerManager.newWakeLock(
                 PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK,
-                "org.f19.truecaller:full_wake_lock"
+                "com.f19.truecaller:proximity_wake_lock"
             )
             proximityWakeLock!!.acquire(60 * 60 * 1000L)
         }

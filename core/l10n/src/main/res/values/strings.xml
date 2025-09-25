@@ -406,4 +406,496 @@
     <string name="createNameScreen_submitButoon">Finish</string>
 
     <!--    End Auth Screen-->
+
+    <!--    Begin Phone Screen-->
+    <string name="phoneScreen_deleteAllCallsDialog_title">Delete All Calls</string>
+    <string name="phoneScreen_deleteAllCallsDialog_message">Are you sure you want to delete all calls?</string>
+    <string name="phoneScreen_deleteSelectedCallsDialog_title">Delete Selected Calls</string>
+    <string name="phoneScreen_deleteSelectedCallsDialog_message">Are you sure you want to delete %1$d selected calls?</string>
+    <string name="phoneScreen_dialog_delete">Delete</string>
+    <string name="phoneScreen_dialog_cancel">Cancel</string>
+    <string name="phoneScreen_snackbar_blockSuccess">Block number added successfully</string>
+    <string name="phoneScreen_snackbar_unblockSuccess">Block number removed successfully</string>
+    <string name="phoneScreen_contentDescription_dialPad">Dial Pad</string>
+    <string name="phoneScreen_contentDescription_addBlockedContact">Add Blocked Contact</string>
+    <string name="phoneScreen_contentDescription_addFavoriteContact">Add Favorite Contact</string>
+    <string name="phoneScreen_segment_all">All</string>
+    <string name="phoneScreen_segment_blocked">Blocked</string>
+    <string name="phoneScreen_segment_favorite">Favorite</string>
+    <string name="phoneScreen_emptyState_noCalls_title">You haven\'t made any calls yet</string>
+    <string name="phoneScreen_emptyState_noCalls_subtitle">To call someone, tap on contacts</string>
+    <string name="phoneScreen_emptyState_noPermission_title">Cannot access call history</string>
+    <string name="phoneScreen_emptyState_noPermission_subtitle">Request access permission</string>
+    <string name="phoneScreen_emptyState_noBlocked_title">You haven\'t blocked any phone numbers</string>
+    <string name="phoneScreen_emptyState_noBlocked_subtitle">Start experiencing blocking someone on VLO</string>
+    <string name="phoneScreen_emptyState_noFavorites_title">Add to your favorite contacts</string>
+    <!--    End Phone Screen-->
+
+    <!--    Begin Animated Search Field-->
+    <string name="animatedSearchField_placeholder_searchPhone">Search phone number</string>
+    <string name="animatedSearchField_placeholder_searchTaxId">Search tax ID</string>
+    <string name="animatedSearchField_placeholder_searchBusinessTaxId">Search business tax ID</string>
+    <string name="animatedSearchField_placeholder_searchMessage">Search messages</string>
+    <string name="animatedSearchField_placeholder_searchBankAccount">Search bank account</string>
+    <string name="animatedSearchField_placeholder_searchHotline">Search hotline number</string>
+    <string name="animatedSearchField_contentDescription_filter">Filter</string>
+    <string name="animatedSearchField_menu_outgoingCalls">Outgoing calls</string>
+    <string name="animatedSearchField_menu_incomingCalls">Incoming calls</string>
+    <string name="animatedSearchField_menu_missedCalls">Missed calls</string>
+    <string name="animatedSearchField_menu_blockedCalls">Blocked calls</string>
+    <string name="animatedSearchField_menu_deleteAllCalls">Delete all calls</string>
+    <string name="animatedSearchField_menu_setDefaultSim">Set default SIM</string>
+    <!--    End Animated Search Field-->
+
+    <!--    Begin Search Screen-->
+    <string name="searchScreen_modalBottomSheet_title">Phone Screen</string>
+    <string name="searchScreen_searchField_placeholder">Search phone number, messages, tax ID...</string>
+    <string name="searchScreen_contentDescription_back">Back</string>
+    <string name="searchScreen_contentDescription_clear">Clear</string>
+    <string name="searchScreen_suggestions_title">Suggestions</string>
+    <!--    End Search Screen-->
+
+    <!--    Begin Segment Chips-->
+    <string name="segmentChips_all">All</string>
+    <string name="segmentChips_phoneNumber">Phone Number</string>
+    <string name="segmentChips_sms">SMS Messages</string>
+    <string name="segmentChips_hotline">Hotline</string>
+    <string name="segmentChips_bankAccount">Bank Account</string>
+    <string name="segmentChips_personalTaxId">Personal Tax ID</string>
+    <string name="segmentChips_businessTaxId">Business Tax ID</string>
+    <!--    End Segment Chips-->
+
+    <!--    Begin Search All Screen-->
+    <string name="searchAllScreen_contentDescription_search">Search</string>
+    <string name="searchAllScreen_recentSearch_title">Recent searches</string>
+    <string name="searchAllScreen_history_phoneNumber">Phone Number</string>
+    <string name="searchAllScreen_history_hotline">Hotline</string>
+    <string name="searchAllScreen_history_bankAccount">Bank Account</string>
+    <string name="searchAllScreen_history_personalTaxId">Personal Tax ID</string>
+    <string name="searchAllScreen_history_businessTaxId">Business Tax ID</string>
+    <string name="searchAllScreen_deleteHistory">Delete search history</string>
+    <string name="searchAllScreen_vlo_title">VLO</string>
+    <string name="searchAllScreen_searchVlo_prefix">Search </string>
+    <string name="searchAllScreen_searchVlo_suffix"> on VLO</string>
+    <string name="searchAllScreen_section_contacts">Contacts</string>
+    <string name="searchAllScreen_section_sms">SMS</string>
+    <string name="searchAllScreen_section_phoneNumber">Phone Number</string>
+    <string name="searchAllScreen_section_hotline">Hotline</string>
+    <string name="searchAllScreen_section_bankAccount">Bank Account</string>
+    <string name="searchAllScreen_section_personalTaxId">Personal Tax ID</string>
+    <string name="searchAllScreen_section_businessTaxId">Business Tax ID</string>
+    <!--    End Search All Screen-->
+
+    <!--    Begin No Search Box-->
+    <string name="noSearchBox_emptyState_title">No recent searches</string>
+    <string name="noSearchBox_emptyState_subtitle">Start experiencing search on VLO</string>
+    <!--    End No Search Box-->
+
+    <!--    Begin Search Phone Screen-->
+    <string name="searchPhoneScreen_contentDescription_search">Search</string>
+    <string name="searchPhoneScreen_recentSearch_title">Recent searches</string>
+    <string name="searchPhoneScreen_deleteHistory">Delete search history</string>
+    <string name="searchPhoneScreen_searchVlo_prefix">Search </string>
+    <string name="searchPhoneScreen_searchVlo_suffix"> on VLO</string>
+    <string name="searchPhoneScreen_section_contacts">Contacts</string>
+    <string name="searchPhoneScreen_section_vlo">VLO</string>
+    <string name="searchPhoneScreen_contentDescription_call">Call</string>
+    <!--    End Search Phone Screen-->
+
+    <!--    Begin Search SMS Screen-->
+    <string name="searchSmsScreen_contentDescription_avatar">Avatar</string>
+    <!--    End Search SMS Screen-->
+
+    <!--    Begin Search Hotline Screen-->
+    <string name="searchHotlineScreen_contentDescription_search">Search</string>
+    <string name="searchHotlineScreen_recentSearch_title">Recent searches</string>
+    <string name="searchHotlineScreen_deleteHistory">Delete search history</string>
+    <string name="searchHotlineScreen_vlo_title">VLO</string>
+    <string name="searchHotlineScreen_searchVlo_prefix">Search </string>
+    <string name="searchHotlineScreen_searchVlo_suffix"> on VLO</string>
+    <string name="searchHotlineScreen_noName">No name</string>
+    <string name="searchHotlineScreen_noNumber">No number</string>
+    <string name="searchHotlineScreen_defaultInitial">H</string>
+    <string name="searchHotlineScreen_spamScore">Spam score: %1$s</string>
+    <string name="searchHotlineScreen_phoneType_personal">Personal</string>
+    <string name="searchHotlineScreen_phoneType_business">Business</string>
+    <string name="searchHotlineScreen_phoneType_hotline">Hotline</string>
+    <string name="searchHotlineScreen_phoneType_other">Other</string>
+    <string name="searchHotlineScreen_verified">✓</string>
+    <!--    End Search Hotline Screen-->
+
+    <!--    Begin Search STK Screen-->
+    <string name="searchStkScreen_contentDescription_search">Search</string>
+    <string name="searchStkScreen_recentSearch_title">Recent searches</string>
+    <string name="searchStkScreen_vlo_title">VLO</string>
+    <string name="searchStkScreen_searchVlo_prefix">Search </string>
+    <string name="searchStkScreen_searchVlo_suffix"> on VLO</string>
+    <string name="searchStkScreen_contentDescription_bank">Bank</string>
+    <!--    End Search STK Screen-->
+
+    <!--    Begin Search Personal Tax Code Screen-->
+    <string name="searchPersonalTaxCodeScreen_contentDescription_search">Search</string>
+    <string name="searchPersonalTaxCodeScreen_recentSearch_title">Recent searches</string>
+    <string name="searchPersonalTaxCodeScreen_vlo_title">VLO</string>
+    <string name="searchPersonalTaxCodeScreen_searchVlo_prefix">Search </string>
+    <string name="searchPersonalTaxCodeScreen_searchVlo_suffix"> on VLO</string>
+    <string name="searchPersonalTaxCodeScreen_searchResults">Search results for "%1$s"</string>
+    <string name="searchPersonalTaxCodeScreen_contentDescription_avatar">Avatar</string>
+    <!--    End Search Personal Tax Code Screen-->
+
+    <!--    Begin Search Tax Identification Number Screen-->
+    <string name="searchTaxIdentificationNumberScreen_contentDescription_search">Search</string>
+    <string name="searchTaxIdentificationNumberScreen_recentSearch_title">Recent searches</string>
+    <string name="searchTaxIdentificationNumberScreen_vlo_title">VLO</string>
+    <string name="searchTaxIdentificationNumberScreen_searchVlo_prefix">Search </string>
+    <string name="searchTaxIdentificationNumberScreen_searchVlo_suffix"> on VLO</string>
+    <string name="searchTaxIdentificationNumberScreen_contentDescription_avatar">Avatar</string>
+    <!--    End Search Tax Identification Number Screen-->
+
+    <!--    Begin Search Business Tax Identification Detail Screen-->
+    <string name="searchBusinessTaxDetailScreen_loading">Loading ...</string>
+    <string name="searchBusinessTaxDetailScreen_title">Business Tax ID Details</string>
+    <string name="searchBusinessTaxDetailScreen_back">Back</string>
+    <string name="searchBusinessTaxDetailScreen_businessName">Business Name</string>
+    <string name="searchBusinessTaxDetailScreen_taxNumber">Tax Number</string>
+    <string name="searchBusinessTaxDetailScreen_businessType">Business Type</string>
+    <string name="searchBusinessTaxDetailScreen_legalRepresentative">Legal Representative</string>
+    <string name="searchBusinessTaxDetailScreen_establishmentDate">Establishment Date</string>
+    <string name="searchBusinessTaxDetailScreen_registeredAddress">Registered Address</string>
+    <string name="searchBusinessTaxDetailScreen_contactEmail">Contact Email</string>
+    <string name="searchBusinessTaxDetailScreen_contactPhone">Contact Phone</string>
+    <string name="searchBusinessTaxDetailScreen_taxOffice">Tax Office</string>
+    <string name="searchBusinessTaxDetailScreen_status">Status</string>
+    <string name="searchBusinessTaxDetailScreen_searchOnWeb">Search on web</string>
+    <string name="searchBusinessTaxDetailScreen_shareTaxNumber">Share tax number</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_stateOwned">State-owned enterprise</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_jointStock">Joint stock company</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_limitedLiability">Limited liability company</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_partnership">Partnership company</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_private">Private enterprise</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_cooperative">Cooperative</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_other">Other organization</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_unknown">Unknown</string>
+    <string name="searchBusinessTaxDetailScreen_status_active">Active</string>
+    <string name="searchBusinessTaxDetailScreen_status_inactive">Inactive</string>
+    <string name="searchBusinessTaxDetailScreen_status_suspended">Suspended</string>
+    <!--    End Search Business Tax Identification Detail Screen-->
+
+    <!--    Begin Search Personal Tax Identification Detail Screen-->
+    <string name="searchPersonalTaxDetailScreen_title">Personal Tax ID Details</string>
+    <string name="searchPersonalTaxDetailScreen_back">Back</string>
+    <string name="searchPersonalTaxDetailScreen_taxNumber">Tax Number</string>
+    <string name="searchPersonalTaxDetailScreen_taxpayerName">Taxpayer Name</string>
+    <string name="searchPersonalTaxDetailScreen_taxOffice">Tax Office</string>
+    <string name="searchPersonalTaxDetailScreen_identityNumber">ID Card Number</string>
+    <string name="searchPersonalTaxDetailScreen_birthDate">Birth Date</string>
+    <string name="searchPersonalTaxDetailScreen_gender">Gender</string>
+    <string name="searchPersonalTaxDetailScreen_address">Address</string>
+    <string name="searchPersonalTaxDetailScreen_contactEmail">Contact Email</string>
+    <string name="searchPersonalTaxDetailScreen_contactPhone">Contact Phone</string>
+    <string name="searchPersonalTaxDetailScreen_registeredAddress">Registered Address</string>
+    <string name="searchPersonalTaxDetailScreen_status">Status</string>
+    <string name="searchPersonalTaxDetailScreen_searchOnWeb">Search on web</string>
+    <string name="searchPersonalTaxDetailScreen_shareTaxNumber">Share tax number</string>
+    <string name="searchPersonalTaxDetailScreen_gender_male">Male</string>
+    <string name="searchPersonalTaxDetailScreen_gender_female">Female</string>
+    <string name="searchPersonalTaxDetailScreen_gender_unknown">Unknown</string>
+    <string name="searchPersonalTaxDetailScreen_status_active">Active</string>
+    <string name="searchPersonalTaxDetailScreen_status_inactive">Inactive</string>
+    <string name="searchPersonalTaxDetailScreen_status_suspended">Suspended</string>
+    <!--    End Search Personal Tax Identification Detail Screen-->
+
+    <!--    Begin Bank Account Detail Screen-->
+    <string name="bankAccountDetailScreen_contentDescription_back">Back</string>
+    <string name="bankAccountDetailScreen_contentDescription_bankLogo">Bank logo</string>
+    <string name="bankAccountDetailScreen_contentDescription_caution">Caution</string>
+    <string name="bankAccountDetailScreen_contentDescription_report">Report</string>
+    <string name="bankAccountDetailScreen_contentDescription_chevronRight">Chevron right</string>
+    <string name="bankAccountDetailScreen_contentDescription_icon">Icon</string>
+    <!--    End Bank Account Detail Screen-->
+
+    <!--    Begin Search Hotline Detail Screen-->
+    <string name="searchHotlineDetailScreen_title">Hotline Details</string>
+    <string name="searchHotlineDetailScreen_back">Back</string>
+    <string name="searchHotlineDetailScreen_hotlineNumber">Hotline Number</string>
+    <string name="searchHotlineDetailScreen_hotlineName">Hotline Name</string>
+    <string name="searchHotlineDetailScreen_classification">Classification</string>
+    <string name="searchHotlineDetailScreen_phoneType">Phone Type</string>
+    <string name="searchHotlineDetailScreen_type">Type</string>
+    <string name="searchHotlineDetailScreen_spamScore">Spam Score</string>
+    <string name="searchHotlineDetailScreen_report">Report</string>
+    <string name="searchHotlineDetailScreen_reportCount">%1$d reports</string>
+    <string name="searchHotlineDetailScreen_callHotline">Call hotline</string>
+    <string name="searchHotlineDetailScreen_searchOnWeb">Search on web</string>
+    <string name="searchHotlineDetailScreen_shareHotline">Share hotline</string>
+    <string name="searchHotlineDetailScreen_shareHotlineBody">Hotline number: %1$s - name: %2$s</string>
+    <string name="searchHotlineDetailScreen_shareHotlineTitle">Share hotline</string>
+    <!--    End Search Hotline Detail Screen-->
+
+    <!-- Begin View Profile Screen-->
+    <string name="viewProfileScreen_loading">Loading ...</string>
+    <string name="viewProfileScreen_deleteContact_title">Delete Contact</string>
+    <string name="viewProfileScreen_deleteContact_message">Are you sure you want to delete this contact from your phone book?</string>
+    <string name="viewProfileScreen_deleteContact_confirm">Delete</string>
+    <string name="viewProfileScreen_deleteContact_cancel">Cancel</string>
+    <string name="viewProfileScreen_back">Back</string>
+    <string name="viewProfileScreen_vloVerified">VLO VERIFIED</string>
+    <string name="viewProfileScreen_more">More</string>
+    <string name="viewProfileScreen_share">Share</string>
+    <string name="viewProfileScreen_edit">Edit</string>
+    <string name="viewProfileScreen_copyName">Copy Name</string>
+    <string name="viewProfileScreen_searchOnWeb">Search on Web</string>
+    <string name="viewProfileScreen_copyPhoneNumber">Copy Phone Number</string>
+    <string name="viewProfileScreen_copyContact">Copy Contact</string>
+    <string name="viewProfileScreen_removeContact">Remove Contact</string>
+    <string name="viewProfileScreen_editIcon">Edit</string>
+    <string name="viewProfileScreen_inContacts">In Contacts</string>
+    <string name="viewProfileScreen_notInContacts">Not in Contacts</string>
+    <string name="viewProfileScreen_call">Call</string>
+    <string name="viewProfileScreen_message">Message</string>
+    <string name="viewProfileScreen_report">Report</string>
+    <string name="viewProfileScreen_removeSpam">Remove Spam</string>
+    <string name="viewProfileScreen_like">Like</string>
+    <string name="viewProfileScreen_unlike">Unlike</string>
+    <string name="viewProfileScreen_block">Block</string>
+    <string name="viewProfileScreen_unblock">Unblock</string>
+    <string name="viewProfileScreen_phoneNumber">Phone Number</string>
+    <string name="viewProfileScreen_birthDate">Birth Date</string>
+    <string name="viewProfileScreen_occupation">Occupation</string>
+    <string name="viewProfileScreen_company">Company</string>
+    <string name="viewProfileScreen_address">Current Address</string>
+    <string name="viewProfileScreen_description">Self Introduction</string>
+    <string name="viewProfileScreen_reportCount">%1$d reports</string>
+    <string name="viewProfileScreen_saveToContacts">Save to Contacts</string>
+    <string name="viewProfileScreen_sharePhoneNumber">Share Phone Number</string>
+    <string name="viewProfileScreen_callHistory">Call History</string>
+    <string name="viewProfileScreen_viewAll">View All</string>
+    <string name="viewProfileScreen_avatar">Avatar</string>
+    <string name="viewProfileScreen_privateNameSheet_title">Suggested Name</string>
+    <string name="viewProfileScreen_privateNameSheet_placeholder">Enter private name</string>
+    <string name="viewProfileScreen_privateNameSheet_save">Save</string>
+    <string name="viewProfileScreen_privateNameSheet_close">Close</string>
+    <!-- End View Profile Screen-->
+
+    <!-- Begin Set Default SIM Dialog-->
+    <string name="setDefaultSimDialog_title_call">Choose SIM to call %1$s</string>
+    <string name="setDefaultSimDialog_title_default">Choose default SIM</string>
+    <string name="setDefaultSimDialog_setAsDefault">Set as default</string>
+    <string name="setDefaultSimDialog_setAsDefaultDescription">Use this SIM for future calls</string>
+    <string name="setDefaultSimDialog_cancel">Cancel</string>
+    <string name="setDefaultSimDialog_call">Call</string>
+    <string name="setDefaultSimDialog_choose">Choose</string>
+    <string name="setDefaultSimDialog_sim">SIM %1$d</string>
+    <string name="setDefaultSimDialog_unknown">Unknown</string>
+    <string name="setDefaultSimDialog_noSimSelected">No SIM selected</string>
+    <!-- End Set Default SIM Dialog-->
+
+    <!-- Begin Dialer Screen-->
+    <string name="dialerScreen_recent">Recent</string>
+    <string name="dialerScreen_contacts">CONTACTS</string>
+    <!-- End Dialer Screen-->
+
+    <!-- Begin Confirm Block Dialog-->
+    <string name="confirmBlockDialog_title">Confirm Block</string>
+    <string name="confirmBlockDialog_message">All selected contacts will be moved to the block list. Do you still want to continue?</string>
+    <string name="confirmBlockDialog_confirm">Block</string>
+    <string name="confirmBlockDialog_cancel">Cancel</string>
+    <!-- End Confirm Block Dialog-->
+
+    <!-- Begin Unblock Dialog-->
+    <string name="unblockDialog_title">Delete "%1$s"</string>
+    <string name="unblockDialog_confirm">Agree</string>
+    <string name="unblockDialog_reject">Reject</string>
+    <!-- End Unblock Dialog-->
+
+    <!-- Begin Call Extensions-->
+    <string name="callState_ringing">Ringing</string>
+    <string name="callState_connecting">Connecting</string>
+    <string name="callState_active">Active</string>
+    <string name="callState_holding">On Hold</string>
+    <string name="callState_disconnected">Disconnected</string>
+    <string name="dateFormat_today">Today</string>
+    <string name="dateFormat_yesterday">Yesterday</string>
+    <!-- End Call Extensions-->
+
+    <!-- Begin Filtered Call List Screen-->
+    <string name="filteredCallListScreen_title_outgoing">Outgoing calls</string>
+    <string name="filteredCallListScreen_title_incoming">Incoming calls</string>
+    <string name="filteredCallListScreen_title_missed">Missed calls</string>
+    <string name="filteredCallListScreen_title_blocked">Blocked calls</string>
+    <string name="filteredCallListScreen_title_default">Call history</string>
+    <string name="filteredCallListScreen_deleteSelectedDialog_title">Delete selected calls</string>
+    <string name="filteredCallListScreen_deleteSelectedDialog_message">Are you sure you want to delete %1$d selected calls?</string>
+    <string name="filteredCallListScreen_deleteSelectedDialog_confirm">Delete</string>
+    <string name="filteredCallListScreen_deleteSelectedDialog_cancel">Cancel</string>
+    <string name="filteredCallListScreen_loading">Loading ...</string>
+    <string name="filteredCallListScreen_contentDescription_dialPad">Dial Pad</string>
+    <string name="filteredCallListScreen_contentDescription_moreOptions">More options</string>
+    <string name="filteredCallListScreen_menu_outgoingCalls">Outgoing calls</string>
+    <string name="filteredCallListScreen_menu_incomingCalls">Incoming calls</string>
+    <string name="filteredCallListScreen_menu_missedCalls">Missed calls</string>
+    <string name="filteredCallListScreen_menu_blockedCalls">Blocked calls</string>
+    <string name="filteredCallListScreen_menu_deleteAllCalls">Delete all calls</string>
+    <string name="filteredCallListScreen_menu_setDefaultSim">Set default SIM</string>
+    <string name="filteredCallListScreen_emptyState_noOutgoingCalls">No outgoing calls</string>
+    <string name="filteredCallListScreen_emptyState_noIncomingCalls">No incoming calls</string>
+    <string name="filteredCallListScreen_emptyState_noMissedCalls">No missed calls</string>
+    <string name="filteredCallListScreen_emptyState_noBlockedCalls">No blocked calls</string>
+    <string name="filteredCallListScreen_emptyState_noCalls">No calls</string>
+    <string name="filteredCallListScreen_section_contacts">CONTACTS</string>
+    <!-- End Filtered Call List Screen-->
+
+    <!-- Begin Dial Pad-->
+    <string name="dialPad_contentDescription_pasteFromClipboard">Paste number from clipboard</string>
+    <string name="dialPad_contentDescription_addContact">Add Contact</string>
+    <string name="dialPad_contentDescription_deleteNumber">Delete number</string>
+    <string name="dialPad_sim1_defaultName">SIM 1</string>
+    <string name="dialPad_sim2_defaultName">SIM 2</string>
+    <string name="dialPad_carrier_unknown">Unknown</string>
+    <!-- End Dial Pad-->
+
+    <!-- Begin Block Contact Card-->
+    <string name="blockContactCard_unblock">Unblock</string>
+    <!-- End Block Contact Card-->
+
+    <!-- Begin Contact To Favourite Screen-->
+    <string name="contactToFavouriteScreen_loading">Loading ...</string>
+    <string name="contactToFavouriteScreen_contentDescription_back">Back</string>
+    <string name="contactToFavouriteScreen_contentDescription_search">Search</string>
+    <string name="contactToFavouriteScreen_contentDescription_close">Close</string>
+    <string name="contactToFavouriteScreen_contentDescription_clear">Clear</string>
+    <string name="contactToFavouriteScreen_title">Select Contact</string>
+    <string name="contactToFavouriteScreen_searchPlaceholder">Search contacts...</string>
+    <!-- End Contact To Favourite Screen-->
+
+    <!-- Begin Block Manage Screen-->
+    <string name="blockManageScreen_loading">Loading ...</string>
+    <string name="blockManageScreen_contentDescription_backgroundImage">Background Image</string>
+    <string name="blockManageScreen_contentDescription_back">Back</string>
+    <string name="blockManageScreen_tab_off">Off</string>
+    <string name="blockManageScreen_tab_basic">Basic</string>
+    <string name="blockManageScreen_tab_maximum">Maximum</string>
+    <string name="blockManageScreen_section_autoBlock">Auto Block</string>
+    <string name="blockManageScreen_section_advancedBlock">Advanced Block</string>
+    <string name="blockManageScreen_setting_notInContacts">Numbers not in contacts</string>
+    <string name="blockManageScreen_setting_foreignNumbers">Block foreign numbers</string>
+    <string name="blockManageScreen_setting_blockByCountry">Block by country code</string>
+    <string name="blockManageScreen_setting_blockBySerial">Block by serial number</string>
+    <string name="blockManageScreen_setting_blockList">Block list</string>
+    <!-- End Block Manage Screen-->
+
+    <!-- Begin List Block Screen-->
+    <string name="listBlockScreen_loading">Loading ...</string>
+    <string name="listBlockScreen_contentDescription_back">Back</string>
+    <string name="listBlockScreen_contentDescription_blocked">Blocked</string>
+    <string name="listBlockScreen_tab_blockedNumbers">Blocked numbers</string>
+    <string name="listBlockScreen_tab_blockedSerials">Blocked serial numbers</string>
+    <string name="listBlockScreen_tab_blockedCountries">Blocked country codes</string>
+    <string name="listBlockScreen_title">Manage block list</string>
+    <string name="listBlockScreen_emptyState">You haven\'t blocked anything</string>
+    <string name="listBlockScreen_unblock">Unblock</string>
+    <!-- End List Block Screen-->
+
+    <!-- Begin Setting Notification Screen-->
+    <string name="settingNotificationScreen_contentDescription_back">Back</string>
+    <string name="settingNotificationScreen_voiceNotification_title">Voice notification</string>
+    <string name="settingNotificationScreen_voiceNotification_description">The caller name will be read out when a call comes in.</string>
+    <string name="settingNotificationScreen_blockedCall_title">Blocked calls</string>
+    <string name="settingNotificationScreen_blockedCall_description">Receive push notifications from calls in your block list</string>
+    <string name="settingNotificationScreen_searchNotification_title">Search notifications</string>
+    <string name="settingNotificationScreen_searchNotification_description">Receive notifications when someone has searched for you</string>
+    <!-- End Setting Notification Screen-->
+
+    <!-- Begin Legal Screens-->
+    <string name="privacyPolicyScreen_title">Privacy Policy</string>
+    <string name="privacyPolicyScreen_contentDescription_back">Back</string>
+    <string name="termsOfServiceScreen_title">Terms of Service</string>
+    <string name="termsOfServiceScreen_contentDescription_back">Back</string>
+    <string name="userGuideScreen_title">VLO User Guide</string>
+    <string name="userGuideScreen_contentDescription_back">Back</string>
+    <!-- End Legal Screens-->
+
+    <!-- Begin Call Log All Screen-->
+    <string name="callLogAllScreen_contentDescription_back">Back</string>
+    <string name="callLogAllScreen_contentDescription_contactPhoto">Contact Photo</string>
+    <string name="callLogAllScreen_contentDescription_menu">Menu</string>
+    <string name="callLogAllScreen_contentDescription_sim1">SIM 1</string>
+    <string name="callLogAllScreen_contentDescription_sim2">SIM 2</string>
+    <string name="callLogAllScreen_emptyState">No call history</string>
+    <string name="callLogAllScreen_header_callHistory">Call History</string>
+    <string name="callLogAllScreen_menu_outgoingCalls">Outgoing calls</string>
+    <string name="callLogAllScreen_menu_incomingCalls">Incoming calls</string>
+    <string name="callLogAllScreen_menu_missedCalls">Missed calls</string>
+    <string name="callLogAllScreen_menu_blockedCalls">Blocked calls</string>
+    <string name="callLogAllScreen_filter_all">All</string>
+    <string name="callLogAllScreen_filter_sim1">SIM 1</string>
+    <string name="callLogAllScreen_filter_sim2">SIM 2</string>
+    <string name="callLogAllScreen_callType_incoming">%1$d Incoming calls</string>
+    <string name="callLogAllScreen_callType_outgoing">%1$d Outgoing calls</string>
+    <string name="callLogAllScreen_callType_missed">%1$d Missed calls</string>
+    <string name="callLogAllScreen_callType_blocked">%1$d Blocked calls</string>
+    <string name="callLogAllScreen_callType_rejected">%1$d Rejected calls</string>
+    <!-- End Call Log All Screen-->
+
+    <!-- Begin Contextual Action Bar-->
+    <string name="contextualActionBar_selectedItems">%1$d items</string>
+    <!-- End Contextual Action Bar-->
+
+    <!-- Begin Dialpad Screen-->
+    <string name="dialpadScreen_title">Dial pad</string>
+    <string name="dialpadScreen_contentDescription_back">Back</string>
+    <string name="dialpadScreen_section_contacts">CONTACTS</string>
+    <!-- End Dialpad Screen-->
+
+    <!-- Begin Call Screen-->
+    <string name="callScreen_viewProfile">View profile</string>
+    <string name="callScreen_pleaseLogin">Please login to use this feature</string>
+    <string name="callScreen_contentDescription_verified">Verified</string>
+    <string name="callScreen_contentDescription_contactPhoto">Contact Photo</string>
+    <string name="callScreen_contentDescription_spamCall">Spam Call</string>
+    <string name="callScreen_pip_suspiciousCall">Suspicious call...</string>
+    <string name="callScreen_pip_incomingCall">Incoming call...</string>
+    <string name="callScreen_pip_callInProgress">Call in progress %1$s</string>
+    <string name="callScreen_pip_connectingSuspicious">Connecting (Suspicious)...</string>
+    <string name="callScreen_pip_connecting">Connecting...</string>
+    <string name="callScreen_pip_callOnHold">Call on hold %1$s</string>
+    <string name="callScreen_pip_suspiciousCallEnded">Suspicious call ended</string>
+    <string name="callScreen_pip_callEnded">Call ended</string>
+    <!-- End Call Screen-->
+
+    <!-- Begin Post Call Dialog-->
+    <string name="postCallDialog_unknown">Unknown</string>
+    <string name="postCallDialog_strangeNumber">Strange number</string>
+    <string name="postCallDialog_pleaseLogin">Please login to use this feature</string>
+    <string name="postCallDialog_incomingCall">Incoming call</string>
+    <string name="postCallDialog_outgoingCall">Outgoing call</string>
+    <string name="postCallDialog_missedCall">Missed call</string>
+    <string name="postCallDialog_rejectedCall">Rejected</string>
+    <string name="postCallDialog_blockedCall">Blocked</string>
+    <string name="postCallDialog_voicemail">Voicemail</string>
+    <string name="postCallDialog_justFinished">just finished</string>
+    <string name="postCallDialog_minutesAgo">%1$d minutes ago</string>
+    <string name="postCallDialog_hoursAgo">%1$d hours ago</string>
+    <string name="postCallDialog_daysAgo">%1$d days ago</string>
+    <string name="postCallDialog_unblock">Unblock</string>
+    <string name="postCallDialog_block">Block</string>
+    <string name="postCallDialog_success">Success</string>
+    <string name="postCallDialog_error">Error</string>
+    <string name="postCallDialog_blockedNumber">Blocked number %1$s</string>
+    <string name="postCallDialog_unblockedNumber">Unblocked number %1$s</string>
+    <string name="postCallDialog_ok">OK</string>
+    <string name="postCallDialog_selectSimToCall">Select SIM to call</string>
+    <string name="postCallDialog_cancel">Cancel</string>
+    <string name="postCallDialog_blockNumber">Block number</string>
+    <string name="postCallDialog_confirmBlockNumber">Are you sure you want to block number %1$s?</string>
+    <string name="postCallDialog_unblockNumber">Unblock number</string>
+    <string name="postCallDialog_confirmUnblockNumber">Are you sure you want to unblock number %1$s?</string>
+    <!-- End Post Call Dialog-->
+
+    <!-- Begin Incoming Call Alert-->
+    <string name="incomingCallAlert_unknown">UNKNOWN</string>
+    <string name="incomingCallAlert_exclamation">!</string>
+    <string name="incomingCallAlert_sim1">1</string>
+    <string name="incomingCallAlert_sim2">2</string>
+    <!-- End Incoming Call Alert-->
 </resources>

@@ -41,6 +41,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.res.stringResource
 import com.f19.resource.R
 import com.f19.call.helpers.SimInfoHelper
 import com.f19.call.helpers.SimCardInfo
@@ -190,7 +191,7 @@ fun DialPad(
                 if (tfv.text.isEmpty() && hasClipboardNumber) {
                     Icon(
                         painter = painterResource(id = R.drawable.copy_01),
-                        contentDescription = "Paste số từ clipboard",
+                        contentDescription = stringResource(com.f19.l10n.R.string.dialPad_contentDescription_pasteFromClipboard),
                         modifier = Modifier
                             .padding(horizontal = 20.dp)
                             .clickable { handlePaste() }
@@ -202,7 +203,7 @@ fun DialPad(
                 if (tfv.text.isNotEmpty()) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
-                        contentDescription = "Add Contact",
+                        contentDescription = stringResource(com.f19.l10n.R.string.dialPad_contentDescription_addContact),
                         modifier = Modifier
                             .padding(horizontal = 20.dp)
                             .clickable { onAddContact() }
@@ -224,7 +225,7 @@ fun DialPad(
                 if (tfv.text.isNotEmpty()) {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_delete_dial_pad),
-                        contentDescription = "Xóa số",
+                        contentDescription = stringResource(com.f19.l10n.R.string.dialPad_contentDescription_deleteNumber),
                         modifier = Modifier
                             .padding(horizontal = 20.dp)
                             .clickable {
@@ -318,8 +319,8 @@ fun DialPad(
 
             // SIM Selection Buttons
             if (simCards.isNotEmpty()) {
-                val sim1 = simCards.getOrNull(0) ?: SimCardInfo(0, "SIM 1", "Unknown", "", false)
-                val sim2 = simCards.getOrNull(1) ?: SimCardInfo(1, "SIM 2", "Unknown", "", false)
+                val sim1 = simCards.getOrNull(0) ?: SimCardInfo(0, context.getString(com.f19.l10n.R.string.dialPad_sim1_defaultName), context.getString(com.f19.l10n.R.string.dialPad_carrier_unknown), "", false)
+                val sim2 = simCards.getOrNull(1) ?: SimCardInfo(1, context.getString(com.f19.l10n.R.string.dialPad_sim2_defaultName), context.getString(com.f19.l10n.R.string.dialPad_carrier_unknown), "", false)
 
                 if (simCards.size >= 2) {
                     // Hiển thị SimSelector khi có 2 SIM trở lên

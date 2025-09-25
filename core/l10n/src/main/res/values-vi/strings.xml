@@ -404,4 +404,496 @@
     <string name="createNameScreen_textFieldHint">Nhập tên</string>
     <string name="createNameScreen_submitButoon">Hoàn tất</string>
     <!--    End Auth Screen-->
+
+    <!--    Begin Phone Screen-->
+    <string name="phoneScreen_deleteAllCallsDialog_title">Xóa tất cả cuộc gọi</string>
+    <string name="phoneScreen_deleteAllCallsDialog_message">Bạn có chắc chắn muốn xóa tất cả cuộc gọi?</string>
+    <string name="phoneScreen_deleteSelectedCallsDialog_title">Xóa cuộc gọi đã chọn</string>
+    <string name="phoneScreen_deleteSelectedCallsDialog_message">Bạn có chắc chắn muốn xóa %1$d cuộc gọi đã chọn?</string>
+    <string name="phoneScreen_dialog_delete">Xóa</string>
+    <string name="phoneScreen_dialog_cancel">Hủy</string>
+    <string name="phoneScreen_snackbar_blockSuccess">Thêm số chặn thành công</string>
+    <string name="phoneScreen_snackbar_unblockSuccess">Xóa số chặn thành công</string>
+    <string name="phoneScreen_contentDescription_dialPad">Dial Pad</string>
+    <string name="phoneScreen_contentDescription_addBlockedContact">Add Blocked Contact</string>
+    <string name="phoneScreen_contentDescription_addFavoriteContact">Add Favorite Contact</string>
+    <string name="phoneScreen_segment_all">Tất cả</string>
+    <string name="phoneScreen_segment_blocked">Đã chặn</string>
+    <string name="phoneScreen_segment_favorite">Yêu thích</string>
+    <string name="phoneScreen_emptyState_noCalls_title">Bạn chưa thực hiện cuộc gọi nào</string>
+    <string name="phoneScreen_emptyState_noCalls_subtitle">Để gọi cho ai đó hãy nhấn vào danh bạ</string>
+    <string name="phoneScreen_emptyState_noPermission_title">Không vào được lịch sử cuộc gọi</string>
+    <string name="phoneScreen_emptyState_noPermission_subtitle">Yêu cầu quyền truy cập</string>
+    <string name="phoneScreen_emptyState_noBlocked_title">Bạn chưa chặn số điện thoại nào</string>
+    <string name="phoneScreen_emptyState_noBlocked_subtitle">Bắt đầu trải nghiệm chặn ai đó trên VLO</string>
+    <string name="phoneScreen_emptyState_noFavorites_title">Thêm vào các liên hệ yêu thích của bạn</string>
+    <!--    End Phone Screen-->
+
+    <!--    Begin Animated Search Field-->
+    <string name="animatedSearchField_placeholder_searchPhone">Tìm kiếm số điện thoại</string>
+    <string name="animatedSearchField_placeholder_searchTaxId">Tìm kiếm mã số thuế</string>
+    <string name="animatedSearchField_placeholder_searchBusinessTaxId">Tìm kiếm mã số thuế doanh nghiệp</string>
+    <string name="animatedSearchField_placeholder_searchMessage">Tìm kiếm tin nhắn</string>
+    <string name="animatedSearchField_placeholder_searchBankAccount">Tìm kiếm STK</string>
+    <string name="animatedSearchField_placeholder_searchHotline">Tìm kiếm số Hotline</string>
+    <string name="animatedSearchField_contentDescription_filter">Filter</string>
+    <string name="animatedSearchField_menu_outgoingCalls">Cuộc gọi đi</string>
+    <string name="animatedSearchField_menu_incomingCalls">Cuộc gọi đến</string>
+    <string name="animatedSearchField_menu_missedCalls">Cuộc gọi nhỡ</string>
+    <string name="animatedSearchField_menu_blockedCalls">Cuộc gọi bị chặn</string>
+    <string name="animatedSearchField_menu_deleteAllCalls">Xóa tất cả cuộc gọi</string>
+    <string name="animatedSearchField_menu_setDefaultSim">Đặt SIM mặc định</string>
+    <!--    End Animated Search Field-->
+
+    <!--    Begin Search Screen-->
+    <string name="searchScreen_modalBottomSheet_title">Phone Screen</string>
+    <string name="searchScreen_searchField_placeholder">Tìm kiếm số điện thoại, tin nhắn, MST...</string>
+    <string name="searchScreen_contentDescription_back">Back</string>
+    <string name="searchScreen_contentDescription_clear">Clear</string>
+    <string name="searchScreen_suggestions_title">Gợi ý</string>
+    <!--    End Search Screen-->
+
+    <!--    Begin Segment Chips-->
+    <string name="segmentChips_all">Tất cả</string>
+    <string name="segmentChips_phoneNumber">Số điện thoại</string>
+    <string name="segmentChips_sms">Tin nhắn SMS</string>
+    <string name="segmentChips_hotline">Hotline</string>
+    <string name="segmentChips_bankAccount">STK</string>
+    <string name="segmentChips_personalTaxId">MST Cá Nhân</string>
+    <string name="segmentChips_businessTaxId">MST C.Ty</string>
+    <!--    End Segment Chips-->
+
+    <!--    Begin Search All Screen-->
+    <string name="searchAllScreen_contentDescription_search">Search</string>
+    <string name="searchAllScreen_recentSearch_title">Tìm kiếm gần đây</string>
+    <string name="searchAllScreen_history_phoneNumber">Số điện thoại</string>
+    <string name="searchAllScreen_history_hotline">Số hotline</string>
+    <string name="searchAllScreen_history_bankAccount">Số TK ngân hàng</string>
+    <string name="searchAllScreen_history_personalTaxId">MST cá nhân</string>
+    <string name="searchAllScreen_history_businessTaxId">MST doanh nghiệp</string>
+    <string name="searchAllScreen_deleteHistory">Xóa lịch sử tìm kiếm</string>
+    <string name="searchAllScreen_vlo_title">VLO</string>
+    <string name="searchAllScreen_searchVlo_prefix">Tìm kiếm </string>
+    <string name="searchAllScreen_searchVlo_suffix"> trên VLO</string>
+    <string name="searchAllScreen_section_contacts">Danh bạ</string>
+    <string name="searchAllScreen_section_sms">SMS</string>
+    <string name="searchAllScreen_section_phoneNumber">Số điện thoại</string>
+    <string name="searchAllScreen_section_hotline">Hotline</string>
+    <string name="searchAllScreen_section_bankAccount">STK Bank</string>
+    <string name="searchAllScreen_section_personalTaxId">MST cá nhân</string>
+    <string name="searchAllScreen_section_businessTaxId">MST doanh nghiệp</string>
+    <!--    End Search All Screen-->
+
+    <!--    Begin No Search Box-->
+    <string name="noSearchBox_emptyState_title">Không có tìm kiếm nào gần đây</string>
+    <string name="noSearchBox_emptyState_subtitle">Bắt đầu trải nghiệm tìm kiếm trên VLO</string>
+    <!--    End No Search Box-->
+
+    <!--    Begin Search Phone Screen-->
+    <string name="searchPhoneScreen_contentDescription_search">Search</string>
+    <string name="searchPhoneScreen_recentSearch_title">Tìm kiếm gần đây</string>
+    <string name="searchPhoneScreen_deleteHistory">Xóa lịch sử tìm kiếm</string>
+    <string name="searchPhoneScreen_searchVlo_prefix">Tìm kiếm </string>
+    <string name="searchPhoneScreen_searchVlo_suffix"> trên VLO</string>
+    <string name="searchPhoneScreen_section_contacts">Danh bạ</string>
+    <string name="searchPhoneScreen_section_vlo">VLO</string>
+    <string name="searchPhoneScreen_contentDescription_call">Call</string>
+    <!--    End Search Phone Screen-->
+
+    <!--    Begin Search SMS Screen-->
+    <string name="searchSmsScreen_contentDescription_avatar">Avatar</string>
+    <!--    End Search SMS Screen-->
+
+    <!--    Begin Search Hotline Screen-->
+    <string name="searchHotlineScreen_contentDescription_search">Search</string>
+    <string name="searchHotlineScreen_recentSearch_title">Tìm kiếm gần đây</string>
+    <string name="searchHotlineScreen_deleteHistory">Xóa lịch sử tìm kiếm</string>
+    <string name="searchHotlineScreen_vlo_title">VLO</string>
+    <string name="searchHotlineScreen_searchVlo_prefix">Tìm kiếm </string>
+    <string name="searchHotlineScreen_searchVlo_suffix"> trên VLO</string>
+    <string name="searchHotlineScreen_noName">Không có tên</string>
+    <string name="searchHotlineScreen_noNumber">Không có số</string>
+    <string name="searchHotlineScreen_defaultInitial">H</string>
+    <string name="searchHotlineScreen_spamScore">Spam score: %1$s</string>
+    <string name="searchHotlineScreen_phoneType_personal">Cá nhân</string>
+    <string name="searchHotlineScreen_phoneType_business">Doanh nghiệp</string>
+    <string name="searchHotlineScreen_phoneType_hotline">Hotline</string>
+    <string name="searchHotlineScreen_phoneType_other">Khác</string>
+    <string name="searchHotlineScreen_verified">✓</string>
+    <!--    End Search Hotline Screen-->
+
+    <!--    Begin Search STK Screen-->
+    <string name="searchStkScreen_contentDescription_search">Search</string>
+    <string name="searchStkScreen_recentSearch_title">Tìm kiếm gần đây</string>
+    <string name="searchStkScreen_vlo_title">VLO</string>
+    <string name="searchStkScreen_searchVlo_prefix">Tìm kiếm </string>
+    <string name="searchStkScreen_searchVlo_suffix"> trên VLO</string>
+    <string name="searchStkScreen_contentDescription_bank">Ngân hàng</string>
+    <!--    End Search STK Screen-->
+
+    <!--    Begin Search Personal Tax Code Screen-->
+    <string name="searchPersonalTaxCodeScreen_contentDescription_search">Search</string>
+    <string name="searchPersonalTaxCodeScreen_recentSearch_title">Tìm kiếm gần đây</string>
+    <string name="searchPersonalTaxCodeScreen_vlo_title">VLO</string>
+    <string name="searchPersonalTaxCodeScreen_searchVlo_prefix">Tìm kiếm </string>
+    <string name="searchPersonalTaxCodeScreen_searchVlo_suffix"> trên VLO</string>
+    <string name="searchPersonalTaxCodeScreen_searchResults">Kết quả tìm kiếm "%1$s"</string>
+    <string name="searchPersonalTaxCodeScreen_contentDescription_avatar">Avatar</string>
+    <!--    End Search Personal Tax Code Screen-->
+
+    <!--    Begin Search Tax Identification Number Screen-->
+    <string name="searchTaxIdentificationNumberScreen_contentDescription_search">Search</string>
+    <string name="searchTaxIdentificationNumberScreen_recentSearch_title">Tìm kiếm gần đây</string>
+    <string name="searchTaxIdentificationNumberScreen_vlo_title">VLO</string>
+    <string name="searchTaxIdentificationNumberScreen_searchVlo_prefix">Tìm kiếm </string>
+    <string name="searchTaxIdentificationNumberScreen_searchVlo_suffix"> trên VLO</string>
+    <string name="searchTaxIdentificationNumberScreen_contentDescription_avatar">Avatar</string>
+    <!--    End Search Tax Identification Number Screen-->
+
+    <!--    Begin Search Business Tax Identification Detail Screen-->
+    <string name="searchBusinessTaxDetailScreen_loading">Loading ...</string>
+    <string name="searchBusinessTaxDetailScreen_title">Chi tiết MST doanh nghiệp</string>
+    <string name="searchBusinessTaxDetailScreen_back">Quay lại</string>
+    <string name="searchBusinessTaxDetailScreen_businessName">Tên doanh nghiệp</string>
+    <string name="searchBusinessTaxDetailScreen_taxNumber">Mã số thuế</string>
+    <string name="searchBusinessTaxDetailScreen_businessType">Loại hình doanh nghiệp</string>
+    <string name="searchBusinessTaxDetailScreen_legalRepresentative">Người đại diện pháp luật</string>
+    <string name="searchBusinessTaxDetailScreen_establishmentDate">Ngày thành lập</string>
+    <string name="searchBusinessTaxDetailScreen_registeredAddress">Địa chỉ đăng ký</string>
+    <string name="searchBusinessTaxDetailScreen_contactEmail">Email liên hệ</string>
+    <string name="searchBusinessTaxDetailScreen_contactPhone">Số điện thoại</string>
+    <string name="searchBusinessTaxDetailScreen_taxOffice">Cơ quan thuế</string>
+    <string name="searchBusinessTaxDetailScreen_status">Trạng thái</string>
+    <string name="searchBusinessTaxDetailScreen_searchOnWeb">Tìm kiếm trên web</string>
+    <string name="searchBusinessTaxDetailScreen_shareTaxNumber">Chia sẻ mã số thuế</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_stateOwned">Doanh nghiệp nhà nước</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_jointStock">Công ty cổ phần</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_limitedLiability">Công ty trách nhiệm hữu hạn</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_partnership">Công ty hợp danh</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_private">Doanh nghiệp tư nhân</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_cooperative">Hợp tác xã</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_other">Tổ chức khác</string>
+    <string name="searchBusinessTaxDetailScreen_businessType_unknown">Không xác định</string>
+    <string name="searchBusinessTaxDetailScreen_status_active">Đang hoạt động</string>
+    <string name="searchBusinessTaxDetailScreen_status_inactive">Không hoạt động</string>
+    <string name="searchBusinessTaxDetailScreen_status_suspended">Tạm ngưng</string>
+    <!--    End Search Business Tax Identification Detail Screen-->
+
+    <!--    Begin Search Personal Tax Identification Detail Screen-->
+    <string name="searchPersonalTaxDetailScreen_title">Chi tiết MST cá nhân</string>
+    <string name="searchPersonalTaxDetailScreen_back">Quay lại</string>
+    <string name="searchPersonalTaxDetailScreen_taxNumber">Mã số thuế</string>
+    <string name="searchPersonalTaxDetailScreen_taxpayerName">Tên người nộp thuế</string>
+    <string name="searchPersonalTaxDetailScreen_taxOffice">Cơ quan thuế</string>
+    <string name="searchPersonalTaxDetailScreen_identityNumber">Số CMT/Thẻ căn cước</string>
+    <string name="searchPersonalTaxDetailScreen_birthDate">Ngày sinh</string>
+    <string name="searchPersonalTaxDetailScreen_gender">Giới tính</string>
+    <string name="searchPersonalTaxDetailScreen_address">Địa chỉ</string>
+    <string name="searchPersonalTaxDetailScreen_contactEmail">Email liên hệ</string>
+    <string name="searchPersonalTaxDetailScreen_contactPhone">Số điện thoại</string>
+    <string name="searchPersonalTaxDetailScreen_registeredAddress">Địa chỉ đăng ký</string>
+    <string name="searchPersonalTaxDetailScreen_status">Trạng thái</string>
+    <string name="searchPersonalTaxDetailScreen_searchOnWeb">Tìm kiếm trên web</string>
+    <string name="searchPersonalTaxDetailScreen_shareTaxNumber">Chia sẻ mã số thuế</string>
+    <string name="searchPersonalTaxDetailScreen_gender_male">Nam</string>
+    <string name="searchPersonalTaxDetailScreen_gender_female">Nữ</string>
+    <string name="searchPersonalTaxDetailScreen_gender_unknown">Không xác định</string>
+    <string name="searchPersonalTaxDetailScreen_status_active">Đang hoạt động</string>
+    <string name="searchPersonalTaxDetailScreen_status_inactive">Không hoạt động</string>
+    <string name="searchPersonalTaxDetailScreen_status_suspended">Tạm ngưng</string>
+    <!--    End Search Personal Tax Identification Detail Screen-->
+
+    <!--    Begin Bank Account Detail Screen-->
+    <string name="bankAccountDetailScreen_contentDescription_back">Quay lại</string>
+    <string name="bankAccountDetailScreen_contentDescription_bankLogo">Logo ngân hàng</string>
+    <string name="bankAccountDetailScreen_contentDescription_caution">Cảnh báo</string>
+    <string name="bankAccountDetailScreen_contentDescription_report">Báo cáo</string>
+    <string name="bankAccountDetailScreen_contentDescription_chevronRight">Mũi tên phải</string>
+    <string name="bankAccountDetailScreen_contentDescription_icon">Biểu tượng</string>
+    <!--    End Bank Account Detail Screen-->
+
+    <!--    Begin Search Hotline Detail Screen-->
+    <string name="searchHotlineDetailScreen_title">Chi tiết Hotline</string>
+    <string name="searchHotlineDetailScreen_back">Quay lại</string>
+    <string name="searchHotlineDetailScreen_hotlineNumber">Số hotline</string>
+    <string name="searchHotlineDetailScreen_hotlineName">Tên hotline</string>
+    <string name="searchHotlineDetailScreen_classification">Phân loại</string>
+    <string name="searchHotlineDetailScreen_phoneType">Loại điện thoại</string>
+    <string name="searchHotlineDetailScreen_type">Loại</string>
+    <string name="searchHotlineDetailScreen_spamScore">Điểm spam</string>
+    <string name="searchHotlineDetailScreen_report">Báo cáo</string>
+    <string name="searchHotlineDetailScreen_reportCount">%1$d lượt báo cáo</string>
+    <string name="searchHotlineDetailScreen_callHotline">Gọi hotline</string>
+    <string name="searchHotlineDetailScreen_searchOnWeb">Tìm kiếm trên web</string>
+    <string name="searchHotlineDetailScreen_shareHotline">Chia sẻ số hotline</string>
+    <string name="searchHotlineDetailScreen_shareHotlineBody">Số hotline: %1$s - tên: %2$s</string>
+    <string name="searchHotlineDetailScreen_shareHotlineTitle">Chia sẻ số hotline</string>
+    <!--    End Search Hotline Detail Screen-->
+
+    <!-- Begin View Profile Screen-->
+    <string name="viewProfileScreen_loading">Đang tải ...</string>
+    <string name="viewProfileScreen_deleteContact_title">Xóa liên hệ</string>
+    <string name="viewProfileScreen_deleteContact_message">Bạn có chắc chắn muốn xóa liên hệ này khỏi danh bạ?</string>
+    <string name="viewProfileScreen_deleteContact_confirm">Xóa</string>
+    <string name="viewProfileScreen_deleteContact_cancel">Hủy</string>
+    <string name="viewProfileScreen_back">Quay lại</string>
+    <string name="viewProfileScreen_vloVerified">VLO ĐÃ KIỂM CHỨNG</string>
+    <string name="viewProfileScreen_more">Thêm</string>
+    <string name="viewProfileScreen_share">Chia sẻ</string>
+    <string name="viewProfileScreen_edit">Chỉnh sửa</string>
+    <string name="viewProfileScreen_copyName">Sao chép tên</string>
+    <string name="viewProfileScreen_searchOnWeb">Tìm kiếm trang web</string>
+    <string name="viewProfileScreen_copyPhoneNumber">Sao chép số điện thoại</string>
+    <string name="viewProfileScreen_copyContact">Sao chép liên hệ</string>
+    <string name="viewProfileScreen_removeContact">Xóa bỏ liên hệ</string>
+    <string name="viewProfileScreen_editIcon">Chỉnh sửa</string>
+    <string name="viewProfileScreen_inContacts">Trong danh bạ</string>
+    <string name="viewProfileScreen_notInContacts">Không có trong danh bạ</string>
+    <string name="viewProfileScreen_call">Gọi</string>
+    <string name="viewProfileScreen_message">Tin Nhắn</string>
+    <string name="viewProfileScreen_report">Báo Cáo</string>
+    <string name="viewProfileScreen_removeSpam">Gỡ spam</string>
+    <string name="viewProfileScreen_like">Thích</string>
+    <string name="viewProfileScreen_unlike">Bỏ thích</string>
+    <string name="viewProfileScreen_block">Chặn</string>
+    <string name="viewProfileScreen_unblock">Bỏ chặn</string>
+    <string name="viewProfileScreen_phoneNumber">Số điện thoại</string>
+    <string name="viewProfileScreen_birthDate">Ngày tháng Năm sinh</string>
+    <string name="viewProfileScreen_occupation">Nghề nghiệp</string>
+    <string name="viewProfileScreen_company">Cơ quan</string>
+    <string name="viewProfileScreen_address">Nơi ở hiện nay</string>
+    <string name="viewProfileScreen_description">Giới thiệu bản thân</string>
+    <string name="viewProfileScreen_reportCount">%1$d lượt báo cáo</string>
+    <string name="viewProfileScreen_saveToContacts">Lưu vào danh bạ</string>
+    <string name="viewProfileScreen_sharePhoneNumber">Chia sẻ số điện thoại</string>
+    <string name="viewProfileScreen_callHistory">Lịch sử cuộc gọi</string>
+    <string name="viewProfileScreen_viewAll">Xem toàn bộ</string>
+    <string name="viewProfileScreen_avatar">Avatar</string>
+    <string name="viewProfileScreen_privateNameSheet_title">Tên gợi ý</string>
+    <string name="viewProfileScreen_privateNameSheet_placeholder">Nhập tên riêng</string>
+    <string name="viewProfileScreen_privateNameSheet_save">Lưu lại</string>
+    <string name="viewProfileScreen_privateNameSheet_close">Đóng</string>
+    <!-- End View Profile Screen-->
+
+    <!-- Begin Set Default SIM Dialog-->
+    <string name="setDefaultSimDialog_title_call">Chọn sim để gọi %1$s</string>
+    <string name="setDefaultSimDialog_title_default">Chọn sim mặc định</string>
+    <string name="setDefaultSimDialog_setAsDefault">Đặt làm mặc định</string>
+    <string name="setDefaultSimDialog_setAsDefaultDescription">Sử dụng SIM này cho các cuộc gọi tiếp theo</string>
+    <string name="setDefaultSimDialog_cancel">Hủy</string>
+    <string name="setDefaultSimDialog_call">Gọi</string>
+    <string name="setDefaultSimDialog_choose">Chọn</string>
+    <string name="setDefaultSimDialog_sim">SIM %1$d</string>
+    <string name="setDefaultSimDialog_unknown">Không xác định</string>
+    <string name="setDefaultSimDialog_noSimSelected">Không chọn sim nào</string>
+    <!-- End Set Default SIM Dialog-->
+
+    <!-- Begin Dialer Screen-->
+    <string name="dialerScreen_recent">Gần đây</string>
+    <string name="dialerScreen_contacts">DANH BẠ</string>
+    <!-- End Dialer Screen-->
+
+    <!-- Begin Confirm Block Dialog-->
+    <string name="confirmBlockDialog_title">Xác nhận chặn</string>
+    <string name="confirmBlockDialog_message">Tất cả các liên hệ được chọn sẽ bị chuyển vào danh sách chặn. Bạn vẫn muốn tiếp tục chứ?</string>
+    <string name="confirmBlockDialog_confirm">Chặn</string>
+    <string name="confirmBlockDialog_cancel">Hủy</string>
+    <!-- End Confirm Block Dialog-->
+
+    <!-- Begin Unblock Dialog-->
+    <string name="unblockDialog_title">Xóa "%1$s"</string>
+    <string name="unblockDialog_confirm">Đồng ý</string>
+    <string name="unblockDialog_reject">Từ chối</string>
+    <!-- End Unblock Dialog-->
+
+    <!-- Begin Call Extensions-->
+    <string name="callState_ringing">Đang đổ chuông</string>
+    <string name="callState_connecting">Đang kết nối</string>
+    <string name="callState_active">Đang gọi</string>
+    <string name="callState_holding">Đang giữ máy</string>
+    <string name="callState_disconnected">Đã kết thúc</string>
+    <string name="dateFormat_today">Hôm nay</string>
+    <string name="dateFormat_yesterday">Hôm qua</string>
+    <!-- End Call Extensions-->
+
+    <!-- Begin Filtered Call List Screen-->
+    <string name="filteredCallListScreen_title_outgoing">Cuộc gọi đi</string>
+    <string name="filteredCallListScreen_title_incoming">Cuộc gọi đến</string>
+    <string name="filteredCallListScreen_title_missed">Cuộc gọi bị nhỡ</string>
+    <string name="filteredCallListScreen_title_blocked">Cuộc gọi bị chặn</string>
+    <string name="filteredCallListScreen_title_default">Lịch sử cuộc gọi</string>
+    <string name="filteredCallListScreen_deleteSelectedDialog_title">Xóa cuộc gọi đã chọn</string>
+    <string name="filteredCallListScreen_deleteSelectedDialog_message">Bạn có chắc chắn muốn xóa %1$d cuộc gọi đã chọn?</string>
+    <string name="filteredCallListScreen_deleteSelectedDialog_confirm">Xóa</string>
+    <string name="filteredCallListScreen_deleteSelectedDialog_cancel">Hủy</string>
+    <string name="filteredCallListScreen_loading">Loading ...</string>
+    <string name="filteredCallListScreen_contentDescription_dialPad">Dial Pad</string>
+    <string name="filteredCallListScreen_contentDescription_moreOptions">More options</string>
+    <string name="filteredCallListScreen_menu_outgoingCalls">Cuộc gọi đi</string>
+    <string name="filteredCallListScreen_menu_incomingCalls">Cuộc gọi đến</string>
+    <string name="filteredCallListScreen_menu_missedCalls">Cuộc gọi nhỡ</string>
+    <string name="filteredCallListScreen_menu_blockedCalls">Cuộc gọi bị chặn</string>
+    <string name="filteredCallListScreen_menu_deleteAllCalls">Xóa tất cả cuộc gọi</string>
+    <string name="filteredCallListScreen_menu_setDefaultSim">Đặt SIM mặc định</string>
+    <string name="filteredCallListScreen_emptyState_noOutgoingCalls">Không có cuộc gọi đi nào</string>
+    <string name="filteredCallListScreen_emptyState_noIncomingCalls">Không có cuộc gọi đến nào</string>
+    <string name="filteredCallListScreen_emptyState_noMissedCalls">Không có cuộc gọi nhỡ nào</string>
+    <string name="filteredCallListScreen_emptyState_noBlockedCalls">Không có cuộc gọi bị chặn nào</string>
+    <string name="filteredCallListScreen_emptyState_noCalls">Không có cuộc gọi nào</string>
+    <string name="filteredCallListScreen_section_contacts">DANH BẠ</string>
+    <!-- End Filtered Call List Screen-->
+
+    <!-- Begin Dial Pad-->
+    <string name="dialPad_contentDescription_pasteFromClipboard">Paste số từ clipboard</string>
+    <string name="dialPad_contentDescription_addContact">Add Contact</string>
+    <string name="dialPad_contentDescription_deleteNumber">Xóa số</string>
+    <string name="dialPad_sim1_defaultName">SIM 1</string>
+    <string name="dialPad_sim2_defaultName">SIM 2</string>
+    <string name="dialPad_carrier_unknown">Unknown</string>
+    <!-- End Dial Pad-->
+
+    <!-- Begin Block Contact Card-->
+    <string name="blockContactCard_unblock">Bỏ chặn</string>
+    <!-- End Block Contact Card-->
+
+    <!-- Begin Contact To Favourite Screen-->
+    <string name="contactToFavouriteScreen_loading">Loading ...</string>
+    <string name="contactToFavouriteScreen_contentDescription_back">Back</string>
+    <string name="contactToFavouriteScreen_contentDescription_search">Search</string>
+    <string name="contactToFavouriteScreen_contentDescription_close">Close</string>
+    <string name="contactToFavouriteScreen_contentDescription_clear">Clear</string>
+    <string name="contactToFavouriteScreen_title">Lựa chọn liên lạc</string>
+    <string name="contactToFavouriteScreen_searchPlaceholder">Tìm kiếm liên lạc...</string>
+    <!-- End Contact To Favourite Screen-->
+
+    <!-- Begin Block Manage Screen-->
+    <string name="blockManageScreen_loading">Đang tải...</string>
+    <string name="blockManageScreen_contentDescription_backgroundImage">Background Image</string>
+    <string name="blockManageScreen_contentDescription_back">Back</string>
+    <string name="blockManageScreen_tab_off">Tắt</string>
+    <string name="blockManageScreen_tab_basic">Cơ bản</string>
+    <string name="blockManageScreen_tab_maximum">Tối đa</string>
+    <string name="blockManageScreen_section_autoBlock">Chặn tự động</string>
+    <string name="blockManageScreen_section_advancedBlock">Chặn nâng cao</string>
+    <string name="blockManageScreen_setting_notInContacts">Số không có trong danh bạ</string>
+    <string name="blockManageScreen_setting_foreignNumbers">Chặn số nước ngoài</string>
+    <string name="blockManageScreen_setting_blockByCountry">Chặn theo mã quốc gia</string>
+    <string name="blockManageScreen_setting_blockBySerial">Chặn theo số seri</string>
+    <string name="blockManageScreen_setting_blockList">Danh sách chặn</string>
+    <!-- End Block Manage Screen-->
+
+    <!-- Begin List Block Screen-->
+    <string name="listBlockScreen_loading">Loading ...</string>
+    <string name="listBlockScreen_contentDescription_back">Back</string>
+    <string name="listBlockScreen_contentDescription_blocked">Blocked</string>
+    <string name="listBlockScreen_tab_blockedNumbers">Các số bị chặn</string>
+    <string name="listBlockScreen_tab_blockedSerials">Các số seri bị chặn</string>
+    <string name="listBlockScreen_tab_blockedCountries">Các mã quốc gia</string>
+    <string name="listBlockScreen_title">Quản lý danh sách chặn</string>
+    <string name="listBlockScreen_emptyState">Bạn chưa chặn gì</string>
+    <string name="listBlockScreen_unblock">Bỏ chặn</string>
+    <!-- End List Block Screen-->
+
+    <!-- Begin Setting Notification Screen-->
+    <string name="settingNotificationScreen_contentDescription_back">Back</string>
+    <string name="settingNotificationScreen_voiceNotification_title">Thông báo bằng giọng nói</string>
+    <string name="settingNotificationScreen_voiceNotification_description">Tên người gọi sẽ được đọc lớn khi có cuộc gọi đến</string>
+    <string name="settingNotificationScreen_blockedCall_title">Cuộc gọi bị chặn</string>
+    <string name="settingNotificationScreen_blockedCall_description">Nhận thông báo đẩy từ các cuộc gọi trong danh sách chặn của bạn</string>
+    <string name="settingNotificationScreen_searchNotification_title">Thông báo ai đã tìm kiếm tôi</string>
+    <string name="settingNotificationScreen_searchNotification_description">Nhận thông báo khi ai đó đã tìm kiếm bạn</string>
+    <!-- End Setting Notification Screen-->
+
+    <!-- Begin Legal Screens-->
+    <string name="privacyPolicyScreen_title">Chính sách bảo mật</string>
+    <string name="privacyPolicyScreen_contentDescription_back">Back</string>
+    <string name="termsOfServiceScreen_title">Điều khoản sử dụng</string>
+    <string name="termsOfServiceScreen_contentDescription_back">Back</string>
+    <string name="userGuideScreen_title">Hướng dẫn sử dụng VLO</string>
+    <string name="userGuideScreen_contentDescription_back">Back</string>
+    <!-- End Legal Screens-->
+
+    <!-- Begin Call Log All Screen-->
+    <string name="callLogAllScreen_contentDescription_back">Back</string>
+    <string name="callLogAllScreen_contentDescription_contactPhoto">Contact Photo</string>
+    <string name="callLogAllScreen_contentDescription_menu">Menu</string>
+    <string name="callLogAllScreen_contentDescription_sim1">SIM 1</string>
+    <string name="callLogAllScreen_contentDescription_sim2">SIM 2</string>
+    <string name="callLogAllScreen_emptyState">Không có lịch sử cuộc gọi</string>
+    <string name="callLogAllScreen_header_callHistory">Lịch sử Cuộc gọi</string>
+    <string name="callLogAllScreen_menu_outgoingCalls">Cuộc gọi đi</string>
+    <string name="callLogAllScreen_menu_incomingCalls">Cuộc gọi đến</string>
+    <string name="callLogAllScreen_menu_missedCalls">Cuộc gọi nhỡ</string>
+    <string name="callLogAllScreen_menu_blockedCalls">Cuộc gọi bị chặn</string>
+    <string name="callLogAllScreen_filter_all">Tất cả</string>
+    <string name="callLogAllScreen_filter_sim1">SIM 1</string>
+    <string name="callLogAllScreen_filter_sim2">SIM 2</string>
+    <string name="callLogAllScreen_callType_incoming">%1$d Cuộc gọi đến</string>
+    <string name="callLogAllScreen_callType_outgoing">%1$d Cuộc gọi đi</string>
+    <string name="callLogAllScreen_callType_missed">%1$d Cuộc gọi nhỡ</string>
+    <string name="callLogAllScreen_callType_blocked">%1$d Cuộc gọi bị chặn</string>
+    <string name="callLogAllScreen_callType_rejected">%1$d Cuộc gọi từ chối</string>
+    <!-- End Call Log All Screen-->
+
+    <!-- Begin Contextual Action Bar-->
+    <string name="contextualActionBar_selectedItems">%1$d mục</string>
+    <!-- End Contextual Action Bar-->
+
+    <!-- Begin Dialpad Screen-->
+    <string name="dialpadScreen_title">Bàn phím quay số</string>
+    <string name="dialpadScreen_contentDescription_back">Back</string>
+    <string name="dialpadScreen_section_contacts">DANH BẠ</string>
+    <!-- End Dialpad Screen-->
+
+    <!-- Begin Call Screen-->
+    <string name="callScreen_viewProfile">Xem hồ sơ</string>
+    <string name="callScreen_pleaseLogin">Vui lòng đăng nhập để sử dụng tính năng</string>
+    <string name="callScreen_contentDescription_verified">Verified</string>
+    <string name="callScreen_contentDescription_contactPhoto">Contact Photo</string>
+    <string name="callScreen_contentDescription_spamCall">Spam Call</string>
+    <string name="callScreen_pip_suspiciousCall">Cuộc gọi khả nghi...</string>
+    <string name="callScreen_pip_incomingCall">Incoming call...</string>
+    <string name="callScreen_pip_callInProgress">Call in progress %1$s</string>
+    <string name="callScreen_pip_connectingSuspicious">Kết nối (Khả nghi)...</string>
+    <string name="callScreen_pip_connecting">Connecting...</string>
+    <string name="callScreen_pip_callOnHold">Call on hold %1$s</string>
+    <string name="callScreen_pip_suspiciousCallEnded">Cuộc gọi khả nghi đã kết thúc</string>
+    <string name="callScreen_pip_callEnded">Call ended</string>
+    <!-- End Call Screen-->
+
+    <!-- Begin Post Call Dialog-->
+    <string name="postCallDialog_unknown">Không biết</string>
+    <string name="postCallDialog_strangeNumber">Số lạ</string>
+    <string name="postCallDialog_pleaseLogin">Vui lòng đăng nhập để sử dụng tính năng</string>
+    <string name="postCallDialog_incomingCall">Cuộc gọi đến</string>
+    <string name="postCallDialog_outgoingCall">Cuộc gọi đi</string>
+    <string name="postCallDialog_missedCall">Cuộc gọi nhỡ</string>
+    <string name="postCallDialog_rejectedCall">Bị từ chối</string>
+    <string name="postCallDialog_blockedCall">Bị chặn</string>
+    <string name="postCallDialog_voicemail">Thư thoại</string>
+    <string name="postCallDialog_justFinished">vừa xong</string>
+    <string name="postCallDialog_minutesAgo">%1$d phút trước</string>
+    <string name="postCallDialog_hoursAgo">%1$d giờ trước</string>
+    <string name="postCallDialog_daysAgo">%1$d ngày trước</string>
+    <string name="postCallDialog_unblock">Bỏ chặn</string>
+    <string name="postCallDialog_block">Chặn</string>
+    <string name="postCallDialog_success">Thành công</string>
+    <string name="postCallDialog_error">Lỗi</string>
+    <string name="postCallDialog_blockedNumber">Đã chặn số %1$s</string>
+    <string name="postCallDialog_unblockedNumber">Đã bỏ chặn số %1$s</string>
+    <string name="postCallDialog_ok">OK</string>
+    <string name="postCallDialog_selectSimToCall">Chọn SIM để gọi</string>
+    <string name="postCallDialog_cancel">Hủy</string>
+    <string name="postCallDialog_blockNumber">Chặn số</string>
+    <string name="postCallDialog_confirmBlockNumber">Bạn có chắc chắn muốn chặn số %1$s?</string>
+    <string name="postCallDialog_unblockNumber">Bỏ chặn</string>
+    <string name="postCallDialog_confirmUnblockNumber">Bạn có chắc chắn muốn bỏ chặn số %1$s?</string>
+    <!-- End Post Call Dialog-->
+
+    <!-- Begin Incoming Call Alert-->
+    <string name="incomingCallAlert_unknown">UNKNOWN</string>
+    <string name="incomingCallAlert_exclamation">!</string>
+    <string name="incomingCallAlert_sim1">1</string>
+    <string name="incomingCallAlert_sim2">2</string>
+    <!-- End Incoming Call Alert-->
 </resources>

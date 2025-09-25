@@ -100,7 +100,7 @@ fun ChangeLanguageScreen(
                         onClick = {
                             viewModel.onEvent(ChangeLanguageEvent.SelectLanguage(language.code))
                             // Auto save when language is selected
-                            viewModel.onEvent(ChangeLanguageEvent.SaveLanguage)
+//                            viewModel.onEvent(ChangeLanguageEvent.SaveLanguage)
                         },
                         colors = RadioButtonDefaults.colors(
                             selectedColor = Color(0xFF24A85D), // Green color when selected

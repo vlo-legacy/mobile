@@ -199,15 +199,16 @@ fun DialPad(
                 }
 
                 if (tfv.text.isNotEmpty()) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
-                        contentDescription = "Add Contact",
-                        modifier = Modifier
-                            .padding(horizontal = 20.dp)
-                            .clickable { onAddContact() }
-                            .size(20.dp),
-                        tint = Color.Gray
-                    )
+                    Spacer(modifier = Modifier.size(20.dp))
+//                    Icon(
+//                        painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
+//                        contentDescription = "Add Contact",
+//                        modifier = Modifier
+//                            .padding(horizontal = 20.dp)
+//                            .clickable { onAddContact() }
+//                            .size(20.dp),
+//                        tint = Color.Gray
+//                    )
                 } else {
                     Spacer(modifier = Modifier.size(20.dp))
                 }

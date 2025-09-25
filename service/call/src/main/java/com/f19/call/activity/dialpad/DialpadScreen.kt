@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -53,7 +54,7 @@ fun DialpadScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Bàn phím quay số",
+                        text = stringResource(com.f19.l10n.R.string.dialpadScreen_title),
                         style = TextStyle(
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
@@ -66,7 +67,7 @@ fun DialpadScreen(
                     IconButton(onClick = { onBackToHome() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(com.f19.l10n.R.string.dialpadScreen_contentDescription_back)
                         )
                     }
                 },
@@ -83,7 +84,7 @@ fun DialpadScreen(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)
             ) {
                 if(state.matchingContacts.isNotEmpty())Text(
-                    text = "DANH BẠ",
+                    text = stringResource(com.f19.l10n.R.string.dialpadScreen_section_contacts),
                     style = TextStyle(
                         fontSize = 12.sp,
                         lineHeight = 16.sp,

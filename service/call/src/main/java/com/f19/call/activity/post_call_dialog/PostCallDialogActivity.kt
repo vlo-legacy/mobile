@@ -35,6 +35,7 @@ import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.databinding.IncomingCallCompleteCardV2Binding
 import com.f19.designsystem.databinding.ItemCircleActionBinding
 import com.f19.resource.R
+import com.f19.l10n.R as L10nR
 import android.view.animation.AnimationUtils
 import android.view.animation.TranslateAnimation
 import com.f19.call.helpers.CallUtils
@@ -116,7 +117,7 @@ class PostCallDialogActivity : AppCompatActivity() {
     private var callEndTime: Long = 0L
     private var callType: Int = 0
 
-    private var type: String = "Không biết"
+    private var type: String = getString(L10nR.string.postCallDialog_unknown)
     private val handler = Handler(Looper.getMainLooper())
     private val updateTimeRunnable = object : Runnable {
         override fun run() {
@@ -196,7 +197,7 @@ class PostCallDialogActivity : AppCompatActivity() {
 //            showInitialLetter(avatarText, callEndDetail?.callName?.take(1)?:callEndDetail?.phoneNumber?.take(1) ?: "UK")
 //        }
 
-        binding.tvCallerName.text = if(callEndDetail?.callName !=null){callEndDetail.callName}else{"Số lạ"}
+        binding.tvCallerName.text = if(callEndDetail?.callName !=null){callEndDetail.callName}else{getString(L10nR.string.postCallDialog_strangeNumber)}
         binding.tvCallerName.setTextColor(Color.WHITE)
 
         if (callEndDetail?.avatar?.isNotEmpty() == true) {
@@ -261,7 +262,7 @@ class PostCallDialogActivity : AppCompatActivity() {
                     finish() // Đóng dialog nếu cần
                 }else{
                     showToast(
-                        message = "Vui lòng đăng nhập để sử dụng tính năng"
+                        message = getString(L10nR.string.postCallDialog_pleaseLogin)
                     )
                 }
             }
@@ -386,13 +387,13 @@ class PostCallDialogActivity : AppCompatActivity() {
     }
 
     fun Int.toCallTypeText(): String = when (this) {
-        CallLog.Calls.INCOMING_TYPE -> "Cuộc gọi đến"
-        CallLog.Calls.OUTGOING_TYPE -> "Cuộc gọi đi"
-        CallLog.Calls.MISSED_TYPE   -> "Cuộc gọi nhỡ"
-        CallLog.Calls.REJECTED_TYPE -> "Bị từ chối"
-        CallLog.Calls.BLOCKED_TYPE  -> "Bị chặn"
-        CallLog.Calls.VOICEMAIL_TYPE -> "Thư thoại"
-        else -> "Unknown"
+        CallLog.Calls.INCOMING_TYPE -> getString(L10nR.string.postCallDialog_incomingCall)
+        CallLog.Calls.OUTGOING_TYPE -> getString(L10nR.string.postCallDialog_outgoingCall)
+        CallLog.Calls.MISSED_TYPE   -> getString(L10nR.string.postCallDialog_missedCall)
+        CallLog.Calls.REJECTED_TYPE -> getString(L10nR.string.postCallDialog_rejectedCall)
+        CallLog.Calls.BLOCKED_TYPE  -> getString(L10nR.string.postCallDialog_blockedCall)
+        CallLog.Calls.VOICEMAIL_TYPE -> getString(L10nR.string.postCallDialog_voicemail)
+        else -> getString(L10nR.string.postCallDialog_unknown)
     }
     
     /**
@@ -403,18 +404,18 @@ class PostCallDialogActivity : AppCompatActivity() {
         val timeDiff = currentTime - callEndTime
         
         val timeText = when {
-            timeDiff < 60000 -> "vừa xong" // Dưới 1 phút
+            timeDiff < 60000 -> getString(L10nR.string.postCallDialog_justFinished) // Dưới 1 phút
             timeDiff < 3600000 -> {
                 val minutes = (timeDiff / 60000).toInt()
-                "$minutes phút"
+                getString(L10nR.string.postCallDialog_minutesAgo, minutes)
             }
             timeDiff < 86400000 -> {
                 val hours = (timeDiff / 3600000).toInt()
-                "$hours giờ"
+                getString(L10nR.string.postCallDialog_hoursAgo, hours)
             }
             else -> {
                 val days = (timeDiff / 86400000).toInt()
-                "$days ngày"
+                getString(L10nR.string.postCallDialog_daysAgo, days)
             }
         }
         
@@ -530,7 +531,7 @@ class PostCallDialogActivity : AppCompatActivity() {
                 }
             }else{
                 showToast(
-                    message = "Vui lòng đăng nhập để sử dụng tính năng"
+                    message = getString(L10nR.string.postCallDialog_pleaseLogin)
                 )
             }
         }
@@ -553,7 +554,7 @@ class PostCallDialogActivity : AppCompatActivity() {
                 finish() // Đóng dialog sau khi mở màn hình thêm danh bạ
             }else{
                 showToast(
-                    message = "Vui lòng đăng nhập để sử dụng tính năng"
+                    message = getString(L10nR.string.postCallDialog_pleaseLogin)
                 )
             }
         }
@@ -597,9 +598,9 @@ class PostCallDialogActivity : AppCompatActivity() {
      */
     private fun updateBlockButtonUI() {
         if (isPhoneNumberBlocked) {
-            binding.blockLabel.text = "Bỏ chặn"
+            binding.blockLabel.text = getString(L10nR.string.postCallDialog_unblock)
         } else {
-            binding.blockLabel.text = "Chặn"
+            binding.blockLabel.text = getString(L10nR.string.postCallDialog_block)
         }
     }
     
@@ -618,7 +619,7 @@ class PostCallDialogActivity : AppCompatActivity() {
                 }
             }else{
                 showToast(
-                    message = "Vui lòng đăng nhập để sử dụng tính năng"
+                    message = getString(L10nR.string.postCallDialog_pleaseLogin)
                 )
             }
         }
@@ -660,7 +661,7 @@ class PostCallDialogActivity : AppCompatActivity() {
     private fun showBlockSuccessMessage(phoneNumber: String) {
         try {
             val titleView = TextView(this).apply {
-                text = "Thành công"
+                text = getString(L10nR.string.postCallDialog_success)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -670,7 +671,7 @@ class PostCallDialogActivity : AppCompatActivity() {
             }
             
             val messageView = TextView(this).apply {
-                text = "Đã chặn số $phoneNumber"
+                text = getString(L10nR.string.postCallDialog_blockedNumber, phoneNumber)
                 setPadding(48, 24, 48, 32)
                 setTextColor(Color.BLACK)
                 textSize = 16f
@@ -682,7 +683,7 @@ class PostCallDialogActivity : AppCompatActivity() {
             val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("OK", null)
+                .setPositiveButton(getString(L10nR.string.postCallDialog_ok), null)
                 .create()
 
             // Nền trắng cho dialog
@@ -711,7 +712,7 @@ class PostCallDialogActivity : AppCompatActivity() {
     private fun showBlockErrorMessage(errorMessage: String) {
         try {
             val titleView = TextView(this).apply {
-                text = "Lỗi"
+                text = getString(L10nR.string.postCallDialog_error)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -733,7 +734,7 @@ class PostCallDialogActivity : AppCompatActivity() {
             val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("OK", null)
+                .setPositiveButton(getString(L10nR.string.postCallDialog_ok), null)
                 .create()
 
             // Nền trắng cho dialog
@@ -853,7 +854,7 @@ class PostCallDialogActivity : AppCompatActivity() {
 
         try {
             val titleView = TextView(this).apply {
-                text = "Chọn SIM để gọi"
+                text = getString(L10nR.string.postCallDialog_selectSimToCall)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -876,7 +877,7 @@ class PostCallDialogActivity : AppCompatActivity() {
                     CallUtils.callContactWithSelectedSim(this, phoneNumber, selectedSim)
                     finish()
                 }
-                .setNegativeButton("Hủy") { dialog, _ ->
+                .setNegativeButton(getString(L10nR.string.postCallDialog_cancel)) { dialog, _ ->
                     android.util.Log.d("PostCallDialog", "SIM selection cancelled")
                     dialog.dismiss()
                     finish()
@@ -917,7 +918,7 @@ class PostCallDialogActivity : AppCompatActivity() {
 
         try {
             val titleView = TextView(this).apply {
-                text = "Chặn số"
+                text = getString(L10nR.string.postCallDialog_blockNumber)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -927,7 +928,7 @@ class PostCallDialogActivity : AppCompatActivity() {
             }
             
             val messageView = TextView(this).apply {
-                text = "Bạn có chắc chắn muốn chặn số $phoneNumber?"
+                text = getString(L10nR.string.postCallDialog_confirmBlockNumber, phoneNumber)
                 setPadding(48, 24, 48, 32)
                 setTextColor(Color.BLACK)
                 textSize = 16f
@@ -939,11 +940,11 @@ class PostCallDialogActivity : AppCompatActivity() {
             val builder = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("Chặn") { _, _ ->
+                .setPositiveButton(getString(L10nR.string.postCallDialog_block)) { _, _ ->
                     android.util.Log.d("PostCallDialog", "Block confirmed for $phoneNumber")
                     blockPhoneNumber(phoneNumber)
                 }
-                .setNegativeButton("Hủy") { dialog, _ ->
+                .setNegativeButton(getString(L10nR.string.postCallDialog_cancel)) { dialog, _ ->
                     android.util.Log.d("PostCallDialog", "Block cancelled")
                     dialog.dismiss()
                     finish()
@@ -993,7 +994,7 @@ class PostCallDialogActivity : AppCompatActivity() {
 
         try {
             val titleView = TextView(this).apply {
-                text = "Bỏ chặn"
+                text = getString(L10nR.string.postCallDialog_unblockNumber)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -1003,7 +1004,7 @@ class PostCallDialogActivity : AppCompatActivity() {
             }
             
             val messageView = TextView(this).apply {
-                text = "Bạn có chắc chắn muốn bỏ chặn số $phoneNumber?"
+                text = getString(L10nR.string.postCallDialog_confirmUnblockNumber, phoneNumber)
                 setPadding(48, 24, 48, 32)
                 setTextColor(Color.BLACK)
                 textSize = 16f
@@ -1015,11 +1016,11 @@ class PostCallDialogActivity : AppCompatActivity() {
             val builder = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("Bỏ chặn") { _, _ ->
+                .setPositiveButton(getString(L10nR.string.postCallDialog_unblock)) { _, _ ->
                     android.util.Log.d("PostCallDialog", "Unblock confirmed for $phoneNumber")
                     unblockPhoneNumber(phoneNumber)
                 }
-                .setNegativeButton("Hủy") { dialog, _ ->
+                .setNegativeButton(getString(L10nR.string.postCallDialog_cancel)) { dialog, _ ->
                     android.util.Log.d("PostCallDialog", "Unblock cancelled")
                     dialog.dismiss()
                     finish()
@@ -1093,7 +1094,7 @@ class PostCallDialogActivity : AppCompatActivity() {
     private fun showUnblockSuccessMessage(phoneNumber: String) {
         try {
             val titleView = TextView(this).apply {
-                text = "Thành công"
+                text = getString(L10nR.string.postCallDialog_success)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -1103,7 +1104,7 @@ class PostCallDialogActivity : AppCompatActivity() {
             }
             
             val messageView = TextView(this).apply {
-                text = "Đã bỏ chặn số $phoneNumber"
+                text = getString(L10nR.string.postCallDialog_unblockedNumber, phoneNumber)
                 setPadding(48, 24, 48, 32)
                 setTextColor(Color.BLACK)
                 textSize = 16f
@@ -1115,7 +1116,7 @@ class PostCallDialogActivity : AppCompatActivity() {
             val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("OK", null)
+                .setPositiveButton(getString(L10nR.string.postCallDialog_ok), null)
                 .create()
 
             // Nền trắng cho dialog
@@ -1144,7 +1145,7 @@ class PostCallDialogActivity : AppCompatActivity() {
     private fun showUnblockErrorMessage(errorMessage: String) {
         try {
             val titleView = TextView(this).apply {
-                text = "Lỗi"
+                text = getString(L10nR.string.postCallDialog_error)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -1166,7 +1167,7 @@ class PostCallDialogActivity : AppCompatActivity() {
             val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("OK", null)
+                .setPositiveButton(getString(L10nR.string.postCallDialog_ok), null)
                 .create()
 
             // Nền trắng cho dialog

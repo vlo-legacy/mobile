@@ -31,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -55,7 +56,7 @@ fun UserGuideScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Hướng dẫn sử dụng VLO",
+                        text = stringResource(com.f19.l10n.R.string.userGuideScreen_title),
                         style = TextStyle(
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
@@ -68,7 +69,7 @@ fun UserGuideScreen(
                     IconButton(onClick = { navController.navigateUp() }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
+                            contentDescription = stringResource(com.f19.l10n.R.string.userGuideScreen_contentDescription_back)
                         )
                     }
                 },

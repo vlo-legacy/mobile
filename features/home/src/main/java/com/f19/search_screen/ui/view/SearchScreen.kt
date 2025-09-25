@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -135,7 +136,7 @@ fun SearchScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(text = "Phone Screen")
+                Text(text = stringResource(com.f19.l10n.R.string.searchScreen_modalBottomSheet_title))
             }
         }
     ) {
@@ -164,7 +165,7 @@ fun SearchScreen(
                         placeholder = {              // <-- đây là hint text
                             Text(
                                 maxLines = 1,
-                                text = "Tìm kiếm số điện thoại, tin nhắn, MST...",
+                                text = stringResource(com.f19.l10n.R.string.searchScreen_searchField_placeholder),
                                 overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(
                                     fontSize = 16.sp,
@@ -227,7 +228,7 @@ fun SearchScreen(
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.arrow_back),
-                                    contentDescription = "Back",
+                                    contentDescription = stringResource(com.f19.l10n.R.string.searchScreen_contentDescription_back),
                                     tint = Color(0xFF595959),
                                     modifier = Modifier
                                         .width(16.dp)
@@ -245,7 +246,7 @@ fun SearchScreen(
                                 ) {
                                     Icon(
                                         painter = painterResource(id = R.drawable.ic_clear_text),
-                                        contentDescription = "Clear",
+                                        contentDescription = stringResource(com.f19.l10n.R.string.searchScreen_contentDescription_clear),
                                         tint = Color.Unspecified,
                                     )
                                 }
@@ -260,7 +261,7 @@ fun SearchScreen(
                     )
                     Spacer(Modifier.height(18.dp))
                     Text(
-                        text = "Gợi ý",
+                        text = stringResource(com.f19.l10n.R.string.searchScreen_suggestions_title),
                         style = TextStyle(
                             fontSize = 12.sp,
                             lineHeight = 24.sp,

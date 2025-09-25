@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -90,11 +91,11 @@ fun SearchBusinessTaxIdentificationDetailScreen(
     // Sử dụng dữ liệu từ API nếu có, nếu không thì dùng dữ liệu truyền vào
     val displayTaxInfo = uiState.taxInfo
 
-    LoadingOverlay(isLoading = uiState.isLoading, title = "Loading ...") {
+    LoadingOverlay(isLoading = uiState.isLoading, title = stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_loading)) {
         Scaffold(
             topBar = {
                 TopBarCustom(
-                    title = "Chi tiết MST doanh nghiệp",
+                    title = stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_title),
                     titleStyle = TextStyle(
                         fontSize = 18.sp,
                         fontFamily = fzPoppins,
@@ -104,7 +105,7 @@ fun SearchBusinessTaxIdentificationDetailScreen(
                     ),
                     iconColor = Color.Black,
                     iconPainter = painterResource(id = R.drawable.ic_back),
-                    iconContentDescription = "Quay lại",
+                    iconContentDescription = stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_back),
                     onIconClick = { navController.navigateUp() }
                 )
             }
@@ -142,16 +143,16 @@ fun SearchBusinessTaxIdentificationDetailScreen(
                 Spacer(modifier = Modifier.size(24.dp))
                 InfoListCard(
                     items = listOf(
-                        InfoListItem("Tên doanh nghiệp", displayTaxInfo?.businessName ?: "..."),
-                        InfoListItem("Mã số thuế", displayTaxInfo?.taxNumber ?: "..."),
-                        InfoListItem("Loại hình doanh nghiệp", displayTaxInfo?.businessType?.let { formatBusinessType(it) } ?: "..."),
-                        InfoListItem("Người đại diện pháp luật", displayTaxInfo?.legalRepresentative ?: "..."),
-                        InfoListItem("Ngày thành lập", displayTaxInfo?.establishmentDate?.let { formatDate(it) } ?: "..."),
-                        InfoListItem("Địa chỉ đăng ký", displayTaxInfo?.registeredAddress ?: "..."),
-                        InfoListItem("Email liên hệ", displayTaxInfo?.contactEmail ?: "..."),
-                        InfoListItem("Số điện thoại", displayTaxInfo?.contactPhone ?: "..."),
-                        InfoListItem("Cơ quan thuế", displayTaxInfo?.taxOffice ?: "..."),
-                        InfoListItem("Trạng thái", displayTaxInfo?.status?.let { formatStatus(it) } ?: "..."),
+                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessName), displayTaxInfo?.businessName ?: "..."),
+                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_taxNumber), displayTaxInfo?.taxNumber ?: "..."),
+                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessType), displayTaxInfo?.businessType?.let { formatBusinessType(it) } ?: "..."),
+                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_legalRepresentative), displayTaxInfo?.legalRepresentative ?: "..."),
+                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_establishmentDate), displayTaxInfo?.establishmentDate?.let { formatDate(it) } ?: "..."),
+                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_registeredAddress), displayTaxInfo?.registeredAddress ?: "..."),
+                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_contactEmail), displayTaxInfo?.contactEmail ?: "..."),
+                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_contactPhone), displayTaxInfo?.contactPhone ?: "..."),
+                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_taxOffice), displayTaxInfo?.taxOffice ?: "..."),
+                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_status), displayTaxInfo?.status?.let { formatStatus(it) } ?: "..."),
                     ),
                     titleTextStyle = TextStyle(
                         fontSize = 12.sp,
@@ -174,7 +175,7 @@ fun SearchBusinessTaxIdentificationDetailScreen(
                 InfoListCard(
                     items = listOf(
                         InfoListItem(
-                            title = "Tìm kiếm trên web",
+                            title = stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_searchOnWeb),
                             leadingIcon = painterResource(id = R.drawable.ic_web_search),
                             trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
                             onClick = {
@@ -182,7 +183,7 @@ fun SearchBusinessTaxIdentificationDetailScreen(
                             }
                         ),
                         InfoListItem(
-                            title = "Chia sẻ mã số thuế",
+                            title = stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_shareTaxNumber),
                             leadingIcon = painterResource(id = R.drawable.ic_share),
                             trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
                             onClick = {
@@ -222,24 +223,26 @@ private fun formatDate(dateString: String): String {
         dateString
     }
 }
+@Composable
 private fun formatBusinessType(businessType: String): String {
     return when (businessType) {
-        "1" -> "Doanh nghiệp nhà nước"
-        "2" -> "Công ty cổ phần"
-        "3" -> "Công ty trách nhiệm hữu hạn"
-        "4" -> "Công ty hợp danh"
-        "5" -> "Doanh nghiệp tư nhân"
-        "6" -> "Hợp tác xã"
-        "7" -> "Tổ chức khác"
-        else -> "Không xác định"
+        "1" -> stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessType_stateOwned)
+        "2" -> stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessType_jointStock)
+        "3" -> stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessType_limitedLiability)
+        "4" -> stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessType_partnership)
+        "5" -> stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessType_private)
+        "6" -> stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessType_cooperative)
+        "7" -> stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessType_other)
+        else -> stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessType_unknown)
     }
 }
 
+@Composable
 private fun formatStatus(status: String): String {
     return when (status.uppercase()) {
-        "ACTIVE" -> "Đang hoạt động"
-        "INACTIVE" -> "Không hoạt động"
-        "SUSPENDED" -> "Tạm ngưng"
+        "ACTIVE" -> stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_status_active)
+        "INACTIVE" -> stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_status_inactive)
+        "SUSPENDED" -> stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_status_suspended)
         else -> status
     }
 }

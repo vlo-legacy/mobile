@@ -191,7 +191,7 @@ internal fun MessageSearchResultItem(
         ) {
             AsyncImage(
                 model = result.avatarUri?.takeIf { it.isNotBlank() },
-                contentDescription = "",
+                contentDescription = stringResource(com.f19.l10n.R.string.searchSmsScreen_contentDescription_avatar),
                 placeholder = painterResource(id = R.drawable.avatar_placeholder),
                 error = painterResource(id = R.drawable.avatar_placeholder),
                 modifier = Modifier

@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,11 +49,15 @@ fun ListBlockScreen(
     val state by viewModel.state.collectAsState()
     var showUnBlocDialog by remember { mutableStateOf(false) }
     // State cho tab được chọn
-    val tabs = listOf("Các số bị chặn", "Các số seri bị chặn", "Các mã quốc gia")
+    val tabs = listOf(
+        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedNumbers),
+        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedSerials),
+        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedCountries)
+    )
 
     // Lọc danh sách dựa trên tab được chọn
     val currentList = when (state.selectedTab) {
-        "Các số bị chặn" -> state.blockedContacts.map { contact ->
+        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedNumbers) -> state.blockedContacts.map { contact ->
             BlockedNumber(
                 number = contact.primaryPhone.toString(),
                 date = formatDate(contact.updatedAt),
@@ -61,7 +66,7 @@ fun ListBlockScreen(
                 entity = contact
             )
         }
-        "Các số seri bị chặn" -> state.blockedSerials.map { serial ->
+        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedSerials) -> state.blockedSerials.map { serial ->
             BlockedNumber(
                 number = serial.blockValue,
                 date = formatDate(serial.createdAt),
@@ -70,7 +75,7 @@ fun ListBlockScreen(
                 entity = serial
             )
         }
-        "Các mã quốc gia" -> state.blockedCountries.map { country ->
+        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedCountries) -> state.blockedCountries.map { country ->
             BlockedNumber(
                 number = country.phoneCode,
                 date = formatDate(country.createdAt),
@@ -129,7 +134,7 @@ fun ListBlockScreen(
         )
     }
 
-    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+    LoadingOverlay(isLoading = state.isLoading, title = stringResource(com.f19.l10n.R.string.listBlockScreen_loading)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -159,13 +164,13 @@ fun ListBlockScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.arrow_back),
-                            contentDescription = "Back",
+                            contentDescription = stringResource(com.f19.l10n.R.string.listBlockScreen_contentDescription_back),
                             modifier = Modifier.size(16.dp)
                         )
                     }
                     Spacer(modifier = Modifier.width(16.dp))
                     Text(
-                        text = "Quản lý danh sách chặn",
+                        text = stringResource(com.f19.l10n.R.string.listBlockScreen_title),
                         style = TextStyle(
                             fontSize = 18.sp,
                             fontWeight = FontWeight(500),
@@ -230,7 +235,7 @@ fun ListBlockScreen(
                         )
                         Spacer(modifier = Modifier.height(40.dp))
                         Text(
-                            text = "Bạn chưa chặn gì",
+                            text = stringResource(com.f19.l10n.R.string.listBlockScreen_emptyState),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 24.dp),
@@ -353,12 +358,12 @@ fun BlockedNumberItem(
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_unblock), // Giả sử icon chặn
-                    contentDescription = "Blocked",
+                    contentDescription = stringResource(com.f19.l10n.R.string.listBlockScreen_contentDescription_blocked),
                     modifier = Modifier.size(10.dp),
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Bỏ chặn",
+                    text = stringResource(com.f19.l10n.R.string.listBlockScreen_unblock),
                     style = TextStyle(
                         fontSize = 12.sp,
                         fontWeight = FontWeight(400),

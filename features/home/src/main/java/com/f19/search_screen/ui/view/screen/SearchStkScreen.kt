@@ -29,6 +29,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -68,12 +69,12 @@ fun SearchStkScreen(
                         Row {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_search_history),
-                                contentDescription = "Search",
+                                contentDescription = stringResource(com.f19.l10n.R.string.searchStkScreen_contentDescription_search),
                                 tint = Color.Unspecified,
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Tìm kiếm gần đây",
+                                text = stringResource(com.f19.l10n.R.string.searchStkScreen_recentSearch_title),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontFamily = fzPoppins,
@@ -106,7 +107,7 @@ fun SearchStkScreen(
                 else -> {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "VLO",
+                        text = stringResource(com.f19.l10n.R.string.searchStkScreen_vlo_title),
                         style = TextStyle(
                             fontSize = 14.sp,
                             lineHeight = 24.sp,
@@ -134,7 +135,7 @@ fun SearchStkScreen(
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_search_vlo),
-                                contentDescription = "Search",
+                                contentDescription = stringResource(com.f19.l10n.R.string.searchStkScreen_contentDescription_search),
                                 tint = Color.Unspecified,
                             )
 
@@ -143,13 +144,13 @@ fun SearchStkScreen(
                             Text(
                                 text = buildAnnotatedString {
                                     withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                        append("Tìm kiếm ")
+                                        append(stringResource(com.f19.l10n.R.string.searchStkScreen_searchVlo_prefix))
                                     }
                                     withStyle(style = SpanStyle(fontWeight = FontWeight(500))) {
                                         append("\"${state.searchQuery}\"")
                                     }
                                     withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                        append(" trên VLO")
+                                        append(stringResource(com.f19.l10n.R.string.searchStkScreen_searchVlo_suffix))
                                     }
                                 },
                                 style = TextStyle(
@@ -203,7 +204,7 @@ fun StkCardHistory(onDetail: (SearchDetailInfo?) -> Unit, bankAccount: SearchHis
                         .data(bankAccount.getBankAccountMetadata()?.data?.bank_image_url)
                         .crossfade(true)
                         .build(),
-                    contentDescription = "Ngân hàng",
+                    contentDescription = stringResource(com.f19.l10n.R.string.searchStkScreen_contentDescription_bank),
                     modifier = Modifier
                         .size(48.dp)
                         .clip(CircleShape),

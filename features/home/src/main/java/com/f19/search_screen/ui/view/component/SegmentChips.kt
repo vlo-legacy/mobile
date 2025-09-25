@@ -18,6 +18,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.res.stringResource
 import com.f19.search_screen.ui.state.Seg
 import fzPoppins
 
@@ -28,16 +29,25 @@ fun SegmentChips(
     modifier: Modifier = Modifier,
     showTaxSearchOptions: Boolean = true,
 ) {
-    val segments = remember(showTaxSearchOptions) {
+    // Lấy string resources bên ngoài remember
+    val allText = stringResource(com.f19.l10n.R.string.segmentChips_all)
+    val phoneNumberText = stringResource(com.f19.l10n.R.string.segmentChips_phoneNumber)
+    val smsText = stringResource(com.f19.l10n.R.string.segmentChips_sms)
+    val hotlineText = stringResource(com.f19.l10n.R.string.segmentChips_hotline)
+    val bankAccountText = stringResource(com.f19.l10n.R.string.segmentChips_bankAccount)
+    val personalTaxIdText = stringResource(com.f19.l10n.R.string.segmentChips_personalTaxId)
+    val businessTaxIdText = stringResource(com.f19.l10n.R.string.segmentChips_businessTaxId)
+
+    val segments = remember(showTaxSearchOptions, allText, phoneNumberText, smsText, hotlineText, bankAccountText, personalTaxIdText, businessTaxIdText) {
         buildList {
-            add(Seg.ALL to "Tất cả")
-            add(Seg.PHONE_NUMBER to "Số điện thoại")
-            add(Seg.SMS to "Tin nhắn SMS")
-            add(Seg.HOTLINE to "Hotline")
-            add(Seg.STK to "STK")
+            add(Seg.ALL to allText)
+            add(Seg.PHONE_NUMBER to phoneNumberText)
+            add(Seg.SMS to smsText)
+            add(Seg.HOTLINE to hotlineText)
+            add(Seg.STK to bankAccountText)
             if (showTaxSearchOptions) {
-                add(Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER to "MST Cá Nhân")
-                add(Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER to "MST C.Ty")
+                add(Seg.PERSONAL_TAX_IDENTIFICATION_NUMBER to personalTaxIdText)
+                add(Seg.BUSINESS_TAX_IDENTIFICATION_NUMBER to businessTaxIdText)
             }
         }
     }

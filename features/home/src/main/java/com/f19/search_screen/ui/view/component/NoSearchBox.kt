@@ -39,7 +39,7 @@ fun NoSearchBox(
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
-            text = "Không có tìm kiếm nào gần đây",
+            text = stringResource(com.f19.l10n.R.string.noSearchBox_emptyState_title),
             style = TextStyle(
                 fontSize = 18.75.sp,
                 fontFamily = fzPoppins,
@@ -51,7 +51,7 @@ fun NoSearchBox(
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "Bắt đầu trải nghiệm tìm kiếm trên VLO",
+            text = stringResource(com.f19.l10n.R.string.noSearchBox_emptyState_subtitle),
             style = TextStyle(
                 fontSize = 14.sp,
                 fontFamily = fzPoppins,

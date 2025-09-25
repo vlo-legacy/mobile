@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -86,7 +87,7 @@ fun SetDefaultSim(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = if (fromCall) "Chọn sim để gọi $phoneNumber" else "Chọn sim mặc định",
+                    text = if (fromCall) stringResource(com.f19.l10n.R.string.setDefaultSimDialog_title_call, phoneNumber) else stringResource(com.f19.l10n.R.string.setDefaultSimDialog_title_default),
                     style = TextStyle(
                         fontSize = 28.sp,
                         lineHeight = 36.sp,
@@ -149,14 +150,14 @@ fun SetDefaultSim(
 
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = "Đặt làm mặc định",
+                                        text = stringResource(com.f19.l10n.R.string.setDefaultSimDialog_setAsDefault),
                                         style = MaterialTheme.typography.bodyMedium.copy(
                                             fontWeight = FontWeight.Medium
                                         ),
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        text = "Sử dụng SIM này cho các cuộc gọi tiếp theo",
+                                        text = stringResource(com.f19.l10n.R.string.setDefaultSimDialog_setAsDefaultDescription),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -182,7 +183,7 @@ fun SetDefaultSim(
                                 modifier = Modifier
                             ) {
                                 Text(
-                                    text = "Hủy",
+                                    text = stringResource(com.f19.l10n.R.string.setDefaultSimDialog_cancel),
                                     color = Color.Black
                                 )
                             }
@@ -204,7 +205,7 @@ fun SetDefaultSim(
                             modifier = Modifier
                         ) {
                             Text(
-                                text = if (fromCall) "Gọi" else "Chọn",
+                                text = if (fromCall) stringResource(com.f19.l10n.R.string.setDefaultSimDialog_call) else stringResource(com.f19.l10n.R.string.setDefaultSimDialog_choose),
                                 color =if (fromCall) Color.White else Color.Black
                             )
                         }
@@ -242,7 +243,7 @@ internal fun SimRadioOptionItem(
             Spacer(modifier = Modifier.width(16.dp))
 
             Text(
-                text = "SIM ${simInfo.id + 1}",
+                text = stringResource(com.f19.l10n.R.string.setDefaultSimDialog_sim, simInfo.id + 1),
                 style = TextStyle(
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
@@ -270,7 +271,7 @@ internal fun SimRadioOptionItem(
                 text = if (simInfo.phoneNumber.isNotBlank()) {
                     simInfo.phoneNumber.toNationalPhoneNumber()
                 } else {
-                    "Không xác định"
+                    stringResource(com.f19.l10n.R.string.setDefaultSimDialog_unknown)
                 },
                 style = TextStyle(
                     fontSize = 16.sp,
@@ -326,7 +327,7 @@ internal fun NoSimOptionItem(
         Spacer(modifier = Modifier.width(12.dp))
 
         Text(
-            text = "Không chọn sim nào",
+            text = stringResource(com.f19.l10n.R.string.setDefaultSimDialog_noSimSelected),
             style = TextStyle(
                 fontSize = 16.sp,
                 lineHeight = 22.sp,

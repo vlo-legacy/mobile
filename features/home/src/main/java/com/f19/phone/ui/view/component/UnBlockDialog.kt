@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,7 +35,7 @@ fun UnBlockDialog(
         tonalElevation = 8.dp,
         title = {
             Text(
-                text = "Xóa \"$title\"",
+                text = stringResource(com.f19.l10n.R.string.unblockDialog_title, title),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = fzPoppins,
@@ -54,7 +55,7 @@ fun UnBlockDialog(
                 shape = RoundedCornerShape(100.dp)
             ) {
                 Text(
-                    "Đồng ý", style = TextStyle(
+                    stringResource(com.f19.l10n.R.string.unblockDialog_confirm), style = TextStyle(
                         fontSize = 12.sp,
                         fontFamily = fzPoppins,
                         fontWeight = FontWeight(500),
@@ -76,7 +77,7 @@ fun UnBlockDialog(
                 )
             ) {
                 Text(
-                    "Từ chối",
+                    stringResource(com.f19.l10n.R.string.unblockDialog_reject),
                     style = TextStyle(
                         fontSize = 12.sp,
                         fontFamily = fzPoppins,

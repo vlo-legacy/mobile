@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -55,6 +56,10 @@ fun SearchHotlineDetailScreen(
 
     val uiState by viewModel.state.collectAsState()
 
+    // Lưu các string resources để tránh lỗi @Composable trong callback
+    val shareHotlineBody = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_shareHotlineBody, hotlineInfo?.number ?: "", hotlineInfo?.name ?: "")
+    val shareHotlineTitle = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_shareHotlineTitle)
+
     if (uiState.showCallUiHandle) {
         CallUiHandle(
             phoneNumber = hotlineInfo?.number ?: "",
@@ -65,7 +70,7 @@ fun SearchHotlineDetailScreen(
     Scaffold(
         topBar = {
             TopBarCustom(
-                title = "Chi tiết Hotline",
+                title = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_title),
                 titleStyle = TextStyle(
                     fontSize = 18.sp,
                     fontFamily = fzPoppins,
@@ -75,7 +80,7 @@ fun SearchHotlineDetailScreen(
                 ),
                 iconColor = Color.Black,
                 iconPainter = painterResource(id = R.drawable.ic_back),
-                iconContentDescription = "Quay lại",
+                iconContentDescription = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_back),
                 onIconClick = { navController.navigateUp() }
             )
         }
@@ -111,12 +116,12 @@ fun SearchHotlineDetailScreen(
             Spacer(modifier = Modifier.size(24.dp))
             InfoListCard(
                 items = listOf(
-                    InfoListItem("Số hotline", hotlineInfo?.number ?: "..."),
-                    InfoListItem("Tên hotline", hotlineInfo?.name ?: "..."),
-                    InfoListItem("Phân loại", hotlineInfo?.classification ?: "..."),
-                    InfoListItem("Loại điện thoại", hotlineInfo?.phone_type ?: "..."),
-                    InfoListItem("Loại", hotlineInfo?.type ?: "..."),
-                    InfoListItem("Điểm spam", hotlineInfo?.spam_score?.toString() ?: "...")
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_hotlineNumber), hotlineInfo?.number ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_hotlineName), hotlineInfo?.name ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_classification), hotlineInfo?.classification ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_phoneType), hotlineInfo?.phone_type ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_type), hotlineInfo?.type ?: "..."),
+                    InfoListItem(stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_spamScore), hotlineInfo?.spam_score?.toString() ?: "...")
                 ),
                 titleTextStyle = TextStyle(
                     fontSize = 12.sp,
@@ -139,8 +144,8 @@ fun SearchHotlineDetailScreen(
             InfoListCard(
                 items = listOf(
                     InfoListItem(
-                        title = "Báo cáo",
-                        value = "0 lượt báo cáo",
+                        title = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_report),
+                        value = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_reportCount, 0),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
                         onClick = { /* xử lý click */ }
                     )
@@ -167,13 +172,13 @@ fun SearchHotlineDetailScreen(
             InfoListCard(
                 items = listOf(
                     InfoListItem(
-                        title = "Gọi hotline",
+                        title = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_callHotline),
                         leadingIcon = painterResource(id = R.drawable.ic_call),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
                         onClick = viewModel::callHandle
                     ),
                     InfoListItem(
-                        title = "Tìm kiếm trên web",
+                        title = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_searchOnWeb),
                         leadingIcon = painterResource(id = R.drawable.ic_web_search),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
                         onClick = {
@@ -181,13 +186,13 @@ fun SearchHotlineDetailScreen(
                         }
                     ),
                     InfoListItem(
-                        title = "Chia sẻ số hotline",
+                        title = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_shareHotline),
                         leadingIcon = painterResource(id = R.drawable.ic_share),
                         trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
                         onClick = {
                             context.shareNativeModel(
-                                body = "Số hotline: ${hotlineInfo?.number} - tên: ${hotlineInfo?.name}",
-                                title = "Chia sẻ số hotline"
+                                body = shareHotlineBody,
+                                title = shareHotlineTitle
                             )
                         }
                     )

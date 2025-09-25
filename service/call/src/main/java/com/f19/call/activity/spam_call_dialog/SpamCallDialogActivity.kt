@@ -45,6 +45,7 @@ import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.SIMInfo
 import com.f19.resource.R
+import com.f19.l10n.R as L10nR
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
@@ -106,7 +107,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
     private var callEndTime: Long = 0L
     private var callType: Int = 0
 
-    private var type: String = "Không biết"
+    private var type: String = getString(L10nR.string.postCallDialog_unknown)
     private val handler = Handler(Looper.getMainLooper())
     private val updateTimeRunnable = object : Runnable {
         override fun run() {
@@ -164,7 +165,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
             binding.tvCallerName.setTextColor(Color.WHITE)
         } else {
             // Nếu không có trong danh bạ, hiển thị thông tin mặc định
-            binding.tvCallerName.text = spamResult?.blockContact?.name ?:spamResult?.blockContact?.phone?: "Số lạ"
+            binding.tvCallerName.text = spamResult?.blockContact?.name ?:spamResult?.blockContact?.phone?: getString(L10nR.string.postCallDialog_strangeNumber)
             binding.tvCallerName.setTextColor(Color.WHITE)
 
         }
@@ -173,7 +174,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
         updateCallTimeText()
         startTimeUpdate()
 
-        binding.tvCountry.text = countryName ?: "Không xác định"
+        binding.tvCountry.text = countryName ?: getString(L10nR.string.postCallDialog_unknown)
         binding.tvPhoneNumber.text = "${spamResult?.blockContact?.phone?:""}"
         binding.btnClose.setOnClickListener {
             finish()
@@ -208,7 +209,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
                     finish() // Đóng dialog nếu cần
                 }else{
                     showToast(
-                        message = "Vui lòng đăng nhập để sử dụng tính năng"
+                        message = getString(L10nR.string.postCallDialog_pleaseLogin)
                     )
                 }
             }
@@ -331,13 +332,13 @@ class SpamCallDialogActivity : AppCompatActivity(){
     }
 
     fun Int.toCallTypeText(): String = when (this) {
-        CallLog.Calls.INCOMING_TYPE -> "Cuộc gọi đến"
-        CallLog.Calls.OUTGOING_TYPE -> "Cuộc gọi đi"
-        CallLog.Calls.MISSED_TYPE   -> "Cuộc gọi nhỡ"
-        CallLog.Calls.REJECTED_TYPE -> "Bị từ chối"
-        CallLog.Calls.BLOCKED_TYPE  -> "Bị chặn"
-        CallLog.Calls.VOICEMAIL_TYPE -> "Thư thoại"
-        else -> "Unknown"
+        CallLog.Calls.INCOMING_TYPE -> getString(L10nR.string.postCallDialog_incomingCall)
+        CallLog.Calls.OUTGOING_TYPE -> getString(L10nR.string.postCallDialog_outgoingCall)
+        CallLog.Calls.MISSED_TYPE   -> getString(L10nR.string.postCallDialog_missedCall)
+        CallLog.Calls.REJECTED_TYPE -> getString(L10nR.string.postCallDialog_rejectedCall)
+        CallLog.Calls.BLOCKED_TYPE  -> getString(L10nR.string.postCallDialog_blockedCall)
+        CallLog.Calls.VOICEMAIL_TYPE -> getString(L10nR.string.postCallDialog_voicemail)
+        else -> getString(L10nR.string.postCallDialog_unknown)
     }
 
     /**
@@ -348,18 +349,18 @@ class SpamCallDialogActivity : AppCompatActivity(){
         val timeDiff = currentTime - callEndTime
 
         val timeText = when {
-            timeDiff < 60000 -> "vừa xong" // Dưới 1 phút
+            timeDiff < 60000 -> getString(L10nR.string.postCallDialog_justFinished) // Dưới 1 phút
             timeDiff < 3600000 -> {
                 val minutes = (timeDiff / 60000).toInt()
-                "$minutes phút"
+                getString(L10nR.string.postCallDialog_minutesAgo, minutes)
             }
             timeDiff < 86400000 -> {
                 val hours = (timeDiff / 3600000).toInt()
-                "$hours giờ"
+                getString(L10nR.string.postCallDialog_hoursAgo, hours)
             }
             else -> {
                 val days = (timeDiff / 86400000).toInt()
-                "$days ngày"
+                getString(L10nR.string.postCallDialog_daysAgo, days)
             }
         }
 
@@ -474,7 +475,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
                 }
             }else{
                 showToast(
-                    message = "Vui lòng đăng nhập để sử dụng tính năng"
+                    message = getString(L10nR.string.postCallDialog_pleaseLogin)
                 )
             }
         }
@@ -496,7 +497,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
                 finish()
             }else{
                 showToast(
-                    message = "Vui lòng đăng nhập để sử dụng tính năng"
+                    message = getString(L10nR.string.postCallDialog_pleaseLogin)
                 )
             }
         }
@@ -540,9 +541,9 @@ class SpamCallDialogActivity : AppCompatActivity(){
      */
     private fun updateBlockButtonUI() {
         if (isPhoneNumberBlocked) {
-            binding.blockLabel.text = "Bỏ chặn"
+            binding.blockLabel.text = getString(L10nR.string.postCallDialog_unblock)
         } else {
-            binding.blockLabel.text = "Chặn"
+            binding.blockLabel.text = getString(L10nR.string.postCallDialog_block)
         }
     }
 
@@ -561,7 +562,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
                 }
             }else{
                 showToast(
-                    message = "Vui lòng đăng nhập để sử dụng tính năng"
+                    message = getString(L10nR.string.postCallDialog_pleaseLogin)
                 )
             }
         }
@@ -603,7 +604,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
     private fun showBlockSuccessMessage(phoneNumber: String) {
         try {
             val titleView = TextView(this).apply {
-                text = "Thành công"
+                text = getString(L10nR.string.postCallDialog_success)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -613,7 +614,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
             }
 
             val messageView = TextView(this).apply {
-                text = "Đã chặn số $phoneNumber"
+                text = getString(L10nR.string.postCallDialog_blockedNumber, phoneNumber)
                 setPadding(48, 24, 48, 32)
                 setTextColor(Color.BLACK)
                 textSize = 16f
@@ -625,7 +626,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
             val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("OK", null)
+                .setPositiveButton(getString(L10nR.string.postCallDialog_ok), null)
                 .create()
 
             // Nền trắng cho dialog
@@ -654,7 +655,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
     private fun showBlockErrorMessage(errorMessage: String) {
         try {
             val titleView = TextView(this).apply {
-                text = "Lỗi"
+                text = getString(L10nR.string.postCallDialog_error)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -676,7 +677,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
             val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("OK", null)
+                .setPositiveButton(getString(L10nR.string.postCallDialog_ok), null)
                 .create()
 
             // Nền trắng cho dialog
@@ -797,7 +798,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
 
         try {
             val titleView = TextView(this).apply {
-                text = "Chọn SIM để gọi"
+                text = getString(L10nR.string.postCallDialog_selectSimToCall)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -820,7 +821,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
                     CallUtils.callContactWithSelectedSim(this, phoneNumber, selectedSim)
                     finish()
                 }
-                .setNegativeButton("Hủy") { dialog, _ ->
+                .setNegativeButton(getString(L10nR.string.postCallDialog_cancel)) { dialog, _ ->
                     android.util.Log.d("PostCallDialog", "SIM selection cancelled")
                     dialog.dismiss()
                     finish()
@@ -861,7 +862,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
 
         try {
             val titleView = TextView(this).apply {
-                text = "Chặn số"
+                text = getString(L10nR.string.postCallDialog_blockNumber)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -871,7 +872,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
             }
 
             val messageView = TextView(this).apply {
-                text = "Bạn có chắc chắn muốn chặn số $phoneNumber?"
+                text = getString(L10nR.string.postCallDialog_confirmBlockNumber, phoneNumber)
                 setPadding(48, 24, 48, 32)
                 setTextColor(Color.BLACK)
                 textSize = 16f
@@ -883,11 +884,11 @@ class SpamCallDialogActivity : AppCompatActivity(){
             val builder = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("Chặn") { _, _ ->
+                .setPositiveButton(getString(L10nR.string.postCallDialog_block)) { _, _ ->
                     android.util.Log.d("PostCallDialog", "Block confirmed for $phoneNumber")
                     blockPhoneNumber(phoneNumber)
                 }
-                .setNegativeButton("Hủy") { dialog, _ ->
+                .setNegativeButton(getString(L10nR.string.postCallDialog_cancel)) { dialog, _ ->
                     android.util.Log.d("PostCallDialog", "Block cancelled")
                     dialog.dismiss()
                     finish()
@@ -937,7 +938,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
 
         try {
             val titleView = TextView(this).apply {
-                text = "Bỏ chặn"
+                text = getString(L10nR.string.postCallDialog_unblockNumber)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -947,7 +948,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
             }
 
             val messageView = TextView(this).apply {
-                text = "Bạn có chắc chắn muốn bỏ chặn số $phoneNumber?"
+                text = getString(L10nR.string.postCallDialog_confirmUnblockNumber, phoneNumber)
                 setPadding(48, 24, 48, 32)
                 setTextColor(Color.BLACK)
                 textSize = 16f
@@ -959,11 +960,11 @@ class SpamCallDialogActivity : AppCompatActivity(){
             val builder = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("Bỏ chặn") { _, _ ->
+                .setPositiveButton(getString(L10nR.string.postCallDialog_unblock)) { _, _ ->
                     android.util.Log.d("PostCallDialog", "Unblock confirmed for $phoneNumber")
                     unblockPhoneNumber(phoneNumber)
                 }
-                .setNegativeButton("Hủy") { dialog, _ ->
+                .setNegativeButton(getString(L10nR.string.postCallDialog_cancel)) { dialog, _ ->
                     android.util.Log.d("PostCallDialog", "Unblock cancelled")
                     dialog.dismiss()
                     finish()
@@ -1037,7 +1038,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
     private fun showUnblockSuccessMessage(phoneNumber: String) {
         try {
             val titleView = TextView(this).apply {
-                text = "Thành công"
+                text = getString(L10nR.string.postCallDialog_success)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -1047,7 +1048,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
             }
 
             val messageView = TextView(this).apply {
-                text = "Đã bỏ chặn số $phoneNumber"
+                text = getString(L10nR.string.postCallDialog_unblockedNumber, phoneNumber)
                 setPadding(48, 24, 48, 32)
                 setTextColor(Color.BLACK)
                 textSize = 16f
@@ -1059,7 +1060,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
             val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("OK", null)
+                .setPositiveButton(getString(L10nR.string.postCallDialog_ok), null)
                 .create()
 
             // Nền trắng cho dialog
@@ -1088,7 +1089,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
     private fun showUnblockErrorMessage(errorMessage: String) {
         try {
             val titleView = TextView(this).apply {
-                text = "Lỗi"
+                text = getString(L10nR.string.postCallDialog_error)
                 setPadding(48, 32, 48, 24)
                 setTextColor(Color.BLACK)
                 textSize = 20f
@@ -1110,7 +1111,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
             val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
                 .setCustomTitle(titleView)
                 .setView(messageView)
-                .setPositiveButton("OK", null)
+                .setPositiveButton(getString(L10nR.string.postCallDialog_ok), null)
                 .create()
 
             // Nền trắng cho dialog

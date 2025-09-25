@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -66,12 +67,12 @@ fun SearchTaxIdentificationNumberScreen(
                         Row {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_search_history),
-                                contentDescription = "Search",
+                                contentDescription = stringResource(com.f19.l10n.R.string.searchTaxIdentificationNumberScreen_contentDescription_search),
                                 tint = Color.Unspecified,
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Tìm kiếm gần đây",
+                                text = stringResource(com.f19.l10n.R.string.searchTaxIdentificationNumberScreen_recentSearch_title),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontFamily = fzPoppins,
@@ -105,7 +106,7 @@ fun SearchTaxIdentificationNumberScreen(
                 else -> {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "VLO",
+                        text = stringResource(com.f19.l10n.R.string.searchTaxIdentificationNumberScreen_vlo_title),
                         style = TextStyle(
                             fontSize = 14.sp,
                             lineHeight = 24.sp,
@@ -133,7 +134,7 @@ fun SearchTaxIdentificationNumberScreen(
                         ) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_search_vlo),
-                                contentDescription = "Search",
+                                contentDescription = stringResource(com.f19.l10n.R.string.searchTaxIdentificationNumberScreen_contentDescription_search),
                                 tint = Color.Unspecified,
                             )
 
@@ -142,13 +143,13 @@ fun SearchTaxIdentificationNumberScreen(
                             Text(
                                 text = buildAnnotatedString {
                                     withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                        append("Tìm kiếm ")
+                                        append(stringResource(com.f19.l10n.R.string.searchTaxIdentificationNumberScreen_searchVlo_prefix))
                                     }
                                     withStyle(style = SpanStyle(fontWeight = FontWeight(500))) {
                                         append("\"${state.searchQuery}\"")
                                     }
                                     withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                        append(" trên VLO")
+                                        append(stringResource(com.f19.l10n.R.string.searchTaxIdentificationNumberScreen_searchVlo_suffix))
                                     }
                                 },
                                 style = TextStyle(
@@ -205,7 +206,7 @@ fun SearchBusinessTaxCodeHistoryCard(searchPersonalTaxCodeHistory: SearchHistory
                 if (searchPersonalTaxCodeHistory.avatar != null) {
                     AsyncImage(
                         model = searchPersonalTaxCodeHistory.avatar,
-                        contentDescription = "Avatar",
+                        contentDescription = stringResource(com.f19.l10n.R.string.searchTaxIdentificationNumberScreen_contentDescription_avatar),
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape),

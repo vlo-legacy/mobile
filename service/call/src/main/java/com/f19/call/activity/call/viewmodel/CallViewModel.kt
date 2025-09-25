@@ -136,12 +136,14 @@ class CallViewModel @Inject constructor(
             when (state.value.callState) {
                 CallState.RINGING -> R.drawable.outgoing_call_spam_background
                 CallState.ACTIVE -> R.drawable.outgoing_call_spam_background
+                CallState.HOLDING -> R.drawable.outgoing_call_spam_background
                 else -> R.drawable.vlo_call_lock_spam_back_ground
             }
         } else {
             when (state.value.callState) {
                 CallState.RINGING -> R.drawable.outgoing_call_background
                 CallState.ACTIVE -> R.drawable.outgoing_call_background
+                CallState.HOLDING -> R.drawable.outgoing_call_background
                 else -> R.drawable.vlo_call_lock_back_ground
             }
         }
@@ -154,6 +156,7 @@ class CallViewModel @Inject constructor(
             Call.STATE_ACTIVE -> CallState.ACTIVE
             Call.STATE_DISCONNECTED -> CallState.DISCONNECTED
             Call.STATE_CONNECTING, Call.STATE_DIALING -> CallState.CONNECTING
+            Call.STATE_HOLDING -> CallState.HOLDING
             else -> {
                 CallState.CONNECTING
             }
@@ -186,9 +189,9 @@ class CallViewModel @Inject constructor(
             }
 
             if (route == AudioRoute.SPEAKER) {
-                onDisableProximity
+                onDisableProximity?.invoke()
             } else {
-                onEnableProximity
+                onEnableProximity?.invoke()
             }
         }
     }
@@ -266,7 +269,7 @@ class CallViewModel @Inject constructor(
     fun declineCall() = CallManager.reject()
     fun endCall() {
         CallManager.reject()
-        onDisableProximity
+        onDisableProximity?.invoke()
     }
 
     fun toggleMicrophone() {

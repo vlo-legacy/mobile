@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.f19.resource.R
 
@@ -51,7 +52,7 @@ fun ContextualActionBar(
                 modifier = Modifier.size(12.dp).clickable(onClick = onClose)
             )
             Text(
-                text = "$selectedCount mục",
+                text = stringResource(com.f19.l10n.R.string.contextualActionBar_selectedItems, selectedCount),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(start = 33.dp)
             )

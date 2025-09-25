@@ -4,7 +4,7 @@ import com.f19.call.model.CallContact
 import com.f19.call.model.SpamResult
 import com.f19.model.SIMInfo
 
-enum class CallState { RINGING, CONNECTING, ACTIVE, DISCONNECTED }
+enum class CallState { RINGING, CONNECTING, ACTIVE, HOLDING, DISCONNECTED }
 
 data class CallUiState(
     val callState: CallState = CallState.CONNECTING,

@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -89,7 +90,7 @@ fun CallScreen(
 
     // Kiểm tra xem có đang ở PiP mode không
     val isInPiPMode = state.isInPictureInPictureMode
-
+    val loginMessage = stringResource(com.f19.l10n.R.string.callScreen_pleaseLogin)
 
 
     SideEffect {
@@ -188,7 +189,7 @@ fun CallScreen(
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
-                        text = if (state.callState == CallState.ACTIVE) state.callDuration.getFormattedDuration() else state.callState.getDisplayText(),
+                        text = if (state.callState == CallState.ACTIVE || state.callState == CallState.HOLDING) state.callDuration.getFormattedDuration() else state.callState.getDisplayText(context),
                         style = TextStyle(
                             fontSize = 14.sp,
                             fontFamily = fzPoppins,
@@ -199,7 +200,7 @@ fun CallScreen(
                     )
                     Spacer(modifier = Modifier.height(40.dp))
                     GradientButton(
-                        text = "Xem hồ sơ",
+                        text = stringResource(com.f19.l10n.R.string.callScreen_viewProfile),
                         gradient = Brush.horizontalGradient(
                             listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))
                         ),
@@ -211,7 +212,7 @@ fun CallScreen(
                             } else {
                                 Toast.makeText(
                                     context,
-                                    "Vui lòng đăng nhập để sử dụng tính năng",
+                                    loginMessage,
                                     Toast.LENGTH_SHORT
                                 ).show()
                             }
@@ -239,7 +240,7 @@ fun CallScreen(
                         )
                         Spacer(modifier = Modifier.height(38.dp))
                     }
-                    if (state.callState == CallState.ACTIVE || state.callState == CallState.CONNECTING || state.callState == CallState.RINGING) {
+                    if (state.callState == CallState.ACTIVE || state.callState == CallState.CONNECTING || state.callState == CallState.RINGING || state.callState == CallState.HOLDING) {
                         Spacer(modifier = Modifier.height(53.dp))
                         Spacer(modifier = Modifier.height(38.dp))
                         CallActionsBar(
@@ -446,7 +447,7 @@ fun AvatarWithRipple(
             if (spamResult?.blockContact?.userId != null) {
                 Image(
                     painter = painterResource(id = R.drawable.ic_logo_small),
-                    contentDescription = "Verified",
+                    contentDescription = stringResource(com.f19.l10n.R.string.callScreen_contentDescription_verified),
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .size(32.dp)
@@ -494,7 +495,7 @@ private fun AvatarContent(
 private fun ContactPhoto(photoUri: String) {
     AsyncImage(
         model = photoUri,
-        contentDescription = "Contact Photo",
+        contentDescription = stringResource(com.f19.l10n.R.string.callScreen_contentDescription_contactPhoto),
         contentScale = ContentScale.Crop,
         placeholder = painterResource(R.drawable.user_default),
         error = painterResource(R.drawable.user_default),
@@ -530,7 +531,7 @@ private fun ContactInitials(name: String) {
 private fun SpamCallImage() {
     Image(
         painter = painterResource(R.drawable.ava_spam_call),
-        contentDescription = "Spam Call",
+        contentDescription = stringResource(com.f19.l10n.R.string.callScreen_contentDescription_spamCall),
         modifier = Modifier.fillMaxSize()
     )
 }
@@ -539,14 +540,21 @@ private fun SpamCallImage() {
 @Composable
 fun PiPCallScreen(state: CallUiState) {
     // UI đơn giản cho PiP mode - chỉ hiển thị thông tin cơ bản
+    // Background thay đổi theo trạng thái spam
+    val backgroundGradient = if (state.isSpamPhone) {
+        Brush.verticalGradient(
+            listOf(Color(0xFFE23744), Color(0xFF8B1538)) // Đỏ cho cuộc gọi khả nghi
+        )
+    } else {
+        Brush.verticalGradient(
+            listOf(Color(0xFF24A85D), Color(0xFF144621)) // Xanh cho cuộc gọi bình thường
+        )
+    }
+    
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(Color(0xFF24A85D), Color(0xFF144621))
-                )
-            ),
+            .background(backgroundGradient),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -573,10 +581,9 @@ fun PiPCallScreen(state: CallUiState) {
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-
-            // Tên người gọi
             Text(
-                text = state.contact?.name ?: "Unknown",
+                text = if (state.isInContacts) state.contact?.name
+                    ?: "" else state.spamResult?.blockContact?.name ?: state.contact?.name?:"",
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -588,13 +595,16 @@ fun PiPCallScreen(state: CallUiState) {
             )
 
             // Trạng thái cuộc gọi
+            val statusText = when (state.callState) {
+                CallState.RINGING -> if (state.isSpamPhone) stringResource(com.f19.l10n.R.string.callScreen_pip_suspiciousCall) else stringResource(com.f19.l10n.R.string.callScreen_pip_incomingCall)
+                CallState.ACTIVE -> stringResource(com.f19.l10n.R.string.callScreen_pip_callInProgress, state.callDuration.getFormattedDuration())
+                CallState.CONNECTING -> if (state.isSpamPhone) stringResource(com.f19.l10n.R.string.callScreen_pip_connectingSuspicious) else stringResource(com.f19.l10n.R.string.callScreen_pip_connecting)
+                CallState.HOLDING -> stringResource(com.f19.l10n.R.string.callScreen_pip_callOnHold, state.callDuration.getFormattedDuration())
+                CallState.DISCONNECTED -> if (state.isSpamPhone) stringResource(com.f19.l10n.R.string.callScreen_pip_suspiciousCallEnded) else stringResource(com.f19.l10n.R.string.callScreen_pip_callEnded)
+            }
+            
             Text(
-                text = when (state.callState) {
-                    CallState.RINGING -> "Incoming call..."
-                    CallState.ACTIVE -> "Call in progress ${state.callDuration.getFormattedDuration()}"
-                    CallState.CONNECTING -> "Connecting..."
-                    CallState.DISCONNECTED -> "Call ended"
-                },
+                text = statusText,
                 style = TextStyle(
                     fontSize = 12.sp,
                     color = Color.White.copy(alpha = 0.8f),

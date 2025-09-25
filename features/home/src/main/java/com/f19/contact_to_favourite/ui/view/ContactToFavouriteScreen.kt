@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -89,7 +90,7 @@ fun ContactToFavouriteScreen(
         }
     }
 
-    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+    LoadingOverlay(isLoading = state.isLoading, title = stringResource(com.f19.l10n.R.string.contactToFavouriteScreen_loading)) {
         Scaffold(
 
         ) { padding ->
@@ -216,7 +217,7 @@ fun TopBar(
             // Icon quay lại
             Icon(
                 painter = painterResource(id = R.drawable.ic_close),
-                contentDescription = "Back",
+                contentDescription = stringResource(com.f19.l10n.R.string.contactToFavouriteScreen_contentDescription_back),
                 modifier = Modifier
                     .size(16.dp)
                     .clickable { 
@@ -229,7 +230,7 @@ fun TopBar(
 
             // Title
             Text(
-                text = "Lựa chọn liên lạc",
+                text = stringResource(com.f19.l10n.R.string.contactToFavouriteScreen_title),
                 style = TextStyle(
                     fontSize = 18.sp,
                     fontFamily = fzPoppins,
@@ -243,7 +244,7 @@ fun TopBar(
             // Icon search
             Icon(
                 painter = painterResource(id = R.drawable.ic_search_history),
-                contentDescription = "Search",
+                contentDescription = stringResource(com.f19.l10n.R.string.contactToFavouriteScreen_contentDescription_search),
                 modifier = Modifier
                     .size(24.dp)
                     .clickable { 
@@ -259,11 +260,11 @@ fun TopBar(
                 },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 40.dp).border(1.dp, Color.Gray, RoundedCornerShape(8.dp)),
-                placeholder = { Text("Tìm kiếm liên lạc...") },
+                placeholder = { Text(stringResource(com.f19.l10n.R.string.contactToFavouriteScreen_searchPlaceholder)) },
                 leadingIcon = {
                     Icon(
                         painter = painterResource(id = R.drawable.ic_back),
-                        contentDescription = "Close",
+                        contentDescription = stringResource(com.f19.l10n.R.string.contactToFavouriteScreen_contentDescription_close),
                         modifier = Modifier.size(16.dp).clickable {
                             viewModel.onEvent(ContactToFavouriteEvent.OnSearchClose)
                         }
@@ -273,7 +274,7 @@ fun TopBar(
                     if (state.searchText.isNotEmpty()) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_close),
-                            contentDescription = "Clear",
+                            contentDescription = stringResource(com.f19.l10n.R.string.contactToFavouriteScreen_contentDescription_clear),
                             modifier = Modifier.size((16.dp)).clickable {
                                 viewModel.onEvent(ContactToFavouriteEvent.OnSearchClear)
                             }

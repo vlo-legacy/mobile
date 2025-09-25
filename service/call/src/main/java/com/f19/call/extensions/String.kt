@@ -1,9 +1,11 @@
 package com.f19.call.extensions
 
+import android.content.Context
 import android.os.Build
 import android.telephony.PhoneNumberUtils
 import androidx.annotation.RequiresApi
 import com.f19.call.activity.call.state.CallState
+import com.f19.l10n.R
 import com.google.i18n.phonenumbers.NumberParseException
 import com.google.i18n.phonenumbers.PhoneNumberUtil
 import java.text.Normalizer
@@ -420,12 +422,13 @@ operator fun String.times(x: Int): String {
     return stringBuilder.toString()
 }
 
-fun CallState.getDisplayText(): String {
+fun CallState.getDisplayText(context: Context): String {
     return when (this) {
-        CallState.RINGING -> "Đang đổ chuông"
-        CallState.CONNECTING -> "Đang kết nối"
-        CallState.ACTIVE -> "Đang gọi"
-        CallState.DISCONNECTED -> "Đã kết thúc"
+        CallState.RINGING -> context.getString(R.string.callState_ringing)
+        CallState.CONNECTING -> context.getString(R.string.callState_connecting)
+        CallState.ACTIVE -> context.getString(R.string.callState_active)
+        CallState.HOLDING -> context.getString(R.string.callState_holding)
+        CallState.DISCONNECTED -> context.getString(R.string.callState_disconnected)
     }
 }
 
@@ -454,7 +457,7 @@ fun String.isBlockedNumberPattern() = contains("*")
 fun String.getNameLetter() = normalizeString().toCharArray().getOrNull(0)?.toString()?.uppercase(Locale.getDefault()) ?: "A"
 
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-fun formatDayCode(timestamp: Long): String {
+fun formatDayCode(timestamp: Long, context: Context): String {
     val inputDate = LocalDate.ofInstant(
         Instant.ofEpochMilli(timestamp),
         ZoneId.systemDefault()
@@ -464,8 +467,8 @@ fun formatDayCode(timestamp: Long): String {
     val yesterday = today.minusDays(1)
 
     return when (inputDate) {
-        today -> "Hôm nay"
-        yesterday -> "Hôm qua"
+        today -> context.getString(R.string.dateFormat_today)
+        yesterday -> context.getString(R.string.dateFormat_yesterday)
         else -> inputDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -97,7 +98,7 @@ fun CallLogAllScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                            text = "Không có lịch sử cuộc gọi",
+                            text = stringResource(com.f19.l10n.R.string.callLogAllScreen_emptyState),
                             color = Color.Gray.copy(alpha = 0.8f),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Medium
@@ -143,7 +144,7 @@ private fun CallLogHeader(
             IconButton(onClick = onBackClick) {
                 Icon(
                     painter = painterResource(R.drawable.ic_back),
-                    contentDescription = "Back",
+                    contentDescription = stringResource(com.f19.l10n.R.string.callLogAllScreen_contentDescription_back),
                     tint = Color.Black
                 )
             }
@@ -165,7 +166,7 @@ private fun CallLogHeader(
                             .data("${state.contactPhotoUri}")
                             .crossfade(true)
                             .build(),
-                        contentDescription = "Contact Photo",
+                        contentDescription = stringResource(com.f19.l10n.R.string.callLogAllScreen_contentDescription_contactPhoto),
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape),
@@ -199,7 +200,7 @@ private fun CallLogHeader(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "Lịch sử Cuộc gọi",
+                    text = stringResource(com.f19.l10n.R.string.callLogAllScreen_header_callHistory),
                     color = Color.Black.copy(alpha = 0.7f),
                     fontSize = 14.sp
                 )
@@ -210,7 +211,7 @@ private fun CallLogHeader(
                 IconButton(onClick = onMenuClick) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Menu",
+                        contentDescription = stringResource(com.f19.l10n.R.string.callLogAllScreen_contentDescription_menu),
                         tint = Color.Black
                     )
                 }
@@ -221,28 +222,28 @@ private fun CallLogHeader(
                 ) {
                     SearchMenuItem(
                         icon = R.drawable.ic_outgoing_call, // mũi tên lên xanh
-                        text = "Cuộc gọi đi"
+                        text = stringResource(com.f19.l10n.R.string.callLogAllScreen_menu_outgoingCalls)
                     ) {
                         onEvent(CallLogAllScreenEvent.SetUpPageOutgoing)
                     }
 
                     SearchMenuItem(
                         icon = R.drawable.ic_incoming_call, // mũi tên xuống xanh
-                        text = "Cuộc gọi đến"
+                        text = stringResource(com.f19.l10n.R.string.callLogAllScreen_menu_incomingCalls)
                     ) {
                         onEvent(CallLogAllScreenEvent.SetUpPageIncoming)
                     }
 
                     SearchMenuItem(
                         icon = R.drawable.ic_missed_call, // tick đỏ
-                        text = "Cuộc gọi nhỡ"
+                        text = stringResource(com.f19.l10n.R.string.callLogAllScreen_menu_missedCalls)
                     ) {
                         onEvent(CallLogAllScreenEvent.SetUpPageMissed)
                     }
 
                     SearchMenuItem(
                         icon = R.drawable.ic_number_has_been_blocked, // biển cấm
-                        text = "Cuộc gọi bị chặn"
+                        text = stringResource(com.f19.l10n.R.string.callLogAllScreen_menu_blockedCalls)
                     ) {
                         onEvent(CallLogAllScreenEvent.SetUpPageBlocked)
                     }
@@ -264,17 +265,17 @@ private fun FilterButtons(
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FilterButton(
-            text = "Tất cả",
+            text = stringResource(com.f19.l10n.R.string.callLogAllScreen_filter_all),
             isSelected = selectedFilter == CallFilter.ALL,
             onClick = { onFilterChanged(CallFilter.ALL) }
         )
         FilterButton(
-            text = "1 SIM 1",
+            text = stringResource(com.f19.l10n.R.string.callLogAllScreen_filter_sim1),
             isSelected = selectedFilter == CallFilter.SIM1,
             onClick = { onFilterChanged(CallFilter.SIM1) }
         )
         FilterButton(
-            text = "2 SIM 2",
+            text = stringResource(com.f19.l10n.R.string.callLogAllScreen_filter_sim2),
             isSelected = selectedFilter == CallFilter.SIM2,
             onClick = { onFilterChanged(CallFilter.SIM2) }
         )
@@ -358,13 +359,14 @@ private fun CallLogGroupItem(callLogGroup: com.f19.call_log_all.ui.state.CallLog
     }
 }
 
+@Composable
 private fun getCallTypeText(type: CallType, count: Int): String {
     return when (type) {
-        CallType.INCOMING -> "$count Cuộc gọi đến"
-        CallType.OUTGOING -> "$count Cuộc gọi đi"
-        CallType.MISSED -> "$count Cuộc gọi nhỡ"
-        CallType.BLOCKED -> "$count Cuộc gọi bị chặn"
-        CallType.REJECTED -> "$count Cuộc gọi từ chối"
+        CallType.INCOMING -> stringResource(com.f19.l10n.R.string.callLogAllScreen_callType_incoming, count)
+        CallType.OUTGOING -> stringResource(com.f19.l10n.R.string.callLogAllScreen_callType_outgoing, count)
+        CallType.MISSED -> stringResource(com.f19.l10n.R.string.callLogAllScreen_callType_missed, count)
+        CallType.BLOCKED -> stringResource(com.f19.l10n.R.string.callLogAllScreen_callType_blocked, count)
+        CallType.REJECTED -> stringResource(com.f19.l10n.R.string.callLogAllScreen_callType_rejected, count)
     }
 }
 
@@ -419,7 +421,7 @@ private fun CallLogItem(callLog: com.f19.local.model.CallLogEntry) {
                 }
                 Icon(
                     painter = painterResource(id = simIconRes),
-                    contentDescription = "SIM ${callLog.simSlot}",
+                    contentDescription = if (callLog.simSlot == 1) stringResource(com.f19.l10n.R.string.callLogAllScreen_contentDescription_sim1) else stringResource(com.f19.l10n.R.string.callLogAllScreen_contentDescription_sim2),
                     tint = Color.Black.copy(alpha = 0.6f),
                     modifier = Modifier.size(16.dp)
                 )

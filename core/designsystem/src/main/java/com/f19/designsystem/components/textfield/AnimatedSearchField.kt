@@ -36,26 +36,31 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.res.stringResource
 import com.f19.resource.R
 
 @OptIn(ExperimentalAnimationApi::class)
 @Composable
 fun AnimatedSearchField(
     searchQuery: String,
-    placeholders: List<String> = listOf(
-        "Tìm kiếm số điện thoại",
-        "Tìm kiếm mã số thuế",
-        "Tìm kiếm mã số thuế doanh nghiệp",
-        "Tìm kiếm tin nhắn",
-        "Tìm kiếm STK",
-        "Tìm kiếm số Hotline",
-    ),
+    placeholders: List<String> = emptyList(),
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     onMenuAction: (SearchMenuAction) -> Unit = {},
     isSearchAll: Boolean,
     simCount: Int = 0
 ) {
+    // Tạo danh sách placeholders từ string resources
+    val defaultPlaceholders = listOf(
+        stringResource(com.f19.l10n.R.string.animatedSearchField_placeholder_searchPhone),
+        stringResource(com.f19.l10n.R.string.animatedSearchField_placeholder_searchTaxId),
+        stringResource(com.f19.l10n.R.string.animatedSearchField_placeholder_searchBusinessTaxId),
+        stringResource(com.f19.l10n.R.string.animatedSearchField_placeholder_searchMessage),
+        stringResource(com.f19.l10n.R.string.animatedSearchField_placeholder_searchBankAccount),
+        stringResource(com.f19.l10n.R.string.animatedSearchField_placeholder_searchHotline),
+    )
+    val finalPlaceholders = if (placeholders.isEmpty()) defaultPlaceholders else placeholders
+    
     // state để chọn placeholder
     var currentIdx by remember { mutableStateOf(0) }
     var menuExpanded by remember { mutableStateOf(false) }
@@ -64,7 +69,7 @@ fun AnimatedSearchField(
     LaunchedEffect(Unit) {
         while (true) {
             delay(2000)
-            currentIdx = (currentIdx + 1).rem(placeholders.size)
+            currentIdx = (currentIdx + 1).rem(finalPlaceholders.size)
         }
     }
 
@@ -86,7 +91,7 @@ fun AnimatedSearchField(
             placeholder = {
                 // AnimatedContent tự động animate khi targetState thay đổi
                 AnimatedContent(
-                    targetState = placeholders[currentIdx],
+                    targetState = finalPlaceholders[currentIdx],
                     transitionSpec = {
                         // trượt vào từ trên, trượt ra xuống
                         slideInVertically { fullHeight -> -fullHeight } + fadeIn() with
@@ -118,7 +123,7 @@ fun AnimatedSearchField(
                     Box {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_filter_icon),
-                            contentDescription = "Filter",
+                            contentDescription = stringResource(com.f19.l10n.R.string.animatedSearchField_contentDescription_filter),
                             modifier = Modifier
                                 .size(17.dp)
                                 .clickable { menuExpanded = true }
@@ -134,34 +139,34 @@ fun AnimatedSearchField(
                         ) {
                             SearchMenuItem(
                                 icon = R.drawable.ic_outgoing_call, // mũi tên lên xanh
-                                text = "Cuộc gọi đi",
+                                text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_outgoingCalls),
                             ) { onMenuAction(SearchMenuAction.Outgoing); menuExpanded = false }
 
                             SearchMenuItem(
                                 icon = R.drawable.ic_incoming_call, // mũi tên xuống xanh
-                                text = "Cuộc gọi đến"
+                                text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_incomingCalls)
                             ) { onMenuAction(SearchMenuAction.Incoming); menuExpanded = false }
 
                             SearchMenuItem(
                                 icon = R.drawable.ic_missed_call, // tick đỏ
-                                text = "Cuộc gọi nhỡ"
+                                text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_missedCalls)
                             ) { onMenuAction(SearchMenuAction.Missed); menuExpanded = false }
 
                             SearchMenuItem(
                                 icon = R.drawable.ic_number_has_been_blocked, // biển cấm
-                                text = "Cuộc gọi bị chặn"
+                                text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_blockedCalls)
                             ) { onMenuAction(SearchMenuAction.Blocked); menuExpanded = false }
 
                             SearchMenuItem(
                                 icon = R.drawable.ic_delete,  // thùng rác
-                                text = "Xóa tất cả cuộc gọi"
+                                text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_deleteAllCalls)
                             ) { onMenuAction(SearchMenuAction.DeleteAll); menuExpanded = false }
 
                             // Chỉ hiển thị menu "Đặt SIM mặc định" khi có từ 2 SIM trở lên
                             if (simCount >= 2) {
                                 SearchMenuItem(
                                     icon = com.f19.designsystem.R.drawable.ic_sim, // SIM
-                                    text = "Đặt SIM mặc định"
+                                    text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_setDefaultSim)
                                 ) { onMenuAction(SearchMenuAction.DefaultSim); menuExpanded = false }
                             }
                         }

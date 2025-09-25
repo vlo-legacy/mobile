@@ -113,7 +113,7 @@ fun BankAccountDetailScreen(
             IconButton(onClick = onClickBack) {
                 Icon(
                     painter = painterResource(R.drawable.arrow_back),
-                    contentDescription = "Back",
+                    contentDescription = stringResource(com.f19.l10n.R.string.bankAccountDetailScreen_contentDescription_back),
                     tint = Color.Black
                 )
             }
@@ -127,7 +127,7 @@ fun BankAccountDetailScreen(
         ) {
             AsyncImage(
                 model = bankAccountDetailState.value.dataOrNull?.bankImageUrl,
-                contentDescription = "bank logo",
+                contentDescription = stringResource(com.f19.l10n.R.string.bankAccountDetailScreen_contentDescription_bankLogo),
                 modifier = Modifier
                     .size(96.dp)
                     .clip(CircleShape),
@@ -162,7 +162,7 @@ fun BankAccountDetailScreen(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_caution),
-                            contentDescription = "caution",
+                            contentDescription = stringResource(com.f19.l10n.R.string.bankAccountDetailScreen_contentDescription_caution),
                             tint = Color.Unspecified,
                         )
 
@@ -192,7 +192,7 @@ fun BankAccountDetailScreen(
                     ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_report),
-                            contentDescription = "report",
+                            contentDescription = stringResource(com.f19.l10n.R.string.bankAccountDetailScreen_contentDescription_report),
                             tint = Color.Unspecified,
                         )
                     }
@@ -326,7 +326,7 @@ fun BankAccountDetailScreen(
 
                             Icon(
                                 painter = painterResource(R.drawable.ic_arrow_right),
-                                contentDescription = "chevron right",
+                                contentDescription = stringResource(com.f19.l10n.R.string.bankAccountDetailScreen_contentDescription_chevronRight),
                                 tint = Color.Unspecified
                             )
                         }
@@ -417,7 +417,7 @@ private fun UtilItem(
     ) {
         Icon(
             painter = painterResource(id = iconLeft),
-            contentDescription = "Icon",
+            contentDescription = stringResource(com.f19.l10n.R.string.bankAccountDetailScreen_contentDescription_icon),
             modifier = Modifier.size(20.dp),
             tint = Color.Black
         )
@@ -436,7 +436,7 @@ private fun UtilItem(
 
         Icon(
             painter = painterResource(id = R.drawable.ic_arrow_right),
-            contentDescription = "Icon",
+            contentDescription = stringResource(com.f19.l10n.R.string.bankAccountDetailScreen_contentDescription_icon),
             modifier = Modifier.size(14.dp),
             tint = Color.Black
         )

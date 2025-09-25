@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -33,7 +34,7 @@ fun ConfirmBlockDialog(
         tonalElevation = 8.dp,
         title = {
             Text(
-                text = "Xác nhận chặn",
+                text = stringResource(com.f19.l10n.R.string.confirmBlockDialog_title),
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontFamily = fzPoppins,
@@ -45,7 +46,7 @@ fun ConfirmBlockDialog(
         },
         text = {
             Text(
-                text = "Tất cả các liên hệ được chọn sẽ bị chuyển vào danh sách chặn. Bạn vẫn muốn tiếp tục chứ?",
+                text = stringResource(com.f19.l10n.R.string.confirmBlockDialog_message),
                 style = TextStyle(
                     fontSize = 12.sp,
                     fontFamily = fzPoppins,
@@ -64,7 +65,7 @@ fun ConfirmBlockDialog(
                 ),
                 shape = RoundedCornerShape(100.dp)
             ) {
-                Text("Chặn")
+                Text(stringResource(com.f19.l10n.R.string.confirmBlockDialog_confirm))
             }
         },
         dismissButton = {
@@ -77,7 +78,7 @@ fun ConfirmBlockDialog(
                     containerColor = Color(0xFFFFFFFF),
                 )
             ) {
-                Text("Hủy")
+                Text(stringResource(com.f19.l10n.R.string.confirmBlockDialog_cancel))
             }
         }
     )

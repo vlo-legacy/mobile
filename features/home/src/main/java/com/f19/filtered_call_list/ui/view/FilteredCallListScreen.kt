@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.f19.call.extensions.formatDayCode
 import com.f19.call.model.CallLogItem
@@ -93,6 +95,7 @@ fun FilteredCallListScreen(
     viewModel: FilteredCallListViewModel,
     snackbarViewModel: AppSnackbarViewModel,
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -111,11 +114,11 @@ fun FilteredCallListScreen(
     var searchPhoneNumber = state.searchPhoneNumber
 
     val titleTopBar = when (state.page) {
-        "outgoing" -> "Cuộc gọi đi"
-        "incoming" -> "Cuộc gọi đến"
-        "missed" -> "Cuộc gọi bị nhỡ"
-        "blocked" -> "Cuộc gọi bị chặn"
-        else -> "Lịch sử cuộc gọi"
+        "outgoing" -> stringResource(com.f19.l10n.R.string.filteredCallListScreen_title_outgoing)
+        "incoming" -> stringResource(com.f19.l10n.R.string.filteredCallListScreen_title_incoming)
+        "missed" -> stringResource(com.f19.l10n.R.string.filteredCallListScreen_title_missed)
+        "blocked" -> stringResource(com.f19.l10n.R.string.filteredCallListScreen_title_blocked)
+        else -> stringResource(com.f19.l10n.R.string.filteredCallListScreen_title_default)
     }
 
     LaunchedEffect(page) {
@@ -170,7 +173,7 @@ fun FilteredCallListScreen(
             tonalElevation = 8.dp,
             title = {
                 Text(
-                    text = "Xóa cuộc gọi đã chọn",
+                    text = stringResource(com.f19.l10n.R.string.filteredCallListScreen_deleteSelectedDialog_title),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = fzPoppins,
@@ -181,7 +184,7 @@ fun FilteredCallListScreen(
             },
             text = {
                 Text(
-                    text = "Bạn có chắc chắn muốn xóa ${state.selectedItems.size} cuộc gọi đã chọn?",
+                    text = stringResource(com.f19.l10n.R.string.filteredCallListScreen_deleteSelectedDialog_message, state.selectedItems.size),
                     style = TextStyle(
                         fontSize = 12.sp,
                         fontFamily = fzPoppins,
@@ -202,7 +205,7 @@ fun FilteredCallListScreen(
                     ),
                     shape = RoundedCornerShape(100.dp)
                 ) {
-                    Text("Xóa")
+                    Text(stringResource(com.f19.l10n.R.string.filteredCallListScreen_deleteSelectedDialog_confirm))
                 }
             },
             dismissButton = {
@@ -215,13 +218,13 @@ fun FilteredCallListScreen(
                         containerColor = Color(0xFFFFFFFF)
                     )
                 ) {
-                    Text("Hủy")
+                    Text(stringResource(com.f19.l10n.R.string.filteredCallListScreen_deleteSelectedDialog_cancel))
                 }
             }
         )
     }
 
-    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+    LoadingOverlay(isLoading = state.isLoading, title = stringResource(com.f19.l10n.R.string.filteredCallListScreen_loading)) {
         BottomSheetScaffold(
             scaffoldState = scaffoldState,
             sheetPeekHeight = 0.dp,
@@ -273,7 +276,7 @@ fun FilteredCallListScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_keyboard),
-                            contentDescription = "Dial Pad",
+                            contentDescription = stringResource(com.f19.l10n.R.string.filteredCallListScreen_contentDescription_dialPad),
                             modifier = Modifier
                                 .size(width = 26.dp, height = 22.dp)
                         )
@@ -340,7 +343,7 @@ fun FilteredCallListScreen(
                             Box {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_pagination),
-                                    contentDescription = "More options",
+                                    contentDescription = stringResource(com.f19.l10n.R.string.filteredCallListScreen_contentDescription_moreOptions),
                                     tint = Color.Black,
                                     modifier = Modifier
                                         .clickable { menuExpanded = true }
@@ -354,7 +357,7 @@ fun FilteredCallListScreen(
                                 ) {
                                     SearchMenuItem(
                                         icon = R.drawable.ic_outgoing_call, // mũi tên lên xanh
-                                        text = "Cuộc gọi đi"
+                                        text = stringResource(com.f19.l10n.R.string.filteredCallListScreen_menu_outgoingCalls)
                                     ) {
                                         viewModel.setUpPage("outgoing")
                                         menuExpanded = false
@@ -362,7 +365,7 @@ fun FilteredCallListScreen(
 
                                     SearchMenuItem(
                                         icon = R.drawable.ic_incoming_call, // mũi tên xuống xanh
-                                        text = "Cuộc gọi đến"
+                                        text = stringResource(com.f19.l10n.R.string.filteredCallListScreen_menu_incomingCalls)
                                     ) {
                                         viewModel.setUpPage("incoming")
                                         menuExpanded = false
@@ -370,7 +373,7 @@ fun FilteredCallListScreen(
 
                                     SearchMenuItem(
                                         icon = R.drawable.ic_missed_call, // tick đỏ
-                                        text = "Cuộc gọi nhỡ"
+                                        text = stringResource(com.f19.l10n.R.string.filteredCallListScreen_menu_missedCalls)
                                     ) {
                                         viewModel.setUpPage("missed")
                                         menuExpanded = false
@@ -378,7 +381,7 @@ fun FilteredCallListScreen(
 
                                     SearchMenuItem(
                                         icon = R.drawable.ic_number_has_been_blocked, // biển cấm
-                                        text = "Cuộc gọi bị chặn"
+                                        text = stringResource(com.f19.l10n.R.string.filteredCallListScreen_menu_blockedCalls)
                                     ) {
                                         viewModel.setUpPage("blocked")
                                         menuExpanded = false
@@ -386,7 +389,7 @@ fun FilteredCallListScreen(
 
                                     SearchMenuItem(
                                         icon = R.drawable.ic_delete,  // thùng rác
-                                        text = "Xóa tất cả cuộc gọi"
+                                        text = stringResource(com.f19.l10n.R.string.filteredCallListScreen_menu_deleteAllCalls)
                                     ) {
                                         viewModel.deleteAllCalls()
                                         menuExpanded = false
@@ -396,7 +399,7 @@ fun FilteredCallListScreen(
                                     if (state.simAccounts.size >= 2) {
                                         SearchMenuItem(
                                             icon = com.f19.designsystem.R.drawable.ic_sim, // SIM
-                                            text = "Đặt SIM mặc định"
+                                            text = stringResource(com.f19.l10n.R.string.filteredCallListScreen_menu_setDefaultSim)
                                         ) {
                                             viewModel.showDefaultSimSelection()
                                             menuExpanded = false
@@ -419,7 +422,7 @@ fun FilteredCallListScreen(
                                     when (item) {
                                         is CallLogItem.Date -> {
                                             Text(
-                                                text = formatDayCode(item.timestamp),
+                                                text = formatDayCode(item.timestamp,context),
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .padding(
@@ -496,11 +499,11 @@ fun FilteredCallListScreen(
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Text(
                                         text = when (state.page) {
-                                            "outgoing" -> "Không có cuộc gọi đi nào"
-                                            "incoming" -> "Không có cuộc gọi đến nào"
-                                            "missed" -> "Không có cuộc gọi nhỡ nào"
-                                            "blocked" -> "Không có cuộc gọi bị chặn nào"
-                                            else -> "Không có cuộc gọi nào"
+                                            "outgoing" -> stringResource(com.f19.l10n.R.string.filteredCallListScreen_emptyState_noOutgoingCalls)
+                                            "incoming" -> stringResource(com.f19.l10n.R.string.filteredCallListScreen_emptyState_noIncomingCalls)
+                                            "missed" -> stringResource(com.f19.l10n.R.string.filteredCallListScreen_emptyState_noMissedCalls)
+                                            "blocked" -> stringResource(com.f19.l10n.R.string.filteredCallListScreen_emptyState_noBlockedCalls)
+                                            else -> stringResource(com.f19.l10n.R.string.filteredCallListScreen_emptyState_noCalls)
                                         },
                                         style = TextStyle(
                                             fontSize = 16.sp,
@@ -524,7 +527,7 @@ fun FilteredCallListScreen(
                             }) {
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "DANH BẠ",
+                                text = stringResource(com.f19.l10n.R.string.filteredCallListScreen_section_contacts),
                                 style = TextStyle(
                                     fontSize = 12.sp,
                                     lineHeight = 16.sp,

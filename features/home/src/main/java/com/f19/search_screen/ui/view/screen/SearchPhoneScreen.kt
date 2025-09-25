@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -69,12 +70,12 @@ fun SearchPhoneScreen(
                         Row {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_search_history),
-                                contentDescription = "Search",
+                                contentDescription = stringResource(com.f19.l10n.R.string.searchPhoneScreen_contentDescription_search),
                                 tint = Color.Unspecified,
                             )
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
-                                text = "Tìm kiếm gần đây",
+                                text = stringResource(com.f19.l10n.R.string.searchPhoneScreen_recentSearch_title),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontFamily = fzPoppins,
@@ -105,7 +106,7 @@ fun SearchPhoneScreen(
                             horizontalArrangement = Arrangement.End
                         ) {
                             Text(
-                                text = "Xóa lịch sử tìm kiếm",
+                                text = stringResource(com.f19.l10n.R.string.searchPhoneScreen_deleteHistory),
                                 style = TextStyle(
                                     fontSize = 12.sp,
                                     fontFamily = fzPoppins,
@@ -151,7 +152,7 @@ fun SearchPhoneScreen(
                             ) {
                                 Icon(
                                     painter = painterResource(id = R.drawable.ic_search_vlo),
-                                    contentDescription = "Search",
+                                    contentDescription = stringResource(com.f19.l10n.R.string.searchPhoneScreen_contentDescription_search),
                                     tint = Color.Unspecified,
                                 )
 
@@ -160,13 +161,13 @@ fun SearchPhoneScreen(
                                 Text(
                                     text = buildAnnotatedString {
                                         withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                            append("Tìm kiếm ")
+                                            append(stringResource(com.f19.l10n.R.string.searchPhoneScreen_searchVlo_prefix))
                                         }
                                         withStyle(style = SpanStyle(fontWeight = FontWeight(500))) {
                                             append("\"${state.searchQuery}\"")
                                         }
                                         withStyle(style = SpanStyle(fontWeight = FontWeight(400))) {
-                                            append(" trên VLO")
+                                            append(stringResource(com.f19.l10n.R.string.searchPhoneScreen_searchVlo_suffix))
                                         }
                                     },
                                     style = TextStyle(
@@ -194,7 +195,7 @@ fun SearchPhoneScreen(
                         if (state.matchingContacts.isNotEmpty()) item {
                             Column {
                                 Text(
-                                    text = "Danh bạ",
+                                    text = stringResource(com.f19.l10n.R.string.searchPhoneScreen_section_contacts),
                                     style = TextStyle(
                                         fontSize = 14.sp,
                                         lineHeight = 24.sp,
@@ -220,7 +221,7 @@ fun SearchPhoneScreen(
                         if (state.searchPhoneResults.isNotEmpty()) item {
                             Column {
                                 Text(
-                                    text = "VLO",
+                                    text = stringResource(com.f19.l10n.R.string.searchPhoneScreen_section_vlo),
                                     style = TextStyle(
                                         fontSize = 14.sp,
                                         lineHeight = 24.sp,
@@ -328,7 +329,7 @@ fun PhoneResultCard(
                 ) {
                     Icon(
                         painter = painterResource(id = R.drawable.icon_call_search_phone),
-                        contentDescription = "Call",
+                        contentDescription = stringResource(com.f19.l10n.R.string.searchPhoneScreen_contentDescription_call),
                         tint = Color.Unspecified,
                         modifier = Modifier.size(48.dp)
                     )

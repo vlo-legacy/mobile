@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import androidx.compose.ui.res.stringResource
 import com.f19.call.extensions.formatDayCode
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.Events
@@ -178,7 +180,7 @@ fun PhoneScreen(
             tonalElevation = 8.dp,
             title = {
                 Text(
-                    text = "Xóa tất cả cuộc gọi",
+                    text = stringResource(com.f19.l10n.R.string.phoneScreen_deleteAllCallsDialog_title),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = fzPoppins,
@@ -189,7 +191,7 @@ fun PhoneScreen(
             },
             text = {
                 Text(
-                    text = "Bạn có chắc chắn muốn xóa tất cả cuộc gọi?",
+                    text = stringResource(com.f19.l10n.R.string.phoneScreen_deleteAllCallsDialog_message),
                     style = TextStyle(
                         fontSize = 12.sp,
                         fontFamily = fzPoppins,
@@ -210,7 +212,7 @@ fun PhoneScreen(
                     ),
                     shape = RoundedCornerShape(100.dp)
                 ) {
-                    Text("Xóa")
+                    Text(stringResource(com.f19.l10n.R.string.phoneScreen_dialog_delete))
                 }
             },
             dismissButton = {
@@ -223,7 +225,7 @@ fun PhoneScreen(
                         containerColor = Color(0xFFFFFFFF)
                     )
                 ) {
-                    Text("Hủy")
+                    Text(stringResource(com.f19.l10n.R.string.phoneScreen_dialog_cancel))
                 }
             }
         )
@@ -237,7 +239,7 @@ fun PhoneScreen(
             tonalElevation = 8.dp,
             title = {
                 Text(
-                    text = "Xóa cuộc gọi đã chọn",
+                    text = stringResource(com.f19.l10n.R.string.phoneScreen_deleteSelectedCallsDialog_title),
                     style = TextStyle(
                         fontSize = 16.sp,
                         fontFamily = fzPoppins,
@@ -248,7 +250,7 @@ fun PhoneScreen(
             },
             text = {
                 Text(
-                    text = "Bạn có chắc chắn muốn xóa ${selectedItems.size} cuộc gọi đã chọn?",
+                    text = stringResource(com.f19.l10n.R.string.phoneScreen_deleteSelectedCallsDialog_message, selectedItems.size),
                     style = TextStyle(
                         fontSize = 12.sp,
                         fontFamily = fzPoppins,
@@ -269,7 +271,7 @@ fun PhoneScreen(
                     ),
                     shape = RoundedCornerShape(100.dp)
                 ) {
-                    Text("Xóa")
+                    Text(stringResource(com.f19.l10n.R.string.phoneScreen_dialog_delete))
                 }
             },
             dismissButton = {
@@ -282,17 +284,20 @@ fun PhoneScreen(
                         containerColor = Color(0xFFFFFFFF)
                     )
                 ) {
-                    Text("Hủy")
+                    Text(stringResource(com.f19.l10n.R.string.phoneScreen_dialog_cancel))
                 }
             }
         )
     }
 
+    val blockSuccessMessage = stringResource(com.f19.l10n.R.string.phoneScreen_snackbar_blockSuccess)
+    val unblockSuccessMessage = stringResource(com.f19.l10n.R.string.phoneScreen_snackbar_unblockSuccess)
+
     LaunchedEffect(state.blockSuccess) {
         if (state.blockSuccess) {
             state.blockSuccess.let { errMsg ->
                 snackbarViewModel.showSuccess(
-                    message = "Thêm số chặn thành công",
+                    message = blockSuccessMessage,
                 )
             }
         }
@@ -302,7 +307,7 @@ fun PhoneScreen(
         if (state.unblockSuccess) {
             state.unblockSuccess.let { errMsg ->
                 snackbarViewModel.showSuccess(
-                    message = "Xóa số chặn thành công",
+                    message = unblockSuccessMessage,
                 )
             }
         }
@@ -323,7 +328,7 @@ fun PhoneScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_keyboard),
-                            contentDescription = "Dial Pad",
+                            contentDescription = stringResource(com.f19.l10n.R.string.phoneScreen_contentDescription_dialPad),
                             modifier = Modifier
                                 .size(width = 26.dp, height = 22.dp)
                         )
@@ -347,7 +352,7 @@ fun PhoneScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_add),
-                            contentDescription = "Add Blocked Contact",
+                            contentDescription = stringResource(com.f19.l10n.R.string.phoneScreen_contentDescription_addBlockedContact),
                             modifier = Modifier
                                 .size(width = 48.dp, height = 48.dp)
                         )
@@ -366,7 +371,7 @@ fun PhoneScreen(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.ic_add),
-                            contentDescription = "Add Favorite Contact",
+                            contentDescription = stringResource(com.f19.l10n.R.string.phoneScreen_contentDescription_addFavoriteContact),
                             modifier = Modifier
                                 .size(width = 48.dp, height = 48.dp)
                         )
@@ -426,12 +431,12 @@ fun PhoneScreen(
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()
             ) {
                 listOf(
-                    Seg.ALL to Pair(R.drawable.ic_all, "Tất cả"),
-                    Seg.BLOCKED to Pair(R.drawable.ic_number_has_been_blocked, "Đã chặn"),
-                    Seg.FAVORITE to Pair(R.drawable.ic_tym, "Yêu thích")
+                    Seg.ALL to Pair(R.drawable.ic_all, stringResource(com.f19.l10n.R.string.phoneScreen_segment_all)),
+                    Seg.BLOCKED to Pair(R.drawable.ic_number_has_been_blocked, stringResource(com.f19.l10n.R.string.phoneScreen_segment_blocked)),
+                    Seg.FAVORITE to Pair(R.drawable.ic_tym, stringResource(com.f19.l10n.R.string.phoneScreen_segment_favorite))
                 ).forEach { (seg, pair) ->
                     val (resId, label) = pair
                     val isSelected = seg == state.selectedSegment
@@ -485,7 +490,7 @@ fun PhoneScreen(
                     Spacer(modifier = Modifier.height(40.dp))
                     if (viewModel.hasPhonePermissions()) {
                         Text(
-                            text = "Bạn chưa thực hiện cuộc gọi nào",
+                            text = stringResource(com.f19.l10n.R.string.phoneScreen_emptyState_noCalls_title),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 24.dp),
@@ -498,7 +503,7 @@ fun PhoneScreen(
                             )
                         )
                         Text(
-                            text = "Để gọi cho ai đó hãy nhấn vào danh bạ",
+                            text = stringResource(com.f19.l10n.R.string.phoneScreen_emptyState_noCalls_subtitle),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 24.dp),
@@ -512,7 +517,7 @@ fun PhoneScreen(
                         )
                     } else {
                         Text(
-                            text = "Không vào được lịch sử cuộc gọi",
+                            text = stringResource(com.f19.l10n.R.string.phoneScreen_emptyState_noPermission_title),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 24.dp),
@@ -525,7 +530,7 @@ fun PhoneScreen(
                             )
                         )
                         Text(
-                            text = "Yêu cầu quyền truy cập",
+                            text = stringResource(com.f19.l10n.R.string.phoneScreen_emptyState_noPermission_subtitle),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 24.dp)
@@ -554,7 +559,7 @@ fun PhoneScreen(
                             when (item) {
                                 is CallLogItem.Date -> {
                                     Text(
-                                        text = formatDayCode(item.timestamp),
+                                        text = formatDayCode(item.timestamp,context),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(vertical = 8.dp, horizontal = 16.dp),
@@ -637,7 +642,7 @@ fun PhoneScreen(
                     )
                     Spacer(modifier = Modifier.height(40.dp))
                     Text(
-                        text = "Bạn chưa chặn số điện thoại nào",
+                        text = stringResource(com.f19.l10n.R.string.phoneScreen_emptyState_noBlocked_title),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 24.dp),
@@ -650,7 +655,7 @@ fun PhoneScreen(
                         )
                     )
                     Text(
-                        text = "Bắt đầu trải nghiệm chặn ai đó trên VLO",
+                        text = stringResource(com.f19.l10n.R.string.phoneScreen_emptyState_noBlocked_subtitle),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 24.dp),
@@ -685,7 +690,7 @@ fun PhoneScreen(
                     )
                     Spacer(modifier = Modifier.height(40.dp))
                     Text(
-                        text = "Thêm vào các liên hệ yêu thích của bạn",
+                        text = stringResource(com.f19.l10n.R.string.phoneScreen_emptyState_noFavorites_title),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 24.dp),
