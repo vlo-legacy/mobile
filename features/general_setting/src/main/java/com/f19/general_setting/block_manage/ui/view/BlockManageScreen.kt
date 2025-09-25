@@ -568,28 +568,28 @@ fun SettingsRow(
                 ),
                 modifier = Modifier.padding(start = 8.dp)
             )
-            if (itemCount > 0) {
-                Spacer(modifier = Modifier.width(8.dp))
-                Box(
-                    modifier = Modifier
-                        .size(20.dp)
-                        .background(
-                            color = Color(0x0D000000),
-                            shape = CircleShape
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = itemCount.toString(),
-                        style = TextStyle(
-                            fontSize = 16.sp,
-                            fontFamily = fzPoppins,
-                            fontWeight = FontWeight.Medium,
-                            color = Color(0xFF15603E)
-                        )
-                    )
-                }
-            }
+//            if (itemCount > 0) {
+//                Spacer(modifier = Modifier.width(8.dp))
+//                Box(
+//                    modifier = Modifier
+//                        .size(20.dp)
+//                        .background(
+//                            color = Color(0x0D000000),
+//                            shape = CircleShape
+//                        ),
+//                    contentAlignment = Alignment.Center
+//                ) {
+//                    Text(
+//                        text = itemCount.toString(),
+//                        style = TextStyle(
+//                            fontSize = 16.sp,
+//                            fontFamily = fzPoppins,
+//                            fontWeight = FontWeight.Medium,
+//                            color = Color(0xFF15603E)
+//                        )
+//                    )
+//                }
+//            }
         }
         Image(
             painter = painterResource(id = rightIconResId),
