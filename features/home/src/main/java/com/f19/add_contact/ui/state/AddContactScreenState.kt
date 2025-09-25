@@ -1,6 +1,7 @@
 package com.f19.add_contact.ui.state
 
-import com.f19.block_phone_vlo.ui.state.CountryData
+import com.f19.model.response.CountryData
+
 
 data class AddContactScreenState(
     val firstName: String = "",
@@ -18,7 +19,8 @@ data class AddContactScreenState(
     val selectedCountryData: CountryData = CountryData(
         imageUrl = "https://flagcdn.com/vn.svg",
         name = "Việt Nam",
-        code = "+84"
+        code = "+84",
+        regionCode = "VN"
     ),
     val countrySearchQuery: String = "",
     val filteredCountries: List<CountryData> = emptyList(),

@@ -443,14 +443,14 @@ class CallViewModel @Inject constructor(
             
             if (_state.value.isLogin) {
                 if(context.hasReadSmsPermission()){
-                    val messageIntent = Intent().apply {
-                        setClassName(context, "com.f19.truecaller.MainActivity")
-                        setAction(Intent.ACTION_SENDTO)
-                        setData(Uri.parse("smsto:$phoneNumber"))
-                        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                    val deepLinkUri = "vlo_app://${Destination.HomeContainer.path}/${phoneNumber}"
+                    val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
+                        setPackage(context.packageName)
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
                     }
                     context.startActivity(messageIntent)
-                }else{
+                }
+                else{
                     context.startActivity(smsIntent)
                 }
             } else {

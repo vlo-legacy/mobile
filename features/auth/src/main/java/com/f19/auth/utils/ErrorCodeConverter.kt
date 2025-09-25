@@ -3,7 +3,7 @@ package com.f19.auth.utils
 import com.f19.l10n.R
 
 enum class ErrorCode(val code: Int, val stringResId: Int) {
-    INVALID_PHONE_NUMBER(4000001, R.string.authScreen_errorMessage_invalidPhoneNumber),
+    INVALID_PHONE_NUMBER(4000001, R.string.all_errorMessage_invalidPhoneNumber),
     INVALID_OTP(4010008, R.string.authScreen_errorMessage_invalidOtp),
     REGISTER_OTP_SPAM(1040010, R.string.authScreen_errorMessage_registrationOTPSpam),
     LOGIN_OTP_SPAM(1010024, R.string.authScreen_errorMessage_loginOTPSpam),

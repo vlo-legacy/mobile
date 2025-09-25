@@ -82,3 +82,10 @@ fun Country.toDomainEntity(): CountryDomainEntity {
         status = this.status ?: ""
     )
 }
+
+data class CountryData(
+    val imageUrl: String,
+    val name: String,
+    val code: String,
+    val regionCode: String,
+)

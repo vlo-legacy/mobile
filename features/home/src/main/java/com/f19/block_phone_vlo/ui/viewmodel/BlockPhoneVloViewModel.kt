@@ -6,30 +6,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.block_phone_vlo.ui.event.BlockPhoneVloEvent
 import com.f19.block_phone_vlo.ui.state.BlockPhoneVloState
-import com.f19.block_phone_vlo.ui.state.CountryData
-import com.f19.call.extensions.formatPhoneNumber
-import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.BlockedContactManager
-import com.f19.call.model.Events
-import com.f19.common.utils.HashUtils
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.domain.usecase.user.impl.GetCountryUseCase
-import com.f19.local.security.KeyStoreCrypto
-import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
-import com.f19.model.request.CreateBlockContactRequest
-import com.f19.model.response.GetBlockedContactsResponse
+import com.f19.model.response.CountryData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
-import kotlin.collections.emptyList
 
 @HiltViewModel
 class BlockPhoneVloViewModel @Inject constructor(
@@ -179,7 +169,6 @@ class BlockPhoneVloViewModel @Inject constructor(
             }
 
             is BlockPhoneVloEvent.BlockPhoneClicked -> {
-                // Gọi API để thêm số vào danh sách chặn
                 addBlockedContact()
             }
 
@@ -199,7 +188,8 @@ class BlockPhoneVloViewModel @Inject constructor(
                         CountryData(
                             imageUrl = country.imageUrl,
                             name = country.name,
-                            code = country.phoneCode
+                            code = country.phoneCode,
+                            regionCode = country.code
                         )
                     } ?: emptyList()
 
@@ -213,7 +203,8 @@ class BlockPhoneVloViewModel @Inject constructor(
                                 ?: CountryData(
                                     imageUrl = "https://flagcdn.com/vn.svg",
                                     name = "Việt Nam",
-                                    code = "+84"
+                                    code = "+84",
+                                    regionCode = "VN"
                                 )
                         )
                     }

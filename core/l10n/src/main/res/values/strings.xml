@@ -10,6 +10,8 @@
     <string name="all_yesterday">Yesterday</string>
     <string name="all_today">Today</string>
     <string name="all_toast_unexpectedError">Unexpected error occur</string>
+    <string name="all_errorMessage_invalidPhoneNumber">Invalid phone number.</string>
+    <string name="all_phoneNumberInputHint">Example: 0912345678</string>
 
     <!-- Begin - Common -->
 
@@ -57,7 +59,6 @@
     <string name="check_phone_access_button">Truy cập ngay</string>
     <string name="check_phone_version">Phiên bản %s</string>
     <string name="check_phone_terms_text">Sử dụng VLO đồng nghĩa bạn đã đồng ý với %1$s và %2$s của chúng tôi. \nLiên hệ hỗ trợ support@vlocorp.com</string>
-    <string name="check_phone_placeholder">Vd:912345678</string>
     <string name="check_phone_error_empty">Không để trống số điện thoại, vui lòng nhập</string>
     <string name="check_phone_search_placeholder">Tìm kiếm mã quốc gia</string>
     <string name="check_phone_suggested_countries">Mã quốc gia đề xuất</string>
@@ -323,6 +324,17 @@
     <string name="contactScreen_reportBankStatus_pending">Pending review</string>
     <string name="contactScreen_reportBankStatus_approved">Scam</string>
 
+    <string name="addContactScreen_title">New Contact</string>
+    <string name="editContactScreen_title">Edit Contact</string>
+    <string name="editContactScreen_firstnameInputField_label">First Name</string>
+    <string name="editContactScreen_firstnameInputField_placeholder">Enter first name</string>
+    <string name="editContactScreen_lastnameInputField_label">Last Name</string>
+    <string name="editContactScreen_lastnameInputField_placeholder">Enter last name</string>
+    <string name="editContactScreen_phoneInputField_label">Phone Number</string>
+    <string name="editContactScreen_requestContactPermission_title">Access Denied</string>
+    <string name="editContactScreen_requestContactPermission_subtitle">The app needs contact access to save a new contact. Please grant permission in Settings.</string>
+    <string name="editContactScreen_requestContactPermission_button">Close</string>
+
     <!--    End Contact Screen-->
 
     <!--    Start of Blacklist bank account-->
@@ -369,7 +381,6 @@
     <!--    End Setting Screen-->
 
     <!--    Start Auth Screen-->
-    <string name="authScreen_errorMessage_invalidPhoneNumber">Invalid phone number.</string>
     <string name="authScreen_errorMessage_invalidOtp">Invalid OTP code.</string>
     <string name="authScreen_errorMessage_registrationOTPSpam">You have sent too many registration OTP requests. Please try again later.</string>
     <string name="authScreen_errorMessage_loginOTPSpam">You have sent too many login OTP requests. Please try again later.</string>

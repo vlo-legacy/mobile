@@ -1,4 +1,4 @@
- package com.f19.block_phone_vlo.ui.view
+package com.f19.block_phone_vlo.ui.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,8 +18,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.ModalBottomSheetLayout
 import androidx.compose.material.ModalBottomSheetValue
-import androidx.compose.ui.Alignment
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.rememberModalBottomSheetState
@@ -31,6 +29,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,14 +39,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -62,20 +62,19 @@ import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.f19.block_phone_vlo.ui.viewmodel.BlockPhoneVloViewModel
+import coil3.svg.SvgDecoder
 import com.f19.block_phone_vlo.ui.event.BlockPhoneVloEvent
+import com.f19.block_phone_vlo.ui.view.components.BlockedNumbersCard
+import com.f19.block_phone_vlo.ui.viewmodel.BlockPhoneVloViewModel
+import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.common.utils.PhoneUtil.checkPhoneValid
+import com.f19.designsystem.components.button.OutlinedCommonButton
+import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.sheet.CountrySheetContent
-import com.f19.designsystem.components.sheet.SectionInfo
-import com.f19.block_phone_vlo.ui.state.CountryData
+import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.resource.R
 import fzPoppins
 import kotlinx.coroutines.launch
-import coil3.svg.SvgDecoder
-import com.f19.block_phone_vlo.ui.view.components.BlockedNumbersCard
-import com.f19.common.snackbarhost.AppSnackbarViewModel
-import com.f19.designsystem.components.button.OutlinedCommonButton
-import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.designsystem.extensions.outsideClickHideKeyboard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -145,15 +144,19 @@ fun BlockPhoneVloScreen(
         }
     }
 
+    LaunchedEffect(sheetState.isVisible) {
+        focusManager.clearFocus()
+    }
+
     LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
         ModalBottomSheetLayout(
             sheetState = sheetState,
             sheetBackgroundColor = Color(0xffF2F3F5),
             sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
             sheetContent = {
-                CountrySheetContent<CountryData>(
-                    selectedItem = state.selectedCountryData,
-                    searchQuery = state.countrySearchQuery,
+                CountrySheetContent(
+                    selectedCountry = state.selectedCountryData,
+                    countrySearchQuery = state.countrySearchQuery,
                     onSearchQueryChanged = { query ->
                         viewModel.onEvent(
                             BlockPhoneVloEvent.CountrySearchQueryChanged(
@@ -161,30 +164,11 @@ fun BlockPhoneVloScreen(
                             )
                         )
                     },
-                    searchResults = state.filteredCountries,
-                    suggestions = state.suggestedCountries,
-                    allItems = state.allCountries,
+                    countrySearch = state.filteredCountries,
+                    suggested = state.suggestedCountries,
+                    filtered = state.allCountries,
                     sheetHeight = twoThirdsHeight,
-                    closeIcon = R.drawable.ic_close,
-                    placeholder = "Tìm kiếm mã quốc gia",
-                    sections = listOf(
-                        SectionInfo(title = "Kết quả tìm kiếm") { state.filteredCountries },
-                        SectionInfo(title = "Gợi ý") { state.suggestedCountries },
-                        SectionInfo(title = "Tất cả quốc gia") { state.allCountries }
-                    ),
-                    itemContent = { country, isSelected, onClick ->
-                        CountryOption(
-                            imageUrl = country.imageUrl,
-                            countryName = "${country.name} (${country.code})",
-                            isSelected = isSelected,
-                            onClick = {
-                                viewModel.onEvent(BlockPhoneVloEvent.CountrySelected(country))
-                                scope.launch { sheetState.hide() }
-                            },
-                            imageLoader = loader
-                        )
-                    },
-                    onItemSelected = { country ->
+                    onCountrySelected = { country ->
                         viewModel.onEvent(BlockPhoneVloEvent.CountrySelected(country))
                         scope.launch { sheetState.hide() }
                     },
@@ -193,45 +177,49 @@ fun BlockPhoneVloScreen(
                     }
                 )
             }
-) {
-    Scaffold(
-        modifier = Modifier.outsideClickHideKeyboard(),
-        topBar = {
+        ) {
+            Scaffold(
+                modifier = Modifier.outsideClickHideKeyboard(),
+                topBar = {
                     CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(id = com.f19.l10n.R.string.blockPhoneScreen_TopAppbarTitle),
-                        style = TextStyle(
-                            fontSize = 18.sp,
-                            lineHeight = 24.sp,
-                            fontFamily = fzPoppins,
+                        title = {
+                            Text(
+                                text = stringResource(id = com.f19.l10n.R.string.blockPhoneScreen_TopAppbarTitle),
+                                style = TextStyle(
+                                    fontSize = 18.sp,
+                                    lineHeight = 24.sp,
+                                    fontFamily = fzPoppins,
                                     fontWeight = FontWeight.W500,
                                     color = Color(0xFF000000)
                                 )
+                            )
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = { navController.navigateUp() }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_close),
+                                    contentDescription = "",
+                                    tint = Color(0xFF333333),
+                                    modifier = Modifier.size(12.dp)
+                                )
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.White
+                        )
                     )
                 },
-                navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_close),
-                            contentDescription = "Back",
-                            tint = Color(0xFF333333),
-                            modifier = Modifier.size(12.dp)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
-                )
-            )
-        },
-        containerColor = Color.White
-    ) { innerPadding ->
-                Box(modifier = Modifier
-                    .padding(innerPadding)) {
-                    Column(modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 20.dp)) {
+                containerColor = Color.White
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .padding(innerPadding)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 20.dp)
+                    ) {
                         Text(
                             text = stringResource(id = com.f19.l10n.R.string.blockPhoneScreen_inputTextField_numberLabel),
                             textAlign = TextAlign.Start,
@@ -263,6 +251,7 @@ fun BlockPhoneVloScreen(
                             value = state.contactName,
                             onValueChange = { newValue ->
                                 viewModel.onEvent(BlockPhoneVloEvent.ContactNameChanged(newValue))
+                                showError = false
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -301,7 +290,9 @@ fun BlockPhoneVloScreen(
                         Spacer(modifier = Modifier.height(24.dp))
                         OutlinedCommonButton(
                             onClick = {
-                                viewModel.onEvent(BlockPhoneVloEvent.BlockPhoneClicked)
+                                if(checkPhoneValid(state.phoneNumber,state.selectedCountryData.regionCode)){
+                                    viewModel.onEvent(BlockPhoneVloEvent.BlockPhoneClicked)
+                                }else showError = true
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -375,7 +366,7 @@ fun PhoneNumberTextField(
                         .data(countryFlagRes)
                         .crossfade(true)
                         .build(),
-                    contentDescription = "Cờ quốc gia",
+                    contentDescription = "",
                     modifier = Modifier
                         .size(width = 22.dp, height = 16.dp)
                         .clip(RoundedCornerShape(4.dp)),
@@ -434,7 +425,7 @@ fun PhoneNumberTextField(
                     Box {
                         if (phoneNumber.isEmpty()) {
                             Text(
-                                text = "Vd:012345678",
+                                text = stringResource(id = com.f19.l10n.R.string.all_phoneNumberInputHint),
                                 style = TextStyle(
                                     fontSize = 16.sp,
                                     lineHeight = 24.sp,
@@ -453,7 +444,7 @@ fun PhoneNumberTextField(
         if (showError) {
             Spacer(Modifier.height(12.dp))
             Text(
-                "Không để trống số điện thoại, vui lòng nhập",
+                stringResource(com.f19.l10n.R.string.all_errorMessage_invalidPhoneNumber),
                 style = TextStyle(
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
@@ -491,7 +482,7 @@ fun CountryOption(
                     .crossfade(true)
                     .build(),
                 imageLoader = imageLoader,
-                contentDescription = "Cờ của $countryName",
+                contentDescription = "",
                 modifier = Modifier
                     .size(width = 28.dp, height = 20.dp)
                     .clip(RoundedCornerShape(4.dp)),
@@ -516,7 +507,7 @@ fun CountryOption(
             if (isSelected) {
                 Icon(
                     painter = painterResource(id = R.drawable.check),
-                    contentDescription = "Đã chọn",
+                    contentDescription = "",
                     modifier = Modifier.size(20.dp),
                     tint = Color(0xFF24A85D)
                 )

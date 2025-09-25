@@ -118,7 +118,7 @@ fun NavGraph(
             startDestination = Destination.HomeContainer.path,
             route = NavRoute.HomeRoute.route
         ) {
-            homeContainer(navController = navHostController, snackbarViewModel = snackbarViewModel, contact = numberFromOtherApp)
+            homeContainer(navController = navHostController, snackbarViewModel = snackbarViewModel, number = numberFromOtherApp)
             viewProfile(navController = navHostController, snackbarViewModel = snackbarViewModel)
             search(navController = navHostController, snackbarViewModel = snackbarViewModel)
             addFavoriteContact(navController = navHostController, snackbarViewModel = snackbarViewModel)

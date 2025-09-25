@@ -121,6 +121,17 @@
                     android:host="add_contact"
                     android:scheme="vlo_app" />
             </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="home_container"
+                    android:scheme="vlo_app" />
+            </intent-filter>
             
             <!-- Intent filter cho custom action để điều hướng từ CallScreen -->
             <intent-filter>

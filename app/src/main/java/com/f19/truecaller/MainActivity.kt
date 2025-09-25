@@ -121,7 +121,6 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            AppLogger.d(message = "isDarkMode ${appConfig}")
             TrueCallerAppTheme(darkTheme = appConfig?.isDarkMode ?: false) {
                 Box(modifier = Modifier.fillMaxSize()) {
                     AdaptiveApp(

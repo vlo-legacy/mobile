@@ -1,6 +1,7 @@
 package com.f19.delete_contact.ui.event
 
-import com.f19.block_phone_vlo.ui.state.CountryData
+import com.f19.model.response.CountryData
+
 
 sealed class EditContactScreenEvent {
     data class UpdateFirstName(val firstName: String) : EditContactScreenEvent()

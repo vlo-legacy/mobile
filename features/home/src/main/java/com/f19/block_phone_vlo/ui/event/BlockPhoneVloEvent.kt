@@ -1,7 +1,7 @@
 package com.f19.block_phone_vlo.ui.event
 
-import com.f19.block_phone_vlo.ui.state.CountryData
 import com.f19.model.response.BlockedContactToDB
+import com.f19.model.response.CountryData
 
 sealed class BlockPhoneVloEvent {
     data class PhoneNumberChanged(val number: String): BlockPhoneVloEvent()
