@@ -225,7 +225,7 @@ class MessageDetailViewModel @AssistedInject constructor(
         }
     }
 
-    private fun markMessagesAsRead(threadId: Long) {
+    fun markMessagesAsRead(threadId: Long) {
         viewModelScope.launch {
             messageRepository.markThreadAsRead(threadId)
         }

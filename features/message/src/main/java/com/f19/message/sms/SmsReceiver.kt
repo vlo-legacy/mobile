@@ -58,7 +58,7 @@ class SmsReceiver : BroadcastReceiver() {
 
                     val contactName = repository.getContactNameByAddress(incomingMessage.address)
 
-                    ConversationEventBus.postEvent(ConversationEvent.ConversationReload)
+                    ConversationEventBus.postEvent(ConversationEvent.ReceiveNewMessage)
 
                     val isSpam = SpamHelperProvider.createWithApi(context)
                         .checkSpamSync(incomingMessage.address.toStandardPhoneNumber(), incomingMessage.address).isBlocked
