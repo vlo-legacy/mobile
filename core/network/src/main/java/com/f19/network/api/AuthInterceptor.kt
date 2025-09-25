@@ -20,21 +20,11 @@ class AuthInterceptor @Inject constructor(
             userSettingRepository.getUserSetting().firstOrNull()
         }
         val sessionToken = userSetting?.sessionToken
-        val identityId = userSetting?.userId
-
-        Log.d("Authorization", "SessionToken: $sessionToken")
-        Log.d("AuthInterceptor", "X-Identity-Id: $identityId")
 
         val newRequestBuilder = request.newBuilder()
 
-        // Thêm Authorization nếu có
         if (!sessionToken.isNullOrBlank()) {
             newRequestBuilder.addHeader("Authorization", "Bearer $sessionToken")
-        }
-
-        // Thêm X-Identity-Id nếu có
-        if (!identityId.isNullOrBlank()) {
-            newRequestBuilder.addHeader("X-Identity-Id", identityId)
         }
 
         return chain.proceed(newRequestBuilder.build())

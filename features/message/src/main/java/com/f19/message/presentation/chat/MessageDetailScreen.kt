@@ -1,6 +1,5 @@
 package com.f19.message.presentation.chat
 
-import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -43,11 +41,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -60,8 +55,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -82,7 +75,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -182,6 +174,25 @@ fun MessageDetailScreen(
         contactId = viewModel.getContactId(contactAddress)
     }
 
+    LaunchedEffect(Unit) {
+        lifecycleOwner.safeCollectFlow(ConversationEventBus.events) { event ->
+            when (event) {
+                is ConversationEvent.ReceiveNewMessage -> {
+                    viewModel.markMessagesAsRead(threadId)
+                    messagesPaginated.refresh()
+                }
+            }
+        }
+    }
+
+    LaunchedEffect(messagesPaginated.itemCount) {
+        if (messagesPaginated.itemCount > 0) {
+            scope.launch {
+                lazyListState.scrollToTop()
+            }
+        }
+    }
+
     var showDropdownMenu by remember { mutableStateOf(false) }
     var showBlockDialog by remember { mutableStateOf(false) }
     var showUnblockDialog by remember { mutableStateOf(false) }
@@ -202,7 +213,7 @@ fun MessageDetailScreen(
             viewModel.exitSelectionMode()
         } else {
             scope.launch {
-                ConversationEventBus.postEvent(ConversationEvent.ConversationReload)
+                ConversationEventBus.postEvent(ConversationEvent.ReceiveNewMessage)
             }
             onBackPressed()
         }
@@ -592,9 +603,6 @@ fun MessageDetailScreen(
                             onClick = {
                                 if (isDefaultSmsRole.value) {
                                     viewModel.sendMessage()
-                                    scope.launch {
-                                         lazyListState.scrollToTop()
-                                    }
                                 } else {
                                      requestDefaultSmsRole(context, requestDefaultSmsRoleLauncher) {}
                                 }
@@ -647,7 +655,7 @@ fun MessageDetailScreen(
                 if (isDeleteConversation) {
                     viewModel.deleteConversation()
                     scope.launch {
-                        ConversationEventBus.postEvent(ConversationEvent.ConversationReload)
+                        ConversationEventBus.postEvent(ConversationEvent.ReceiveNewMessage)
                     }
                     isDeleteConversation = false
                     onBackPressed()

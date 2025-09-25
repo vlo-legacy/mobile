@@ -2,9 +2,6 @@ package com.f19.message.presentation.conversationList
 
 import android.content.Context
 import android.content.Intent
-import android.database.ContentObserver
-import android.os.Handler
-import android.os.Looper
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -68,7 +65,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -159,25 +155,6 @@ fun MessageListScreenV2(
         mutableStateOf(contact.isNotEmpty() && contact == processedContact)
     }
 
-    DisposableEffect(context) {
-        val contentResolver = context.contentResolver
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                conversationPaginated.refresh()
-            }
-        }
-
-        contentResolver.registerContentObserver(
-            "content://sms/".toUri(),
-            true,
-            observer
-        )
-
-        onDispose {
-            contentResolver.unregisterContentObserver(observer)
-        }
-    }
-
     DisposableEffect(Unit) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -204,7 +181,7 @@ fun MessageListScreenV2(
     LaunchedEffect(Unit) {
         lifecycleOwner.safeCollectFlow(ConversationEventBus.events) { event ->
             when (event) {
-                is ConversationEvent.ConversationReload -> {
+                is ConversationEvent.ReceiveNewMessage -> {
                     conversationPaginated.refresh()
                 }
             }

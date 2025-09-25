@@ -12,6 +12,8 @@ import com.f19.common.SpamMemoryManager
 import com.f19.common.utils.SmsUtils.isDefaultSmsApp
 import com.f19.message.domain.repository.MessageRepository
 import com.f19.message.notification.SmsNotificationService
+import com.f19.message.presentation.ConversationEvent
+import com.f19.message.presentation.ConversationEventBus
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +58,7 @@ class SmsReceiver : BroadcastReceiver() {
 
                     val contactName = repository.getContactNameByAddress(incomingMessage.address)
 
+                    ConversationEventBus.postEvent(ConversationEvent.ReceiveNewMessage)
 
                     val isSpam = SpamHelperProvider.createWithApi(context)
                         .checkSpamSync(incomingMessage.address.toStandardPhoneNumber(), incomingMessage.address).isBlocked
