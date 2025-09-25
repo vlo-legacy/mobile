@@ -38,6 +38,7 @@ import com.f19.model.request.SearchHotlineRequest
 import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.model.response.SearchBankAccountDomainEntity
+import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.SearchScreenState
 import com.f19.search_screen.ui.state.Seg
@@ -1005,6 +1006,19 @@ class SearchScreenViewModel @Inject constructor(
                 .execute(request)
                 .onSuccess {
                     EventBus.getDefault().post(Events.RefreshSearchBankHistory)
+                }
+        }
+    }
+
+    fun savePhoneNumberToHistory(phoneNumberInfo: SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity) {
+        viewModelScope.launch {
+            val request = SearchHistoryRequestHelper.createPhoneNumberHistory(
+                phoneNumberInfo = phoneNumberInfo
+            )
+
+            createSearchHistoryUseCase.execute(request)
+                .onSuccess {
+                    EventBus.getDefault().post(Events.RefreshSearchProfileHistory)
                 }
         }
     }

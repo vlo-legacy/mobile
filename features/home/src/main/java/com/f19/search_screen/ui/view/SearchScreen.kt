@@ -318,11 +318,15 @@ fun SearchScreen(
                                 onDetailProfile = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.PhoneNumberDetail) {
                                         val phoneInfo = detailInfo.info
-                                        navController.currentBackStackEntry?.savedStateHandle?.set(
-                                            "phoneInfo",
-                                            phoneInfo
+                                        viewModel.savePhoneNumberToHistory(phoneInfo)
+
+                                        navController.navigate(
+                                            Destination.ViewProfile.withArgs(
+                                                phoneInfo.number,
+                                                "",
+                                                "false"
+                                            )
                                         )
-                                        navController.navigate(Destination.SearchPhoneDetail.path)
                                     }
 
                                 },
@@ -394,11 +398,14 @@ fun SearchScreen(
                                 onDetail = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.PhoneNumberDetail) {
                                         val phoneInfo = detailInfo.info
-                                        navController.currentBackStackEntry?.savedStateHandle?.set(
-                                            "phoneInfo",
-                                            phoneInfo
+                                        viewModel.savePhoneNumberToHistory(phoneInfo)
+                                        navController.navigate(
+                                            Destination.ViewProfile.withArgs(
+                                                phoneInfo.number,
+                                                "",
+                                                "false"
+                                            )
                                         )
-                                        navController.navigate(Destination.SearchPhoneDetail.path)
                                     }
                                 },
                                 onDetailToViewProfile = { phoneNumber,contactId ->

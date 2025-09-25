@@ -102,7 +102,7 @@ val Context.subManager: SubscriptionManager get() = getSystemService(Context.TEL
 fun Context.isPhoneInContacts(phoneNumber: String): Boolean {
     val uri = Uri.withAppendedPath(
         ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-        Uri.encode(phoneNumber)
+        Uri.encode(phoneNumber.toNationalPhoneNumber())
     )
     Log.d("SpamHelper", "Số ${phoneNumber.toNationalPhoneNumber()}")
 
@@ -124,7 +124,7 @@ fun Context.isPhoneInContacts(phoneNumber: String): Boolean {
 fun Context.getContactInfo(phoneNumber: String): ContactInfo? {
     val uri = Uri.withAppendedPath(
         ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
-        Uri.encode(phoneNumber)
+        Uri.encode(phoneNumber.toNationalPhoneNumber())
     )
     val projection = arrayOf(
         ContactsContract.PhoneLookup._ID,

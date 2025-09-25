@@ -633,7 +633,7 @@ fun ViewProfileScreen(
                                                     viewModel.removeFavoriteVloContact(phoneNumber)
                                                 } else {
                                                     viewModel.createFavoriteVloContact(
-                                                        state.dataInContact?.id.toString(),
+                                                        state.dataInContact?.id,
                                                     )
 
                                                 }

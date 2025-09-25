@@ -22,6 +22,7 @@ import com.f19.model.ContactLocal
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateContactRequest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -224,15 +225,15 @@ class FavoriteContactManager (
 
     fun addToFavoritesWithContactId(
         coroutineScope: CoroutineScope,
-        contactId: String,
+        contactId: Long,
         onSuccess: () -> Unit,
         onError: (String) -> Unit
     ) {
         coroutineScope.launch {
             try {
-                val contact=getContactByIdDirect(contactId.toLong())
+                val contact=getContactByIdDirect(contactId)
                 val favoriteContact = ContactLocal(
-                    id = contactId,
+                    id = contactId.toString(),
                     name = contact?.name ?: "",
                     phoneNumbers = contact?.phoneNumbers?.toStandardPhoneNumberWithPlus() ?: "",
                     photoUri = contact?.photoUri,
@@ -260,7 +261,9 @@ class FavoriteContactManager (
                     onError("Lỗi: ${ex.message ?: "Không thể thêm vào danh sách yêu thích"}")
                 }
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 Log.e("FavoriteContacts", "Exception creating favorite contact", e)
+                onError("Lỗi: ${e.message ?: "Không thể thêm vào danh sách yêu thích"}")
             }
         }
     }
