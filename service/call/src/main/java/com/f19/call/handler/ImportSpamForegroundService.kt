@@ -444,7 +444,7 @@ class ImportSpamForegroundService : Service() {
             )
 
             var paginationResult: Triple<Long, Int, Int>? = null
-            
+
             result.onSuccess { response ->
                 val totalCount = response.totalCount
                 val pageSize = response.size.toInt()
@@ -461,7 +461,7 @@ class ImportSpamForegroundService : Service() {
                 Log.e("ImportSpamForegroundService", "Failed to get pagination info for $protectionLevel", it)
                 paginationResult = null
             }
-            
+
             paginationResult
         } catch (e: Exception) {
             Log.e("ImportSpamForegroundService", "Exception getting pagination info for $protectionLevel", e)

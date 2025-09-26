@@ -46,7 +46,17 @@ fun ViewModel.triggerCSVImportIfNeeded(
         }
     }
 }
-
+fun ViewModel.isCSVImportTriggered(
+    context: Context,
+    csvImportScheduler: CSVImportScheduler
+): Boolean {
+    return try {
+        csvImportScheduler.isCSVImportTriggered(context)
+    } catch (e: Exception) {
+        Log.e("CSVImportTrigger", "Failed to check CSV import status", e)
+        false
+    }
+}
 /**
  * Extension function cho Context để trigger CSV import
  */

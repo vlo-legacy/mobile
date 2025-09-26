@@ -16,6 +16,7 @@ import com.f19.call.extensions.hasPhonePermissions
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.csv.CSVImportScheduler
+import com.f19.call.csv.isCSVImportTriggered
 import com.f19.call.csv.triggerCSVImportIfNeeded
 import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.helpers.RecentsHelper
@@ -51,8 +52,10 @@ import kotlin.collections.map
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.FavoriteContactManager
+import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
+import com.f19.domain.usecase.call.impl.GetServerPublicKeyUseCase
 import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.user.impl.BlockSettingUseCase
 import com.f19.local.repository.ApiPhoneCacheLocalRepository
@@ -80,6 +83,8 @@ class PhoneScreenViewModel @Inject constructor(
     private val blockSettingUseCase: BlockSettingUseCase,
     private val csvImportScheduler: CSVImportScheduler,
     private val apiPhoneCacheLocalRepository: ApiPhoneCacheLocalRepository,
+    private val getSpamListUseCase: GetSpamListUseCase,
+    private val getServerPublicKeyUseCase: GetServerPublicKeyUseCase
 ) : ViewModel() {
 
     // Profile Helper để quản lý API calls với database integration
@@ -123,6 +128,7 @@ class PhoneScreenViewModel @Inject constructor(
 
     private val callLogManager = CallLogManager(context, callLogLocalRepository)
 
+
     init {
 
         //done
@@ -147,6 +153,9 @@ class PhoneScreenViewModel @Inject constructor(
 
         // Trigger CSV import sau khi user login và vào PhoneScreen
         triggerCSVImportIfNeeded(context, csvImportScheduler)
+        if(isCSVImportTriggered(context, csvImportScheduler)){
+
+        }
     }
 
     fun getBlockSetting() {
