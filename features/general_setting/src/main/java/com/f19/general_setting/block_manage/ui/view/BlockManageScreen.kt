@@ -1,22 +1,41 @@
 package com.f19.general_setting.block_manage.ui.view
 
 import android.util.Log
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.TabRowDefaults.Divider
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
@@ -28,13 +47,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.designsystem.components.MaxSizeColumn
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
+import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.block_manage.ui.event.BlockManageEvent
 import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
 import com.f19.general_setting.block_manage.ui.viewmodel.BlockManageViewModel
 import com.f19.resource.R
 import fzPoppins
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BlockManageScreen(
     navController: NavController,
@@ -91,9 +113,10 @@ fun BlockManageScreen(
     }
 
     val backgroundImages = listOf(
-        com.f19.designsystem.R.drawable.bg_no_blocked,
-        com.f19.designsystem.R.drawable.bg_none_blocked,
-        com.f19.designsystem.R.drawable.bg_full_blocked
+        R.drawable.bg_block_off,
+        R.drawable.bg_block_normal,
+        R.drawable.bg_block_max
+
     )
 
 //    LaunchedEffect(Unit) {
@@ -142,391 +165,331 @@ fun BlockManageScreen(
         }
     }
 
-    LoadingOverlay(isLoading = state.isLoading, title = "Đang tải...") {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-        ) {
-            // Hình ảnh chiếm toàn bộ Box, thay đổi theo tab
-            Image(
-                painter = painterResource(id = backgroundImages[selectedTabIndex]),
-                contentDescription = "Background Image",
-                modifier = Modifier
-                    .fillMaxSize(),
-                contentScale = ContentScale.FillBounds
-            )
 
-            // Nút back đặt ở góc trên cùng bên trái, cách mép trên 20 dp
-            Row(
+    LoadingOverlay(isLoading = state.isLoading, title = "Đang tải...") {
+        MaxSizeColumn {
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(
-                        start = 8.dp
-                    ) // Cách mép trên 20 dp và padding ngang 16 dp
-                    .height(IntrinsicSize.Min),
-                verticalAlignment = Alignment.CenterVertically
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clickable { navController.navigateUp() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.arrow_back),
-                        contentDescription = "Back",
-                        modifier = Modifier.size(16.dp),
-                        colorFilter = ColorFilter.tint(Color.White),
-                    )
-                }
-            }
-//
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Transparent)
-            ) {
-                Spacer(modifier = Modifier.size(28.dp))
-                Spacer(modifier = Modifier.size(135.dp))
-                Row(
+                Image(
+                    painter = painterResource(id = backgroundImages[selectedTabIndex]),
+                    contentDescription = "",
+                    contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(51.dp)
-                        .padding(start = 36.dp, end = 36.dp)
-                        .background(
-                            color = Color(0x61FFFFFF),
-                            shape = RoundedCornerShape(size = 100.dp)
-                        ),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically
+                        .align(Alignment.Center)
+                )
+                IconButton(
+                    onClick = navController::navigateUp,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(start = 16.dp, top = 32.dp)
+                        .size(40.dp)
                 ) {
-
-                    tabTitles.forEachIndexed { index, title ->
-                        Box(
-                            modifier = Modifier
-                                .width(tabWidth)
-                                .padding(start = 8.dp, end = 8.dp)
-                                .height(41.dp)
-                                .shadow(
-                                    elevation = if (selectedTabIndex == index) 16.dp else 0.dp,
-                                    spotColor = Color(0x66000000),
-                                    ambientColor = Color(0x66000000)
-                                )
-                                .background(
-                                    color = if (selectedTabIndex == index) Color.White else Color.Transparent,
-                                    shape = RoundedCornerShape(size = 100.dp)
-                                )
-                                .clickable {
-                                    selectedTabIndex = index
-                                    isUserInteraction = true
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = title,
-                                color = if (selectedTabIndex == index) Color.Black else Color.White,
-                                style = TextStyle(
-                                    fontSize = 14.sp,
-                                    lineHeight = 19.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(600),
-                                    textAlign = TextAlign.Center,
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "",
+                        tint = Color.White,
+                        modifier = Modifier.size(24.dp)
+                    )
                 }
-                Spacer(modifier = Modifier.size(36.dp))
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize()
+
+                Row(
+                    modifier = Modifier
+                        .padding(start = 24.dp, top = 80.dp)
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-//                    item(key = "header") {
-//                        Spacer(modifier = Modifier.size(28.dp))
+                    Column(
+                        modifier = Modifier.weight(0.6f),
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        Text(
+                            text = "MỨC ĐỘ BẢO VỆ TỐI ĐA",
+                            color = Color.White,
+                            fontSize = 17.06.sp,
+                            lineHeight = 27.78.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = "Chặn tất cả các cuộc gọi\ntừ các số quảng cáo",
+                            color = Color.White,
+                            fontSize = 14.sp,
+                            lineHeight = 19.sp,
+                            textAlign = TextAlign.Start
+                        )
+                    }
+                    Spacer(modifier = Modifier.weight(0.4f))
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = 36.dp, end = 36.dp, bottom = 40.dp)
+                        .align(Alignment.BottomCenter),
+                ) {
+                    TextSwitch(
+                    selectedIndex = selectedTabIndex,
+                    items = tabTitles,
+                    onSelectionChange = {
+                        selectedTabIndex = it
+                        isUserInteraction = true
+                    },
+                ) }
+
+//                Row(
+//                    modifier = Modifier
+//                        .fillMaxWidth()
+//                        .padding(start = 36.dp, end = 36.dp, bottom = 40.dp)
+//                        .background(
+//                            color = Color(0x61FFFFFF),
+//                            shape = RoundedCornerShape(size = 100.dp)
+//                        )
+//                        .align(Alignment.BottomCenter),
+//                    horizontalArrangement = Arrangement.SpaceEvenly,
+//                    verticalAlignment = Alignment.CenterVertically
+//                ) {
+//                    tabTitles.forEachIndexed { index, title ->
 //                        Box(
 //                            modifier = Modifier
-//                                .padding(start = 20.dp, end = 20.dp)
-//                                .background(
-//                                    color = Color(0xFFFFF0F0),
-//                                    shape = RoundedCornerShape(size = 8.dp)
+//                                .width(tabWidth)
+//                                .padding(8.dp)
+//                                .height(41.dp)
+//                                .shadow(
+//                                    elevation = if (selectedTabIndex == index) 16.dp else 0.dp,
+//                                    spotColor = Color(0x66000000),
+//                                    ambientColor = Color(0x66000000)
 //                                )
-//                                .fillMaxWidth()
-//                                .height(33.dp)
+//                                .background(
+//                                    color = if (selectedTabIndex == index) Color.White else Color.Transparent,
+//                                    shape = RoundedCornerShape(size = 100.dp)
+//                                )
+//                                .clip(shape = RoundedCornerShape(size = 100.dp))
 //                                .clickable {
-//                                    viewModel.onEvent(BlockManageEvent.UpdateSpamList)
+//                                    selectedTabIndex = index
+//                                    isUserInteraction = true
 //                                },
 //                            contentAlignment = Alignment.Center
 //                        ) {
-//                            Row(
-//                                verticalAlignment = Alignment.CenterVertically,
-//                                horizontalArrangement = Arrangement.Center,
-//                                modifier = Modifier.padding(horizontal = 15.dp)
-//                            ) {
-//                                Image(
-//                                    painter = painterResource(id = R.drawable.ic_update_spam),
-//                                    contentDescription = null,
-//                                )
-//                                Spacer(modifier = Modifier.size(12.dp))
-//                                Text(
-//                                    text = "Cập nhật danh sách spam",
-//                                    style = TextStyle(
-//                                        fontSize = 12.sp,
-//                                        lineHeight = 18.sp,
-//                                        fontFamily = fzPoppins,
-//                                        fontWeight = FontWeight(400),
-//                                        color = Color(0xFF7A7A7A),
-//
-//                                        )
-//                                )
-//                                Spacer(modifier = Modifier.weight(1f))
-//                                Text(
-//                                    text = "Cập nhật",
-//                                    style = TextStyle(
-//                                        fontSize = 12.sp,
-//                                        lineHeight = 18.sp,
-//                                        fontFamily = fzPoppins,
-//                                        fontWeight = FontWeight(500),
-//                                        color = Color(0xFFE23744),
-//                                    )
-//                                )
-//                            }
+//                            Text(
+//                                text = title,
+//                                color = if (selectedTabIndex == index) Color.Black else Color.White,
+//                                style = TextStyle(
+//                                    fontSize = 14.sp,
+//                                    lineHeight = 19.sp,
+//                                    fontFamily = fzPoppins,
+//                                    fontWeight = FontWeight(600),
+//                                    textAlign = TextAlign.Center,
+//                                ),
+//                                maxLines = 1,
+//                                overflow = TextOverflow.Ellipsis
+//                            )
 //                        }
-//                        Spacer(modifier = Modifier.size(18.dp))
 //                    }
-                    item(key = "auto_block_section") {
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .border(
-                                    width = 1.dp,
-                                    color = Color(0x1A000000),
-                                    shape = RoundedCornerShape(size = 12.dp)
-                                )
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            Column {
+//                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                item(key = "auto_block_section") {
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .border(
+                                width = 1.dp,
+                                color = Color(0x1A000000),
+                                shape = RoundedCornerShape(size = 12.dp)
+                            )
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Column {
+                            Text(
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 8.dp),
+                                text = "Chặn tự động",
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    lineHeight = 36.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF7A7A7A),
+
+                                    )
+                            )
+                            Divider(
+                                color = Color(0xFFF5F5F5),
+                                thickness = 1.dp,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(
-                                    maxLines = 1,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 8.dp),
-                                    text = "Chặn tự động",
+                                    text = "Số không có trong danh bạ",
                                     style = TextStyle(
-                                        fontSize = 14.sp,
-                                        lineHeight = 36.sp,
+                                        fontSize = 16.sp,
+                                        lineHeight = 24.sp,
                                         fontFamily = fzPoppins,
                                         fontWeight = FontWeight(400),
-                                        color = Color(0xFF7A7A7A),
+                                        color = Color(0xFF131313),
 
-                                        )
-                                )
-                                Divider(
-                                    color = Color(0xFFF5F5F5),
-                                    thickness = 1.dp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 16.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "Số không có trong danh bạ",
-                                        style = TextStyle(
-                                            fontSize = 16.sp,
-                                            lineHeight = 24.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0xFF131313),
-
-                                            textAlign = TextAlign.Center,
-                                        )
+                                        textAlign = TextAlign.Center,
                                     )
-                                    CustomIOSSwitch(
-                                        checked = state.settingBlockResponse?.blockNonContacts == true,
-                                        onCheckedChange = { enabled ->
-                                            isUserInteraction =
-                                                false // Tắt flag để tránh gọi API từ LaunchedEffect
-                                            viewModel.onEvent(
-                                                BlockManageEvent.BlockNonContactsClicked(
-                                                    enabled
-                                                )
+                                )
+                                CustomIOSSwitch(
+                                    checked = state.settingBlockResponse?.blockNonContacts == true,
+                                    onCheckedChange = { enabled ->
+                                        isUserInteraction =
+                                            false
+                                        viewModel.onEvent(
+                                            BlockManageEvent.BlockNonContactsClicked(
+                                                enabled
                                             )
-                                        }
-                                    )
-                                }
-                                Divider(
-                                    color = Color(0xFFF5F5F5),
-                                    thickness = 1.dp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-//                                Row(
-//                                    modifier = Modifier
-//                                        .fillMaxWidth()
-//                                        .padding(vertical = 16.dp),
-//                                    horizontalArrangement = Arrangement.SpaceBetween,
-//                                    verticalAlignment = Alignment.CenterVertically
-//                                ) {
-//                                    Text(
-//                                        text = "Chặn số lạ",
-//                                        style = TextStyle(
-//                                            fontSize = 16.sp,
-//                                            lineHeight = 24.sp,
-//                                            fontFamily = fzPoppins,
-//                                            fontWeight = FontWeight(400),
-//                                            color = Color(0xFF131313),
-//
-//                                            textAlign = TextAlign.Center,
-//                                        )
-//                                    )
-//                                    CustomIOSSwitch(
-//                                        checked = state.settingBlockResponse?.blockUnknownNumbers == true,
-//                                        onCheckedChange = { enabled ->
-//                                            isUserInteraction =
-//                                                false // Tắt flag để tránh gọi API từ LaunchedEffect
-//                                            viewModel.onEvent(
-//                                                BlockManageEvent.BlockUnknownNumbersClicked(
-//                                                    enabled
-//                                                )
-//                                            )
-//                                        }
-//                                    )
-//                                }
-                                Divider(
-                                    color = Color(0xFFF5F5F5),
-                                    thickness = 1.dp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 16.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "Chặn số nước ngoài",
-                                        style = TextStyle(
-                                            fontSize = 16.sp,
-                                            lineHeight = 24.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0xFF131313),
-
-                                            textAlign = TextAlign.Center,
                                         )
-                                    )
-                                    CustomIOSSwitch(
-                                        checked = state.settingBlockResponse?.blockForeignNumbers == true,
-                                        onCheckedChange = { enabled ->
-                                            isUserInteraction =
-                                                false // Tắt flag để tránh gọi API từ LaunchedEffect
-                                            viewModel.onEvent(
-                                                BlockManageEvent.BlockForeignNumbersClicked(
-                                                    enabled
-                                                )
-                                            )
-                                        }
-                                    )
-                                }
+                                    }
+                                )
                             }
-                        }
-                    }
-                    item(key = "spacer_1") { Spacer(modifier = Modifier.height(17.dp)) }
-                    item(key = "advanced_block_section") {
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 16.dp)
-                                .border(
-                                    width = 1.dp,
-                                    color = Color(0x1A000000),
-                                    shape = RoundedCornerShape(size = 12.dp)
-                                )
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.CenterStart
-                        ) {
-                            Column {
+                            Divider(
+                                color = Color(0xFFF5F5F5),
+                                thickness = 1.dp,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Divider(
+                                color = Color(0xFFF5F5F5),
+                                thickness = 1.dp,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 16.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 8.dp),
-                                    text = "Chặn nâng cao",
+                                    text = "Chặn số nước ngoài",
                                     style = TextStyle(
-                                        fontSize = 14.sp,
-                                        lineHeight = 36.sp,
+                                        fontSize = 16.sp,
+                                        lineHeight = 24.sp,
                                         fontFamily = fzPoppins,
                                         fontWeight = FontWeight(400),
-                                        color = Color(0xFF7A7A7A),
+                                        color = Color(0xFF131313),
 
-                                        )
+                                        textAlign = TextAlign.Center,
+                                    )
                                 )
-                                Divider(
-                                    color = Color(0xFFF5F5F5),
-                                    thickness = 1.dp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                SettingsRow(
-                                    leftIconResId = R.drawable.ic_country,
-                                    rightIconResId = R.drawable.ic_arrow_right,
-                                    text = "Chặn theo mã quốc gia",
-                                    onClick = {
+                                CustomIOSSwitch(
+                                    checked = state.settingBlockResponse?.blockForeignNumbers == true,
+                                    onCheckedChange = { enabled ->
+                                        isUserInteraction =
+                                            false // Tắt flag để tránh gọi API từ LaunchedEffect
                                         viewModel.onEvent(
-                                            BlockManageEvent.BlockByCountryClicked,
-                                            navController
-                                        )
-                                    },
-                                    itemCount = state.numberOfSerialBlock
-                                )
-                                Divider(
-                                    color = Color(0xFFF5F5F5),
-                                    thickness = 1.dp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                SettingsRow(
-                                    leftIconResId = R.drawable.ic_call,
-                                    rightIconResId = R.drawable.ic_arrow_right,
-                                    text = "Chặn theo số seri",
-                                    onClick = {
-                                        viewModel.onEvent(
-                                            BlockManageEvent.BlockBySerialClicked,
-                                            navController
-                                        )
-                                    },
-                                    itemCount = state.numberOfCountryBlock
-                                )
-                                Divider(
-                                    color = Color(0xFFF5F5F5),
-                                    thickness = 1.dp,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                                SettingsRow(
-                                    leftIconResId = R.drawable.ic_default_block,
-                                    rightIconResId = R.drawable.ic_arrow_right,
-                                    text = "Danh sách chặn",
-                                    onClick = {
-                                        viewModel.onEvent(
-                                            BlockManageEvent.ManageBlockListClicked,
-                                            navController
+                                            BlockManageEvent.BlockForeignNumbersClicked(
+                                                enabled
+                                            )
                                         )
                                     }
                                 )
                             }
                         }
                     }
-                    item(key = "spacer_2") { Spacer(modifier = Modifier.height(40.dp)) }
+                }
+                item(key = "spacer_1") { Spacer(modifier = Modifier.height(17.dp)) }
+                item(key = "advanced_block_section") {
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 16.dp)
+                            .border(
+                                width = 1.dp,
+                                color = Color(0x1A000000),
+                                shape = RoundedCornerShape(size = 12.dp)
+                            )
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 10.dp),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Column {
+                            Text(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 8.dp),
+                                text = "Chặn nâng cao",
+                                style = TextStyle(
+                                    fontSize = 14.sp,
+                                    lineHeight = 36.sp,
+                                    fontFamily = fzPoppins,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF7A7A7A),
+
+                                    )
+                            )
+                            Divider(
+                                color = Color(0xFFF5F5F5),
+                                thickness = 1.dp,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            SettingsRow(
+                                leftIconResId = R.drawable.ic_country,
+                                rightIconResId = R.drawable.ic_arrow_right,
+                                text = "Chặn theo mã quốc gia",
+                                onClick = {
+                                    viewModel.onEvent(
+                                        BlockManageEvent.BlockByCountryClicked,
+                                        navController
+                                    )
+                                },
+                            )
+                            Divider(
+                                color = Color(0xFFF5F5F5),
+                                thickness = 1.dp,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            SettingsRow(
+                                leftIconResId = R.drawable.ic_call,
+                                rightIconResId = R.drawable.ic_arrow_right,
+                                text = "Chặn theo số seri",
+                                onClick = {
+                                    viewModel.onEvent(
+                                        BlockManageEvent.BlockBySerialClicked,
+                                        navController
+                                    )
+                                },
+                            )
+                            Divider(
+                                color = Color(0xFFF5F5F5),
+                                thickness = 1.dp,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            SettingsRow(
+                                leftIconResId = R.drawable.ic_default_block,
+                                rightIconResId = R.drawable.ic_arrow_right,
+                                text = "Danh sách chặn",
+                                onClick = {
+                                    viewModel.onEvent(
+                                        BlockManageEvent.ManageBlockListClicked,
+                                        navController
+                                    )
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }
     }
-
-
 }
 
 @Composable
@@ -536,7 +499,6 @@ fun SettingsRow(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    itemCount: Int = 0
 ) {
     Row(
         modifier = modifier
@@ -568,33 +530,94 @@ fun SettingsRow(
                 ),
                 modifier = Modifier.padding(start = 8.dp)
             )
-//            if (itemCount > 0) {
-//                Spacer(modifier = Modifier.width(8.dp))
-//                Box(
-//                    modifier = Modifier
-//                        .size(20.dp)
-//                        .background(
-//                            color = Color(0x0D000000),
-//                            shape = CircleShape
-//                        ),
-//                    contentAlignment = Alignment.Center
-//                ) {
-//                    Text(
-//                        text = itemCount.toString(),
-//                        style = TextStyle(
-//                            fontSize = 16.sp,
-//                            fontFamily = fzPoppins,
-//                            fontWeight = FontWeight.Medium,
-//                            color = Color(0xFF15603E)
-//                        )
-//                    )
-//                }
-//            }
         }
         Image(
             painter = painterResource(id = rightIconResId),
             contentDescription = null,
             modifier = Modifier.size(20.dp)
         )
+    }
+}
+
+fun ContentDrawScope.drawWithLayer(block: ContentDrawScope.() -> Unit) {
+    with(drawContext.canvas.nativeCanvas) {
+        val checkPoint = saveLayer(null, null)
+        block()
+        restoreToCount(checkPoint)
+    }
+}
+
+@Composable
+private fun TextSwitch(
+    modifier: Modifier = Modifier,
+    selectedIndex: Int,
+    items: List<String>,
+    onSelectionChange: (Int) -> Unit
+) {
+    BoxWithConstraints(
+        modifier
+            .height(51.dp)
+            .clip(RoundedCornerShape(size = 100.dp))
+            .background(
+                color = Color(0x61FFFFFF),
+                shape = RoundedCornerShape(size = 100.dp)
+            )
+    ) {
+        if (items.isNotEmpty()) {
+            val maxWidth = this.maxWidth
+            val tabWidth = maxWidth / items.size
+            val padding = 8.dp
+
+            val indicatorOffset by animateDpAsState(
+                targetValue = (tabWidth * selectedIndex) + padding,
+                animationSpec = tween(durationMillis = 250, easing = FastOutSlowInEasing),
+                label = "indicator offset"
+            )
+
+            Box(
+                modifier = Modifier
+                    .offset(x = indicatorOffset)
+                    .width(tabWidth - (padding * 2))
+                    .fillMaxHeight()
+                    .padding(vertical = padding)
+                    .background(
+                        color = Color.White,
+                        shape = RoundedCornerShape(100.dp)
+                    )
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+            ) {
+                items.forEachIndexed { index, text ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(padding)
+                            .fillMaxHeight()
+                            .clickable(
+                                interactionSource = remember {
+                                    MutableInteractionSource()
+                                },
+                                indication = null,
+                                onClick = {
+                                    onSelectionChange(index)
+                                }
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = text,
+                            fontSize = 14.sp,
+                            lineHeight = 19.sp,
+                            fontFamily = fzPoppins,
+                            fontWeight = FontWeight(600),
+                            color = if (index == selectedIndex) Color.Black else Color.White
+                        )
+                    }
+                }
+            }
+        }
     }
 }

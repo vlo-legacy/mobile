@@ -30,28 +30,14 @@ class BlockManageViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val blockSettingUseCase: BlockSettingUseCase,
     private val updateBlockSettingUseCase: UpdateBlockSettingUseCase,
-    private val blockBySerialLocalRepository: BlockBySerialLocalRepository,
-    private val blockByCountryLocalRepository: BlockByCountryLocalRepository
 ) : ViewModel() {
     private val _state = MutableStateFlow(BlockManageState())
     val state = _state.asStateFlow()
 
     init {
         getBlockSetting()
-        getBlockCount()
     }
 
-    private fun getBlockCount(){
-        viewModelScope.launch{
-            _state.update {
-                it.copy(
-                    numberOfSerialBlock = blockBySerialLocalRepository.getSerialsCount(),
-                    numberOfCountryBlock = blockByCountryLocalRepository.getCountriesCount()
-                )
-            }
-
-        }
-    }
 
     fun onEvent(event: BlockManageEvent, navController: androidx.navigation.NavController? = null) {
         when (event) {
