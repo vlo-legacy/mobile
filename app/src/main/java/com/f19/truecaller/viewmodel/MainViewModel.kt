@@ -12,6 +12,7 @@ import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.blockByCountryDB
 import com.f19.call.extensions.blockBySerialDB
 import com.f19.call.extensions.contactVloBlockDB
+import com.f19.call.extensions.favouriteLocalDB
 import com.f19.domain.usecase.settings.GetConfigUseCase
 import com.f19.domain.usecase.user.impl.CheckTokenUseCase
 import com.f19.local.key.AppKey
@@ -134,6 +135,7 @@ class MainViewModel @Inject constructor(
         context.blockBySerialDB.deleteAll()
         context.blockByCountryDB.deleteAll()
         context.contactVloBlockDB.deleteAll()
+        context.favouriteLocalDB.deleteAllFavoriteContacts()
         context.baseConfig.isBlockForeignNumbersVlo=false
         context.baseConfig.isBlockUnknownNumbersVlo=false
         context.baseConfig.blockStatusVlo=null

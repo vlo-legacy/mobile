@@ -37,8 +37,8 @@ data class UserProfile(
 
 // Singleton để quản lý thông tin người dùng
 object ProfileManager {
-    private val _userProfile = MutableStateFlow<UserProfileDataDomainEntity?>(null)
-    val userProfile: StateFlow<UserProfileDataDomainEntity?> = _userProfile.asStateFlow()
+    private val _userProfile = MutableStateFlow(UserProfileDataDomainEntity())
+    val userProfile: StateFlow<UserProfileDataDomainEntity> = _userProfile.asStateFlow()
 
     // Cập nhật thông tin người dùng
     fun updateProfile(newProfile: UserProfileDataDomainEntity) {
@@ -46,12 +46,12 @@ object ProfileManager {
     }
 
     // Lấy thông tin người dùng hiện tại
-    fun getProfile(): UserProfileDataDomainEntity? {
+    fun getProfile(): UserProfileDataDomainEntity {
         return _userProfile.value
     }
 
     // Xóa thông tin người dùng
     fun clearProfile() {
-        _userProfile.value = null
+        _userProfile.value = UserProfileDataDomainEntity()
     }
 }

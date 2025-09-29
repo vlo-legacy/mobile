@@ -7,7 +7,7 @@ import com.f19.network.api.ProfileManager
 import com.f19.network.api.UserProfile
 
 data class MyProfileState(
-    val userProfile: UserProfileDataDomainEntity? = null,
+    val userProfile: UserProfileDataDomainEntity = UserProfileDataDomainEntity(),
     val socialMediaItems: List<SocialMediaItemDomainEntity> = emptyList(),
     val isLoading: Boolean = false,
     val error: String? = null,
