@@ -7,6 +7,7 @@ import com.f19.add_contact.ui.state.AddContactScreenState
 import com.f19.add_contact.ui.event.AddContactScreenEvent
 import com.f19.call.helpers.CallLogManager
 import com.f19.call.model.Events
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.domain.repository.ContactRepository
 import com.f19.domain.repository.ContactData
 import com.f19.domain.usecase.user.impl.GetCountryUseCase
@@ -210,7 +211,7 @@ class AddContactScreenViewModel @Inject constructor(
                 val contactData = ContactData(
                     firstName = currentState.firstName.trim(),
                     lastName = currentState.lastName.trim(),
-                    phoneNumber = currentState.phoneNumber.trim(),
+                    phoneNumber = formatPhoneToE164(currentState.phoneNumber, currentState.selectedCountryData.regionCode),
                     profileImageUri = currentState.profileImageUri
                 )
                 

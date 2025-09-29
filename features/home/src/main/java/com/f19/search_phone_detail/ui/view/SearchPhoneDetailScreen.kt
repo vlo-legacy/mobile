@@ -247,7 +247,7 @@ fun SearchPhoneDetailScreen(
                                     viewModel.removeBlockedContact(uiState.dataViewProfile?.phoneNumber.toString())
                                 } else {
                                     viewModel.createBlockedVloContact(
-                                        phone = uiState.dataViewProfile?.phoneNumber,
+                                        phone = uiState.dataViewProfile?.phoneNumber ?: "",
                                         name = uiState.dataViewProfile?.description ?: "UK"
                                     )
 

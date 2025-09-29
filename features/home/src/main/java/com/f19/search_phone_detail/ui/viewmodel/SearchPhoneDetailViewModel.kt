@@ -2,19 +2,18 @@ package com.f19.search_phone_detail.ui.viewmodel
 
 import android.Manifest
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.provider.Telephony
 import android.util.Log
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
-import com.f19.call.extensions.toStandardPhoneNumber
-import com.f19.call.extensions.toStandardPhoneNumberWithPlus
+import com.f19.call.extensions.openOnGoogleSearch
+import com.f19.call.extensions.shareNativeModel
 import com.f19.call.helpers.CallUtils
 import com.f19.call.model.Events
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetProfileByUserIdUseCase
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
@@ -43,9 +42,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.greenrobot.eventbus.EventBus
 import javax.inject.Inject
-import androidx.core.net.toUri
-import com.f19.call.extensions.openOnGoogleSearch
-import com.f19.call.extensions.shareNativeModel
 
 @HiltViewModel
 class SearchPhoneDetailViewModel @Inject constructor(
@@ -290,7 +286,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
         }
     }
 
-    fun removeFavoriteVloContact(phone: String? = null) {
+    fun removeFavoriteVloContact(phone: String) {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
 
@@ -299,7 +295,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
                 removeFavoriteContactUseCase.execute(phone.toString()).onSuccess { response ->
 
 
-                    favoriteContactLocalRepository.removeFavoriteContactByPhone(phone.toString().toStandardPhoneNumberWithPlus())
+                    favoriteContactLocalRepository.removeFavoriteContactByPhone(formatPhoneToE164(phone))
 
                     _uiState.update {
                         it.copy(
@@ -340,9 +336,9 @@ class SearchPhoneDetailViewModel @Inject constructor(
                     )
 
                     val favorite = ContactLocal(
-                        id = response.data?.id ?: "",
-                        name = response.data?.name ?: "",
-                        phoneNumbers = response.data?.phone?.toStandardPhoneNumberWithPlus().toString(),
+                        id = response.data.id,
+                        name = response.data.name,
+                        phoneNumbers = formatPhoneToE164(response.data.phone),
                         photoUri = null,
                         starred = 1,
 //                        lookupKey = null,
@@ -399,7 +395,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
 
     fun createBlockedVloContact(
         name: String? = null,
-        phone: String? = null,
+        phone: String,
         address: String? = null,
         company: String? = null,
         birthday: String? = null,
@@ -411,7 +407,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
 
             try {
                 val request = CreateBlockContactRequest(
-                    primaryPhone = phone?.toStandardPhoneNumber(),
+                    primaryPhone = formatPhoneToE164(phone),
                     fileAs = name
                 )
 

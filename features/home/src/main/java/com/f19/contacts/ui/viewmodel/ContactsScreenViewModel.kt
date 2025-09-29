@@ -7,37 +7,26 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.hasContactsPermissions
-import com.f19.call.extensions.toStandardPhoneNumber
-import com.f19.call.extensions.toStandardPhoneNumberWithPlus
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
-import com.f19.call.helpers.RecentsHelper
-import com.f19.call.model.PhoneNumber
-import com.f19.call.model.contacts.Contact
 import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.RecentCall
+import com.f19.call.model.contacts.Contact
 import com.f19.contacts.ui.state.ContactsScreenState
 import com.f19.contacts.ui.state.Seg
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.local.repository.ProfileLocalRepository
-import com.f19.model.common.onError
-import com.f19.model.common.onSuccess
-import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
-import com.f19.model.response.GetBlockedContactsResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.collections.emptyList
-import kotlin.text.ifEmpty
 
 
 @HiltViewModel
@@ -301,87 +290,6 @@ class ContactsScreenViewModel @Inject constructor(
      */
     fun checkProfileForContact(phoneNumber: String): Boolean {
         return _contactProfileMap.value[phoneNumber] ?: false
-    }
-
-    fun blockSelected() {
-        _uiState.value.recentCallsToBlock.forEach { recentCall ->
-//            context.addBlockedNumber(recentCall.phoneNumber)
-            createBlockedContactFromPhone(
-                phone = recentCall.phoneNumber,
-                name = recentCall.name.ifEmpty { recentCall.phoneNumber }
-            )
-        }
-        _uiState.update { it.copy(blockSuccess = !_uiState.value.blockSuccess) }
-        clearSelection()
-    }
-
-    fun clearSelection() {
-        _selectedItems.value = emptySet()
-        _selectionMode.value = false
-    }
-
-    fun createBlockedContactFromPhone(phone: String, name: String = "") {
-        createBlockedVloContact(
-            name = name.ifEmpty { phone.toStandardPhoneNumberWithPlus() },
-            phone = phone.toStandardPhoneNumberWithPlus()
-        )
-    }
-
-    fun createBlockedVloContact(
-        name: String? = null,
-        phone: String? = null,
-        address: String? = null,
-        company: String? = null,
-        birthday: String? = null,
-        email: String? = null,
-        note: String? = null,
-    ) {
-//        viewModelScope.launch {
-//            _uiState.update { it.copy(isLoading = true) }
-//
-//            try {
-//                val request = CreateBlockContactRequest(
-//                    primaryPhone = phone?.toStandardPhoneNumber(),
-//                    fileAs = name,
-//                )
-//
-//                getBlockedContactsUseCase.createBlockedContact(request).onSuccess { response ->
-//                    // UI sẽ tự động cập nhật qua Flow observer
-//                    _uiState.update {
-//                        it.copy(
-//                            isLoading = false,
-//                            blockSuccess = !it.blockSuccess  // Trigger UI update
-//                        )
-//                    }
-//                }.onError { ex ->
-//                    Log.e("createBlockedContact", "Failed to create blocked contact", ex)
-//                    _uiState.update { it.copy(isLoading = false) }
-//                }
-//            } catch (e: Exception) {
-//                Log.e("createBlockedContact", "Exception creating blocked contact", e)
-//                _uiState.update { it.copy(isLoading = false) }
-//            }
-//        }
-
-        blockedContactManager.createBlockedContactFromPhone(
-            phone = phone.toString(),
-            name = name.toString(),
-            coroutineScope = viewModelScope,
-            onLoading = {
-                _uiState.update { it.copy(isLoading = true) }
-            },
-            onSuccess = {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        blockSuccess = !it.blockSuccess  // Trigger UI update
-                    )
-                }
-            },
-            onError = { e ->
-                _uiState.update { it.copy(isLoading = false) }
-            }
-        )
     }
 
     /**

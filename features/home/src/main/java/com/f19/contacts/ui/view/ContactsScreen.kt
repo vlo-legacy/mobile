@@ -161,16 +161,6 @@ fun ContactsScreen(
         )
     }
 
-    if (showConfirmDialog) {
-        ConfirmBlockDialog(
-            onDismiss = { showConfirmDialog = false },
-            onConfirm = {
-                viewModel.blockSelected()
-                showConfirmDialog = false
-            }
-        )
-    }
-
     LaunchedEffect(state.blockSuccess) {
         if (state.blockSuccess) {
             state.blockSuccess.let { errMsg ->

@@ -1,10 +1,8 @@
 package com.f19.call.activity.call.viewmodel
 
-import android.app.KeyguardManager
+//import com.f19.l10n.R
 import android.content.Context
-import android.content.Context.KEYGUARD_SERVICE
 import android.content.Intent
-import android.net.Uri
 import android.telecom.Call
 import android.telecom.CallAudioState
 import android.util.Log
@@ -14,18 +12,15 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.activity.call.state.CallState
 import com.f19.call.activity.call.state.CallUiState
 import com.f19.call.extensions.audioManager
-import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getCallDuration
 import com.f19.call.extensions.getStateCompat
 import com.f19.call.extensions.hasReadSmsPermission
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.isScreenLocked
 import com.f19.call.extensions.showToast
-import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.CallManagerListener
-import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.SingleCall
 import com.f19.call.helpers.SpamHelper
 import com.f19.call.helpers.TwoCalls
@@ -33,12 +28,13 @@ import com.f19.call.helpers.getCallContact
 import com.f19.call.model.AudioRoute
 import com.f19.common.constants.Destination
 import com.f19.common.utils.PhoneUtil
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.domain.usecase.search.impl.SearchPhoneUseCase
-//import com.f19.l10n.R
 import com.f19.local.repository.UserSettingLocalRepository
+import com.f19.resource.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
@@ -47,14 +43,11 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import com.f19.resource.R
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class CallViewModel @Inject constructor(
@@ -199,7 +192,7 @@ class CallViewModel @Inject constructor(
                 return@getCallContact
             }
             val callContact = contact
-            val standardizedNumber = contact.number.toStandardPhoneNumber()
+            val standardizedNumber = formatPhoneToE164(contact.number)
 
             val spamResult = SpamHelper(context, searchPhoneUseCase).checkSpamSync(
                 standardizedNumber,
@@ -394,7 +387,7 @@ class CallViewModel @Inject constructor(
 
     fun createBlockedVloContact(
         name: String? = null,
-        phone: String? = null,
+        phone: String = "",
         address: String? = null,
         company: String? = null,
         birthday: String? = null,
@@ -406,7 +399,7 @@ class CallViewModel @Inject constructor(
         )
         if(_state.value.isLogin){
             blockedContactManager.createBlockedContactFromPhone(
-                phone = phone.toString(),
+                phone = formatPhoneToE164(phone),
                 name = name.toString(),
                 coroutineScope = viewModelScope,
                 onLoading = {

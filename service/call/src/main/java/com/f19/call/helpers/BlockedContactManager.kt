@@ -2,27 +2,23 @@ package com.f19.call.helpers
 
 import android.content.Context
 import android.util.Log
-import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.blockByCountryDB
 import com.f19.call.extensions.blockBySerialDB
-import com.f19.call.extensions.toStandardPhoneNumber
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
+import com.f19.local.model.BlockByCountryEntity
+import com.f19.local.model.BlockBySerialEntity
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
-import com.f19.model.response.BlockedContact
 import com.f19.model.response.BlockedContactToDB
-import com.f19.model.response.BlockedSerialPhoneNumberItemDomainEntity
 import com.f19.model.response.BlockedCountryItemDomainEntity
-import com.f19.local.model.BlockBySerialEntity
-import com.f19.local.model.BlockByCountryEntity
+import com.f19.model.response.BlockedSerialPhoneNumberItemDomainEntity
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import kotlin.text.removePrefix
 
 class BlockedContactManager(
     private val context: Context,
@@ -32,7 +28,7 @@ class BlockedContactManager(
 ) {
     suspend fun isPhoneInBlock(phone: String): Boolean{
         // Chuẩn hóa số điện thoại trước khi kiểm tra để khớp với format trong database
-        val standardizedPhone = phone.toStandardPhoneNumber()
+        val standardizedPhone = formatPhoneToE164(phone)
         return getBlockedContactsUseCase.isPhoneBlocked(standardizedPhone)
     }
     /**
@@ -155,7 +151,7 @@ class BlockedContactManager(
                 onLoading()
 
                 val request = CreateBlockContactRequest(
-                    primaryPhone = phone?.toStandardPhoneNumber(),
+                    primaryPhone = phone,
                     fileAs = name,
                 )
 
@@ -209,7 +205,7 @@ class BlockedContactManager(
                 onLoading()
 
                 // Chuẩn hóa số điện thoại trước khi xóa để khớp với format trong database
-                val standardizedPhone = phone.toStandardPhoneNumber()
+                val standardizedPhone =  formatPhoneToE164(phone)
                 Log.d("BlockedContactManager", "Removing blocked contact with standardized phone: $standardizedPhone (original: $phone)")
 
                 getBlockedContactsUseCase.removeBlockedContact(standardizedPhone).onSuccess { response ->
