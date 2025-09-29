@@ -14,8 +14,10 @@ import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.blockByCountryDB
 import com.f19.call.extensions.blockBySerialDB
 import com.f19.call.extensions.contactVloBlockDB
+import com.f19.call.extensions.favouriteLocalDB
 import com.f19.call.extensions.getRegionAuto
 import com.f19.call.extensions.isDefaultDialer
+import com.f19.call.extensions.profileDB
 import com.f19.call.extensions.userSettingVlo
 import com.f19.common.constants.Destination
 import com.f19.designsystem.constants.AppConstants
@@ -366,6 +368,7 @@ class GeneralSettingViewModel @Inject constructor(
         context.blockBySerialDB.deleteAll()
         context.blockByCountryDB.deleteAll()
         context.contactVloBlockDB.deleteAll()
+        context.favouriteLocalDB.deleteAllFavoriteContacts()
         context.baseConfig.isBlockForeignNumbersVlo=false
         context.baseConfig.isBlockUnknownNumbersVlo=false
         context.baseConfig.blockStatusVlo=null

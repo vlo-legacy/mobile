@@ -6,9 +6,8 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "profiles")
 data class ProfileEntity(
     @PrimaryKey
-    val phoneNumber: String,  // Sử dụng phoneNumber làm primary key
-    
-    val id: String?,          // id có thể null từ API
+    val phoneNumber: String,
+    val id: String?,
     val userId: String?,
     val name: String?,
     val verified: Boolean?,

@@ -50,7 +50,7 @@ interface ProfileDao {
     suspend fun deleteExpiredProfiles(timestamp: Long)
     
     @Query("DELETE FROM profiles")
-    suspend fun deleteAllProfiles()
+    suspend fun  deleteAllProfiles()
     
     @Query("SELECT COUNT(*) FROM profiles")
     suspend fun getProfilesCount(): Int
