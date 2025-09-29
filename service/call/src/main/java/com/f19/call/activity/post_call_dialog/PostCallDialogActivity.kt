@@ -52,6 +52,7 @@ import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.hasReadSmsPermission
 import com.f19.call.extensions.showToast
 import com.f19.call.helpers.SimCardInfo
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.local.repository.UserSettingLocalRepository
@@ -634,7 +635,7 @@ class PostCallDialogActivity : AppCompatActivity() {
         
         blockedContactManager.createBlockedContactFromPhone(
             coroutineScope = coroutineScope,
-            phone = phoneNumber,
+            phone = formatPhoneToE164(phoneNumber),
             name = contactName,
             onLoading = {
                 // Có thể hiển thị loading indicator nếu cần

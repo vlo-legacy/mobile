@@ -5,10 +5,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
-import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.SpamHelperProvider
 import com.f19.common.BlockedNumbersManager
 import com.f19.common.SpamMemoryManager
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.common.utils.SmsUtils.isDefaultSmsApp
 import com.f19.message.domain.repository.MessageRepository
 import com.f19.message.notification.SmsNotificationService
@@ -61,7 +61,7 @@ class SmsReceiver : BroadcastReceiver() {
                     ConversationEventBus.postEvent(ConversationEvent.ReceiveNewMessage)
 
                     val isSpam = SpamHelperProvider.createWithApi(context)
-                        .checkSpamSync(incomingMessage.address.toStandardPhoneNumber(), incomingMessage.address).isBlocked
+                        .checkSpamSync(formatPhoneToE164(incomingMessage.address), incomingMessage.address).isBlocked
 
                     val isBlocked = BlockedNumbersManager.isNumberBlocked(context, incomingMessage.address)
 

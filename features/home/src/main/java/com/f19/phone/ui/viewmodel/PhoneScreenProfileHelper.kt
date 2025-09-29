@@ -1,19 +1,25 @@
 package com.f19.phone.ui.viewmodel
 
 import android.util.Log
-import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.getPhoneTypeStringV2
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoUseCase
 import com.f19.local.model.ApiPhoneCacheEntity
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
-import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.atomic.AtomicBoolean
-import com.f19.local.repository.ProfileLocalRepository
 import com.f19.local.model.ProfileEntity
 import com.f19.local.repository.ApiPhoneCacheLocalRepository
+import com.f19.local.repository.ProfileLocalRepository
 import com.f19.model.common.Resource
 import com.f19.model.common.onError
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Helper class để quản lý stream API calls cho profile loading
@@ -178,7 +184,7 @@ class PhoneScreenProfileHelper(
                         try {
                             // Convert ProfileBasicInfo to ProfileEntity
                             val profileEntity = ProfileEntity(
-                                phoneNumber = profileBasicInfo.phoneNumber.toStandardPhoneNumber(),
+                                phoneNumber = formatPhoneToE164(profileBasicInfo.phoneNumber),
                                 id = profileBasicInfo.id,
                                 userId = profileBasicInfo.userId,
                                 name = profileBasicInfo.name,
@@ -205,7 +211,7 @@ class PhoneScreenProfileHelper(
                             }
 
                             val cacheEntity = ApiPhoneCacheEntity(
-                                number = profileBasicInfo.phoneNumber.toStandardPhoneNumber(),
+                                number = formatPhoneToE164(profileBasicInfo.phoneNumber),
                                 classification = profileBasicInfo.classification,
                                 name = profileBasicInfo.name?:"",
                                 phone_id = profileBasicInfo.id?:"",

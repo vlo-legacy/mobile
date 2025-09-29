@@ -8,26 +8,21 @@ import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.telephony.SubscriptionManager
 import android.util.Log
-import android.widget.TextView
 import androidx.annotation.RequiresApi
+import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
+import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getContactInfo
-import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.isDefaultDialer
 import com.f19.call.extensions.isNumberBlocked
+import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.normalizePhoneNumber
-import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.userSettingVlo
-import com.f19.call.helpers.SimpleContactsHelper
-import com.f19.call.helpers.SpamHelper
 import com.f19.call.helpers.SpamHelperProvider
 import com.f19.call.helpers.TTSHelper
-import com.f19.designsystem.R
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.model.BlockContact
-import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
-import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
-import com.f19.call.extensions.isPhoneInContacts
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
@@ -68,7 +63,7 @@ class SimpleCallScreeningService : CallScreeningService() {
         }
         
         // Parse và standardize số điện thoại (auto-detect country)
-        val standardizedNumber = number.toStandardPhoneNumber()
+        val standardizedNumber = formatPhoneToE164(number)
         if(!isPhoneInContacts(standardizedNumber)){
             startPhoneStateService(this,standardizedNumber)
         }

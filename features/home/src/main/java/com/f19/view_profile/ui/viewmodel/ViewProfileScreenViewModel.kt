@@ -23,6 +23,7 @@ import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.ViewProfileManager
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
@@ -258,7 +259,7 @@ class ViewProfileScreenViewModel @Inject constructor(
 
     fun createBlockedVloContact(
         name: String? = null,
-        phone: String? = null,
+        phone: String = "",
         address: String? = null,
         company: String? = null,
         birthday: String? = null,
@@ -266,7 +267,7 @@ class ViewProfileScreenViewModel @Inject constructor(
         note: String? = null,
     ) {
         blockedContactManager.createBlockedContactFromPhone(
-            phone = phone.toString(),
+            phone = formatPhoneToE164(phone),
             name = name.toString(),
             coroutineScope = viewModelScope,
             onLoading = {

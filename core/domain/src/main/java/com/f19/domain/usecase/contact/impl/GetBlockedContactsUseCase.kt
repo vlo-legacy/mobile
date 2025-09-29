@@ -1,28 +1,17 @@
 package com.f19.domain.usecase.contact.impl
 
-import android.content.Context
 import android.util.Log
-import com.f19.common.utils.HashUtils
-import com.f19.common.utils.toStandardPhoneNumber
-import com.f19.domain.di.ErrorMessages
-import com.f19.domain.di.ErrorUtils
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.local.repository.ContactVloBlockRepository
-import com.f19.local.security.KeyStoreCrypto
 import com.f19.model.common.Resource
 import com.f19.model.common.onSuccess
 import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.BlockedContactToDB
 import com.f19.model.response.CreateBlockedContactDomainEntity
-import com.f19.model.response.CreateBlockedContactResponse
 import com.f19.model.response.GetBlockedContactsDomainEntity
-import com.f19.model.response.GetBlockedContactsResponse
-import com.f19.model.response.RemoveBlockedContactResponse
 import com.f19.remote.repository.ContactVloRepository
-import com.google.android.gms.common.api.ApiException
-import com.google.android.gms.common.api.Status
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
-import retrofit2.HttpException
 import javax.inject.Inject
 
 class GetBlockedContactsUseCase @Inject constructor(
@@ -38,7 +27,7 @@ class GetBlockedContactsUseCase @Inject constructor(
                     val blockedContactsToDB: List<BlockedContactToDB> = contacts.map { contact ->
                         BlockedContactToDB(
                             id = contact.id,
-                            primaryPhone = contact.primaryPhone.toStandardPhoneNumber(),
+                            primaryPhone = formatPhoneToE164(contact.primaryPhone),
                             fileAs = contact.fileAs,
                             createdAt = now,
                             updatedAt = now,
@@ -82,7 +71,7 @@ class GetBlockedContactsUseCase @Inject constructor(
     suspend fun removeBlockedContact(phone: String) =
         repo.removeBlockedContact(phone)
             .onSuccess {
-                contactVloBlockRepo.deleteContactByPhone(phone.toStandardPhoneNumber())
+                contactVloBlockRepo.deleteContactByPhone(formatPhoneToE164(phone))
             }
 
     /**
@@ -92,7 +81,7 @@ class GetBlockedContactsUseCase @Inject constructor(
      */
     suspend fun isPhoneBlocked(phone: String): Boolean {
         return try {
-            contactVloBlockRepo.isPhoneBlocked(phone.toStandardPhoneNumber())
+            contactVloBlockRepo.isPhoneBlocked(formatPhoneToE164(phone))
         } catch (e: Exception) {
             Log.e("GetBlockedContactsUseCase", "Error checking if phone is blocked: $phone", e)
             false

@@ -1,13 +1,10 @@
 package com.f19.general_setting.advanced_blocking.ui.viewmodel
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.blockByCountryDB
 import com.f19.call.extensions.blockBySerialDB
-import com.f19.call.extensions.formatPhoneNumber
-import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.domain.usecase.call.impl.BlockBySerialPhoneNumberUseCase
 import com.f19.domain.usecase.call.impl.BlockCountriesUseCase
@@ -18,7 +15,6 @@ import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.domain.usecase.user.impl.GetCountryUseCase
 import com.f19.general_setting.advanced_blocking.ui.state.AdvancedBlockingState
-import com.f19.general_setting.block_manage.ui.event.BlockManageEvent
 import com.f19.local.model.BlockByCountryEntity
 import com.f19.local.model.BlockBySerialEntity
 import com.f19.local.repository.BlockByCountryLocalRepository
@@ -26,7 +22,6 @@ import com.f19.local.repository.BlockBySerialLocalRepository
 import com.f19.model.SerialType
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
-import com.f19.model.request.CreateBlockContactRequest
 import com.f19.model.response.CountryDomainEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
