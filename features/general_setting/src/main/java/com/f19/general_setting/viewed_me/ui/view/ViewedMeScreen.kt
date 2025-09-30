@@ -361,7 +361,7 @@ fun ViewedUserItem(
                     .background(Color(0xFFFFFFFF))
             ) {
                 Text(
-                    text = user.name?.split(" ")?.lastOrNull()?.take(2)?.uppercase() ?: "UK",
+                    text = user.name?.split(" ")?.lastOrNull()?.take(2)?.uppercase() ?: "",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFF131313),
