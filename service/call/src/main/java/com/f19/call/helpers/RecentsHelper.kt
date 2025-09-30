@@ -307,14 +307,14 @@ class RecentsHelper(private val context: Context) {
                                         }
                                     }
                                     false
-                                }?.name ?: number
+                                }?.name ?: ""
                         }
                     }
                 }
 
                 if (name.isEmpty() || name == "-1") {
 //                    name = context.getString(R.string.unknown)
-                    name = "UK"
+                    name = ""
                 }
 
                 var photoUri = cursor.getStringValue(Calls.CACHED_PHOTO_URI) ?: ""

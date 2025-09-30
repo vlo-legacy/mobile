@@ -238,7 +238,7 @@ class CallLogRepository(private val app: Application) {
                 var name = if (!rawName.isNullOrEmpty() && rawName != "-1") {
                     rawName
                 } else {
-                    number
+                    ""
                 }
 
                 // Nếu name == number, tìm trong contacts
@@ -247,7 +247,7 @@ class CallLogRepository(private val app: Application) {
                 }
 
                 if (name.isEmpty() || name == "-1") {
-                    name = "UK"
+                    name = ""
                 }
 
                 val rawPhoto = c.getString(idxPhoto)
@@ -461,7 +461,7 @@ class CallLogRepository(private val app: Application) {
                 return cursor.getString(0)  // DISPLAY_NAME
             }
         }
-        return "UK"
+        return ""
     }
 
 

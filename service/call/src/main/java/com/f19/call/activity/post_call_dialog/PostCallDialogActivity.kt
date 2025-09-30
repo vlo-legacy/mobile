@@ -214,10 +214,10 @@ class PostCallDialogActivity : AppCompatActivity() {
             } catch (e: Exception) {
                 // Log lỗi để debug
                 android.util.Log.e("PostCallDialog", "Lỗi load avatar: ${e.message}")
-                showInitialLetter(avatarText, callEndDetail.callName?.take(1)?:callEndDetail.phoneNumber?.take(1) ?: "UK")
+                showInitialLetter(avatarText, callEndDetail.callName?.take(1)?:callEndDetail.phoneNumber?.take(1) ?: "")
             }
         } else {
-            showInitialLetter(avatarText, callEndDetail?.callName?.take(1)?:callEndDetail?.phoneNumber?.take(1) ?: "UK")
+            showInitialLetter(avatarText, callEndDetail?.callName?.take(1)?:callEndDetail?.phoneNumber?.take(1) ?: "")
         }
 
         // Hiển thị hoặc ẩn vloAcc dựa trên điều kiện isVloAccount
