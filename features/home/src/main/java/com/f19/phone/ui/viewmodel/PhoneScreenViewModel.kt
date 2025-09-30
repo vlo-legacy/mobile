@@ -54,6 +54,8 @@ import kotlin.collections.map
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.FavoriteContactManager
+import com.f19.call.worker.DailyUpdateInitializer
+import com.f19.call.worker.DailyUpdateScheduler
 import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
@@ -92,7 +94,7 @@ class PhoneScreenViewModel @Inject constructor(
         coroutineScope = viewModelScope,
         profileRepository = profileLocalRepository,
         getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase,
-                apiPhoneCacheLocalRepository=apiPhoneCacheLocalRepository
+        apiPhoneCacheLocalRepository = apiPhoneCacheLocalRepository
     )
 
     private val _uiState = MutableStateFlow(PhoneScreenState())
@@ -128,7 +130,11 @@ class PhoneScreenViewModel @Inject constructor(
 
     private val callLogManager = CallLogManager(context, callLogLocalRepository)
 
+    private val dailyUpdateInitializer: DailyUpdateInitializer
+
     init {
+        // Khởi tạo DailyUpdateInitializer
+        dailyUpdateInitializer = DailyUpdateInitializer(context, DailyUpdateScheduler())
 
         //done
         initializeFavoriteContacts()
@@ -151,10 +157,12 @@ class PhoneScreenViewModel @Inject constructor(
         getBlockSetting()
 
         // Trigger CSV import sau khi user login và vào PhoneScreen
-        triggerCSVImportIfNeeded(context, csvImportScheduler)
-        if(isCSVImportTriggered(context, csvImportScheduler)){
+//        triggerCSVImportIfNeeded(context, csvImportScheduler)
+//        if(isCSVImportTriggered(context, csvImportScheduler)){
+//            dailyUpdateInitializer.initializeDailyUpdate()
+//        }
 
-        }
+        dailyUpdateInitializer.initializeDailyUpdate()
     }
 
     fun getBlockSetting() {
@@ -435,7 +443,7 @@ class PhoneScreenViewModel @Inject constructor(
 
 
             blockedContactManager.createBlockedContactFromPhone(
-                phone = formatPhoneToE164(recentCall.phoneNumber),
+                phone = recentCall.phoneNumber,
                 name = recentCall.name.ifEmpty { recentCall.phoneNumber },
                 coroutineScope = viewModelScope,
                 onLoading = {
@@ -773,7 +781,8 @@ class PhoneScreenViewModel @Inject constructor(
                 val updatedAllLogs = currentAllLogs.map { callLogItem ->
                     when (callLogItem) {
                         is RecentCall -> {
-                            val profile = profileMap[formatPhoneToE164(callLogItem.phoneNumber)]
+                            val profile =
+                                profileMap[callLogItem.phoneNumber.toStandardPhoneNumber()]
                             if (profile != null) {
                                 // Kiểm tra xem số điện thoại có trong danh bạ không
                                 // Nếu có trong danh bạ thì không cần update, nếu không có mới update

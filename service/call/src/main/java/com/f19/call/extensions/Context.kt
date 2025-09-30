@@ -100,6 +100,13 @@ val Context.telecomManager: TelecomManager get() = getSystemService(Context.TELE
 val Context.subManager: SubscriptionManager get() = getSystemService(Context.TELEPHONY_SUBSCRIPTION_SERVICE) as SubscriptionManager
 
 fun Context.isPhoneInContacts(phoneNumber: String): Boolean {
+    // Kiểm tra quyền READ_CONTACTS trước khi truy cập Contacts Provider
+    if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS) 
+        != PackageManager.PERMISSION_GRANTED) {
+        Log.w("SpamHelper", "Không có quyền READ_CONTACTS để kiểm tra số ${phoneNumber.toNationalPhoneNumber()}")
+        return false
+    }
+    
     val uri = Uri.withAppendedPath(
         ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
         Uri.encode(phoneNumber)
@@ -732,12 +739,15 @@ fun Context.shareNativeModel(body: String, title: String? = null) {
         )
     }
     intent.putExtra(Intent.EXTRA_TEXT, body)
-    startActivity(Intent.createChooser(intent, ""))
+    val chooserIntent = Intent.createChooser(intent, "")
+    chooserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    startActivity(chooserIntent)
 }
 
 fun Context.openOnGoogleSearch(queryString: String) {
     val intent = Intent(Intent.ACTION_VIEW)
     intent.data = "https://www.google.com/search?q=$queryString".toUri()
+    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     startActivity(intent)
 }
 

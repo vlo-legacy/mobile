@@ -108,7 +108,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
     private var callEndTime: Long = 0L
     private var callType: Int = 0
 
-    private var type: String = getString(L10nR.string.postCallDialog_unknown)
+    private var type: String =""
     private val handler = Handler(Looper.getMainLooper())
     private val updateTimeRunnable = object : Runnable {
         override fun run() {
@@ -121,6 +121,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Đóng dialog cũ nếu có và lưu instance hiện tại
+        type= getString(L10nR.string.postCallDialog_unknown)
         currentInstance?.finish()
         currentInstance = this
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE)

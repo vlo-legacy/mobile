@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioAttributes
 import android.database.sqlite.SQLiteDatabase
+import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.PlatformContext
@@ -17,10 +18,13 @@ import com.f19.local.security.KeyStoreCrypto
 import com.f19.message.notification.SmsNotificationService.Companion.CHANNEL_ID
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
 @HiltAndroidApp
 class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Configuration.Provider {
 
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
 
     override fun onCreate() {
         super.onCreate()
@@ -75,7 +79,7 @@ class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Confi
     }
 
     override val workManagerConfiguration: Configuration
-        get() = Configuration.Builder()
+        get() = Configuration.Builder().setWorkerFactory(workerFactory)
             .setMinimumLoggingLevel(android.util.Log.INFO)
             .build()
 
