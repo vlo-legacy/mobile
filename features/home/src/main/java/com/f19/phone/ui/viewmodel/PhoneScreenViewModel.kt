@@ -52,6 +52,8 @@ import kotlin.collections.map
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.FavoriteContactManager
+import com.f19.call.worker.DailyUpdateInitializer
+import com.f19.call.worker.DailyUpdateScheduler
 import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
@@ -84,7 +86,7 @@ class PhoneScreenViewModel @Inject constructor(
     private val csvImportScheduler: CSVImportScheduler,
     private val apiPhoneCacheLocalRepository: ApiPhoneCacheLocalRepository,
     private val getSpamListUseCase: GetSpamListUseCase,
-    private val getServerPublicKeyUseCase: GetServerPublicKeyUseCase
+    private val getServerPublicKeyUseCase: GetServerPublicKeyUseCase,
 ) : ViewModel() {
 
     // Profile Helper để quản lý API calls với database integration
@@ -128,8 +130,11 @@ class PhoneScreenViewModel @Inject constructor(
 
     private val callLogManager = CallLogManager(context, callLogLocalRepository)
 
+    private val dailyUpdateInitializer: DailyUpdateInitializer
 
     init {
+        // Khởi tạo DailyUpdateInitializer
+        dailyUpdateInitializer = DailyUpdateInitializer(context, DailyUpdateScheduler())
 
         //done
         initializeFavoriteContacts()
@@ -152,10 +157,12 @@ class PhoneScreenViewModel @Inject constructor(
         getBlockSetting()
 
         // Trigger CSV import sau khi user login và vào PhoneScreen
-        triggerCSVImportIfNeeded(context, csvImportScheduler)
-        if(isCSVImportTriggered(context, csvImportScheduler)){
+//        triggerCSVImportIfNeeded(context, csvImportScheduler)
+//        if(isCSVImportTriggered(context, csvImportScheduler)){
+//            dailyUpdateInitializer.initializeDailyUpdate()
+//        }
 
-        }
+        dailyUpdateInitializer.initializeDailyUpdate()
     }
 
     fun getBlockSetting() {
