@@ -95,192 +95,169 @@ fun SearchAllScreen(
         when {
             state.searchQuery.isEmpty() -> {
                 if (state.profileHistories.isNotEmpty() || state.bankAccountHistories.isNotEmpty() || state.personalTaxHistories.isNotEmpty() || state.businessTaxHistories.isNotEmpty() || state.hotlineHistories.isNotEmpty()) {
-                    Column {
-                        Spacer(modifier = Modifier.height(20.dp))
-                        Row {
-                            Icon(
-                                painter = painterResource(id = R.drawable.ic_search_history),
-                                contentDescription = stringResource(com.f19.l10n.R.string.searchAllScreen_contentDescription_search),
-                                tint = Color.Unspecified,
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = stringResource(com.f19.l10n.R.string.searchAllScreen_recentSearch_title),
-                                style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0x99333333),
-
-                                    textAlign = TextAlign.Center,
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        contentPadding = PaddingValues(vertical = 20.dp)
+                    ) {
+                        item {
+                            Row {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_search_history),
+                                    contentDescription = stringResource(com.f19.l10n.R.string.searchAllScreen_contentDescription_search),
+                                    tint = Color.Unspecified,
                                 )
-                            )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text =stringResource(com.f19.l10n.R.string.searchAllScreen_recentSearch_title),
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0x99333333),
+                                        textAlign = TextAlign.Center,
+                                    )
+                                )
+                            }
                         }
-                        Spacer(modifier = Modifier.height(20.dp))
+
                         if (state.profileHistories.isNotEmpty()) {
-                            Text(
-                                stringResource(com.f19.l10n.R.string.searchAllScreen_history_phoneNumber), style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0x99333333),
-
-                                    textAlign = TextAlign.Center,
-                                )
-                            )
-                            Spacer(modifier = Modifier.size(8.dp))
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .wrapContentHeight(),
-                                verticalArrangement = Arrangement.spacedBy(20.dp)
-                            ) {
-                                items(state.profileHistories) { profileHistory ->
-                                    SearchHistoryCard(
-                                        searchHistory = profileHistory,
-                                        onDetail = { detailInfo -> onDetailProfile(detailInfo) }
+                            item {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    stringResource(com.f19.l10n.R.string.searchAllScreen_history_phoneNumber),
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0x99333333),
+                                        textAlign = TextAlign.Center,
                                     )
-                                }
+                                )
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
+                            items(state.profileHistories) { profileHistory ->
+                                SearchHistoryCard(
+                                    searchHistory = profileHistory,
+                                    onDetail = { detailInfo -> onDetailProfile(detailInfo) }
+                                )
+                            }
                         }
+
                         if (state.hotlineHistories.isNotEmpty()) {
-                            Text(
-                                stringResource(com.f19.l10n.R.string.searchAllScreen_history_hotline), style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0x99333333),
-
-                                    textAlign = TextAlign.Center,
-                                )
-                            )
-                            Spacer(modifier = Modifier.size(8.dp))
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .wrapContentHeight(),
-                                verticalArrangement = Arrangement.spacedBy(20.dp)
-                            ) {
-                                items(state.hotlineHistories) { hotlineHistories ->
-                                    SearchHistoryCard(
-                                        searchHistory = hotlineHistories,
-                                        onDetail = { detailInfo -> onDetailHotline(detailInfo) }
+                            item {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    stringResource(com.f19.l10n.R.string.searchAllScreen_history_hotline),
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0x99333333),
+                                        textAlign = TextAlign.Center,
                                     )
-                                }
+                                )
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
+                            items(state.hotlineHistories) { hotlineHistories ->
+                                SearchHistoryCard(
+                                    searchHistory = hotlineHistories,
+                                    onDetail = { detailInfo -> onDetailHotline(detailInfo) }
+                                )
+                            }
                         }
+
                         if (state.bankAccountHistories.isNotEmpty()) {
-                            Text(
-                                stringResource(com.f19.l10n.R.string.searchAllScreen_history_bankAccount), style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0x99333333),
-
-                                    textAlign = TextAlign.Center,
-                                )
-                            )
-                            Spacer(modifier = Modifier.size(8.dp))
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .wrapContentHeight(),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                items(state.bankAccountHistories) { searchBankAccount ->
-                                    StkCardHistory(
-                                        onDetail = { detailInfo -> onDetailBank(detailInfo) },
-                                        bankAccount = searchBankAccount
+                            item {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    stringResource(com.f19.l10n.R.string.searchAllScreen_history_bankAccount),
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0x99333333),
+                                        textAlign = TextAlign.Center,
                                     )
-                                }
+                                )
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
+                            items(state.bankAccountHistories) { searchBankAccount ->
+                                StkCardHistory(
+                                    onDetail = { detailInfo -> onDetailBank(detailInfo) },
+                                    bankAccount = searchBankAccount
+                                )
+                            }
                         }
+
                         if (state.personalTaxHistories.isNotEmpty()) {
-                            Text(
-                                stringResource(com.f19.l10n.R.string.searchAllScreen_history_personalTaxId), style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0x99333333),
-
-                                    textAlign = TextAlign.Center,
-                                )
-                            )
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .wrapContentHeight(),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                items(state.personalTaxHistories) { personalTax ->
-                                    SearchPersonalTaxCodeHistoryCard(
-                                        onDetail = { detailInfo ->
-                                            onTaxPersonalHistoryDetail(
-                                                personalTax
-                                            )
-                                        },
-                                        searchPersonalTaxCodeHistory = personalTax
+                            item {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    stringResource(com.f19.l10n.R.string.searchAllScreen_history_personalTaxId),
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0x99333333),
+                                        textAlign = TextAlign.Center,
                                     )
-                                }
+                                )
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
+                            items(state.personalTaxHistories) { personalTax ->
+                                SearchPersonalTaxCodeHistoryCard(
+                                    onDetail = { detailInfo ->
+                                        onTaxPersonalHistoryDetail(personalTax)
+                                    },
+                                    searchPersonalTaxCodeHistory = personalTax
+                                )
+                            }
                         }
+
                         if (state.businessTaxHistories.isNotEmpty()) {
-                            Text(
-                                stringResource(com.f19.l10n.R.string.searchAllScreen_history_businessTaxId), style = TextStyle(
-                                    fontSize = 14.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0x99333333),
-
-                                    textAlign = TextAlign.Center,
-                                )
-                            )
-                            Spacer(modifier = Modifier.size(8.dp))
-                            LazyColumn(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .wrapContentHeight(),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                items(state.businessTaxHistories) { personalTax ->
-                                    SearchBusinessTaxCodeHistoryCard(
-                                        onDetail = { detailInfo ->
-                                            onTaxBusinessHistoryDetail(
-                                                personalTax
-                                            )
-                                        },
-                                        searchPersonalTaxCodeHistory = personalTax
+                            item {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                Text(
+                                    stringResource(com.f19.l10n.R.string.searchAllScreen_history_businessTaxId),
+                                    style = TextStyle(
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0x99333333),
+                                        textAlign = TextAlign.Center,
                                     )
-                                }
+                                )
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
+                            items(state.businessTaxHistories) { personalTax ->
+                                SearchBusinessTaxCodeHistoryCard(
+                                    onDetail = { detailInfo ->
+                                        onTaxBusinessHistoryDetail(personalTax)
+                                    },
+                                    searchPersonalTaxCodeHistory = personalTax
+                                )
+                            }
                         }
 
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
-                        ) {
-                            Text(
-                                text = stringResource(com.f19.l10n.R.string.searchAllScreen_deleteHistory),
-                                style = TextStyle(
-                                    fontSize = 12.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                    color = Color(0xFF24A85D),
-                                    textAlign = TextAlign.Right,
-                                ),
-                                modifier = Modifier
-                                    .clickable(onClick = onDeleteHistoryClick)
-                            )
+                        item {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                Text(
+                                    text = stringResource(com.f19.l10n.R.string.searchAllScreen_deleteHistory),
+                                    style = TextStyle(
+                                        fontSize = 12.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0xFF24A85D),
+                                        textAlign = TextAlign.Right,
+                                    ),
+                                    modifier = Modifier.clickable(onClick = onDeleteHistoryClick)
+                                )
+                            }
                         }
                     }
-                } else
+                } else {
                     NoSearchBox()
+                }
             }
 
             else -> {

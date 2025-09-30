@@ -129,30 +129,22 @@ class CallLogManager(
 
 
             for (call in calls) {
-                // Tạo entities cho tất cả cuộc gọi (bao gồm cả main call)
                 val allCallEntities = call.groupedCalls?.let { groupedCalls ->
                     if (groupedCalls.isNotEmpty()) {
-                        // Tạo entity cho main call
                         val mainCallEntity = createCallLogEntity(call)
-                        // Tạo entities cho grouped calls
                         val groupedCallEntities = groupedCalls.map { groupedCall ->
                             createCallLogEntity(groupedCall)
                         }
-                        // Kết hợp tất cả
                         listOf(mainCallEntity) + groupedCallEntities
                     } else {
-                        // Chỉ có main call
                         listOf(createCallLogEntity(call))
                     }
                 } ?: listOf(createCallLogEntity(call))
 
-                // Sắp xếp lại theo thời gian giảm dần để đảm bảo main call là mới nhất
                 val sortedCallEntities = allCallEntities.sortedByDescending { it.startTS }
 
-                // Lấy cuộc gọi mới nhất làm main call
                 val newMainCallEntity = sortedCallEntities.first()
 
-                // Tạo main call entity với tất cả cuộc gọi đã sắp xếp
                 val callEntityWithGrouped = newMainCallEntity.copy(
                     groupedCalls = sortedCallEntities
                 )
