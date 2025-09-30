@@ -9,16 +9,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.call.csv.CSVImportScheduler
 import com.f19.call.csv.triggerCSVImportIfNeeded
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getSimInfo
 import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.hasPhonePermissions
 import com.f19.call.extensions.isPhoneInContacts
-import com.f19.call.helpers.BlockedContactManager
-import com.f19.call.helpers.CallLogManager
-import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.csv.CSVImportScheduler
 import com.f19.call.csv.isCSVImportTriggered
@@ -26,25 +22,19 @@ import com.f19.call.csv.triggerCSVImportIfNeeded
 import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.model.RecentCall
 import com.f19.common.utils.PhoneUtil.formatPhoneToE164
-import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
-import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.domain.usecase.contact.impl.GetContactsStatusUseCase
 import com.f19.domain.usecase.contact.impl.GetFavoriteContactsUseCase
-import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.SyncContactsUseCase
 import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoUseCase
-import com.f19.domain.usecase.user.impl.BlockSettingUseCase
 import com.f19.local.model.ProfileEntity
-import com.f19.local.repository.ApiPhoneCacheLocalRepository
 import com.f19.local.repository.CallLogLocalRepository
 import com.f19.local.repository.FavoriteContactLocalRepository
 import com.f19.local.repository.ProfileLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
-import com.f19.model.response.BlockedContactToDB
 import com.f19.phone.ui.state.PhoneScreenState
 import com.f19.phone.ui.state.ProfileLoadingState
 import com.f19.phone.ui.state.Seg
@@ -783,8 +773,6 @@ class PhoneScreenViewModel @Inject constructor(
                 val updatedAllLogs = currentAllLogs.map { callLogItem ->
                     when (callLogItem) {
                         is RecentCall -> {
-                            val profile =
-                                profileMap[callLogItem.phoneNumber.toStandardPhoneNumber()]
                             val profile = profileMap[formatPhoneToE164(callLogItem.phoneNumber)]
                             if (profile != null) {
                                 // Kiểm tra xem số điện thoại có trong danh bạ không

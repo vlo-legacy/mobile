@@ -5,7 +5,6 @@ import android.util.Log
 import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.extensions.profileDB
 import com.f19.call.extensions.toStandardPhoneNumberWithPlus
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
 import com.f19.domain.usecase.call.impl.GetNotSpamFeedbackUseCase
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
@@ -15,7 +14,6 @@ import com.f19.local.model.ProfileEntity
 import com.f19.local.model.toProfileEntity
 import com.f19.local.model.toDomainEntity
 import com.f19.local.repository.ApiPhoneCacheLocalRepository
-import com.f19.local.model.toProfileEntity
 import com.f19.local.repository.ProfileLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
@@ -32,12 +30,12 @@ class ViewProfileManager (
     private val apiPhoneCacheLocalRepository: ApiPhoneCacheLocalRepository,
     private val getNotSpamFeedbackUseCase: GetNotSpamFeedbackUseCase,
 ){
-    
+
     interface ViewProfileCallback {
         fun onSuccess(response: ViewProfileDomainEntity)
         fun onError(error: String)
     }
-    
+
     fun getProfile(
         phone: String,
         coroutineScope: CoroutineScope,
@@ -46,11 +44,11 @@ class ViewProfileManager (
         coroutineScope.launch {
             try {
                 // Chuẩn hóa số điện thoại để tìm kiếm nhất quán
-                val standardPhone = formatPhoneToE164(phone)
-                
+                val standardPhone = phone.toStandardPhoneNumber()
+
                 // Kiểm tra xem có data trong cache không
                 val cachedProfile = profileLocalRepository.getProfileByPhoneNumber(standardPhone)
-                
+
                 if (cachedProfile != null) {
                     val now = System.currentTimeMillis()
 
@@ -68,7 +66,7 @@ class ViewProfileManager (
                 } else {
                     Log.d("ViewProfileManager", "No cached profile found for phone: $standardPhone, fetching from API")
                 }
-                
+
                 // Gọi API để lấy data mới
                 viewProfileUseCase(phone.toStandardPhoneNumberWithPlus(), cachedProfile?.userId!=null)
                     .onSuccess { response ->
@@ -104,7 +102,7 @@ class ViewProfileManager (
                                 Log.d("ViewProfileManager", "UserHaveReported status updated for phone: $standardPhone = $userHaveReported")
                             }
                         }
-                        
+
                         callback.onSuccess(response)
                     }
                     .onError { ex ->
@@ -164,16 +162,6 @@ class ViewProfileManager (
                         // Cập nhật userHaveReported status
                         updateUserHaveReportedStatus(phone, coroutineScope) { userHaveReported ->
                             Log.d("ViewProfileManager", "UserHaveReported status updated for phone: $standardPhone = $userHaveReported")
-            try {
-                val standardPhone = formatPhoneToE164(phone)
-
-                getGivenNameUseCase(phone)
-                    .onSuccess { response ->
-                        val givenName = response.data
-                        if (givenName.isNotEmpty()) {
-                            // Update cache with the given name
-                            updateProfileName(phone, givenName)
-                            Log.d("ViewProfileManager", "Given name fetched and cached for phone: $standardPhone")
                         }
                     }
 
@@ -230,9 +218,9 @@ class ViewProfileManager (
      */
     suspend fun updateProfileName(phoneNumber: String, givenName: String) {
         try {
-            val standardPhone = formatPhoneToE164(phoneNumber)
+            val standardPhone = phoneNumber.toStandardPhoneNumber()
             val cachedProfile = profileLocalRepository.getProfileByPhoneNumber(standardPhone)
-            
+
             if (cachedProfile != null) {
                 // Update the name and timestamp
                 val updatedProfile = cachedProfile.copy(
@@ -248,7 +236,7 @@ class ViewProfileManager (
             Log.e("ViewProfileManager", "Error updating profile name in cache for phone: $phoneNumber", e)
         }
     }
-    
+
     /**
      * Check if getMyPhoneReportUseCase returns null for a phone number
      * First check cache, if not found then call API
@@ -267,7 +255,7 @@ class ViewProfileManager (
                     callback(cachedStatus)
                     return@launch
                 }
-                
+
                 // If not in cache, call API
                 Log.d("ViewProfileManager", "userHaveReported not found in cache for phone: $phone, calling API")
                 getNotSpamFeedbackUseCase.invoke(phone)
@@ -275,12 +263,12 @@ class ViewProfileManager (
                         // If data.content is not null, user has reported
                         val hasReported = response.content?.id?.isNotEmpty() ==true
                         Log.d("ViewProfileManager", "My phone report check for phone: $phone = $hasReported")
-                        
+
                         // Update cache with the result
-                        val standardPhone = formatPhoneToE164(phone)
+                        val standardPhone = phone.toStandardPhoneNumber()
                         profileLocalRepository.updateUserHaveReported(standardPhone, hasReported)
                         Log.d("ViewProfileManager", "Updated cache with userHaveReported for phone: $standardPhone = $hasReported")
-                        
+
                         callback(hasReported)
                     }
                     .onError { ex ->
@@ -293,13 +281,13 @@ class ViewProfileManager (
             }
         }
     }
-    
+
     /**
      * Get userHaveReported status from cache by phone number
      */
     suspend fun getUserHaveReportedFromCache(phone: String): Boolean? {
         return try {
-            val standardPhone = formatPhoneToE164(phone)
+            val standardPhone = phone.toStandardPhoneNumber()
             val cachedProfile = profileLocalRepository.getProfileByPhoneNumber(standardPhone)
             val userHaveReported = cachedProfile?.userHaveReported
             Log.d("ViewProfileManager", "Retrieved userHaveReported from cache for phone: $standardPhone = $userHaveReported")
@@ -315,7 +303,7 @@ class ViewProfileManager (
         coroutineScope: CoroutineScope,
         callback: (Boolean?) -> Unit = {}
     ){
-        val standardPhone = formatPhoneToE164(phone)
+        val standardPhone = phone.toStandardPhoneNumber()
         coroutineScope.launch {
             getMyPhoneReportUseCase.execute(phone)
                 .onSuccess { response ->
@@ -336,7 +324,7 @@ class ViewProfileManager (
                 }
         }
     }
-    
+
     /**
      * Update userHaveReported status in cache based on getMyPhoneReportUseCase
      */
@@ -347,8 +335,8 @@ class ViewProfileManager (
     ) {
         coroutineScope.launch {
             try {
-                val standardPhone = formatPhoneToE164(phone)
-                
+                val standardPhone = phone.toStandardPhoneNumber()
+
                 // Check if profile exists in cache
                 val cachedProfile = profileLocalRepository.getProfileByPhoneNumber(standardPhone)
                 if (cachedProfile == null) {
@@ -356,17 +344,17 @@ class ViewProfileManager (
                     callback(null)
                     return@launch
                 }
-                
+
                 // Call getMyPhoneReportUseCase to check if user has reported
                 getNotSpamFeedbackUseCase.invoke(phone)
                     .onSuccess { response ->
                         // If data is not null, user has reported
                         val userHaveReported = response.content?.id?.isNotEmpty() ==true
-                        
+
                         // Update cache with userHaveReported status
                         profileLocalRepository.updateUserHaveReported(standardPhone, userHaveReported)
                         Log.d("ViewProfileManager", "Updated userHaveReported status for phone: $standardPhone = $userHaveReported")
-                        
+
                         callback(userHaveReported)
                     }
                     .onError { ex ->

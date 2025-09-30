@@ -10,8 +10,6 @@ import android.telephony.PhoneNumberUtils
 import android.telephony.SubscriptionManager
 import android.util.Log
 import androidx.annotation.RequiresApi
-import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
-import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.hasPermission

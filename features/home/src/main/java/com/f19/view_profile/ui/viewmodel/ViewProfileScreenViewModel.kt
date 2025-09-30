@@ -24,7 +24,6 @@ import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.ViewProfileManager
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
@@ -270,13 +269,13 @@ class ViewProfileScreenViewModel @Inject constructor(
             coroutineScope = viewModelScope,
             phoneNumber = phone.toString(),
             onSuccess = {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            isFavourite = !_uiState.value.isFavourite,
-                            success = "success"
-                        )
-                    }
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        isFavourite = !_uiState.value.isFavourite,
+                        success = "success"
+                    )
+                }
             },
             onError = { errorMessage ->
                 _uiState.update { it.copy(isLoading = false, error = errorMessage) }
@@ -288,7 +287,7 @@ class ViewProfileScreenViewModel @Inject constructor(
 
     fun createBlockedVloContact(
         name: String? = null,
-        phone: String = "",
+        phone: String? = null,
         address: String? = null,
         company: String? = null,
         birthday: String? = null,
@@ -296,7 +295,7 @@ class ViewProfileScreenViewModel @Inject constructor(
         note: String? = null,
     ) {
         blockedContactManager.createBlockedContactFromPhone(
-            phone = formatPhoneToE164(phone),
+            phone = phone.toString(),
             name = name.toString(),
             coroutineScope = viewModelScope,
             onLoading = {
@@ -584,7 +583,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                 // Lấy contactId từ dataPhoneInContact thay vì query lại
                 val dataPhoneInContact = _uiState.value.dataInContact
                 val contactId = dataPhoneInContact?.id
-                
+
                 if (contactId != null) {
                     return@withContext deleteContactByContactId(contactId)
                 } else {
@@ -608,7 +607,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                 .onSuccess { response ->
                     // Cập nhật tên trong cache
                     viewProfileManager.updateProfileName(phoneNumber, givenName)
-                    
+
                     _uiState.update {
                         it.copy(
                             isLoading = false,
@@ -646,7 +645,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                         ) { userHaveReported ->
                             refreshProfile(phoneNumber)
                         }
-                        
+
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
@@ -682,17 +681,17 @@ class ViewProfileScreenViewModel @Inject constructor(
             phone = phone,
             coroutineScope = viewModelScope,
             callback = { userHaveReported ->
-                _uiState.update { 
-                    it.copy(userHaveReported = userHaveReported) 
+                _uiState.update {
+                    it.copy(userHaveReported = userHaveReported)
                 }
                 Log.d("ViewProfileScreenViewModel", "Updated userHaveReported status: $userHaveReported for phone: $phone")
-                
+
                 // Cũng check trạng thái gỡ spam
                 checkHasRemovedSpamStatus(phone)
             }
         )
     }
-    
+
     /**
      * Check if user has already removed spam for this phone number
      */
@@ -703,8 +702,8 @@ class ViewProfileScreenViewModel @Inject constructor(
                     .onSuccess { response ->
                         // Nếu content.id không rỗng nghĩa là user đã gỡ spam
                         val hasRemovedSpam = response.content?.id?.isNotEmpty() == true
-                        _uiState.update { 
-                            it.copy(hasRemovedSpam = hasRemovedSpam) 
+                        _uiState.update {
+                            it.copy(hasRemovedSpam = hasRemovedSpam)
                         }
                         Log.d("ViewProfileScreenViewModel", "Updated hasRemovedSpam status: $hasRemovedSpam for phone: $phone")
                     }
@@ -716,7 +715,7 @@ class ViewProfileScreenViewModel @Inject constructor(
             }
         }
     }
-    
+
     /**
      * Refresh userHaveReported status
      * This should be called when returning from ReportPhone screen

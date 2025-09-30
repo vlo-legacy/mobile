@@ -41,15 +41,7 @@ class ReportPhoneViewModel @Inject constructor(
     private val _state = MutableStateFlow(ReportPhoneState())
     val state: StateFlow<ReportPhoneState> = _state.asStateFlow()
     
-    private val viewProfileManager = ViewProfileManager(
-        context = context,
-        viewProfileUseCase = viewProfileUseCase,
-//        getGivenNameUseCase = getGivenNameUseCase,
-        getMyPhoneReportUseCase = getMyPhoneReportUseCase,
-        profileLocalRepository = profileLocalRepository,
-        apiPhoneCacheLocalRepository=apiPhoneCacheLocalRepository,
-        getNotSpamFeedbackUseCase= getNotSpamFeedbackUseCase
-    )
+    private val viewProfileManager = ViewProfileManager(context, viewProfileUseCase,getMyPhoneReportUseCase,profileLocalRepository, apiPhoneCacheLocalRepository,getNotSpamFeedbackUseCase )
     
     fun onEvent(event: ReportPhoneEvent) {
         when (event) {
