@@ -40,7 +40,6 @@ class CallService : InCallService() {
         }
     }
 
-    @RequiresApi(Build.VERSION_CODES.P)
     override fun onCallRemoved(call: Call) {
         super.onCallRemoved(call)
         call.unregisterCallback(callListener)

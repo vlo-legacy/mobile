@@ -71,6 +71,7 @@ import com.f19.common.utils.PhoneUtil.checkPhoneValid
 import com.f19.designsystem.components.button.OutlinedCommonButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.sheet.CountrySheetContent
+import com.f19.designsystem.components.textfield.PhoneNumberTextField
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.resource.R
 import fzPoppins
@@ -227,15 +228,18 @@ fun BlockPhoneVloScreen(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        // TextField phone với country picker
                         PhoneNumberTextField(
                             phoneNumber = state.phoneNumber,
                             countryCode = state.selectedCountryData.code,
                             countryFlagRes = state.selectedCountryData.imageUrl,
-                            onEvent = viewModel::onEvent,
                             showError = showError,
                             onShowSheet = {
                                 scope.launch { sheetState.show() }
+                            },
+                            onValueChanged = {newValue->
+                                viewModel.onEvent(BlockPhoneVloEvent.PhoneNumberChanged(newValue))
+
+                                showError = false
                             }
                         )
                         Spacer(modifier = Modifier.height(16.dp))
@@ -290,9 +294,13 @@ fun BlockPhoneVloScreen(
                         Spacer(modifier = Modifier.height(24.dp))
                         OutlinedCommonButton(
                             onClick = {
-                                if(checkPhoneValid(state.phoneNumber,state.selectedCountryData.regionCode)){
+                                if (checkPhoneValid(
+                                        state.phoneNumber,
+                                        state.selectedCountryData.regionCode
+                                    )
+                                ) {
                                     viewModel.onEvent(BlockPhoneVloEvent.BlockPhoneClicked)
-                                }else showError = true
+                                } else showError = true
                             },
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -323,138 +331,6 @@ fun BlockPhoneVloScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun PhoneNumberTextField(
-    phoneNumber: String,
-    countryCode: String,
-    countryFlagRes: String,
-    onEvent: (BlockPhoneVloEvent) -> Unit,
-    showError: Boolean,
-    onShowSheet: () -> Unit
-) {
-
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0x40ADA4A4), RoundedCornerShape(24.dp))
-                .border(
-                    1.dp,
-                    if (showError) Color(0xFFE82B2E) else Color.Transparent,
-                    RoundedCornerShape(24.dp)
-                )
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Picker country
-            Row(
-                modifier = Modifier.clickable {
-//                    onEvent(CheckPhoneScreenEvent.ToggleCountrySheet)
-                    onShowSheet()
-//                    coroutineScope.launch { sheetState.expand() }
-                },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(countryFlagRes)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = "",
-                    modifier = Modifier
-                        .size(width = 22.dp, height = 16.dp)
-                        .clip(RoundedCornerShape(4.dp)),
-                    contentScale = ContentScale.Crop
-                )
-
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    countryCode,
-                    style = TextStyle(
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF333333),
-
-                        )
-                )
-                Icon(
-                    Icons.Default.ArrowDropDown,
-                    contentDescription = null,
-                    tint = Color(0xff333333)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Divider(
-                    modifier = Modifier
-                        .padding(0.dp)
-                        .width(1.dp)
-                        .height(24.dp)
-                        .background(color = Color(0x33333333))
-                )
-            }
-
-            Spacer(Modifier.width(10.dp))
-
-            BasicTextField(
-                value = phoneNumber,
-                keyboardOptions = KeyboardOptions.Default.copy(
-                    keyboardType = KeyboardType.Phone
-                ),
-                textStyle = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight.W400,
-                    color = Color(0xFF333333),
-                ),
-                onValueChange = { newValue ->
-                    if (newValue.length <= 10) {
-                        onEvent(BlockPhoneVloEvent.PhoneNumberChanged(newValue))
-                    }
-                },
-
-                modifier = Modifier.weight(1f),
-                decorationBox = { innerTextField ->
-                    Box {
-                        if (phoneNumber.isEmpty()) {
-                            Text(
-                                text = stringResource(id = com.f19.l10n.R.string.all_phoneNumberInputHint),
-                                style = TextStyle(
-                                    fontSize = 16.sp,
-                                    lineHeight = 24.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight.W400,
-                                    color = Color(0xFFA1A1A1),
-                                ),
-                            )
-                        }
-                        innerTextField()
-                    }
-                }
-            )
-        }
-
-        if (showError) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(com.f19.l10n.R.string.all_errorMessage_invalidPhoneNumber),
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight.W400,
-                    color = Color(0xFFE82B2E),
-
-                    ),
-                textAlign = TextAlign.Center
-            )
         }
     }
 }

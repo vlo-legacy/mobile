@@ -38,6 +38,7 @@ import com.f19.call.helpers.SimCardInfo
 import com.f19.call.helpers.getCallTypeString
 import com.f19.common.constants.Destination
 import com.f19.common.utils.PhoneUtil
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.designsystem.databinding.IncomingCallSpamCompleteCardV2Binding
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
@@ -578,7 +579,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
 
         blockedContactManager.createBlockedContactFromPhone(
             coroutineScope = coroutineScope,
-            phone = phoneNumber,
+            phone = formatPhoneToE164(phoneNumber),
             name = contactName,
             onLoading = {
                 // Có thể hiển thị loading indicator nếu cần

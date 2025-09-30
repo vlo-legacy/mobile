@@ -282,7 +282,7 @@ fun CallScreen(
                             isBlock = state.isBlock,
                             onBlock = {
                                 viewModel.createBlockedVloContact(
-                                    phone = state.contact?.number,
+                                    phone = state.contact?.number ?: "",
                                     name =if(state.isInContacts) state.contact?.name?:"" else state.spamResult?.blockContact?.name?:""
 
                                 )

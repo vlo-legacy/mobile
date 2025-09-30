@@ -73,7 +73,7 @@ fun String.toStandardPhoneNumber(): String {
     val digitsOnly = noSpaces.replace(Regex("[^0-9]"), "")
     return try {
 
-        
+
         // Xử lý số ngắn (không đủ chiều dài)
         if (digitsOnly.length < 10) {
             return when {
@@ -85,7 +85,7 @@ fun String.toStandardPhoneNumber(): String {
                 else -> "84$digitsOnly"
             }
         }
-        
+
         // Fast path: Nếu đã là số chuẩn (chỉ digits và có độ dài hợp lệ)
         if (digitsOnly.length >= 10 && digitsOnly.length <= 15) {
             // Kiểm tra nếu đã có country code - sửa logic để chính xác hơn
@@ -98,7 +98,7 @@ fun String.toStandardPhoneNumber(): String {
                 (digitsOnly.length == 11 || digitsOnly.length == 12) && digitsOnly.startsWith("7") -> return digitsOnly
                 // UK với country code 44 (10-11 digits sau country code)
                 (digitsOnly.length >= 12 && digitsOnly.length <= 13) && digitsOnly.startsWith("44") -> return digitsOnly
-                // Germany với country code 49 (10-11 digits sau country code)  
+                // Germany với country code 49 (10-11 digits sau country code)
                 (digitsOnly.length >= 12 && digitsOnly.length <= 13) && digitsOnly.startsWith("49") -> return digitsOnly
                 // France với country code 33 (9 digits sau country code)
                 digitsOnly.length == 11 && digitsOnly.startsWith("33") -> return digitsOnly
@@ -124,16 +124,16 @@ fun String.toStandardPhoneNumber(): String {
                 digitsOnly.length == 12 && digitsOnly.startsWith("63") -> return digitsOnly
             }
         }
-        
+
         // Auto-detect country từ số điện thoại
         val detectedCountry = detectCountryFromNumber(noSpaces)
-        
+
         // Parse với PhoneNumberUtil
         val parsedNumber = when {
             noSpaces.startsWith("+") -> phoneUtilInstance.parse(noSpaces, null)
             else -> phoneUtilInstance.parse(noSpaces, detectedCountry)
         }
-        
+
         if (phoneUtilInstance.isValidNumber(parsedNumber)) {
             // Format: country code + national number (không có dấu + ở đầu)
             "${parsedNumber.countryCode}${parsedNumber.nationalNumber}"
@@ -149,9 +149,9 @@ fun String.toStandardPhoneNumber(): String {
  * Tối ưu: Chuyển số điện thoại thành format chuẩn quốc tế với dấu +: +mã quốc gia + số (vd: +84977470374, +1234567890)
  * Tự động detect country code từ số điện thoại, fallback về VN nếu không detect được
  * Xử lý cả số ngắn không đủ chiều dài
- * 
+ *
  * @return Số điện thoại đã chuẩn hóa dạng +mã quốc gia + số (có dấu + ở đầu)
- * 
+ *
  * Examples:
  * - "0977470374".toStandardPhoneNumberWithPlus() -> "+84977470374" (auto-detect VN)
  * - "+84 977 470 374".toStandardPhoneNumberWithPlus() -> "+84977470374" (detect từ +84)
@@ -167,7 +167,7 @@ fun String.toStandardPhoneNumberWithPlus(): String {
     val noSpaces = this.replace(" ", "")
     val digitsOnly = noSpaces.replace(Regex("[^0-9]"), "")
     return try {
-        
+
         // Xử lý số ngắn (không đủ chiều dài)
         if (digitsOnly.length < 10) {
             return when {
@@ -179,7 +179,7 @@ fun String.toStandardPhoneNumberWithPlus(): String {
                 else -> "+84$digitsOnly"
             }
         }
-        
+
         // Fast path: Nếu đã là số chuẩn (chỉ digits và có độ dài hợp lệ)
         if (digitsOnly.length >= 10 && digitsOnly.length <= 15) {
             // Kiểm tra nếu đã có country code - sửa logic để chính xác hơn
@@ -192,7 +192,7 @@ fun String.toStandardPhoneNumberWithPlus(): String {
                 (digitsOnly.length == 11 || digitsOnly.length == 12) && digitsOnly.startsWith("7") -> return "+$digitsOnly"
                 // UK với country code 44 (10-11 digits sau country code)
                 (digitsOnly.length >= 12 && digitsOnly.length <= 13) && digitsOnly.startsWith("44") -> return "+$digitsOnly"
-                // Germany với country code 49 (10-11 digits sau country code)  
+                // Germany với country code 49 (10-11 digits sau country code)
                 (digitsOnly.length >= 12 && digitsOnly.length <= 13) && digitsOnly.startsWith("49") -> return "+$digitsOnly"
                 // France với country code 33 (9 digits sau country code)
                 digitsOnly.length == 11 && digitsOnly.startsWith("33") -> return "+$digitsOnly"
@@ -218,16 +218,16 @@ fun String.toStandardPhoneNumberWithPlus(): String {
                 digitsOnly.length == 12 && digitsOnly.startsWith("63") -> return "+$digitsOnly"
             }
         }
-        
+
         // Auto-detect country từ số điện thoại
         val detectedCountry = detectCountryFromNumber(noSpaces)
-        
+
         // Parse với PhoneNumberUtil
         val parsedNumber = when {
             noSpaces.startsWith("+") -> phoneUtilInstance.parse(noSpaces, null)
             else -> phoneUtilInstance.parse(noSpaces, detectedCountry)
         }
-        
+
         if (phoneUtilInstance.isValidNumber(parsedNumber)) {
             // Format: +country code + national number (có dấu + ở đầu)
             "+${parsedNumber.countryCode}${parsedNumber.nationalNumber}"
@@ -471,46 +471,6 @@ fun formatDayCode(timestamp: Long, context: Context): String {
         yesterday -> context.getString(R.string.dateFormat_yesterday)
         else -> inputDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
     }
-}
-/**
- * Tiện ích xử lý số điện thoại
- * - Bỏ số 0 đầu nếu có
- * - Giữ lại 9 số
- * - Thêm mã quốc gia ở đầu
- */
-fun String.formatPhoneNumber(countryCode: String): String {
-    // Loại bỏ tất cả ký tự không phải số
-    val digitsOnly = this.replace(Regex("[^0-9]"), "")
-
-    // Bỏ số 0 đầu nếu có
-    val withoutLeadingZero = if (digitsOnly.startsWith("0")) {
-        digitsOnly.substring(1)
-    } else {
-        digitsOnly
-    }
-
-    // Giữ lại 9 số đầu tiên
-    val nineDigits = if (withoutLeadingZero.length > 9) {
-        withoutLeadingZero.substring(0, 9)
-    } else {
-        withoutLeadingZero
-    }
-
-    // Thêm mã quốc gia ở đầu
-    return "$countryCode$nineDigits"
-}
-
-/**
- * Tiện ích kiểm tra số điện thoại hợp lệ
- */
-fun String.isValidPhoneNumber(): Boolean {
-    val digitsOnly = this.replace(Regex("[^0-9]"), "")
-    val withoutLeadingZero = if (digitsOnly.startsWith("0")) {
-        digitsOnly.substring(1)
-    } else {
-        digitsOnly
-    }
-    return withoutLeadingZero.length >= 9 && withoutLeadingZero.length <= 10
 }
 
 fun String?.orDots(): String {

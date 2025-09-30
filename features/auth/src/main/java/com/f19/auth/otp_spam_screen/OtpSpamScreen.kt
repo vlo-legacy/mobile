@@ -84,7 +84,7 @@ fun OtpSpamScreen(
                 onClick = onBackPress,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(1.dp)
+                    .padding(16.dp)
                     .size(40.dp)
             ) {
                 Icon(

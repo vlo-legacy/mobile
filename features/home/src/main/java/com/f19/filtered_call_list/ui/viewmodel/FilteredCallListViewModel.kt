@@ -16,6 +16,7 @@ import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
@@ -309,7 +310,7 @@ class FilteredCallListViewModel @Inject constructor(
 
         _state.value.selectedItems.forEach { recentCall ->
             blockedContactManager.createBlockedContactFromPhone(
-                phone = recentCall.phoneNumber,
+                phone = formatPhoneToE164(recentCall.phoneNumber),
                 name = recentCall.name.ifEmpty { recentCall.phoneNumber },
                 coroutineScope = viewModelScope,
                 onLoading = {

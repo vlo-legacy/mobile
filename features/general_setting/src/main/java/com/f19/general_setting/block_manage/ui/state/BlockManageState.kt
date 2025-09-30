@@ -9,6 +9,4 @@ data class BlockManageState(
     val error: String? = null,
     val successMessage: String? = null,
     val settingBlockResponse: SettingBlockEntity? = null,
-    val numberOfSerialBlock: Int = 0,
-    val numberOfCountryBlock: Int = 0,
 )

@@ -1,8 +1,15 @@
 package com.f19.general_setting.profile.ui.viewmodel
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.blockByCountryDB
+import com.f19.call.extensions.blockBySerialDB
+import com.f19.call.extensions.contactVloBlockDB
+import com.f19.call.extensions.favouriteLocalDB
+import com.f19.call.extensions.profileDB
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.impl.GetSocialMediaUseCase
 import com.f19.domain.usecase.user.impl.UpdateAvatarUseCase
@@ -11,6 +18,7 @@ import com.f19.domain.usecase.user.impl.UpdateProfileUseCase
 import com.f19.domain.usecase.user.impl.DeleteAccountUseCase
 import com.f19.general_setting.profile.ui.event.MyProfileEvent
 import com.f19.general_setting.profile.ui.state.MyProfileState
+import com.f19.local.key.AppKey
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.request.RelationshipRequest
 import com.f19.model.request.SocialNetworkRequest
@@ -61,14 +69,29 @@ class MyProfileViewModel @Inject constructor(
             _state.update { it.copy(isLoading = true) }
             getSocialMediaUseCase.execute().onSuccess { response ->
                 if (response.success) {
-                    response.data?.content?.let { socialMediaItems ->
-                        _state.update { it.copy(socialMediaItems = socialMediaItems, isLoading = false) }
+                    response.data.content?.let { socialMediaItems ->
+                        _state.update {
+                            it.copy(
+                                socialMediaItems = socialMediaItems,
+                                isLoading = false
+                            )
+                        }
                     }
                 } else {
-                    _state.update { it.copy(error = ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
+                    _state.update {
+                        it.copy(
+                            error = ErrorMessages.UNKNOWN_ERROR,
+                            isLoading = false
+                        )
+                    }
                 }
             }.onError { err ->
-                _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
+                _state.update {
+                    it.copy(
+                        error = err.message ?: ErrorMessages.UNKNOWN_ERROR,
+                        isLoading = false
+                    )
+                }
             }
         }
     }
@@ -77,13 +100,23 @@ class MyProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             updateAvatarUseCase.execute(file).onSuccess { response ->
-                    response.data?.let { avatarUrl ->
-                        updateProfile { it.copy(avatarUrl = avatarUrl) }
-                        _state.update { it.copy(successMessage = context.getString(com.f19.l10n.R.string.mp_message_upload_image_success), isLoading = false) }
+                response.data?.let { avatarUrl ->
+                    updateProfile { it.copy(avatarUrl = avatarUrl) }
+                    _state.update {
+                        it.copy(
+                            successMessage = context.getString(com.f19.l10n.R.string.mp_message_upload_image_success),
+                            isLoading = false
+                        )
                     }
+                }
 
-            }.onError {   err ->
-                _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
+            }.onError { err ->
+                _state.update {
+                    it.copy(
+                        error = err.message ?: ErrorMessages.UNKNOWN_ERROR,
+                        isLoading = false
+                    )
+                }
             }
         }
     }
@@ -93,38 +126,47 @@ class MyProfileViewModel @Inject constructor(
             is MyProfileEvent.UpdateName -> {
                 updateProfile { it.copy(name = event.name) }
             }
+
             is MyProfileEvent.UpdatePhone -> {
                 updateProfile { it.copy(phoneNumber = event.phone) }
             }
+
             is MyProfileEvent.UpdateBirthDate -> {
                 updateProfile { it.copy(birthDate = event.birthDate) }
             }
+
             is MyProfileEvent.UpdateHometown -> {
                 updateProfile { it.copy(address = event.hometown) }
             }
+
             is MyProfileEvent.UpdateDescription -> {
                 updateProfile { it.copy(description = event.description) }
             }
+
             is MyProfileEvent.UpdateAnonymous -> {
                 val currentPrivateMode = state.value.userProfile?.privateView ?: false
                 val newPrivateMode = !currentPrivateMode
                 updatePrivateMode(newPrivateMode)
             }
+
             is MyProfileEvent.AddRelative -> {
                 updateProfile {
                     it.copy(relationships = it.relationships + event.relative)
                 }
             }
+
             is MyProfileEvent.RemoveSocialMedia -> {
                 updateProfile {
                     it.copy(socialNetworks = it.socialNetworks.filter { net -> net.id != event.socialNetwork.id })
                 }
             }
+
             is MyProfileEvent.AddSocialMedia -> {
                 updateProfile {
                     it.copy(socialNetworks = it.socialNetworks + event.social)
                 }
             }
+
             is MyProfileEvent.UpdateWork -> {
                 updateProfile {
                     it.copy(
@@ -135,37 +177,49 @@ class MyProfileViewModel @Inject constructor(
                     )
                 }
             }
+
             is MyProfileEvent.UpdateAvatar -> {
                 event.avatarUri?.let { uri ->
                     val file = File(uri)
                     updateAvatar(file)
                 }
             }
+
             is MyProfileEvent.SaveProfile -> {
                 saveProfile()
             }
+
             is MyProfileEvent.DeleteAccount -> {
                 deleteAccount()
             }
         }
     }
+
     private fun updatePrivateMode(isPrivate: Boolean) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             updatePrivateModeUseCase.execute(isPrivate).onSuccess { response ->
-                    updateProfile { it.copy(privateView = isPrivate) }
-                    _state.update {
-                        it.copy(
-                            successMessage = if (isPrivate) context.getString(com.f19.l10n.R.string.mp_incognito_mode_success) else context.getString(com.f19.l10n.R.string.mp_incognito_mode_disabled),
-                            isLoading = false
-                        )
-                    }
+                updateProfile { it.copy(privateView = isPrivate) }
+                _state.update {
+                    it.copy(
+                        successMessage = if (isPrivate) context.getString(com.f19.l10n.R.string.mp_incognito_mode_success) else context.getString(
+                            com.f19.l10n.R.string.mp_incognito_mode_disabled
+                        ),
+                        isLoading = false
+                    )
+                }
 
             }.onError { err ->
-                _state.update { it.copy(error = err.message ?: ErrorMessages.UNKNOWN_ERROR, isLoading = false) }
+                _state.update {
+                    it.copy(
+                        error = err.message ?: ErrorMessages.UNKNOWN_ERROR,
+                        isLoading = false
+                    )
+                }
             }
         }
     }
+
     private fun updateProfile(transform: (UserProfileDataDomainEntity) -> UserProfileDataDomainEntity) {
         val currentProfile = state.value.userProfile
         if (currentProfile != null) {
@@ -241,16 +295,16 @@ class MyProfileViewModel @Inject constructor(
 
 
                 deleteAccountUseCase.execute(DeleteAccountParam(userId)).onSuccess { response ->
-                        userSettingRepository.clearUserSetting()
-                        ProfileManager.clearProfile()
+                    userSettingRepository.clearUserSetting()
+                    clearCache()
 
-                        _state.update {
-                            it.copy(
-                                isLoading = false,
-                                successMessage = context.getString(com.f19.l10n.R.string.dbl_message_success),
-                                isLogoutConfirmed = true
-                            )
-                        }
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            successMessage = context.getString(com.f19.l10n.R.string.dbl_message_success),
+                            isLogoutConfirmed = true
+                        )
+                    }
                 }.onError { error ->
                     _state.update {
                         it.copy(
@@ -265,5 +319,18 @@ class MyProfileViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    private suspend fun clearCache() {
+        context.blockBySerialDB.deleteAll()
+        context.blockByCountryDB.deleteAll()
+        context.contactVloBlockDB.deleteAll()
+        context.favouriteLocalDB.deleteAllFavoriteContacts()
+        context.profileDB.deleteProfileByPhoneNumber(_state.value.userProfile.phoneNumber)
+        context.baseConfig.isBlockForeignNumbersVlo = false
+        context.baseConfig.isBlockUnknownNumbersVlo = false
+        context.baseConfig.blockStatusVlo = null
+        val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
+        prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, false) }
     }
 }

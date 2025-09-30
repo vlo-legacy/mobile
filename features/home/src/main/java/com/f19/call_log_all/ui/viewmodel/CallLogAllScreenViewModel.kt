@@ -7,13 +7,13 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.getSimInfo
 import com.f19.call.extensions.profileDB
-import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call_log_all.ui.event.CallLogAllScreenEvent
 import com.f19.call_log_all.ui.state.CallFilter
 import com.f19.call_log_all.ui.state.CallLogAllScreenState
 import com.f19.call_log_all.ui.state.CallLogGroup
 import com.f19.call_log_all.ui.state.CallTypeFilter
 import com.f19.call_log_all.utils.DateFormatter
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 import com.f19.local.model.CallLogEntry
 import com.f19.local.model.CallType
 import com.f19.local.repository.CallLogRepository
@@ -23,9 +23,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.util.*
+import java.util.Calendar
+import java.util.Locale
 import javax.inject.Inject
-import kotlin.text.ifEmpty
 
 @HiltViewModel
 class CallLogAllScreenViewModel @Inject constructor(
@@ -42,7 +42,7 @@ class CallLogAllScreenViewModel @Inject constructor(
         
         // Lấy dữ liệu từ profile database
         val profileData = try {
-            context.profileDB.getProfileByPhoneNumber(phoneNumber.toStandardPhoneNumber())
+            context.profileDB.getProfileByPhoneNumber(formatPhoneToE164(phoneNumber))
         } catch (e: Exception) {
             null
         }

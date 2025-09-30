@@ -55,6 +55,7 @@ import com.f19.common.constants.NavRoute
 import com.f19.common.utils.PhoneUtil.checkPhoneValid
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.sheet.CountrySheetContent
+import com.f19.designsystem.components.textfield.PhoneNumberTextField
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.resource.R
 import fzPoppins
@@ -301,10 +302,14 @@ fun AddContactScreen(
                                 phoneNumber = state.phoneNumber,
                                 countryCode = state.selectedCountryData.code,
                                 countryFlagRes = state.selectedCountryData.imageUrl,
-                                onEvent = viewModel::handleEvent,
                                 showError = showError,
                                 onShowSheet = {
                                     scope.launch { sheetState.show() }
+                                },
+                                onValueChanged = {
+                                    viewModel.handleEvent(AddContactScreenEvent.UpdatePhoneNumber(it))
+
+                                    showError = false
                                 }
                             )
                         }
@@ -717,201 +722,5 @@ fun ImagePickerOption(
                 textAlign = TextAlign.Center,
             )
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun PhoneNumberTextField(
-    phoneNumber: String,
-    countryCode: String,
-    countryFlagRes: String,
-    onEvent: (AddContactScreenEvent) -> Unit,
-    showError: Boolean,
-    onShowSheet: () -> Unit
-) {
-
-    var isFocused by remember { mutableStateOf(false) }
-
-    val borderColor by animateColorAsState(
-        targetValue = when {
-            showError -> Color.Red
-            isFocused -> Color(0xFF24A85D)        // đang focus -> xanh
-            else -> Color(0x0A000000)            // bình thường -> trong suốt (hoặc màu xám nhạt nếu muốn)
-        },
-        label = "borderColor"
-    )
-
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.White, RoundedCornerShape(24.dp))
-                .border(
-                    width = 1.dp,
-                    color = borderColor,
-                    shape = RoundedCornerShape(24.dp)
-                )
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                modifier = Modifier.clickable {
-                    onShowSheet()
-                },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                coil3.compose.AsyncImage(
-                    model = ImageRequest.Builder(LocalContext.current)
-                        .data(countryFlagRes)
-                        .crossfade(true)
-                        .build(),
-                    contentDescription = "Cờ quốc gia",
-                    modifier = Modifier
-                        .size(width = 22.dp, height = 16.dp)
-                        .clip(RoundedCornerShape(4.dp)),
-                    contentScale = ContentScale.Crop
-                )
-
-                Spacer(Modifier.width(10.dp))
-                Text(
-                    countryCode,
-                    style = TextStyle(
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(400),
-                        color = Color(0xFF333333),
-
-                        )
-                )
-                Icon(
-                    Icons.Default.ArrowDropDown,
-                    contentDescription = null,
-                    tint = Color(0xff333333)
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Divider(
-                    modifier = Modifier
-                        .padding(0.dp)
-                        .width(1.dp)
-                        .height(24.dp)
-                        .background(color = Color(0x33333333))
-                )
-            }
-
-            Spacer(Modifier.width(10.dp))
-
-            BasicTextField(
-                value = phoneNumber,
-                keyboardOptions = KeyboardOptions.Default.copy(
-                    keyboardType = KeyboardType.Phone
-                ),
-                textStyle = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight.W400,
-                    color = Color(0xFF333333),
-                ),
-                onValueChange = { newValue ->
-                    if (newValue.length <= 10) {
-                        onEvent(AddContactScreenEvent.UpdatePhoneNumber(newValue))
-                    }
-                },
-
-                modifier = Modifier.weight(1f),
-                decorationBox = { innerTextField ->
-                    Box {
-                        if (phoneNumber.isEmpty()) {
-                            Text(
-                                stringResource(id = com.f19.l10n.R.string.all_phoneNumberInputHint),
-                                style = TextStyle(
-                                    fontSize = 16.sp,
-                                    lineHeight = 24.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight.W400,
-                                    color = Color(0xFFA1A1A1),
-                                ),
-                            )
-                        }
-                        innerTextField()
-                    }
-                }
-            )
-        }
-
-        if (showError) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                stringResource(id = com.f19.l10n.R.string.all_errorMessage_invalidPhoneNumber),
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight.W400,
-                    color = Color(0xFFE82B2E),
-
-                    ),
-                textAlign = TextAlign.Center
-            )
-        }
-    }
-}
-
-@Composable
-fun CountryOption(
-    imageUrl: String,
-    countryName: String,
-    onClick: () -> Unit,
-    isSelected: Boolean,
-    imageLoader: ImageLoader
-) {
-
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-                .padding(vertical = 16.dp, horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            coil3.compose.AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(imageUrl)
-                    .crossfade(true)
-                    .build(),
-                imageLoader = imageLoader,
-                contentDescription = "Cờ của $countryName",
-                modifier = Modifier
-                    .size(width = 28.dp, height = 20.dp)
-                    .clip(RoundedCornerShape(4.dp)),
-                contentScale = ContentScale.Crop
-            )
-            Spacer(Modifier.width(12.dp))
-
-            Text(
-                text = countryName,
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    lineHeight = 24.sp,
-                    fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF131313),
-
-                    textAlign = TextAlign.Start,
-                ),
-                modifier = Modifier.weight(1f)
-            )
-
-            if (isSelected) {
-                Icon(
-                    painter = painterResource(id = R.drawable.check),
-                    contentDescription = "Đã chọn",
-                    modifier = Modifier.size(20.dp),
-                    tint = Color(0xFF24A85D)
-                )
-            }
-        }
     }
 }

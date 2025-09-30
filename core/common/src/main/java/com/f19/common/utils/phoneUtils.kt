@@ -7,18 +7,22 @@ import java.util.Locale
 object PhoneUtil {
     private val phoneNumberUtil = PhoneNumberUtil.getInstance()
 
-    fun formatPhoneToE164(phoneNumber: String, regionCode: String): String? {
+    fun formatPhoneToE164(phoneNumber: String, regionCode: String? = null): String {
         return try {
-            val parsedNumber = phoneNumberUtil.parse(phoneNumber, regionCode)
-            if (phoneNumberUtil.isValidNumber(parsedNumber)) {
-                phoneNumberUtil.format(parsedNumber, PhoneNumberUtil.PhoneNumberFormat.E164)
+            val region = regionCode ?: Locale.getDefault().country
+
+            val parsedNumber = if (phoneNumber.startsWith("+")) {
+                phoneNumberUtil.parse(phoneNumber, null)
             } else {
-                null
+                phoneNumberUtil.parse(phoneNumber, region)
             }
+
+            phoneNumberUtil.format(parsedNumber, PhoneNumberUtil.PhoneNumberFormat.E164)
         } catch (e: NumberParseException) {
-            null
+           phoneNumber
         }
     }
+
     fun formatPhoneToLocal(phoneNumber: String, regionCode: String): String? {
         return try {
             val parsedNumber = phoneNumberUtil.parse(phoneNumber, regionCode)
@@ -46,7 +50,7 @@ object PhoneUtil {
         }
     }
 
-    fun checkPhoneValid(phoneNumber: String, regionCode: String): Boolean {
+    fun checkPhoneValid(phoneNumber: String, regionCode: String? = null): Boolean {
         return try {
             val parsedNumber = phoneNumberUtil.parse(phoneNumber, regionCode)
             phoneNumberUtil.isValidNumber(parsedNumber)

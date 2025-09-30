@@ -3,20 +3,17 @@ package com.f19.call.handler
 import android.app.Service
 import android.content.Intent
 import android.os.Build
-import android.os.IBinder
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.util.Log
 import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
 import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
-import com.f19.call.extensions.getCarrierNameForCall
 import com.f19.call.extensions.getSimLabelForLastIncomingCall
 import com.f19.call.extensions.isDefaultDialer
-import com.f19.call.extensions.toStandardPhoneNumber
-import com.f19.call.model.CallEndDetail
-import com.f19.call.handler.IncomingCallAlert
 import com.f19.call.helpers.SpamHelper
+import com.f19.call.model.CallEndDetail
+import com.f19.common.utils.PhoneUtil.formatPhoneToE164
 
 class PhoneStateService : Service() {
 
@@ -28,7 +25,7 @@ class PhoneStateService : Service() {
     private var callback31: TelephonyCallback? = null
     private var listenerLegacy: PhoneStateListener? = null
     private var lastCallState = TelephonyManager.CALL_STATE_IDLE
-    private var phoneNumber: String? = null
+    private var phoneNumber: String = ""
     private var isCallInProgress = false
     private var hasCallStateChanged = false
     private var isListenerInitialized = false
@@ -41,7 +38,7 @@ class PhoneStateService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        phoneNumber = intent?.getStringExtra("EXTRA_PHONE_NUMBER")
+        phoneNumber = intent?.getStringExtra("EXTRA_PHONE_NUMBER").toString()
         return START_STICKY
     }
 
@@ -120,7 +117,7 @@ class PhoneStateService : Service() {
         }
     }
 
-    private fun onCallEnded(incomingNumber: String?) {
+    private fun onCallEnded(incomingNumber: String) {
         Log.d(TAG, "Cuộc gọi kết thúc - hiển thị dialog")
         if(!isDefaultDialer()){
             showPostCallDialog(incomingNumber)
@@ -132,7 +129,7 @@ class PhoneStateService : Service() {
     private fun showPostCallDialog(phoneNumber: String?) {
         try {
 
-            val standardizedNumber = phoneNumber?.toStandardPhoneNumber()
+            val standardizedNumber = phoneNumber?.let { formatPhoneToE164(it) }
 
             val spamResult = SpamHelper(this).checkSpamSync(standardizedNumber?:"",phoneNumber?:"")
 
