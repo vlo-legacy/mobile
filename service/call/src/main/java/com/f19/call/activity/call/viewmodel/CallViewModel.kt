@@ -213,7 +213,7 @@ class CallViewModel @Inject constructor(
             }
         }
 
-//        checkBlock(_state.value.contact?.number ?: "")
+        checkBlock(_state.value.contact?.number ?: "")
     }
 
     private fun checkBlock(number:String){
