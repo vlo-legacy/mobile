@@ -33,6 +33,7 @@ import com.f19.domain.usecase.contact.impl.RemoveFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.SyncContactsUseCase
 import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoUseCase
 import com.f19.domain.usecase.user.impl.BlockSettingUseCase
+import com.f19.local.entity.CallLogEntity
 import com.f19.local.model.ProfileEntity
 import com.f19.local.repository.ApiPhoneCacheLocalRepository
 import com.f19.local.repository.CallLogLocalRepository
@@ -641,9 +642,6 @@ class PhoneScreenViewModel @Inject constructor(
                             "ProfileAPI",
                             "Success profile for: ${result.phoneNumber}, data: ${result.data}"
                         )
-
-                        // Profile data đã được lưu vào database trong ProfileHelper
-                        // observeProfileDatabase() sẽ tự động trigger merge
                     }
 
                     is PhoneScreenProfileHelper.ApiResult.Error -> {
@@ -715,12 +713,12 @@ class PhoneScreenViewModel @Inject constructor(
         }
     }
 
-    fun mergeCallWithProfile(
+    private fun mergeCallWithProfile(
         call: RecentCall,
         profileData: ProfileEntity,
     ): RecentCall {
         return call.copy(
-            name = profileData.name.toString(),
+            name = if (call.name.isEmpty()) profileData.name.toString() else call.name,
             photoUri = if (call.photoUri.isBlank()) {
                 profileData.avatarUrl ?: call.photoUri
             } else {
@@ -738,6 +736,7 @@ class PhoneScreenViewModel @Inject constructor(
      * Merge profile data với call logs trong allLogs (optimized version)
      */
     private fun mergeProfileDataWithCallLogs(profiles: List<ProfileEntity>) {
+        Log.d("ProfileDB","profile: $profiles")
         viewModelScope.launch(Dispatchers.Default) {
             try {
                 val currentAllLogs = _uiState.value.allLogs
@@ -759,13 +758,7 @@ class PhoneScreenViewModel @Inject constructor(
                         is RecentCall -> {
                             val profile = profileMap[formatPhoneToE164(callLogItem.phoneNumber)]
                             if (profile != null) {
-                                // Kiểm tra xem số điện thoại có trong danh bạ không
-                                // Nếu có trong danh bạ thì không cần update, nếu không có mới update
-                                val isInContacts =
-                                    context.isPhoneInContacts(callLogItem.phoneNumber)
-                                if (!isInContacts) {
                                     mergedCount++
-
                                     // Merge main call
                                     val updatedCall = mergeCallWithProfile(callLogItem, profile)
 
@@ -780,10 +773,6 @@ class PhoneScreenViewModel @Inject constructor(
                                         }?.toMutableList()
 
                                     updatedCall.copy(groupedCalls = updatedGroupedCalls)
-                                } else {
-                                    // Số có trong danh bạ hoặc không có profile, không cần update
-                                    callLogItem
-                                }
                             } else {
                                 callLogItem
                             }
