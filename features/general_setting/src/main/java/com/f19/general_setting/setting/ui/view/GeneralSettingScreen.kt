@@ -203,7 +203,9 @@ fun GeneralSettingScreen(
                                             )
                                     )
                                 }
+
                                 Spacer(modifier = Modifier.size(10.dp))
+
                                 Text(
                                     text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_subtitle),
                                     style = TextStyle(
@@ -215,6 +217,9 @@ fun GeneralSettingScreen(
 
                                         )
                                 )
+
+                                Spacer(modifier = Modifier.size(10.dp))
+
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.End
@@ -231,7 +236,7 @@ fun GeneralSettingScreen(
                                                 }
                                             }
                                             .background(color = Color(0xFF24A85D))
-                                            .padding(vertical = 5.dp, horizontal = 15.dp),
+                                            .padding(vertical = 8.dp, horizontal = 16.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(

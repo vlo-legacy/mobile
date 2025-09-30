@@ -169,7 +169,7 @@ fun CallLogItemCard(
             }
             if (entry.userId != null) {
                 Image(
-                    painter = painterResource(id = R.drawable.ic_logo_small), // ảnh bạn up lên
+                    painter = painterResource(id = R.drawable.ic_logo_small),
                     contentDescription = "Verified",
                     modifier = Modifier
                         .size(20.dp)

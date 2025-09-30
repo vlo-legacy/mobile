@@ -21,7 +21,6 @@ data class RecentCall(
     val groupedCalls: MutableList<RecentCall>? = null,
     val contactId: String? = null,
     
-    // Thêm các trường từ ProfileEntity
     val userId: String? = null,
     val verified: Boolean? = null,
     val profileType: String? = null,
