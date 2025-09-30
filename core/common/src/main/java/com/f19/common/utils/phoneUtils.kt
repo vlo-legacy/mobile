@@ -8,16 +8,19 @@ object PhoneUtil {
     private val phoneNumberUtil = PhoneNumberUtil.getInstance()
 
     fun formatPhoneToE164(phoneNumber: String, regionCode: String? = null): String {
-        val region = regionCode ?: Locale.getDefault().country
+        return try {
+            val region = regionCode ?: Locale.getDefault().country
 
-        val parsedNumber = if (phoneNumber.startsWith("+")) {
-            phoneNumberUtil.parse(phoneNumber, null)
-        } else {
-            phoneNumberUtil.parse(phoneNumber, region)
+            val parsedNumber = if (phoneNumber.startsWith("+")) {
+                phoneNumberUtil.parse(phoneNumber, null)
+            } else {
+                phoneNumberUtil.parse(phoneNumber, region)
+            }
+
+            phoneNumberUtil.format(parsedNumber, PhoneNumberUtil.PhoneNumberFormat.E164)
+        } catch (e: NumberParseException) {
+           phoneNumber
         }
-
-        return phoneNumberUtil.format(parsedNumber, PhoneNumberUtil.PhoneNumberFormat.E164)
-
     }
 
     fun formatPhoneToLocal(phoneNumber: String, regionCode: String): String? {
