@@ -580,7 +580,6 @@ fun PhoneScreen(
                                     val isItemLoading =
                                         profileLoadingState == ProfileLoadingState.LOADING
 
-                                    // Trigger profile loading khi item xuất hiện
                                     LaunchedEffect(item.phoneNumber) {
                                         viewModel.onCallLogItemVisible(item.phoneNumber)
                                     }
