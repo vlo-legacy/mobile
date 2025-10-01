@@ -35,6 +35,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -69,7 +70,7 @@ fun AdvancedBlockingScreen(
             viewModel.loadCountries()
         }
     }
-
+    val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -110,20 +111,16 @@ fun AdvancedBlockingScreen(
         )
     }
 
-    LaunchedEffect(key1 = successMessage) {
-        successMessage?.let { success ->
-            snackbarViewModel.showSuccess(
-                message = success,
-            )
+    LaunchedEffect(successMessage) {
+        successMessage?.let{
+            snackbarViewModel.showError(context.getString(com.f19.l10n.R.string.blockManage_blockSuccessMsg))
             viewModel.clearMessage()
         }
     }
 
-    LaunchedEffect(key1 = errorMessage) {
+    LaunchedEffect(errorMessage) {
         errorMessage?.let { errMsg ->
-            snackbarViewModel.showError(
-                message = errMsg,
-            )
+            snackbarViewModel.showError(context.getString(com.f19.l10n.R.string.blockManage_blockFailedMsg))
             viewModel.clearMessage()
         }
     }
@@ -142,7 +139,7 @@ fun AdvancedBlockingScreen(
             )
         }
     }
-    if(showUnblockCountryDialog){
+    if (showUnblockCountryDialog) {
         state.selectedBlockedCountry?.let {
             ConfirmUnblockDialog(
                 onConfirmClick = {
@@ -157,8 +154,8 @@ fun AdvancedBlockingScreen(
         }
     }
 
-    LoadingOverlay(isLoading = state.isLoading, title = "Loading ..."){
-        Scaffold (modifier = Modifier.outsideClickHideKeyboard()){ padding ->
+    LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
+        Scaffold(modifier = Modifier.outsideClickHideKeyboard()) { padding ->
             Box(modifier = Modifier.padding(padding)) {
                 Column {
                     Spacer(modifier = Modifier.size(5.dp))
@@ -213,7 +210,7 @@ fun AdvancedBlockingScreen(
                                 onDropdownSelect = { selected ->
                                     val serialType = serialTypeMapping[selected]
                                     serialType?.let {
-                                        viewModel.updateSelectedMatchType(serialType,selected)
+                                        viewModel.updateSelectedMatchType(serialType, selected)
                                     }
                                 }
                             )
@@ -243,7 +240,9 @@ fun AdvancedBlockingScreen(
                                             isFocused = focusState.isFocused
                                         },
                                     textStyle = TextStyle(
-                                        fontFamily = fzPoppins, fontSize = 16.sp, color = Color.Black
+                                        fontFamily = fzPoppins,
+                                        fontSize = 16.sp,
+                                        color = Color.Black
                                     ),
                                     decorationBox = { innerTextField ->
                                         Box(
@@ -290,7 +289,7 @@ fun AdvancedBlockingScreen(
                     OutlinedCommonButton(
                         onClick = {
                             focusManager.clearFocus()
-                            
+
                             when (page) {
                                 Page.BLOCK_BY_SERIAL.value -> {
                                     viewModel.executeBlockBySerial()
@@ -299,6 +298,7 @@ fun AdvancedBlockingScreen(
                                 Page.BLOCK_BY_COUNTRY.value -> {
                                     viewModel.executeBlockByCountry()
                                 }
+
                                 else -> {
                                 }
                             }
@@ -318,6 +318,7 @@ fun AdvancedBlockingScreen(
                             Page.BLOCK_BY_COUNTRY.value -> {
                                 state.selectedCountry != null && !state.isLoading
                             }
+
                             else -> {
                                 state.blockValue.isNotEmpty() && !state.isLoading
                             }
@@ -349,10 +350,10 @@ fun AdvancedBlockingScreen(
 
                     when (page) {
                         Page.BLOCK_BY_SERIAL.value -> {
-                            if(state.blockedSerials.isNotEmpty()){
+                            if (state.blockedSerials.isNotEmpty()) {
                                 AdvancedBlockCardForSerial(
                                     state.blockedSerials,
-                                ){ blockedSerial->
+                                ) { blockedSerial ->
                                     viewModel.updateSelectedBlockedSerial(blockedSerial)
                                     showUnblockSerialDialog = true
                                 }
@@ -360,15 +361,16 @@ fun AdvancedBlockingScreen(
                         }
 
                         Page.BLOCK_BY_COUNTRY.value -> {
-                            if(state.blockedCountries.isNotEmpty()){
+                            if (state.blockedCountries.isNotEmpty()) {
                                 AdvancedBlockCardForCountry(
                                     state.blockedCountries
-                                ) { blockedCountry->
+                                ) { blockedCountry ->
                                     viewModel.updateSelectedBlockedCountry(blockedCountry)
                                     showUnblockCountryDialog = true
                                 }
                             }
                         }
+
                         else -> {
                         }
                     }
@@ -384,10 +386,9 @@ private fun ConfirmUnblockDialog(
     onDismissRequest: () -> Unit,
     itemUnblockTitle: String,
     onConfirmClick: () -> Unit,
-){
+) {
     AlertDialog(
-        onDismissRequest = onDismissRequest
-        ,
+        onDismissRequest = onDismissRequest,
         title = {
             Text(
                 text = stringResource(id = com.f19.l10n.R.string.advancedBlockScreen_confirmUnblockDialog_title),
@@ -401,7 +402,10 @@ private fun ConfirmUnblockDialog(
         },
         text = {
             Text(
-                text = stringResource(id = com.f19.l10n.R.string.advancedBlockScreen_confirmUnblockDialog_subtitle,itemUnblockTitle),
+                text = stringResource(
+                    id = com.f19.l10n.R.string.advancedBlockScreen_confirmUnblockDialog_subtitle,
+                    itemUnblockTitle
+                ),
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontFamily = fzPoppins,

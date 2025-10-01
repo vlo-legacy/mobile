@@ -874,8 +874,7 @@ fun ViewProfileScreen(
                                         ?: "".isNotEmpty()
                                 ) {
                                     AsyncImage(
-                                        model = "${state.dataViewProfile?.avatarUrl}"
-                                            ?: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR7HqkBtEEV0ExLYXW8GwIk-mtp1AmPWvwO0w&s",
+                                        model = "${state.dataViewProfile?.avatarUrl}",
                                         contentDescription = stringResource(com.f19.l10n.R.string.viewProfileScreen_avatar),
                                         contentScale = ContentScale.Fit,
                                         placeholder = painterResource(R.drawable.user_default),
@@ -898,7 +897,7 @@ fun ViewProfileScreen(
                             }
                             if (state.isFavourite) {
                                 Image(
-                                    painter = painterResource(id = R.drawable.ic_tym_view_profile), // ảnh bạn up lên
+                                    painter = painterResource(id = R.drawable.ic_tym_view_profile),
                                     contentDescription = stringResource(com.f19.l10n.R.string.viewProfileScreen_avatar),
                                     modifier = Modifier
                                         .size(20.dp)

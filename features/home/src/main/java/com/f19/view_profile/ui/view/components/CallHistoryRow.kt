@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -41,7 +42,6 @@ fun CallHistoryRow(
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Icon cho loại cuộc gọi
         Icon(
             painter = painterResource(
                 id = when (callLog.type) {
@@ -65,7 +65,6 @@ fun CallHistoryRow(
         
         Spacer(modifier = Modifier.width(15.dp))
         
-        // Thông tin cuộc gọi
         Column(
             modifier = Modifier.weight(1f)
         ) {
@@ -82,11 +81,11 @@ fun CallHistoryRow(
             Spacer(modifier= Modifier.size(5.dp))
             Text(
                 text = when (callLog.type) {
-                    CallType.INCOMING -> "Cuộc gọi đến"
-                    CallType.OUTGOING -> "Cuộc gọi đi"
-                    CallType.MISSED -> "Cuộc gọi nhỡ"
-                    CallType.BLOCKED -> "Cuộc gọi bị chặn"
-                    CallType.REJECTED -> "Cuộc gọi bị từ chối"
+                    CallType.INCOMING -> stringResource(id = com.f19.l10n.R.string.callLogAllScreen_menu_incomingCalls)
+                    CallType.OUTGOING -> stringResource(id = com.f19.l10n.R.string.callLogAllScreen_menu_outgoingCalls)
+                    CallType.MISSED -> stringResource(id = com.f19.l10n.R.string.callLogAllScreen_menu_missedCalls)
+                    CallType.BLOCKED -> stringResource(id = com.f19.l10n.R.string.callLogAllScreen_menu_blockedCalls)
+                    CallType.REJECTED -> stringResource(id = com.f19.l10n.R.string.callLogAllScreen_menu_cancelCalls)
                 },
                 style = TextStyle(
                     fontSize = 12.sp,
@@ -129,7 +128,7 @@ fun CallHistorySection(
             }
         } else {
             Text(
-                text = "Không có lịch sử cuộc gọi",
+                text = stringResource(id = com.f19.l10n.R.string.callLogAllScreen_emptyState),
                 style = TextStyle(
                     fontSize = 14.sp,
                     fontFamily = fzPoppins,

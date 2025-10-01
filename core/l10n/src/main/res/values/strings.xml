@@ -770,19 +770,25 @@
     <!-- End Contact To Favourite Screen-->
 
     <!-- Begin Block Manage Screen-->
-    <string name="blockManageScreen_loading">Loading ...</string>
-    <string name="blockManageScreen_contentDescription_backgroundImage">Background Image</string>
-    <string name="blockManageScreen_contentDescription_back">Back</string>
-    <string name="blockManageScreen_tab_off">Off</string>
-    <string name="blockManageScreen_tab_basic">Basic</string>
-    <string name="blockManageScreen_tab_maximum">Maximum</string>
-    <string name="blockManageScreen_section_autoBlock">Auto Block</string>
-    <string name="blockManageScreen_section_advancedBlock">Advanced Block</string>
-    <string name="blockManageScreen_setting_notInContacts">Numbers not in contacts</string>
-    <string name="blockManageScreen_setting_foreignNumbers">Block foreign numbers</string>
-    <string name="blockManageScreen_setting_blockByCountry">Block by country code</string>
-    <string name="blockManageScreen_setting_blockBySerial">Block by serial number</string>
-    <string name="blockManageScreen_setting_blockList">Block list</string>
+    <string name="blockManage_loading">Loading...</string>
+    <string name="blockManage_protectionMinimal">MINIMUM PROTECTION LEVEL</string>
+    <string name="blockManage_protectionBasic">BASIC PROTECTION LEVEL</string>
+    <string name="blockManage_protectionMaximum">MAXIMUM PROTECTION LEVEL</string>
+    <string name="blockManage_descriptionMinimal">Ads will be verified but not blocked</string>
+    <string name="blockManage_descriptionBasic">Block calls from numbers with many ads</string>
+    <string name="blockManage_descriptionMaximum">Block all calls from advertising numbers</string>
+    <string name="blockManage_tabOff">Off</string>
+    <string name="blockManage_tabBasic">Basic</string>
+    <string name="blockManage_tabMaximum">Maximum</string>
+    <string name="blockManage_sectionAutoBlock">Auto block</string>
+    <string name="blockManage_blockNonContacts">Numbers not in contacts</string>
+    <string name="blockManage_blockForeignNumbers">Block foreign numbers</string>
+    <string name="blockManage_sectionAdvancedBlock">Advanced block</string>
+    <string name="blockManage_blockByCountry">Block by country code</string>
+    <string name="blockManage_blockBySerial">Block by serial number</string>
+    <string name="blockManage_manageBlockList">Block list</string>
+    <string name="blockManage_blockSuccessMsg">Update block setting success</string>
+    <string name="blockManage_blockFailedMsg">Fail to update block setting</string>
     <!-- End Block Manage Screen-->
 
     <!-- Begin List Block Screen-->
@@ -828,6 +834,7 @@
     <string name="callLogAllScreen_menu_incomingCalls">Incoming calls</string>
     <string name="callLogAllScreen_menu_missedCalls">Missed calls</string>
     <string name="callLogAllScreen_menu_blockedCalls">Blocked calls</string>
+    <string name="callLogAllScreen_menu_cancelCalls">Canceled calls</string>
     <string name="callLogAllScreen_filter_all">All</string>
     <string name="callLogAllScreen_filter_sim1">SIM 1</string>
     <string name="callLogAllScreen_filter_sim2">SIM 2</string>
@@ -899,4 +906,11 @@
     <string name="incomingCallAlert_sim1">1</string>
     <string name="incomingCallAlert_sim2">2</string>
     <!-- End Incoming Call Alert-->
+
+    <!-- Begin Draggable Contact Item-->
+    <string name="draggableContactItem_contextMenu_message">Message</string>
+    <string name="draggableContactItem_contextMenu_viewProfile">View Profile</string>
+    <string name="draggableContactItem_contextMenu_call">Call</string>
+    <string name="draggableContactItem_contextMenu_remove">Remove</string>
+    <!-- End Draggable Contact Item-->
 </resources>
