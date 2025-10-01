@@ -17,7 +17,6 @@ class PINLockRepositoryImpl : PINLockRepository {
 
     override fun disablePINLock() {
         mmkv.removeValueForKey(SecureStorageKey.MESSAGE_PIN_LOCK)
-        mmkv.removeValueForKey(SecureStorageKey.MESSAGE_BIOMETRIC_LOCK_ENABLED)
     }
 
     override fun toggleBiometricAuthentication(enabled: Boolean) {

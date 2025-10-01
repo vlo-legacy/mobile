@@ -207,6 +207,9 @@
     <string name="conversationScreen_filterCriteria_inbox">Inbox</string>
     <string name="conversationScreen_filterCriteria_unread">Unread</string>
     <string name="conversationScreen_filterCriteria_blocked">Blocked</string>
+    <string name="conversationScreen_lockMessageCTA_title">Message lock enabled</string>
+    <string name="conversationScreen_lockMessageCTA_subtitle">Enter your PIN code to view your message</string>
+    <string name="conversationScreen_lockMessageCTA_action">Unlock now</string>
     <!--    End List Conversation Screen-->
 
     <!--    Start of Search Conversation Screen-->
@@ -247,6 +250,25 @@
     <string name="confirmMessagePIN_enableBiometricBottomSheet_biometricTitle">Enable biometric</string>
     <string name="confirmMessagePIN_enableBiometricBottomSheet_biometricDescription">You can use fingerprint to unlock faster</string>
     <!--    End of Confirm Message PIN-->
+
+    <!--    Start of Unlock Message PIN-->
+    <string name="unlockMessagePIN_topBarTitle">Unlock message</string>
+    <string name="unlockMessagePIN_subtitle">Input PIN code</string>
+    <string name="unlockMessagePIN_biometricTitle">Unlock message</string>
+    <string name="unlockMessagePIN_biometricDescription">Use fingerprint to unlock message</string>
+    <!--    End of Unlock Message PIN-->
+
+    <!--    Start of Setting Message PIN-->
+    <string name="settingMessagePIN_topBarTitle">Setting lock message</string>
+    <string name="settingMessagePIN_changePIN">Change PIN code</string>
+    <string name="settingMessagePIN_enablePIN_title">Enable PIN code</string>
+    <string name="settingMessagePIN_enablePIN_subtitle">Your messages will no longer be protected by a security PIN. You\'ll also set a new password if you choose to reset.</string>
+    <string name="settingMessagePIN_biometric_title">Use biometric</string>
+    <string name="settingMessagePIN_biometric_subtitle">Use fingerprint to unlock faster</string>
+    <string name="settingMessagePIN_confirmDisablePINDialog_title">Are you sure you want to disable PIN</string>
+    <string name="settingMessagePIN_confirmDisablePINDialog_positiveButton">Disable</string>
+    <string name="settingMessagePIN_confirmDisablePINDialog_negativeButton">Cancel</string>
+    <!--    End of Setting Message PIN-->
 
     <!--    Start Chat screen-->
     <string name="chatScreen_messageSentStatus_fail">Fail to sent</string>

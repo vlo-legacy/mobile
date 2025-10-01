@@ -444,7 +444,7 @@ fun HomeContainerScreen(
                                 },
                                 navigateToSettingMessageLock = {
                                     navController.navigate(Destination.SettingMessageLockDestination)
-                                }
+                                },
                             )
 //                            ConversationScreen(
 //                                navController = navController,

@@ -33,6 +33,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -47,6 +49,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -92,6 +95,7 @@ import com.f19.designsystem.components.MaxWidthRow
 import com.f19.designsystem.components.pull_refresh.CustomPullToRefreshBox
 import com.f19.designsystem.components.rememberDerivedState
 import com.f19.designsystem.components.rememberSavableState
+import com.f19.designsystem.components.sheet.CustomBottomSheet
 import com.f19.message.domain.entity.ConversationFilterCriteria
 import com.f19.message.presentation.BlockNumberConfirmDialog
 import com.f19.message.presentation.ConfirmDeleteDialog
@@ -100,6 +104,7 @@ import com.f19.message.presentation.ConversationEventBus
 import com.f19.message.presentation.EmptyMessageBackground
 import com.f19.message.presentation.RequestDeletePermissionDialog
 import com.f19.message.presentation.UnblockContactDialog
+import com.f19.message.presentation.pinLock.unlock.UnlockMessagePinScreen
 import com.f19.model.message.ConversationDomainEntity
 import com.f19.resource.R
 import fzPoppins
@@ -128,6 +133,11 @@ fun MessageListScreenV2(
     val selectedFilterCriteria =
         viewModel.selectedConversationFilterCriteria.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
+
+    val isPINLockEnable = viewModel.isPINLockEnable.collectAsStateWithLifecycle()
+    val isAuthenticated = viewModel.isAuthenticated.collectAsStateWithLifecycle()
+    val isShowUnlockMessagePinBottomSheet = rememberSavableState { !isAuthenticated.value }
+    val unlockMessagePinBottomSheetState = rememberModalBottomSheetState(true) { false }
 
     val hasReadSmsPermission = rememberSavableState { hasReadSmsPermission(context) }
     val isDefaultSmsRole = rememberSavableState { isDefaultSmsApp(context) }
@@ -216,6 +226,10 @@ fun MessageListScreenV2(
                 }
             }
         }
+
+        lifecycleOwner.safeCollectFlow(viewModel.isAuthenticated) {
+            isShowUnlockMessagePinBottomSheet.value = it.not()
+        }
     }
 
     LaunchedEffect(contact) {
@@ -292,114 +306,128 @@ fun MessageListScreenV2(
         )
     }
 
-    Scaffold(
-        floatingActionButton = {
-            if (!isSelectionMode && (hasReadSmsPermission.value || isDefaultSmsRole.value)) {
-                FloatingActionButton(
-                    onClick = {
-                        onCreateMessage()
-                    },
-                    shape = CircleShape,
-                    containerColor = Color(0xff24A85D),
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .size(51.dp),
-                    elevation = FloatingActionButtonDefaults.elevation()
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_pencil),
-                        contentDescription = "",
-                        modifier = Modifier
-                            .size(width = 26.dp, height = 22.dp)
-                    )
-                }
+    CustomBottomSheet(
+        modalSheetState = unlockMessagePinBottomSheetState,
+        isShowBottomSheet = isShowUnlockMessagePinBottomSheet.value,
+        onDismiss = {}
+    ) {
+        UnlockMessagePinScreen(
+            onAuthenticated = viewModel::onAuthenticateSuccess,
+            onCancelAuthenticate = {
+                isShowUnlockMessagePinBottomSheet.value = false
             }
-        },
-        topBar = {
-            var showDropdownMenu by remember { mutableStateOf(false) }
+        )
+    }
 
-            MaxWidthRow(
-                modifier = Modifier
-                    .padding(start = 8.dp, top = 32.dp),
-                horizontalArrangement = if (isSelectionMode) Arrangement.SpaceBetween else Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (isSelectionMode) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically
+    if (isAuthenticated.value) {
+        Scaffold(
+            floatingActionButton = {
+                if (!isSelectionMode && (hasReadSmsPermission.value || isDefaultSmsRole.value)) {
+                    FloatingActionButton(
+                        onClick = {
+                            onCreateMessage()
+                        },
+                        shape = CircleShape,
+                        containerColor = Color(0xff24A85D),
+                        modifier = Modifier
+                            .padding(16.dp)
+                            .size(51.dp),
+                        elevation = FloatingActionButtonDefaults.elevation()
                     ) {
-                        IconButton(onClick = {
-                            isSelectionMode = false
-                            selectedItems = setOf()
-                        }) {
-                            Icon(
-                                painterResource(id = R.drawable.ic_close),
-                                contentDescription = "",
-                                tint = Color.Black
-                            )
-                        }
-                        Text(
-                            text = stringResource(
-                                stringR.conversationScreenTopBar_numberOfSelectedItem,
-                                selectedItems.size
-                            ),
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Medium,
-                            fontFamily = fzPoppins,
-                            color = Color.Black
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_pencil),
+                            contentDescription = "",
+                            modifier = Modifier
+                                .size(width = 26.dp, height = 22.dp)
                         )
                     }
+                }
+            },
+            topBar = {
+                var showDropdownMenu by remember { mutableStateOf(false) }
 
-                    Row {
-                        IconButton(
-                            onClick = {
-                                if (selectedFilterCriteria.value != ConversationFilterCriteria.BLOCKED) showBlockDialog =
-                                    true
-                                else showUnblockDialog = true
+                MaxWidthRow(
+                    modifier = Modifier
+                        .padding(start = 8.dp, top = 32.dp),
+                    horizontalArrangement = if (isSelectionMode) Arrangement.SpaceBetween else Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (isSelectionMode) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(onClick = {
+                                isSelectionMode = false
+                                selectedItems = setOf()
                             }) {
-                            Icon(
-                                painterResource(id = R.drawable.ic_block2),
-                                contentDescription = "",
-                                tint = Color(0xFFE23744),
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                        IconButton(
-                            onClick = {
-                                isShowConfirmDeleteDialog = true
-                            }) {
-                            Icon(
-                                painterResource(id = R.drawable.ic_delete),
-                                contentDescription = "",
-                                tint = Color(0xFFE23744),
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                    }
-                } else {
-                    Row {
-                        IconButton(onClick = onClickSearch) {
-                            Icon(
-                                painterResource(id = R.drawable.ic_message_search),
-                                contentDescription = "",
-                                tint = Color(0xFF292D32)
-                            )
-                        }
-                        Box {
-                            IconButton(onClick = { showDropdownMenu = true }) {
                                 Icon(
-                                    painterResource(id = R.drawable.setting),
+                                    painterResource(id = R.drawable.ic_close),
+                                    contentDescription = "",
+                                    tint = Color.Black
+                                )
+                            }
+                            Text(
+                                text = stringResource(
+                                    stringR.conversationScreenTopBar_numberOfSelectedItem,
+                                    selectedItems.size
+                                ),
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Medium,
+                                fontFamily = fzPoppins,
+                                color = Color.Black
+                            )
+                        }
+
+                        Row {
+                            IconButton(
+                                onClick = {
+                                    if (selectedFilterCriteria.value != ConversationFilterCriteria.BLOCKED) showBlockDialog =
+                                        true
+                                    else showUnblockDialog = true
+                                }) {
+                                Icon(
+                                    painterResource(id = R.drawable.ic_block2),
+                                    contentDescription = "",
+                                    tint = Color(0xFFE23744),
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                            IconButton(
+                                onClick = {
+                                    isShowConfirmDeleteDialog = true
+                                }) {
+                                Icon(
+                                    painterResource(id = R.drawable.ic_delete),
+                                    contentDescription = "",
+                                    tint = Color(0xFFE23744),
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
+                    } else {
+                        Row {
+                            IconButton(onClick = onClickSearch) {
+                                Icon(
+                                    painterResource(id = R.drawable.ic_message_search),
                                     contentDescription = "",
                                     tint = Color(0xFF292D32)
                                 )
                             }
+                            Box {
+                                IconButton(onClick = { showDropdownMenu = true }) {
+                                    Icon(
+                                        painterResource(id = R.drawable.setting),
+                                        contentDescription = "",
+                                        tint = Color(0xFF292D32)
+                                    )
+                                }
 
-                            DropdownMenu(
-                                expanded = showDropdownMenu,
-                                onDismissRequest = { showDropdownMenu = false },
-                                modifier = Modifier
-                                    .background(Color.White),
-                            ) {
+                                DropdownMenu(
+                                    expanded = showDropdownMenu,
+                                    onDismissRequest = { showDropdownMenu = false },
+                                    modifier = Modifier
+                                        .background(Color.White),
+                                ) {
 //                                DropdownMenuItem(
 //                                    text = {
 //                                        Row(
@@ -511,29 +539,29 @@ fun MessageListScreenV2(
 //                                    }
 //                                )
 
-                                DropdownMenuItem(
-                                    text = {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Icon(
-                                                painterResource(id = R.drawable.ic_message_lock),
-                                                contentDescription = null,
-                                                modifier = Modifier.padding(end = 12.dp)
-                                            )
-                                            Text(
-                                                stringResource(id = stringR.messageSettingsOption_chatLockSettings),
-                                            )
+                                    DropdownMenuItem(
+                                        text = {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Icon(
+                                                    painterResource(id = R.drawable.ic_message_lock),
+                                                    contentDescription = null,
+                                                    modifier = Modifier.padding(end = 12.dp)
+                                                )
+                                                Text(
+                                                    stringResource(id = stringR.messageSettingsOption_chatLockSettings),
+                                                )
+                                            }
+                                        },
+                                        onClick = {
+                                            showDropdownMenu = false
+                                            if (isPINLockEnable.value)
+                                                navigateToSettingMessageLock()
+                                            else
+                                                navigateToSetupMessageLock()
                                         }
-                                    },
-                                    onClick = {
-                                        showDropdownMenu = false
-                                        if (viewModel.isPINLockEnable)
-                                            navigateToSettingMessageLock()
-                                        else
-                                            navigateToSetupMessageLock()
-                                    }
-                                )
+                                    )
 //
 //                                DropdownMenuItem(
 //                                    text = {
@@ -556,186 +584,235 @@ fun MessageListScreenV2(
 //                                        // TODO: More settings
 //                                    }
 //                                )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-    ) { paddingValues ->
-        MaxSizeColumn(
-            modifier = Modifier
-                .background(MaterialTheme.colorScheme.background)
-                .padding(paddingValues)
-        ) {
-            if (!hasReadSmsPermission.value) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = Color.White
-                    ),
-                    border = BorderStroke(
-                        2.dp,
-                        Color(0xFFF68511)
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(id = stringR.requestSmsPermissionCard_title),
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                fontFamily = fzPoppins,
-                                color = Color.Black
-                            )
-                            Icon(
-                                painterResource(id = R.drawable.ic_sms_permission),
-                                contentDescription = "",
-                                tint = Color(0xFFF68511)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Text(
-                            text = stringResource(id = stringR.requestSmsPermissionCard_description),
-                            fontSize = 12.sp,
-                            color = Color.Gray,
-                            textAlign = TextAlign.Start,
-                            fontFamily = fzPoppins,
-                            modifier = Modifier.fillMaxWidth()
+        ) { paddingValues ->
+            MaxSizeColumn(
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(paddingValues)
+            ) {
+                if (!hasReadSmsPermission.value) {
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Color.White
+                        ),
+                        border = BorderStroke(
+                            2.dp,
+                            Color(0xFFF68511)
                         )
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp)
                         ) {
-                            TextButton(
-                                onClick = {
-                                    requestReadSmsPermission(
-                                        activity = activity,
-                                        launcher = smsPermissionLauncher,
-                                        onShowRationale = context::openPermissionSetting
-                                    )
-                                }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
                                     text = stringResource(id = stringR.requestSmsPermissionCard_title),
-                                    color = Color(0xFF15603E),
                                     fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                     fontFamily = fzPoppins,
-                                    fontWeight = FontWeight.Medium
+                                    color = Color.Black
+                                )
+                                Icon(
+                                    painterResource(id = R.drawable.ic_sms_permission),
+                                    contentDescription = "",
+                                    tint = Color(0xFFF68511)
                                 )
                             }
-                        }
-                    }
-                }
-            } else {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 20.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(
-                        items = ConversationFilterCriteria.entries
-                    ) { criteria ->
-                        val isSelected =
-                            rememberDerivedState { selectedFilterCriteria.value == criteria }
-                        ConversationFilterCriteriaChip(
-                            criteria = criteria,
-                            isSelected = isSelected.value,
-                        ) {
-                            viewModel.onSelectConversationFilterCriteria(criteria)
-                            scope.launch {
-                                listState.scrollToItem(0)
-                            }
-                            selectedItems = setOf()
-                            isSelectionMode = false
-                        }
-                    }
-                }
 
-                CustomPullToRefreshBox(
-                    isRefreshing = isUserRefreshing,
-                    onRefresh = {
-                        isUserRefreshing = true
-                        conversationPaginated.refresh()
-                    },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(top = 8.dp)
-                ) {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(vertical = 4.dp),
-                        state = listState
-                    ) {
-                        if (!isDefaultSmsRole.value) {
-                            item {
-                                DefaultSmsWarning(
-                                    context = LocalContext.current,
-                                    smsRoleLauncher = requestDefaultSmsRoleLauncher
-                                )
-                            }
-                        }
-                        if (conversationPaginated.itemCount == 0 && conversationPaginated.loadState.refresh !is LoadState.Loading) {
-                            item {
-                                EmptyMessageBackground(contactDisplayName = "")
-                            }
-                        } else {
-                            items(
-                                count = conversationPaginated.itemCount,
-                                key = conversationPaginated.itemKey { it.threadId }
-                            ) { index ->
-                                val shouldShowDivider = rememberDerivedState(index) {
-                                    conversationPaginated.itemCount > 1 && index != 0
-                                }
-                                conversationPaginated[index]?.let { conversation ->
-                                    ConversationItem(
-                                        conversation = conversation,
-                                        isSelectionMode = isSelectionMode,
-                                        shouldShowDivider = shouldShowDivider.value,
-                                        isSelected = selectedItems.contains(
-                                            conversation
-                                        ),
-                                        onClick = {
-                                            if (isSelectionMode) {
-                                                if (selectedItems.contains(conversation)
-                                                ) {
-                                                    selectedItems = selectedItems - conversation
-                                                } else {
-                                                    selectedItems = selectedItems + conversation
-                                                }
-                                                if (selectedItems.isEmpty()) {
-                                                    isSelectionMode = false
-                                                }
-                                            } else {
-                                                onNavigateToMessageDetail(conversation)
-                                            }
-                                        },
-                                        onLongClick = {
-                                            if (!isSelectionMode) {
-                                                isSelectionMode = true
-                                                selectedItems = setOf(conversation)
-                                            }
-                                        }
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Text(
+                                text = stringResource(id = stringR.requestSmsPermissionCard_description),
+                                fontSize = 12.sp,
+                                color = Color.Gray,
+                                textAlign = TextAlign.Start,
+                                fontFamily = fzPoppins,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Spacer(modifier = Modifier.height(16.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                TextButton(
+                                    onClick = {
+                                        requestReadSmsPermission(
+                                            activity = activity,
+                                            launcher = smsPermissionLauncher,
+                                            onShowRationale = context::openPermissionSetting
+                                        )
+                                    }
+                                ) {
+                                    Text(
+                                        text = stringResource(id = stringR.requestSmsPermissionCard_title),
+                                        color = Color(0xFF15603E),
+                                        fontSize = 14.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight.Medium
                                     )
                                 }
                             }
                         }
                     }
+                } else {
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 20.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(
+                            items = ConversationFilterCriteria.entries
+                        ) { criteria ->
+                            val isSelected =
+                                rememberDerivedState { selectedFilterCriteria.value == criteria }
+                            ConversationFilterCriteriaChip(
+                                criteria = criteria,
+                                isSelected = isSelected.value,
+                            ) {
+                                viewModel.onSelectConversationFilterCriteria(criteria)
+                                scope.launch {
+                                    listState.scrollToItem(0)
+                                }
+                                selectedItems = setOf()
+                                isSelectionMode = false
+                            }
+                        }
+                    }
 
+                    CustomPullToRefreshBox(
+                        isRefreshing = isUserRefreshing,
+                        onRefresh = {
+                            isUserRefreshing = true
+                            conversationPaginated.refresh()
+                        },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(top = 8.dp)
+                    ) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(vertical = 4.dp),
+                            state = listState
+                        ) {
+                            if (!isDefaultSmsRole.value) {
+                                item {
+                                    DefaultSmsWarning(
+                                        context = LocalContext.current,
+                                        smsRoleLauncher = requestDefaultSmsRoleLauncher
+                                    )
+                                }
+                            }
+                            if (conversationPaginated.itemCount == 0 && conversationPaginated.loadState.refresh !is LoadState.Loading) {
+                                item {
+                                    EmptyMessageBackground(contactDisplayName = "")
+                                }
+                            } else {
+                                items(
+                                    count = conversationPaginated.itemCount,
+                                    key = conversationPaginated.itemKey { it.threadId }
+                                ) { index ->
+                                    val shouldShowDivider = rememberDerivedState(index) {
+                                        conversationPaginated.itemCount > 1 && index != 0
+                                    }
+                                    conversationPaginated[index]?.let { conversation ->
+                                        ConversationItem(
+                                            conversation = conversation,
+                                            isSelectionMode = isSelectionMode,
+                                            shouldShowDivider = shouldShowDivider.value,
+                                            isSelected = selectedItems.contains(
+                                                conversation
+                                            ),
+                                            onClick = {
+                                                if (isSelectionMode) {
+                                                    if (selectedItems.contains(conversation)
+                                                    ) {
+                                                        selectedItems = selectedItems - conversation
+                                                    } else {
+                                                        selectedItems = selectedItems + conversation
+                                                    }
+                                                    if (selectedItems.isEmpty()) {
+                                                        isSelectionMode = false
+                                                    }
+                                                } else {
+                                                    onNavigateToMessageDetail(conversation)
+                                                }
+                                            },
+                                            onLongClick = {
+                                                if (!isSelectionMode) {
+                                                    isSelectionMode = true
+                                                    selectedItems = setOf(conversation)
+                                                }
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                    }
                 }
+            }
+        }
+    } else {
+        MaxSizeColumn(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Image(
+                painterResource(R.drawable.img_lock_message),
+                contentDescription = null,
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                text = stringResource(id = stringR.conversationScreen_lockMessageCTA_title),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = Color(0xFF333333),
+                textAlign = TextAlign.Center,
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            Text(
+                text = stringResource(id = stringR.conversationScreen_lockMessageCTA_subtitle),
+                fontSize = 14.sp,
+                color = Color(0xFF333333),
+                textAlign = TextAlign.Center,
+            )
+
+            Spacer(Modifier.height(24.dp))
+
+            Button(
+                onClick = {
+                    isShowUnlockMessagePinBottomSheet.value = true
+                },
+                contentPadding = PaddingValues(vertical = 16.dp, horizontal = 25.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF24A85D),
+                    contentColor = Color.White,
+                ),
+            ) {
+                Text(
+                    text = stringResource(stringR.conversationScreen_lockMessageCTA_action),
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
         }
     }

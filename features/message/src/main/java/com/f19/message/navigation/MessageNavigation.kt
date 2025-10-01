@@ -12,6 +12,7 @@ import com.f19.message.presentation.conversationList.MessageListScreenV2
 import com.f19.message.presentation.createConversation.CreateNewConversationScreen
 import com.f19.message.presentation.pinLock.confirm.ConfirmMessagePinScreen
 import com.f19.message.presentation.pinLock.guide.GuideMessageLockScreen
+import com.f19.message.presentation.pinLock.setting.SettingMessageLockScreen
 import com.f19.message.presentation.pinLock.setup.SetupMessagePinScreen
 import com.f19.message.presentation.search.SearchConversationScreen
 
@@ -148,13 +149,18 @@ fun NavGraphBuilder.messageGraph(
                 pin = args.setupPin,
                 onBack = navController::navigateUp,
                 onConfirmedPin = {
-                    navController.popBackStack(Destination.HomeContainer.path, inclusive = false)
+                    navController.popBackStack(Destination.SetupMessageLockDestination::class, inclusive = true)
                 }
             )
         }
 
         composable<Destination.SettingMessageLockDestination> {
-
+            SettingMessageLockScreen(
+                onBack = navController::navigateUp,
+                navigateToSetupPIN = {
+                    navController.navigate(Destination.SetupMessageLockDestination)
+                }
+            )
         }
     }
 }

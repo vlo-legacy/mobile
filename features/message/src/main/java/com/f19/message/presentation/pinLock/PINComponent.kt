@@ -107,7 +107,7 @@ internal fun KeyPad(enableBiometric: Boolean, onDigitPressed: (String) -> Unit, 
                             painter = painterResource(R.drawable.ic_fingerprint),
                             contentDescription = null,
                             tint = Color(0xFF313131),
-                            modifier = Modifier.size(48.dp)
+                            modifier = Modifier.size(32.dp)
                         )
                     }
                 }

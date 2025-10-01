@@ -7,16 +7,21 @@ import com.f19.message.domain.entity.ConversationFilterCriteria
 import com.f19.message.domain.repository.BlockPhoneNumberRepository
 import com.f19.message.domain.repository.MessageRepository
 import com.f19.message.domain.repository.PINLockRepository
-import com.f19.model.common.Resource
-import com.f19.model.common.onSuccess
+import com.f19.message.presentation.pinLock.PINConstants
 import com.f19.model.message.ConversationDomainEntity
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -24,7 +29,7 @@ import javax.inject.Inject
 class MessageListViewModel @Inject constructor(
     private val messageRepository: MessageRepository,
     private val blockPhoneNumberRepository: BlockPhoneNumberRepository,
-    private val pinLockRepository: PINLockRepository,
+    pinLockRepository: PINLockRepository,
 ) : ViewModel() {
     private val _selectedConversationFilterCriteria = MutableStateFlow(ConversationFilterCriteria.INBOX)
     val selectedConversationFilterCriteria = _selectedConversationFilterCriteria.asStateFlow()
@@ -32,7 +37,31 @@ class MessageListViewModel @Inject constructor(
     private val _conversation = MutableStateFlow<ConversationDomainEntity?>(null)
     val conversation = _conversation.asStateFlow()
 
-    val isPINLockEnable = pinLockRepository.isPINLockEnabled()
+    private val lastAuthenticated = MutableStateFlow<Instant?>(null)
+    val isPINLockEnable = flow {
+        emit(pinLockRepository.isPINLockEnabled())
+    }
+        .stateIn(
+            viewModelScope,
+            started = SharingStarted.WhileSubscribed(800),
+            initialValue = pinLockRepository.isPINLockEnabled(),
+        )
+
+    val isAuthenticated = lastAuthenticated
+        .mapLatest { lastAuth ->
+            if (isPINLockEnable.value) {
+                val lockTimeout = PINConstants.AUTHENTICATED_STATE_TIME_OUT_IN_MINUTE
+                val isAuth = lastAuth != null && ChronoUnit.MINUTES.between(lastAuth, Instant.now()) < lockTimeout
+                isAuth
+            } else {
+                true
+            }
+        }
+        .stateIn(
+            viewModelScope,
+            started = SharingStarted.WhileSubscribed(3_000),
+            initialValue = !isPINLockEnable.value,
+        )
 
     val paginatedConversation = selectedConversationFilterCriteria
         .flatMapLatest { filterCriteria ->
@@ -81,6 +110,10 @@ class MessageListViewModel @Inject constructor(
                 unreadCount = 0,
             )
         }
+    }
+
+    fun onAuthenticateSuccess() {
+        lastAuthenticated.value = Instant.now()
     }
 
 }

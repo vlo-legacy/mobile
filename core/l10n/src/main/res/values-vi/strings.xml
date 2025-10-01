@@ -208,6 +208,9 @@
     <string name="conversationScreen_filterCriteria_inbox">Hộp thư đến</string>
     <string name="conversationScreen_filterCriteria_unread">Chưa đọc</string>
     <string name="conversationScreen_filterCriteria_blocked">Đã chặn</string>
+    <string name="conversationScreen_lockMessageCTA_title">Bạn đã bật khoá tin nhắn</string>
+    <string name="conversationScreen_lockMessageCTA_subtitle">Vui lòng nhập mật khẩu để mở khoá trang nhắn tin</string>
+    <string name="conversationScreen_lockMessageCTA_action">Mở khoá</string>
     <!--    End List Conversation Screen-->
 
     <!--    Start of Search Conversation Screen-->
@@ -248,6 +251,26 @@
     <string name="confirmMessagePIN_enableBiometricBottomSheet_biometricTitle">Kích hoạt vân tay</string>
     <string name="confirmMessagePIN_enableBiometricBottomSheet_biometricDescription">Bạn có thể sử dụng vân tay để mở khoá nhanh hơn</string>
     <!--    End of Confirm Message PIN-->
+
+    <!--    Start of Unlock Message PIN-->
+    <string name="unlockMessagePIN_topBarTitle">Mở khoá trang nhắn tin</string>
+    <string name="unlockMessagePIN_subtitle">Nhập mật khẩu</string>
+    <string name="unlockMessagePIN_biometricTitle">Mở khoá trang nhắn tin</string>
+    <string name="unlockMessagePIN_biometricDescription">Sử dụng vân tay để mở khoá</string>
+    <!--    End of Unlock Message PIN-->
+
+    <!--    Start of Setting Message PIN-->
+    <string name="settingMessagePIN_topBarTitle">Cài đặt khóa tin nhắn</string>
+    <string name="settingMessagePIN_changePIN">Thay đổi mật khẩu</string>
+    <string name="settingMessagePIN_enablePIN_title">Sử dụng mật khẩu</string>
+    <string name="settingMessagePIN_enablePIN_subtitle">Tin nhắn của bạn sẽ không còn được bảo vệ bằng một mã PIN bảo mật nữa. Bạn cũng sẽ cài đặt mật khẩu mới nếu bạn chọn thiết lập lại.</string>
+    <string name="settingMessagePIN_biometric_title">Sử dụng vân tay</string>
+    <string name="settingMessagePIN_biometric_subtitle">Sử dụng vân tay để mở khoá nhanh hơn</string>
+    <string name="settingMessagePIN_confirmDisablePINDialog_title">Bạn có chắc chắn muốn xoá bỏ mật khẩu</string>
+    <string name="settingMessagePIN_confirmDisablePINDialog_positiveButton">Xoá mật khẩu</string>
+    <string name="settingMessagePIN_confirmDisablePINDialog_negativeButton">Huỷ</string>
+
+    <!--    End of Setting Message PIN-->
 
     <!--    Start Chat screen-->
     <string name="chatScreen_messageSentStatus_fail">Thất bại</string>

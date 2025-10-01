@@ -23,9 +23,9 @@ class UnlockMessagePinViewModel @Inject constructor(
     override fun onFinishInputPIN(pin: String) {
         viewModelScope.launch {
             val isValid = pinLockRepository.verifyPIN(pin)
-            _validatePinState.send(isValid)
             delay(DEBOUND_VALIDATE)
-            if (isValid.not()) resetPinEntered()
+            _validatePinState.send(isValid)
+            resetPinEntered()
         }
     }
 

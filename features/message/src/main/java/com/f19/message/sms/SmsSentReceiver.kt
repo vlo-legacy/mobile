@@ -6,7 +6,6 @@ import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
 import android.provider.Telephony
-import android.util.Log
 import androidx.core.net.toUri
 import com.f19.message.data.local.datasource.MessageLocalDataSource
 import com.f19.message.domain.entity.MessageDetailEntity
