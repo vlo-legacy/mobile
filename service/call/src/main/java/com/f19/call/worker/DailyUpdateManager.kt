@@ -3,6 +3,10 @@ package com.f19.call.worker
 import android.content.Context
 import android.util.Base64
 import android.util.Log
+import com.f19.call.extensions.blockContactBasicDB
+import com.f19.call.extensions.blockContactMaxDB
+import com.f19.call.extensions.blockContactOffDB
+import com.f19.call.extensions.getAppVersion
 import com.f19.call.model.ProtectionLevel
 import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.impl.GetServerPublicKeyUseCase
@@ -14,6 +18,7 @@ import com.f19.model.common.Resource
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.request.GetServerPublicKeyRequest
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -28,6 +33,7 @@ import javax.inject.Singleton
 
 @Singleton
 class DailyUpdateManager @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val getSpamListUseCase: GetSpamListUseCase,
     private val getServerPublicKeyUseCase: GetServerPublicKeyUseCase
 ) {
@@ -39,42 +45,53 @@ class DailyUpdateManager @Inject constructor(
         private const val PREFS_NAME = "daily_update_prefs"
         private const val KEY_LAST_UPDATE_DATE = "last_update_date"
         private const val KEY_IMPORTED_VERSION = "imported_version"
+        
+        // Keys để lưu tiến trình import cho từng protection level
+        private const val KEY_IMPORT_PROGRESS_OFF = "import_progress_off"
+        private const val KEY_IMPORT_PROGRESS_BASIC = "import_progress_basic"
+        private const val KEY_IMPORT_PROGRESS_MAXIMUM = "import_progress_maximum"
     }
 
     private val updateMutex = Mutex()
+    private val prefs = context.getSharedPreferences("secure_prefs", Context.MODE_PRIVATE)
 
     suspend fun updateAllDatabases(context: Context) {
         updateMutex.withLock {
             try {
                 Log.d(TAG, "Starting daily update for all databases...")
 
-                val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
                 val lastUpdateDate = prefs.getString(KEY_LAST_UPDATE_DATE, "")
-
+                val importedVersion = prefs.getString(KEY_IMPORTED_VERSION, "1.0")
+                
                 // Kiểm tra xem đã cập nhật hôm nay chưa
-//                if (lastUpdateDate == today) {
-//                    Log.d(TAG, "Already updated today ($today), skipping...")
-//                    return
+                if (lastUpdateDate == today) {
+                    Log.d(TAG, "Already updated today ($today), version($importedVersion), skipping...")
+                    return
+                }
+                
+                // Nếu có lastUpdateDate (không phải lần đầu), clear tất cả tiến trình import
+//                if (lastUpdateDate?.isNotEmpty()==true) {
+//                    Log.d(TAG, "New day detected ($today), clearing all import progress...")
+//                    clearAllImportProgress()
 //                }
-
-                // Danh sách các bảng cần cập nhật
-//                val databaseTables = listOf(
-//                    context.blockContactOffDB,
-//                    context.blockContactBasicDB,
-//                    context.blockContactMaxDB,
-//                )
 
                 var totalUpdatedRecords = 0L
                 val protectionLevels = listOf(ProtectionLevel.OFF, ProtectionLevel.BASIC, ProtectionLevel.MAXIMUM)
                 val updateResults = mutableMapOf<String, Boolean>()
                 val recordCounts = mutableMapOf<String, Long>()
+                // Tạo AES key mới cho mỗi bảng
+                val aesKey = try {
+                    generateNewAESKey(context)
+                } catch (e: Exception) {
+                    return
+                }
                 
                 for (protectionLevel in protectionLevels) {
                     try {
-                        val updatedCount = updateDatabaseTable(context, protectionLevel.value)
+                        val updatedCount = updateDatabaseTable(context, protectionLevel.value,aesKey,importedVersion?:"1.0")
                         totalUpdatedRecords += updatedCount
-                        updateResults[protectionLevel.value] = true
+                        updateResults[protectionLevel.value] = true&&updatedCount!=0L
                         recordCounts[protectionLevel.value] = updatedCount
                         Log.d(TAG, "Successfully updated $protectionLevel: $updatedCount records")
                     } catch (e: Exception) {
@@ -87,20 +104,18 @@ class DailyUpdateManager @Inject constructor(
                     // Delay giữa các bảng để tránh quá tải
                     delay(2000)
                 }
-
-                // Chỉ lưu ngày cập nhật cuối cùng khi CẢ 3 BẢNG đều được cập nhật thành công
+                
+                // Kiểm tra kết quả cập nhật
                 val allThreeTablesUpdated = updateResults.values.all { it } && updateResults.size == 3
+                val successfulUpdates = updateResults.values.count { it }
                 
                 if (allThreeTablesUpdated && totalUpdatedRecords > 0) {
+                    updateVersionImport(context, aesKey,"OFF",importedVersion?:"1.0")
+                    // Lưu ngày cập nhật sau khi clear progress (để tránh clear progress lần sau)
                     prefs.edit()
                         .putString(KEY_LAST_UPDATE_DATE, today)
                         .apply()
-                    Log.d(TAG, "Daily update completed successfully. All 3 tables updated. Total records: $totalUpdatedRecords")
-                    Log.d(TAG, "Update details: OFF=${recordCounts[ProtectionLevel.OFF.value]}, BASIC=${recordCounts[ProtectionLevel.BASIC.value]}, MAXIMUM=${recordCounts[ProtectionLevel.MAXIMUM.value]}")
-                } else {
-                    val failedTables = updateResults.filter { !it.value }.keys
-                    Log.w(TAG, "Daily update failed for tables: $failedTables. Total records: $totalUpdatedRecords")
-                    Log.w(TAG, "Will retry tomorrow. Not updating last update date.")
+                    clearAllImportProgress()
                 }
 
             } catch (e: Exception) {
@@ -110,34 +125,142 @@ class DailyUpdateManager @Inject constructor(
         }
     }
 
-    private suspend fun updateDatabaseTable(context: Context, protectionLevel: String): Long {
+    /**
+     * Clear tất cả tiến trình import khi sang ngày mới
+     */
+    private fun clearAllImportProgress() {
+        prefs.edit()
+            .remove(KEY_IMPORT_PROGRESS_OFF)
+            .remove(KEY_IMPORT_PROGRESS_BASIC)
+            .remove(KEY_IMPORT_PROGRESS_MAXIMUM)
+            .apply()
+        Log.d(TAG, "Cleared all import progress for new day")
+    }
+    
+    /**
+     * Lấy page bắt đầu cho protection level cụ thể
+     */
+    private fun getStartPageForProtectionLevel(protectionLevel: String): Int {
+        val key = when (protectionLevel) {
+            ProtectionLevel.OFF.value -> KEY_IMPORT_PROGRESS_OFF
+            ProtectionLevel.BASIC.value -> KEY_IMPORT_PROGRESS_BASIC
+            ProtectionLevel.MAXIMUM.value -> KEY_IMPORT_PROGRESS_MAXIMUM
+            else -> return 0
+        }
+        return prefs.getInt(key, 0)
+    }
+    
+    /**
+     * Lưu tiến trình import cho protection level cụ thể
+     */
+    private fun saveImportProgress(protectionLevel: String, lastCompletedPage: Int) {
+        val key = when (protectionLevel) {
+            ProtectionLevel.OFF.value -> KEY_IMPORT_PROGRESS_OFF
+            ProtectionLevel.BASIC.value -> KEY_IMPORT_PROGRESS_BASIC
+            ProtectionLevel.MAXIMUM.value -> KEY_IMPORT_PROGRESS_MAXIMUM
+            else -> return
+        }
+        prefs.edit()
+            .putInt(key, lastCompletedPage + 1) // Lưu page tiếp theo để import
+            .apply()
+        Log.d(TAG, "Saved import progress for $protectionLevel: next page to import = ${lastCompletedPage + 1}")
+    }
+    
+    /**
+     * Clear tiến trình import cho protection level cụ thể (khi hoàn thành)
+     */
+    private fun clearImportProgress(protectionLevel: String) {
+        val key = when (protectionLevel) {
+            ProtectionLevel.OFF.value -> KEY_IMPORT_PROGRESS_OFF
+            ProtectionLevel.BASIC.value -> KEY_IMPORT_PROGRESS_BASIC
+            ProtectionLevel.MAXIMUM.value -> KEY_IMPORT_PROGRESS_MAXIMUM
+            else -> return
+        }
+        prefs.edit()
+            .remove(key)
+            .apply()
+        Log.d(TAG, "Cleared import progress for $protectionLevel (completed)")
+    }
+
+    private suspend fun updateDatabaseTable(context: Context, protectionLevel: String,aesKey: String,importedVersion: String): Long {
         return try {
-            // Tạo AES key mới cho mỗi bảng
-            val aesKey = generateNewAESKey(context)
 
             // Lấy thông tin pagination
-            val paginationInfo = getPaginationInfo(context, aesKey,protectionLevel)
+            val paginationInfo = getPaginationInfo(context, aesKey,protectionLevel,importedVersion)
             if (paginationInfo == null) {
                 return 0L
             }
 
             val (totalCount, pageSize, totalPages) = paginationInfo
+            
+            // Lấy page bắt đầu từ tiến trình đã lưu
+            val startPageFromProgress = getStartPageForProtectionLevel(protectionLevel)
+            Log.d(TAG, "Starting import for $protectionLevel from page $startPageFromProgress (total pages: $totalPages)")
 
             var totalImportedRecords = 0L
+            var hasFailedPages = false
 
-            // Import từng batch
+            // Import từng batch, bắt đầu từ page đã lưu
             val totalBatches = (totalPages + BATCH_SIZE - 1) / BATCH_SIZE
-
             for (batchIndex in 0 until totalBatches) {
-                val startPage = batchIndex * BATCH_SIZE
-                val endPage = minOf(startPage + BATCH_SIZE, totalPages)
+                val batchStartPage = batchIndex * BATCH_SIZE
+                val batchEndPage = minOf(batchStartPage + BATCH_SIZE, totalPages)
+                
+                // Chỉ import batch này nếu nó chứa page cần import
+                if (batchEndPage < startPageFromProgress) {
+                    continue
+                }
+                
+                val startPage = maxOf(batchStartPage, startPageFromProgress)
+                val endPage = batchEndPage
+
+//                val result = getSpamListUseCase.execute(
+//                    version = importedVersion,
+//                    appVersion = context.getAppVersion(),
+//                    protectionLevel = protectionLevel,
+//                    page = 1,
+//                    size = PAGE_SIZE
+//                )
+//
+//                result.onSuccess { response ->
+//                    if (response.data.isNotEmpty()) {
+//                        try {
+//                            val decryptedJson = DHKeyExchangeUtils.decryptWithUserKey(
+//                                response.data[0].encryptedData, aesKey
+//                            )
+//                            val importedCount = parseAndSaveSpamList(context, decryptedJson,protectionLevel)
+//                            totalImportedRecords += importedCount
+//
+//                        } catch (decryptException: Exception) {
+//
+//                            // Thử tạo lại key và retry
+//                            if (decryptException is BadPaddingException) {
+//                                try {
+//                                    val newAesKey = generateNewAESKey(context)
+//                                    val retryDecryptedJson = DHKeyExchangeUtils.decryptWithUserKey(
+//                                        response.data[0].encryptedData, newAesKey
+//                                    )
+//                                    val importedCount = parseAndSaveSpamList(context, retryDecryptedJson,protectionLevel)
+//                                    totalImportedRecords += importedCount
+//
+//                                } catch (retryException: Exception) {
+//                                }
+//                            }
+//                        }
+//                    } else {
+//                    }
+//                    delay(50) // Rate limiting
+//                }.onError { exception ->
+//                }
 
 
+
+                //source chính
                 for (page in startPage until endPage) {
                     try {
                         val result = getSpamListUseCase.execute(
-                            version = "1.0", // Luôn lấy version mới nhất
-                            appVersion = "1.0.0",
+                            version = importedVersion,
+                            appVersion = context.getAppVersion(),
                             protectionLevel = protectionLevel,
                             page = page,
                             size = PAGE_SIZE
@@ -149,40 +272,72 @@ class DailyUpdateManager @Inject constructor(
                                     val decryptedJson = DHKeyExchangeUtils.decryptWithUserKey(
                                         response.data[0].encryptedData, aesKey
                                     )
-                                    val importedCount = parseAndSaveSpamList(context, decryptedJson)
+                                    val importedCount = parseAndSaveSpamList(context, decryptedJson,protectionLevel)
                                     totalImportedRecords += importedCount
+
+                                    // Lưu tiến trình sau khi import page thành công
+                                    saveImportProgress(protectionLevel, page)
+                                    Log.d(TAG, "Successfully imported page $page for $protectionLevel, saved progress")
 
                                 } catch (decryptException: Exception) {
 
-                                    // Thử tạo lại key và retry
-                                    if (decryptException is BadPaddingException) {
-                                        try {
-                                            val newAesKey = generateNewAESKey(context)
-                                            val retryDecryptedJson = DHKeyExchangeUtils.decryptWithUserKey(
-                                                response.data[0].encryptedData, newAesKey
-                                            )
-                                            val importedCount = parseAndSaveSpamList(context, retryDecryptedJson)
-                                            totalImportedRecords += importedCount
+                                    try {
+                                        val newAesKey = generateNewAESKey(context)
+                                        val retryDecryptedJson = DHKeyExchangeUtils.decryptWithUserKey(
+                                            response.data[0].encryptedData, newAesKey
+                                        )
+                                        val importedCount = parseAndSaveSpamList(context, retryDecryptedJson,protectionLevel)
+                                        totalImportedRecords += importedCount
 
-                                        } catch (retryException: Exception) {
-                                        }
+                                        // Lưu tiến trình sau khi retry thành công
+                                        saveImportProgress(protectionLevel, page)
+                                        Log.d(TAG, "Successfully imported page $page for $protectionLevel after retry, saved progress")
+
+                                    } catch (retryException: Exception) {
+                                        Log.e(TAG, "Failed to import page $page for $protectionLevel after retry", retryException)
+                                        hasFailedPages = true
+                                        // Không lưu tiến trình nếu fail, để lần sau retry lại từ page này
                                     }
                                 }
                             } else {
+                                // Page rỗng, vẫn lưu tiến trình để không import lại
+                                saveImportProgress(protectionLevel, page)
+                                Log.d(TAG, "Empty page $page for $protectionLevel, saved progress")
                             }
                             delay(50) // Rate limiting
                         }.onError { exception ->
+                            Log.e(TAG, "Failed to import page $page for $protectionLevel", exception)
+                            hasFailedPages = true
+                            // Không lưu tiến trình nếu fail, để lần sau retry lại từ page này
                         }
 
                     } catch (e: Exception) {
+                        Log.e(TAG, "Exception importing page $page for $protectionLevel", e)
+                        hasFailedPages = true
+                        // Không lưu tiến trình nếu fail, để lần sau retry lại từ page này
                     }
                 }
 
                 delay(1000) // Delay between batches
             }
+            
+            // Nếu có fail pages, return 0L để báo hiệu không thành công
+            if (hasFailedPages) {
+                Log.w(TAG, "Import failed for $protectionLevel due to failed pages, returning 0L")
+                return 0L
+            }
+            
+            // Nếu đã import hết tất cả pages, clear tiến trình
+            val currentProgress = getStartPageForProtectionLevel(protectionLevel)
+            if (currentProgress > totalPages) {
+                clearImportProgress(protectionLevel)
+                Log.d(TAG, "Completed all pages for $protectionLevel, cleared progress")
+            }
+            
             totalImportedRecords
 
         } catch (e: Exception) {
+            Log.e(TAG, "Exception in updateDatabaseTable for $protectionLevel", e)
             0L
         }
     }
@@ -193,7 +348,6 @@ class DailyUpdateManager @Inject constructor(
 
             // Clear old keys if they exist
             try {
-                val prefs = context.getSharedPreferences("secure_prefs", Context.MODE_PRIVATE)
                 prefs.edit()
                     .remove("session_encrypted_dh_aes_key")
                     .remove("session_encrypted_hash_key")
@@ -206,7 +360,7 @@ class DailyUpdateManager @Inject constructor(
             val keyLocalGen = DHKeyExchangeUtils.generateKeyPair()
 
             val request = GetServerPublicKeyRequest(
-                appVersion = "1.0.0",
+                appVersion = context.getAppVersion(),
                 platform = "ANDROID",
                 clientPublicKey = keyLocalGen.publicKeyBase64.toString()
             )
@@ -243,11 +397,12 @@ class DailyUpdateManager @Inject constructor(
         }
     }
 
-    private suspend fun getPaginationInfo(context: Context, aesKey: String, protectionLevel: String): Triple<Long, Int, Int>? {
+    private suspend fun getPaginationInfo(context: Context, aesKey: String, protectionLevel: String,importedVersion: String): Triple<Long, Int, Int>? {
+
         return try {
             val result = getSpamListUseCase.execute(
-                version = "1.0",
-                appVersion = "1.0.0",
+                version = importedVersion,
+                appVersion = context.getAppVersion(),
                 protectionLevel = protectionLevel,
                 page = 0,
                 size = PAGE_SIZE
@@ -256,20 +411,25 @@ class DailyUpdateManager @Inject constructor(
             var paginationResult: Triple<Long, Int, Int>? = null
 
             result.onSuccess { response ->
-                val totalCount = response.totalCount
-                val pageSize = response.size.toInt()
-                val totalPages = response.totalPages.toInt()
+                try {
+                    val totalCount = response.totalCount
+                    val pageSize = response.size.toInt()
+                    val totalPages = response.totalPages.toInt()
 
-                if (response.data.size > 1) {
-                    val decryptedHashKey = DHKeyExchangeUtils.decryptWithUserKey(
-                        response.data[1].encryptedData, aesKey
-                    )
-                    KeyStoreCrypto.wrapAndStoreHashKey(context, decryptedHashKey)
-                    Log.d(TAG, "Successfully stored hash key in keystore for $protectionLevel")
+                    if (response.data.size > 1) {
+                        val decryptedHashKey = DHKeyExchangeUtils.decryptWithUserKey(
+                            response.data[1].encryptedData, aesKey
+                        )
+                        KeyStoreCrypto.wrapAndStoreHashKey(context, decryptedHashKey)
+                        Log.d(TAG, "Successfully stored hash key in keystore for $protectionLevel")
+                    }
+                    paginationResult = Triple(totalCount, pageSize, totalPages)
+                } catch (e: Exception) {
+                    Log.e(TAG, "Error processing pagination response for $protectionLevel", e)
+                    paginationResult = null
                 }
-                paginationResult = Triple(totalCount, pageSize, totalPages)
-            }.onError {
-                Log.e(TAG, "Failed to get pagination info for $protectionLevel", it)
+            }.onError { exception ->
+                Log.e(TAG, "Failed to get pagination info for $protectionLevel", exception)
                 paginationResult = null
             }
 
@@ -280,7 +440,43 @@ class DailyUpdateManager @Inject constructor(
         }
     }
 
-    private suspend fun parseAndSaveSpamList(context: Context, decrypted: String,): Int {
+    private suspend fun updateVersionImport(context: Context, aesKey: String, protectionLevel: String,importedVersion: String) {
+
+        try {
+            val result = getSpamListUseCase.execute(
+                version = importedVersion,
+                appVersion = context.getAppVersion(),
+                protectionLevel = protectionLevel,
+                page = 0,
+                size = PAGE_SIZE
+            )
+
+            var paginationResult: Triple<Long, Int, Int>? = null
+
+            result.onSuccess { response ->
+
+                if (response.data.size > 1) {
+                    val decryptedHashKey = DHKeyExchangeUtils.decryptWithUserKey(
+                        response.data[1].encryptedData, aesKey
+                    )
+                    KeyStoreCrypto.wrapAndStoreHashKey(context, decryptedHashKey)
+                    Log.d(TAG, "Successfully stored hash key in keystore for $protectionLevel")
+                }
+                prefs.edit()
+                    .putString(KEY_IMPORTED_VERSION, response.version?:"1.0")
+                    .apply()
+            }.onError {
+                Log.e(TAG, "Failed to get pagination info for $protectionLevel", it)
+            }
+
+            paginationResult
+        } catch (e: Exception) {
+            Log.e(TAG, "Exception getting pagination info for $protectionLevel", e)
+            null
+        }
+    }
+
+    private suspend fun parseAndSaveSpamList(context: Context, decrypted: String,protectionLevel: String,): Int {
         return try {
             withContext(Dispatchers.IO) {
 
@@ -308,7 +504,7 @@ class DailyUpdateManager @Inject constructor(
                 }
 
                 // Lưu vào database tương ứng với table
-                saveToDatabase(context, blockContactEntities)
+                saveToDatabase(context, blockContactEntities,protectionLevel)
                 blockContactEntities.size
             }
         } catch (e: Exception) {
@@ -426,34 +622,34 @@ class DailyUpdateManager @Inject constructor(
         return blockContacts
     }
 
-    private suspend fun saveToDatabase(context: Context, entities: List<BlockContactEntity>,) {
-//        try {
-////            Log.d(TAG, "Saving ${entities.size} entities to ${table.name} database")
-//
-//            // TODO: Implement database saving logic based on table type
-//            // Cần inject các DAO tương ứng với từng database
-//            // Ví dụ:
-//            // when (table) {
-//            //     DatabaseTable.SPAM_BASIC -> {
-//            //         val basicDB = context.blockContactBasicDB
-//            //         basicDB.blockContactDAO().insertAll(entities)
-//            //     }
-//            //     DatabaseTable.SPAM_MAXIMUM -> {
-//            //         val maxDB = context.blockContactMaxDB
-//            //         maxDB.blockContactDAO().insertAll(entities)
-//            //     }
-//            //     DatabaseTable.SPAM_OFF -> {
-//            //         val offDB = context.blockContactOffDB
-//            //         offDB.blockContactDAO().insertAll(entities)
-//            //     }
-//            // }
-//
-//            // Placeholder - cần implement thực tế với database injection
-//            Log.d(TAG, "Successfully saved ${entities.size} entities to ${table.name} database")
-//        } catch (e: Exception) {
-//            Log.e(TAG, "Error saving to ${table.name} database", e)
-//            throw e
-//        }
+    private suspend fun saveToDatabase(context: Context, entities: List<BlockContactEntity>, protectionLevel: String) {
+        val importedVersion = prefs.getString(KEY_IMPORTED_VERSION, "1.0")
+        val needToDelete=importedVersion!="1.0"
+        val phoneNumbers: List<String> = entities.map { it.phone }
+
+        when(protectionLevel){
+            "OFF"->{
+                if(needToDelete){
+                    context.blockContactBasicDB.deleteByPhones(phoneNumbers)
+                    context.blockContactMaxDB.deleteByPhones(phoneNumbers)
+                }
+                context.blockContactOffDB.insertAll(entities)
+            }
+            "BASIC"->{
+                if(needToDelete){
+                    context.blockContactOffDB.deleteByPhones(phoneNumbers)
+                    context.blockContactMaxDB.deleteByPhones(phoneNumbers)
+                }
+                context.blockContactBasicDB.insertAll(entities)
+            }
+            "MAXIMUM"->{
+                if(needToDelete){
+                    context.blockContactBasicDB.deleteByPhones(phoneNumbers)
+                    context.blockContactOffDB.deleteByPhones(phoneNumbers)
+                }
+                context.blockContactMaxDB.insertAll(entities)
+            }
+        }
     }
 
 //    enum class DatabaseTable(val name: String, val protectionLevel: String) {

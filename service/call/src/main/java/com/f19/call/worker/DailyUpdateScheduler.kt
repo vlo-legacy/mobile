@@ -28,7 +28,7 @@ class DailyUpdateScheduler @Inject constructor() {
             val workManager = WorkManager.getInstance(context)
 
             // Hủy work cũ nếu có
-            workManager.cancelUniqueWork(WORK_NAME)
+//            workManager.cancelUniqueWork(WORK_NAME)
 
             // Tạo constraints cho work
             val constraints = Constraints.Builder()
@@ -41,7 +41,7 @@ class DailyUpdateScheduler @Inject constructor() {
             val dailyUpdateWork = PeriodicWorkRequestBuilder<DailyUpdateWorker>(
 //                24, TimeUnit.HOURS, // Chạy mỗi 24 giờ
 //                1, TimeUnit.HOURS    // Flex interval: có thể chạy sớm muộn 1 giờ
-                1,TimeUnit.MINUTES
+                15,TimeUnit.MINUTES
             )
                 .setConstraints(constraints)
                 .setBackoffCriteria(
@@ -75,7 +75,7 @@ class DailyUpdateScheduler @Inject constructor() {
             val workManager = WorkManager.getInstance(context)
 
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .setRequiredNetworkType(NetworkType.UNMETERED)
                 .setRequiresBatteryNotLow(true)
                 .setRequiresStorageNotLow(true)
                 .build()
@@ -96,6 +96,8 @@ class DailyUpdateScheduler @Inject constructor() {
                 ExistingWorkPolicy.REPLACE,
                 immediateUpdateWork
             )
+
+            getWorkStatus(context)
 
             Log.d(TAG, "Immediate update work scheduled successfully")
 

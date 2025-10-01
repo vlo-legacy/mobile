@@ -85,7 +85,7 @@ class PhoneScreenViewModel @Inject constructor(
     private val getBlockedCountriesUseCase: GetBlockedCountriesUseCase,
     private val getBlockedSerialPhoneNumbersUseCase: GetBlockedSerialPhoneNumbersUseCase,
     private val blockSettingUseCase: BlockSettingUseCase,
-    private val csvImportScheduler: CSVImportScheduler,
+//    private val csvImportScheduler: CSVImportScheduler,
     private val apiPhoneCacheLocalRepository: ApiPhoneCacheLocalRepository,
 ) : ViewModel() {
 

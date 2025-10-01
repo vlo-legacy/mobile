@@ -29,4 +29,7 @@ interface BlockContactBasicDAO {
 
     @Query("SELECT * FROM blockContacts WHERE phone = :phone")
     suspend fun getByPhone(phone: String): BlockContactEntity?
+
+    @Query("DELETE FROM blockContacts WHERE phone IN (:phones)")
+    suspend fun deleteByPhones(phones: List<String>)
 }
