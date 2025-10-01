@@ -10,6 +10,9 @@ import com.f19.common.constants.Destination
 import com.f19.message.presentation.chat.MessageDetailScreen
 import com.f19.message.presentation.conversationList.MessageListScreenV2
 import com.f19.message.presentation.createConversation.CreateNewConversationScreen
+import com.f19.message.presentation.pinLock.confirm.ConfirmMessagePinScreen
+import com.f19.message.presentation.pinLock.guide.GuideMessageLockScreen
+import com.f19.message.presentation.pinLock.setup.SetupMessagePinScreen
 import com.f19.message.presentation.search.SearchConversationScreen
 
 fun NavGraphBuilder.messageGraph(
@@ -39,6 +42,12 @@ fun NavGraphBuilder.messageGraph(
                 onCreateMessage = { navController.navigate(Destination.MessageCreate) },
                 onClickSearch = {
                     navController.navigate(Destination.SearchMessageScreenV2)
+                },
+                navigateToSetupMessageLock = {
+                    navController.navigate(Destination.SetupMessageLockDestination)
+                },
+                navigateToSettingMessageLock = {
+                    navController.navigate(Destination.SettingMessageLockDestination)
                 },
                 contact = contact
             )
@@ -109,6 +118,43 @@ fun NavGraphBuilder.messageGraph(
                     }
                 }
             )
+        }
+
+        composable<Destination.GuideMessageLockDestination> {
+            GuideMessageLockScreen(
+                onBack = navController::navigateUp,
+                onContinue = {
+                    navController.navigate(Destination.SetupMessageLockDestination) {
+                        popUpTo<Destination.GuideMessageLockDestination> {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
+        }
+
+        composable<Destination.SetupMessageLockDestination> {
+            SetupMessagePinScreen(
+                navigateToConfirmPin = { pin ->
+                    navController.navigate(Destination.ConfirmMessageLockDestination(pin))
+                },
+                onBack = navController::navigateUp,
+            )
+        }
+
+        composable<Destination.ConfirmMessageLockDestination> {
+            val args = it.toRoute<Destination.ConfirmMessageLockDestination>()
+            ConfirmMessagePinScreen(
+                pin = args.setupPin,
+                onBack = navController::navigateUp,
+                onConfirmedPin = {
+                    navController.popBackStack(Destination.HomeContainer.path, inclusive = false)
+                }
+            )
+        }
+
+        composable<Destination.SettingMessageLockDestination> {
+
         }
     }
 }

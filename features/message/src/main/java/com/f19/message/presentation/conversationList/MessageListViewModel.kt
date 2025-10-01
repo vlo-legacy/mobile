@@ -6,6 +6,7 @@ import androidx.paging.cachedIn
 import com.f19.message.domain.entity.ConversationFilterCriteria
 import com.f19.message.domain.repository.BlockPhoneNumberRepository
 import com.f19.message.domain.repository.MessageRepository
+import com.f19.message.domain.repository.PINLockRepository
 import com.f19.model.common.Resource
 import com.f19.model.common.onSuccess
 import com.f19.model.message.ConversationDomainEntity
@@ -22,13 +23,16 @@ import javax.inject.Inject
 @HiltViewModel
 class MessageListViewModel @Inject constructor(
     private val messageRepository: MessageRepository,
-    private val blockPhoneNumberRepository: BlockPhoneNumberRepository
+    private val blockPhoneNumberRepository: BlockPhoneNumberRepository,
+    private val pinLockRepository: PINLockRepository,
 ) : ViewModel() {
     private val _selectedConversationFilterCriteria = MutableStateFlow(ConversationFilterCriteria.INBOX)
     val selectedConversationFilterCriteria = _selectedConversationFilterCriteria.asStateFlow()
 
     private val _conversation = MutableStateFlow<ConversationDomainEntity?>(null)
     val conversation = _conversation.asStateFlow()
+
+    val isPINLockEnable = pinLockRepository.isPINLockEnabled()
 
     val paginatedConversation = selectedConversationFilterCriteria
         .flatMapLatest { filterCriteria ->

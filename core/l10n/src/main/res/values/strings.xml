@@ -221,6 +221,33 @@
     <string name="createGroupButton_title">Create new group</string>
     <!--    End Create Conversation screen-->
 
+    <!--    Start of Guide Message PIN-->
+    <string name="guideMessagePIN_topBarTitle">Lock message</string>
+    <string name="guideMessagePIN_title">Protect your messages with a PIN code</string>
+    <string name="guideMessagePIN_subtitle_1">• Create a 4-digit passcode for the message page</string>
+    <string name="guideMessagePIN_subtitle_2">• Enable fingerprint code for quick access</string>
+    <string name="guideMessagePIN_subtitle_3">• Change the code in the message settings page of the application</string>
+    <string name="guideMessagePIN_subtitle_4">• If you forget the code, you will have to reinstall the application</string>
+    <string name="guideMessagePIN_continueButton">Set PIN code</string>
+    <!--    End of Guide Message PIN-->
+
+    <!--    Start of Setup Message PIN-->
+    <string name="setupMessagePIN_topBarTitle">Setup new PIN code</string>
+    <string name="setupMessagePIN_subtitle">Create your PIN code</string>
+    <!--    End of Setup Message PIN-->
+
+    <!--    Start of Confirm Message PIN-->
+    <string name="confirmMessagePIN_topBarTitle">Confirm PIN code</string>
+    <string name="confirmMessagePIN_subtitle">Input your PIN code again</string>
+    <string name="confirmMessagePIN_error_noMatch">No match</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_title">Create PIN code successfully</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_subtitle">Do you want to use biometric to unlock faster</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_positiveButton">Use biometric</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_negativeButton">Maybe later</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_biometricTitle">Enable biometric</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_biometricDescription">You can use fingerprint to unlock faster</string>
+    <!--    End of Confirm Message PIN-->
+
     <!--    Start Chat screen-->
     <string name="chatScreen_messageSentStatus_fail">Fail to sent</string>
     <string name="chatScreen_messageSentStatus_pending">Sending</string>

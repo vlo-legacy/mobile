@@ -75,6 +75,18 @@ sealed class Destination(val path: String) : BaseDestination(path) {
         val contactAddress: String,
     )
 
+    @Serializable
+    data object GuideMessageLockDestination
+
+    @Serializable
+    data object SetupMessageLockDestination
+
+    @Serializable
+    data class ConfirmMessageLockDestination(val setupPin: String)
+
+    @Serializable
+    data object SettingMessageLockDestination
+
     data object ListBacklistBankAccountScreen: Destination(path = "list_backlist_bank_account")
 
     @Serializable

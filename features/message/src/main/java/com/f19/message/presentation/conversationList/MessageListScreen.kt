@@ -35,6 +35,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -69,7 +71,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -112,6 +113,8 @@ fun MessageListScreenV2(
     onNavigateToMessageDetail: (ConversationDomainEntity) -> Unit,
     onCreateMessage: () -> Unit,
     onClickSearch: () -> Unit,
+    navigateToSetupMessageLock: () -> Unit,
+    navigateToSettingMessageLock: () -> Unit,
     contact: String,
 ) {
     val context = LocalContext.current
@@ -382,21 +385,21 @@ fun MessageListScreenV2(
                                 tint = Color(0xFF292D32)
                             )
                         }
-//                        Box {
-//                            IconButton(onClick = { showDropdownMenu = true }) {
-//                                Icon(
-//                                    painterResource(id = R.drawable.setting),
-//                                    contentDescription = "",
-//                                    tint = Color(0xFF292D32)
-//                                )
-//                            }
-//
-//                            DropdownMenu(
-//                                expanded = showDropdownMenu,
-//                                onDismissRequest = { showDropdownMenu = false },
-//                                modifier = Modifier
-//                                    .background(Color.White),
-//                            ) {
+                        Box {
+                            IconButton(onClick = { showDropdownMenu = true }) {
+                                Icon(
+                                    painterResource(id = R.drawable.setting),
+                                    contentDescription = "",
+                                    tint = Color(0xFF292D32)
+                                )
+                            }
+
+                            DropdownMenu(
+                                expanded = showDropdownMenu,
+                                onDismissRequest = { showDropdownMenu = false },
+                                modifier = Modifier
+                                    .background(Color.White),
+                            ) {
 //                                DropdownMenuItem(
 //                                    text = {
 //                                        Row(
@@ -507,28 +510,30 @@ fun MessageListScreenV2(
 //                                        // TODO: Archived conversations
 //                                    }
 //                                )
-//
-//                                DropdownMenuItem(
-//                                    text = {
-//                                        Row(
-//                                            verticalAlignment = Alignment.CenterVertically
-//                                        ) {
-//                                            Icon(
-//                                                painterResource(id = R.drawable.ic_message_lock),
-//                                                contentDescription = null,
-//                                                modifier = Modifier.padding(end = 12.dp)
-//                                            )
-//                                            Text(
-//                                                stringResource(id = stringR.messageSettingsOption_chatLockSettings),
-//                                                fontFamily = fzPoppins,
-//                                            )
-//                                        }
-//                                    },
-//                                    onClick = {
-//                                        showDropdownMenu = false
-//                                        // TODO: Message lock settings
-//                                    }
-//                                )
+
+                                DropdownMenuItem(
+                                    text = {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Icon(
+                                                painterResource(id = R.drawable.ic_message_lock),
+                                                contentDescription = null,
+                                                modifier = Modifier.padding(end = 12.dp)
+                                            )
+                                            Text(
+                                                stringResource(id = stringR.messageSettingsOption_chatLockSettings),
+                                            )
+                                        }
+                                    },
+                                    onClick = {
+                                        showDropdownMenu = false
+                                        if (viewModel.isPINLockEnable)
+                                            navigateToSettingMessageLock()
+                                        else
+                                            navigateToSetupMessageLock()
+                                    }
+                                )
 //
 //                                DropdownMenuItem(
 //                                    text = {
@@ -551,8 +556,8 @@ fun MessageListScreenV2(
 //                                        // TODO: More settings
 //                                    }
 //                                )
-//                            }
-//                        }
+                            }
+                        }
                     }
                 }
             }
