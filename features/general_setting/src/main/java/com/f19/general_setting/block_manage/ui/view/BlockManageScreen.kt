@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.MaxSizeColumn
@@ -63,6 +65,7 @@ fun BlockManageScreen(
     viewModel: BlockManageViewModel,
     snackbarViewModel: AppSnackbarViewModel,
 ) {
+    val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     var selectedTabIndex by remember { mutableStateOf(0) }
 
@@ -116,43 +119,37 @@ fun BlockManageScreen(
         R.drawable.bg_block_off,
         R.drawable.bg_block_normal,
         R.drawable.bg_block_max
-
     )
 
-//    LaunchedEffect(Unit) {
-//        viewModel.getBlockSetting()
-//    }
+
+    val  title = listOf(
+        stringResource(com.f19.l10n.R.string.blockManage_protectionMinimal),
+        stringResource(com.f19.l10n.R.string.blockManage_protectionBasic),
+        stringResource(com.f19.l10n.R.string.blockManage_protectionMaximum)
+    )
+    val subTitle = listOf(
+        stringResource(com.f19.l10n.R.string.blockManage_descriptionMinimal),
+        stringResource(com.f19.l10n.R.string.blockManage_descriptionBasic),
+        stringResource(com.f19.l10n.R.string.blockManage_descriptionMaximum)
+    )
 
     LaunchedEffect(state.settingBlockResponse) {
-        Log.d(
-            "BlockManageScreen",
-            "blockNonContacts: ${state.settingBlockResponse?.blockNonContacts}"
-        )
-        Log.d(
-            "BlockManageScreen",
-            "blockForeignNumbers: ${state.settingBlockResponse?.blockForeignNumbers}"
-        )
-        Log.d(
-            "BlockManageScreen",
-            "blockUnknownNumbers: ${state.settingBlockResponse?.blockUnknownNumbers}"
-        )
-
-        // Reset user interaction flag sau khi API call thành công
         if (state.settingBlockResponse != null) {
             isUserInteraction = false
         }
     }
 
-    val tabTitles = listOf("Tắt", "Cơ bản", "Tối đa")
+    val tabTitles = listOf(
+        stringResource(com.f19.l10n.R.string.blockManage_tabOff),
+        stringResource(com.f19.l10n.R.string.blockManage_tabBasic),
+        stringResource(com.f19.l10n.R.string.blockManage_tabMaximum)
+    )
     val config = LocalConfiguration.current
-    val tabWidth = remember(config.screenWidthDp) {
-        (config.screenWidthDp.dp - 36.dp * 2) / tabTitles.size
-    }
 
     // Hiển thị Snackbar cho lỗi
     LaunchedEffect(state.error) {
-        state.error?.let { message ->
-            snackbarViewModel.showError(message)
+        state.error?.let {
+            snackbarViewModel.showError(context.getString(com.f19.l10n.R.string.blockManage_blockFailedMsg))
             viewModel.clearMessage()
         }
     }
@@ -160,13 +157,13 @@ fun BlockManageScreen(
     // Hiển thị Snackbar cho thành công
     LaunchedEffect(state.successMessage) {
         state.successMessage?.let { message ->
-            snackbarViewModel.showSuccess(message)
+            snackbarViewModel.showError(context.getString(com.f19.l10n.R.string.blockManage_blockSuccessMsg))
             viewModel.clearMessage()
         }
     }
 
 
-    LoadingOverlay(isLoading = state.isLoading, title = "Đang tải...") {
+    LoadingOverlay(isLoading = state.isLoading, title = stringResource(com.f19.l10n.R.string.blockManage_loading)) {
         MaxSizeColumn {
             Box(
                 modifier = Modifier
@@ -203,11 +200,11 @@ fun BlockManageScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(
-                        modifier = Modifier.weight(0.6f),
+                        modifier = Modifier.weight(0.65f),
                         horizontalAlignment = Alignment.Start
                     ) {
                         Text(
-                            text = "MỨC ĐỘ BẢO VỆ TỐI ĐA",
+                            text = title[selectedTabIndex],
                             color = Color.White,
                             fontSize = 17.06.sp,
                             lineHeight = 27.78.sp,
@@ -215,7 +212,7 @@ fun BlockManageScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Chặn tất cả các cuộc gọi\ntừ các số quảng cáo",
+                            text = subTitle[selectedTabIndex],
                             color = Color.White,
                             fontSize = 14.sp,
                             lineHeight = 19.sp,
@@ -315,7 +312,7 @@ fun BlockManageScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 8.dp),
-                                text = "Chặn tự động",
+                                text = stringResource(com.f19.l10n.R.string.blockManage_sectionAutoBlock),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     lineHeight = 36.sp,
@@ -338,7 +335,7 @@ fun BlockManageScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Số không có trong danh bạ",
+                                    text = stringResource(com.f19.l10n.R.string.blockManage_blockNonContacts),
                                     style = TextStyle(
                                         fontSize = 16.sp,
                                         lineHeight = 24.sp,
@@ -380,7 +377,7 @@ fun BlockManageScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Chặn số nước ngoài",
+                                    text = stringResource(com.f19.l10n.R.string.blockManage_blockForeignNumbers),
                                     style = TextStyle(
                                         fontSize = 16.sp,
                                         lineHeight = 24.sp,
@@ -426,7 +423,7 @@ fun BlockManageScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(vertical = 8.dp),
-                                text = "Chặn nâng cao",
+                                text = stringResource(com.f19.l10n.R.string.blockManage_sectionAdvancedBlock),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     lineHeight = 36.sp,
@@ -444,7 +441,7 @@ fun BlockManageScreen(
                             SettingsRow(
                                 leftIconResId = R.drawable.ic_country,
                                 rightIconResId = R.drawable.ic_arrow_right,
-                                text = "Chặn theo mã quốc gia",
+                                text = stringResource(com.f19.l10n.R.string.blockManage_blockByCountry),
                                 onClick = {
                                     viewModel.onEvent(
                                         BlockManageEvent.BlockByCountryClicked,
@@ -460,7 +457,7 @@ fun BlockManageScreen(
                             SettingsRow(
                                 leftIconResId = R.drawable.ic_call,
                                 rightIconResId = R.drawable.ic_arrow_right,
-                                text = "Chặn theo số seri",
+                                text = stringResource(com.f19.l10n.R.string.blockManage_blockBySerial),
                                 onClick = {
                                     viewModel.onEvent(
                                         BlockManageEvent.BlockBySerialClicked,
@@ -476,7 +473,7 @@ fun BlockManageScreen(
                             SettingsRow(
                                 leftIconResId = R.drawable.ic_default_block,
                                 rightIconResId = R.drawable.ic_arrow_right,
-                                text = "Danh sách chặn",
+                                text = stringResource(com.f19.l10n.R.string.blockManage_manageBlockList),
                                 onClick = {
                                     viewModel.onEvent(
                                         BlockManageEvent.ManageBlockListClicked,

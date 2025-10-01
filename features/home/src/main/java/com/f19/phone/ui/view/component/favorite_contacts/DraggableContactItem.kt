@@ -24,6 +24,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -220,22 +221,22 @@ fun DraggableContactItem(
 
                     ContextMenuItem(
                         icon = R.drawable.ic_messages,
-                        text = "Tin nhắn",
+                        text = stringResource(com.f19.l10n.R.string.draggableContactItem_contextMenu_message),
                         onClick = { onMessage(); showContextMenu = false }
                     )
                     ContextMenuItem(
                         icon = R.drawable.ic_view_profile,
-                        text = "Xem Hồ Sơ",
+                        text = stringResource(com.f19.l10n.R.string.draggableContactItem_contextMenu_viewProfile),
                         onClick = { onViewProfile(); showContextMenu = false }
                     )
                     ContextMenuItem(
                         icon = R.drawable.call,
-                        text = "Gọi",
+                        text = stringResource(com.f19.l10n.R.string.draggableContactItem_contextMenu_call),
                         onClick = { onCall(); showContextMenu = false }
                     )
                     ContextMenuItem(
                         icon = R.drawable.ic_remove,
-                        text = "Loại bỏ",
+                        text = stringResource(com.f19.l10n.R.string.draggableContactItem_contextMenu_remove),
                         textColor = Color.Black,
                         onClick = { onRemove(); showContextMenu = false }
                     )

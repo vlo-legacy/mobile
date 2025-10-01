@@ -768,19 +768,25 @@
     <!-- End Contact To Favourite Screen-->
 
     <!-- Begin Block Manage Screen-->
-    <string name="blockManageScreen_loading">Đang tải...</string>
-    <string name="blockManageScreen_contentDescription_backgroundImage">Background Image</string>
-    <string name="blockManageScreen_contentDescription_back">Back</string>
-    <string name="blockManageScreen_tab_off">Tắt</string>
-    <string name="blockManageScreen_tab_basic">Cơ bản</string>
-    <string name="blockManageScreen_tab_maximum">Tối đa</string>
-    <string name="blockManageScreen_section_autoBlock">Chặn tự động</string>
-    <string name="blockManageScreen_section_advancedBlock">Chặn nâng cao</string>
-    <string name="blockManageScreen_setting_notInContacts">Số không có trong danh bạ</string>
-    <string name="blockManageScreen_setting_foreignNumbers">Chặn số nước ngoài</string>
-    <string name="blockManageScreen_setting_blockByCountry">Chặn theo mã quốc gia</string>
-    <string name="blockManageScreen_setting_blockBySerial">Chặn theo số seri</string>
-    <string name="blockManageScreen_setting_blockList">Danh sách chặn</string>
+    <string name="blockManage_loading">Đang tải...</string>
+    <string name="blockManage_protectionMinimal">MỨC ĐỘ BẢO VỆ TỐI THIỂU</string>
+    <string name="blockManage_protectionBasic">MỨC ĐỘ BẢO VỆ CƠ BẢN</string>
+    <string name="blockManage_protectionMaximum">MỨC ĐỘ BẢO VỆ TỐI ĐA</string>
+    <string name="blockManage_descriptionMinimal">Quảng cáo sẽ được xác minh nhưng không bị chặn</string>
+    <string name="blockManage_descriptionBasic">Chặn các cuộc gọi từ các số quảng cáo nhiều</string>
+    <string name="blockManage_descriptionMaximum">Chặn tất cả các cuộc gọi từ các số quảng cáo</string>
+    <string name="blockManage_tabOff">Tắt</string>
+    <string name="blockManage_tabBasic">Cơ bản</string>
+    <string name="blockManage_tabMaximum">Tối đa</string>
+    <string name="blockManage_sectionAutoBlock">Chặn tự động</string>
+    <string name="blockManage_blockNonContacts">Số không có trong danh bạ</string>
+    <string name="blockManage_blockForeignNumbers">Chặn số nước ngoài</string>
+    <string name="blockManage_sectionAdvancedBlock">Chặn nâng cao</string>
+    <string name="blockManage_blockByCountry">Chặn theo mã quốc gia</string>
+    <string name="blockManage_blockBySerial">Chặn theo số seri</string>
+    <string name="blockManage_manageBlockList">Danh sách chặn</string>
+    <string name="blockManage_blockSuccessMsg">Cập nhật cài đặt chặn thành công</string>
+    <string name="blockManage_blockFailedMsg">Lỗi cập nhật trạng thái chặn</string>
     <!-- End Block Manage Screen-->
 
     <!-- Begin List Block Screen-->
@@ -826,6 +832,7 @@
     <string name="callLogAllScreen_menu_incomingCalls">Cuộc gọi đến</string>
     <string name="callLogAllScreen_menu_missedCalls">Cuộc gọi nhỡ</string>
     <string name="callLogAllScreen_menu_blockedCalls">Cuộc gọi bị chặn</string>
+    <string name="callLogAllScreen_menu_cancelCalls">Cuộc gọi bị từ chối</string>
     <string name="callLogAllScreen_filter_all">Tất cả</string>
     <string name="callLogAllScreen_filter_sim1">SIM 1</string>
     <string name="callLogAllScreen_filter_sim2">SIM 2</string>
@@ -897,4 +904,11 @@
     <string name="incomingCallAlert_sim1">1</string>
     <string name="incomingCallAlert_sim2">2</string>
     <!-- End Incoming Call Alert-->
+
+    <!-- Begin Draggable Contact Item-->
+    <string name="draggableContactItem_contextMenu_message">Tin nhắn</string>
+    <string name="draggableContactItem_contextMenu_viewProfile">Xem Hồ Sơ</string>
+    <string name="draggableContactItem_contextMenu_call">Gọi</string>
+    <string name="draggableContactItem_contextMenu_remove">Loại bỏ</string>
+    <!-- End Draggable Contact Item-->
 </resources>
