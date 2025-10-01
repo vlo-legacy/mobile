@@ -248,7 +248,7 @@ fun SearchPhoneDetailScreen(
                                 } else {
                                     viewModel.createBlockedVloContact(
                                         phone = uiState.dataViewProfile?.phoneNumber ?: "",
-                                        name = uiState.dataViewProfile?.description ?: "UK"
+                                        name = uiState.dataViewProfile?.description ?: ""
                                     )
 
                                 }

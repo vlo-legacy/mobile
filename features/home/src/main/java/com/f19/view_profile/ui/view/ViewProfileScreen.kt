@@ -1,5 +1,7 @@
 package com.f19.view_profile.ui.view
 
+import android.content.Context
+import android.content.Intent
 import android.util.Log
 import android.widget.Toast
 import androidx.annotation.DrawableRes
@@ -75,6 +77,7 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.PopupProperties
+import androidx.core.net.toUri
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.f19.common.constants.Destination
@@ -377,12 +380,26 @@ fun ViewProfileScreen(
                                 ),
                                 properties = PopupProperties(clippingEnabled = false)
                             ) {
+                                if (!state.isInContacts) {
+                                    SearchMenuItem(
+                                        R.drawable.ic_add_contact_dial_pad,
+                                        "Thêm liên hệ",
+                                        iconColor = Color.Black
+                                    ) {
+                                        navController.navigate(
+                                            Destination.AddContact.withArgs(
+                                                phoneNumber, "false"
+                                            )
+                                        )
+                                        menuExpanded = false
+                                    }
+                                }
                                 SearchMenuItem(
                                     R.drawable.ic_share_3,
                                     stringResource(com.f19.l10n.R.string.viewProfileScreen_share),
                                     iconColor = Color.Black
                                 ) {
-                                    viewModel.sharePhoneNumber()
+                                    shareApp(context,phoneNumber)
                                     menuExpanded = false
                                 }
                                 if (state.isInContacts) SearchMenuItem(
@@ -412,7 +429,7 @@ fun ViewProfileScreen(
                                     stringResource(com.f19.l10n.R.string.viewProfileScreen_searchOnWeb),
                                     iconColor = Color.Black
                                 ) {
-                                    viewModel.searchPhoneOnWeb()
+                                    searchPhoneOnWeb(context, phoneNumber)
                                     menuExpanded = false
                                 }
                                 SearchMenuItem(
@@ -570,7 +587,7 @@ fun ViewProfileScreen(
                                             .padding(horizontal = 16.dp)
                                     ) {
                                         ProfileActionButton(
-                                            R.drawable.ic_call_calling_profile,
+                                            R.drawable.ic_profile_call,
                                             stringResource(com.f19.l10n.R.string.viewProfileScreen_call),
                                             {
                                                 viewModel.callHandle(phoneNumber)
@@ -578,7 +595,7 @@ fun ViewProfileScreen(
                                             type != null && type > 1
                                         )
                                         ProfileActionButton(
-                                            R.drawable.ic_messages,
+                                            R.drawable.ic_profile_message,
                                             stringResource(com.f19.l10n.R.string.viewProfileScreen_message),
                                             {
                                                 val currentPhoneNumber =
@@ -617,7 +634,7 @@ fun ViewProfileScreen(
                                         // Chỉ hiển thị button nếu user chưa gỡ spam
                                         if (!state.hasRemovedSpam) {
                                             ProfileActionButton(
-                                                R.drawable.ic_flag,
+                                                R.drawable.ic_profile_report,
                                                 when (state.userHaveReported) {
                                                     false -> stringResource(com.f19.l10n.R.string.viewProfileScreen_report)
                                                     true -> stringResource(com.f19.l10n.R.string.viewProfileScreen_removeSpam)
@@ -670,7 +687,7 @@ fun ViewProfileScreen(
                                                     viewModel.createBlockedVloContact(
                                                         phone = phoneNumber,
                                                         name = state.dataInContact?.name
-                                                            ?: state.dataViewProfile?.name ?: "UK"
+                                                            ?: state.dataViewProfile?.name ?: phoneNumber
 
                                                     )
 
@@ -765,94 +782,12 @@ fun ViewProfileScreen(
                                             )
                                         }
                                         Spacer(Modifier.height(20.dp))
-                                        HorizontalDivider(
-                                            modifier = Modifier
-                                                .padding(horizontal = 20.dp),
-                                            color = Color(0x0D000000)
-                                        )
-                                        Spacer(Modifier.height(20.dp))
-                                        if(!state.isInContacts)Row(
-                                            modifier = Modifier
-                                                .padding(horizontal = 20.dp)
-                                                .fillMaxWidth()
-                                                .clickable {
-                                                    navController.navigate(
-                                                        Destination.AddContact.withArgs(
-                                                            phoneNumber, "false"
-                                                        )
-                                                    )
-                                                },
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                stringResource(com.f19.l10n.R.string.viewProfileScreen_saveToContacts), style = TextStyle(
-                                                    fontSize = 16.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(500),
-                                                    color = Color(0xFF333333),
-
-                                                    )
-                                            )
-                                            Icon(
-                                                painter = painterResource(id = R.drawable.ic_arrow_left),
-                                                contentDescription = null,
-                                                tint = Color.Black,
-                                            )
-                                        }
-                                        Spacer(Modifier.height(20.dp))
-                                        Row(
-                                            modifier = Modifier
-                                                .padding(horizontal = 20.dp)
-                                                .fillMaxWidth()
-                                                .clickable {
-                                                    viewModel.searchPhoneOnWeb()
-                                                },
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                stringResource(com.f19.l10n.R.string.viewProfileScreen_searchOnWeb), style = TextStyle(
-                                                    fontSize = 16.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(500),
-                                                    color = Color(0xFF333333),
-
-                                                    )
-                                            )
-                                            Icon(
-                                                painter = painterResource(id = R.drawable.ic_arrow_left),
-                                                contentDescription = null,
-                                                tint = Color.Black,
-                                            )
-                                        }
-                                        Spacer(Modifier.height(20.dp))
-                                        Row(
-                                            modifier = Modifier
-                                                .padding(horizontal = 20.dp)
-                                                .fillMaxWidth()
-                                                .clickable {
-                                                    viewModel.sharePhoneNumber()
-                                                },
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                stringResource(com.f19.l10n.R.string.viewProfileScreen_sharePhoneNumber), style = TextStyle(
-                                                    fontSize = 16.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(500),
-                                                    color = Color(0xFF333333),
-
-                                                    )
-                                            )
-                                            Icon(
-                                                painter = painterResource(id = R.drawable.ic_arrow_left),
-                                                contentDescription = null,
-                                                tint = Color.Black,
-                                            )
-                                        }
-                                        Spacer(Modifier.height(20.dp))
+//                                        HorizontalDivider(
+//                                            modifier = Modifier
+//                                                .padding(horizontal = 20.dp),
+//                                            color = Color(0x0D000000)
+//                                        )
+//                                        Spacer(Modifier.height(20.dp))
                                     }
 
 //                                Spacer(Modifier.height(24.dp))
@@ -1014,6 +949,8 @@ fun ViewProfileScreen(
     }
 }
 
+
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SetPrivateNameSheet(
@@ -1155,4 +1092,20 @@ fun SetPrivateNameSheet(
             Spacer(modifier = Modifier.height(16.dp))
         }
     }
+}
+
+fun shareApp(context: Context, phoneNumber: String) {
+
+    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, phoneNumber)
+    }
+
+    context.startActivity(Intent.createChooser(shareIntent, ""))
+}
+
+fun searchPhoneOnWeb(context: Context, phoneNumber: String) {
+    val intent = Intent(Intent.ACTION_VIEW)
+    intent.data = "https://www.google.com/search?q=$phoneNumber".toUri()
+    context.startActivity(intent)
 }

@@ -64,7 +64,7 @@ class CallNotificationManager(private val context: Context) {
             val declinePendingIntent =
                 PendingIntent.getBroadcast(context, DECLINE_CALL_CODE, declineCallIntent, PendingIntent.FLAG_CANCEL_CURRENT or PendingIntent.FLAG_MUTABLE)
 
-            var callerName = if (callContact.name.isNotEmpty()) callContact.name else "UK"
+            var callerName = if (callContact.name.isNotEmpty()) callContact.name else ""
             if (callContact.numberLabel.isNotEmpty()) {
                 callerName += " - ${callContact.numberLabel}"
             }

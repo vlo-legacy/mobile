@@ -54,7 +54,7 @@ class CallLogAllScreenViewModel @Inject constructor(
                     it.copy(
                         phoneNumber = phoneNumber,
                         contactName = dataPhoneInContact.name.ifEmpty { phoneNumber },
-                        contactInitial = dataPhoneInContact.name.firstOrNull()?.uppercase() ?: phoneNumber.firstOrNull()?.uppercase() ?: "UK",
+                        contactInitial = dataPhoneInContact.name.firstOrNull()?.uppercase() ?: phoneNumber.firstOrNull()?.uppercase() ?: "",
                         contactPhotoUri = dataPhoneInContact.photoUri,
                         simAccounts = simAccounts
                     )
@@ -71,7 +71,7 @@ class CallLogAllScreenViewModel @Inject constructor(
                     it.copy(
                         phoneNumber = phoneNumber,
                         contactName = dataPhoneInContact.name.ifEmpty { phoneNumber },
-                        contactInitial = dataPhoneInContact.name.firstOrNull()?.uppercase() ?: phoneNumber.firstOrNull()?.uppercase() ?: "UK",
+                        contactInitial = dataPhoneInContact.name.firstOrNull()?.uppercase() ?: phoneNumber.firstOrNull()?.uppercase() ?: "",
                         contactPhotoUri = photoUri,
                         simAccounts = simAccounts
                     )
@@ -88,7 +88,7 @@ class CallLogAllScreenViewModel @Inject constructor(
                     it.copy(
                         phoneNumber = phoneNumber,
                         contactName = profileData.name?:"Unknown",
-                        contactInitial = profileData.name!!.firstOrNull()?.uppercase() ?: phoneNumber.firstOrNull()?.uppercase() ?: "UK",
+                        contactInitial = profileData.name!!.firstOrNull()?.uppercase() ?: phoneNumber.firstOrNull()?.uppercase() ?: "",
                         contactPhotoUri = photoUri,
                         simAccounts = simAccounts
                     )
@@ -99,7 +99,7 @@ class CallLogAllScreenViewModel @Inject constructor(
                     it.copy(
                         phoneNumber = phoneNumber,
                         contactName = phoneNumber.ifEmpty { "Unknown" },
-                        contactInitial = phoneNumber.firstOrNull()?.uppercase() ?: "UK",
+                        contactInitial = phoneNumber.firstOrNull()?.uppercase() ?: "",
                         contactPhotoUri = null,
                         simAccounts = simAccounts
                     )
