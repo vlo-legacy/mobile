@@ -372,6 +372,7 @@ class GeneralSettingViewModel @Inject constructor(
         context.baseConfig.isBlockForeignNumbersVlo=false
         context.baseConfig.isBlockUnknownNumbersVlo=false
         context.baseConfig.blockStatusVlo=null
+        context.baseConfig.userSetLanguage=null
         val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
         prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, false) }
     }

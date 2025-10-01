@@ -3,6 +3,7 @@ package com.f19.call.helpers
 import android.content.Context
 import com.f19.call.extensions.getSharedPrefs
 import kotlin.apply
+import java.util.Locale
 
 
 open class BaseConfig(val context: Context) {
@@ -103,4 +104,8 @@ open class BaseConfig(val context: Context) {
     var hasSyncedCallLogBefore: Boolean
         get() = prefs.getBoolean(HAS_SYNCED_CALL_LOG_BEFORE, false)
         set(hasSyncedCallLogBefore) = prefs.edit().putBoolean(HAS_SYNCED_CALL_LOG_BEFORE, hasSyncedCallLogBefore).apply()
+
+    var userSetLanguage: String?
+        get() = prefs.getString(USER_SET_LANGUAGE, Locale.getDefault().language)
+        set(userSetLanguage) = prefs.edit().putString(USER_SET_LANGUAGE, userSetLanguage).apply()
 }

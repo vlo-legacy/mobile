@@ -1,5 +1,7 @@
 package com.f19.general_setting.change_language.ui.view
 
+import android.app.Activity
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -9,6 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -28,6 +31,20 @@ fun ChangeLanguageScreen(
     viewModel: ChangeLanguageViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val shouldRecreate by viewModel.shouldRecreateActivity.collectAsState()
+    val context = LocalContext.current
+
+    // Handle recreate activity when language changes
+    LaunchedEffect(shouldRecreate) {
+        if (shouldRecreate) {
+            // Recreate activity để áp dụng ngôn ngữ mới
+            if (context is ComponentActivity) {
+                context.recreate()
+            }
+            // Reset flag sau khi đã xử lý
+            viewModel.onRecreateHandled()
+        }
+    }
 
     // Handle messages - auto navigate back on success
     LaunchedEffect(state.successMessage) {

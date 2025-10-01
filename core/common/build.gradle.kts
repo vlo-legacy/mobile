@@ -61,7 +61,7 @@ dependencies {
     
     // AdMob
     implementation(libs.play.services.ads)
-
+    implementation(libs.androidx.appcompat)
     // Phone number santization
     implementation(libs.googlecode.libphonenumber)
     implementation(project(":core:l10n"))

@@ -1,6 +1,7 @@
 package com.f19.truecaller
 
 import android.animation.ObjectAnimator
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
@@ -33,6 +34,7 @@ import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.f19.call.extensions.baseConfig
 import com.f19.common.constants.Destination
 import com.f19.common.logging.AppLogger
 import com.f19.common.snackbarhost.AppSnackbarMessage
@@ -45,6 +47,7 @@ import com.f19.truecaller.ui.AdaptiveApp
 import com.f19.truecaller.viewmodel.MainViewModel
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
+import java.util.Locale
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
@@ -143,13 +146,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun attachBaseContext(newBase: Context) {
+        val lang = newBase.baseConfig.userSetLanguage
+        val config = Configuration(newBase.resources.configuration)
+        config.setLocale(Locale(lang))
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
+
     override fun onResume() {
         super.onResume()
         // UpdateViewModel sẽ được khởi tạo trong Compose, ta chỉ cần đảm bảo lifecycle
     }
 
-    // Workaround to let Compose know that the configuration has changed
-    // https://issuetracker.google.com/issues/321896385
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         val composeView = window.decorView

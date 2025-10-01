@@ -43,6 +43,8 @@ const val BLOCK_STATUS_VLO = "block_status_vlo"
 const val BLOCK_UNKNOWN_NUMBERS_VLO = "block_unknown_numbers_vlo"
 const val BLOCK_FOREIGN_NUMBERS_VLO = "block_foreign_numbers_vlo"
 
+const val USER_SET_LANGUAGE = "user_set_language"
+
 // apps with special handling
 const val TELEGRAM_PACKAGE = "org.telegram.messenger"
 const val SIGNAL_PACKAGE = "org.thoughtcrime.securesms"
