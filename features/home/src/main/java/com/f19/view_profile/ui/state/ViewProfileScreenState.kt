@@ -21,7 +21,7 @@ data class ViewProfileScreenState(
     val simAccounts: List<SIMInfo> = emptyList(),
     val reportCount: Int = 0,
     val dataInContact:ContactInfo?=null,
-    val userHaveReported: Boolean? = false,
+    val userHaveReported: Boolean = false,
     val hasRemovedSpam: Boolean = false
 )
 

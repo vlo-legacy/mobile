@@ -47,6 +47,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.unit.DpOffset
+import com.f19.common.extensions.toNationalPhoneNumber
 import kotlin.math.abs
 
 // Bảng màu chủ đạo xanh lá cây và trắng với các tông màu đẹp
@@ -94,9 +95,9 @@ private fun getAvatarColor(name: String): Color {
 /**
  * Lấy chữ cái đầu tiên của tên
  */
-private fun getInitial(name: String): String {
-    if (name.isEmpty()) return "?"
-    return name.first().uppercaseChar().toString()
+private fun getInitial(itemData: ItemData): String {
+    if (itemData.title.isEmpty()) return itemData.phoneNum.toNationalPhoneNumber().first().toString()
+    return itemData.title.first().uppercaseChar().toString()
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -139,9 +140,9 @@ fun DraggableContactItem(
                     .aspectRatio(1f)
                     .clip(CircleShape)
             ) {
-                if(item.photoUri.isEmpty()){
+                if(item.photoUri.isEmpty() && item.title.isNotEmpty()){
                     val backgroundColor = remember(item.title) { getAvatarColor(item.title) }
-                    val initial = remember(item.title) { getInitial(item.title) }
+                    val initial = remember(item) { getInitial(item) }
 
                     Box(
                         modifier = Modifier
@@ -162,7 +163,7 @@ fun DraggableContactItem(
                             maxLines = 1
                         )
                     }
-                }else{
+                }else if(item.photoUri.isNotEmpty()){
                     AsyncImage(
                         model = item.photoUri,
                         contentDescription = null,
@@ -171,11 +172,20 @@ fun DraggableContactItem(
                             .fillMaxSize()
                             .clip(CircleShape)
                     )
+                }else{
+                    Icon(
+                        painter = painterResource(R.drawable.avatar_placeholder),
+                        contentDescription = null,
+                        tint = Color.Unspecified,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape)
+                    )
                 }
             }
             Spacer(modifier= Modifier.size(8.dp))
             Text(
-                text = item.title,
+                text = item.title.ifEmpty { item.phoneNum },
                 textAlign = TextAlign.Center,
                 style = TextStyle(
                     fontSize = 14.sp,
@@ -254,7 +264,6 @@ private fun ContextMenuItem(
             painter = painterResource(id = icon),
             contentDescription = text,
             modifier = Modifier.size(20.dp),
-//            tint = textColor
         )
 
         Spacer(modifier = Modifier.width(12.dp))

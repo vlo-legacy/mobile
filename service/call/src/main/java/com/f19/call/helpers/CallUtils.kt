@@ -69,7 +69,7 @@ object CallUtils {
     fun handleCallWithSim(
         context: Context,
         number: String,
-        selectedSim: SimCardInfo
+        selectedSim: SIMInfo
     ) {
         if (number.isBlank()) return
 
@@ -105,10 +105,10 @@ object CallUtils {
      * @param number Số điện thoại cần gọi
      * @param selectedSim Thông tin SIM được chọn
      */
-    fun callContactWithSelectedSim(context: Context, number: String, selectedSim: SimCardInfo) {
+    fun callContactWithSelectedSim(context: Context, number: String, selectedSim: SIMInfo) {
         // Tìm PhoneAccountHandle tương ứng với SIM được chọn
         val simAccounts = context.getAvailableSIMCardLabels().sortedBy { it.id }
-        val handle = simAccounts.getOrNull(selectedSim.slotIndex)?.handle
+        val handle = simAccounts.getOrNull(selectedSim.id+1)?.handle
         
         launchCallIntent(context, number, handle)
     }
@@ -132,15 +132,15 @@ object CallUtils {
      * @param number Số điện thoại cần gọi
      * @param selectedSim Thông tin SIM được chọn
      */
-    fun launchDefaultDialerCallWithSim(context: Context, number: String, selectedSim: SimCardInfo) {
+    fun launchDefaultDialerCallWithSim(context: Context, number: String, selectedSim: SIMInfo) {
         val intent = Intent(Intent.ACTION_DIAL).apply {
             data = Uri.fromParts("tel", number, null)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             
             // Thêm thông tin SIM vào intent (nếu có thể)
             // Lưu ý: Không phải tất cả app gọi điện mặc định đều hỗ trợ thông tin SIM
-            putExtra("sim_slot", selectedSim.slotIndex)
-            putExtra("sim_carrier", selectedSim.carrierName)
+            putExtra("sim_slot", selectedSim.id+1)
+            putExtra("sim_carrier", selectedSim.label)
         }
         context.startActivity(intent)
     }

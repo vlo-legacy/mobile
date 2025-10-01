@@ -682,7 +682,7 @@ class ViewProfileScreenViewModel @Inject constructor(
             coroutineScope = viewModelScope,
             callback = { userHaveReported ->
                 _uiState.update {
-                    it.copy(userHaveReported = userHaveReported)
+                    it.copy(userHaveReported = userHaveReported ?: false)
                 }
                 Log.d("ViewProfileScreenViewModel", "Updated userHaveReported status: $userHaveReported for phone: $phone")
 

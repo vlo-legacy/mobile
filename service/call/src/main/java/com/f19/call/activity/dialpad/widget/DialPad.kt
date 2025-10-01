@@ -43,10 +43,12 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.f19.call.extensions.getSimInfo
 import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.SimCardInfo
 import com.f19.call.helpers.SimInfoHelper
 import com.f19.designsystem.constants.DeviceUtils.screenWidth
+import com.f19.model.SIMInfo
 import com.f19.resource.R
 import sfPro
 
@@ -61,12 +63,12 @@ fun DialPad(
     onTextChange: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    var simCards by remember { mutableStateOf<List<SimCardInfo>>(emptyList()) }
+    var simCards by remember { mutableStateOf<List<SIMInfo>>(emptyList()) }
     var hasClipboardNumber by remember { mutableStateOf(false) }
 
     // Lấy thông tin SIM khi component được tạo
     LaunchedEffect(Unit) {
-        simCards = SimInfoHelper.getSimCardInfo(context)
+        simCards = context.getSimInfo()
     }
     var tfv by remember { mutableStateOf(TextFieldValue(current)) }
 
@@ -318,8 +320,8 @@ fun DialPad(
 
             // SIM Selection Buttons
             if (simCards.isNotEmpty()) {
-                val sim1 = simCards.getOrNull(0) ?: SimCardInfo(0, "SIM 1", "Unknown", "", false)
-                val sim2 = simCards.getOrNull(1) ?: SimCardInfo(1, "SIM 2", "Unknown", "", false)
+                val sim1 = simCards[0]
+                val sim2 = simCards[1]
 
                 if (simCards.size >= 2) {
                     // Hiển thị SimSelector khi có 2 SIM trở lên

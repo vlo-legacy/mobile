@@ -640,6 +640,7 @@
     <string name="viewProfileScreen_vloVerified">VLO ĐÃ KIỂM CHỨNG</string>
     <string name="viewProfileScreen_more">Thêm</string>
     <string name="viewProfileScreen_share">Chia sẻ</string>
+    <string name="viewProfileScreen_addContact">Thêm liên hệ</string>
     <string name="viewProfileScreen_edit">Chỉnh sửa</string>
     <string name="viewProfileScreen_copyName">Sao chép tên</string>
     <string name="viewProfileScreen_searchOnWeb">Tìm kiếm trang web</string>
