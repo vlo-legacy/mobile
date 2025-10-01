@@ -49,6 +49,9 @@ import com.f19.call.helpers.CallUtils
 //import fzPoppins
 import com.f19.designsystem.constants.DeviceUtils.screenWidth
 import android.content.ClipboardManager
+import android.util.Log
+import com.f19.call.extensions.getSimInfo
+import com.f19.model.SIMInfo
 import sfPro
 
 
@@ -63,12 +66,12 @@ fun DialPad(
     onTextChange: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
-    var simCards by remember { mutableStateOf<List<SimCardInfo>>(emptyList()) }
+    var simCards by remember { mutableStateOf<List<SIMInfo>>(emptyList()) }
     var hasClipboardNumber by remember { mutableStateOf(false) }
 
     // Lấy thông tin SIM khi component được tạo
     LaunchedEffect(Unit) {
-        simCards = SimInfoHelper.getSimCardInfo(context)
+        simCards = context.getSimInfo()
     }
     var tfv by remember { mutableStateOf(TextFieldValue(current)) }
 
@@ -174,196 +177,184 @@ fun DialPad(
         "0" to "+",
         "#" to " "
     )
-    Box(
-        modifier = Modifier.height(500.dp)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(
+        Row(
             modifier = Modifier
-                .fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Spacer(Modifier.height(13.dp))
-            Row(
-                modifier = Modifier.width(screenWidth()),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                if (tfv.text.isEmpty() && hasClipboardNumber) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.copy_01),
-                        contentDescription = stringResource(com.f19.l10n.R.string.dialPad_contentDescription_pasteFromClipboard),
-                        modifier = Modifier
-                            .padding(horizontal = 20.dp)
-                            .clickable { handlePaste() }
-                            .size(20.dp),
-                        tint = Color.Gray
-                    )
-                }
 
-                if (tfv.text.isNotEmpty()) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
-                        contentDescription = stringResource(com.f19.l10n.R.string.dialPad_contentDescription_addContact),
-                        modifier = Modifier
-                            .padding(horizontal = 20.dp)
-                            .clickable { onAddContact() }
-                            .size(20.dp),
-                        tint = Color.Gray
-                    )
-                } else {
-                    Spacer(modifier = Modifier.size(20.dp))
-                }
-                DialerEditTextNoIme(
-                    state = tfv,
-                    onStateChange = {tfv = it; onTextChange?.invoke(it.text)},
+            if (tfv.text.isEmpty() && hasClipboardNumber) {
+                Icon(
+                    painter = painterResource(id = R.drawable.copy_01),
+                    contentDescription = stringResource(com.f19.l10n.R.string.dialPad_contentDescription_pasteFromClipboard),
                     modifier = Modifier
-                        .weight(1f)
-                        .padding(horizontal = 16.dp),
-                    onViewReady = { et -> editRef = et }
+                        .clickable { handlePaste() }
+                        .size(20.dp),
+                    tint = Color.Gray
                 )
-                // Bên phải: Delete
-                if (tfv.text.isNotEmpty()) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_delete_dial_pad),
-                        contentDescription = stringResource(com.f19.l10n.R.string.dialPad_contentDescription_deleteNumber),
-                        modifier = Modifier
-                            .padding(horizontal = 20.dp)
-                            .clickable {
-                                handleDelete()
-                            }
-                            .size(20.dp),
-                        tint = Color.Gray
-                    )
-                } else {
-                    Spacer(modifier = Modifier.size(20.dp))
-                }
+            } else if (tfv.text.isNotEmpty()) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_add_contact_dial_pad),
+                    contentDescription = stringResource(com.f19.l10n.R.string.dialPad_contentDescription_addContact),
+                    modifier = Modifier
+                        .clickable { onAddContact() }
+                        .size(20.dp),
+                    tint = Color(0x66000000)
+                )
             }
-            HorizontalDivider(
-                color = Color(0xfff4f4f4)
-            )
-            Spacer(Modifier.height(8.dp))
 
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(3),
+            DialerEditTextNoIme(
+                state = tfv,
+                onStateChange = { tfv = it; onTextChange?.invoke(it.text) },
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 35.dp),
-                horizontalArrangement = Arrangement.spacedBy(40.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-                userScrollEnabled = false
-            ) {
-                items(keys) { (digit, letters) ->
+                    .weight(1f)
+                    .padding(horizontal = 8.dp),
+                onViewReady = { et -> editRef = et }
+            )
+
+
+            if (tfv.text.isNotEmpty()) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_delete_dial_pad),
+                    contentDescription = stringResource(com.f19.l10n.R.string.dialPad_contentDescription_deleteNumber),
+                    modifier = Modifier
+                        .clickable {
+                            handleDelete()
+                        }
+                        .size(20.dp),
+                    tint = Color(0x66000000)
+                )
+            }
+        }
+
+        HorizontalDivider(
+            color = Color(0xfff4f4f4)
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(3),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 35.dp),
+            horizontalArrangement = Arrangement.spacedBy(40.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            userScrollEnabled = false
+        ) {
+            items(keys) { (digit, letters) ->
+                Box(
+                    modifier = Modifier
+                        .size(70.dp)
+                        .clickable { handleKeyPress(digit) },
+                    contentAlignment = Alignment.Center
+                ) {
                     Box(
                         modifier = Modifier
                             .size(70.dp)
-                            .clickable { handleKeyPress(digit) },
-                        contentAlignment = Alignment.Center
+                            .aspectRatio(1f)
+                            .clip(CircleShape)
+                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(70.dp)
-                                .aspectRatio(1f)
-                                .clip(CircleShape)
-                        )
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Text(
-                                text = digit,
-                                style = if (digit == "*" || digit == "#") {
-                                    TextStyle(
-                                        fontSize = 34.sp,
-                                        fontFamily = sfPro,
-                                        fontWeight = FontWeight(400),
-                                        color = Color(0x66000000),
-
-
-                                        textAlign = TextAlign.Center,
-                                    )
-                                } else {
-                                    TextStyle(
-                                        fontSize = 34.sp,
-                                        fontFamily = sfPro,
-                                        fontWeight = FontWeight(400),
-                                        color = Color(0xFF000000),
-                                        textAlign = TextAlign.Center,
-                                    )
-                                }
-                            )
-                            if (letters.isNotEmpty()) {
-                                Text(
-                                    text = letters,
-                                    style = TextStyle(
-                                        fontSize = 9.35.sp,
-                                        fontFamily = sfPro,
-                                        fontWeight = FontWeight(590),
-                                        color = Color(0x66000000),
-
-                                        textAlign = TextAlign.Center,
-                                        letterSpacing = 0.06.sp,
-                                    )
+                        Text(
+                            text = digit,
+                            style = if (digit == "*" || digit == "#") {
+                                TextStyle(
+                                    fontSize = 34.sp,
+                                    fontFamily = sfPro,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0x66000000),
+                                    textAlign = TextAlign.Center,
                                 )
-                            } else if (digit == "1") {
-                                Icon(
-                                    painter = painterResource(id = R.drawable.ic_for_1),
-                                    contentDescription = null,
-                                    tint = Color(0x66000000)
+                            } else {
+                                TextStyle(
+                                    fontSize = 34.sp,
+                                    fontFamily = sfPro,
+                                    fontWeight = FontWeight(400),
+                                    color = Color(0xFF000000),
+                                    textAlign = TextAlign.Center,
                                 )
                             }
+                        )
+                        if (letters.isNotEmpty()) {
+                            Text(
+                                text = letters,
+                                style = TextStyle(
+                                    fontSize = 9.35.sp,
+                                    fontFamily = sfPro,
+                                    fontWeight = FontWeight(590),
+                                    color = Color(0x66000000),
+                                    textAlign = TextAlign.Center,
+                                    letterSpacing = 0.06.sp,
+                                )
+                            )
+                        } else if (digit == "1") {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_for_1),
+                                contentDescription = null,
+                                tint = Color(0x66000000)
+                            )
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
+        }
 
-            // SIM Selection Buttons
-            if (simCards.isNotEmpty()) {
-                val sim1 = simCards.getOrNull(0) ?: SimCardInfo(0, context.getString(com.f19.l10n.R.string.dialPad_sim1_defaultName), context.getString(com.f19.l10n.R.string.dialPad_carrier_unknown), "", false)
-                val sim2 = simCards.getOrNull(1) ?: SimCardInfo(1, context.getString(com.f19.l10n.R.string.dialPad_sim2_defaultName), context.getString(com.f19.l10n.R.string.dialPad_carrier_unknown), "", false)
+        Spacer(Modifier.height(10.dp))
 
-                if (simCards.size >= 2) {
-                    // Hiển thị SimSelector khi có 2 SIM trở lên
-                    SimSelector(
-                        onSim1Click = {
-                            if (tfv.text.isNotEmpty()) {
-                                CallUtils.handleCallWithSim(
-                                    context,
-                                    tfv.text.replace(" ", ""),
-                                    sim1
-                                )
-                            }
-                        },
-                        onSim2Click = {
-                            if (tfv.text.isNotEmpty()) {
-                                CallUtils.handleCallWithSim(
-                                    context,
-                                    tfv.text.replace(" ", ""),
-                                    sim2
-                                )
-                            }
+        if (simCards.isNotEmpty()) {
+            val sim1 = simCards[0]
+
+            if (simCards.size >= 2) {
+                val sim2 = simCards[1]
+                SimSelector(
+                    onSim1Click = {
+                        if (tfv.text.isNotEmpty()) {
+                            CallUtils.handleCallWithSim(
+                                context,
+                                tfv.text.replace(" ", ""),
+                                sim1
+                            )
                         }
-                    )
-                } else {
-                    // Hiển thị icon gọi điện khi chỉ có 1 SIM
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_call_dial_pad),
-                        contentDescription = null,
-                        tint = Color.Unspecified,
-                        modifier = Modifier.clickable {
-                            if (tfv.text.isNotEmpty()) {
-                                CallUtils.handleCallWithSim(
-                                    context,
-                                    tfv.text.replace(" ", ""),
-                                    sim1
-                                )
-                            }
+                    },
+                    onSim2Click = {
+                        if (tfv.text.isNotEmpty()) {
+                            CallUtils.handleCallWithSim(
+                                context,
+                                tfv.text.replace(" ", ""),
+                                sim2
+                            )
                         }
-                    )
-                }
-                Spacer(Modifier.height(36.dp))
+                    }
+                )
+            } else {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_call_dial_pad),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.clickable {
+                        if (tfv.text.isNotEmpty()) {
+                            CallUtils.handleCallWithSim(
+                                context,
+                                tfv.text.replace(" ", ""),
+                                sim1
+                            )
+                        }
+                    }
+                )
             }
+            Spacer(Modifier.height(36.dp))
         }
     }
 }
-

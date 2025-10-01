@@ -118,7 +118,8 @@ class PostCallDialogActivity : AppCompatActivity() {
     private var callEndTime: Long = 0L
     private var callType: Int = 0
 
-    private var type: String = getString(L10nR.string.postCallDialog_unknown)
+    private var type: String = ""
+
     private val handler = Handler(Looper.getMainLooper())
     private val updateTimeRunnable = object : Runnable {
         override fun run() {
@@ -868,12 +869,11 @@ class PostCallDialogActivity : AppCompatActivity() {
                 .setAdapter(adapter) { _, which ->
                     android.util.Log.d("PostCallDialog", "SIM selected: $which")
                     val selectedSimInfo = simAccounts[which]
-                    val selectedSim = SimCardInfo(
-                        slotIndex = which,
-                        displayName = selectedSimInfo.label,
-                        carrierName = selectedSimInfo.label,
+                    val selectedSim = SIMInfo(
+                        id = which-1,
+                        label = selectedSimInfo.label,
                         phoneNumber = selectedSimInfo.phoneNumber,
-                        isActive = true
+                        color = 1
                     )
                     CallUtils.callContactWithSelectedSim(this, phoneNumber, selectedSim)
                     finish()

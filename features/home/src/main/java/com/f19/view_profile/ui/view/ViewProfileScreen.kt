@@ -383,7 +383,7 @@ fun ViewProfileScreen(
                                 if (!state.isInContacts) {
                                     SearchMenuItem(
                                         R.drawable.ic_add_contact_dial_pad,
-                                        "Thêm liên hệ",
+                                        stringResource(com.f19.l10n.R.string.viewProfileScreen_addContact),
                                         iconColor = Color.Black
                                     ) {
                                         navController.navigate(
@@ -634,11 +634,10 @@ fun ViewProfileScreen(
                                         // Chỉ hiển thị button nếu user chưa gỡ spam
                                         if (!state.hasRemovedSpam) {
                                             ProfileActionButton(
-                                                R.drawable.ic_profile_report,
+                                                if (state.userHaveReported) R.drawable.ic_profile_unblock else R.drawable.ic_profile_report,
                                                 when (state.userHaveReported) {
                                                     false -> stringResource(com.f19.l10n.R.string.viewProfileScreen_report)
                                                     true -> stringResource(com.f19.l10n.R.string.viewProfileScreen_removeSpam)
-                                                    else -> stringResource(com.f19.l10n.R.string.viewProfileScreen_report)
                                                 },
                                                 {
                                                     when (state.userHaveReported) {

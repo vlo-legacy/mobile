@@ -41,12 +41,14 @@ fun DialerContactCard(contact: Contact, query: String, onCall: () -> Unit, onSel
             },
     ) {
         Icon(
-            painter = painterResource(id = R.drawable.ic_call_test),
+            painter = painterResource(id = R.drawable.avatar_placeholder),
             contentDescription = null,
             modifier = Modifier.size(48.dp),
-            tint = Color.Gray,
+            tint = Color.Unspecified
         )
+
         Spacer(Modifier.width(16.dp))
+
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 contact.name, style = TextStyle(
@@ -62,8 +64,9 @@ fun DialerContactCard(contact: Contact, query: String, onCall: () -> Unit, onSel
         }
         Image(
             modifier = Modifier
+                .size(20.dp)
                 .clickable { onCall() },
-            painter = painterResource(id = R.drawable.icon_dialer_call_button),
+            painter = painterResource(id = R.drawable.ic_call_calling_call_log),
             contentDescription = null,
             contentScale = ContentScale.Crop
         )

@@ -116,7 +116,7 @@ class CallLogRepository(private val app: Application) {
                 val phoneAccountId = c.getString(idxPhoneAccountId)
                 // Nếu cached name null hoặc trống, tra thông tin từ Contacts
                 val rawName = c.getString(idxName)
-                val name = if (!rawName.isNullOrBlank()) rawName else lookupContactName(resolver, number)
+                val name = if (!rawName.isNullOrBlank()) rawName else ""
                 // Ảnh nguyên bản
                 val rawPhoto = c.getString(idxPhoto)
 

@@ -1,14 +1,11 @@
 package com.f19.phone.ui.view.component.call_log
 
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +16,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,6 +24,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,25 +41,12 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.f19.call.model.RecentCall
 import com.f19.designsystem.constants.AppConstants
-import fzPoppins
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.toProfileTypeCode
-import com.f19.view_profile.ui.state.typeCode
-import com.f19.phone.ui.view.component.call_log.LoadingRingAnimation
+import fzPoppins
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import androidx.compose.foundation.Image
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -109,7 +96,16 @@ fun CallLogItemCard(
                 .padding(end = 8.dp),
             contentAlignment = Alignment.TopCenter
         ) {
-            if (entry.photoUri.isNotEmpty()) {
+            if (type in setOf(2, 3, 4)) {
+                LoadingRingAnimation(isLoading = isLoading) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_scam_alert),
+                        contentDescription = null,
+                        tint = Color(0xFFE23744),
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
+            } else if (entry.photoUri.isNotEmpty()) {
                 LoadingRingAnimation(
                     isLoading = isLoading
                 ) {
@@ -133,25 +129,7 @@ fun CallLogItemCard(
                         )
                     }
                 }
-            } else if (type in setOf(2, 3, 4)) {
-                LoadingRingAnimation(
-                    isLoading = isLoading
-                ) {
-                    @DrawableRes val avatarRes = when (type) {
-                        2, 3, 4 -> R.drawable.ic_scam_alert
-                        else -> null
-                    }
-                    if (avatarRes != null) {
-                        Icon(
-                            painter = painterResource(avatarRes),
-                            contentDescription = null,
-                            tint = Color(0xFFE23744),
-                            modifier = Modifier
-                                .size(48.dp),
-                        )
-                    }
-                }
-            } else {
+            } else if (entry.name.isNotEmpty()) {
                 LoadingRingAnimation(
                     isLoading = isLoading
                 ) {
@@ -161,10 +139,26 @@ fun CallLogItemCard(
                         modifier = Modifier
                             .size(48.dp),
                     ) {
-                        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                            Text(entry.name.firstOrNull()?.toString() ?: "?")
+                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                            Text(
+                                text = entry.name.first().uppercase(),
+                                style = MaterialTheme.typography.titleMedium
+                            )
                         }
                     }
+                }
+            } else {
+                LoadingRingAnimation(
+                    isLoading = isLoading
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.avatar_placeholder),
+                        contentDescription = null,
+                        tint = Color.Unspecified,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                    )
                 }
             }
             if (entry.userId != null) {
@@ -185,7 +179,7 @@ fun CallLogItemCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "${entry.name} ${if (entry.groupedCalls != null && (entry.groupedCalls?.size ?: 0) >= 2) "(${entry.groupedCalls?.size})" else ""}",
+                            "${entry.name.ifBlank { entry.phoneNumber }} ${if (entry.groupedCalls != null && (entry.groupedCalls?.size ?: 0) >= 2) "(${entry.groupedCalls?.size})" else ""}",
                             style = TextStyle(
                                 fontSize = 16.sp,
                                 lineHeight = 24.sp,

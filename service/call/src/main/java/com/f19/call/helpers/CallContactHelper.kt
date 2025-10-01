@@ -67,7 +67,7 @@ fun getCallContact(context: Context, call: Call?, callback: (CallContact) -> Uni
                         }
                     }
                 } else {
-                    callContact.name = callContact.number
+                    callContact.name = ""
                 }
 
                 callback(callContact)

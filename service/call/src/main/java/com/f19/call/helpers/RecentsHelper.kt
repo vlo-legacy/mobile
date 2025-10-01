@@ -285,7 +285,7 @@ class RecentsHelper(private val context: Context) {
 
                 var name = cursor.getStringValueOrNull(Calls.CACHED_NAME)
                 if (name.isNullOrEmpty() || name == "-1") {
-                    name = number.orEmpty()
+                    name = ""
                 }
 
                 if (name == number && !isUnknownNumber) {

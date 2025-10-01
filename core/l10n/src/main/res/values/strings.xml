@@ -642,6 +642,7 @@
     <string name="viewProfileScreen_vloVerified">VLO VERIFIED</string>
     <string name="viewProfileScreen_more">More</string>
     <string name="viewProfileScreen_share">Share</string>
+    <string name="viewProfileScreen_addContact">Add Contact</string>
     <string name="viewProfileScreen_edit">Edit</string>
     <string name="viewProfileScreen_copyName">Copy Name</string>
     <string name="viewProfileScreen_searchOnWeb">Search on Web</string>

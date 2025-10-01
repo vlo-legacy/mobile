@@ -27,11 +27,13 @@ import fzPoppins
 fun DetailItem(icon: Int, label: String, value: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.padding(horizontal = 20.dp).height(78.dp).fillMaxWidth()
+        modifier = Modifier.padding(20.dp)
+            .fillMaxWidth()
     ) {
-        Image(
+        Icon(
             painter = painterResource(id = icon),
-            contentDescription = null,
+            contentDescription = "",
+            tint = Color(0xFF818181)
         )
         Spacer(Modifier.width(28.dp))
         Column {
