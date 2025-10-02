@@ -57,13 +57,14 @@ class MainViewModel @Inject constructor(
     private val _authState = MutableStateFlow<AuthState?>(null)
     val authState: StateFlow<AuthState?> = _authState
 
-    // Giữ lại hasToken cho tương thích ngược
     private val _hasToken = MutableStateFlow(false)
     val hasToken: StateFlow<Boolean> = _hasToken
 
-    // Thêm flow để notify khi cần force logout (401)
     private val _shouldLogout = MutableStateFlow(false)
     val shouldLogout: StateFlow<Boolean> = _shouldLogout
+
+    private val _pendingContact = MutableStateFlow<String?>(null)
+    val pendingContact: StateFlow<String?> = _pendingContact
 
     init {
         loadConfig()
@@ -81,7 +82,6 @@ class MainViewModel @Inject constructor(
 
     private fun checkInitialAuthState() {
         viewModelScope.launch {
-            // Kiểm tra token local ngay lập tức
             val userSetting = try {
                 userSettingRepository.getUserSetting().firstOrNull()
             } catch (e: Exception) {
@@ -182,6 +182,15 @@ class MainViewModel @Inject constructor(
         if (_authState.value == AuthState.AUTHENTICATED) {
             validateTokenInBackground()
         }
+    }
+
+    // Methods để xử lý pending contact từ external intent
+    fun setPendingContact(phoneNumber: String) {
+        _pendingContact.value = phoneNumber
+    }
+
+    fun clearPendingContact() {
+        _pendingContact.value = null
     }
 
     override fun onPause(owner: LifecycleOwner) {

@@ -950,7 +950,7 @@ internal fun ConversationItem(
                     Text(
                         text = conversation.snippet.ifBlank { stringResource(id = stringR.messageItem_noMessageLabel) },
                         fontSize = 12.sp,
-                        color = Color(0xCC000000),
+                        color = if(conversation.read) Color(0x66000000) else Color(0xFF131313),
                         fontWeight = FontWeight.Normal,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

@@ -245,7 +245,7 @@ fun CallLogItemCard(
                             .clickable { onSelect() },
                     )
                 } else {
-                    Image(
+                    Icon(
                         painter = painterResource(id = R.drawable.ic_call_calling_call_log),
                         contentDescription = null,
                         modifier = Modifier
@@ -253,6 +253,7 @@ fun CallLogItemCard(
                             .clickable {
                                 onCall()
                             },
+                        tint = Color(0xFF595959)
                     )
                 }
             }

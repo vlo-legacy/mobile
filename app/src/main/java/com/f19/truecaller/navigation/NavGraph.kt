@@ -8,8 +8,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -73,6 +75,7 @@ fun NavGraph(
 
     val authState = mainViewModel.authState.collectAsState().value
     val shouldLogout = mainViewModel.shouldLogout.collectAsState().value
+    val pendingContact by mainViewModel.pendingContact.collectAsStateWithLifecycle()
 
     LaunchedEffect(shouldLogout) {
         if (shouldLogout) {
@@ -117,7 +120,7 @@ fun NavGraph(
             startDestination = Destination.HomeContainer.path,
             route = NavRoute.HomeRoute.route
         ) {
-            homeContainer(navController = navHostController, snackbarViewModel = snackbarViewModel)
+            homeContainer(navController = navHostController, snackbarViewModel = snackbarViewModel,pendingContact = pendingContact)
             viewProfile(navController = navHostController, snackbarViewModel = snackbarViewModel)
             search(navController = navHostController, snackbarViewModel = snackbarViewModel)
             addFavoriteContact(navController = navHostController, snackbarViewModel = snackbarViewModel)

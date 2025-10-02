@@ -31,8 +31,8 @@ fun ProfileActionButton(icon: Int, label: String, onClick: () -> Unit,isSpam: Bo
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(56.dp).clickable(onClick = onClick)
-                .background(if(isSpam) Color(0x0D000000) else Color.White, shape = CircleShape)
-                .border(2.dp, Color(0x0D000000), shape = CircleShape)
+                .background(Color.White, shape = CircleShape)
+                .border(1.dp, Color(0x0D000000), shape = CircleShape)
                 .clip(CircleShape)
         ) {
             Icon(

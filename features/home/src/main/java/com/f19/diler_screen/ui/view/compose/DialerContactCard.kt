@@ -62,13 +62,13 @@ fun DialerContactCard(contact: Contact, query: String, onCall: () -> Unit, onSel
             )
             HighlightedPhoneNumber(fullNumber = contact.phoneNumbers[0].value, query = query)
         }
-        Image(
+        Icon(
             modifier = Modifier
                 .size(20.dp)
                 .clickable { onCall() },
             painter = painterResource(id = R.drawable.ic_call_calling_call_log),
             contentDescription = null,
-            contentScale = ContentScale.Crop
+            tint = Color(0xFF595959)
         )
     }
 }

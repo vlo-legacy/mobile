@@ -439,12 +439,13 @@ class CallViewModel @Inject constructor(
             
             if (_state.value.isLogin) {
                 if(context.hasReadSmsPermission()){
-                    val deepLinkUri = "vlo_app://${Destination.HomeContainer.path}/${phoneNumber}"
-                    val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
-                        setPackage(context.packageName)
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                    // Thay vì tạo deeplink intent, sử dụng MainActivity với extra data
+                    val mainActivityIntent = Intent(context, Class.forName("com.f19.truecaller.MainActivity")).apply {
+                        action = "com.f19.action.NAVIGATE_TO_MESSAGE"
+                        putExtra("phone_number", phoneNumber)
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                     }
-                    context.startActivity(messageIntent)
+                    context.startActivity(mainActivityIntent)
                 }
                 else{
                     context.startActivity(smsIntent)
