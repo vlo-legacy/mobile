@@ -17,11 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.f19.l10n.R as L10nR
 import com.f19.resource.R
 import fzPoppins
 
@@ -44,25 +46,25 @@ fun CallEndActionsBar(
     ) {
         ActionItem(
             icon = painterResource(R.drawable.ic_call_calling_call_log),
-            label = "Gọi điện",
+            label = stringResource(L10nR.string.callEndActionsBar_call),
             onClick = onRecall,
             modifier = Modifier.weight(1f)
         )
         ActionItem(
             icon = painterResource(R.drawable.chat),
-            label = "Nhắn tin",
+            label = stringResource(L10nR.string.callEndActionsBar_message),
             onClick = onMessage,
             modifier = Modifier.weight(1f)
         )
         ActionItem(
             icon = painterResource(R.drawable.ic_add_contact_dial_pad),
-            label = "Lưu số",
+            label = stringResource(L10nR.string.callEndActionsBar_saveNumber),
             onClick = onAddContrast,
             modifier = Modifier.weight(1f)
         )
         ActionItem(
             icon = painterResource(R.drawable.ic_block),
-            label = if(isBlock) "Bỏ chặn" else "Chặn số",
+            label = if(isBlock) stringResource(L10nR.string.callEndActionsBar_unblockNumber) else stringResource(L10nR.string.callEndActionsBar_blockNumber),
             onClick = if(isBlock) onRemoveBlock else onBlock,
             modifier = Modifier.weight(1f)
         )

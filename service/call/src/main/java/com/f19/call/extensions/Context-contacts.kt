@@ -35,6 +35,8 @@ import com.f19.local.dao.UserSettingDatabase
 
 val Context.contactsDB: ContactsDao get() = ContactsDatabase.getInstance(applicationContext).ContactsDao()
 val Context.groupsDB: GroupsDao get() = ContactsDatabase.getInstance(applicationContext).GroupsDao()
+//usersetting
+val Context.userDb:UserSettingDAO get() =UserSettingDatabase.getInstance(applicationContext,getSharedPrefs()).userSettingDao()
 //db danh sách số chặn mode off của vlo
 val Context.blockContactOffDB: BlockContactOffDAO get() = BlockContactOffDatabase.getInstance(applicationContext,getSharedPrefs()).BlockContactOffDAO()
 //db danh sách số chặn mode basic của vlo

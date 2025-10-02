@@ -881,9 +881,9 @@
     <string name="postCallDialog_rejectedCall">Rejected</string>
     <string name="postCallDialog_blockedCall">Blocked</string>
     <string name="postCallDialog_voicemail">Voicemail</string>
-    <string name="postCallDialog_justFinished">just finished</string>
-    <string name="postCallDialog_minutesAgo">%1$d minutes ago</string>
-    <string name="postCallDialog_hoursAgo">%1$d hours ago</string>
+    <string name="postCallDialog_justFinished">%1$d second</string>
+    <string name="postCallDialog_minutesAgo">%1$d minutes</string>
+    <string name="postCallDialog_hoursAgo">%1$d hours</string>
     <string name="postCallDialog_daysAgo">%1$d days ago</string>
     <string name="postCallDialog_unblock">Unblock</string>
     <string name="postCallDialog_block">Block</string>
@@ -913,4 +913,26 @@
     <string name="draggableContactItem_contextMenu_call">Call</string>
     <string name="draggableContactItem_contextMenu_remove">Remove</string>
     <!-- End Draggable Contact Item-->
+
+    <!-- Begin Call End Actions Bar-->
+    <string name="callEndActionsBar_call">Call</string>
+    <string name="callEndActionsBar_message">Message</string>
+    <string name="callEndActionsBar_saveNumber">Save number</string>
+    <string name="callEndActionsBar_blockNumber">Block</string>
+    <string name="callEndActionsBar_unblockNumber">Unblock</string>
+    <!-- End Call End Actions Bar-->
+
+    <!-- Begin Incoming Call Complete Card-->
+    <string name="incomingCallCard_callType_description">Call</string>
+    <string name="incomingCallCard_duration">%1$s minutes</string>
+    <string name="incomingCallCard_carrier_default">Carrier</string>
+    <string name="incomingCallCard_country_default">Country</string>
+    <string name="incomingCallCard_close_description">Close</string>
+    <string name="incomingCallCard_call">Call</string>
+    <string name="incomingCallCard_message">Message</string>
+    <string name="incomingCallCard_saveNumber">Save</string>
+    <string name="incomingCallCard_blockNumber">Block</string>
+    <string name="incomingCallCard_viewProfile_description">View profile</string>
+    <string name="incomingCallCard_viewProfile">View profile</string>
+    <!-- End Incoming Call Complete Card-->
 </resources>

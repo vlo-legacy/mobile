@@ -12,6 +12,7 @@ import com.f19.call.extensions.blockContactOffDB
 import com.f19.call.extensions.contactVloBlockDB
 import com.f19.call.extensions.getRegionAuto
 import com.f19.call.extensions.isPhoneInContacts
+import com.f19.call.extensions.userDb
 import com.f19.call.model.SpamResult
 import com.f19.common.utils.HashUtils
 import com.f19.common.utils.PhoneUtil.formatPhoneToE164
@@ -27,6 +28,7 @@ import com.f19.model.response.SearchPhoneNumberDomainEntity.PhoneNumberInfoDomai
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
@@ -110,16 +112,23 @@ class SpamHelper(
                         blockContact = cachedResult.blockContact
                     )
                 }else{
-                    // TẦNG 4: Call API để lấy thông tin
-                    val tier4Result = checkTier4ApiCall(blockStatus, spamPhone)
-                    if (tier4Result.blockContact != null) {
-                        Log.d("SpamHelper", "API response: ${tier4Result.reason}")
-                        return@withContext SpamResult(
-                            isBlocked = tier4Result.isBlocked,
-                            isSpam = tier4Result.isSpam,
-                            reason = tier4Result.reason,
-                            blockContact = tier4Result.blockContact
-                        )
+                    val userSetting = try {
+                        context.userDb.getUserSetting().firstOrNull()
+                    } catch (e: Exception) {
+                        null
+                    }
+                    if(!userSetting?.sessionToken.isNullOrEmpty()){
+                        // TẦNG 4: Call API để lấy thông tin
+                        val tier4Result = checkTier4ApiCall(blockStatus, spamPhone)
+                        if (tier4Result.blockContact != null) {
+                            Log.d("SpamHelper", "API response: ${tier4Result.reason}")
+                            return@withContext SpamResult(
+                                isBlocked = tier4Result.isBlocked,
+                                isSpam = tier4Result.isSpam,
+                                reason = tier4Result.reason,
+                                blockContact = tier4Result.blockContact
+                            )
+                        }
                     }
                 }
 

@@ -3,6 +3,7 @@ package com.f19.call.activity.spam_call_dialog
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.Typeface
@@ -51,6 +52,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import java.util.Locale
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -118,6 +120,13 @@ class SpamCallDialogActivity : AppCompatActivity(){
     }
 
     private lateinit var binding: IncomingCallSpamCompleteCardV2Binding
+
+    override fun attachBaseContext(newBase: Context) {
+        val lang = newBase.baseConfig.userSetLanguage
+        val config = Configuration(newBase.resources.configuration)
+        config.setLocale(Locale(lang))
+        super.attachBaseContext(newBase.createConfigurationContext(config))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Đóng dialog cũ nếu có và lưu instance hiện tại

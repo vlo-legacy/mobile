@@ -107,7 +107,7 @@
                         android:id="@+id/callType"
                         android:layout_width="13dp"
                         android:layout_height="13dp"
-                        android:contentDescription="Gọi"
+                        android:contentDescription="@string/incomingCallCard_callType_description"
                         android:src="@drawable/ic_in_coming_call"
                         app:tint="#80FFFFFF"
                         app:tintMode="src_in"/>
@@ -118,7 +118,7 @@
                         android:id="@+id/tvCallInfo"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="1 phút"
+                        android:text="@string/incomingCallCard_duration"
                         android:textColor="#80FFFFFF"
                         android:textFontWeight="500"
                         android:maxLines="1"
@@ -142,7 +142,7 @@
                         android:drawablePadding="6dp"
                         android:gravity="center"
                         android:paddingHorizontal="8dp"
-                        android:text="Viettel"
+                        android:text="@string/incomingCallCard_carrier_default"
                         android:textColor="@android:color/white"
                         android:textSize="10sp"
                         android:textStyle="bold" />
@@ -158,7 +158,7 @@
                         android:background="@drawable/bg_chip"
                         android:gravity="center"
                         android:paddingHorizontal="8dp"
-                        android:text="Việt Nam"
+                        android:text="@string/incomingCallCard_country_default"
                         android:textColor="@android:color/white"
                         android:textSize="10sp"
                         android:textStyle="bold" />
@@ -174,7 +174,7 @@
                 android:layout_alignParentEnd="true"
                 android:alpha="0.8"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Đóng"
+                android:contentDescription="@string/incomingCallCard_close_description"
                 android:src="@drawable/icon_close" />
         </RelativeLayout>
         <LinearLayout
@@ -217,11 +217,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Gọi điện"
+                        android:text="@string/incomingCallCard_call"
                         android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <!-- Nút tin nhắn -->
@@ -243,11 +243,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Nhắn tin"
+                        android:text="@string/incomingCallCard_message"
                         android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <!-- Nút lưu -->
@@ -269,11 +269,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Lưu số"
+                        android:text="@string/incomingCallCard_saveNumber"
                         android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <!-- Nút chặn -->
@@ -296,11 +296,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Chặn số"
+                        android:text="@string/incomingCallCard_blockNumber"
                         android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
             <Space
@@ -320,7 +320,7 @@
                 <androidx.appcompat.widget.AppCompatImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:contentDescription="view_profile"
+                    android:contentDescription="@string/incomingCallCard_viewProfile_description"
                     android:src="@drawable/ic_view_profile"
                     app:tint="#333333"/>
 
@@ -328,7 +328,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="Xem hồ sơ"
+                    android:text="@string/incomingCallCard_viewProfile"
                     android:textColor="#333333"
                     android:textSize="14sp"
                     android:textFontWeight="500"

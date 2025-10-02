@@ -879,9 +879,9 @@
     <string name="postCallDialog_rejectedCall">Bị từ chối</string>
     <string name="postCallDialog_blockedCall">Bị chặn</string>
     <string name="postCallDialog_voicemail">Thư thoại</string>
-    <string name="postCallDialog_justFinished">vừa xong</string>
-    <string name="postCallDialog_minutesAgo">%1$d phút trước</string>
-    <string name="postCallDialog_hoursAgo">%1$d giờ trước</string>
+    <string name="postCallDialog_justFinished">%1$d giây</string>
+    <string name="postCallDialog_minutesAgo">%1$d phút</string>
+    <string name="postCallDialog_hoursAgo">%1$d giờ</string>
     <string name="postCallDialog_daysAgo">%1$d ngày trước</string>
     <string name="postCallDialog_unblock">Bỏ chặn</string>
     <string name="postCallDialog_block">Chặn</string>
@@ -911,4 +911,26 @@
     <string name="draggableContactItem_contextMenu_call">Gọi</string>
     <string name="draggableContactItem_contextMenu_remove">Loại bỏ</string>
     <!-- End Draggable Contact Item-->
+
+    <!-- Begin Call End Actions Bar-->
+    <string name="callEndActionsBar_call">Gọi điện</string>
+    <string name="callEndActionsBar_message">Nhắn tin</string>
+    <string name="callEndActionsBar_saveNumber">Lưu số</string>
+    <string name="callEndActionsBar_blockNumber">Chặn số</string>
+    <string name="callEndActionsBar_unblockNumber">Bỏ chặn</string>
+    <!-- End Call End Actions Bar-->
+
+    <!-- Begin Incoming Call Complete Card-->
+    <string name="incomingCallCard_callType_description">Gọi</string>
+    <string name="incomingCallCard_duration">%1$s phút</string>
+    <string name="incomingCallCard_carrier_default">Nhà mạng</string>
+    <string name="incomingCallCard_country_default">Quốc gia</string>
+    <string name="incomingCallCard_close_description">Đóng</string>
+    <string name="incomingCallCard_call">Gọi điện</string>
+    <string name="incomingCallCard_message">Nhắn tin</string>
+    <string name="incomingCallCard_saveNumber">Lưu số</string>
+    <string name="incomingCallCard_blockNumber">Chặn số</string>
+    <string name="incomingCallCard_viewProfile_description">Xem hồ sơ</string>
+    <string name="incomingCallCard_viewProfile">Xem hồ sơ</string>
+    <!-- End Incoming Call Complete Card-->
 </resources>

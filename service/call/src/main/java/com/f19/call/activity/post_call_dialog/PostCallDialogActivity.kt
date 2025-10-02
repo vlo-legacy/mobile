@@ -41,6 +41,7 @@ import android.view.animation.TranslateAnimation
 import com.f19.call.helpers.CallUtils
 import com.f19.model.SIMInfo
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -59,6 +60,7 @@ import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.local.repository.UserSettingLocalRepository
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.firstOrNull
+import java.util.Locale
 
 @AndroidEntryPoint
 class PostCallDialogActivity : AppCompatActivity() {
@@ -126,6 +128,13 @@ class PostCallDialogActivity : AppCompatActivity() {
             updateCallTimeText()
             handler.postDelayed(this, 60000) // Cập nhật mỗi phút
         }
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        val lang = newBase.baseConfig.userSetLanguage
+        val config = Configuration(newBase.resources.configuration)
+        config.setLocale(Locale(lang))
+        super.attachBaseContext(newBase.createConfigurationContext(config))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -406,7 +415,10 @@ class PostCallDialogActivity : AppCompatActivity() {
         val timeDiff = currentTime - callEndTime
         
         val timeText = when {
-            timeDiff < 60000 -> getString(L10nR.string.postCallDialog_justFinished) // Dưới 1 phút
+            timeDiff < 60000 -> {
+                val seconds = (timeDiff / 1000).toInt()
+                getString(L10nR.string.postCallDialog_justFinished,seconds) // Dưới 1 phút
+            }
             timeDiff < 3600000 -> {
                 val minutes = (timeDiff / 60000).toInt()
                 getString(L10nR.string.postCallDialog_minutesAgo, minutes)
