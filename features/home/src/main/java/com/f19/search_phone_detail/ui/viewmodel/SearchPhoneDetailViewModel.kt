@@ -13,7 +13,7 @@ import com.f19.call.extensions.openOnGoogleSearch
 import com.f19.call.extensions.shareNativeModel
 import com.f19.call.helpers.CallUtils
 import com.f19.call.model.Events
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetProfileByUserIdUseCase
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
@@ -295,7 +295,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
                 removeFavoriteContactUseCase.execute(phone.toString()).onSuccess { response ->
 
 
-                    favoriteContactLocalRepository.removeFavoriteContactByPhone(formatPhoneToE164(phone))
+                    favoriteContactLocalRepository.removeFavoriteContactByPhone(context.formatPhoneToE164(phone))
 
                     _uiState.update {
                         it.copy(
@@ -338,7 +338,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
                     val favorite = ContactLocal(
                         id = response.data.id,
                         name = response.data.name,
-                        phoneNumbers = formatPhoneToE164(response.data.phone),
+                        phoneNumbers = context.formatPhoneToE164(response.data.phone),
                         photoUri = null,
                         starred = 1,
 //                        lookupKey = null,
@@ -407,7 +407,7 @@ class SearchPhoneDetailViewModel @Inject constructor(
 
             try {
                 val request = CreateBlockContactRequest(
-                    primaryPhone = formatPhoneToE164(phone),
+                    primaryPhone = context.formatPhoneToE164(phone),
                     fileAs = name
                 )
 

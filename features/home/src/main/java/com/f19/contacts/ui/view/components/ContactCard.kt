@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -44,14 +45,26 @@ fun ContactCard(contact: Contact, onDetail: () -> Unit,isInVlo :Boolean) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             if (contact.photoUri.isNotEmpty()) {
-                AsyncImage(
-                    model = contact.photoUri,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(CircleShape)
-                )
+                Box{
+                    AsyncImage(
+                        model = contact.photoUri,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(48.dp)
+                            .clip(CircleShape)
+                    )
+                    if (isInVlo) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_logo_small), // ảnh bạn up lên
+                            contentDescription = "Verified",
+                            modifier = Modifier
+                                .size(20.dp)
+                                .align(Alignment.BottomEnd)
+                                .offset(y = 6.dp, x = 3.dp)
+                        )
+                    }
+                }
             }else{
                 Box{
                     Box(
@@ -63,12 +76,7 @@ fun ContactCard(contact: Contact, onDetail: () -> Unit,isInVlo :Boolean) {
                     ) {
                         Text(
                             text = contact.name.firstOrNull()?.uppercase() ?: "#",
-                            style = TextStyle(
-                                fontSize = 20.sp,
-                                fontFamily = fzPoppins,
-                                fontWeight = FontWeight(600),
-                                color = Color(0xFF666666)
-                            )
+                            style = MaterialTheme.typography.titleMedium
                         )
                     }
                     if (isInVlo) {

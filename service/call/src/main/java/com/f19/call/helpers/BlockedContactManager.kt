@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Log
 import com.f19.call.extensions.blockByCountryDB
 import com.f19.call.extensions.blockBySerialDB
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
@@ -28,7 +28,7 @@ class BlockedContactManager(
 ) {
     suspend fun isPhoneInBlock(phone: String): Boolean{
         // Chuẩn hóa số điện thoại trước khi kiểm tra để khớp với format trong database
-        val standardizedPhone = formatPhoneToE164(phone)
+        val standardizedPhone = context.formatPhoneToE164(phone)
         return getBlockedContactsUseCase.isPhoneBlocked(standardizedPhone)
     }
     /**
@@ -205,7 +205,7 @@ class BlockedContactManager(
                 onLoading()
 
                 // Chuẩn hóa số điện thoại trước khi xóa để khớp với format trong database
-                val standardizedPhone =  formatPhoneToE164(phone)
+                val standardizedPhone =  context.formatPhoneToE164(phone)
                 Log.d("BlockedContactManager", "Removing blocked contact with standardized phone: $standardizedPhone (original: $phone)")
 
                 getBlockedContactsUseCase.removeBlockedContact(standardizedPhone).onSuccess { response ->

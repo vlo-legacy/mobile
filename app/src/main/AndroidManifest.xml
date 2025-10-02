@@ -65,6 +65,7 @@
             android:exported="true"
             android:configChanges="locale|layoutDirection|screenSize|smallestScreenSize|screenLayout|orientation|uiMode"
             android:theme="@style/Theme.TrueCaller"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -131,6 +132,7 @@
             android:exported="true"
             android:launchMode="singleTop"
             android:parentActivityName="com.f19.truecaller.MainActivity"
+            android:screenOrientation="portrait"
             android:allowTaskReparenting="true">
             <intent-filter android:priority="1000">
                 <action android:name="com.f19.action.VIEW_PROFILE" />
@@ -188,6 +190,7 @@
             android:name="com.f19.call.activity.dialer.DialerActivity"
             android:configChanges="orientation"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:label="Dialer">
 
             <intent-filter>
@@ -207,6 +210,7 @@
         <activity
             android:name="com.f19.notification.DialogActivity"
             android:theme="@style/Theme.AppCompat.Dialog.Alert"
+            android:screenOrientation="portrait"
             android:exported="true"/>
         <activity
             android:name="com.f19.call.activity.post_call_dialog.PostCallDialogActivity"
@@ -214,6 +218,7 @@
             android:taskAffinity="com.f19.postcall"
             android:launchMode="singleTask"
             android:excludeFromRecents="true"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.AppCompat.Dialog.Alert" />
         <activity
             android:name="com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity"
@@ -221,6 +226,7 @@
             android:taskAffinity="com.f19.spamcall"
             android:launchMode="singleTask"
             android:excludeFromRecents="true"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.AppCompat.Dialog.Alert" />
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

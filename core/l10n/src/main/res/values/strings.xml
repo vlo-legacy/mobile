@@ -984,4 +984,21 @@
     <string name="incomingCallCard_viewProfile_description">View profile</string>
     <string name="incomingCallCard_viewProfile">View profile</string>
     <!-- End Incoming Call Complete Card-->
+
+    <!-- Begin Incoming Call Spam Complete Card-->
+    <string name="incomingCallSpamCard_avatarGroup_description">Avatar group</string>
+    <string name="incomingCallSpamCard_callType_description">Call</string>
+    <string name="incomingCallSpamCard_duration">%1$s minutes</string>
+    <string name="incomingCallSpamCard_spamType_default">Scam</string>
+    <string name="incomingCallSpamCard_country_default">Country</string>
+    <string name="incomingCallSpamCard_close_description">Close</string>
+    <string name="incomingCallSpamCard_call">Call</string>
+    <string name="incomingCallSpamCard_message">Message</string>
+    <string name="incomingCallSpamCard_saveNumber">Save</string>
+    <string name="incomingCallSpamCard_blockNumber">Block</string>
+    <string name="incomingCallSpamCard_warning_description">Warning</string>
+    <string name="incomingCallSpamCard_warningText">Warning: Potential risk call</string>
+    <string name="incomingCallSpamCard_viewProfile_description">View profile</string>
+    <string name="incomingCallSpamCard_viewProfile">View profile</string>
+    <!-- End Incoming Call Spam Complete Card-->
 </resources>

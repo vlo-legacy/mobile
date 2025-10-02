@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.getContactInfo
 import com.f19.call.helpers.CallLogManager
 import com.f19.call.model.Events
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.delete_contact.ui.event.EditContactScreenEvent
 import com.f19.delete_contact.ui.state.EditContactScreenState
 import com.f19.domain.repository.ContactRepository
@@ -220,7 +220,7 @@ class EditContactScreenViewModel @Inject constructor(
                 val contactData = com.f19.domain.repository.ContactData(
                     firstName = currentState.firstName.trim(),
                     lastName = currentState.lastName.trim(),
-                    phoneNumber = formatPhoneToE164(currentState.phoneNumber,currentState.selectedCountryData.regionCode),
+                    phoneNumber = context.formatPhoneToE164(currentState.phoneNumber,currentState.selectedCountryData.regionCode),
                     profileImageUri = currentState.profileImageUri
                 )
                 

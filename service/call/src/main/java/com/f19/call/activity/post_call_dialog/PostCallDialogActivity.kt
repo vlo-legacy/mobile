@@ -51,10 +51,10 @@ import android.widget.LinearLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import com.f19.call.extensions.baseConfig
+import com.f19.call.extensions.getSimLabelForLastCall
 import com.f19.call.extensions.hasReadSmsPermission
 import com.f19.call.extensions.showToast
-import com.f19.call.helpers.SimCardInfo
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.local.repository.UserSettingLocalRepository
@@ -242,6 +242,10 @@ class PostCallDialogActivity : AppCompatActivity() {
         
         binding.tvCountry.text = countryName ?:""
         binding.tvPhoneNumber.text = "${callEndDetail?.phoneNumber?:""}"
+        
+        // Lấy và hiển thị thông tin SIM từ cuộc gọi gần nhất
+        val simLabel = getSimLabelForLastCall()
+        binding.textViewSim.text = simLabel
         binding.btnClose.setOnClickListener {
             finish()
         }

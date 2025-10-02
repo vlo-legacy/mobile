@@ -15,13 +15,9 @@ import com.f19.call.extensions.getSimInfo
 import com.f19.call.extensions.hasPermission
 import com.f19.call.extensions.hasPhonePermissions
 import com.f19.call.extensions.isPhoneInContacts
-import com.f19.call.extensions.toStandardPhoneNumber
-import com.f19.call.csv.CSVImportScheduler
-import com.f19.call.csv.isCSVImportTriggered
-import com.f19.call.csv.triggerCSVImportIfNeeded
 import com.f19.call.helpers.PERMISSION_READ_SMS
 import com.f19.call.model.RecentCall
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
@@ -91,6 +87,7 @@ class PhoneScreenViewModel @Inject constructor(
 
     // Profile Helper để quản lý API calls với database integration
     private val profileHelper = PhoneScreenProfileHelper(
+        context,
         coroutineScope = viewModelScope,
         profileRepository = profileLocalRepository,
         getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase,
@@ -776,7 +773,7 @@ class PhoneScreenViewModel @Inject constructor(
                     when (callLogItem) {
                         is RecentCall -> {
                             val profile =
-                                profileMap[callLogItem.phoneNumber.toStandardPhoneNumber()]
+                                profileMap[context.formatPhoneToE164(callLogItem.phoneNumber)]
                             if (profile != null) {
                                     mergedCount++
                                 val isInContacts =

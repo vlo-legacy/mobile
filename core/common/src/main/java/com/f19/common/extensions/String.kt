@@ -16,12 +16,12 @@ fun String.getFirstCharacterCapitalized(): String {
     }
 }
 
-fun String.toNationalPhoneNumber(): String {
-    if (this.isBlank()) {
-        return this
-    }
-
-    val country = Locale.getDefault().country
-    val localPhoneNumber = PhoneUtil.formatPhoneToLocal(this, country) ?: this
-    return localPhoneNumber.normalizePhoneNumber()
-}
+//fun String.toNationalPhoneNumber(): String {
+//    if (this.isBlank()) {
+//        return this
+//    }
+//
+//    val country = Locale.getDefault().country
+//    val localPhoneNumber = PhoneUtil.formatPhoneToLocal(this, country) ?: this
+//    return localPhoneNumber.normalizePhoneNumber()
+//}

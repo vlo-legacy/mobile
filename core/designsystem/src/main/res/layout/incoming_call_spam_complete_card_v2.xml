@@ -34,7 +34,7 @@
                 android:paddingTop="26dp">
 
                 <FrameLayout
-                    android:contentDescription="group_ava"
+                    android:contentDescription="@string/incomingCallSpamCard_avatarGroup_description"
                     android:layout_width="64dp"
                     android:layout_height="64dp"
                     android:background="@drawable/bg_circle_alert"
@@ -95,7 +95,7 @@
                         android:id="@+id/callType"
                         android:layout_width="13dp"
                         android:layout_height="13dp"
-                        android:contentDescription="Gọi"
+                        android:contentDescription="@string/incomingCallSpamCard_callType_description"
                         android:src="@drawable/ic_in_coming_call"
                         app:tint="#80FFFFFF"
                         app:tintMode="src_in"/>
@@ -106,7 +106,7 @@
                         android:id="@+id/tvCallInfo"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="1 phút"
+                        android:text="@string/incomingCallSpamCard_duration"
                         android:maxLines="1"
                         android:textColor="#80FFFFFF"
                         android:textSize="14sp" />
@@ -128,7 +128,7 @@
                         android:drawablePadding="6dp"
                         android:gravity="center"
                         android:paddingHorizontal="8dp"
-                        android:text="Lừa đảo"
+                        android:text="@string/incomingCallSpamCard_spamType_default"
                         android:textColor="@android:color/white"
                         android:textSize="10sp"
                         android:textStyle="bold" />
@@ -144,7 +144,7 @@
                         android:background="@drawable/bg_chip"
                         android:gravity="center"
                         android:paddingHorizontal="8dp"
-                        android:text="Việt Nam"
+                        android:text="@string/incomingCallSpamCard_country_default"
                         android:textColor="@android:color/white"
                         android:textSize="10sp"
                         android:textStyle="bold" />
@@ -160,7 +160,7 @@
                 android:layout_alignParentEnd="true"
                 android:alpha="0.8"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Đóng"
+                android:contentDescription="@string/incomingCallSpamCard_close_description"
                 android:src="@drawable/icon_close" />
         </RelativeLayout>
         <LinearLayout
@@ -203,11 +203,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Gọi điện"
+                        android:text="@string/incomingCallSpamCard_call"
                         android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <!-- Nút tin nhắn -->
@@ -229,11 +229,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Nhắn tin"
+                        android:text="@string/incomingCallSpamCard_message"
                         android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <!-- Nút lưu -->
@@ -255,11 +255,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Lưu số"
+                        android:text="@string/incomingCallSpamCard_saveNumber"
                         android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <!-- Nút chặn -->
@@ -282,11 +282,11 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="Chặn số"
+                        android:text="@string/incomingCallSpamCard_blockNumber"
                         android:textFontWeight="400"
                         android:textAlignment="center"
                         android:textColor="#000000"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
             <Space
@@ -305,14 +305,14 @@
                 <androidx.appcompat.widget.AppCompatImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:contentDescription="view_profile"
+                    android:contentDescription="@string/incomingCallSpamCard_warning_description"
                     android:src="@drawable/ic_caution"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="Cảnh báo cuộc gọi tiềm ẩn rủi ro"
+                    android:text="@string/incomingCallSpamCard_warningText"
                     android:textColor="#D50010"
                     android:textSize="12sp"
                     android:textFontWeight="400"
@@ -335,7 +335,7 @@
                 <androidx.appcompat.widget.AppCompatImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:contentDescription="view_profile"
+                    android:contentDescription="@string/incomingCallSpamCard_viewProfile_description"
                     android:src="@drawable/ic_view_profile"
                     app:tint="#333333"/>
 
@@ -343,7 +343,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:text="Xem hồ sơ"
+                    android:text="@string/incomingCallSpamCard_viewProfile"
                     android:textColor="#333333"
                     android:textSize="14sp"
                     android:textFontWeight="500"

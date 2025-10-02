@@ -71,10 +71,10 @@ class DailyUpdateManager @Inject constructor(
                 }
                 
                 // Nếu có lastUpdateDate (không phải lần đầu), clear tất cả tiến trình import
-//                if (lastUpdateDate?.isNotEmpty()==true) {
-//                    Log.d(TAG, "New day detected ($today), clearing all import progress...")
-//                    clearAllImportProgress()
-//                }
+                if (lastUpdateDate?.isNotEmpty()==true) {
+                    Log.d(TAG, "New day detected ($today), clearing all import progress...")
+                    clearAllImportProgress()
+                }
 
                 var totalUpdatedRecords = 0L
                 val protectionLevels = listOf(ProtectionLevel.OFF, ProtectionLevel.BASIC, ProtectionLevel.MAXIMUM)
@@ -213,47 +213,6 @@ class DailyUpdateManager @Inject constructor(
                 
                 val startPage = maxOf(batchStartPage, startPageFromProgress)
                 val endPage = batchEndPage
-
-//                val result = getSpamListUseCase.execute(
-//                    version = importedVersion,
-//                    appVersion = context.getAppVersion(),
-//                    protectionLevel = protectionLevel,
-//                    page = 1,
-//                    size = PAGE_SIZE
-//                )
-//
-//                result.onSuccess { response ->
-//                    if (response.data.isNotEmpty()) {
-//                        try {
-//                            val decryptedJson = DHKeyExchangeUtils.decryptWithUserKey(
-//                                response.data[0].encryptedData, aesKey
-//                            )
-//                            val importedCount = parseAndSaveSpamList(context, decryptedJson,protectionLevel)
-//                            totalImportedRecords += importedCount
-//
-//                        } catch (decryptException: Exception) {
-//
-//                            // Thử tạo lại key và retry
-//                            if (decryptException is BadPaddingException) {
-//                                try {
-//                                    val newAesKey = generateNewAESKey(context)
-//                                    val retryDecryptedJson = DHKeyExchangeUtils.decryptWithUserKey(
-//                                        response.data[0].encryptedData, newAesKey
-//                                    )
-//                                    val importedCount = parseAndSaveSpamList(context, retryDecryptedJson,protectionLevel)
-//                                    totalImportedRecords += importedCount
-//
-//                                } catch (retryException: Exception) {
-//                                }
-//                            }
-//                        }
-//                    } else {
-//                    }
-//                    delay(50) // Rate limiting
-//                }.onError { exception ->
-//                }
-
-
 
                 //source chính
                 for (page in startPage until endPage) {
@@ -485,7 +444,6 @@ class DailyUpdateManager @Inject constructor(
                     throw IllegalArgumentException("Invalid spam string format")
                 }
 
-                // Parse string format: phone|name|spamType|countryCode|score;phone|name|spamType|countryCode|score;...
                 val blockContactList = parseSpamStringToList(decrypted)
 
                 if (blockContactList.isEmpty()) {
@@ -576,8 +534,9 @@ class DailyUpdateManager @Inject constructor(
                     val phone = fields[0].trim()
                     val name = fields[1].trim()
                     val spamType = fields[2].trim().toIntOrNull() ?: 0
-                    val countryCode = fields[3].trim()
-                    val score = fields[4].trim().toDoubleOrNull() ?: 0.0
+                    val type = fields[3].trim().toIntOrNull() ?: 0
+                    val countryCode = fields[4].trim()
+                    val score = fields[5].trim().toDoubleOrNull() ?: 0.0
 
                     val finalName = if (name == "null") null else name
 
@@ -588,7 +547,7 @@ class DailyUpdateManager @Inject constructor(
                             spamType = spamType.toString(),
                             countryCode = countryCode,
                             score = score,
-                            type = "",
+                            type = type.toString(),
                             userId = null,
                             avatar = ""
                         )

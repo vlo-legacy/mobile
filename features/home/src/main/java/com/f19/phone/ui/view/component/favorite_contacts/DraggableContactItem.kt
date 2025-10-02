@@ -1,5 +1,6 @@
 package com.f19.phone.ui.view.component.favorite_contacts
 
+import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -47,8 +48,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.DpOffset
-import com.f19.common.extensions.toNationalPhoneNumber
+import com.f19.common.utils.formatPhoneToE164
+import com.f19.model.response.SendOtpResponse
+//import com.f19.common.extensions.toNationalPhoneNumber
 import kotlin.math.abs
 
 // Bảng màu chủ đạo xanh lá cây và trắng với các tông màu đẹp
@@ -96,8 +100,8 @@ private fun getAvatarColor(name: String): Color {
 /**
  * Lấy chữ cái đầu tiên của tên
  */
-private fun getInitial(itemData: ItemData): String {
-    if (itemData.title.isEmpty()) return itemData.phoneNum.toNationalPhoneNumber().first().toString()
+private fun getInitial(itemData: ItemData,context: Context): String {
+    if (itemData.title.isEmpty()) return context.formatPhoneToE164(itemData.phoneNum).first().toString()
     return itemData.title.first().uppercaseChar().toString()
 }
 
@@ -116,6 +120,7 @@ fun DraggableContactItem(
     var showContextMenu by remember { mutableStateOf(false) }
     var itemPosition by remember { mutableStateOf(0f to 0f) }
     var itemHeight by remember { mutableStateOf(0f) }
+    val context = LocalContext.current
 
     Box {
         Column (
@@ -143,7 +148,7 @@ fun DraggableContactItem(
             ) {
                 if(item.photoUri.isEmpty() && item.title.isNotEmpty()){
                     val backgroundColor = remember(item.title) { getAvatarColor(item.title) }
-                    val initial = remember(item) { getInitial(item) }
+                    val initial = remember(item) { getInitial(item,context) }
 
                     Box(
                         modifier = Modifier

@@ -497,12 +497,11 @@ private fun ContactPhoto(photoUri: String) {
         model = photoUri,
         contentDescription = stringResource(com.f19.l10n.R.string.callScreen_contentDescription_contactPhoto),
         contentScale = ContentScale.Crop,
-        placeholder = painterResource(R.drawable.user_default),
-        error = painterResource(R.drawable.user_default),
+        placeholder = painterResource(R.drawable.avatar_placeholder),
+        error = painterResource(R.drawable.avatar_placeholder),
         modifier = Modifier
             .fillMaxSize()
             .clip(CircleShape),
-        colorFilter = ColorFilter.tint(Color.White)
     )
 }
 

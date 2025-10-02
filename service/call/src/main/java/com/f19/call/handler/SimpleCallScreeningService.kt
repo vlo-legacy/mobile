@@ -20,11 +20,10 @@ import com.f19.call.extensions.normalizePhoneNumber
 import com.f19.call.extensions.userSettingVlo
 import com.f19.call.helpers.SpamHelperProvider
 import com.f19.call.helpers.TTSHelper
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.model.BlockContact
 import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
 import com.f19.call.activity.spam_call_dialog.SpamCallDialogActivity
-import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.isUssdOrMmiCall
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking

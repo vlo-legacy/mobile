@@ -28,7 +28,7 @@ import com.f19.call.helpers.getCallContact
 import com.f19.call.model.AudioRoute
 import com.f19.common.constants.Destination
 import com.f19.common.utils.PhoneUtil
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
@@ -195,7 +195,7 @@ class CallViewModel @Inject constructor(
                 return@getCallContact
             }
             val callContact = contact
-            val standardizedNumber = formatPhoneToE164(contact.number)
+            val standardizedNumber = context.formatPhoneToE164(contact.number)
 
             val spamResult = SpamHelper(context, searchPhoneUseCase).checkSpamSync(
                 standardizedNumber,
@@ -214,9 +214,8 @@ class CallViewModel @Inject constructor(
                     isInContacts=isInContacts,
                 )
             }
+            checkBlock(_state.value.contact?.number ?: "")
         }
-
-        checkBlock(_state.value.contact?.number ?: "")
     }
 
     private fun checkBlock(number:String){
@@ -397,12 +396,9 @@ class CallViewModel @Inject constructor(
         email: String? = null,
         note: String? = null,
     ) {
-        context.showToast(
-            message = "Vui lòng đăng nhập để sử dụng tính năng"
-        )
         if(_state.value.isLogin){
             blockedContactManager.createBlockedContactFromPhone(
-                phone = formatPhoneToE164(phone),
+                phone = context.formatPhoneToE164(phone),
                 name = name.toString(),
                 coroutineScope = viewModelScope,
                 onLoading = {
@@ -439,13 +435,13 @@ class CallViewModel @Inject constructor(
             
             if (_state.value.isLogin) {
                 if(context.hasReadSmsPermission()){
-                    // Thay vì tạo deeplink intent, sử dụng MainActivity với extra data
-                    val mainActivityIntent = Intent(context, Class.forName("com.f19.truecaller.MainActivity")).apply {
-                        action = "com.f19.action.NAVIGATE_TO_MESSAGE"
-                        putExtra("phone_number", phoneNumber)
-                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+
+                    val deepLinkUri = "vlo_app://${Destination.HomeContainer.path}/${phoneNumber}"
+                    val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
+                        setPackage(context.packageName)
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK
                     }
-                    context.startActivity(mainActivityIntent)
+                    context.startActivity(messageIntent)
                 }
                 else{
                     context.startActivity(smsIntent)

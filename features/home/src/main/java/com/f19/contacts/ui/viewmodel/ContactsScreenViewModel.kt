@@ -13,6 +13,7 @@ import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
 import com.f19.call.model.RecentCall
 import com.f19.call.model.contacts.Contact
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.contacts.ui.state.ContactsScreenState
 import com.f19.contacts.ui.state.Seg
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
@@ -274,8 +275,8 @@ class ContactsScreenViewModel @Inject constructor(
                 
                 for (contact in contacts) {
                     val phoneNumber = contact.phoneNumbers.firstOrNull()?.value ?: continue
-                    val hasProfile = profileLocalRepository.getProfileByPhoneNumber(phoneNumber) != null
-                    profileMap[phoneNumber] = hasProfile
+                    val hasProfile = profileLocalRepository.getProfileByPhoneNumber(context.formatPhoneToE164(phoneNumber))?.userId?.isNotEmpty() == true
+                    profileMap[phoneNumber.replace(" ", "")] = hasProfile
                 }
                 
                 _contactProfileMap.update { profileMap }
@@ -289,7 +290,7 @@ class ContactsScreenViewModel @Inject constructor(
      * Kiểm tra profile cho một contact cụ thể
      */
     fun checkProfileForContact(phoneNumber: String): Boolean {
-        return _contactProfileMap.value[phoneNumber] ?: false
+        return _contactProfileMap.value[phoneNumber.replace(" ", "")] ?: false
     }
 
     /**

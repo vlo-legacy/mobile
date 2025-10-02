@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.state.CheckPhoneScreenState
 import com.f19.common.utils.PhoneUtil
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.user.impl.CheckPhoneUseCase
 import com.f19.domain.usecase.user.impl.CreateLoginFlowUseCase
 import com.f19.domain.usecase.user.impl.CreateRegistrationFlowUseCase
@@ -200,7 +200,7 @@ class CheckPhoneViewModel @Inject constructor(
                 viewModelScope.launch {
                     _uiState.update { it.copy(isLoading = true) }
 
-                    val identifier = formatPhoneToE164(phone, state.value.selectedCountryData.regionCode)
+                    val identifier = context.formatPhoneToE164(phone, state.value.selectedCountryData.regionCode)
                     val checkPhoneRequest = CheckPhoneRequest(identifier)
                     checkPhoneUseCase.execute(checkPhoneRequest).onSuccess { resp ->
                         val existsValue = resp.data.exists
@@ -320,7 +320,7 @@ class CheckPhoneViewModel @Inject constructor(
                 viewModelScope.launch {
                     _uiState.update { it.copy(isLoading = true) }
 
-                    val identifier = formatPhoneToE164(phone, state.value.selectedCountryData.regionCode)
+                    val identifier = context.formatPhoneToE164(phone, state.value.selectedCountryData.regionCode)
                     val updateRegistrationFlowRequest = UpdateRegistrationFlowRequest(
                         csrf_token = "",
                         method = "code",
@@ -368,7 +368,7 @@ class CheckPhoneViewModel @Inject constructor(
                 viewModelScope.launch {
                     _uiState.update { it.copy(isLoading = true) }
 
-                    val identifier = formatPhoneToE164(phone, state.value.selectedCountryData.regionCode)
+                    val identifier = context.formatPhoneToE164(phone, state.value.selectedCountryData.regionCode)
                     val submitLoginRequest = SubmitLoginRequest(
                         csrf_token = "",
                         method = "code",

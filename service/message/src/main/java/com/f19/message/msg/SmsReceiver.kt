@@ -82,7 +82,7 @@ class SmsReceiver : BroadcastReceiver() {
                 android.util.Log.d("SmsReceiver", "Inserted SMS with messageId=$messageId")
 
                 // Kiểm tra số có phải spam không (với API support)
-                val isSpam = SpamHelperProvider.createWithApi(context).checkSpamSync(address.toStandardPhoneNumber(),address).isBlocked
+                val isSpam = SpamHelperProvider.createWithApi(context).checkSpamSync(formatPhoneToE164(address),address).isBlocked
                 
                 // Kiểm tra số có bị chặn không (sử dụng coroutine để gọi suspend function)
                 val isBlocked = kotlinx.coroutines.runBlocking {

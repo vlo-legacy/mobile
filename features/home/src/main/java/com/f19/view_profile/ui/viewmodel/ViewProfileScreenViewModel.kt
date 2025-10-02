@@ -18,15 +18,14 @@ import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.openOnGoogleSearch
 import com.f19.call.extensions.shareNativeModel
-import com.f19.call.extensions.toStandardPhoneNumber
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.FavoriteContactManager
 import com.f19.call.helpers.ViewProfileManager
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
-import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
 import com.f19.domain.usecase.call.impl.GetNotSpamFeedbackUseCase
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
@@ -114,8 +113,8 @@ class ViewProfileScreenViewModel @Inject constructor(
             if (hasCallLogPermission()) {
                 getCallHistory(phone)
             }
-            getReportCount(phone.toStandardPhoneNumber())
-            checkMyPhoneReportStatus(phone.toStandardPhoneNumber())
+            getReportCount(context.formatPhoneToE164(phone))
+            checkMyPhoneReportStatus(context.formatPhoneToE164(phone))
         } else {
             _uiState.update { it.copy(error = "Phone number is required") }
         }
@@ -164,7 +163,7 @@ class ViewProfileScreenViewModel @Inject constructor(
                             dataViewProfile = response,
                         )
                     }
-                    checkMyPhoneReportStatus(phone.toStandardPhoneNumber())
+                    checkMyPhoneReportStatus(context.formatPhoneToE164(phone))
                 }
 
                 override fun onError(error: String) {

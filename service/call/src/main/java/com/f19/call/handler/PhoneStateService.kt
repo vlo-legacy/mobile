@@ -13,7 +13,7 @@ import com.f19.call.extensions.getSimLabelForLastIncomingCall
 import com.f19.call.extensions.isDefaultDialer
 import com.f19.call.helpers.SpamHelper
 import com.f19.call.model.CallEndDetail
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 
 class PhoneStateService : Service() {
 

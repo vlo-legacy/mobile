@@ -2,10 +2,7 @@ package com.f19.call.helpers
 
 import android.content.Context
 import android.util.Log
-import com.f19.call.extensions.toStandardPhoneNumber
-import com.f19.call.extensions.profileDB
-import com.f19.call.extensions.toStandardPhoneNumberWithPlus
-import com.f19.domain.usecase.call.impl.GetGivenNameUseCase
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetNotSpamFeedbackUseCase
 import com.f19.domain.usecase.call.impl.ViewProfileUseCase
 import com.f19.domain.usecase.contact.impl.GetMyPhoneReportUseCase
@@ -44,7 +41,8 @@ class ViewProfileManager (
         coroutineScope.launch {
             try {
                 // Chuẩn hóa số điện thoại để tìm kiếm nhất quán
-                val standardPhone = phone.toStandardPhoneNumber()
+//                val standardPhone = phone.toStandardPhoneNumber()
+                val standardPhone = context.formatPhoneToE164(phone)
 
                 // Kiểm tra xem có data trong cache không
                 val cachedProfile = profileLocalRepository.getProfileByPhoneNumber(standardPhone)
@@ -68,14 +66,15 @@ class ViewProfileManager (
                 }
 
                 // Gọi API để lấy data mới
-                viewProfileUseCase(phone.toStandardPhoneNumberWithPlus(), cachedProfile?.userId!=null)
+                viewProfileUseCase(context.formatPhoneToE164(phone), cachedProfile?.userId!=null)
                     .onSuccess { response ->
                         if(response.name.isNotEmpty()){
                             // Lưu vào cache với số đã chuẩn hóa
                             val cacheEntity = response.toProfileEntity(standardPhone)
                             profileLocalRepository.insertProfile(cacheEntity)
                             val cacheApiSearchEntity = ApiPhoneCacheEntity(
-                                number = response.phoneNumber.toStandardPhoneNumber(),
+//                                number = response.phoneNumber.toStandardPhoneNumber(),
+                                number = context.formatPhoneToE164(response.phoneNumber),
                                 classification = response.classification,
                                 name = response.name?:"",
                                 phone_id = response.id?:"",
@@ -128,16 +127,18 @@ class ViewProfileManager (
         callback: ViewProfileCallback
     ){
         coroutineScope.launch {
-            val standardPhone = phone.toStandardPhoneNumber()
+//            val standardPhone = phone.toStandardPhoneNumber()
+            val standardPhone = context.formatPhoneToE164(phone)
             val cachedProfile = profileLocalRepository.getProfileByPhoneNumber(standardPhone)
-            viewProfileUseCase(phone.toStandardPhoneNumberWithPlus(), cachedProfile?.userId!=null)
+            viewProfileUseCase(context.formatPhoneToE164(phone), cachedProfile?.userId!=null)
                 .onSuccess { response ->
                     if(response.name.isNotEmpty()){
                         // Lưu vào cache với số đã chuẩn hóa
                         val cacheEntity = response.toProfileEntity(standardPhone)
                         profileLocalRepository.insertProfile(cacheEntity)
                         val cacheApiSearchEntity = ApiPhoneCacheEntity(
-                            number = response.phoneNumber.toStandardPhoneNumber(),
+//                            number = response.phoneNumber.toStandardPhoneNumber(),
+                            number = context.formatPhoneToE164(response.phoneNumber),
                             classification = response.classification,
                             name = response.name?:"",
                             phone_id = response.id?:"",
@@ -218,7 +219,8 @@ class ViewProfileManager (
      */
     suspend fun updateProfileName(phoneNumber: String, givenName: String) {
         try {
-            val standardPhone = phoneNumber.toStandardPhoneNumber()
+//            val standardPhone = phoneNumber.toStandardPhoneNumber()
+            val standardPhone = context.formatPhoneToE164(phoneNumber)
             val cachedProfile = profileLocalRepository.getProfileByPhoneNumber(standardPhone)
 
             if (cachedProfile != null) {
@@ -265,7 +267,8 @@ class ViewProfileManager (
                         Log.d("ViewProfileManager", "My phone report check for phone: $phone = $hasReported")
 
                         // Update cache with the result
-                        val standardPhone = phone.toStandardPhoneNumber()
+//                        val standardPhone = phone.toStandardPhoneNumber()
+                        val standardPhone = context.formatPhoneToE164(phone)
                         profileLocalRepository.updateUserHaveReported(standardPhone, hasReported)
                         Log.d("ViewProfileManager", "Updated cache with userHaveReported for phone: $standardPhone = $hasReported")
 
@@ -287,7 +290,8 @@ class ViewProfileManager (
      */
     suspend fun getUserHaveReportedFromCache(phone: String): Boolean? {
         return try {
-            val standardPhone = phone.toStandardPhoneNumber()
+//            val standardPhone = phone.toStandardPhoneNumber()
+            val standardPhone = context.formatPhoneToE164(phone)
             val cachedProfile = profileLocalRepository.getProfileByPhoneNumber(standardPhone)
             val userHaveReported = cachedProfile?.userHaveReported
             Log.d("ViewProfileManager", "Retrieved userHaveReported from cache for phone: $standardPhone = $userHaveReported")
@@ -303,7 +307,8 @@ class ViewProfileManager (
         coroutineScope: CoroutineScope,
         callback: (Boolean?) -> Unit = {}
     ){
-        val standardPhone = phone.toStandardPhoneNumber()
+//        val standardPhone = phone.toStandardPhoneNumber()
+        val standardPhone = context.formatPhoneToE164(phone)
         coroutineScope.launch {
             getMyPhoneReportUseCase.execute(phone)
                 .onSuccess { response ->
@@ -335,8 +340,8 @@ class ViewProfileManager (
     ) {
         coroutineScope.launch {
             try {
-                val standardPhone = phone.toStandardPhoneNumber()
-
+//                val standardPhone = phone.toStandardPhoneNumber()
+                val standardPhone = context.formatPhoneToE164(phone)
                 // Check if profile exists in cache
                 val cachedProfile = profileLocalRepository.getProfileByPhoneNumber(standardPhone)
                 if (cachedProfile == null) {

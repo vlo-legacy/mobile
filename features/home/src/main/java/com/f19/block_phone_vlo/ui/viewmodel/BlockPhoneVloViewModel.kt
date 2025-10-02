@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.block_phone_vlo.ui.event.BlockPhoneVloEvent
 import com.f19.block_phone_vlo.ui.state.BlockPhoneVloState
 import com.f19.call.helpers.BlockedContactManager
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
@@ -224,7 +224,7 @@ class BlockPhoneVloViewModel @Inject constructor(
     private fun addBlockedContact() {
         val phoneNumber = _uiState.value.phoneNumber
         blockedContactManager.createBlockedContactFromPhone(
-            phone = formatPhoneToE164(_uiState.value.phoneNumber,_uiState.value.selectedCountryData.regionCode),
+            phone = context.formatPhoneToE164(_uiState.value.phoneNumber,_uiState.value.selectedCountryData.regionCode),
             name = if (_uiState.value.contactName.isEmpty()) phoneNumber else _uiState.value.contactName,
             coroutineScope = viewModelScope,
             onLoading = {

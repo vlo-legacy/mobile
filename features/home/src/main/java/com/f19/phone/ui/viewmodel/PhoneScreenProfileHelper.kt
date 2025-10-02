@@ -1,8 +1,9 @@
 package com.f19.phone.ui.viewmodel
 
+import android.content.Context
 import android.util.Log
 import com.f19.call.helpers.getPhoneTypeStringV2
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.search.impl.GetProfilesBasicInfoUseCase
 import com.f19.local.model.ApiPhoneCacheEntity
 import com.f19.local.model.ProfileEntity
@@ -26,6 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Đảm nhận việc call API tuần tự và cập nhật loading state
  */
 class PhoneScreenProfileHelper(
+    private val context: Context,
     private val coroutineScope: CoroutineScope,
     private val profileRepository: ProfileLocalRepository,
     private val apiPhoneCacheLocalRepository: ApiPhoneCacheLocalRepository,
@@ -184,7 +186,7 @@ class PhoneScreenProfileHelper(
                         try {
                             // Convert ProfileBasicInfo to ProfileEntity
                             val profileEntity = ProfileEntity(
-                                phoneNumber = formatPhoneToE164(profileBasicInfo.phoneNumber),
+                                phoneNumber = context.formatPhoneToE164(profileBasicInfo.phoneNumber),
                                 id = profileBasicInfo.id,
                                 userId = profileBasicInfo.userId,
                                 name = profileBasicInfo.name,
@@ -212,7 +214,7 @@ class PhoneScreenProfileHelper(
                             }
 
                             val cacheEntity = ApiPhoneCacheEntity(
-                                number = formatPhoneToE164(profileBasicInfo.phoneNumber),
+                                number = context.formatPhoneToE164(profileBasicInfo.phoneNumber),
                                 classification = profileBasicInfo.classification,
                                 name = profileBasicInfo.name?:"",
                                 phone_id = profileBasicInfo.id?:"",

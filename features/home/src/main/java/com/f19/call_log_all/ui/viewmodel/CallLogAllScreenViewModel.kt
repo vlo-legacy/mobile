@@ -13,7 +13,7 @@ import com.f19.call_log_all.ui.state.CallLogAllScreenState
 import com.f19.call_log_all.ui.state.CallLogGroup
 import com.f19.call_log_all.ui.state.CallTypeFilter
 import com.f19.call_log_all.utils.DateFormatter
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.local.model.CallLogEntry
 import com.f19.local.model.CallType
 import com.f19.local.repository.CallLogRepository
@@ -42,7 +42,7 @@ class CallLogAllScreenViewModel @Inject constructor(
         
         // Lấy dữ liệu từ profile database
         val profileData = try {
-            context.profileDB.getProfileByPhoneNumber(formatPhoneToE164(phoneNumber))
+            context.profileDB.getProfileByPhoneNumber(context.formatPhoneToE164(phoneNumber))
         } catch (e: Exception) {
             null
         }

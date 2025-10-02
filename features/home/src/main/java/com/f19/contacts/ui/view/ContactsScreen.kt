@@ -420,31 +420,6 @@ fun ContactsScreen(
                                             textAlign = TextAlign.Center,
                                         )
                                     )
-                                    Spacer(modifier = Modifier.weight(1f))
-                                    Image(
-                                        painter = painterResource(id = R.drawable.ic_add),
-                                        contentDescription = null,
-                                        modifier = Modifier.clickable {
-                                            navController.currentBackStackEntry?.savedStateHandle?.set(
-                                                "blockContactsVlo",
-                                                state.blockContactsVlo
-                                            )
-                                            navController.navigate(Destination.BlockPhoneVlo.path)
-                                        }
-                                    )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text(
-                                        text = stringResource(id = L10nR.string.contactScreen_blockedContactButton),
-                                        style = TextStyle(
-                                            fontSize = 14.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(400),
-                                            color = Color(0xFF374151),
-
-                                            textAlign = TextAlign.Center,
-                                        )
-                                    )
-                                    Spacer(modifier = Modifier.height(54.dp))
                                 }
                             }
                         }
@@ -473,17 +448,11 @@ fun ContactsScreen(
                                                 Box(
                                                     modifier = Modifier
                                                         .fillMaxWidth()
-                                                        .padding(start = 20.dp, bottom = 12.dp)
+                                                        .padding(start = 20.dp)
                                                 ) {
                                                     Text(
                                                         text = letter.toString(),
-                                                        style = TextStyle(
-                                                            fontSize = 20.sp,
-                                                            lineHeight = 24.sp,
-                                                            fontFamily = fzPoppins,
-                                                            fontWeight = FontWeight(700),
-                                                            color = Color.Black,
-                                                        )
+                                                        style = MaterialTheme.typography.titleMedium
                                                     )
                                                 }
                                             }

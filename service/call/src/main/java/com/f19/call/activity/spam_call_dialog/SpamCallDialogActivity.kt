@@ -39,7 +39,7 @@ import com.f19.call.helpers.SimCardInfo
 import com.f19.call.helpers.getCallTypeString
 import com.f19.common.constants.Destination
 import com.f19.common.utils.PhoneUtil
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.designsystem.databinding.IncomingCallSpamCompleteCardV2Binding
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
@@ -360,7 +360,10 @@ class SpamCallDialogActivity : AppCompatActivity(){
         val timeDiff = currentTime - callEndTime
 
         val timeText = when {
-            timeDiff < 60000 -> getString(L10nR.string.postCallDialog_justFinished) // Dưới 1 phút
+            timeDiff < 60000 -> {
+                val seconds = (timeDiff / 1000).toInt()
+                getString(L10nR.string.postCallDialog_justFinished,seconds) // Dưới 1 phút
+            }
             timeDiff < 3600000 -> {
                 val minutes = (timeDiff / 60000).toInt()
                 getString(L10nR.string.postCallDialog_minutesAgo, minutes)

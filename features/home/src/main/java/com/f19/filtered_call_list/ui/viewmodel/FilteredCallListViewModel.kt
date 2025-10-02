@@ -16,7 +16,7 @@ import com.f19.call.helpers.CallLogManager
 import com.f19.call.helpers.ContactsHelper
 import com.f19.call.helpers.MyContactsContentProvider
 import com.f19.call.helpers.SMT_PRIVATE
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
@@ -60,6 +60,7 @@ class FilteredCallListViewModel @Inject constructor(
 
     // Profile Helper để quản lý API calls với database integration
     private val profileHelper = PhoneScreenProfileHelper(
+        context,
         coroutineScope = viewModelScope,
         profileRepository = profileLocalRepository,
         getProfilesBasicInfoUseCase = getProfilesBasicInfoUseCase,
@@ -310,7 +311,7 @@ class FilteredCallListViewModel @Inject constructor(
 
         _state.value.selectedItems.forEach { recentCall ->
             blockedContactManager.createBlockedContactFromPhone(
-                phone = formatPhoneToE164(recentCall.phoneNumber),
+                phone = context.formatPhoneToE164(recentCall.phoneNumber),
                 name = recentCall.name.ifEmpty { recentCall.phoneNumber },
                 coroutineScope = viewModelScope,
                 onLoading = {

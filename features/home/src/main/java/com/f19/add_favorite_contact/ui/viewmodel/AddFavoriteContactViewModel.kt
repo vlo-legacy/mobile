@@ -7,7 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.f19.add_favorite_contact.ui.event.AddFavoriteContactEvent
 import com.f19.add_favorite_contact.ui.state.AddFavoriteContactState
 import com.f19.common.utils.PhoneUtil.checkPhoneValid
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
@@ -51,7 +51,7 @@ class AddFavoriteContactViewModel @Inject constructor(
     }
 
     private fun handlePhoneNumberChanged(phoneNumber: String) {
-        val standardizedPhone = formatPhoneToE164(phoneNumber)
+        val standardizedPhone = context.formatPhoneToE164(phoneNumber)
         val isValid = checkPhoneValid(standardizedPhone)
         
         _uiState.update { 
@@ -85,8 +85,8 @@ class AddFavoriteContactViewModel @Inject constructor(
             
             try {
                 val request = CreateContactRequest(
-                    contactId = formatPhoneToE164(currentState.phoneNumber),
-                    primaryPhone = formatPhoneToE164(currentState.phoneNumber),
+                    contactId = context.formatPhoneToE164(currentState.phoneNumber),
+                    primaryPhone = context.formatPhoneToE164(currentState.phoneNumber),
                     fileAs = currentState.contactName.ifBlank { currentState.phoneNumber }
                 )
                 

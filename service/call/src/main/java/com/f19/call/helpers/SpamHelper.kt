@@ -15,7 +15,7 @@ import com.f19.call.extensions.isPhoneInContacts
 import com.f19.call.extensions.userDb
 import com.f19.call.model.SpamResult
 import com.f19.common.utils.HashUtils
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.search.impl.SearchPhoneUseCase
 import com.f19.local.model.ApiPhoneCacheEntity
 import com.f19.local.model.BlockContactEntity
@@ -176,7 +176,7 @@ class SpamHelper(
         }
 
         // 2.3: Kiểm tra trong contactVloBlockDB
-        val isBlockedInVlo = context.contactVloBlockDB.isPhoneBlocked( formatPhoneToE164(originalPhone))
+        val isBlockedInVlo = context.contactVloBlockDB.isPhoneBlocked( context.formatPhoneToE164(originalPhone))
         if (isBlockedInVlo) {
             Log.d("SpamHelper", "Số trong danh sách chặn VLO")
             return TierResult(true, false, "Số trong danh sách chặn", null)
@@ -400,7 +400,7 @@ class SpamHelper(
      */
     private suspend fun checkCacheDatabase(phone: String): TierResult? {
         return try {
-            val cachedData = context.apiPhoneCacheDB.getByPhone(formatPhoneToE164(phone))
+            val cachedData = context.apiPhoneCacheDB.getByPhone(context.formatPhoneToE164(phone))
             if (cachedData != null) {
                 Log.d("SpamHelper", "Found cached data for phone: $phone")
                 
@@ -484,7 +484,7 @@ class SpamHelper(
     ) {
         try {
             val cacheEntity = ApiPhoneCacheEntity(
-                number =  formatPhoneToE164(originalPhone),
+                number =  context.formatPhoneToE164(originalPhone),
                 classification = phoneInfo.classification,
                 name = phoneInfo.name,
                 phone_id = phoneInfo.phone_id,

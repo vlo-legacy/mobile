@@ -10,7 +10,7 @@ import androidx.core.content.ContextCompat
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getMyContactsCursor
 import com.f19.call.model.contacts.Contact
-import com.f19.common.utils.PhoneUtil.formatPhoneToE164
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.contact.impl.CreateFavoriteContactUseCase
 import com.f19.domain.usecase.contact.impl.CreateMultipleFavoriteContactsUseCase
 import com.f19.domain.usecase.contact.impl.GetFavoriteContactsUseCase
@@ -52,7 +52,7 @@ class FavoriteContactManager (
     }
 
     suspend fun isPhoneInFavorite(phone: String): Boolean{
-        return favoriteContactLocalRepository.isPhoneNumberInFavorites(formatPhoneToE164(phone));
+        return favoriteContactLocalRepository.isPhoneNumberInFavorites(context.formatPhoneToE164(phone));
     }
 
     /**
@@ -157,7 +157,7 @@ class FavoriteContactManager (
             val requests = contacts.map { contact ->
                 CreateContactRequest(
                     contactId = contact.contactId.toString(),
-                    primaryPhone = formatPhoneToE164(contact.phoneNumbers[0].value),
+                    primaryPhone = context.formatPhoneToE164(contact.phoneNumbers[0].value),
                     fileAs = contact.name,
                 )
             }
@@ -187,7 +187,7 @@ class FavoriteContactManager (
                 val favoriteContact = ContactLocal(
                     id = contact.id.toString(),
                     name = contact.name,
-                    phoneNumbers = contact.phoneNumbers.firstOrNull()?.value?.let { formatPhoneToE164(it) } ?: "",
+                    phoneNumbers = contact.phoneNumbers.firstOrNull()?.value?.let { context.formatPhoneToE164(it) } ?: "",
                     photoUri = contact.photoUri,
                     starred = 1, // Luôn set starred = 1 khi thêm vào favorite
                 )
@@ -201,7 +201,7 @@ class FavoriteContactManager (
 
                 val request = CreateContactRequest(
                     contactId = contact.contactId.toString(),
-                    primaryPhone = contact.phoneNumbers.firstOrNull()?.value?.let { formatPhoneToE164(it) } ?: "",
+                    primaryPhone = contact.phoneNumbers.firstOrNull()?.value?.let { context.formatPhoneToE164(it) } ?: "",
                     fileAs = contact.name,
                 )
                 createFavoriteContactUseCase.execute(request).onSuccess { response ->
@@ -230,7 +230,7 @@ class FavoriteContactManager (
                 val favoriteContact = ContactLocal(
                     id = contactId.toString(),
                     name = contact?.name ?: "",
-                    phoneNumbers = contact?.phoneNumbers?.let { formatPhoneToE164(it) } ?: "",
+                    phoneNumbers = contact?.phoneNumbers?.let { context.formatPhoneToE164(it) } ?: "",
                     photoUri = contact?.photoUri,
                     starred = 1, // Luôn set starred = 1 khi thêm vào favorite
                 )
@@ -244,7 +244,7 @@ class FavoriteContactManager (
 
                 val request = CreateContactRequest(
                     contactId = contact?.contactId.toString(),
-                    primaryPhone = contact?.phoneNumbers?.let { formatPhoneToE164(it) } ?: "",
+                    primaryPhone = contact?.phoneNumbers?.let { context.formatPhoneToE164(it) } ?: "",
                     fileAs = contact?.name,
                 )
                 createFavoriteContactUseCase.execute(request).onSuccess { response ->
@@ -274,13 +274,13 @@ class FavoriteContactManager (
     ) {
         coroutineScope.launch {
             try {
-                val needToRemove=favoriteContactLocalRepository.getFavoriteContactByPhone(formatPhoneToE164(phoneNumber))
-                favoriteContactLocalRepository.removeFavoriteContactByPhone(formatPhoneToE164(phoneNumber))
+                val needToRemove=favoriteContactLocalRepository.getFavoriteContactByPhone(context.formatPhoneToE164(phoneNumber))
+                favoriteContactLocalRepository.removeFavoriteContactByPhone(context.formatPhoneToE164(phoneNumber))
                 if (hasWriteContactsPermission()) {
                     unstarContactById(needToRemove?.id?.toLong() ?: 0L)
                 }
 
-                removeFavoriteContactUseCase?.execute(formatPhoneToE164(phoneNumber))?.onSuccess { response ->
+                removeFavoriteContactUseCase?.execute(context.formatPhoneToE164(phoneNumber))?.onSuccess { response ->
                     onSuccess()
                 }?.onError { ex ->
                     onError("Lỗi: ${ex.message ?: "Không thể xóa khỏi danh sách yêu thích trên server"}")

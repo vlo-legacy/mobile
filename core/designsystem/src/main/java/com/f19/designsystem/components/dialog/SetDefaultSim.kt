@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -44,7 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.f19.common.extensions.toNationalPhoneNumber
+import com.f19.common.utils.formatPhoneToE164
 import com.f19.designsystem.extensions.noRippleClickable
 import com.f19.model.SIMInfo
 import com.f19.resource.R
@@ -223,6 +224,7 @@ internal fun SimRadioOptionItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -269,7 +271,7 @@ internal fun SimRadioOptionItem(
             )
             Text(
                 text = if (simInfo.phoneNumber.isNotBlank()) {
-                    simInfo.phoneNumber.toNationalPhoneNumber()
+                    context.formatPhoneToE164(simInfo.phoneNumber)
                 } else {
                     stringResource(com.f19.l10n.R.string.setDefaultSimDialog_unknown)
                 },
