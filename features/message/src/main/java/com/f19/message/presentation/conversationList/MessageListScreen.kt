@@ -232,8 +232,8 @@ fun MessageListScreenV2(
         }
     }
 
-    LaunchedEffect(contact) {
-        if (contact.isNotEmpty() && !hasProcessedContact) {
+    LaunchedEffect(contact, isAuthenticated.value) {
+        if (contact.isNotEmpty() && !hasProcessedContact && isAuthenticated.value) {
             hasProcessedContact = true
             processedContact = contact
             viewModel.processContact(contact)
