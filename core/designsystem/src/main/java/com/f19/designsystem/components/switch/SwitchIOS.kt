@@ -26,18 +26,11 @@ fun CustomIOSSwitch(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
-    var isChecked by remember { mutableStateOf(checked) }
-    
-    // Cập nhật isChecked khi prop checked thay đổi
-    LaunchedEffect(checked) {
-        isChecked = checked
-    }
-
     Box(
         modifier = Modifier
             .size(33.dp, 19.dp) // Giữ nguyên kích thước 33x20 dp như yêu cầu
             .background(
-                color = if (isChecked) Color(0xFF24A85D) else Color(0xFFD1D1D6), // Màu xanh iOS khi bật, xám khi tắt
+                color = if (checked) Color(0xFF24A85D) else Color(0xFFD1D1D6), // Màu xanh iOS khi bật, xám khi tắt
                 shape = RoundedCornerShape(10.dp) // Bo góc 50% của chiều cao 20 dp
             )
             .border(
@@ -48,14 +41,14 @@ fun CustomIOSSwitch(
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
-                onClick = { isChecked = !isChecked; onCheckedChange(isChecked) }
+                onClick = { onCheckedChange(checked.not()) }
             ),
         contentAlignment = Alignment.CenterStart
     ) {
         Box(
             modifier = Modifier
                 .size(18.dp)
-                .offset(x = if (isChecked) 13.dp else 0.dp)
+                .offset(x = if (checked) 13.dp else 0.dp)
                 .background(
                     color = Color.White,
                     shape = RoundedCornerShape(8.dp)

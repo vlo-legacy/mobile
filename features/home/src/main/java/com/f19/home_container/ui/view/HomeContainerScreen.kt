@@ -438,7 +438,13 @@ fun HomeContainerScreen(
                                 onClickSearch = {
                                     navController.navigate(Destination.SearchMessageScreenV2)
                                 },
-                                contact = currentContact
+                                contact = currentContact,
+                                navigateToSetupMessageLock = {
+                                    navController.navigate(Destination.GuideMessageLockDestination)
+                                },
+                                navigateToSettingMessageLock = {
+                                    navController.navigate(Destination.SettingMessageLockDestination)
+                                },
                             )
 //                            ConversationScreen(
 //                                navController = navController,

@@ -64,6 +64,8 @@ dependencies {
     implementation(libs.paging)
     implementation(libs.paging.compose)
 
+    implementation(libs.mmkv)
+
     // Internal core
     implementation(project(":core:domain"))
     implementation(project(":core:model"))

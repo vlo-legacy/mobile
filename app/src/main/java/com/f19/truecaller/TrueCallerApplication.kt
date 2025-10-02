@@ -17,6 +17,7 @@ import com.f19.l10n.R
 import com.f19.local.security.KeyStoreCrypto
 import com.f19.message.notification.SmsNotificationService.Companion.CHANNEL_ID
 import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.tencent.mmkv.MMKV
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -56,6 +57,8 @@ class TrueCallerApplication : Application(), SingletonImageLoader.Factory, Confi
         // Register app lifecycle callbacks for interstitial ads
         registerActivityLifecycleCallbacks(AppLifecycleManager.getInstance())
         android.util.Log.d("AppLifecycle", "App lifecycle manager registered")
+
+        MMKV.initialize(this)
     }
 
     private fun createNotificationChannel() {

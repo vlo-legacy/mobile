@@ -122,6 +122,8 @@ dependencies {
 
     implementation(libs.androidx.hilt.work)
 
+    implementation(libs.mmkv)
+
     // Modules
     implementation(project(":core:designsystem"))
     implementation(project(":core:common"))

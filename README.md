@@ -1,3 +1,10 @@
+# Private variable setup
+- Create a `local.properties` file in the root directory of the project.
+- Add the following lines to the `local.properties` file, replacing the placeholder values with your actual API keys:
+  ```
+    INSTANA_API_KEY=<contact dev ops, infra developer for Instana API key>
+  ```
+
 # Project code structure
 
 ```
