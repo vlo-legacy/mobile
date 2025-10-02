@@ -11,7 +11,7 @@
     <string name="all_today">Today</string>
     <string name="all_toast_unexpectedError">Unexpected error occur</string>
     <string name="all_errorMessage_invalidPhoneNumber">Invalid phone number.</string>
-    <string name="all_phoneNumberInputHint">Example: 0912345678</string>
+    <string name="all_phoneNumberInputHint">E.g: 0912345678</string>
 
     <!-- Begin - Common -->
 
@@ -207,6 +207,9 @@
     <string name="conversationScreen_filterCriteria_inbox">Inbox</string>
     <string name="conversationScreen_filterCriteria_unread">Unread</string>
     <string name="conversationScreen_filterCriteria_blocked">Blocked</string>
+    <string name="conversationScreen_lockMessageCTA_title">Message lock enabled</string>
+    <string name="conversationScreen_lockMessageCTA_subtitle">Enter your PIN code to view your message</string>
+    <string name="conversationScreen_lockMessageCTA_action">Unlock now</string>
     <!--    End List Conversation Screen-->
 
     <!--    Start of Search Conversation Screen-->
@@ -220,6 +223,52 @@
     <string name="searchTextField_toLabel">To:</string>
     <string name="createGroupButton_title">Create new group</string>
     <!--    End Create Conversation screen-->
+
+    <!--    Start of Guide Message PIN-->
+    <string name="guideMessagePIN_topBarTitle">Lock message</string>
+    <string name="guideMessagePIN_title">Protect your messages with a PIN code</string>
+    <string name="guideMessagePIN_subtitle_1">• Create a 4-digit passcode for the message page</string>
+    <string name="guideMessagePIN_subtitle_2">• Enable fingerprint code for quick access</string>
+    <string name="guideMessagePIN_subtitle_3">• Change the code in the message settings page of the application</string>
+    <string name="guideMessagePIN_subtitle_4">• If you forget the code, you will have to reinstall the application</string>
+    <string name="guideMessagePIN_continueButton">Set PIN code</string>
+    <!--    End of Guide Message PIN-->
+
+    <!--    Start of Setup Message PIN-->
+    <string name="setupMessagePIN_topBarTitle">Setup new PIN code</string>
+    <string name="setupMessagePIN_subtitle">Create your PIN code</string>
+    <!--    End of Setup Message PIN-->
+
+    <!--    Start of Confirm Message PIN-->
+    <string name="confirmMessagePIN_topBarTitle">Confirm PIN code</string>
+    <string name="confirmMessagePIN_subtitle">Input your PIN code again</string>
+    <string name="confirmMessagePIN_error_noMatch">No match</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_title">Create PIN code successfully</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_subtitle">Do you want to use biometric to unlock faster</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_positiveButton">Use biometric</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_negativeButton">Maybe later</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_biometricTitle">Enable biometric</string>
+    <string name="confirmMessagePIN_enableBiometricBottomSheet_biometricDescription">You can use fingerprint to unlock faster</string>
+    <!--    End of Confirm Message PIN-->
+
+    <!--    Start of Unlock Message PIN-->
+    <string name="unlockMessagePIN_topBarTitle">Unlock message</string>
+    <string name="unlockMessagePIN_subtitle">Input PIN code</string>
+    <string name="unlockMessagePIN_biometricTitle">Unlock message</string>
+    <string name="unlockMessagePIN_biometricDescription">Use fingerprint to unlock message</string>
+    <!--    End of Unlock Message PIN-->
+
+    <!--    Start of Setting Message PIN-->
+    <string name="settingMessagePIN_topBarTitle">Setting lock message</string>
+    <string name="settingMessagePIN_changePIN">Change PIN code</string>
+    <string name="settingMessagePIN_enablePIN_title">Enable PIN code</string>
+    <string name="settingMessagePIN_enablePIN_subtitle">Your messages will no longer be protected by a security PIN. You\'ll also set a new password if you choose to reset.</string>
+    <string name="settingMessagePIN_biometric_title">Use biometric</string>
+    <string name="settingMessagePIN_biometric_subtitle">Use fingerprint to unlock faster</string>
+    <string name="settingMessagePIN_confirmDisablePINDialog_title">Are you sure you want to disable PIN</string>
+    <string name="settingMessagePIN_confirmDisablePINDialog_positiveButton">Disable</string>
+    <string name="settingMessagePIN_confirmDisablePINDialog_negativeButton">Cancel</string>
+    <!--    End of Setting Message PIN-->
 
     <!--    Start Chat screen-->
     <string name="chatScreen_messageSentStatus_fail">Fail to sent</string>
@@ -276,7 +325,7 @@
     <string name="blockPhoneScreen_TopAppbarTitle">Block a number</string>
     <string name="blockPhoneScreen_inputTextField_numberLabel">Phone number</string>
     <string name="blockPhoneScreen_inputTextField_nameLabel">Name</string>
-    <string name="blockPhoneScreen_inputTextField_nameHint">Example: Trần Văn A</string>
+    <string name="blockPhoneScreen_inputTextField_nameHint">E.g: Trần Văn A</string>
     <string name="blockPhoneScreen_blockButton">Block</string>
     <string name="blockPhoneScreen_blockListTitle">Blocked numbers</string>
     <string name="blockPhoneScreen_unblockButton">Unblock</string>
@@ -834,7 +883,7 @@
     <string name="callLogAllScreen_menu_incomingCalls">Incoming calls</string>
     <string name="callLogAllScreen_menu_missedCalls">Missed calls</string>
     <string name="callLogAllScreen_menu_blockedCalls">Blocked calls</string>
-    <string name="callLogAllScreen_menu_cancelCalls">Canceled calls</string>
+    <string name="callLogAllScreen_menu_cancelCalls">Rejected calls</string>
     <string name="callLogAllScreen_filter_all">All</string>
     <string name="callLogAllScreen_filter_sim1">SIM 1</string>
     <string name="callLogAllScreen_filter_sim2">SIM 2</string>

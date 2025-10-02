@@ -18,7 +18,7 @@ android {
         applicationId = "mobi.vlo.callerid"
         minSdk = 28
         targetSdk = 35
-        versionCode = 34
+        versionCode = 36
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -121,6 +121,8 @@ dependencies {
     implementation(libs.splash.screen)
 
     implementation(libs.androidx.hilt.work)
+
+    implementation(libs.mmkv)
 
     // Modules
     implementation(project(":core:designsystem"))

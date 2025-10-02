@@ -2,6 +2,7 @@ package com.f19.truecaller.ui
 
 import android.content.Intent
 import android.os.Build
+import android.util.Log
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -10,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
+import com.f19.common.constants.Destination
 import com.f19.common.constants.Destination.MessageDetail
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.truecaller.navigation.NavGraph
@@ -30,6 +32,6 @@ fun AdaptiveApp(
     NavGraph(
         navHostController = navController,
         snackbarViewModel = snackbarViewModel,
-        mainViewModel = viewModel
+        mainViewModel = viewModel,
     )
 }

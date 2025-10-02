@@ -4,6 +4,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
@@ -121,6 +122,12 @@ fun HomeContainerScreen(
     LaunchedEffect(currentTab) {
         if (currentTab != HomeContainerDestinations.CONVERSATION && currentContact.isNotEmpty()) {
             viewModel.setContact("")
+        }
+    }
+
+    LaunchedEffect(currentContact) {
+        if (currentContact.isNotEmpty()) {
+            currentTab = HomeContainerDestinations.CONVERSATION
         }
     }
 
@@ -438,7 +445,13 @@ fun HomeContainerScreen(
                                 onClickSearch = {
                                     navController.navigate(Destination.SearchMessageScreenV2)
                                 },
-                                contact = currentContact
+                                contact = currentContact,
+                                navigateToSetupMessageLock = {
+                                    navController.navigate(Destination.GuideMessageLockDestination)
+                                },
+                                navigateToSettingMessageLock = {
+                                    navController.navigate(Destination.SettingMessageLockDestination)
+                                },
                             )
 //                            ConversationScreen(
 //                                navController = navController,
