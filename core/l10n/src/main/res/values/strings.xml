@@ -11,7 +11,7 @@
     <string name="all_today">Today</string>
     <string name="all_toast_unexpectedError">Unexpected error occur</string>
     <string name="all_errorMessage_invalidPhoneNumber">Invalid phone number.</string>
-    <string name="all_phoneNumberInputHint">Example: 0912345678</string>
+    <string name="all_phoneNumberInputHint">E.g: 0912345678</string>
 
     <!-- Begin - Common -->
 
@@ -325,7 +325,7 @@
     <string name="blockPhoneScreen_TopAppbarTitle">Block a number</string>
     <string name="blockPhoneScreen_inputTextField_numberLabel">Phone number</string>
     <string name="blockPhoneScreen_inputTextField_nameLabel">Name</string>
-    <string name="blockPhoneScreen_inputTextField_nameHint">Example: Trần Văn A</string>
+    <string name="blockPhoneScreen_inputTextField_nameHint">E.g: Trần Văn A</string>
     <string name="blockPhoneScreen_blockButton">Block</string>
     <string name="blockPhoneScreen_blockListTitle">Blocked numbers</string>
     <string name="blockPhoneScreen_unblockButton">Unblock</string>
