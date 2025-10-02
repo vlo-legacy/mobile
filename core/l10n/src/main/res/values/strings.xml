@@ -883,7 +883,7 @@
     <string name="callLogAllScreen_menu_incomingCalls">Incoming calls</string>
     <string name="callLogAllScreen_menu_missedCalls">Missed calls</string>
     <string name="callLogAllScreen_menu_blockedCalls">Blocked calls</string>
-    <string name="callLogAllScreen_menu_cancelCalls">Canceled calls</string>
+    <string name="callLogAllScreen_menu_cancelCalls">Rejected calls</string>
     <string name="callLogAllScreen_filter_all">All</string>
     <string name="callLogAllScreen_filter_sim1">SIM 1</string>
     <string name="callLogAllScreen_filter_sim2">SIM 2</string>

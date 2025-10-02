@@ -49,16 +49,16 @@ fun CallHistoryRow(
                     CallType.OUTGOING -> R.drawable.ic_outgoing_call
                     CallType.MISSED -> R.drawable.ic_call_missed
                     CallType.BLOCKED -> R.drawable.ic_call_blocked
-                    CallType.REJECTED -> R.drawable.ic_call_missed
+                    CallType.REJECTED -> R.drawable.ic_call_refuse
                 }
             ),
             contentDescription = null,
             tint = when (callLog.type) {
                 CallType.INCOMING -> Color(0xff16A34A)
                 CallType.OUTGOING -> Color(0xff16A34A)
-                CallType.MISSED -> Color(0xffE23744)
-                CallType.BLOCKED -> Color(0xff6B7280)
-                CallType.REJECTED -> Color(0xff6B7280)
+                CallType.MISSED -> Color(0xff999999)
+                CallType.BLOCKED -> Color(0xffE23744)
+                CallType.REJECTED -> Color(0xffE23744)
             },
             modifier = Modifier.size(20.dp)
         )

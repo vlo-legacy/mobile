@@ -243,7 +243,7 @@ private fun CallLogHeader(
 
                     SearchMenuItem(
                         icon = R.drawable.ic_number_has_been_blocked, // biển cấm
-                        text = stringResource(com.f19.l10n.R.string.callLogAllScreen_menu_blockedCalls)
+                        text = stringResource(com.f19.l10n.R.string.callLogAllScreen_menu_blockedCalls),
                     ) {
                         onEvent(CallLogAllScreenEvent.SetUpPageBlocked)
                     }
@@ -388,8 +388,8 @@ private fun CallLogItem(callLog: com.f19.local.model.CallLogEntry) {
         val (iconRes, iconColor) = when (callLog.type) {
             CallType.INCOMING -> R.drawable.ic_incoming_call to Color(0xff16A34A)
             CallType.OUTGOING -> R.drawable.ic_outgoing_call to Color(0xff16A34A)
-            CallType.MISSED -> R.drawable.ic_missed_call to Color(0xffE23744)
-            CallType.BLOCKED -> R.drawable.ic_number_has_been_blocked to Color(0xff6B7280)
+            CallType.MISSED -> R.drawable.ic_missed_call to Color(0xff999999)
+            CallType.BLOCKED -> R.drawable.ic_number_has_been_blocked to Color(0xffE23744)
             CallType.REJECTED -> R.drawable.ic_call_refuse to Color(0xffE23744)
         }
 

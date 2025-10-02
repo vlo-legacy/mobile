@@ -292,7 +292,7 @@ fun ViewProfileScreen(
                     ),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize(),
+                    modifier = Modifier.fillMaxSize(),
                 )
 
                 Column(modifier = Modifier.fillMaxSize()) {

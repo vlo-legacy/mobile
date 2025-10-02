@@ -24,7 +24,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.animation.doOnEnd
@@ -34,7 +33,6 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.f19.common.constants.Destination
-import com.f19.common.logging.AppLogger
 import com.f19.common.snackbarhost.AppSnackbarMessage
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.connectivity.ConnectivitySnackbar
@@ -78,25 +76,7 @@ class MainActivity : AppCompatActivity() {
                 FIREBASE_TOKEN = token
                 Log.d("FCM", "FCM Token on app start: $token")
             }
-        intent?.let { incomingIntent ->
-            when (incomingIntent.action) {
-                Intent.ACTION_SENDTO -> {
-                    val data = incomingIntent.data
-                    data?.let { uri ->
-                        val phoneNumber = uri.schemeSpecificPart.split("?")[0]
-
-                        val deepLinkUri = "vlo_app://${Destination.HomeContainer.path}/${phoneNumber}"
-                        val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
-                            setPackage(packageName)
-                            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                        }
-
-                        startActivity(messageIntent)
-                    }
-                }
-                else -> {}
-            }
-        }
+        handleIncomingIntent(intent)
 
         // Start a timer to dismiss splash screen after delay
         Handler(Looper.getMainLooper()).postDelayed({
@@ -145,10 +125,24 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // UpdateViewModel sẽ được khởi tạo trong Compose, ta chỉ cần đảm bảo lifecycle
+        handleIncomingIntent(intent)
     }
 
-    // Workaround to let Compose know that the configuration has changed
+    private fun handleIncomingIntent(intent: Intent?) {
+        intent?.let { incomingIntent ->
+            when (incomingIntent.action) {
+                Intent.ACTION_SENDTO -> {
+                    val data = incomingIntent.data
+                    data?.let { uri ->
+                        val phoneNumber = uri.schemeSpecificPart.split("?")[0]
+                        viewModel.setPendingContact(phoneNumber)
+                    }
+                }
+                else -> {}
+            }
+        }
+    }
+
     // https://issuetracker.google.com/issues/321896385
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
