@@ -17,24 +17,20 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.animation.doOnEnd
-import androidx.core.net.toUri
 import androidx.core.splashscreen.SplashScreen
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.f19.call.extensions.baseConfig
-import com.f19.common.constants.Destination
 import com.f19.common.snackbarhost.AppSnackbarMessage
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.connectivity.ConnectivitySnackbar
@@ -56,6 +52,9 @@ class MainActivity : AppCompatActivity() {
 
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun onCreate(savedInstanceState: Bundle?) {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        enableEdgeToEdge()
+
         super.onCreate(savedInstanceState)
         // Install splash screen
         splashScreen = installSplashScreen()
@@ -66,8 +65,6 @@ class MainActivity : AppCompatActivity() {
         // Set up exit animation
         setupSplashScreenExitAnimation()
 
-
-        enableEdgeToEdge()
 
         FirebaseMessaging.getInstance().token
             .addOnCompleteListener { task ->
@@ -114,14 +111,12 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             TrueCallerAppTheme(darkTheme = appConfig?.isDarkMode ?: false) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    AdaptiveApp(
-                        viewModel = viewModel,
-                        snackbarViewModel = snackbarViewModel,
-                    )
-                    GlobalSnackBarHost(globalSnackbarHostState)
-                    ConnectivitySnackbar()
-                }
+                AdaptiveApp(
+                    viewModel = viewModel,
+                    snackbarViewModel = snackbarViewModel,
+                )
+                GlobalSnackBarHost(globalSnackbarHostState)
+                ConnectivitySnackbar()
             }
         }
     }
@@ -148,6 +143,7 @@ class MainActivity : AppCompatActivity() {
                         viewModel.setPendingContact(phoneNumber)
                     }
                 }
+
                 else -> {}
             }
         }
@@ -157,15 +153,12 @@ class MainActivity : AppCompatActivity() {
     // https://issuetracker.google.com/issues/321896385
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        val composeView = window.decorView
-            .findViewById<ViewGroup>(android.R.id.content)
-            .getChildAt(0) as? ComposeView
-        composeView?.dispatchConfigurationChanged(newConfig)
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        // UpdateViewModel sẽ tự cleanup qua onCleared()
+        recreate()
+//        val composeView = window.decorView
+//            .findViewById<ViewGroup>(android.R.id.content)
+//            .getChildAt(0) as? ComposeView
+//        composeView?.dispatchConfigurationChanged(newConfig)
+//        composeView?.invalidate()
     }
 
     private fun setupSplashScreenExitAnimation() {

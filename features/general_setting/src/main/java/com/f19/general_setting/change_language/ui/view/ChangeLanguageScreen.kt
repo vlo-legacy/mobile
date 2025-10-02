@@ -31,20 +31,6 @@ fun ChangeLanguageScreen(
     viewModel: ChangeLanguageViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    val shouldRecreate by viewModel.shouldRecreateActivity.collectAsState()
-    val context = LocalContext.current
-
-    // Handle recreate activity when language changes
-    LaunchedEffect(shouldRecreate) {
-        if (shouldRecreate) {
-            // Recreate activity để áp dụng ngôn ngữ mới
-            if (context is ComponentActivity) {
-                context.recreate()
-            }
-            // Reset flag sau khi đã xử lý
-            viewModel.onRecreateHandled()
-        }
-    }
 
     // Handle messages - auto navigate back on success
     LaunchedEffect(state.successMessage) {
