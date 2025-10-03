@@ -29,23 +29,6 @@
             </intent-filter>
         </receiver>
 
-<!--        <activity-->
-<!--            android:name=".presentation.SmsActivity"-->
-<!--            android:exported="true">-->
-<!--            <intent-filter>-->
-<!--                <action android:name="android.intent.action.SEND" />-->
-<!--                <action android:name="android.intent.action.SENDTO" />-->
-
-<!--                <category android:name="android.intent.category.DEFAULT" />-->
-<!--                <category android:name="android.intent.category.BROWSABLE" />-->
-
-<!--                <data android:scheme="sms" />-->
-<!--                <data android:scheme="smsto" />-->
-<!--                <data android:scheme="mms" />-->
-<!--                <data android:scheme="mmsto" />-->
-<!--            </intent-filter>-->
-<!--        </activity>-->
-
         <service
             android:name=".sms.HeadlessSmsSendService"
             android:permission="android.permission.SEND_RESPOND_VIA_MESSAGE"
