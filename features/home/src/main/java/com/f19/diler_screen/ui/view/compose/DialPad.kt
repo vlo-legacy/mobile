@@ -2,6 +2,7 @@ package com.f19.diler_screen.ui.view.compose
 
 import android.content.Context
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,6 +56,9 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import com.f19.call.extensions.getSimInfo
 import com.f19.model.SIMInfo
 import sfPro
@@ -71,10 +75,10 @@ fun DialPad(
     onTextChange: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     var simCards by remember { mutableStateOf<List<SIMInfo>>(emptyList()) }
     var hasClipboardNumber by remember { mutableStateOf(false) }
 
-    // Lấy thông tin SIM khi component được tạo
     LaunchedEffect(Unit) {
         simCards = context.getSimInfo()
     }
@@ -87,7 +91,6 @@ fun DialPad(
         val clipData = clipboard.primaryClip
         val text = clipData?.getItemAt(0)?.text?.toString() ?: return false
 
-        // Kiểm tra text có phải là dãy số thuần túy không (chỉ chứa số, không có chữ cái hay ký tự khác)
         return text.matches(Regex("^[0-9]+$"))
     }
 
@@ -98,19 +101,16 @@ fun DialPad(
         val clipData = clipboard.primaryClip
         val text = clipData?.getItemAt(0)?.text?.toString() ?: return null
 
-        // Kiểm tra text có phải là dãy số thuần túy không
         return if (text.matches(Regex("^[0-9]+$"))) text else null
     }
 
     fun handlePaste() {
         val clipboardNumber = getNumberFromClipboard(context)
         clipboardNumber?.let { number ->
-            // Cập nhật state local với text mới và đặt con trỏ ở cuối
             tfv = tfv.copy(
                 text = number,
                 selection = TextRange(number.length)
             )
-            // Gọi callback để thông báo thay đổi
             onTextChange?.invoke(number)
         }
     }
@@ -119,7 +119,6 @@ fun DialPad(
     LaunchedEffect(Unit) {
         hasClipboardNumber = hasNumberInClipboard(context)
 
-        // Lắng nghe thay đổi clipboard
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clipboard.addPrimaryClipChangedListener {
             hasClipboardNumber = hasNumberInClipboard(context)
@@ -146,8 +145,8 @@ fun DialPad(
         } else tfv.selection
     }
 
-// Bấm số:
     val handleKeyPress = { key: String ->
+        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         if (onTextChange != null) {
             val sel = readSelectionFromView()
             tfv = insertAtCursor(tfv.copy(selection = sel), key) // chỉ set state
@@ -157,14 +156,24 @@ fun DialPad(
         }
     }
 
-// Xoá:
     val handleDelete = {
         if (tfv.text.isNotEmpty()) {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
             if (onTextChange != null) {
                 val sel = readSelectionFromView()
                 tfv = backspaceAtCursor(tfv.copy(selection = sel)) // chỉ set state
                 onTextChange.invoke(tfv.text)
             } else onDelete()
+        }
+    }
+
+    val handleClearAll = {
+        if (tfv.text.isNotEmpty()) {
+            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            if (onTextChange != null) {
+                tfv = TextFieldValue("", TextRange.Zero)
+                onTextChange.invoke("")
+            }
         }
     }
 
@@ -249,10 +258,13 @@ fun DialPad(
                     painter = painterResource(id = R.drawable.ic_delete_dial_pad),
                     contentDescription = stringResource(com.f19.l10n.R.string.dialPad_contentDescription_deleteNumber),
                     modifier = Modifier
-                        .clickable {
-                            handleDelete()
-                        }
-                        .size(20.dp),
+                        .size(20.dp)
+                        .pointerInput(Unit) {
+                            detectTapGestures(
+                                onTap = { handleDelete() },
+                                onLongPress = { handleClearAll() }
+                            )
+                        },
                     tint = Color(0x66000000)
                 )
             }
@@ -277,15 +289,10 @@ fun DialPad(
                 Box(
                     modifier = Modifier
                         .size(70.dp)
+                        .clip(CircleShape)
                         .clickable { handleKeyPress(digit) },
                     contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(70.dp)
-                            .aspectRatio(1f)
-                            .clip(CircleShape)
-                    )
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
