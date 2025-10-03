@@ -14,12 +14,30 @@ android {
         minSdk = 28
     }
 
+    buildTypes {
+        debug {
+            buildConfigField("String", "BASE_URL", "\"https://api6-vlo.osdev.cloud/\"")
+        }
+
+        create("qa") {
+            buildConfigField("String", "BASE_URL", "\"https://api6-vlo.osdev.cloud/\"")
+            matchingFallbacks.add("release")
+        }
+
+        release {
+            buildConfigField("String", "BASE_URL", "\"https://api.vlo.mobi/\"")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
     kotlinOptions {
         jvmTarget = "11"
+    }
+    buildFeatures {
+        buildConfig = true
     }
 }
 

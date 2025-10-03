@@ -25,6 +25,9 @@ android {
                 "proguard-rules.pro"
             )
         }
+        create("qa") {
+            matchingFallbacks.add("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
