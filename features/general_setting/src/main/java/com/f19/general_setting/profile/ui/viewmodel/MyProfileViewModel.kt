@@ -100,7 +100,7 @@ class MyProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             updateAvatarUseCase.execute(file).onSuccess { response ->
-                response.data?.let { avatarUrl ->
+                response.data.let { avatarUrl ->
                     updateProfile { it.copy(avatarUrl = avatarUrl) }
                     _state.update {
                         it.copy(
@@ -222,18 +222,14 @@ class MyProfileViewModel @Inject constructor(
 
     private fun updateProfile(transform: (UserProfileDataDomainEntity) -> UserProfileDataDomainEntity) {
         val currentProfile = state.value.userProfile
-        if (currentProfile != null) {
-            val newProfile = transform(currentProfile)
-            ProfileManager.updateProfile(newProfile)
-            _state.update { it.copy(userProfile = newProfile) }
-        } else {
-            _state.update { it.copy(error = "Không thể cập nhật: Hồ sơ trống") }
-        }
+        val newProfile = transform(currentProfile)
+        ProfileManager.updateProfile(newProfile)
+        _state.update { it.copy(userProfile = newProfile) }
     }
 
     private fun saveProfile() {
         val profile = state.value.userProfile ?: return
-        val formattedBirthDate = profile.birthDate?.let { birthDate ->
+        val formattedBirthDate = profile.birthDate.let { birthDate ->
             try {
                 val inputFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                 val outputFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())

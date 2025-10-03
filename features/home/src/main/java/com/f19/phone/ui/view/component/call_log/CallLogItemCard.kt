@@ -175,7 +175,7 @@ fun CallLogItemCard(
 
         Spacer(Modifier.width(16.dp))
         Column {
-            Row(verticalAlignment = Alignment.Top) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
