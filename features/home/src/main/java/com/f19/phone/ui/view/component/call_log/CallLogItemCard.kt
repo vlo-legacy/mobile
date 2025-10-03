@@ -129,7 +129,7 @@ fun CallLogItemCard(
                     val firstLetter = entry.name.first()
                     val backgroundColor = AvatarColorUtils.getAvatarColorForLetter(firstLetter)
                     val textColor = AvatarColorUtils.getAvatarTextColorForLetter(firstLetter)
-                    
+
                     Surface(
                         shape = CircleShape,
                         color = backgroundColor,

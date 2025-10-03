@@ -50,6 +50,11 @@ import com.f19.call.helpers.CallUtils
 import com.f19.designsystem.constants.DeviceUtils.screenWidth
 import android.content.ClipboardManager
 import android.util.Log
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import com.f19.call.extensions.getSimInfo
 import com.f19.model.SIMInfo
 import sfPro
@@ -211,15 +216,33 @@ fun DialPad(
                 )
             }
 
-            DialerEditTextNoIme(
-                state = tfv,
-                onStateChange = { tfv = it; onTextChange?.invoke(it.text) },
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 8.dp),
-                onViewReady = { et -> editRef = et }
-            )
-
+            DisableSoftKeyboard {
+                BasicTextField(
+                    value = tfv,
+                    onValueChange = { newValue ->
+                        val filtered = newValue.copy(
+                            text = newValue.text.filter { it.isDigit() || it == '*' || it == '#' || it == '+' }
+                        )
+                        tfv = filtered
+                        onTextChange?.invoke(filtered.text)
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(8.dp)
+                        .wrapContentHeight(),
+                    textStyle = LocalTextStyle.current.copy(
+                        fontSize = 34.sp,
+                        fontFamily = sfPro,
+                        lineHeight = 34.sp,
+                        color = Color(0xFF24A85D),
+                        textAlign = TextAlign.Center
+                    ),
+                    singleLine = true,
+                    decorationBox = { innerTextField ->
+                        innerTextField()
+                    }
+                )
+            }
 
             if (tfv.text.isNotEmpty()) {
                 Icon(

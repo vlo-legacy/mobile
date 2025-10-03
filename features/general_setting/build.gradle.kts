@@ -29,6 +29,9 @@ android {
             isMinifyEnabled = false
             isShrinkResources = false
         }
+        create("qa") {
+            matchingFallbacks.add("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

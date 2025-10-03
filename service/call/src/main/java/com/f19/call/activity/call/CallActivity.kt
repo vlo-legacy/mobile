@@ -86,36 +86,6 @@ class CallActivity : ComponentActivity() {
         super.attachBaseContext(newBase.createConfigurationContext(config))
     }
 
-//    private fun updateLocaleForCallActivity(context: Context): Context {
-//        return try {
-//            // Lấy ngôn ngữ từ SharedPreferences để tránh DataStore conflict
-//            val sharedPrefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-//            val language = sharedPrefs.getString("language", "en") ?: "vi"
-//
-//            Log.d("CallActivitylanguage", "Got language from SharedPreferences: '$language'")
-//
-//            val locale = Locale(language)
-//
-//            // Sử dụng AppCompatDelegate để set locale cho toàn bộ app
-//            val localeList = LocaleListCompat.forLanguageTags(locale.toLanguageTag())
-//            AppCompatDelegate.setApplicationLocales(localeList)
-//            Log.d("CallActivitylanguage", "Set application locales: $localeList")
-//
-//            // Cũng set locale cho context riêng của CallActivity
-//            val configuration = Configuration(context.resources.configuration)
-//            configuration.setLocale(locale)
-//
-//            Log.d("CallActivitylanguage", "Setting locale for CallActivity task: $language, locale: $locale")
-//            val newContext = context.createConfigurationContext(configuration)
-//            Log.d("CallActivitylanguage", "New context locale: ${newContext.resources.configuration.locales}")
-//            newContext
-//        } catch (e: Exception) {
-//            Log.e("CallActivitylanguage", "Failed to update locale for CallActivity", e)
-//            // Fallback về context gốc nếu có lỗi
-//            context
-//        }
-//    }
-
     fun openProfileAfterPiP(phoneNumber: String,contactId: String) {
         // Lưu pending, vào PiP trước
         pendingOpenProfileNumber = phoneNumber

@@ -65,16 +65,15 @@ class GeneralSettingViewModel @Inject constructor(
         getProfile()
         getContactRequest()
         viewModelScope.launch {
-            ProfileManager.userProfile.collectLatest {
+            ProfileManager.userProfile.collectLatest { userProfile ->
                 _state.update {
                     it.copy(
-                        userProfileResponse = it.userProfileResponse
+                        userProfileResponse = userProfile
                     )
                 }
             }
         }
     }
-
 
     private fun getContactRequest() {
         viewModelScope.launch {
