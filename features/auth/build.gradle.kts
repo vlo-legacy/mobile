@@ -18,6 +18,9 @@ android {
     }
 
     buildTypes {
+        create("qa") {
+            matchingFallbacks.add("release")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

@@ -14,6 +14,12 @@ android {
         minSdk = 28
     }
 
+    buildTypes {
+        create("qa") {
+            matchingFallbacks.add("release")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11

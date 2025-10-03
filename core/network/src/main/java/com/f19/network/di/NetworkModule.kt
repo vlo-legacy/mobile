@@ -2,6 +2,7 @@ package com.f19.network.di
 
 import android.util.Log
 import com.f19.common.BuildConfig
+import com.f19.network.BuildConfig as NetworkBuildConfig
 import com.f19.network.CallAdapterFactory
 import com.f19.network.api.AuthInterceptor
 import com.f19.network.api.UnauthorizedInterceptor
@@ -31,8 +32,7 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideBaseUrl(): String {
-        return "https://api.vlo.mobi/"
-//       return "https://api6-vlo.osdev.cloud/"
+        return NetworkBuildConfig.BASE_URL
     }
 
     @Singleton

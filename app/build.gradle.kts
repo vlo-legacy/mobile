@@ -46,6 +46,11 @@ android {
             isMinifyEnabled = false
             isShrinkResources = false
         }
+        create("qa") {
+            initWith(getByName("release"))
+            matchingFallbacks.add("debug")
+            isDebuggable = true
+        }
     }
 
     firebaseCrashlytics {
