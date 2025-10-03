@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.f19.call.model.contacts.Contact
+import com.f19.common.utils.AvatarColorUtils
 import com.f19.resource.R
 import fzPoppins
 
@@ -67,16 +68,22 @@ fun ContactCard(contact: Contact, onDetail: () -> Unit,isInVlo :Boolean) {
                 }
             }else{
                 Box{
+                    val firstLetter = contact.name.firstOrNull() ?: '#'
+                    val backgroundColor = AvatarColorUtils.getAvatarColorForLetter(firstLetter)
+                    val textColor = AvatarColorUtils.getAvatarTextColorForLetter(firstLetter)
+                    
                     Box(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFE8E8E8)),
+                            .background(backgroundColor),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = contact.name.firstOrNull()?.uppercase() ?: "#",
-                            style = MaterialTheme.typography.titleMedium
+                            text = firstLetter.uppercase(),
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                color = textColor,
+                            )
                         )
                     }
                     if (isInVlo) {

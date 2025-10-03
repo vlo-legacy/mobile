@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.f19.call.model.RecentCall
+import com.f19.common.utils.AvatarColorUtils
 import com.f19.designsystem.constants.AppConstants
 import com.f19.resource.R
 import com.f19.view_profile.ui.state.toProfileTypeCode
@@ -47,6 +49,7 @@ import fzPoppins
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+
 
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -118,31 +121,28 @@ fun CallLogItemCard(
                             .clip(CircleShape),
                         onError = { loadFailed = true }
                     )
-                    if (loadFailed) {
-                        AsyncImage(
-                            model = AppConstants.BackEndProfileAvaUrl + entry.profileUri,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .clip(CircleShape)
-                        )
-                    }
                 }
             } else if (entry.name.isNotEmpty()) {
                 LoadingRingAnimation(
                     isLoading = isLoading
                 ) {
+                    val firstLetter = entry.name.first()
+                    val backgroundColor = AvatarColorUtils.getAvatarColorForLetter(firstLetter)
+                    val textColor = AvatarColorUtils.getAvatarTextColorForLetter(firstLetter)
+                    
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+                        color = backgroundColor,
                         modifier = Modifier
                             .size(48.dp),
                     ) {
                         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                             Text(
-                                text = entry.name.first().uppercase(),
-                                style = MaterialTheme.typography.titleMedium
+                                text = firstLetter.uppercase(),
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    color = textColor,
+//                                    fontWeight = FontWeight.Bold
+                                )
                             )
                         }
                     }
@@ -175,8 +175,8 @@ fun CallLogItemCard(
 
         Spacer(Modifier.width(16.dp))
         Column {
-            Row(verticalAlignment = Alignment.Top) {
-                Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             "${entry.name.ifBlank { entry.phoneNumber }} ${if (entry.groupedCalls != null && (entry.groupedCalls?.size ?: 0) >= 2) "(${entry.groupedCalls?.size})" else ""}",

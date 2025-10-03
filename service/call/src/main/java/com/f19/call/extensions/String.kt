@@ -88,7 +88,16 @@ fun formatDayCode(timestamp: Long, context: Context): String {
     return when (inputDate) {
         today -> context.getString(R.string.dateFormat_today)
         yesterday -> context.getString(R.string.dateFormat_yesterday)
-        else -> inputDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+        else -> {
+            val currentYear = today.year
+            val inputYear = inputDate.year
+            
+            if (inputYear == currentYear) {
+                inputDate.format(DateTimeFormatter.ofPattern("dd/MM"))
+            } else {
+                inputDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+            }
+        }
     }
 }
 

@@ -140,6 +140,13 @@ fun ListBlacklistBankAccountScreen(
                                 )
                         )
                     },
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_search),
+                            contentDescription = null,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    },
                     keyboardOptions = KeyboardOptions(
                         imeAction = ImeAction.Search
                     ),

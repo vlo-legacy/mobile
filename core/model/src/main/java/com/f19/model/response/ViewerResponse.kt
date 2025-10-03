@@ -33,6 +33,8 @@ data class Viewer(
     val phone: String?,
     @SerializedName("name")
     val name: String?,
+    @SerializedName("avatarUrl")
+    val avatarUrl: String?,
     @SerializedName("viewedAt")
     val viewedAt: String?,
     @SerializedName("timestamp")
@@ -58,6 +60,7 @@ data class ViewerItemDomainEntity(
     val userId: String = "",
     val phone: String = "",
     val name: String = "",
+    val avatarUrl: String = "",
     val timestamp: String = ""
 )
 
@@ -85,6 +88,7 @@ fun Viewer.toDomainEntity(): ViewerItemDomainEntity {
         userId = this.userId ?: "",
         phone = this.phone ?: "",
         name = this.name ?: "",
+        avatarUrl=this.avatarUrl ?: "",
         timestamp = this.viewedAt ?: this.timestamp ?: ""
     )
 }

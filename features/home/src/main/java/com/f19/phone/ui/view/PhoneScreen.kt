@@ -381,7 +381,7 @@ fun PhoneScreen(
         }
     ) { padding ->
         Column(Modifier.padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             val onMenuAction: (SearchMenuAction) -> Unit = { action ->
                 when (action) {
                     SearchMenuAction.Outgoing ->
@@ -564,10 +564,10 @@ fun PhoneScreen(
                                             .fillMaxWidth()
                                             .padding(vertical = 8.dp, horizontal = 16.dp),
                                         style = TextStyle(
-                                            fontSize = 14.sp,
-                                            color = Color.DarkGray,
+                                            fontSize = 12.sp,
+                                            lineHeight = 16.sp,
                                             fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(500),
+                                            fontWeight = FontWeight(400),
                                         )
                                     )
                                 }

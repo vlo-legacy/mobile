@@ -240,6 +240,13 @@ fun ContactsScreen(
                                 )
                         )
                     },
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_search),
+                            contentDescription = null,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    },
                     keyboardOptions = KeyboardOptions(
                         imeAction = ImeAction.Search
                     ),
@@ -306,19 +313,21 @@ fun ContactsScreen(
                                     Text(
                                         label,
                                         style = TextStyle(
-                                            fontSize = 12.sp,
+                                            fontSize = 14.sp,
                                             fontFamily = fzPoppins,
                                             fontWeight = FontWeight(400),
                                             color = if (isSelected) Color(0xFFFFFFFF) else Color.Black,
                                         )
                                     )
-                                    NumberBadge(
-                                        number = number,
-                                        fontSize = 10.sp,
-                                        fontWeight = FontWeight(500),
-                                        contentColor = Color(0xFFFFFFFF),
-                                        backgroundColor = if (isSelected) Color(0xFF6BC090) else Color(0xFFE23744),
-                                    )
+                                    if (seg == Seg.BLOCK_CONTACT&& state.blockContactsVlo.isNotEmpty()) {
+                                        NumberBadge(
+                                            number = number,
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight(500),
+                                            contentColor = Color(0xFFFFFFFF),
+                                            backgroundColor = if (isSelected) Color(0xFF6BC090) else Color(0xFFE23744),
+                                        )
+                                    }
                                 }
                             },
                             shape = RoundedCornerShape(100.dp),

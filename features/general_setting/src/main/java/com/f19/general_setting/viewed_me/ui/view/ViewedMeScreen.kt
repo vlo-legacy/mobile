@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -25,6 +26,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
@@ -36,12 +38,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -50,7 +54,9 @@ import androidx.navigation.NavController
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import coil.compose.AsyncImage
 import com.f19.common.constants.Destination
+import com.f19.common.utils.AvatarColorUtils
 import com.f19.common.utils.formatDateTime
 import com.f19.designsystem.components.pull_refresh.CustomPullToRefreshBox
 import com.f19.designsystem.components.rememberDerivedState
@@ -59,6 +65,7 @@ import com.f19.general_setting.viewed_me.ui.viewmodel.ViewedMeViewModel
 import com.f19.model.response.Viewer
 import com.f19.model.response.ViewerItemDomainEntity
 import com.f19.resource.R
+import fzPoppins
 import com.f19.l10n.R as L10nR
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -121,13 +128,18 @@ fun ViewedMeScreen(
                     text = stringResource(id = L10nR.string.vm_who_is_following_me),
                     style = TextStyle(
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.Medium,
+                        lineHeight = 18.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(500),
                         color = Color(0xFF333333),
-                        letterSpacing = 0.25.sp
+
+                        letterSpacing = 0.25.sp,
                     )
                 )
             }
-
+            HorizontalDivider(
+                color = Color(0x0D000000)
+            )
             TabRow(
                 modifier = Modifier.fillMaxWidth(),
                 selectedTabIndex = selectedTabIndex.value,
@@ -161,8 +173,10 @@ fun ViewedMeScreen(
                             style = TextStyle(
                                 fontSize = 14.sp,
                                 lineHeight = 20.sp,
-                                fontWeight = FontWeight.Medium,
-                            ),
+                                fontFamily = fzPoppins,
+                                fontWeight = FontWeight(500),
+                                color = Color(0xFF24A85D),
+                                ),
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 12.dp)
                         )
                     }
@@ -347,67 +361,78 @@ fun ViewedUserItem(
     val context = LocalContext.current
     Row(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .clickable(onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box {
-            Box(
+
+        if(user.avatarUrl.isNotEmpty()){
+            AsyncImage(
+                model = user.avatarUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(50.dp)
-                    .clip(CircleShape)
-                    .border(1.dp, Color(0xFF24A85D), CircleShape)
-                    .background(Color(0xFFFFFFFF))
-            ) {
-                Text(
-                    text = user.name?.split(" ")?.lastOrNull()?.take(2)?.uppercase() ?: "",
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF131313),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.align(Alignment.Center)
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(18.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFF24A85D))
-                    .align(Alignment.TopEnd),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.ic_logo_small), // ảnh bạn up lên
-                    contentDescription = "Verified",
-                    modifier = Modifier
-                        .size(20.dp)
-                )
-            }
-        }
+                    .clip(CircleShape),
+                placeholder = painterResource(R.drawable.avatar_placeholder),
+                error = painterResource(R.drawable.avatar_placeholder),
+            )
+         }else{
+             val firstLetter = user.name?.firstOrNull() ?: 'A'
+             val avatarColor = AvatarColorUtils.getAvatarColorForLetter(firstLetter)
+             val textColor = AvatarColorUtils.getAvatarTextColorForLetter(firstLetter)
+             
+             Box(
+                 modifier = Modifier
+                     .size(50.dp)
+                     .clip(CircleShape)
+                     .background(avatarColor)
+             ) {
+                 Text(
+                     text = user.name.first().uppercase() ?: "A",
+                     fontSize = 18.sp,
+                     style = MaterialTheme.typography.titleMedium.copy(
+                         color = textColor,
+                     ),
+                     color = textColor,
+                     textAlign = TextAlign.Center,
+                     modifier = Modifier.align(Alignment.Center)
+                 )
+             }
+         }
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        Row(
-            modifier = Modifier.weight(1f),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = user.name.ifBlank { user.phone.ifBlank { "Unknown" } },
-                fontSize = 16.sp,
-                lineHeight = 24.sp,
-                fontWeight = FontWeight(500),
-                color = Color(0xFF131313)
-            )
-            Text(
-                text = formatDateTime(context, user.timestamp),
-                style = TextStyle(
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF595959)
+        Column (modifier = Modifier.height(50.dp)){
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = user.name.ifBlank { user.phone.ifBlank { "Unknown" } },
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    fontWeight = FontWeight(500),
+                    color = Color(0xFF131313)
                 )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = formatDateTime(context, user.timestamp),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp,
+                        fontWeight = FontWeight(400),
+                        color = Color(0xFF595959)
+                    )
+                )
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            HorizontalDivider(
+                color = Color(0x0A000000),
+                thickness = 1.dp
             )
         }
     }

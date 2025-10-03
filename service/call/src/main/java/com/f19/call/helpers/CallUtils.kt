@@ -108,7 +108,7 @@ object CallUtils {
     fun callContactWithSelectedSim(context: Context, number: String, selectedSim: SIMInfo) {
         // Tìm PhoneAccountHandle tương ứng với SIM được chọn
         val simAccounts = context.getAvailableSIMCardLabels().sortedBy { it.id }
-        val handle = simAccounts.getOrNull(selectedSim.id+1)?.handle
+        val handle = simAccounts.getOrNull(selectedSim.id)?.handle
         
         launchCallIntent(context, number, handle)
     }
