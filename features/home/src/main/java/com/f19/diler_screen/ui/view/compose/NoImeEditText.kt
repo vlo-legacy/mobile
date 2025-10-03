@@ -27,10 +27,8 @@ class NoImeEditText @JvmOverloads constructor(
     override fun onTextChanged(text: CharSequence?, start: Int, lengthBefore: Int, lengthAfter: Int) {
         super.onTextChanged(text, start, lengthBefore, lengthAfter)
         
-        // Theo dõi vị trí nhập text từ bàn phím
-        if (lengthAfter > 0) { // Có text được thêm vào
+        if (lengthAfter > 0) {
             lastInputPosition = start + lengthAfter
-            // Đặt con trỏ ngay sau text vừa nhập
             post {
                 if (!suppressSelectionCallback) {
                     suppressSelectionCallback = true

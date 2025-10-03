@@ -1,117 +1,30 @@
 package com.f19.diler_screen.ui.view.compose
 
-import android.text.Editable
-import android.text.TextWatcher
-import android.text.method.DigitsKeyListener
-import android.view.Gravity
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.viewinterop.AndroidView
+import kotlinx.coroutines.awaitCancellation
 
+
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-fun DialerEditTextNoIme(
-    state: TextFieldValue,
-    onStateChange: (TextFieldValue) -> Unit,
-    modifier: Modifier = Modifier,
-    backgroundColor: Color = Color.White,
-    onViewReady: (NoImeEditText) -> Unit = {}
+fun DisableSoftKeyboard(
+    disable: Boolean = true,
+    content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
-    var suppressTextCallback by remember { mutableStateOf(false) }
-
-    AndroidView(
-        factory = {
-            NoImeEditText(context).apply {
-                setPadding(0, 8, 0, 8)
-                isSingleLine = true
-                gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
-                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 34.09f)
-                setTextColor(0xFF24A85D.toInt())
-                background = null
-                showSoftInputOnFocus = false
-                keyListener = DigitsKeyListener.getInstance("0123456789*#+")
-                isLongClickable = true
-                setTextIsSelectable(true)
-
-                setText(state.text)
-                setSelection(
-                    state.selection.start.coerceIn(0, state.text.length),
-                    state.selection.end.coerceIn(0, state.text.length)
-                )
-
-                addTextChangedListener(object : TextWatcher {
-                    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                        if (suppressTextCallback) return
-                        val filtered = s?.filter { it.isDigit() || it=='*' || it=='#' || it=='+' }?.toString() ?: ""
-                        if (filtered != s.toString()) {
-                            suppressSelectionCallback = true
-                            suppressTextCallback = true
-                            setText(filtered)
-                            suppressTextCallback = false
-                            suppressSelectionCallback = false
-                        }
-                        onStateChange(
-                            TextFieldValue(
-                                text = filtered,
-                                selection = TextRange(
-                                    selectionStart.coerceIn(0, filtered.length),
-                                    selectionEnd.coerceIn(0, filtered.length)
-                                )
-                            )
-                        )
-                    }
-                    override fun afterTextChanged(s: Editable?) {}
-                })
-
-                onSelectionChangedListener = { selStart, selEnd ->
-                    val t = text?.toString() ?: ""
-                    onStateChange(
-                        TextFieldValue(
-                            text = t,
-                            selection = TextRange(
-                                selStart.coerceIn(0, t.length),
-                                selEnd.coerceIn(0, t.length)
-                            )
-                        )
-                    )
-                }
-            }.also(onViewReady)
-        },
-        update = { edit ->
-            val t = state.text
-            if (edit.text.toString() != t) {
-                suppressTextCallback = true
-                edit.suppressSelectionCallback = true
-                edit.text?.replace(0, edit.text?.length ?: 0, t)
-                suppressTextCallback = false
-                edit.suppressSelectionCallback = false
-            }
-            val s = state.selection.start.coerceIn(0, t.length)
-            val e = state.selection.end.coerceIn(0, t.length)
-            if (edit.selectionStart != s || edit.selectionEnd != e) {
-                edit.suppressSelectionCallback = true
-                edit.setSelection(s, e)
-                edit.suppressSelectionCallback = false
+    InterceptPlatformTextInput(
+        interceptor = { request, nextHandler ->
+            if (!disable) {
+                nextHandler.startInputMethod(request)
+            } else {
+                awaitCancellation()
             }
         },
-        modifier = modifier
-            .fillMaxWidth()
-            .background(backgroundColor)
+        content = content,
     )
 }
-
-
 
 
 fun insertAtCursor(current: TextFieldValue, insert: String): TextFieldValue {
