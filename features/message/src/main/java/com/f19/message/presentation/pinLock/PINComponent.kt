@@ -30,6 +30,7 @@ import com.f19.designsystem.components.MaxSizeBox
 import com.f19.designsystem.components.MaxWidthColumn
 import com.f19.designsystem.components.MaxWidthRow
 import com.f19.resource.R
+import sfPro
 
 @Composable
 internal fun PINDigits(pinEntered: String) {
@@ -135,18 +136,16 @@ internal fun NumberButton(
         modifier = Modifier
             .size(64.dp),
         shape = CircleShape,
-        elevation = CardDefaults.cardElevation(4.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F5F5)),
         onClick = onClick
     ) {
         MaxSizeBox(contentAlignment = Alignment.Center) {
             Text(
                 text = number,
-                color = Color(0xFF313131),
-                fontSize = 24.sp,
-                fontWeight = FontWeight.SemiBold,
-                lineHeight = 32.sp,
+                color = Color(0xFF333333),
+                fontSize = 32.sp,
                 textAlign = TextAlign.Center,
+                fontFamily = sfPro
             )
         }
     }
@@ -160,8 +159,7 @@ fun DeleteButton(
         modifier = Modifier
             .size(64.dp),
         shape = CircleShape,
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         onClick = onClick,
     ) {
         MaxSizeBox(contentAlignment = Alignment.Center) {

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -20,6 +21,11 @@ internal fun BasePINLockScreen(
     onDeletePress: () -> Unit,
     onBiometricPress: () -> Unit = {},
 ) {
+    LaunchedEffect(Unit) {
+        if (isEnableBiometric)
+            onBiometricPress()
+    }
+
     MaxSizeColumn(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
