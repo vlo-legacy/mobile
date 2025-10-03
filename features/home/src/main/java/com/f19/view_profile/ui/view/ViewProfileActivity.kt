@@ -2,6 +2,7 @@ package com.f19.view_profile.ui.view
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
@@ -30,10 +31,12 @@ import kotlin.getValue
 
 // Import các navigation functions cần thiết
 import com.f19.add_contact.navigation.addContact
+import com.f19.call.extensions.baseConfig
 import com.f19.report_phone.navigation.reportPhone
 import com.f19.report_phone_log.navigation.reportPhoneLog
 import com.f19.call_log_all.navigation.callLogAll
 import com.f19.delete_contact.navigation.editContact
+import java.util.Locale
 
 
 @AndroidEntryPoint
@@ -86,6 +89,15 @@ class ViewProfileActivity : ComponentActivity() {
         // Thử lấy từ extras với các key khác nhau
         return intent.getStringExtra("contact_id")
             ?: ""
+    }
+
+    override fun attachBaseContext(newBase: Context) {
+        val lang = newBase.baseConfig.userSetLanguage
+        val config = Configuration(newBase.resources.configuration)
+        lang?.let {
+            config.setLocale(Locale(lang))
+        }
+        super.attachBaseContext(newBase.createConfigurationContext(config))
     }
 
     override fun onNewIntent(intent: Intent) {
