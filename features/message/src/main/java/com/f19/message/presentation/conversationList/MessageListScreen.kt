@@ -738,11 +738,11 @@ fun MessageListScreenV2(
                                             ),
                                             onClick = {
                                                 if (isSelectionMode) {
-                                                    if (selectedItems.contains(conversation)
+                                                    selectedItems = if (selectedItems.contains(conversation)
                                                     ) {
-                                                        selectedItems = selectedItems - conversation
+                                                        selectedItems - conversation
                                                     } else {
-                                                        selectedItems = selectedItems + conversation
+                                                        selectedItems + conversation
                                                     }
                                                     if (selectedItems.isEmpty()) {
                                                         isSelectionMode = false
@@ -874,39 +874,8 @@ internal fun ConversationItem(
                     error = painterResource(id = R.drawable.avatar_placeholder),
                     modifier = Modifier
                         .fillMaxSize()
-                        .then(
-                            if (!conversation.read) {
-                                Modifier.border(
-                                    width = 1.dp,
-                                    color = Color(0xFF24A85D),
-                                    shape = CircleShape
-                                )
-                            } else {
-                                Modifier
-                            }
-                        )
-                        .padding(4.dp)
                         .clip(CircleShape),
                 )
-                if (!conversation.read) {
-                    Box(
-                        modifier = Modifier
-                            .size(16.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFF4CAF50))
-                            .align(Alignment.TopEnd)
-                    ) {
-                        Text(
-                            text = conversation.unreadCountAsString,
-                            color = Color.White,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center,
-                            lineHeight = 8.sp,
-                            modifier = Modifier.align(Alignment.Center)
-                        )
-                    }
-                }
             }
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -968,6 +937,23 @@ internal fun ConversationItem(
                                 .size(17.dp)
                                 .clickable { },
                         )
+                    }else if (!conversation.read) {
+                        Box(
+                            modifier = Modifier
+                                .size(17.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFE23744))
+                        ) {
+                            Text(
+                                text = conversation.unreadCountAsString,
+                                color = Color.White,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                lineHeight = 8.sp,
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                        }
                     }
                 }
             }
