@@ -32,6 +32,7 @@ fun DialerEditTextNoIme(
     AndroidView(
         factory = {
             NoImeEditText(context).apply {
+                setPadding(0, 8, 0, 8)
                 isSingleLine = true
                 gravity = Gravity.CENTER_HORIZONTAL or Gravity.CENTER_VERTICAL
                 setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 34.09f)
@@ -54,15 +55,12 @@ fun DialerEditTextNoIme(
                         if (suppressTextCallback) return
                         val filtered = s?.filter { it.isDigit() || it=='*' || it=='#' || it=='+' }?.toString() ?: ""
                         if (filtered != s.toString()) {
-                            // Tạm thời vô hiệu hóa logic con trỏ của NoImeEditText
                             suppressSelectionCallback = true
                             suppressTextCallback = true
                             setText(filtered)
                             suppressTextCallback = false
                             suppressSelectionCallback = false
                         }
-                        // Chỉ cập nhật state, không can thiệp vào selection
-                        // Để NoImeEditText tự xử lý vị trí con trỏ
                         onStateChange(
                             TextFieldValue(
                                 text = filtered,
@@ -93,7 +91,6 @@ fun DialerEditTextNoIme(
         update = { edit ->
             val t = state.text
             if (edit.text.toString() != t) {
-                // Vô hiệu hóa cả TextWatcher và logic con trỏ khi cập nhật từ bên ngoài
                 suppressTextCallback = true
                 edit.suppressSelectionCallback = true
                 edit.text?.replace(0, edit.text?.length ?: 0, t)
