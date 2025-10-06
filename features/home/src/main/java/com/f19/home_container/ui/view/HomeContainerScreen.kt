@@ -125,12 +125,6 @@ fun HomeContainerScreen(
         }
     }
 
-    LaunchedEffect(currentContact) {
-        if (currentContact.isNotEmpty()) {
-            currentTab = HomeContainerDestinations.CONVERSATION
-        }
-    }
-
     // Launcher cho app update
     val updateLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartIntentSenderForResult()
