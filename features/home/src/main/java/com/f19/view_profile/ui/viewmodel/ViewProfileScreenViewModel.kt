@@ -374,7 +374,7 @@ class ViewProfileScreenViewModel @Inject constructor(
     private fun getCallHistory(phone: String) {
         viewModelScope.launch {
             try {
-                val callLogs = callLogRepository.getCallLogsByPhoneNumber(phone, 3)
+                val callLogs = callLogRepository.getCallLogsByPhoneNumber(phone.replace(" ",""), 3)
                 _uiState.update {
                     it.copy(
                         callHistory = callLogs

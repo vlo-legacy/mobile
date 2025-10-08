@@ -54,12 +54,14 @@ import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getSimLabelForLastCall
 import com.f19.call.extensions.hasReadSmsPermission
 import com.f19.call.extensions.showToast
+import com.f19.call.model.Events
 import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
 import com.f19.local.repository.UserSettingLocalRepository
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.flow.firstOrNull
+import org.greenrobot.eventbus.EventBus
 import java.util.Locale
 
 @AndroidEntryPoint
@@ -141,7 +143,7 @@ class PostCallDialogActivity : AppCompatActivity() {
 
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
         super.onCreate(savedInstanceState)
-        
+        EventBus.getDefault().post(Events.RefreshCallLog)
         // Đóng dialog cũ nếu có và lưu instance hiện tại
         currentInstance?.finish()
         currentInstance = this
@@ -216,6 +218,8 @@ class PostCallDialogActivity : AppCompatActivity() {
                 // Sử dụng Glide để load ảnh từ URL
                 Glide.with(this)
                     .load(callEndDetail.avatar)
+                    .placeholder(com.f19.resource.R.drawable.avatar_placeholder)
+                    .error(com.f19.resource.R.drawable.avatar_placeholder)
                     .circleCrop()
                     .into(avatarPhoto)
                 

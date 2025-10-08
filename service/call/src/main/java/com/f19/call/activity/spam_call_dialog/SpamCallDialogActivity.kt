@@ -37,6 +37,7 @@ import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallUtils
 import com.f19.call.helpers.SimCardInfo
 import com.f19.call.helpers.getCallTypeString
+import com.f19.call.model.Events
 import com.f19.common.constants.Destination
 import com.f19.common.utils.PhoneUtil
 import com.f19.common.utils.formatPhoneToE164
@@ -52,6 +53,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import org.greenrobot.eventbus.EventBus
 import java.util.Locale
 import javax.inject.Inject
 
@@ -135,6 +137,8 @@ class SpamCallDialogActivity : AppCompatActivity(){
         currentInstance = this
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE)
         super.onCreate(savedInstanceState)
+
+        EventBus.getDefault().post(Events.RefreshCallLog)
         checkIsLogin()
         // Khởi tạo BlockedContactManager
         blockedContactManager = BlockedContactManager(this, getBlockedContactsUseCase,getBlockedCountriesUseCase,getBlockedSerialPhoneNumbersUseCase)

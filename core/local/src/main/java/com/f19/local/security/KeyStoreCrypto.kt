@@ -84,7 +84,7 @@ object KeyStoreCrypto {
         prefs.edit().putString(PREFS_DH_AES_KEY, Base64.encodeToString(wrappedKey, Base64.DEFAULT)).apply()
     }
 
-    fun unwrapDH_AESKey(context: Context): ByteArray {
+    fun unwrapDH_AESKey(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val wrappedKeyBase64 = prefs.getString(PREFS_DH_AES_KEY, null) ?: throw Exception("No AES key")
 
@@ -96,7 +96,8 @@ object KeyStoreCrypto {
 
         val cipher = Cipher.getInstance("RSA/ECB/PKCS1Padding")
         cipher.init(Cipher.DECRYPT_MODE, privateKey)
-        return cipher.doFinal(wrappedKey)
+        val decryptedKey = cipher.doFinal(wrappedKey)
+        return Base64.encodeToString(decryptedKey, Base64.NO_WRAP)
     }
 
     fun wrapAndStoreHashKey(context: Context, hashKey: String) {

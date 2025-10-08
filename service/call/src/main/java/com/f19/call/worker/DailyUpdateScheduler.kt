@@ -39,9 +39,8 @@ class DailyUpdateScheduler @Inject constructor() {
 
             // Tạo PeriodicWorkRequest để chạy hàng ngày
             val dailyUpdateWork = PeriodicWorkRequestBuilder<DailyUpdateWorker>(
-//                24, TimeUnit.HOURS, // Chạy mỗi 24 giờ
-//                1, TimeUnit.HOURS    // Flex interval: có thể chạy sớm muộn 1 giờ
-                15,TimeUnit.MINUTES
+                1, TimeUnit.HOURS,
+                30, TimeUnit.MINUTES
             )
                 .setConstraints(constraints)
                 .setBackoffCriteria(

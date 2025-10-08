@@ -119,7 +119,8 @@ fun CallLogItemCard(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(CircleShape),
-                        onError = { loadFailed = true }
+                        placeholder = painterResource(R.drawable.avatar_placeholder),
+                        error = painterResource(R.drawable.avatar_placeholder),
                     )
                 }
             } else if (entry.name.isNotEmpty()) {

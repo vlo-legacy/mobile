@@ -11,6 +11,7 @@ import com.f19.call.model.ProtectionLevel
 import com.f19.domain.usecase.call.GetSpamListUseCase
 import com.f19.domain.usecase.call.impl.GetServerPublicKeyUseCase
 import com.f19.local.model.BlockContactEntity
+import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.local.security.DHKeyExchangeUtils
 import com.f19.local.security.KeyStoreCrypto
 import com.f19.model.BlockContact
@@ -21,6 +22,7 @@ import com.f19.model.request.GetServerPublicKeyRequest
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -35,7 +37,8 @@ import javax.inject.Singleton
 class DailyUpdateManager @Inject constructor(
     @ApplicationContext private val context: Context,
     private val getSpamListUseCase: GetSpamListUseCase,
-    private val getServerPublicKeyUseCase: GetServerPublicKeyUseCase
+    private val getServerPublicKeyUseCase: GetServerPublicKeyUseCase,
+    private val userSettingRepository: UserSettingLocalRepository,
 ) {
 
     companion object {
@@ -76,12 +79,24 @@ class DailyUpdateManager @Inject constructor(
                     clearAllImportProgress()
                 }
 
-                var totalUpdatedRecords = 0L
+                val userSetting = try {
+                    userSettingRepository.getUserSetting().firstOrNull()
+                } catch (e: Exception) {
+                    null
+                }
+
+                val sessionToken = userSetting?.sessionToken
+
+                if (sessionToken.isNullOrEmpty()) {
+                    Log.d(TAG, "Not Login")
+                    return
+                }
+
+//                var totalUpdatedRecords = 0L
                 val protectionLevels = listOf(ProtectionLevel.OFF, ProtectionLevel.BASIC, ProtectionLevel.MAXIMUM)
                 val updateResults = mutableMapOf<String, Boolean>()
-                val recordCounts = mutableMapOf<String, Long>()
                 // Tạo AES key mới cho mỗi bảng
-                val aesKey = try {
+                try {
                     generateNewAESKey(context)
                 } catch (e: Exception) {
                     return
@@ -89,15 +104,13 @@ class DailyUpdateManager @Inject constructor(
                 
                 for (protectionLevel in protectionLevels) {
                     try {
-                        val updatedCount = updateDatabaseTable(context, protectionLevel.value,aesKey,importedVersion?:"1.0")
-                        totalUpdatedRecords += updatedCount
-                        updateResults[protectionLevel.value] = true&&updatedCount!=0L
-                        recordCounts[protectionLevel.value] = updatedCount
+                        val updatedCount = updateDatabaseTable(context, protectionLevel.value,importedVersion?:"1.0")
+//                        totalUpdatedRecords += updatedCount
+                        updateResults[protectionLevel.value] = updatedCount
                         Log.d(TAG, "Successfully updated $protectionLevel: $updatedCount records")
                     } catch (e: Exception) {
                         Log.e(TAG, "Failed to update $protectionLevel", e)
                         updateResults[protectionLevel.value] = false
-                        recordCounts[protectionLevel.value] = 0L
                         // Tiếp tục với protection level tiếp theo thay vì dừng hoàn toàn
                     }
 
@@ -109,8 +122,8 @@ class DailyUpdateManager @Inject constructor(
                 val allThreeTablesUpdated = updateResults.values.all { it } && updateResults.size == 3
                 val successfulUpdates = updateResults.values.count { it }
                 
-                if (allThreeTablesUpdated && totalUpdatedRecords > 0) {
-                    updateVersionImport(context, aesKey,"OFF",importedVersion?:"1.0")
+                if (allThreeTablesUpdated) {
+                    updateVersionImport(context,"OFF",importedVersion?:"1.0")
                     // Lưu ngày cập nhật sau khi clear progress (để tránh clear progress lần sau)
                     prefs.edit()
                         .putString(KEY_LAST_UPDATE_DATE, today)
@@ -182,13 +195,13 @@ class DailyUpdateManager @Inject constructor(
         Log.d(TAG, "Cleared import progress for $protectionLevel (completed)")
     }
 
-    private suspend fun updateDatabaseTable(context: Context, protectionLevel: String,aesKey: String,importedVersion: String): Long {
+    private suspend fun updateDatabaseTable(context: Context, protectionLevel: String,importedVersion: String): Boolean {
         return try {
-
+            val aesKey=KeyStoreCrypto.unwrapDH_AESKey(context)
             // Lấy thông tin pagination
-            val paginationInfo = getPaginationInfo(context, aesKey,protectionLevel,importedVersion)
+            val paginationInfo = getPaginationInfo(context, protectionLevel,importedVersion)
             if (paginationInfo == null) {
-                return 0L
+                return false
             }
 
             val (totalCount, pageSize, totalPages) = paginationInfo
@@ -283,21 +296,18 @@ class DailyUpdateManager @Inject constructor(
             // Nếu có fail pages, return 0L để báo hiệu không thành công
             if (hasFailedPages) {
                 Log.w(TAG, "Import failed for $protectionLevel due to failed pages, returning 0L")
-                return 0L
+                return false
             }
             
             // Nếu đã import hết tất cả pages, clear tiến trình
-            val currentProgress = getStartPageForProtectionLevel(protectionLevel)
-            if (currentProgress > totalPages) {
-                clearImportProgress(protectionLevel)
-                Log.d(TAG, "Completed all pages for $protectionLevel, cleared progress")
-            }
+            clearImportProgress(protectionLevel)
+            Log.d(TAG, "Completed all pages for $protectionLevel, cleared progress")
             
-            totalImportedRecords
-
+//            totalImportedRecords
+            true
         } catch (e: Exception) {
             Log.e(TAG, "Exception in updateDatabaseTable for $protectionLevel", e)
-            0L
+            false
         }
     }
 
@@ -356,8 +366,8 @@ class DailyUpdateManager @Inject constructor(
         }
     }
 
-    private suspend fun getPaginationInfo(context: Context, aesKey: String, protectionLevel: String,importedVersion: String): Triple<Long, Int, Int>? {
-
+    private suspend fun getPaginationInfo(context: Context, protectionLevel: String,importedVersion: String): Triple<Long, Int, Int>? {
+        val aesKey=KeyStoreCrypto.unwrapDH_AESKey(context)
         return try {
             val result = getSpamListUseCase.execute(
                 version = importedVersion,
@@ -399,9 +409,10 @@ class DailyUpdateManager @Inject constructor(
         }
     }
 
-    private suspend fun updateVersionImport(context: Context, aesKey: String, protectionLevel: String,importedVersion: String) {
+    private suspend fun updateVersionImport(context: Context, protectionLevel: String,importedVersion: String) {
 
         try {
+            val aesKey=KeyStoreCrypto.unwrapDH_AESKey(context)
             val result = getSpamListUseCase.execute(
                 version = importedVersion,
                 appVersion = context.getAppVersion(),
@@ -440,9 +451,9 @@ class DailyUpdateManager @Inject constructor(
             withContext(Dispatchers.IO) {
 
                 // Validate spam string first
-                if (!validateSpamString(decrypted)) {
-                    throw IllegalArgumentException("Invalid spam string format")
-                }
+//                if (!validateSpamString(decrypted)) {
+//                    throw IllegalArgumentException("Invalid spam string format")
+//                }
 
                 val blockContactList = parseSpamStringToList(decrypted)
 
@@ -467,46 +478,6 @@ class DailyUpdateManager @Inject constructor(
             }
         } catch (e: Exception) {
             throw e
-        }
-    }
-
-    private fun validateSpamString(spamString: String): Boolean {
-        return try {
-            if (spamString.isBlank()) {
-                Log.w(TAG, "Spam string is blank")
-                return false
-            }
-
-            if (!spamString.contains("|") || !spamString.contains(";")) {
-                Log.w(TAG, "Spam string missing required delimiters (| or ;)")
-                return false
-            }
-
-            if (spamString.length < 10) {
-                Log.w(TAG, "Spam string too short: ${spamString.length}")
-                return false
-            }
-
-            val firstRecord = spamString.split(";").firstOrNull()
-            if (firstRecord != null) {
-                val fields = firstRecord.split("|")
-                if (fields.size < 5) {
-                    Log.w(TAG, "First record has insufficient fields: ${fields.size}")
-                    return false
-                }
-
-                if (fields[0].trim().isEmpty()) {
-                    Log.w(TAG, "First record has empty phone field")
-                    return false
-                }
-            }
-
-            Log.d(TAG, "Spam string validation passed")
-            true
-
-        } catch (e: Exception) {
-            Log.e(TAG, "Error validating spam string", e)
-            false
         }
     }
 

@@ -419,7 +419,7 @@ fun ViewedUserItem(
                     color = Color(0xFF131313),
                     modifier = Modifier.weight(1f)
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = formatDateTime(context, user.timestamp),
                     style = TextStyle(

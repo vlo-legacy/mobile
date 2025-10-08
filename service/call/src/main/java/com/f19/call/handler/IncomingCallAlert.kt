@@ -369,7 +369,8 @@ class IncomingCallAlert {
                 // load ảnh (Glide/Picasso/Coil tuỳ bạn dùng lib nào)
                 Glide.with(view.context)
                     .load(avatar)
-                    .placeholder(R.drawable.bg_avatar_placeholder)
+                    .placeholder(com.f19.resource.R.drawable.avatar_placeholder)
+                    .error(com.f19.resource.R.drawable.avatar_placeholder)
                     .circleCrop()
                     .into(photoView)
 
