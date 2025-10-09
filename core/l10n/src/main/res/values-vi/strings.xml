@@ -20,7 +20,7 @@
     <string name="mn_favorite">Yêu thích</string>
     <string name="mn_profile">Hồ sơ</string>
     <string name="sessionExpiredDialog_title">Phiên đăng nhập hết hạn</string>
-    <string name="sessionExpiredDialog_message">Vui lòng đăng nhập lại.</string>
+    <string name="sessionExpiredDialog_message">Tài khoản của bạn vừa đăng nhập trên thiết bị khác. Vui lòng đăng nhập lại để tiếp tục.</string>
     <string name="sessionExpiredDialog_confirmButton">OK</string>
     <!-- End - Home Menu -->
 
