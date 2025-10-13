@@ -243,7 +243,7 @@ fun CheckPhoneScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    verticalAlignment = Alignment.Top
+                    verticalAlignment = Alignment.Top,
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.image_phone),

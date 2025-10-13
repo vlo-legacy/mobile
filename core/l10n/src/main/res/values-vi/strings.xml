@@ -437,22 +437,23 @@
 
     <string name="otpCheckScreen_title">Nhập mã OTP</string>
     <string name="otpCheckScreen_subtitle">Một mã OTP đang được gửi tới số điện thoại của bạn: %1$s</string>
+    <string name="otpCheckScreen_errorMessage">Mã OTP chưa chính xác. Vui lòng nhập lại!</string>
     <string name="otpCheckScreen_submitButton">Xác nhận</string>
     <string name="otpCheckScreen_remainTimeResendOtp">Bạn có thể yêu cầu gửi lại sau: </string>
     <string name="otpCheckScreen_resendOtp">Chưa nhận được mã OTP?</string>
     <string name="otpCheckScreen_resendOtpButton">Gửi lại</string>
     <string name="otpCheckScreen_errorOtpMsg">Sai mã OTP, vui lòng thử lại</string>
 
-    <string name="otpSpamScreen_title">Bạn đã yêu cầu gửi OTP quá 5 lần</string>
-    <string name="otpSpamScreen_subtitle">Xin vui lòng thử lại sau!</string>
+    <string name="otpSpamScreen_title">Vui lòng thử lại sau</string>
+    <string name="otpSpamScreen_subtitle">Bạn đã nhập sai OTP quá 5 lần. Vui lòng thử lại sau</string>
     <string name="otpSpamScreen_retryButton_disable">Thử lại (%1$s)</string>
     <string name="otpSpamScreen_retryButton_enable">Thử lại</string>
 
-    <string name="createNameScreen_title">Hoàn tất hồ sơ</string>
-    <string name="createNameScreen_subtitle">Cho VLO biết tên của bạn nhé!</string>
+    <string name="createNameScreen_title">VLO nên gọi bạn là?</string>
+    <string name="createNameScreen_subtitle">Cho VLO biết tên của bạn nhé</string>
     <string name="createNameScreen_textFieldTitle">Tên của bạn</string>
     <string name="createNameScreen_textFieldHint">Nhập tên</string>
-    <string name="createNameScreen_submitButoon">Hoàn tất</string>
+    <string name="createNameScreen_submitButton">Hoàn tất</string>
     <!--    End Auth Screen-->
 
     <!--    Begin Phone Screen-->

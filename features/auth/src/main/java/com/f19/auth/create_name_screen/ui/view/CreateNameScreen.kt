@@ -1,6 +1,5 @@
 package com.f19.auth.create_name_screen.ui.view
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,7 +40,6 @@ import com.f19.auth.create_name_screen.ui.event.CreateNameScreenEvent
 import com.f19.auth.create_name_screen.ui.viewmodel.CreateNameViewModel
 import com.f19.auth.utils.ErrorCodeConverter.getErrorMessage
 import com.f19.common.constants.Destination
-import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.model.response.VerifyOtpData
@@ -183,7 +181,7 @@ fun CreateNameScreen(
                             .height(56.dp)
                     ) {
                         Text(
-                            text = stringResource(id = L10nR.string.createNameScreen_submitButoon),
+                            text = stringResource(id = L10nR.string.createNameScreen_submitButton),
                             textAlign = TextAlign.Center,
                             style = TextStyle(
                                 fontSize = 16.sp,
