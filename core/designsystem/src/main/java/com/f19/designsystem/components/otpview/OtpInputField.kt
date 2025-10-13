@@ -58,6 +58,7 @@ fun OtpInputField(
     onNumberChanged: (Int?) -> Unit,
     onKeyboardBack: () -> Unit,
     modifier: Modifier = Modifier,
+    isError: Boolean = false
 ) {
     val text by remember(number) {
         mutableStateOf(
@@ -78,7 +79,7 @@ fun OtpInputField(
             .border(
                 width = 1.dp,
                 color = when {
-                    number != null -> Color(0xFF24A85D)
+                    number != null -> if(isError) Color.Red else Color(0xFF24A85D)
                     else -> Color(0x0A000000)
                 },
                 shape = RoundedCornerShape(size = 16.dp)

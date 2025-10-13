@@ -4,9 +4,9 @@
     <!-- Begin - Common -->
     <string name="lostInternetSnackbar_message">No internet connection</string>
     <string name="lostInternetSnackbar_action">Check</string>
-    <string name="all_terms_of_service">Điều khoản dịch vụ</string>
-    <string name="all_privacy_policy">Chính sách bảo mật</string>
-    <string name="all_eula">Thoả thuận cấp phép người dùng cuối</string>
+    <string name="all_terms_of_service">Terms of Service</string>
+    <string name="all_privacy_policy">Privacy Policy</string>
+    <string name="all_eula">End User License Agreement (EULA)</string>
     <string name="all_yesterday">Yesterday</string>
     <string name="all_today">Today</string>
     <string name="all_toast_unexpectedError">Unexpected error occur</string>
@@ -437,22 +437,23 @@
 
     <string name="otpCheckScreen_title">Enter OTP</string>
     <string name="otpCheckScreen_subtitle">An OTP code is being sent to your phone number: %1$s</string>
+    <string name="otpCheckScreen_errorMessage">Invalid OTP. Please enter it again.</string>
     <string name="otpCheckScreen_submitButton">Confirm</string>
     <string name="otpCheckScreen_remainTimeResendOtp">You can request a resend after: </string>
     <string name="otpCheckScreen_resendOtp">Didn’t receive the OTP?</string>
     <string name="otpCheckScreen_resendOtpButton">Resend</string>
     <string name="otpCheckScreen_errorOtpMsg">Incorrect OTP, please try again</string>
 
-    <string name="otpSpamScreen_title">You have requested an OTP more than 5 times</string>
-    <string name="otpSpamScreen_subtitle">Please try again later!</string>
+    <string name="otpSpamScreen_title">Please try again later</string>
+    <string name="otpSpamScreen_subtitle">You have entered the wrong OTP more than 5 times. Please try again later.</string>
     <string name="otpSpamScreen_retryButton_disable">Retry (%1$s)</string>
     <string name="otpSpamScreen_retryButton_enable">Retry</string>
 
-    <string name="createNameScreen_title">Complete Profile</string>
+    <string name="createNameScreen_title">What should VLO call you?</string>
     <string name="createNameScreen_subtitle">Let VLO know your name!</string>
     <string name="createNameScreen_textFieldTitle">Your Name</string>
     <string name="createNameScreen_textFieldHint">Enter your name</string>
-    <string name="createNameScreen_submitButoon">Finish</string>
+    <string name="createNameScreen_submitButton">Complete</string>
 
     <!--    End Auth Screen-->
 

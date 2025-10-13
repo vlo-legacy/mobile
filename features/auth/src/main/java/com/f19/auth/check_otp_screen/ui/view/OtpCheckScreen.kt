@@ -52,6 +52,7 @@ fun OtpCheckScreen(
     val keyboardManager = LocalSoftwareKeyboardController.current
     var resendTimer by remember { mutableStateOf(180) }
     var isTimerActive by remember { mutableStateOf(true) }
+    var isError by remember { mutableStateOf(false) }
 
     val currentRoute = navController.currentBackStackEntry?.destination?.route
 
@@ -139,10 +140,7 @@ fun OtpCheckScreen(
 
     LaunchedEffect(state.error) {
         state.error?.let {
-            snackbarViewModel.showError(
-                message = context.getString(L10nR.string.otpCheckScreen_errorOtpMsg),
-            )
-            viewModel.clearMessage()
+            isError = true
         }
     }
 
@@ -186,7 +184,7 @@ fun OtpCheckScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = stringResource(id = L10nR.string.otpCheckScreen_subtitle,phoneNumber),
+                    text = stringResource(id = L10nR.string.otpCheckScreen_subtitle, phoneNumber),
                     style = TextStyle(
                         fontSize = 14.sp,
                         lineHeight = 20.sp,
@@ -217,13 +215,31 @@ fun OtpCheckScreen(
                                         index
                                     )
                                 )
+                                isError = false
                             },
                             onKeyboardBack = {
                                 viewModel.onEvent(OtpCheckScreenEvent.KeyboardBackPressed)
                             },
                             modifier = Modifier
                                 .weight(1f)
-                                .aspectRatio(1f)
+                                .aspectRatio(1f),
+                            isError = isError
+                        )
+                    }
+                }
+                if (isError) {
+                    Column (
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ){
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Text(
+                            text = stringResource(L10nR.string.otpCheckScreen_errorMessage),
+                            color = Color.Red,
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
                         )
                     }
                 }
