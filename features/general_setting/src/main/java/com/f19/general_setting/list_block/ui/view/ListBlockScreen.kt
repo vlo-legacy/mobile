@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
@@ -42,10 +43,12 @@ import java.util.*
 
 @Composable
 fun ListBlockScreen(
-    navController: NavController,
-    viewModel: ListBlockViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
+    onBackPress: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<ListBlockViewModel>()
+    val snackbarViewModel = hiltViewModel<AppSnackbarViewModel>()
     val state by viewModel.state.collectAsState()
     var showUnBlocDialog by remember { mutableStateOf(false) }
     // State cho tab được chọn
@@ -159,7 +162,7 @@ fun ListBlockScreen(
                     Box(
                         modifier = Modifier
                             .size(32.dp)
-                            .clickable { navController.navigateUp() },
+                            .clickable { onBackPress() },
                         contentAlignment = Alignment.Center
                     ) {
                         Image(

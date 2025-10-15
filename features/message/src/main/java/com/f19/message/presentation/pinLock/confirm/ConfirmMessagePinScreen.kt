@@ -27,6 +27,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.f19.call.extensions.showToast
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.extensions.safeCollectFlow
 import com.f19.common.utils.BiometricUtil
 import com.f19.designsystem.components.MaxSizeColumn
@@ -43,6 +44,8 @@ internal fun ConfirmMessagePinScreen(
     onConfirmedPin: () -> Unit,
     onBack: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
     val activity = LocalActivity.current

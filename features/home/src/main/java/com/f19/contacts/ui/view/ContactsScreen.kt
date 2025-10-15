@@ -74,7 +74,9 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import coil.compose.AsyncImage
 import com.f19.call.model.Events
-import com.f19.common.constants.Destination
+import com.f19.common.constants.AddContact
+import com.f19.common.constants.BlockPhoneVlo
+import com.f19.common.constants.ViewProfile
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.contacts.ui.state.Seg
 import com.f19.contacts.ui.view.components.AlphabetSidebar
@@ -186,11 +188,11 @@ fun ContactsScreen(
             FloatingActionButton(
                 onClick = {
                     when (selectedSeg) {
-                        Seg.BLOCK_CONTACT -> navController.navigate(Destination.BlockPhoneVlo.path)
+                        Seg.BLOCK_CONTACT -> navController.navigate(BlockPhoneVlo)
                         Seg.MY_CONTACT -> navController.navigate(
-                            Destination.AddContact.withArgs(
+                            AddContact(
                                 "",
-                                "false"
+                                false
                             )
                         )
                     }
@@ -478,10 +480,10 @@ fun ContactsScreen(
                                                 contact,
                                                 {
                                                     navController.navigate(
-                                                        Destination.ViewProfile.withArgs(
+                                                        ViewProfile(
                                                             contact.phoneNumbers[0].value,
                                                             contact.contactId.toString(),
-                                                            "false"
+                                                            false
                                                         )
                                                     )
                                                 },

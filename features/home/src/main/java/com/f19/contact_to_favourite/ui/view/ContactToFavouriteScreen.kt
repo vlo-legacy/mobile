@@ -3,7 +3,6 @@ package com.f19.contact_to_favourite.ui.view
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,23 +39,25 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.f19.common.LocalBottomNavigationVisibility
+import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.contact_to_favourite.ui.event.ContactToFavouriteEvent
 import com.f19.contact_to_favourite.ui.viewmodel.ContactToFavouriteViewModel
+import com.f19.contacts.ui.view.components.ContactCard
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.resource.R
 import fzPoppins
-import com.f19.common.constants.Destination
-import com.f19.common.snackbarhost.AppSnackbarViewModel
-import com.f19.contacts.ui.view.components.ContactCard
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ContactToFavouriteScreen(
-    navController: NavController,
-    snackbarViewModel: AppSnackbarViewModel,
-    viewModel: ContactToFavouriteViewModel,
+    onBackPressed: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<ContactToFavouriteViewModel>()
+    val snackbarViewModel = hiltViewModel<AppSnackbarViewModel>()
     val state by viewModel.state.collectAsState()
     val listState = rememberLazyListState()
 
@@ -102,9 +103,7 @@ fun ContactToFavouriteScreen(
             ) {
                 Spacer(modifier = Modifier.size(12.dp))
                 TopBar(
-                    onBackClick = {
-                        navController.navigateUp()
-                    },
+                    onBackClick = onBackPressed,
                     viewModel = viewModel
                 )
                 Spacer(modifier = Modifier.size(8.dp))

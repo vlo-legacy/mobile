@@ -1,17 +1,13 @@
 package com.f19.search_screen.ui.view
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -47,13 +43,20 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.f19.call.model.Events
 import com.f19.call_ui_handle.view.CallUiHandle
-import com.f19.common.constants.Destination
-import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.common.LocalBottomNavigationVisibility
+import com.f19.common.constants.BlacklistBankAccountDetailScreen
+import com.f19.common.constants.MessageDetail
+import com.f19.common.constants.SearchBusinessTaxIdentificationDetail
+import com.f19.common.constants.SearchHotlineDetail
+import com.f19.common.constants.SearchPersonalTaxIdentificationDetail
+import com.f19.common.constants.ViewProfile
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
+import com.f19.model.ViewProfileArgs
+import com.f19.model.response.SearchHotlineDomainEntity
 import com.f19.resource.R
 import com.f19.search_screen.ui.event.SearchScreenEvent
 import com.f19.search_screen.ui.state.Seg
@@ -74,11 +77,17 @@ import org.greenrobot.eventbus.Subscribe
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(
-    navController: NavController,
-    viewModel: SearchScreenViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
+    onBackPress: () -> Unit,
+    navigateToBlackListAccount: (String, String) -> Unit,
+    navigateToHotline: () -> Unit,
+    navigateToViewProfile: (ViewProfileArgs) -> Unit,
+    navigateToTaxBusinessHistory: (String) -> Unit,
+    navigateToTaxPersonalHistory: (String) -> Unit,
+    navigateToDetailMessage: (Long, String, String) -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
 
+    val viewModel = hiltViewModel<SearchScreenViewModel>()
     val state by viewModel.state.collectAsState()
     val paginatedConversation = viewModel.paginatedThread.collectAsLazyPagingItems()
 
@@ -222,7 +231,7 @@ fun SearchScreen(
                         leadingIcon = {
                             IconButton(
                                 onClick = {
-                                    navController.navigateUp()
+                                    onBackPress()
                                 },
                                 modifier = Modifier.size(32.dp)
                             ) {
@@ -289,18 +298,10 @@ fun SearchScreen(
                                 paginatedConversation = paginatedConversation,
                                 onDetailBank = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.BankAccountDetail) {
-//                                        val bankInfo = detailInfo.info
-//                                        navController.currentBackStackEntry?.savedStateHandle?.set(
-//                                            "bankInfo",
-//                                            bankInfo
-//                                        )
-//                                        navController.navigate(Destination.SearchBankAccountDetail.path)
                                         viewModel.saveBankAccountToHistory(detailInfo.info)
-                                        navController.navigate(
-                                            Destination.BlacklistBankAccountDetailScreen(
-                                                bankCode = detailInfo.info.bank_code,
-                                                accountNumber = detailInfo.info.number
-                                            )
+                                        navigateToBlackListAccount(
+                                            detailInfo.info.bank_code,
+                                            detailInfo.info.number
                                         )
                                     }
 
@@ -308,57 +309,48 @@ fun SearchScreen(
                                 onDetailHotline = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.HotlineDetail) {
                                         val hotlineInfo = detailInfo.info
-                                        navController.currentBackStackEntry?.savedStateHandle?.set(
-                                            "hotlineInfo",
-                                            hotlineInfo
-                                        )
-                                        navController.navigate(Destination.SearchHotlineDetail.path)
+                                        navigateToHotline()
                                     }
-
                                 },
                                 onDetailProfile = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.PhoneNumberDetail) {
                                         val phoneInfo = detailInfo.info
                                         viewModel.savePhoneNumberToHistory(phoneInfo)
-
-                                        navController.navigate(
-                                            Destination.ViewProfile.withArgs(
+                                        navigateToViewProfile(
+                                            ViewProfileArgs(
                                                 phoneInfo.number,
                                                 "",
-                                                "false"
+                                                false
                                             )
                                         )
                                     }
 
                                 },
                                 onTaxBusinessHistoryDetail = { historyDetail ->
-                                    navController.navigate(
-                                        Destination.SearchBusinessTaxIdentificationDetail.withArgs(
-                                            historyDetail?.entityId ?: "0",
-                                        )
+                                    navigateToTaxBusinessHistory(
+                                        historyDetail?.entityId ?: "0",
                                     )
-
                                 },
                                 onTaxPersonalHistoryDetail = { historyDetail ->
-                                    navController.navigate(
-                                        Destination.SearchPersonalTaxIdentificationDetail.withArgs(
-                                            historyDetail?.entityId ?: "0",
-                                        )
+                                    navigateToTaxPersonalHistory(
+                                        historyDetail?.entityId ?: "0",
                                     )
-
                                 },
+
                                 onDetailToViewProfile = { phoneNumber, contactId ->
-                                    navController.navigate(
-                                        Destination.ViewProfile.withArgs(phoneNumber, contactId, "false")
+                                    navigateToViewProfile(
+                                        ViewProfileArgs(
+                                            phoneNumber,
+                                            contactId,
+                                            false
+                                        )
                                     )
                                 },
                                 navigateToChatScreen = { conversation ->
-                                    navController.navigate(
-                                        Destination.MessageDetail(
-                                            threadId = conversation.threadId,
-                                            contactName = conversation.contactName,
-                                            contactAddress = conversation.address,
-                                        )
+                                    navigateToDetailMessage(
+                                        conversation.threadId,
+                                        conversation.contactName,
+                                        conversation.address
                                     )
                                 },
                                 onClickviewMoreSearchSmsResult = {
@@ -367,28 +359,20 @@ fun SearchScreen(
                                 onDetailTaxPersonal = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.TaxDetail) {
                                         val taxInfo = detailInfo.info?.id
-                                        navController.navigate(
-                                            Destination.SearchPersonalTaxIdentificationDetail.withArgs(
-                                                taxInfo ?: "0",
-                                            )
-                                        )
+                                        navigateToTaxPersonalHistory(taxInfo ?: "0")
                                     }
                                 },
                                 onDetailTaxBusiness = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.BusinessTaxDetail) {
                                         val taxInfo = detailInfo.info?.id
-                                        navController.navigate(
-                                            Destination.SearchBusinessTaxIdentificationDetail.withArgs(
-                                                taxInfo ?: "0",
-                                            )
-                                        )
+                                        navigateToTaxBusinessHistory(taxInfo ?: "0")
                                     }
                                 },
                                 onSearchVlo = {
                                     viewModel.onEvent(SearchScreenEvent.OnSearchAllVLo)
                                 },
                                 onDeleteHistoryClick = viewModel::deleteAllSearchHistories,
-                                onCall =  {it->
+                                onCall = { it ->
                                     viewModel.onEvent(SearchScreenEvent.OnCall(it))
                                 },
                             )
@@ -400,22 +384,26 @@ fun SearchScreen(
                                     if (detailInfo is SearchDetailInfo.PhoneNumberDetail) {
                                         val phoneInfo = detailInfo.info
                                         viewModel.savePhoneNumberToHistory(phoneInfo)
-                                        navController.navigate(
-                                            Destination.ViewProfile.withArgs(
+                                        navigateToViewProfile(
+                                            ViewProfileArgs(
                                                 phoneInfo.number,
                                                 "",
-                                                "false"
+                                                false
                                             )
                                         )
                                     }
                                 },
-                                onDetailToViewProfile = { phoneNumber,contactId ->
-                                    navController.navigate(
-                                        Destination.ViewProfile.withArgs(phoneNumber,contactId, "false")
+                                onDetailToViewProfile = { phoneNumber, contactId ->
+                                    navigateToViewProfile(
+                                        ViewProfileArgs(
+                                            phoneNumber,
+                                            contactId,
+                                            false
+                                        )
                                     )
                                 },
                                 onDeleteHistoryClick = viewModel::deleteAllSearchHistories,
-                                onCall =  {it->
+                                onCall = { it ->
                                     viewModel.onEvent(SearchScreenEvent.OnCall(it))
                                 },
                             )
@@ -424,12 +412,10 @@ fun SearchScreen(
                                 paginatedConversation = paginatedConversation,
                                 searchQuery = state.searchQuery,
                                 navigateToChatScreen = { conversation ->
-                                    navController.navigate(
-                                        Destination.MessageDetail(
-                                            threadId = conversation.threadId,
-                                            contactName = conversation.contactName,
-                                            contactAddress = conversation.address,
-                                        )
+                                    navigateToDetailMessage(
+                                        conversation.threadId,
+                                        conversation.contactName,
+                                        conversation.address
                                     )
                                 }
                             )
@@ -439,11 +425,7 @@ fun SearchScreen(
                                 onDetail = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.HotlineDetail) {
                                         val hotlineInfo = detailInfo.info
-                                        navController.currentBackStackEntry?.savedStateHandle?.set(
-                                            "hotlineInfo",
-                                            hotlineInfo
-                                        )
-                                        navController.navigate(Destination.SearchHotlineDetail.path)
+                                        navigateToHotline()
                                     }
                                 },
                                 onSearchHotline = {
@@ -461,11 +443,9 @@ fun SearchScreen(
 //                                    )
 //                                    navController.navigate(Destination.SearchBankAccountDetail.path)
                                     viewModel.saveBankAccountToHistory(detailInfo.info)
-                                    navController.navigate(
-                                        Destination.BlacklistBankAccountDetailScreen(
-                                            bankCode = detailInfo.info.bank_code,
-                                            accountNumber = detailInfo.info.number
-                                        )
+                                    navigateToBlackListAccount(
+                                        detailInfo.info.bank_code,
+                                        detailInfo.info.number
                                     )
                                 }
                             }, onSearchStk = { viewModel.onEvent(SearchScreenEvent.OnSearchSTK) })
@@ -475,18 +455,14 @@ fun SearchScreen(
                                 onDetail = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.TaxDetail) {
                                         val taxInfo = detailInfo.info?.id
-                                        navController.navigate(
-                                            Destination.SearchPersonalTaxIdentificationDetail.withArgs(
-                                                taxInfo ?: "0",
-                                            )
+                                        navigateToTaxPersonalHistory(
+                                            taxInfo ?: "0",
                                         )
                                     }
                                 },
                                 onHistoryDetail = { historyDetail ->
-                                    navController.navigate(
-                                        Destination.SearchPersonalTaxIdentificationDetail.withArgs(
-                                            historyDetail?.entityId ?: "0",
-                                        )
+                                    navigateToTaxBusinessHistory(
+                                        historyDetail?.entityId ?: "0",
                                     )
                                 },
                                 onSearchPersonalTaxCode = { viewModel.onEvent(SearchScreenEvent.OnSearchPersonalTaxIdentificationNumber) })
@@ -496,21 +472,21 @@ fun SearchScreen(
                                 onDetail = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.BusinessTaxDetail) {
                                         val taxInfo = detailInfo.info?.id
-                                        navController.navigate(
-                                            Destination.SearchBusinessTaxIdentificationDetail.withArgs(
-                                                taxInfo ?: "0",
-                                            )
+                                        navigateToTaxBusinessHistory(
+                                            taxInfo ?: "0",
                                         )
                                     }
                                 },
                                 onHistoryDetail = { historyDetail ->
-                                    navController.navigate(
-                                        Destination.SearchBusinessTaxIdentificationDetail.withArgs(
-                                            historyDetail?.entityId ?: "0",
-                                        )
+                                    navigateToTaxBusinessHistory(
+                                        historyDetail?.entityId ?: "0",
                                     )
                                 },
-                                onSearchTaxIdentificationNumber = { viewModel.onEvent(SearchScreenEvent.OnSearchBusinessTaxIdentificationNumber) }
+                                onSearchTaxIdentificationNumber = {
+                                    viewModel.onEvent(
+                                        SearchScreenEvent.OnSearchBusinessTaxIdentificationNumber
+                                    )
+                                }
                             )
                         }
                     }

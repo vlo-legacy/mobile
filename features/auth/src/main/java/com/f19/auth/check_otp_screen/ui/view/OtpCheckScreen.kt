@@ -1,17 +1,37 @@
 package com.f19.auth.check_otp_screen.ui.view
 
-import android.util.Log
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.motionEventSpy
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -22,12 +42,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
+import androidx.core.content.ContextCompat
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.f19.auth.check_otp_screen.ui.event.OtpCheckScreenEvent
 import com.f19.auth.check_otp_screen.ui.viewmodel.OtpCheckViewModel
-import com.f19.common.constants.Destination
-import com.f19.common.constants.NavRoute
-import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.auth.create_name_screen.RegisterArgs
+import com.f19.common.LocalBottomNavigationVisibility
+import com.f19.common.utils.checkCallScreeningRole
 import com.f19.common.utils.formatTimeFromSeconds
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.otpview.OtpInputField
@@ -38,13 +59,19 @@ import com.f19.l10n.R as L10nR
 
 @Composable
 fun OtpCheckScreen(
-    navController: NavController,
     phoneNumber: String,
     step: String,
     flow: String,
-    viewModel: OtpCheckViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
+    navigateRegister: (RegisterArgs) -> Unit,
+    onBackPressed: () -> Unit,
+    navigateToHomeScreen: () -> Unit,
+    navigateToOtpSpam: (String) -> Unit,
+    navigateToPermission: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<OtpCheckViewModel>()
+
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     val focusRequesters = remember { List(5) { FocusRequester() } }
@@ -54,7 +81,34 @@ fun OtpCheckScreen(
     var isTimerActive by remember { mutableStateOf(true) }
     var isError by remember { mutableStateOf(false) }
 
-    val currentRoute = navController.currentBackStackEntry?.destination?.route
+    val mandatoryPermissions = remember {
+        listOf(
+            Manifest.permission.CALL_PHONE,
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.WRITE_CALL_LOG,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.WRITE_CONTACTS,
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_PHONE_NUMBERS,
+        )
+    }
+
+    var hasAllPermissions by remember { mutableStateOf(false) }
+    var hasCallScreeningRole by remember { mutableStateOf(false) }
+
+    val checkPermissions: () -> Unit = {
+        hasAllPermissions = mandatoryPermissions.all { permission ->
+            ContextCompat.checkSelfPermission(
+                context,
+                permission
+            ) == PackageManager.PERMISSION_GRANTED
+        }
+        hasCallScreeningRole = checkCallScreeningRole(context)
+    }
+
+    LaunchedEffect(Unit) {
+        checkPermissions()
+    }
 
     LaunchedEffect(state.focusedIndex) {
         state.focusedIndex?.let { index ->
@@ -74,25 +128,16 @@ fun OtpCheckScreen(
     LaunchedEffect(state.checkOtpResponse, state.successMessage) {
         val otpCode = state.code.joinToString("") { it?.toString() ?: "" }
         if (state.successMessage != null && step == "REGISTER") {
-            navController.navigate(
-                Destination.CreateName.withArgs(
-                    phoneNumber,
-                    otpCode,
-                    flow,
-                )
-            ) {
-                currentRoute?.let { route ->
-                    popUpTo(route) { inclusive = true }
-                }
-            }
+            navigateRegister(RegisterArgs(phoneNumber, otpCode, flow))
             viewModel.clearMessage()
         }
     }
     LaunchedEffect(state.checkOtpLoginResponse, state.successMessage) {
         if (state.successMessage != null && step == "LOGIN") {
-            navController.navigate(Destination.HomeContainer.path) {
-                popUpTo(0) { inclusive = true }
-                launchSingleTop = true
+            if(hasAllPermissions && hasCallScreeningRole){
+                navigateToHomeScreen()
+            }else {
+                navigateToPermission()
             }
             viewModel.clearMessage()
         }
@@ -111,28 +156,12 @@ fun OtpCheckScreen(
         if (state.isSpamOtp) {
             state.checkOtpResponse?.let {
                 it.ui.messages.firstOrNull()?.context?.let { it1 ->
-                    navController.navigate(
-                        Destination.OtpSpamScreen(
-                            it1.expiredAt
-                        )
-                    ) {
-                        currentRoute?.let { route ->
-                            popUpTo(route) { inclusive = true }
-                        }
-                    }
+                    navigateToOtpSpam(it1.expiredAt)
                 }
             }
             state.checkOtpLoginResponse?.let {
                 it.ui.messages.firstOrNull()?.context?.let { it1 ->
-                    navController.navigate(
-                        Destination.OtpSpamScreen(
-                            it1.expiredAt
-                        )
-                    ) {
-                        currentRoute?.let { route ->
-                            popUpTo(route) { inclusive = true }
-                        }
-                    }
+                    navigateToOtpSpam(it1.expiredAt)
                 }
             }
         }
@@ -162,7 +191,7 @@ fun OtpCheckScreen(
                     modifier = Modifier
                         .height(56.dp)
                         .padding(end = 10.dp)
-                        .clickable { navController.navigateUp() },
+                        .clickable { onBackPressed },
                     contentAlignment = Alignment.CenterStart
                 ) {
                     Image(
@@ -228,11 +257,11 @@ fun OtpCheckScreen(
                     }
                 }
                 if (isError) {
-                    Column (
+                    Column(
                         modifier = Modifier
                             .fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally
-                    ){
+                    ) {
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Text(

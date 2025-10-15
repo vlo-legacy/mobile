@@ -61,30 +61,35 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
+import androidx.core.net.toUri
+import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.f19.auth.check_phone.AuthType
+import com.f19.auth.check_phone.OtpVerificationArgs
 import com.f19.auth.check_phone.ui.event.CheckPhoneScreenEvent
 import com.f19.auth.check_phone.ui.viewmodel.CheckPhoneViewModel
-import com.f19.common.constants.Destination
-import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.common.LocalBottomNavigationVisibility
+import com.f19.common.utils.PhoneUtil.checkPhoneValid
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
+import com.f19.designsystem.components.sheet.CountrySheetContent
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.resource.R
 import com.f19.l10n.R as L10nR
-import androidx.core.net.toUri
-import com.f19.common.utils.PhoneUtil.checkPhoneValid
-import com.f19.designsystem.components.sheet.CountrySheetContent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CheckPhoneScreen(
-    navController: NavController,
-    viewModel: CheckPhoneViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
+    navigateToOtpCheck: (OtpVerificationArgs) -> Unit,
+    navigateToOtpSpam: (String) -> Unit,
+    navigateToTerms: () -> Unit,
+    navigateToPolicy: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<CheckPhoneViewModel>()
 
     val state by viewModel.state.collectAsState()
     val configuration = LocalConfiguration.current
@@ -130,13 +135,7 @@ fun CheckPhoneScreen(
     LaunchedEffect(state.sendOtpRegister) {
         state.sendOtpRegister?.let {
             if (!state.error && !state.isSpamOtp)
-                navController.navigate(
-                    Destination.OtpCheck.withArgs(
-                        state.identifier,
-                        it.id,
-                        "REGISTER"
-                    )
-                )
+                navigateToOtpCheck(OtpVerificationArgs(state.identifier, it.id, AuthType.REGISTER))
             if (state.error) {
                 errorMessage =
                     context.getString(com.f19.l10n.R.string.all_errorMessage_invalidPhoneNumber)
@@ -144,11 +143,7 @@ fun CheckPhoneScreen(
             if (state.isSpamOtp) {
                 state.sendOtpRegister?.let {
                     it.ui.messages.firstOrNull()?.context?.let { it1 ->
-                        navController.navigate(
-                            Destination.OtpSpamScreen(
-                                it1.expiredAt
-                            )
-                        )
+                        navigateToOtpSpam(it1.expiredAt)
                     }
                 }
             }
@@ -159,13 +154,8 @@ fun CheckPhoneScreen(
     LaunchedEffect(state.sendOtpLogin) {
         state.sendOtpLogin?.let {
             if (!state.error && !state.isSpamOtp) {
-                navController.navigate(
-                    Destination.OtpCheck.withArgs(
-                        state.identifier,
-                        it.id,
-                        "LOGIN"
-                    )
-                )
+                navigateToOtpCheck(OtpVerificationArgs(state.identifier, it.id, AuthType.LOGIN))
+
             }
             if (state.error) {
                 errorMessage =
@@ -174,11 +164,7 @@ fun CheckPhoneScreen(
             if (state.isSpamOtp) {
                 state.sendOtpLogin?.let {
                     it.ui.messages.firstOrNull()?.context?.let { it1 ->
-                        navController.navigate(
-                            Destination.OtpSpamScreen(
-                                it1.expiredAt
-                            )
-                        )
+                        navigateToOtpSpam(it1.expiredAt)
                     }
                 }
             }
@@ -360,8 +346,8 @@ fun CheckPhoneScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     TermsAndPolicyText(
-                        onTermsClick = { navController.navigate(Destination.TermsOfService.path) },
-                        onPrivacyClick = { navController.navigate(Destination.PrivacyPolicy.path) },
+                        onTermsClick = navigateToTerms,
+                        onPrivacyClick = navigateToPolicy,
                         onEmailClick = {
                             val intent =
                                 android.content.Intent(android.content.Intent.ACTION_SENDTO)

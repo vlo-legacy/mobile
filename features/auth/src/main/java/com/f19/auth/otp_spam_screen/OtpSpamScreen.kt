@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.utils.formatTimestamp
 import com.f19.designsystem.components.MaxSizeBox
 import com.f19.designsystem.components.MaxSizeColumn
@@ -49,6 +50,8 @@ fun OtpSpamScreen(
     expiredAt: String,
     onBackPress: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     var timeLeft by remember { mutableLongStateOf(0L) }
 
     LaunchedEffect(expiredAt) {

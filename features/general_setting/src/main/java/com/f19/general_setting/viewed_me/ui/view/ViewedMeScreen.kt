@@ -2,18 +2,15 @@ package com.f19.general_setting.viewed_me.ui.view
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -50,19 +47,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.NavController
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import coil.compose.AsyncImage
-import com.f19.common.constants.Destination
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.utils.AvatarColorUtils
 import com.f19.common.utils.formatDateTime
 import com.f19.designsystem.components.pull_refresh.CustomPullToRefreshBox
 import com.f19.designsystem.components.rememberDerivedState
 import com.f19.general_setting.viewed_me.ui.ViewedMeTab
 import com.f19.general_setting.viewed_me.ui.viewmodel.ViewedMeViewModel
-import com.f19.model.response.Viewer
+import com.f19.model.ViewProfileArgs
 import com.f19.model.response.ViewerItemDomainEntity
 import com.f19.resource.R
 import fzPoppins
@@ -71,8 +67,11 @@ import com.f19.l10n.R as L10nR
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ViewedMeScreen(
-    navController: NavController,
+    onBackPress: () -> Unit,
+    navigateToViewProfile: (ViewProfileArgs) -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     val viewModel: ViewedMeViewModel = hiltViewModel()
     val viewedMePaginated = viewModel.paginatedViewedMe.collectAsLazyPagingItems()
     val searchedMePaginated = viewModel.paginatedSearchedMe.collectAsLazyPagingItems()
@@ -116,7 +115,7 @@ fun ViewedMeScreen(
                     .fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(onClick = navController::navigateUp) {
+                IconButton(onClick = onBackPress) {
                     Icon(
                         painter = painterResource(id = R.drawable.arrow_back),
                         contentDescription = "Back",
@@ -176,7 +175,7 @@ fun ViewedMeScreen(
                                 fontFamily = fzPoppins,
                                 fontWeight = FontWeight(500),
                                 color = Color(0xFF24A85D),
-                                ),
+                            ),
                             modifier = Modifier.padding(vertical = 8.dp, horizontal = 12.dp)
                         )
                     }
@@ -197,12 +196,12 @@ fun ViewedMeScreen(
                                 ViewedUserItem(
                                     user = user,
                                     onClick = {
-                                        user.phone?.let{ phone ->
-                                            navController.navigate(
-                                                Destination.ViewProfile.withArgs(
+                                        user.phone.let { phone ->
+                                            navigateToViewProfile(
+                                                ViewProfileArgs(
                                                     phone,
                                                     "",
-                                                    "false"
+                                                    false
                                                 )
                                             )
                                         }
@@ -281,10 +280,11 @@ fun ViewedMeScreen(
                                     user = user,
                                     onClick = {
                                         user.phone?.let { phone ->
-                                            navController.navigate(
-                                                Destination.ViewProfile.withArgs(
-                                                    phone,"",
-                                                    "false"
+                                            navigateToViewProfile(
+                                                ViewProfileArgs(
+                                                    phone,
+                                                    "",
+                                                    false
                                                 )
                                             )
                                         }
@@ -367,7 +367,7 @@ fun ViewedUserItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
 
-        if(user.avatarUrl.isNotEmpty()){
+        if (user.avatarUrl.isNotEmpty()) {
             AsyncImage(
                 model = user.avatarUrl,
                 contentDescription = null,
@@ -378,33 +378,33 @@ fun ViewedUserItem(
                 placeholder = painterResource(R.drawable.avatar_placeholder),
                 error = painterResource(R.drawable.avatar_placeholder),
             )
-         }else{
-             val firstLetter = user.name?.firstOrNull() ?: 'A'
-             val avatarColor = AvatarColorUtils.getAvatarColorForLetter(firstLetter)
-             val textColor = AvatarColorUtils.getAvatarTextColorForLetter(firstLetter)
-             
-             Box(
-                 modifier = Modifier
-                     .size(50.dp)
-                     .clip(CircleShape)
-                     .background(avatarColor)
-             ) {
-                 Text(
-                     text = user.name.first().uppercase() ?: "A",
-                     fontSize = 18.sp,
-                     style = MaterialTheme.typography.titleMedium.copy(
-                         color = textColor,
-                     ),
-                     color = textColor,
-                     textAlign = TextAlign.Center,
-                     modifier = Modifier.align(Alignment.Center)
-                 )
-             }
-         }
+        } else {
+            val firstLetter = user.name?.firstOrNull() ?: 'A'
+            val avatarColor = AvatarColorUtils.getAvatarColorForLetter(firstLetter)
+            val textColor = AvatarColorUtils.getAvatarTextColorForLetter(firstLetter)
+
+            Box(
+                modifier = Modifier
+                    .size(50.dp)
+                    .clip(CircleShape)
+                    .background(avatarColor)
+            ) {
+                Text(
+                    text = user.name.first().uppercase() ?: "A",
+                    fontSize = 18.sp,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = textColor,
+                    ),
+                    color = textColor,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.align(Alignment.Center)
+                )
+            }
+        }
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        Column (modifier = Modifier.height(50.dp)){
+        Column(modifier = Modifier.height(50.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween

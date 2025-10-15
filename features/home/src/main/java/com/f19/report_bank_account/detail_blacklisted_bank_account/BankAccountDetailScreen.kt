@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.f19.call.extensions.openOnGoogleSearch
 import com.f19.call.extensions.shareNativeModel
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.designsystem.components.MaxSizeColumn
 import com.f19.designsystem.components.MaxWidthBox
 import com.f19.designsystem.components.MaxWidthRow
@@ -65,6 +66,8 @@ fun BankAccountDetailScreen(
     onClickListReport: (ReportedBankAccountDomainEntity) -> Unit,
     onClickReport: (ReportedBankAccountDomainEntity) -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     val context = LocalContext.current
 
     val viewModel =

@@ -4,7 +4,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.common.constants.Destination
+import com.f19.common.constants.EditBlackList
 import com.f19.domain.usecase.user.impl.DeleteItemBlackListUseCase
 import com.f19.general_setting.black_list_account_number.ui.event.EventBlacklist
 import com.f19.general_setting.detail_black_list_account_number.ui.event.DetailBlackListEvent
@@ -33,7 +33,7 @@ class DetailBlackListViewModel @Inject constructor(
         when (event) {
             is DetailBlackListEvent.OnEditClick -> {
                 event.navController.navigate(
-                    Destination.EditBlackList.withArgs(
+                    EditBlackList(
                         event.id,
                         event.bankCode,
                         event.accountName,

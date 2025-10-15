@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.designsystem.components.MaxSizeBox
 import com.f19.designsystem.components.MaxSizeColumn
 import com.f19.designsystem.components.MaxWidthRow
@@ -63,6 +64,8 @@ fun CreateNewConversationScreen(
     onContactClicked: (SmsContactItem) -> Unit,
     onBackPressed: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     val focusManager = LocalFocusManager.current
     val viewModel = hiltViewModel<CreateNewConversationViewModel>()
     val uiState = viewModel.uiState.collectAsStateWithLifecycle()

@@ -33,6 +33,15 @@ fun Context.openPermissionSetting() {
     startActivity(intent)
 }
 
+fun checkCallScreeningRole(context: Context): Boolean {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val roleManager = context.getSystemService(RoleManager::class.java)
+        roleManager?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) ?: false
+    } else {
+        true
+    }
+}
+
 fun requestDefaultSmsRole(
     context: Context,
     launcher: ActivityResultLauncher<Intent>,

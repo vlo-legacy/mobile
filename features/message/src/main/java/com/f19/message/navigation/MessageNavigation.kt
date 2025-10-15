@@ -3,10 +3,19 @@ package com.f19.message.navigation
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import androidx.navigation.navDeepLink
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
-import com.f19.common.constants.Destination
+import com.f19.common.constants.AddContact
+import com.f19.common.constants.ChatGraph
+import com.f19.common.constants.ConfirmMessageLockDestination
+import com.f19.common.constants.GuideMessageLockDestination
+import com.f19.common.constants.MessageCollection
+import com.f19.common.constants.MessageCreate
+import com.f19.common.constants.MessageDetail
+import com.f19.common.constants.SearchMessageScreenV2
+import com.f19.common.constants.SettingMessageLockDestination
+import com.f19.common.constants.SetupMessageLockDestination
+import com.f19.common.constants.ViewProfile
 import com.f19.message.presentation.chat.MessageDetailScreen
 import com.f19.message.presentation.conversationList.MessageListScreenV2
 import com.f19.message.presentation.createConversation.CreateNewConversationScreen
@@ -19,47 +28,40 @@ import com.f19.message.presentation.search.SearchConversationScreen
 fun NavGraphBuilder.messageGraph(
     navController: NavController,
 ) {
-    navigation<Destination.MessageScreen>(
-        startDestination = Destination.MessageCollection,
+    navigation<ChatGraph>(
+        startDestination = MessageCollection,
     ) {
-        composable<Destination.MessageCollection>(
-            deepLinks = listOf(
-                navDeepLink {
-                    uriPattern = "vlo_app://message_collection/{contact}"
-                }
-            ),
-        ) { backStackEntry ->
-            val contact = backStackEntry.arguments?.getString("contact") ?: ""
+        composable<MessageCollection> { backStackEntry ->
             MessageListScreenV2(
                 onNavigateToMessageDetail = { conversation ->
                     navController.navigate(
-                        Destination.MessageDetail(
+                        MessageDetail(
                             threadId = conversation.threadId,
                             contactName = conversation.contactName,
                             contactAddress = conversation.address,
                         )
                     )
                 },
-                onCreateMessage = { navController.navigate(Destination.MessageCreate) },
+                onCreateMessage = { navController.navigate(MessageCreate) },
                 onClickSearch = {
-                    navController.navigate(Destination.SearchMessageScreenV2)
+                    navController.navigate(SearchMessageScreenV2)
                 },
                 navigateToSetupMessageLock = {
-                    navController.navigate(Destination.SetupMessageLockDestination)
+                    navController.navigate(SetupMessageLockDestination)
                 },
                 navigateToSettingMessageLock = {
-                    navController.navigate(Destination.SettingMessageLockDestination)
+                    navController.navigate(SettingMessageLockDestination)
                 },
-                contact = contact
+                contact = ""
             )
         }
 
-        composable<Destination.SearchMessageScreenV2> {
+        composable<SearchMessageScreenV2> {
             SearchConversationScreen(
                 onBack = navController::navigateUp,
                 navigateToChatScreen = { conversation ->
                     navController.navigate(
-                        Destination.MessageDetail(
+                        MessageDetail(
                             threadId = conversation.threadId,
                             contactName = conversation.contactName,
                             contactAddress = conversation.address,
@@ -69,8 +71,8 @@ fun NavGraphBuilder.messageGraph(
             )
         }
 
-        composable<Destination.MessageDetail> { backStackEntry ->
-            val messageDetail = backStackEntry.toRoute<Destination.MessageDetail>()
+        composable<MessageDetail> { backStackEntry ->
+            val messageDetail = backStackEntry.toRoute<MessageDetail>()
 
             MessageDetailScreen(
                 threadId = messageDetail.threadId,
@@ -79,17 +81,17 @@ fun NavGraphBuilder.messageGraph(
                 onBackPressed = navController::navigateUp,
                 onViewProfileClick = { phoneNumber, contactId ->
                     navController.navigate(
-                        Destination.ViewProfile.withArgs(
+                        ViewProfile(
                             phoneNumber,
                             contactId,
-                            "false"
+                            false
                         )
                     ) {
                         popUpTo(
-                            Destination.ViewProfile.withArgs(
+                            ViewProfile(
                                 phoneNumber,
                                 contactId,
-                                "false"
+                                false
                             )
                         ) {
                             inclusive = true
@@ -98,22 +100,27 @@ fun NavGraphBuilder.messageGraph(
                     }
                 },
                 onAddContactClick = {
-                    navController.navigate(Destination.AddContact.withArgs(messageDetail.contactAddress,"false"))
+                    navController.navigate(
+                        AddContact(
+                            messageDetail.contactAddress,
+                            false
+                        )
+                    )
                 }
             )
         }
-        composable<Destination.MessageCreate> {
+        composable<MessageCreate> {
             CreateNewConversationScreen(
                 onBackPressed = navController::navigateUp,
                 onContactClicked = { contact ->
                     navController.navigate(
-                        Destination.MessageDetail(
+                        MessageDetail(
                             threadId = contact.threadId,
                             contactName = contact.name,
                             contactAddress = contact.address,
                         )
                     ) {
-                        popUpTo<Destination.MessageCreate> {
+                        popUpTo<MessageCreate> {
                             inclusive = true
                         }
                     }
@@ -121,12 +128,12 @@ fun NavGraphBuilder.messageGraph(
             )
         }
 
-        composable<Destination.GuideMessageLockDestination> {
+        composable<GuideMessageLockDestination> {
             GuideMessageLockScreen(
                 onBack = navController::navigateUp,
                 onContinue = {
-                    navController.navigate(Destination.SetupMessageLockDestination) {
-                        popUpTo<Destination.GuideMessageLockDestination> {
+                    navController.navigate(SetupMessageLockDestination) {
+                        popUpTo<GuideMessageLockDestination> {
                             inclusive = true
                         }
                     }
@@ -134,31 +141,31 @@ fun NavGraphBuilder.messageGraph(
             )
         }
 
-        composable<Destination.SetupMessageLockDestination> {
+        composable<SetupMessageLockDestination> {
             SetupMessagePinScreen(
                 navigateToConfirmPin = { pin ->
-                    navController.navigate(Destination.ConfirmMessageLockDestination(pin))
+                    navController.navigate(ConfirmMessageLockDestination(pin))
                 },
                 onBack = navController::navigateUp,
             )
         }
 
-        composable<Destination.ConfirmMessageLockDestination> {
-            val args = it.toRoute<Destination.ConfirmMessageLockDestination>()
+        composable<ConfirmMessageLockDestination> {
+            val args = it.toRoute<ConfirmMessageLockDestination>()
             ConfirmMessagePinScreen(
                 pin = args.setupPin,
                 onBack = navController::navigateUp,
                 onConfirmedPin = {
-                    navController.popBackStack(Destination.SetupMessageLockDestination::class, inclusive = true)
+                    navController.popBackStack(SetupMessageLockDestination::class, inclusive = true)
                 }
             )
         }
 
-        composable<Destination.SettingMessageLockDestination> {
+        composable<SettingMessageLockDestination> {
             SettingMessageLockScreen(
                 onBack = navController::navigateUp,
                 navigateToSetupPIN = {
-                    navController.navigate(Destination.SetupMessageLockDestination)
+                    navController.navigate(SetupMessageLockDestination)
                 }
             )
         }

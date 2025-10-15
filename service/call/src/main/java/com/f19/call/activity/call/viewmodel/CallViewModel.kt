@@ -26,7 +26,7 @@ import com.f19.call.helpers.SpamHelper
 import com.f19.call.helpers.TwoCalls
 import com.f19.call.helpers.getCallContact
 import com.f19.call.model.AudioRoute
-import com.f19.common.constants.Destination
+import com.f19.common.constants.AddContact
 import com.f19.common.utils.PhoneUtil
 import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
@@ -436,7 +436,7 @@ class CallViewModel @Inject constructor(
             if (_state.value.isLogin) {
                 if(context.hasReadSmsPermission()){
 
-                    val deepLinkUri = "vlo_app://${Destination.HomeContainer.path}/${phoneNumber}"
+                    val deepLinkUri = "vlo_app://HomeContainer/${phoneNumber}"
                     val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
                         setPackage(context.packageName)
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -473,7 +473,7 @@ class CallViewModel @Inject constructor(
 
         if (_state.value.isLogin) {
             try {
-                val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}/${true}"
+                val deepLinkUri = "vlo_app://${AddContact}/${phoneNumber}/${true}"
                 val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
                     setPackage(context.packageName)
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.designsystem.components.web_view.WebPage
 import com.f19.general_setting.user_guide.ui.event.UserGuideEvent
 import com.f19.general_setting.user_guide.ui.viewmodel.UserGuideViewModel
@@ -46,9 +47,11 @@ import com.f19.general_setting.user_guide.ui.viewmodel.UserGuideViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserGuideScreen(
-    navController: NavController,
-    viewModel: UserGuideViewModel = hiltViewModel(),
+    onBackPress: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<UserGuideViewModel>()
     val state by viewModel.state.collectAsState()
 
     Scaffold(
@@ -66,7 +69,7 @@ fun UserGuideScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    IconButton(onClick = onBackPress) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(com.f19.l10n.R.string.userGuideScreen_contentDescription_back)

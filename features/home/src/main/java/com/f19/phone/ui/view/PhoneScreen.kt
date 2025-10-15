@@ -1,20 +1,19 @@
 package com.f19.phone.ui.view
 
-//import coil.ImageLoader
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -45,24 +44,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
-import androidx.compose.ui.res.stringResource
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.f19.call.extensions.formatDayCode
 import com.f19.call.model.CallLogItem
 import com.f19.call.model.Events
 import com.f19.call.model.RecentCall
 import com.f19.call_ui_handle.view.CallUiHandle
-import com.f19.common.constants.Destination
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.action_bar.ContextualActionBar
 import com.f19.designsystem.components.textfield.AnimatedSearchField
 import com.f19.designsystem.components.textfield.SearchMenuAction
+import com.f19.diler_screen.ui.view.DialerScreen
+import com.f19.model.ViewProfileArgs
 import com.f19.phone.ui.state.ProfileLoadingState
 import com.f19.phone.ui.state.Seg
 import com.f19.phone.ui.view.component.ConfirmBlockDialog
@@ -78,16 +80,23 @@ import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
 
 
-@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PhoneScreen(
-    navController: NavController,
-    viewModel: PhoneScreenViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
-    showKeyBoard: () -> Unit,
+    navigateToBlockScreen: () -> Unit,
+    navigateToAddFavouriteScreen: () -> Unit,
+    navigateToFilterCall: (String) -> Unit,
+    navigateToSearch: () -> Unit,
+    navigateToViewProfile: (ViewProfileArgs) -> Unit,
+    navigateToDetailMessage: (Long, String, String) -> Unit,
+    navigateToDialer: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = true
+
     val context = LocalContext.current
+    val viewModel = hiltViewModel<PhoneScreenViewModel>()
+    val snackbarViewModel = hiltViewModel<AppSnackbarViewModel>()
+    val layoutDirection = LocalLayoutDirection.current
 
     val state by viewModel.state.collectAsState()
     var filterMenu by remember { mutableStateOf(false) }
@@ -117,6 +126,9 @@ fun PhoneScreen(
             EventBus.getDefault().post(Events.InitCallLogIfPermissionGranted)
         }
     }
+
+    var showKeyBoard by remember { mutableStateOf(false) }
+
 
     DisposableEffect(Unit) {
         val subscriber = object {
@@ -250,7 +262,10 @@ fun PhoneScreen(
             },
             text = {
                 Text(
-                    text = stringResource(com.f19.l10n.R.string.phoneScreen_deleteSelectedCallsDialog_message, selectedItems.size),
+                    text = stringResource(
+                        com.f19.l10n.R.string.phoneScreen_deleteSelectedCallsDialog_message,
+                        selectedItems.size
+                    ),
                     style = TextStyle(
                         fontSize = 12.sp,
                         fontFamily = fzPoppins,
@@ -290,8 +305,10 @@ fun PhoneScreen(
         )
     }
 
-    val blockSuccessMessage = stringResource(com.f19.l10n.R.string.phoneScreen_snackbar_blockSuccess)
-    val unblockSuccessMessage = stringResource(com.f19.l10n.R.string.phoneScreen_snackbar_unblockSuccess)
+    val blockSuccessMessage =
+        stringResource(com.f19.l10n.R.string.phoneScreen_snackbar_blockSuccess)
+    val unblockSuccessMessage =
+        stringResource(com.f19.l10n.R.string.phoneScreen_snackbar_unblockSuccess)
 
     LaunchedEffect(state.blockSuccess) {
         if (state.blockSuccess) {
@@ -314,16 +331,16 @@ fun PhoneScreen(
     }
 
     Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        containerColor = Color.White,
         floatingActionButton = {
             when (state.selectedSegment) {
                 Seg.ALL -> {
                     FloatingActionButton(
-                        onClick = {
-                            showKeyBoard()
-                        },
+                        onClick = navigateToDialer,
                         shape = CircleShape,
                         containerColor = Color(0xff24A85D),
-                        modifier = Modifier.size(51.dp),
+                        modifier = Modifier.size(51.dp).offset(y = (-90).dp),
                         elevation = FloatingActionButtonDefaults.elevation()
                     ) {
                         Image(
@@ -337,17 +354,10 @@ fun PhoneScreen(
 
                 Seg.BLOCKED -> {
                     FloatingActionButton(
-                        onClick = {
-                            // Truyền blockContactsVlo qua savedStateHandle
-                            navController.currentBackStackEntry?.savedStateHandle?.set(
-                                "blockContactsVlo",
-                                state.blockContactsVlo
-                            )
-                            navController.navigate(Destination.BlockPhoneVlo.path)
-                        },
+                        onClick = { navigateToBlockScreen },
                         shape = CircleShape,
                         containerColor = Color(0xff24A85D),
-                        modifier = Modifier.size(51.dp),
+                        modifier = Modifier.size(51.dp).offset(y = (-90).dp),
                         elevation = FloatingActionButtonDefaults.elevation()
                     ) {
                         Image(
@@ -362,11 +372,11 @@ fun PhoneScreen(
                 Seg.FAVORITE -> {
                     FloatingActionButton(
                         onClick = {
-                            navController.navigate(Destination.ContactToFavourite.path)
+                            navigateToAddFavouriteScreen
                         },
                         shape = CircleShape,
                         containerColor = Color(0xff24A85D),
-                        modifier = Modifier.size(51.dp),
+                        modifier = Modifier.size(51.dp).offset(y = (-90).dp),
                         elevation = FloatingActionButtonDefaults.elevation()
                     ) {
                         Image(
@@ -380,21 +390,27 @@ fun PhoneScreen(
             }
         }
     ) { padding ->
-        Column(Modifier.padding(padding), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.padding(
+                start = padding.calculateStartPadding(layoutDirection),
+                end = padding.calculateStartPadding(layoutDirection),
+                top = padding.calculateTopPadding(),
+            ), horizontalAlignment = Alignment.CenterHorizontally
+        ) {
             Spacer(modifier = Modifier.height(8.dp))
             val onMenuAction: (SearchMenuAction) -> Unit = { action ->
                 when (action) {
                     SearchMenuAction.Outgoing ->
-                        navController.navigate(Destination.FilteredCallList.withArgs("outgoing"))
+                        navigateToFilterCall("outgoing")
 
                     SearchMenuAction.Incoming ->
-                        navController.navigate(Destination.FilteredCallList.withArgs("incoming"))
+                        navigateToFilterCall("incoming")
 
                     SearchMenuAction.Missed ->
-                        navController.navigate(Destination.FilteredCallList.withArgs("missed"))
+                        navigateToFilterCall("missed")
 
                     SearchMenuAction.Blocked ->
-                        navController.navigate(Destination.FilteredCallList.withArgs("blocked"))
+                        navigateToFilterCall("blocked")
 
                     SearchMenuAction.DeleteAll ->
                         showDeleteAllConfirmDialog = true
@@ -423,7 +439,7 @@ fun PhoneScreen(
             } else {
                 AnimatedSearchField(
                     searchQuery = state.searchQuery,
-                    onClick = { navController.navigate(Destination.Search.path) },
+                    onClick = navigateToSearch,
                     onMenuAction = onMenuAction,
                     isSearchAll = state.selectedSegment == Seg.ALL,
                     simCount = state.simCount
@@ -431,12 +447,23 @@ fun PhoneScreen(
             }
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp).fillMaxWidth()
+                modifier = Modifier
+                    .padding(horizontal = 16.dp, vertical = 4.dp)
+                    .fillMaxWidth()
             ) {
                 listOf(
-                    Seg.ALL to Pair(R.drawable.ic_all, stringResource(com.f19.l10n.R.string.phoneScreen_segment_all)),
-                    Seg.BLOCKED to Pair(R.drawable.ic_number_has_been_blocked, stringResource(com.f19.l10n.R.string.phoneScreen_segment_blocked)),
-                    Seg.FAVORITE to Pair(R.drawable.ic_tym, stringResource(com.f19.l10n.R.string.phoneScreen_segment_favorite))
+                    Seg.ALL to Pair(
+                        R.drawable.ic_all,
+                        stringResource(com.f19.l10n.R.string.phoneScreen_segment_all)
+                    ),
+                    Seg.BLOCKED to Pair(
+                        R.drawable.ic_number_has_been_blocked,
+                        stringResource(com.f19.l10n.R.string.phoneScreen_segment_blocked)
+                    ),
+                    Seg.FAVORITE to Pair(
+                        R.drawable.ic_tym,
+                        stringResource(com.f19.l10n.R.string.phoneScreen_segment_favorite)
+                    )
                 ).forEach { (seg, pair) ->
                     val (resId, label) = pair
                     val isSelected = seg == state.selectedSegment
@@ -559,7 +586,7 @@ fun PhoneScreen(
                             when (item) {
                                 is CallLogItem.Date -> {
                                     Text(
-                                        text = formatDayCode(item.timestamp,context),
+                                        text = formatDayCode(item.timestamp, context),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(vertical = 8.dp, horizontal = 16.dp),
@@ -596,11 +623,11 @@ fun PhoneScreen(
                                                 item
                                             )
                                             else {
-                                                navController.navigate(
-                                                    Destination.ViewProfile.withArgs(
+                                                navigateToViewProfile(
+                                                    ViewProfileArgs(
                                                         item.phoneNumber,
                                                         item.contactId.toString(),
-                                                        "false"
+                                                        false
                                                     )
                                                 )
                                             }
@@ -616,6 +643,9 @@ fun PhoneScreen(
                                 }
 
                             }
+                        }
+                        item {
+                            Spacer(modifier = Modifier.height(90.dp))
                         }
                     }
                 }
@@ -704,7 +734,12 @@ fun PhoneScreen(
                 } else {
                     FavoriteContacts(
                         vm = viewModel,
-                        navController = navController
+                        navigateToDetailMessage = { threadId, contactAddress, contactName ->
+                            navigateToDetailMessage(threadId, contactAddress, contactName)
+                        },
+                        navigateToViewProfile = { viewProfileArgs ->
+                            navigateToViewProfile(viewProfileArgs)
+                        }
                     )
                     if (state.showCallUiHandle) {
                         CallUiHandle(

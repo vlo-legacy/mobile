@@ -81,6 +81,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.f19.call_ui_handle.view.CallUiHandle
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.extensions.safeCollectFlow
 import com.f19.common.utils.SmsUtils.isDefaultSmsApp
 import com.f19.common.utils.formatDateSeparator
@@ -118,6 +119,8 @@ fun MessageDetailScreen(
     onViewProfileClick: (String, String) -> Unit,
     onAddContactClick: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()

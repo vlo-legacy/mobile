@@ -95,12 +95,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.graphics.toColorInt
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import coil.ImageLoader
 import coil.compose.AsyncImage
 import coil.decode.SvgDecoder
 import coil.request.ImageRequest
-import com.f19.common.constants.NavRoute
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.extensions.getFirstCharacterCapitalized
 import com.f19.common.utils.PhoneUtil
 import com.f19.designsystem.components.button.GradientButton
@@ -132,9 +131,12 @@ import java.util.UUID
 )
 @Composable
 fun MyProfileScreen(
-    navController: NavController,
-    viewModel: MyProfileViewModel = hiltViewModel()
+    onBackPress: () -> Unit,
+    onDeleteAccount: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<MyProfileViewModel>()
     val state by viewModel.state.collectAsState()
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -354,7 +356,7 @@ fun MyProfileScreen(
                         },
                         navigationIcon = {
                             IconButton(
-                                onClick = { navController.navigateUp() }
+                                onClick = onBackPress
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -1206,10 +1208,7 @@ fun MyProfileScreen(
                         state.isLogoutConfirmed.let { isConfirmed ->
                             LaunchedEffect(isConfirmed) {
                                 if (isConfirmed) {
-                                    navController.navigate(NavRoute.AuthRoute.route) {
-                                        popUpTo(NavRoute.HomeRoute.route) { inclusive = true }
-                                        launchSingleTop = true
-                                    }
+                                    onDeleteAccount()
                                 }
                             }
                         }

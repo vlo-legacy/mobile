@@ -11,9 +11,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.drawable.Icon
 import android.media.AudioManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
@@ -25,32 +25,26 @@ import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.core.content.ContextCompat
 import androidx.compose.ui.Modifier
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.lifecycleScope
 import com.f19.call.activity.call.state.CallState
-import kotlinx.coroutines.delay
 import com.f19.call.activity.call.view.CallScreen
 import com.f19.call.activity.call.viewmodel.CallViewModel
 import com.f19.call.extensions.audioManager
-import com.f19.call.model.AudioRoute
+import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.config
 import com.f19.call.helpers.CallManager
 import com.f19.call.helpers.NoCall
 import com.f19.call.helpers.isOreoMr1Plus
 import com.f19.call.helpers.isOreoPlus
-import com.f19.common.constants.Destination
+import com.f19.call.model.AudioRoute
 import com.f19.designsystem.theme.TrueCallerAppTheme
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
-import android.content.res.Configuration
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
-import com.f19.call.extensions.baseConfig
-import javax.inject.Inject
 
 
 @AndroidEntryPoint

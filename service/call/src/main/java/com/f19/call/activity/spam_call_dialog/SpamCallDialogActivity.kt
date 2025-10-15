@@ -8,7 +8,6 @@ import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
-import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -21,24 +20,19 @@ import android.view.animation.TranslateAnimation
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.f19.call.activity.post_call_dialog.PostCallDialogActivity
-import com.f19.call.model.SpamResult
-import com.f19.designsystem.databinding.IncomingCallSpamCompleteCardBinding
-import dagger.hilt.android.AndroidEntryPoint
 import androidx.core.net.toUri
 import com.f19.call.extensions.baseConfig
 import com.f19.call.extensions.getContactInfo
 import com.f19.call.extensions.getLastCallEndTime
 import com.f19.call.extensions.getLastCallType
-import com.f19.call.extensions.guessVnCarrierByPrefix
 import com.f19.call.extensions.hasReadSmsPermission
 import com.f19.call.extensions.showToast
 import com.f19.call.helpers.BlockedContactManager
 import com.f19.call.helpers.CallUtils
-import com.f19.call.helpers.SimCardInfo
-import com.f19.call.helpers.getCallTypeString
 import com.f19.call.model.Events
-import com.f19.common.constants.Destination
+import com.f19.call.model.SpamResult
+import com.f19.common.constants.AddContact
+import com.f19.common.constants.ViewProfile
 import com.f19.common.utils.PhoneUtil
 import com.f19.common.utils.formatPhoneToE164
 import com.f19.designsystem.databinding.IncomingCallSpamCompleteCardV2Binding
@@ -48,7 +42,7 @@ import com.f19.domain.usecase.contact.impl.GetBlockedContactsUseCase
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.SIMInfo
 import com.f19.resource.R
-import com.f19.l10n.R as L10nR
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
@@ -56,6 +50,7 @@ import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import java.util.Locale
 import javax.inject.Inject
+import com.f19.l10n.R as L10nR
 
 @AndroidEntryPoint
 class SpamCallDialogActivity : AppCompatActivity(){
@@ -214,7 +209,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
         binding.btnViewProfile.setOnClickListener {
             if (spamResult?.blockContact?.phone?.isNotBlank() ?: false) {
                 if(isLogin){
-                    val deepLinkUri = "vlo_app://${Destination.ViewProfile.path}/${spamResult.blockContact.phone}/${contactInfo?.id?:""}/$fromDialog"
+                    val deepLinkUri = "vlo_app://${ViewProfile}/${spamResult.blockContact.phone}/${contactInfo?.id?:""}/$fromDialog"
                     val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
                     intent.setPackage(packageName)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -473,7 +468,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
                         data = "sms:$phoneNumber".toUri()
                     }
                     if(hasReadSmsPermission()){
-                        val deepLinkUri = "vlo_app://${Destination.HomeContainer.path}/${phoneNumber}"
+                        val deepLinkUri = "vlo_app://HomeContainer/${phoneNumber}"
                         val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
                             setPackage(packageName)
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -505,7 +500,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
     private fun handleSaveButtonClick(phoneNumber: String?) {
         if (phoneNumber?.isNotBlank() ?: false) {
             if(isLogin){
-                val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}/${true}"
+                val deepLinkUri = "vlo_app://${AddContact}/${phoneNumber}/${true}"
                 val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
                 intent.setPackage(packageName)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or

@@ -40,7 +40,10 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.f19.call_ui_handle.view.CallUiHandle
-import com.f19.common.constants.Destination
+import com.f19.common.constants.AddContact
+import com.f19.common.constants.MessageDetail
+import com.f19.common.constants.ReportPhone
+import com.f19.common.constants.ReportPhoneLog
 import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
 import com.f19.designsystem.components.card.InfoListItem
@@ -182,11 +185,13 @@ fun SearchPhoneDetailScreen(
                                 viewModel.navigateToConversationWithCallback(
                                     phoneNumber = currentPhoneNumber,
                                     onSuccess = { threadId ->
-                                        navController.navigate(Destination.MessageDetail(
-                                            threadId = threadId,
-                                            contactName = contactName,
-                                            contactAddress = currentPhoneNumber
-                                        ))
+                                        navController.navigate(
+                                            MessageDetail(
+                                                threadId = threadId,
+                                                contactName = contactName,
+                                                contactAddress = currentPhoneNumber
+                                            )
+                                        )
                                     },
                                     onError = { errorMessage ->
                                         // TODO: Hiển thị toast hoặc snackbar với error message
@@ -210,7 +215,7 @@ fun SearchPhoneDetailScreen(
                                 when (type) {
                                     0, 1 -> {
                                         navController.navigate(
-                                            Destination.ReportPhone.withArgs(
+                                            ReportPhone(
                                                 uiState.dataViewProfile?.phoneNumber.toString()
                                             )
                                         )
@@ -295,7 +300,7 @@ fun SearchPhoneDetailScreen(
                                 trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
                                 onClick = {
                                     navController.navigate(
-                                        Destination.ReportPhoneLog.withArgs(
+                                        ReportPhoneLog(
                                             uiState.dataViewProfile?.phoneNumber.toString(),
                                         )
                                     )
@@ -330,7 +335,7 @@ fun SearchPhoneDetailScreen(
                                 leadingIcon = painterResource(id = R.drawable.ic_add_contact),
                                 trailingIcon = painterResource(id = R.drawable.ic_arrow_right),
                                 onClick = {
-                                    navController.navigate(Destination.AddContact.withArgs(phoneInfo.number,"false"))
+                                    navController.navigate(AddContact(phoneInfo.number, false))
                                 }
                             ),
                             InfoListItem(

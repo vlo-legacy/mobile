@@ -26,6 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.add_favorite_contact.ui.event.AddFavoriteContactEvent
 import com.f19.add_favorite_contact.ui.viewmodel.AddFavoriteContactViewModel
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.designsystem.components.button.GradientButton
 import com.f19.resource.R
 import fzPoppins
@@ -33,15 +34,17 @@ import fzPoppins
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddFavoriteContactScreen(
-    navController: NavController,
-    viewModel: AddFavoriteContactViewModel = hiltViewModel()
+    onBackPressed: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<AddFavoriteContactViewModel>()
     val uiState by viewModel.uiState.collectAsState()
     val focusManager = LocalFocusManager.current
 
     LaunchedEffect(uiState.success) {
         if (uiState.success) {
-            navController.navigateUp()
+            onBackPressed()
         }
     }
 
@@ -64,7 +67,7 @@ fun AddFavoriteContactScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    IconButton(onClick = { onBackPressed }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Quay lại"

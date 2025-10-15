@@ -57,6 +57,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil3.ImageLoader
 import coil3.compose.AsyncImage
@@ -66,6 +67,7 @@ import coil3.svg.SvgDecoder
 import com.f19.block_phone_vlo.ui.event.BlockPhoneVloEvent
 import com.f19.block_phone_vlo.ui.view.components.BlockedNumbersCard
 import com.f19.block_phone_vlo.ui.viewmodel.BlockPhoneVloViewModel
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.common.utils.PhoneUtil.checkPhoneValid
 import com.f19.designsystem.components.button.OutlinedCommonButton
@@ -80,10 +82,12 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BlockPhoneVloScreen(
-    navController: NavController,
-    viewModel: BlockPhoneVloViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
+    onBackPressed: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<BlockPhoneVloViewModel>()
+    val snackbarViewModel = hiltViewModel<AppSnackbarViewModel>()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
@@ -105,15 +109,8 @@ fun BlockPhoneVloScreen(
 
     val scope = rememberCoroutineScope()
 
-    val loader = ImageLoader.Builder(LocalContext.current)
-        .components {
-            add(SvgDecoder.Factory())
-        }
-        .build()
-
     LaunchedEffect(state.error, state.success) {
         state.error?.let { errMsg ->
-            // push vào global snackbar kèm callback retry
             snackbarViewModel.showError(
                 message = errMsg,
                 retryAction = {
@@ -122,7 +119,6 @@ fun BlockPhoneVloScreen(
             viewModel.clearMessage()
         }
         state.success?.let { successMsg ->
-            // push vào global snackbar kèm callback retry
             snackbarViewModel.showError(
                 message = successMsg,
                 retryAction = {
@@ -132,14 +128,9 @@ fun BlockPhoneVloScreen(
         }
     }
 
-    // Xử lý success message và ẩn keyboard
     LaunchedEffect(state.success) {
         state.success?.let { successMsg ->
-            // Ẩn keyboard khi API thành công
             focusManager.clearFocus()
-            // Hiển thị success message (có thể dùng snackbar)
-            // TODO: Hiển thị snackbar với success message
-            // Sau 3 giây tự động clear success message
             kotlinx.coroutines.delay(3000)
             viewModel.clearMessage()
         }
@@ -196,7 +187,7 @@ fun BlockPhoneVloScreen(
                             )
                         },
                         navigationIcon = {
-                            IconButton(onClick = { navController.navigateUp() }) {
+                            IconButton(onClick = onBackPressed ) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_close),
                                     contentDescription = "",

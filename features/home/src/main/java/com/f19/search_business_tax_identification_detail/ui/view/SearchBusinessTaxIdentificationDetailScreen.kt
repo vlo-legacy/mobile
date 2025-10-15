@@ -13,7 +13,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,9 +30,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.f19.call.extensions.openOnGoogleSearch
 import com.f19.call.extensions.shareNativeModel
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
@@ -37,17 +43,21 @@ import com.f19.resource.R
 import com.f19.search_business_tax_identification_detail.ui.viewmodel.SearchBusinessTaxIdentificationDetailViewModel
 import fzPoppins
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 import com.f19.l10n.R as L10n
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchBusinessTaxIdentificationDetailScreen(
-    navController: NavController,
-    viewModel: SearchBusinessTaxIdentificationDetailViewModel,
     taxId: String,
-    snackbarViewModel: AppSnackbarViewModel,
-) {
+    onBackPressed: () -> Unit
+){
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<SearchBusinessTaxIdentificationDetailViewModel>()
+    val snackbarViewModel = hiltViewModel<AppSnackbarViewModel>()
+
     val context = LocalContext.current
 
     val scrollState = rememberScrollState()
@@ -91,7 +101,10 @@ fun SearchBusinessTaxIdentificationDetailScreen(
     // Sử dụng dữ liệu từ API nếu có, nếu không thì dùng dữ liệu truyền vào
     val displayTaxInfo = uiState.taxInfo
 
-    LoadingOverlay(isLoading = uiState.isLoading, title = stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_loading)) {
+    LoadingOverlay(
+        isLoading = uiState.isLoading,
+        title = stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_loading)
+    ) {
         Scaffold(
             topBar = {
                 TopBarCustom(
@@ -106,7 +119,7 @@ fun SearchBusinessTaxIdentificationDetailScreen(
                     iconColor = Color.Black,
                     iconPainter = painterResource(id = R.drawable.ic_back),
                     iconContentDescription = stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_back),
-                    onIconClick = { navController.navigateUp() }
+                    onIconClick = onBackPressed
                 )
             }
         ) { innerPadding ->
@@ -143,16 +156,43 @@ fun SearchBusinessTaxIdentificationDetailScreen(
                 Spacer(modifier = Modifier.size(24.dp))
                 InfoListCard(
                     items = listOf(
-                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessName), displayTaxInfo?.businessName ?: "..."),
-                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_taxNumber), displayTaxInfo?.taxNumber ?: "..."),
-                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessType), displayTaxInfo?.businessType?.let { formatBusinessType(it) } ?: "..."),
-                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_legalRepresentative), displayTaxInfo?.legalRepresentative ?: "..."),
-                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_establishmentDate), displayTaxInfo?.establishmentDate?.let { formatDate(it) } ?: "..."),
-                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_registeredAddress), displayTaxInfo?.registeredAddress ?: "..."),
-                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_contactEmail), displayTaxInfo?.contactEmail ?: "..."),
-                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_contactPhone), displayTaxInfo?.contactPhone ?: "..."),
-                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_taxOffice), displayTaxInfo?.taxOffice ?: "..."),
-                        InfoListItem(stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_status), displayTaxInfo?.status?.let { formatStatus(it) } ?: "..."),
+                        InfoListItem(
+                            stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessName),
+                            displayTaxInfo?.businessName ?: "..."
+                        ),
+                        InfoListItem(
+                            stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_taxNumber),
+                            displayTaxInfo?.taxNumber ?: "..."
+                        ),
+                        InfoListItem(
+                            stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_businessType),
+                            displayTaxInfo?.businessType?.let { formatBusinessType(it) } ?: "..."),
+                        InfoListItem(
+                            stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_legalRepresentative),
+                            displayTaxInfo?.legalRepresentative ?: "..."
+                        ),
+                        InfoListItem(
+                            stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_establishmentDate),
+                            displayTaxInfo?.establishmentDate?.let { formatDate(it) } ?: "..."),
+                        InfoListItem(
+                            stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_registeredAddress),
+                            displayTaxInfo?.registeredAddress ?: "..."
+                        ),
+                        InfoListItem(
+                            stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_contactEmail),
+                            displayTaxInfo?.contactEmail ?: "..."
+                        ),
+                        InfoListItem(
+                            stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_contactPhone),
+                            displayTaxInfo?.contactPhone ?: "..."
+                        ),
+                        InfoListItem(
+                            stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_taxOffice),
+                            displayTaxInfo?.taxOffice ?: "..."
+                        ),
+                        InfoListItem(
+                            stringResource(com.f19.l10n.R.string.searchBusinessTaxDetailScreen_status),
+                            displayTaxInfo?.status?.let { formatStatus(it) } ?: "..."),
                     ),
                     titleTextStyle = TextStyle(
                         fontSize = 12.sp,
@@ -223,6 +263,7 @@ private fun formatDate(dateString: String): String {
         dateString
     }
 }
+
 @Composable
 private fun formatBusinessType(businessType: String): String {
     return when (businessType) {
