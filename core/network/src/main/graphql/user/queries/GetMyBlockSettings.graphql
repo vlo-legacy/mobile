@@ -1,0 +1,16 @@
+# Query to get the current authenticated user's block settings
+# This maps to the existing REST API: UserApi.getBlockSetting()
+# Requires authentication via X-Identity-Id header
+query GetMyBlockSettings {
+  myBlockSettings {
+    id
+    userId
+    protectionLevel
+    blockNonContacts
+    blockForeignNumbers
+    blockUnknownNumbers
+    status
+    createdAt
+    updatedAt
+  }
+}

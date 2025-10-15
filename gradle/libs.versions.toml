@@ -1,5 +1,6 @@
 [versions]
 agp = "8.9.2"
+apollo = "4.3.3"
 appUpdate = "2.1.0"
 appUpdateKtx = "2.1.0"
 appUpdateKtxVersion = "2.1.0"
@@ -197,6 +198,10 @@ paging = { module = "androidx.paging:paging-runtime-ktx", version.ref = "paging"
 paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
 androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", version.ref = "lifecycleProcessVersion" }
 
+# Apollo GraphQL
+apollo-runtime = { module = "com.apollographql.apollo:apollo-runtime", version.ref = "apollo" }
+apollo-normalized-cache-sqlite = { module = "com.apollographql.apollo:apollo-normalized-cache-sqlite", version.ref = "apollo" }
+
 # secure storage
 mmkv = { module = "com.tencent:mmkv", version.ref = "mmkv" }
 
@@ -211,4 +216,5 @@ kotlin-ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 firebase-crashlytics-gradle = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsGradle" }
+apollo = { id = "com.apollographql.apollo", version.ref = "apollo" }
 

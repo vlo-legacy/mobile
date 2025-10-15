@@ -1,0 +1,1090 @@
+type BlockSetting {
+  id: ID!
+
+  userId: String!
+
+  protectionLevel: String!
+
+  blockNonContacts: Boolean!
+
+  blockForeignNumbers: Boolean!
+
+  blockUnknownNumbers: Boolean!
+
+  status: String!
+
+  createdAt: Time!
+
+  updatedAt: Time!
+}
+
+input BlockSettingInput {
+  protectionLevel: String!
+
+  blockNonContacts: Boolean!
+
+  blockForeignNumbers: Boolean!
+
+  blockUnknownNumbers: Boolean!
+}
+
+"""
+The `Boolean` scalar type represents `true` or `false`.
+"""
+scalar Boolean
+
+type FamilyRelationship {
+  id: ID!
+
+  name: String!
+
+  description: String
+
+  status: String!
+
+  createdAt: Time!
+
+  updatedAt: Time!
+}
+
+type FamilyRelationshipConnection {
+  familyRelationships: [FamilyRelationship!]!
+
+  pageInfo: PageInfo!
+}
+
+input FamilyRelationshipFilterInput {
+  keySearch: String
+
+  status: String
+}
+
+input FamilyRelationshipInput {
+  name: String!
+
+  description: String
+}
+
+"""
+The `Float` scalar type represents signed double-precision fractional values as specified by [IEEE 754](http://en.wikipedia.org/wiki/IEEE_floating_point).
+"""
+scalar Float
+
+"""
+The `ID` scalar type represents a unique identifier, often used to refetch an object or as key for a cache. The ID type appears in a JSON response as a String; however, it is not intended to be human-readable. When expected as an input type, any string (such as "4") or integer (such as 4) input value will be accepted as an ID.
+"""
+scalar ID
+
+"""
+The `Int` scalar type represents non-fractional signed whole numeric values. Int can represent values between -(2^31) and 2^31 - 1.
+"""
+scalar Int
+
+"""
+Root mutation type for the GraphQL API.
+Provides access to all write operations for creating, updating, and deleting data.
+"""
+type Mutation {
+  """
+  Creates a new user with the provided information.
+  Returns the created user with generated ID and timestamps.
+  """
+  createUser(input: UserInput!): User!
+
+  """
+  Updates an existing user by ID with the provided information.
+  Returns the updated user or null if not found.
+  """
+  updateUser(id: ID!, input: UserInput!): User!
+
+  """
+  Deletes a user by ID.
+  Returns true if successful, false if user not found.
+  """
+  deleteUser(id: ID!): Boolean!
+
+  """
+  Creates a new profile for a user.
+  Returns the created profile with generated ID and timestamps.
+  """
+  createProfile(input: ProfileInput!): Profile!
+
+  """
+  Updates an existing profile by ID.
+  Returns the updated profile or null if not found.
+  """
+  updateProfile(id: ID!, input: ProfileInput!): Profile!
+
+  """
+  Updates the current authenticated user's profile.
+  Requires authentication via X-Identity-Id header.
+  """
+  updateMyProfile(input: ProfileInput!): Profile!
+
+  """
+  Updates the privacy mode for the current user's profile.
+  Requires authentication via X-Identity-Id header.
+  """
+  updatePrivateMode(privateMode: String!): Profile!
+
+  """
+  Creates a new social media link type.
+  Used by administrators to add new supported platforms.
+  """
+  createSocialMediaLink(input: SocialMediaLinkInput!): SocialMediaLink!
+
+  """
+  Updates an existing social media link type.
+  """
+  updateSocialMediaLink(id: ID!, input: SocialMediaLinkInput!): SocialMediaLink!
+
+  """
+  Deletes a social media link type.
+  """
+  deleteSocialMediaLink(id: ID!): Boolean!
+
+  """
+  Toggles the status of a social media link type (active/inactive).
+  """
+  changeSocialMediaLinkStatus(id: ID!): Boolean!
+
+  """
+  Creates a new social network link for a user's profile.
+  Associates a social media platform with a user's profile.
+  """
+  createSocialNetwork(input: SocialNetworkInput!): SocialNetwork!
+
+  """
+  Updates an existing social network link.
+  """
+  updateSocialNetwork(id: ID!, input: SocialNetworkInput!): SocialNetwork!
+
+  """
+  Deletes a social network link from a user's profile.
+  """
+  deleteSocialNetwork(id: ID!): Boolean!
+
+  """
+  Creates a new family relationship type.
+  Used by administrators to add new relationship categories.
+  """
+  createFamilyRelationship(input: FamilyRelationshipInput!): FamilyRelationship!
+
+  """
+  Updates an existing family relationship type.
+  """
+  updateFamilyRelationship(id: ID!, input: FamilyRelationshipInput!): FamilyRelationship!
+
+  """
+  Deletes a family relationship type.
+  """
+  deleteFamilyRelationship(id: ID!): Boolean!
+
+  """
+  Toggles the status of a family relationship type (active/inactive).
+  """
+  changeFamilyRelationshipStatus(id: ID!): Boolean!
+
+  """
+  Creates a new family relationship between users.
+  Associates a user with a family member through a relationship type.
+  """
+  createRelationship(input: RelationshipInput!): Relationship!
+
+  """
+  Updates an existing family relationship.
+  """
+  updateRelationship(id: ID!, input: RelationshipInput!): Relationship!
+
+  """
+  Deletes a family relationship.
+  """
+  deleteRelationship(id: ID!): Boolean!
+
+  """
+  Updates the current authenticated user's preferences.
+  Includes theme, language, and other personal settings.
+  Requires authentication via X-Identity-Id header.
+  """
+  updateMyPreferences(input: UserPreferencesInput!): UserPreferences!
+
+  """
+  Updates the current authenticated user's block settings.
+  Includes privacy controls and blocking preferences.
+  Requires authentication via X-Identity-Id header.
+  """
+  updateMyBlockSettings(input: BlockSettingInput!): BlockSetting!
+
+  """
+  Records a view of another user's profile.
+  Creates a view history entry for tracking profile visits.
+  Requires authentication via X-Identity-Id header.
+  """
+  createViewHistory(viewedUserId: String!): ViewHistory!
+}
+
+type PageInfo {
+  page: Int!
+
+  pageSize: Int!
+
+  total: Int!
+
+  totalPages: Int!
+}
+
+input PaginationInput {
+  page: Int = 1
+
+  pageSize: Int = 10
+}
+
+"""
+Represents a user's detailed profile information.
+Profiles contain extended information about users including personal details,
+professional information, and social connections.
+"""
+type Profile {
+  """
+  Unique identifier for the profile
+  """
+  id: ID!
+
+  """
+  ID of the user this profile belongs to
+  """
+  userId: String!
+
+  """
+  Profile's phone number (may differ from user's primary phone)
+  """
+  phoneNumber: String!
+
+  """
+  Profile's display name
+  """
+  name: String!
+
+  """
+  User's gender
+  """
+  gender: String
+
+  """
+  User's personal description or bio
+  """
+  description: String
+
+  """
+  User's address
+  """
+  address: String
+
+  """
+  User's birth date
+  """
+  birthDate: Time
+
+  """
+  User's personal website URL
+  """
+  website: String
+
+  """
+  User's email address
+  """
+  email: String
+
+  """
+  User's company name
+  """
+  companyName: String
+
+  """
+  URL to profile's avatar image
+  """
+  avatarURL: String
+
+  """
+  User's job position or title
+  """
+  position: String
+
+  """
+  Whether this profile is private (not visible to others)
+  """
+  isPrivate: Boolean!
+
+  """
+  User's company address
+  """
+  companyAddress: String
+
+  """
+  User's company website URL
+  """
+  companyWebsite: String
+
+  """
+  Current status of the profile (active, inactive, etc.)
+  """
+  status: String!
+
+  """
+  Timestamp when the profile was created
+  """
+  createdAt: Time!
+
+  """
+  Timestamp when the profile was last updated
+  """
+  updatedAt: Time!
+
+  """
+  List of family relationships for this profile
+  """
+  relationships: [Relationship!]
+
+  """
+  List of social network links for this profile
+  """
+  socialNetworks: [SocialNetwork!]
+}
+
+type ProfileConnection {
+  profiles: [Profile!]!
+
+  pageInfo: PageInfo!
+}
+
+input ProfileInput {
+  phoneNumber: String!
+
+  name: String!
+
+  gender: String
+
+  description: String
+
+  address: String
+
+  birthDate: Time
+
+  website: String
+
+  email: String
+
+  companyName: String
+
+  avatarURL: String
+
+  position: String
+
+  isPrivate: Boolean
+
+  companyAddress: String
+
+  companyWebsite: String
+}
+
+"""
+Root query type for the GraphQL API.
+Provides access to all read operations for users, profiles, relationships, and system data.
+"""
+type Query {
+  """
+  Retrieves a paginated list of users with optional filtering.
+  Supports searching by name, phone, or status.
+  """
+  users(filter: UserFilterInput, pagination: PaginationInput): UserConnection!
+
+  """
+  Retrieves a specific user by their unique ID.
+  Returns null if the user is not found or not accessible.
+  """
+  user(id: ID!): User
+
+  """
+  Retrieves a user by their phone number.
+  Useful for contact lookup and user identification.
+  """
+  userByPhone(phone: String!): User
+
+  """
+  Retrieves a paginated list of user profiles with optional filtering.
+  Supports searching by name, phone, or status.
+  """
+  profiles(filter: UserFilterInput, pagination: PaginationInput): ProfileConnection!
+
+  """
+  Retrieves a specific profile by its unique ID.
+  Returns null if the profile is not found or not accessible.
+  """
+  profile(id: ID!): Profile
+
+  """
+  Retrieves a profile by the associated user ID.
+  Each user can have one profile.
+  """
+  profileByUserId(userId: ID!): Profile
+
+  """
+  Retrieves a profile by phone number.
+  Useful for contact lookup and profile identification.
+  """
+  profileByPhone(phoneNumber: String!): Profile
+
+  """
+  Retrieves basic user information for multiple phone numbers.
+  Optimized for bulk contact lookup operations.
+  """
+  basicUserInfos(phones: [String!]!): [Profile!]!
+
+  """
+  Retrieves the current authenticated user's profile.
+  Requires authentication via X-Identity-Id header.
+  """
+  myProfile: Profile
+
+  """
+  Retrieves all available social media link types.
+  Returns the master list of supported social platforms.
+  """
+  socialMediaLinks: [SocialMediaLink!]!
+
+  """
+  Retrieves a paginated list of social media links with optional filtering.
+  Supports searching by name, code, or status.
+  """
+  socialMediaLinksFiltered(filter: SocialMediaLinkFilterInput, pagination: PaginationInput): SocialMediaLinkConnection!
+
+  """
+  Retrieves a specific social media link by its unique ID.
+  """
+  socialMediaLink(id: ID!): SocialMediaLink
+
+  """
+  Retrieves all available family relationship types.
+  Returns the master list of supported relationship categories.
+  """
+  familyRelationships: [FamilyRelationship!]!
+
+  """
+  Retrieves a paginated list of family relationships with optional filtering.
+  Supports searching by name or status.
+  """
+  familyRelationshipsFiltered(filter: FamilyRelationshipFilterInput, pagination: PaginationInput): FamilyRelationshipConnection!
+
+  """
+  Retrieves a specific family relationship type by its unique ID.
+  """
+  familyRelationship(id: ID!): FamilyRelationship
+
+  """
+  Retrieves the current authenticated user's preferences.
+  Includes theme, language, and other personal settings.
+  Requires authentication via X-Identity-Id header.
+  """
+  myPreferences: UserPreferences
+
+  """
+  Retrieves the current authenticated user's block settings.
+  Includes privacy controls and blocking preferences.
+  Requires authentication via X-Identity-Id header.
+  """
+  myBlockSettings: BlockSetting
+
+  """
+  Retrieves the current authenticated user's view history.
+  Shows which profiles the user has viewed.
+  Requires authentication via X-Identity-Id header.
+  """
+  myViewHistory(pagination: PaginationInput): [ViewHistoryItem!]!
+
+  """
+  Retrieves user statistics for dashboard display.
+  Provides counts of total, active, inactive, and deleted users.
+  """
+  userStats: UserDashboardStats!
+}
+
+type Relationship {
+  id: ID!
+
+  profileId: String!
+
+  familyRelationshipId: String!
+
+  userId: String!
+
+  name: String!
+
+  phoneNumber: String!
+
+  status: String!
+
+  createdAt: Time!
+
+  updatedAt: Time!
+
+  familyRelationship: FamilyRelationship
+}
+
+input RelationshipInput {
+  familyRelationshipId: String!
+
+  userId: String!
+
+  name: String!
+
+  phoneNumber: String!
+}
+
+type SocialMediaLink {
+  id: ID!
+
+  name: String!
+
+  code: String!
+
+  status: String!
+
+  description: String
+
+  iconURL: String
+
+  createdAt: Time!
+
+  updatedAt: Time!
+}
+
+type SocialMediaLinkConnection {
+  socialMediaLinks: [SocialMediaLink!]!
+
+  pageInfo: PageInfo!
+}
+
+input SocialMediaLinkFilterInput {
+  keySearch: String
+
+  status: String
+}
+
+input SocialMediaLinkInput {
+  name: String!
+
+  code: String!
+
+  description: String
+}
+
+type SocialNetwork {
+  id: ID!
+
+  profileId: String!
+
+  socialMediaLinkId: String!
+
+  link: String!
+
+  status: String!
+
+  createdAt: Time!
+
+  updatedAt: Time!
+
+  socialMediaLink: SocialMediaLink
+}
+
+input SocialNetworkInput {
+  socialMediaLinkId: String!
+
+  link: String!
+}
+
+"""
+The `String`scalar type represents textual data, represented as UTF-8 character sequences. The String type is most often used by GraphQL to represent free-form human-readable text.
+"""
+scalar String
+
+type Subscription {
+  userUpdated(userId: String!): User!
+
+  profileUpdated(profileId: String!): Profile!
+}
+
+"""
+Represents a timestamp in RFC3339 format
+"""
+scalar Time
+
+"""
+Represents a user in the VLO system.
+Users are the core entities that can create profiles, manage relationships,
+and interact with the social features of the platform.
+"""
+type User {
+  """
+  Unique identifier for the user
+  """
+  id: ID!
+
+  """
+  User's unique identifier string
+  """
+  userId: String!
+
+  """
+  User's full display name
+  """
+  fullName: String!
+
+  """
+  User's primary phone number
+  """
+  phone: String!
+
+  """
+  URL to user's avatar image
+  """
+  avatar: String
+
+  """
+  Current state of the user (active, inactive, suspended, etc.)
+  """
+  state: String!
+
+  """
+  Whether the user's account is verified
+  """
+  verified: Boolean!
+
+  """
+  Timestamp when the user was created
+  """
+  createdAt: Time!
+
+  """
+  Timestamp when the user was last updated
+  """
+  updatedAt: Time!
+
+  """
+  ID of the user who last updated this record
+  """
+  updatedBy: String
+}
+
+type UserConnection {
+  users: [User!]!
+
+  pageInfo: PageInfo!
+}
+
+type UserDashboardStats {
+  totalUsers: Int!
+
+  activeUsers: Int!
+
+  inactiveUsers: Int!
+
+  deletedUsers: Int!
+}
+
+type UserDeleted {
+  id: ID!
+
+  userId: String!
+
+  fullName: String!
+
+  phone: String!
+
+  avatar: String
+
+  state: String!
+
+  profileId: String!
+
+  createdAt: Time!
+
+  updatedAt: Time!
+}
+
+input UserFilterInput {
+  keySearch: String
+
+  status: String
+}
+
+input UserInput {
+  fullName: String!
+
+  phone: String!
+
+  avatar: String
+
+  state: String!
+
+  verified: Boolean
+}
+
+type UserPreferences {
+  id: ID!
+
+  userId: String!
+
+  theme: String!
+
+  language: String!
+
+  status: String!
+
+  createdAt: Time!
+
+  updatedAt: Time!
+}
+
+input UserPreferencesInput {
+  theme: String!
+
+  language: String!
+}
+
+type ViewHistory {
+  id: ID!
+
+  viewerUserId: String!
+
+  viewedUserId: String!
+
+  status: String!
+
+  createdAt: Time!
+
+  updatedAt: Time!
+}
+
+"""
+Lightweight view history item returned to clients containing enriched profile info.
+"""
+type ViewHistoryItem {
+  userId: String!
+
+  name: String!
+
+  phone: String!
+
+  avatarUrl: String
+
+  viewedAt: Time!
+}
+
+"""
+A Directive provides a way to describe alternate runtime execution and type validation behavior in a GraphQL document.
+
+In some cases, you need to provide options to alter GraphQL's execution behavior in ways field arguments will not suffice, such as conditionally including or skipping a field. Directives provide this by describing additional information to the executor.
+"""
+type __Directive {
+  name: String!
+
+  description: String
+
+  isRepeatable: Boolean!
+
+  locations: [__DirectiveLocation!]!
+
+  args(includeDeprecated: Boolean = false): [__InputValue!]!
+}
+
+"""
+A Directive can be adjacent to many parts of the GraphQL language, a __DirectiveLocation describes one such possible adjacencies.
+"""
+enum __DirectiveLocation {
+  """
+  Location adjacent to a query operation.
+  """
+  QUERY
+
+  """
+  Location adjacent to a mutation operation.
+  """
+  MUTATION
+
+  """
+  Location adjacent to a subscription operation.
+  """
+  SUBSCRIPTION
+
+  """
+  Location adjacent to a field.
+  """
+  FIELD
+
+  """
+  Location adjacent to a fragment definition.
+  """
+  FRAGMENT_DEFINITION
+
+  """
+  Location adjacent to a fragment spread.
+  """
+  FRAGMENT_SPREAD
+
+  """
+  Location adjacent to an inline fragment.
+  """
+  INLINE_FRAGMENT
+
+  """
+  Location adjacent to a variable definition.
+  """
+  VARIABLE_DEFINITION
+
+  """
+  Location adjacent to a schema definition.
+  """
+  SCHEMA
+
+  """
+  Location adjacent to a scalar definition.
+  """
+  SCALAR
+
+  """
+  Location adjacent to an object type definition.
+  """
+  OBJECT
+
+  """
+  Location adjacent to a field definition.
+  """
+  FIELD_DEFINITION
+
+  """
+  Location adjacent to an argument definition.
+  """
+  ARGUMENT_DEFINITION
+
+  """
+  Location adjacent to an interface definition.
+  """
+  INTERFACE
+
+  """
+  Location adjacent to a union definition.
+  """
+  UNION
+
+  """
+  Location adjacent to an enum definition.
+  """
+  ENUM
+
+  """
+  Location adjacent to an enum value definition.
+  """
+  ENUM_VALUE
+
+  """
+  Location adjacent to an input object type definition.
+  """
+  INPUT_OBJECT
+
+  """
+  Location adjacent to an input object field definition.
+  """
+  INPUT_FIELD_DEFINITION
+}
+
+"""
+One possible value for a given Enum. Enum values are unique values, not a placeholder for a string or numeric value. However an Enum value is returned in a JSON response as a string.
+"""
+type __EnumValue {
+  name: String!
+
+  description: String
+
+  isDeprecated: Boolean!
+
+  deprecationReason: String
+}
+
+"""
+Object and Interface types are described by a list of Fields, each of which has a name, potentially a list of arguments, and a return type.
+"""
+type __Field {
+  name: String!
+
+  description: String
+
+  args(includeDeprecated: Boolean = false): [__InputValue!]!
+
+  type: __Type!
+
+  isDeprecated: Boolean!
+
+  deprecationReason: String
+}
+
+"""
+Arguments provided to Fields or Directives and the input fields of an InputObject are represented as Input Values which describe their type and optionally a default value.
+"""
+type __InputValue {
+  name: String!
+
+  description: String
+
+  type: __Type!
+
+  """
+  A GraphQL-formatted string representing the default value for this input value.
+  """
+  defaultValue: String
+
+  isDeprecated: Boolean!
+
+  deprecationReason: String
+}
+
+"""
+A GraphQL Schema defines the capabilities of a GraphQL server. It exposes all available types and directives on the server, as well as the entry points for query, mutation, and subscription operations.
+"""
+type __Schema {
+  description: String
+
+  """
+  A list of all types supported by this server.
+  """
+  types: [__Type!]!
+
+  """
+  The type that query operations will be rooted at.
+  """
+  queryType: __Type!
+
+  """
+  If this server supports mutation, the type that mutation operations will be rooted at.
+  """
+  mutationType: __Type
+
+  """
+  If this server support subscription, the type that subscription operations will be rooted at.
+  """
+  subscriptionType: __Type
+
+  """
+  A list of all directives supported by this server.
+  """
+  directives: [__Directive!]!
+}
+
+"""
+The fundamental unit of any GraphQL Schema is the type. There are many kinds of types in GraphQL as represented by the `__TypeKind` enum.
+
+Depending on the kind of a type, certain fields describe information about that type. Scalar types provide no information beyond a name, description and optional `specifiedByURL`, while Enum types provide their values. Object and Interface types provide the fields they describe. Abstract types, Union and Interface, provide the Object types possible at runtime. List and NonNull types compose other types.
+"""
+type __Type {
+  kind: __TypeKind!
+
+  name: String
+
+  description: String
+
+  specifiedByURL: String
+
+  fields(includeDeprecated: Boolean = false): [__Field!]
+
+  interfaces: [__Type!]
+
+  possibleTypes: [__Type!]
+
+  enumValues(includeDeprecated: Boolean = false): [__EnumValue!]
+
+  inputFields(includeDeprecated: Boolean = false): [__InputValue!]
+
+  ofType: __Type
+
+  isOneOf: Boolean
+}
+
+"""
+An enum describing what kind of type a given `__Type` is.
+"""
+enum __TypeKind {
+  """
+  Indicates this type is a scalar.
+  """
+  SCALAR
+
+  """
+  Indicates this type is an object. `fields` and `interfaces` are valid fields.
+  """
+  OBJECT
+
+  """
+  Indicates this type is an interface. `fields`, `interfaces`, and `possibleTypes` are valid fields.
+  """
+  INTERFACE
+
+  """
+  Indicates this type is a union. `possibleTypes` is a valid field.
+  """
+  UNION
+
+  """
+  Indicates this type is an enum. `enumValues` is a valid field.
+  """
+  ENUM
+
+  """
+  Indicates this type is an input object. `inputFields` is a valid field.
+  """
+  INPUT_OBJECT
+
+  """
+  Indicates this type is a list. `ofType` is a valid field.
+  """
+  LIST
+
+  """
+  Indicates this type is a non-null. `ofType` is a valid field.
+  """
+  NON_NULL
+}
+
+"""
+Directs the executor to defer this fragment when the `if` argument is true or undefined.
+"""
+directive @defer ("Deferred when true or undefined." if: Boolean = true, "Unique name" label: String) on FRAGMENT_SPREAD|INLINE_FRAGMENT
+
+"""
+Marks an element of a GraphQL schema as no longer supported.
+"""
+directive @deprecated ("Explains why this element was deprecated, usually also including a suggestion for how to access supported similar data. Formatted using the Markdown syntax, as specified by [CommonMark](https://commonmark.org/)." reason: String = "No longer supported") on FIELD_DEFINITION|ARGUMENT_DEFINITION|INPUT_FIELD_DEFINITION|ENUM_VALUE
+
+"""
+Directs the executor to include this field or fragment only when the `if` argument is true.
+"""
+directive @include ("Included when true." if: Boolean!) on FIELD|FRAGMENT_SPREAD|INLINE_FRAGMENT
+
+"""
+Indicates exactly one field must be supplied and this field must not be `null`.
+"""
+directive @oneOf on INPUT_OBJECT
+
+"""
+Directs the executor to skip this field or fragment when the `if` argument is true.
+"""
+directive @skip ("Skipped when true." if: Boolean!) on FIELD|FRAGMENT_SPREAD|INLINE_FRAGMENT
+
+"""
+Exposes a URL that specifies the behavior of this scalar.
+"""
+directive @specifiedBy ("The URL that specifies the behavior of this scalar." url: String!) on SCALAR
+
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}

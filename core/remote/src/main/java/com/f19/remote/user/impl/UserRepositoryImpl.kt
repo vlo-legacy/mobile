@@ -36,6 +36,7 @@ import com.f19.model.response.VerifyOtpResponse
 import com.f19.model.response.ViewerItemDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.UserApi
+import com.f19.network.graphql.api.UserGraphQLApi
 import com.f19.remote.user.UserRepository
 import com.f19.remote.user.UserViewedMePagingSource
 import kotlinx.coroutines.flow.Flow
@@ -47,10 +48,8 @@ import javax.inject.Inject
 
 class UserRepositoryImpl @Inject constructor(
     private val userApi: UserApi,
-    @JvmSuppressWildcards private val baseUrl: String,
+    private val userGraphQlApi: UserGraphQLApi,
 ) : UserRepository {
-//    override suspend fun register(request: RegisterRequest): RegisterResponse =
-//        userApi.registerUser(request)
 
     override suspend fun login(request: LoginRequest): VerifyOtpResponse =
         userApi.login(request)
@@ -104,7 +103,7 @@ class UserRepositoryImpl @Inject constructor(
         userApi.updateBlockSetting(request).map { it.toDomainEntity() }
 
     override suspend fun getProfile(): Resource<UserProfileDomainEntity> =
-        userApi.getProfile().map { it.toDomainEntity() }
+        userGraphQlApi.getMyProfile()
 
     override suspend fun updateProfile(request: UpdateProfileRequest): Resource<UserProfileDomainEntity> =
         userApi.updateProfile(request).map { it.toDomainEntity() }

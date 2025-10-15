@@ -1,0 +1,16 @@
+# Mutation to update the current authenticated user's block settings
+# This maps to the existing REST API: UserApi.updateBlockSetting()
+# Requires authentication via X-Identity-Id header
+mutation UpdateMyBlockSettings($input: BlockSettingInput!) {
+  updateMyBlockSettings(input: $input) {
+    id
+    userId
+    protectionLevel
+    blockNonContacts
+    blockForeignNumbers
+    blockUnknownNumbers
+    status
+    createdAt
+    updatedAt
+  }
+}
