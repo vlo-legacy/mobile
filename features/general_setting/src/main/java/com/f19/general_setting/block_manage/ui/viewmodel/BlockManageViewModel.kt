@@ -5,7 +5,8 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.f19.call.extensions.baseConfig
-import com.f19.common.constants.Destination
+import com.f19.common.constants.AdvancedBlocking
+import com.f19.common.constants.ListBlock
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.impl.BlockSettingUseCase
 import com.f19.domain.usecase.user.impl.UpdateBlockSettingUseCase
@@ -42,32 +43,20 @@ class BlockManageViewModel @Inject constructor(
     fun onEvent(event: BlockManageEvent, navController: androidx.navigation.NavController? = null) {
         when (event) {
             is BlockManageEvent.UpdateSpamList -> {
-//                _state.update { it.copy(isLoading = true) }
-//                context.foregroundStartService("Start")
-//                _state.update { it.copy(isLoading = false, successMessage = "Bắt đầu cập nhật danh sách spam") }
             }
             is BlockManageEvent.BlockByGroupClicked -> {
                 _state.update { it.copy(successMessage = "Chuyển đến chặn theo nhóm số") }
             }
 
             is BlockManageEvent.BlockByCountryClicked -> {
-                navController?.navigate(
-                    Destination.AdvancedBlocking.withArgs(
-                        Page.BLOCK_BY_COUNTRY.value
-                    )
-                )
+
             }
 
             is BlockManageEvent.BlockBySerialClicked -> {
-                navController?.navigate(
-                    Destination.AdvancedBlocking.withArgs(
-                        Page.BLOCK_BY_SERIAL.value
-                    )
-                )
             }
 
             is BlockManageEvent.ManageBlockListClicked -> {
-                navController?.navigate(Destination.ListBlock.path)
+                navController?.navigate(ListBlock)
             }
 
             is BlockManageEvent.BlockNonContactsClicked -> {

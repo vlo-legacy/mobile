@@ -69,10 +69,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil3.ImageLoader
 import coil3.svg.SvgDecoder
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.utils.PhoneUtil.checkPhoneValid
 import com.f19.delete_contact.ui.event.EditContactScreenEvent
 import com.f19.delete_contact.ui.viewmodel.EditContactScreenViewModel
@@ -90,12 +92,12 @@ import java.util.Locale
 
 @Composable
 fun EditContactScreen(
-    navController: NavController,
-    viewModel: EditContactScreenViewModel,
     phoneNumber: String,
-    firstName: String,
-    lastName: String,
+    onBackPressed: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<EditContactScreenViewModel>()
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
 
@@ -243,9 +245,7 @@ fun EditContactScreen(
                     item {
                         TopBar(
                             showSave = state.phoneNumber.isNotEmpty(),
-                            onBackClick = {
-                                navController.navigateUp()
-                            },
+                            onBackClick = onBackPressed,
                             onSaveClick = {
                                 // Check permission before updating contact
                                 when (PackageManager.PERMISSION_GRANTED) {

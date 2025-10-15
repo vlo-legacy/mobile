@@ -26,7 +26,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.f19.common.extensions.getFirstCharacterCapitalized
 import com.f19.common.utils.requestDefaultDialer
@@ -42,11 +41,14 @@ import com.f19.local.key.AppKey
 import android.content.Context
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.utils.ContactUtils.isDefaultDialerApp
 import com.f19.common.utils.PhoneUtil
 import com.f19.common.utils.SmsUtils.hasReadSmsPermission
@@ -60,13 +62,30 @@ private enum class SheetType { Logout }
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GeneralSettingScreen(
-    navController: NavController,
-    viewModel: GeneralSettingViewModel,
+    onNavigateToBlockManage: () -> Unit,
+    onNavigateToMyProfile: () -> Unit,
+    onNavigateToChangeLanguage: () -> Unit,
+    onNavigateToSettingNotification: () -> Unit,
+    onNavigateToUserGuide: () -> Unit,
+    onNavigateToViewedMe: () -> Unit,
+    onNavigateToPrivacyPolicy: () -> Unit,
+    onNavigateToTermsOfService: () -> Unit,
+    onNavigateToAuth: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = true
+
+    val viewModel = hiltViewModel<GeneralSettingViewModel>()
     val state by viewModel.state.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val layoutDirection = LocalLayoutDirection.current
+
+    LaunchedEffect(state.isLogoutConfirmed) {
+        if (state.isLogoutConfirmed) {
+            onNavigateToAuth()
+        }
+    }
 
     // 1 sheet cho mọi trường hợp
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -109,7 +128,7 @@ fun GeneralSettingScreen(
                     buttonColor = Color(0xFFE53935),
                     onConfirm = {
                         scope.launch {
-                            viewModel.onEvent(GeneralSettingEvent.LogoutClicked, navController)
+                            viewModel.onEvent(GeneralSettingEvent.LogoutClicked)
                             sheetState.hide()
                             activeSheet = null
                         }
@@ -128,13 +147,17 @@ fun GeneralSettingScreen(
 
     // ====== NỘI DUNG CHÍNH ======
     Scaffold(
-        modifier = Modifier.fillMaxSize()
-    ) { paddingValues ->
+        modifier = Modifier.fillMaxSize(),
+        containerColor = Color.White
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
-                .background(Color(0xFFFFFFFF))
+                .padding(
+                    start = padding.calculateStartPadding(layoutDirection),
+                    end = padding.calculateStartPadding(layoutDirection),
+                    top = padding.calculateTopPadding(),
+                )
         ) {
             Row(
                 modifier = Modifier
@@ -163,7 +186,6 @@ fun GeneralSettingScreen(
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(bottom = paddingValues.calculateBottomPadding())
                     .weight(1f),
             ) {
                 item {
@@ -259,10 +281,7 @@ fun GeneralSettingScreen(
                     Box(
                         modifier = Modifier
                             .clickable {
-                                viewModel.onEvent(
-                                    GeneralSettingEvent.MyProfileClicked,
-                                    navController
-                                )
+                                onNavigateToMyProfile()
                             }
                             .padding(horizontal = 20.dp)
                     ) {
@@ -392,47 +411,35 @@ fun GeneralSettingScreen(
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_call_blocking),
                         R.drawable.ic_block_call
-                    ) { viewModel.onEvent(GeneralSettingEvent.CallClicked, navController) }
+                    ) { onNavigateToBlockManage() }
                 }
 //                item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_message),R.drawable.messages) { viewModel.onEvent(GeneralSettingEvent.MessageClicked, navController) } }
                 item {
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_notification),
                         R.drawable.ic_bell
-                    ) { viewModel.onEvent(GeneralSettingEvent.NotificationClicked, navController) }
+                    ) { onNavigateToSettingNotification() }
                 }
                 item {
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_volume_ringtone),
                         R.drawable.ic_volume
-                    ) { viewModel.onEvent(GeneralSettingEvent.VolumeClicked, navController) }
+                    ) { viewModel.onEvent(GeneralSettingEvent.VolumeClicked) }
                 }
                 item {
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_who_is_looking),
                         R.drawable.ic_eye
                     ) {
-                        viewModel.onEvent(
-                            GeneralSettingEvent.SearchRegistrationClicked,
-                            navController
-                        )
+                        onNavigateToViewedMe()
                     }
                 }
-//                item {
-//                    SettingItem(
-//                        stringResource(id = com.f19.l10n.R.string.gs_blacklist_management),
-//                        R.drawable.ic_card
-//                    ) { viewModel.onEvent(GeneralSettingEvent.ManageSTKClicked, navController) }
-//                }
                 item {
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_lang),
                         R.drawable.ic_language
                     ) {
-                        viewModel.onEvent(
-                            GeneralSettingEvent.ChangeLanguageClicked,
-                            navController
-                        )
+                        onNavigateToChangeLanguage()
                     }
                 }
                 item {
@@ -440,38 +447,38 @@ fun GeneralSettingScreen(
                         stringResource(id = com.f19.l10n.R.string.gs_app_review),
                         R.drawable.ic_rate_app
                     ) {
-                        viewModel.onEvent(GeneralSettingEvent.RateAppClicked, navController)
+                        viewModel.onEvent(GeneralSettingEvent.RateAppClicked)
                     }
                 }
                 item {
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_user_manual),
                         R.drawable.ic_user_manual
-                    ) { viewModel.onEvent(GeneralSettingEvent.UserGuide, navController) }
+                    ) { onNavigateToUserGuide() }
                 }
                 item {
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_contact_support),
                         R.drawable.ic_support
-                    ) { viewModel.onEvent(GeneralSettingEvent.SupportClicked, navController) }
+                    ) { viewModel.onEvent(GeneralSettingEvent.SupportClicked) }
                 }
                 item {
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_share_with_friends),
                         R.drawable.ic_share_3
-                    ) { viewModel.onEvent(GeneralSettingEvent.ShareClicked, navController) }
+                    ) { viewModel.onEvent(GeneralSettingEvent.ShareClicked) }
                 }
                 item {
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_privac_policy),
                         R.drawable.ic_sercurity
-                    ) { viewModel.onEvent(GeneralSettingEvent.PrivacyPolicy, navController) }
+                    ) { onNavigateToPrivacyPolicy() }
                 }
                 item {
                     SettingItem(
                         stringResource(id = com.f19.l10n.R.string.gs_terms_of_use),
                         R.drawable.ic_book
-                    ) { viewModel.onEvent(GeneralSettingEvent.TermsOfService, navController) }
+                    ) { onNavigateToTermsOfService() }
                 }
 
                 item { Spacer(modifier = Modifier.height(16.dp)) }
@@ -517,7 +524,7 @@ fun GeneralSettingScreen(
                     }
                 }
 
-                item { Spacer(modifier = Modifier.height(40.dp)) }
+                item { Spacer(modifier = Modifier.height(100.dp)) }
             }
         }
     }

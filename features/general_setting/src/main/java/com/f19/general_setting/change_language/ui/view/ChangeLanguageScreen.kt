@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.general_setting.change_language.ui.event.ChangeLanguageEvent
 import com.f19.general_setting.change_language.ui.viewmodel.ChangeLanguageViewModel
 import fzPoppins
@@ -27,15 +28,17 @@ import fzPoppins
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangeLanguageScreen(
-    navController: NavController,
-    viewModel: ChangeLanguageViewModel = hiltViewModel()
+    onBackPress: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<ChangeLanguageViewModel>()
     val state by viewModel.state.collectAsState()
 
     // Handle messages - auto navigate back on success
     LaunchedEffect(state.successMessage) {
         state.successMessage?.let {
-            navController.navigateUp()
+            onBackPress()
         }
     }
 
@@ -54,7 +57,7 @@ fun ChangeLanguageScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    IconButton(onClick = onBackPress) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back"

@@ -76,7 +76,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import com.f19.common.constants.Destination
+import com.f19.common.constants.DetailBlackList
 import com.f19.designsystem.components.MaxWidthColumn
 import com.f19.designsystem.components.MaxWidthRow
 import com.f19.designsystem.components.encode.encodeUrl
@@ -405,7 +405,7 @@ fun CustomSwipeToDismissItem(
                 .background(Color.White)
                 .clickable(onClick = {
                     navController.navigate(
-                        Destination.DetailBlackList.withArgs(
+                        DetailBlackList(
                             account.id,
                             account.bankName,
                             account.countryName,

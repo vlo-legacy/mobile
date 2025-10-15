@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.designsystem.components.MaxSizeColumn
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
 import com.f19.l10n.R as stringR
@@ -38,6 +39,8 @@ internal fun GuideMessageLockScreen(
     onBack: () -> Unit,
     onContinue: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     MaxSizeColumn(
         modifier = Modifier
             .outsideClickHideKeyboard()

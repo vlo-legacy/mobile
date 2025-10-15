@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import coil3.ImageLoader
@@ -67,12 +68,12 @@ import java.util.Locale
 
 @Composable
 fun AddContactScreen(
-    navController: NavController,
-    viewModel: AddContactScreenViewModel,
-//    snackbarViewModel: AppSnackbarViewModel,
     fromDialog: Boolean = false,
     phoneNumber:String,
+    onBackPressed: () -> Unit,
+    navigateToHome: () -> Unit
 ) {
+    val viewModel = hiltViewModel<AddContactScreenViewModel>()
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
 
@@ -218,11 +219,9 @@ fun AddContactScreen(
                             showSave = state.phoneNumber.isNotEmpty(),
                             onBackClick = {
                                 if (fromDialog) {
-                                    navController.navigate(NavRoute.HomeRoute.route) {
-                                        popUpTo(0) { inclusive = true }
-                                    }
+                                    navigateToHome()
                                 } else {
-                                    navController.navigateUp()
+                                    onBackPressed()
                                 }
                             },
                             onSaveClick = {
@@ -231,7 +230,7 @@ fun AddContactScreen(
                                     ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) -> {
                                         if(checkPhoneValid(state.phoneNumber,state.selectedCountryData.regionCode)){
                                             viewModel.handleEvent(AddContactScreenEvent.SaveContact)
-                                            navController.navigateUp()
+                                            onBackPressed()
                                         }
                                         else showError = true
                                     }

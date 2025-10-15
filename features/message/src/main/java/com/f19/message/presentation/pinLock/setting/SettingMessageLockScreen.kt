@@ -40,6 +40,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.utils.BiometricUtil
 import com.f19.designsystem.components.MaxSizeColumn
 import com.f19.designsystem.components.MaxWidthColumn
@@ -56,6 +57,8 @@ internal fun SettingMessageLockScreen(
     onBack: () -> Unit,
     navigateToSetupPIN: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     val context = LocalContext.current
     val activity = LocalActivity.current
 

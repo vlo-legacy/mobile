@@ -28,10 +28,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.call.extensions.openOnGoogleSearch
 import com.f19.call.extensions.shareNativeModel
 import com.f19.call_ui_handle.view.CallUiHandle
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
 import com.f19.designsystem.components.card.InfoListItem
@@ -44,10 +46,12 @@ import fzPoppins
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchHotlineDetailScreen(
-    navController: NavController,
-    viewModel: SearchHotlineDetailViewModel,
-    hotlineInfo: SearchHotlineDomainEntity.HotlineInfoDomainEntity?
+    hotlineInfo: SearchHotlineDomainEntity.HotlineInfoDomainEntity?,
+    onBackPressed: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<SearchHotlineDetailViewModel>()
     val context = LocalContext.current
 
     LaunchedEffect(hotlineInfo) {
@@ -56,7 +60,6 @@ fun SearchHotlineDetailScreen(
 
     val uiState by viewModel.state.collectAsState()
 
-    // Lưu các string resources để tránh lỗi @Composable trong callback
     val shareHotlineBody = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_shareHotlineBody, hotlineInfo?.number ?: "", hotlineInfo?.name ?: "")
     val shareHotlineTitle = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_shareHotlineTitle)
 
@@ -81,7 +84,7 @@ fun SearchHotlineDetailScreen(
                 iconColor = Color.Black,
                 iconPainter = painterResource(id = R.drawable.ic_back),
                 iconContentDescription = stringResource(com.f19.l10n.R.string.searchHotlineDetailScreen_back),
-                onIconClick = { navController.navigateUp() }
+                onIconClick = onBackPressed
             )
         }
     ) { innerPadding ->

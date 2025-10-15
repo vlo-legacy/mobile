@@ -46,7 +46,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.button.OutlinedCommonButton
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
@@ -63,11 +65,13 @@ import fzPoppins
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdvancedBlockingScreen(
-    navController: NavController,
     page: String,
-    viewModel: AdvancedBlockingViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
+    onBackPress: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<AdvancedBlockingViewModel>()
+    val snackbarViewModel = hiltViewModel<AppSnackbarViewModel>()
     LaunchedEffect(page) {
         if (page == Page.BLOCK_BY_COUNTRY.value) {
             viewModel.loadCountries()
@@ -171,7 +175,7 @@ fun AdvancedBlockingScreen(
                         Image(
                             modifier = Modifier
                                 .clickable {
-                                    navController.navigateUp()
+                                    onBackPress()
                                 },
                             painter = painterResource(id = R.drawable.ic_close),
                             contentDescription = null,

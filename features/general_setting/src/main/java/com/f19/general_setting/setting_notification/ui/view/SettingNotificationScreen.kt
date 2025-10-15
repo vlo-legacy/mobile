@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.designsystem.components.switch.CustomIOSSwitch
 import com.f19.general_setting.setting_notification.ui.event.SettingNotificationEvent
 import com.f19.general_setting.setting_notification.ui.viewmodel.SettingNotificationViewModel
@@ -25,9 +26,11 @@ import fzPoppins
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingNotificationScreen(
-    navController: NavController,
-    viewModel: SettingNotificationViewModel = hiltViewModel()
+    onBackPress: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<SettingNotificationViewModel>()
     val state by viewModel.state.collectAsState()
 
     Scaffold(
@@ -48,7 +51,7 @@ fun SettingNotificationScreen(
                         )
                     },
                     navigationIcon = {
-                        IconButton(onClick = { navController.navigateUp() }) {
+                        IconButton(onClick = onBackPress) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(com.f19.l10n.R.string.settingNotificationScreen_contentDescription_back),

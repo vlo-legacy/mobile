@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.designsystem.components.web_view.WebPage
 import com.f19.general_setting.privacy_policy.ui.event.PrivacyPolicyEvent
 import com.f19.general_setting.privacy_policy.ui.viewmodel.PrivacyPolicyViewModel
@@ -30,9 +31,12 @@ import fzPoppins
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PrivacyPolicyScreen(
-    navController: NavController,
-    viewModel: PrivacyPolicyViewModel = hiltViewModel()
+    onBackPressed: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<PrivacyPolicyViewModel>()
+
     val state by viewModel.state.collectAsState()
 
     Scaffold(
@@ -50,7 +54,7 @@ fun PrivacyPolicyScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { navController.navigateUp() }) {
+                    IconButton(onClick = { onBackPressed }) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(com.f19.l10n.R.string.privacyPolicyScreen_contentDescription_back)

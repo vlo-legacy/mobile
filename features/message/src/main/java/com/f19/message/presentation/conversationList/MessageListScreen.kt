@@ -21,9 +21,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,6 +68,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -83,6 +86,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import coil.compose.AsyncImage
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.extensions.safeCollectFlow
 import com.f19.common.utils.SmsUtils.hasReadSmsPermission
 import com.f19.common.utils.SmsUtils.isDefaultSmsApp
@@ -122,6 +126,8 @@ fun MessageListScreenV2(
     navigateToSettingMessageLock: () -> Unit,
     contact: String,
 ) {
+    LocalBottomNavigationVisibility.current.value = true
+
     val context = LocalContext.current
     val activity = LocalActivity.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -141,6 +147,7 @@ fun MessageListScreenV2(
 
     val hasReadSmsPermission = rememberSavableState { hasReadSmsPermission(context) }
     val isDefaultSmsRole = rememberSavableState { isDefaultSmsApp(context) }
+    val layoutDirection = LocalLayoutDirection.current
 
     val smsPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -321,6 +328,8 @@ fun MessageListScreenV2(
 
     if (isAuthenticated.value) {
         Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.White,
             floatingActionButton = {
                 if (!isSelectionMode && (hasReadSmsPermission.value || isDefaultSmsRole.value)) {
                     FloatingActionButton(
@@ -330,8 +339,8 @@ fun MessageListScreenV2(
                         shape = CircleShape,
                         containerColor = Color(0xff24A85D),
                         modifier = Modifier
-                            .padding(16.dp)
-                            .size(51.dp),
+                            .size(51.dp)
+                            .offset(y = (-90).dp),
                         elevation = FloatingActionButtonDefaults.elevation()
                     ) {
                         Image(
@@ -590,11 +599,14 @@ fun MessageListScreenV2(
                     }
                 }
             }
-        ) { paddingValues ->
+        ) { padding ->
             MaxSizeColumn(
                 modifier = Modifier
-                    .background(MaterialTheme.colorScheme.background)
-                    .padding(paddingValues)
+                    .padding(
+                        start = padding.calculateStartPadding(layoutDirection),
+                        end = padding.calculateStartPadding(layoutDirection),
+                        top = padding.calculateTopPadding(),
+                    )
             ) {
                 if (!hasReadSmsPermission.value) {
                     Card(
@@ -738,12 +750,13 @@ fun MessageListScreenV2(
                                             ),
                                             onClick = {
                                                 if (isSelectionMode) {
-                                                    selectedItems = if (selectedItems.contains(conversation)
-                                                    ) {
-                                                        selectedItems - conversation
-                                                    } else {
-                                                        selectedItems + conversation
-                                                    }
+                                                    selectedItems =
+                                                        if (selectedItems.contains(conversation)
+                                                        ) {
+                                                            selectedItems - conversation
+                                                        } else {
+                                                            selectedItems + conversation
+                                                        }
                                                     if (selectedItems.isEmpty()) {
                                                         isSelectionMode = false
                                                     }
@@ -760,6 +773,9 @@ fun MessageListScreenV2(
                                         )
                                     }
                                 }
+                            }
+                            item {
+                                Spacer(modifier = Modifier.height(90.dp))
                             }
                         }
 
@@ -919,7 +935,7 @@ internal fun ConversationItem(
                     Text(
                         text = conversation.snippet.ifBlank { stringResource(id = stringR.messageItem_noMessageLabel) },
                         fontSize = 12.sp,
-                        color = if(conversation.read) Color(0x66000000) else Color(0xFF131313),
+                        color = if (conversation.read) Color(0x66000000) else Color(0xFF131313),
                         fontWeight = FontWeight.Normal,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -937,7 +953,7 @@ internal fun ConversationItem(
                                 .size(17.dp)
                                 .clickable { },
                         )
-                    }else if (!conversation.read) {
+                    } else if (!conversation.read) {
                         Box(
                             modifier = Modifier
                                 .size(17.dp)

@@ -2,6 +2,7 @@ package com.f19.model.response
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
+import kotlinx.serialization.Serializable
 
 data class SearchPhoneNumberResponse(
     val data: SearchPhoneNumberData?,
@@ -35,6 +36,7 @@ data class PhoneNumberInfo(
     val spam_score: Double?
 ) : Parcelable
 
+@Serializable
 data class SearchPhoneNumberDomainEntity(
     val content: List<PhoneNumberInfoDomainEntity> = emptyList(),
     val total: Int = 0,
@@ -42,6 +44,7 @@ data class SearchPhoneNumberDomainEntity(
     val size: Int = 0,
     val totalPages: Int = 0,
 ) {
+    @Serializable
     @Parcelize
     data class PhoneNumberInfoDomainEntity(
         val classification: String = "",

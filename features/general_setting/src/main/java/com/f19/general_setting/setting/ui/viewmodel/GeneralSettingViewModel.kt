@@ -1,5 +1,6 @@
 package com.f19.general_setting.setting.ui.viewmodel
 
+//import com.f19.common.utils.AppConstant
 import android.content.Context
 import android.content.Intent
 import android.media.RingtoneManager
@@ -16,12 +17,7 @@ import com.f19.call.extensions.blockBySerialDB
 import com.f19.call.extensions.contactVloBlockDB
 import com.f19.call.extensions.favouriteLocalDB
 import com.f19.call.extensions.getRegionAuto
-import com.f19.call.extensions.isDefaultDialer
-import com.f19.call.extensions.profileDB
-import com.f19.call.extensions.userSettingVlo
-import com.f19.common.constants.Destination
 import com.f19.designsystem.constants.AppConstants
-//import com.f19.common.utils.AppConstant
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.search.impl.GetContactRequestUseCase
 import com.f19.domain.usecase.user.impl.DeleteAccountUseCase
@@ -33,15 +29,11 @@ import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.common.onError
 import com.f19.model.common.onSuccess
 import com.f19.model.response.DeleteAccountParam
-import com.f19.model.response.Relationship
-import com.f19.model.response.SocialNetwork
 import com.f19.model.response.UserProfileDataDomainEntity
-import com.f19.model.response.UserProfileDomainEntity
 import com.f19.network.api.ProfileManager
 import com.f19.network.api.UserProfile
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -130,18 +122,18 @@ class GeneralSettingViewModel @Inject constructor(
         )
     }
 
-    fun onEvent(event: GeneralSettingEvent, navController: androidx.navigation.NavController? = null) {
+    fun onEvent(event: GeneralSettingEvent) {
         when (event) {
             is GeneralSettingEvent.ContactRequest -> {
-                navController?.navigate(Destination.ContactRequestDetail.path)
+                // Navigation sẽ được xử lý ở UI layer
             }
 
             is GeneralSettingEvent.CallClicked -> {
-                navController?.navigate(Destination.BlockManage.path)
+                // Navigation sẽ được xử lý ở UI layer
             }
 
             is GeneralSettingEvent.MyProfileClicked -> {
-                navController?.navigate(Destination.MyProfile.path)
+                // Navigation sẽ được xử lý ở UI layer
             }
 
             is GeneralSettingEvent.MessageClicked -> {
@@ -153,78 +145,66 @@ class GeneralSettingViewModel @Inject constructor(
             }
 
             is GeneralSettingEvent.ChangeLanguageClicked -> {
-                navController?.navigate(Destination.ChangeLanguage.path)
+                // Navigation sẽ được xử lý ở UI layer
             }
 
             is GeneralSettingEvent.RingtoneClicked -> {
-                navController?.let { controller ->
-                    val ringtoneIntent = Intent(Settings.ACTION_SOUND_SETTINGS).apply {
-                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE)
-                    }
-                    try {
-                        controller.context.startActivity(ringtoneIntent)
-                    } catch (e: Exception) {
-                        Log.e("RingtoneError", "Error opening ringtone settings: ${e.message}")
-                        _state.update { it.copy(error = "Không thể mở cài đặt nhạc chuông: ${e.message}") }
-                    }
-                } ?: run {
-                    _state.update { it.copy(error = "Không thể mở cài đặt nhạc chuông: navController null") }
+                val ringtoneIntent = Intent(Settings.ACTION_SOUND_SETTINGS).apply {
+                    putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_RINGTONE)
+                }
+                try {
+                    context.startActivity(ringtoneIntent)
+                } catch (e: Exception) {
+                    Log.e("RingtoneError", "Error opening ringtone settings: ${e.message}")
+                    _state.update { it.copy(error = "Không thể mở cài đặt nhạc chuông: ${e.message}") }
                 }
             }
 
             is GeneralSettingEvent.VolumeClicked -> {
-                navController?.let { controller ->
-                    val volumeIntent = Intent(Settings.ACTION_SOUND_SETTINGS)
-                    try {
-                        controller.context.startActivity(volumeIntent)
-                    } catch (e: Exception) {
-                        Log.e("VolumeError", "Error opening sound settings: ${e.message}")
-                        _state.update { it.copy(error = "Không thể mở cài đặt âm lượng: ${e.message}") }
-                    }
-                } ?: run {
-                    _state.update { it.copy(error = "Không thể mở cài đặt âm lượng: navController null") }
+                val volumeIntent = Intent(Settings.ACTION_SOUND_SETTINGS)
+                try {
+                    context.startActivity(volumeIntent)
+                } catch (e: Exception) {
+                    Log.e("VolumeError", "Error opening sound settings: ${e.message}")
+                    _state.update { it.copy(error = "Không thể mở cài đặt âm lượng: ${e.message}") }
                 }
             }
 
             is GeneralSettingEvent.NotificationClicked -> {
-                navController?.navigate(Destination.SettingNotification.path)
+                // Navigation sẽ được xử lý ở UI layer
             }
 
             is GeneralSettingEvent.UserGuide -> {
-                navController?.navigate(Destination.UserGuide.path)
+                // Navigation sẽ được xử lý ở UI layer
             }
 
             is GeneralSettingEvent.ShareClicked -> {
-                navController?.let { controller ->
-                    val shareIntent = Intent().apply {
-                        action = Intent.ACTION_SEND
-                        putExtra(
-                            Intent.EXTRA_TEXT,
-                            "Hãy thử ứng dụng tuyệt vời này: https://play.google.com/apps/internaltest/4701124257506423472"
-                        )
-                        type = "text/plain"
-                    }
-                    val chooser = Intent.createChooser(shareIntent, "Chia sẻ ứng dụng qua")
-                    controller.context.startActivity(chooser)
-                } ?: run {
-                    _state.update { it.copy(error = "Không thể chia sẻ: navController null") }
+                val shareIntent = Intent().apply {
+                    action = Intent.ACTION_SEND
+                    putExtra(
+                        Intent.EXTRA_TEXT,
+                        "Hãy thử ứng dụng tuyệt vời này: https://play.google.com/apps/internaltest/4701124257506423472"
+                    )
+                    type = "text/plain"
                 }
+                val chooser = Intent.createChooser(shareIntent, "Chia sẻ ứng dụng qua")
+                context.startActivity(chooser)
             }
 
             is GeneralSettingEvent.SearchRegistrationClicked -> {
-                navController?.navigate(Destination.ViewedMe.path)
+                // Navigation sẽ được xử lý ở UI layer
             }
 
             is GeneralSettingEvent.ManageSTKClicked -> {
-                navController?.navigate(Destination.BlackList.path)
+                // Navigation sẽ được xử lý ở UI layer
             }
 
             is GeneralSettingEvent.PrivacyPolicy -> {
-                navController?.navigate(Destination.PrivacyPolicy.path)
+                // Navigation sẽ được xử lý ở UI layer
             }
 
             is GeneralSettingEvent.TermsOfService -> {
-                navController?.navigate(Destination.TermsOfService.path)
+                // Navigation sẽ được xử lý ở UI layer
             }
 
             is GeneralSettingEvent.DeleteAccountClicked -> {
@@ -248,10 +228,6 @@ class GeneralSettingViewModel @Inject constructor(
 
             is GeneralSettingEvent.LogoutClicked -> {
                 logout()
-                navController?.navigate("auth_route") {
-                    popUpTo("home_route") { inclusive = true }
-                    launchSingleTop = true
-                }
             }
 
             is GeneralSettingEvent.DeleteAccountWithUserIdFromRepo -> {

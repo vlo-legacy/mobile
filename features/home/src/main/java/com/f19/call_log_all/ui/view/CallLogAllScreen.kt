@@ -34,17 +34,23 @@ import com.f19.local.model.CallType
 import java.util.*
 import androidx.compose.material3.Icon
 import androidx.compose.ui.platform.LocalContext
+import androidx.hilt.navigation.compose.hiltViewModel
 import coil.request.ImageRequest
 import com.f19.call_log_all.ui.state.CallLogAllScreenState
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.designsystem.components.textfield.SearchMenuItem
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CallLogAllScreen(
-    navController: NavController,
-    viewModel: CallLogAllScreenViewModel,
     phoneNumber: String = "",
+    onBackPressed: () -> Unit,
+
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<CallLogAllScreenViewModel>()
+
     val state by viewModel.state.collectAsState()
 
     LaunchedEffect(phoneNumber) {
@@ -61,7 +67,7 @@ fun CallLogAllScreen(
                 state=state,
                 contactName = state.contactName,
                 contactInitial = state.contactInitial,
-                onBackClick = { navController.navigateUp() },
+                onBackClick =  onBackPressed,
                 onMenuClick = { viewModel.onEvent(CallLogAllScreenEvent.OpenMenu) },
                 onMenuDismiss = { viewModel.onEvent(CallLogAllScreenEvent.CloseMenu) },
                 isMenuExpanded = state.isMenuExpanded,

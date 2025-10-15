@@ -1,66 +1,74 @@
 package com.f19.diler_screen.ui.view
 
 import androidx.compose.foundation.Image
-import androidx.compose.runtime.*
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.BottomSheetScaffold
+import androidx.compose.material.BottomSheetValue
+import androidx.compose.material.ExperimentalMaterialApi
+import androidx.compose.material.FloatingActionButton
+import androidx.compose.material.FloatingActionButtonDefaults
+import androidx.compose.material.rememberBottomSheetScaffoldState
+import androidx.compose.material.rememberBottomSheetState
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.compose.material.BottomSheetScaffold
-import androidx.compose.material.rememberBottomSheetScaffoldState
-import androidx.compose.material.rememberBottomSheetState
-import androidx.compose.material.BottomSheetValue
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.FloatingActionButton
-import androidx.compose.material.FloatingActionButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
-import kotlinx.coroutines.launch
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.f19.call_ui_handle.view.CallUiHandle
+import com.f19.common.LocalBottomNavigationVisibility
+import com.f19.diler_screen.ui.view.compose.DialPad
 import com.f19.diler_screen.ui.view.compose.DialerContactCard
 import com.f19.diler_screen.ui.viewmodel.DialerScreenViewModel
+import com.f19.model.ViewProfileArgs
 import com.f19.resource.R
 import fzPoppins
-import androidx.navigation.NavController
-import com.f19.call_ui_handle.view.CallUiHandle
-import com.f19.common.constants.Destination
-import com.f19.call_ui_handle.view.widget.SimSelectionDialog
-import com.f19.diler_screen.ui.view.compose.DialPad
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun DialerScreen(
-    showKeyBoard: () -> Unit,
-    showFastCall: () -> Unit,
-    viewModel: DialerScreenViewModel = hiltViewModel(),
-    navController: NavController,
+    onBackPressed: () -> Unit,
+    navigateToAddContact: (String) -> Unit,
+    navigateToViewProfile: (ViewProfileArgs) -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<DialerScreenViewModel>()
     val scope = rememberCoroutineScope()
 
     val scaffoldState = rememberBottomSheetScaffoldState(
@@ -78,12 +86,12 @@ fun DialerScreen(
         if (scaffoldState.bottomSheetState.currentValue == BottomSheetValue.Collapsed
             && searchPhoneNumber.isEmpty()
         ) {
-            showKeyBoard()
-            showFastCall()
+            onBackPressed()
         }
     }
 
     BottomSheetScaffold(
+        modifier = Modifier.fillMaxSize(),
         scaffoldState = scaffoldState,
         sheetPeekHeight = 0.dp,
         backgroundColor = Color.Transparent,
@@ -91,8 +99,7 @@ fun DialerScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .wrapContentHeight()
-                    .navigationBarsPadding(),
+                    .wrapContentHeight(),
                 verticalArrangement = Arrangement.Top
             ) {
                 DialPad(
@@ -107,7 +114,7 @@ fun DialerScreen(
                         viewModel.callHandle(searchPhoneNumber)
                     },
                     onAddContact = {
-                        navController.navigate(Destination.AddContact.withArgs(searchPhoneNumber,"false"))
+                        navigateToAddContact(searchPhoneNumber)
                     },
                     onTextChange = { newText ->
                         searchPhoneNumber = newText
@@ -120,36 +127,30 @@ fun DialerScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .navigationBarsPadding()
                     .background(Color.Black.copy(alpha = 0.4f))
                     .pointerInput(Unit) {
                         detectTapGestures { {} }
                     }
-                    .clickable(
-//                        indication = null,
-//                        interactionSource = remember { MutableInteractionSource() }
-                    ) {
-                        showKeyBoard()
-//                        scope.launch {
-//                            scaffoldState.bottomSheetState.collapse()
-//                        }
+                    .clickable{
+                        onBackPressed()
                     }
             )
         } else {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
                     .background(Color.White)
             ) {
-                Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+                Column(modifier = Modifier
+                    .padding(horizontal = 20.dp)
+                    .statusBarsPadding()
+                ) {
                     Spacer(modifier = Modifier.size(5.dp))
                     Row(
                         modifier = Modifier.height(42.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        IconButton(onClick = showKeyBoard, modifier = Modifier.size(12.dp)) {
+                        IconButton(onClick = onBackPressed, modifier = Modifier.size(12.dp)) {
                             Image(
                                 painter = painterResource(R.drawable.ic_close),
                                 contentDescription = null,
@@ -194,10 +195,14 @@ fun DialerScreen(
                                     viewModel.callHandle(log.phoneNumbers[0].value)
                                 },
                                 onSelect = {
-                                    navController.navigate(Destination.ViewProfile.withArgs(
-                                        log.phoneNumbers[0].value,log.contactId.toString(),
-                                        "false"
-                                    ))
+                                    navigateToViewProfile(
+                                        ViewProfileArgs(
+                                            log.phoneNumbers[0].value,
+                                            log.contactId.toString(),
+                                            false
+                                        )
+
+                                    )
                                 }
                             )
                         }

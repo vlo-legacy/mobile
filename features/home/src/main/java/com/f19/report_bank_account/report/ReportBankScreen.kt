@@ -55,6 +55,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.f19.call.extensions.showToast
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.MaxSizeBox
 import com.f19.designsystem.components.MaxSizeColumn
@@ -75,6 +76,8 @@ fun ReportBankScreen(
     prefillAccountName: String,
     navigateBack: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val focusManager = LocalFocusManager.current

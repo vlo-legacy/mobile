@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.sp
 import fzPoppins
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.designsystem.components.badge.NumberBadge
 import com.f19.report_phone_log.ui.state.Seg
 import com.f19.model.enum.AnnoyanceCode
@@ -79,11 +81,13 @@ fun String.toReportType(): ReportType {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportPhoneLogScreen(
-    navController: NavController,
-    viewModel: ReportPhoneLogScreenViewModel,
-    phoneNumber: String
-) {
+    phoneNumber: String,
+    onBackPressed: () -> Unit,
 
+) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<ReportPhoneLogScreenViewModel>()
     val state by viewModel.state.collectAsState()
     val selectedSeg = state.segFilter
 
@@ -112,9 +116,7 @@ fun ReportPhoneLogScreen(
                 title = {
                 },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        navController.navigateUp()
-                    }) {
+                    IconButton(onClick = onBackPressed) {
                         Icon(
                             painter = painterResource(id = R.drawable.ic_back),
                             contentDescription = "Back",

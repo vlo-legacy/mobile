@@ -3,39 +3,29 @@ package com.f19.view_profile.ui.view
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Modifier
 import android.os.Bundle
 import android.util.Log
-import androidx.activity.viewModels
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
 import androidx.navigation.compose.rememberNavController
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.f19.common.constants.Destination
-import com.f19.common.snackbarhost.AppSnackbarViewModel
+import androidx.navigation.navArgument
+import com.f19.call.extensions.baseConfig
+import com.f19.common.constants.AddContact
+import com.f19.common.constants.CallLogAll
+import com.f19.common.constants.EditContact
+import com.f19.common.constants.MessageDetail
+import com.f19.common.constants.ReportPhone
+import com.f19.common.constants.ReportPhoneLog
+import com.f19.common.constants.ViewProfile
 import com.f19.designsystem.theme.TrueCallerAppTheme
-import com.f19.view_profile.navigation.ViewProfileRouter
-import com.f19.view_profile.ui.view.ViewProfileScreen
 import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
 import dagger.hilt.android.AndroidEntryPoint
-import kotlin.getValue
-
-// Import các navigation functions cần thiết
-import com.f19.add_contact.navigation.addContact
-import com.f19.call.extensions.baseConfig
-import com.f19.report_phone.navigation.reportPhone
-import com.f19.report_phone_log.navigation.reportPhoneLog
-import com.f19.call_log_all.navigation.callLogAll
-import com.f19.delete_contact.navigation.editContact
 import java.util.Locale
 
 
@@ -140,7 +130,7 @@ fun ViewProfileNavHost(
             }
         }
         composable(
-            route = "${Destination.ViewProfile.path}?phoneNumber={phoneNumber}&contactId={contactId}",
+            route = "${ViewProfile}?phoneNumber={phoneNumber}&contactId={contactId}",
             arguments = listOf(
                 navArgument("phoneNumber") {
                     type = NavType.StringType
@@ -158,12 +148,41 @@ fun ViewProfileNavHost(
             val contactIdArg = backStackEntry.arguments?.getString("contactId") ?: ""
             if (phoneNumberArg.isNotEmpty()) {
                 ViewProfileScreen(
-                    viewModel = viewModel,
-                    navController = navController,
                     phoneNumber = phoneNumberArg,
                     contactId = contactIdArg,
                     fromDialog = true,
-                    isInActivity = true // Đang chạy trong Activity riêng
+                    isInActivity = true,
+                    onBackPressed = navController::navigateUp,
+                    navigateToAddContact = { phoneNumber ->
+                        navController.navigate(AddContact(phoneNumber, false))
+                    },
+                    navigateToEditContact = { phoneNumber ->
+                        navController.navigate(EditContact(phoneNumber))
+                    },
+                    navigateToDetailMessage = { threadId, address, name ->
+                        navController.navigate(
+                            MessageDetail(
+                                threadId,
+                                name,
+                                address
+                            )
+                        ) {
+                            popUpTo<MessageDetail> {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                        }
+                    },
+                    navigateToReportPhone = { phoneNumber ->
+                        navController.navigate(ReportPhone(phoneNumber))
+                    },
+                    navigateToReportPhoneLog = { phoneNumber ->
+                        navController.navigate(ReportPhoneLog(phoneNumber))
+
+                    },
+                    navigateToCallLog = { phoneNumber ->
+                        navController.navigate(CallLogAll(phoneNumber))
+                    }
                 )
             } else {
                 Log.e("ViewProfileNavHost", "phoneNumber không hợp lệ, quay lại")
@@ -172,10 +191,10 @@ fun ViewProfileNavHost(
         }
         
         // Thêm các routes cần thiết cho navigation
-        addContact(navController = navController,)
-        reportPhone(navController = navController, )
-        reportPhoneLog(navController = navController, )
-        callLogAll(navController = navController)
-        editContact(navController = navController,)
+//        addContact(navController = navController,)
+//        reportPhone(navController = navController, )
+//        reportPhoneLog(navController = navController, )
+//        callLogAll(navController = navController)
+//        editContact(navController = navController,)
     }
 }

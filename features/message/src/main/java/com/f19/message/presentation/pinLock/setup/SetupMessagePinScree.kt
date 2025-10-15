@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.MaxSizeColumn
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
@@ -35,6 +36,8 @@ internal fun SetupMessagePinScreen(
     navigateToConfirmPin: (String) -> Unit,
     onBack: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val viewModel = viewModel<SetupMessagePINViewModel>()

@@ -11,7 +11,6 @@ import android.graphics.Color
 import android.view.ViewGroup
 import androidx.core.net.toUri
 import com.bumptech.glide.Glide
-import com.f19.common.constants.Destination
 import android.view.MotionEvent
 import android.view.View
 import android.annotation.SuppressLint
@@ -55,6 +54,8 @@ import com.f19.call.extensions.getSimLabelForLastCall
 import com.f19.call.extensions.hasReadSmsPermission
 import com.f19.call.extensions.showToast
 import com.f19.call.model.Events
+import com.f19.common.constants.AddContact
+import com.f19.common.constants.ViewProfile
 import com.f19.common.utils.formatPhoneToE164
 import com.f19.domain.usecase.call.impl.GetBlockedCountriesUseCase
 import com.f19.domain.usecase.call.impl.GetBlockedSerialPhoneNumbersUseCase
@@ -270,7 +271,7 @@ class PostCallDialogActivity : AppCompatActivity() {
         binding.btnViewProfile.setOnClickListener {
             if (callEndDetail?.phoneNumber?.isNotBlank() ?: false) {
                 if(isLogin){
-                    val deepLinkUri = "vlo_app://${Destination.ViewProfile.path}/${callEndDetail.phoneNumber}/${contactInfo?.id?:""}/$fromDialog"
+                    val deepLinkUri = "vlo_app://${ViewProfile}/${callEndDetail.phoneNumber}/${contactInfo?.id?:""}/$fromDialog"
                     val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
                     intent.setPackage(packageName)
                     // Thêm flags để quay về main app và tạo lại task stack
@@ -532,7 +533,7 @@ class PostCallDialogActivity : AppCompatActivity() {
                         data = "sms:$phoneNumber".toUri()
                     }
                     if(hasReadSmsPermission()){
-                        val deepLinkUri = "vlo_app://${Destination.HomeContainer.path}/${phoneNumber}"
+                        val deepLinkUri = "vlo_app://HomeContainer/${phoneNumber}"
                         val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
                             setPackage(packageName)
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -565,7 +566,7 @@ class PostCallDialogActivity : AppCompatActivity() {
     private fun handleSaveButtonClick(phoneNumber: String?) {
         if (phoneNumber?.isNotBlank() ?: false) {
             if(isLogin){
-                val deepLinkUri = "vlo_app://${Destination.AddContact.path}/${phoneNumber}/${true}"
+                val deepLinkUri = "vlo_app://${AddContact}/${phoneNumber}/${true}"
                 val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
                 intent.setPackage(packageName)
                 // Thêm flags để quay về main app và tạo lại task stack

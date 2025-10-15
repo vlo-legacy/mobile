@@ -30,9 +30,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
 import com.f19.call.extensions.openOnGoogleSearch
 import com.f19.call.extensions.shareNativeModel
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.appbar.TopBarCustom
 import com.f19.designsystem.components.card.InfoListCard
@@ -48,11 +50,13 @@ import com.f19.l10n.R as L10n
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchPersonalTaxIdentificationDetailScreen(
-    navController: NavController,
-    viewModel: SearchPersonalTaxIdentificationDetailViewModel,
     taxId: String?,
-    snackbarViewModel: AppSnackbarViewModel,
+    onBackPressed: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<SearchPersonalTaxIdentificationDetailViewModel>()
+    val snackbarViewModel = hiltViewModel<AppSnackbarViewModel>()
     val context = LocalContext.current
 
     val scrollState = rememberScrollState()
@@ -109,7 +113,7 @@ fun SearchPersonalTaxIdentificationDetailScreen(
                 iconColor = Color.Black,
                 iconPainter = painterResource(id = R.drawable.ic_back),
                 iconContentDescription = stringResource(com.f19.l10n.R.string.searchPersonalTaxDetailScreen_back),
-                onIconClick = { navController.navigateUp() }
+                onIconClick =  onBackPressed
             )
         }
     ) { innerPadding ->

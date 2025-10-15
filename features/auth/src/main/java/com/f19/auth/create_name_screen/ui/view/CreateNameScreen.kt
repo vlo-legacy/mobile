@@ -1,11 +1,22 @@
 package com.f19.auth.create_name_screen.ui.view
 
+import android.Manifest
+import android.content.pm.PackageManager
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
@@ -34,33 +45,62 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
 import com.f19.auth.create_name_screen.ui.event.CreateNameScreenEvent
 import com.f19.auth.create_name_screen.ui.viewmodel.CreateNameViewModel
 import com.f19.auth.utils.ErrorCodeConverter.getErrorMessage
-import com.f19.common.constants.Destination
-import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.common.LocalBottomNavigationVisibility
+import com.f19.common.utils.checkCallScreeningRole
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.model.response.VerifyOtpData
 import com.f19.resource.R
 import fzPoppins
 import com.f19.l10n.R as L10nR
 
 @Composable
 fun CreateNameScreen(
-    navController: NavController,
-    phoneNumber: String?,
-    viewModel: CreateNameViewModel = hiltViewModel(),
-    verifyOtpData: VerifyOtpData?,
-    snackbarViewModel: AppSnackbarViewModel,
-    otp: String?,
-    flow: String?,
+    phoneNumber: String,
+    otp: String,
+    flow: String,
+    navigateToHomeScreen: () -> Unit,
+    navigateToPermission: () -> Unit,
+    onBackPressed: () -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<CreateNameViewModel>()
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     val focusManager = LocalFocusManager.current
     var errorMessage by remember { mutableStateOf("") }
+
+    var hasAllPermissions by remember { mutableStateOf(false) }
+    var hasCallScreeningRole by remember { mutableStateOf(false) }
+
+    val mandatoryPermissions = remember {
+        listOf(
+            Manifest.permission.CALL_PHONE,
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.WRITE_CALL_LOG,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.WRITE_CONTACTS,
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_PHONE_NUMBERS,
+        )
+    }
+    val checkPermissions: () -> Unit = {
+        hasAllPermissions = mandatoryPermissions.all { permission ->
+            ContextCompat.checkSelfPermission(
+                context,
+                permission
+            ) == PackageManager.PERMISSION_GRANTED
+        }
+        hasCallScreeningRole = checkCallScreeningRole(context)
+    }
+
+    LaunchedEffect(Unit) {
+        checkPermissions()
+    }
 
     LaunchedEffect(state.response) {
         state.response?.let{
@@ -68,9 +108,10 @@ fun CreateNameScreen(
                 errorMessage = context.getString(getErrorMessage(state.errorCode)?: com.f19.l10n.R.string.authScreen_errorMessage_unkownError)
             }
             else{
-                navController.navigate(Destination.HomeContainer.path) {
-                    popUpTo(0) { inclusive = true }
-                    launchSingleTop = true
+                if(hasAllPermissions && hasCallScreeningRole){
+                    navigateToHomeScreen()
+                }else {
+                    navigateToPermission()
                 }
                 viewModel.clearCreateNameData()
             }
@@ -103,7 +144,7 @@ fun CreateNameScreen(
                     modifier = Modifier
                         .height(56.dp)
                         .padding(end = 10.dp)
-                        .clickable { navController.navigateUp() },
+                        .clickable { onBackPressed },
                     contentAlignment = Alignment.CenterStart
                 ) {
                     Image(

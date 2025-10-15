@@ -70,7 +70,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavController
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.constants.NavRoute
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
@@ -84,11 +86,12 @@ import fzPoppins
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReportPhoneScreen(
-    navController: NavController,
     phoneNumber: String = "",
-    viewModel: ReportPhoneViewModel,
-//    snackbarViewModel: AppSnackbarViewModel,
+    onBackPressed: () -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<ReportPhoneViewModel>()
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
 
@@ -139,7 +142,7 @@ fun ReportPhoneScreen(
             viewModel.clearMessage()
             
             // Tự động navigate up sau khi báo cáo thành công
-            navController.navigateUp()
+            onBackPressed()
         }
     }
 
@@ -160,9 +163,7 @@ fun ReportPhoneScreen(
                     title = {
                     },
                     navigationIcon = {
-                        IconButton(onClick = {
-                            navController.navigateUp()
-                        }) {
+                        IconButton(onClick = onBackPressed) {
                             Icon(
                                 painter = painterResource(id = R.drawable.ic_back),
                                 contentDescription = "Back",
@@ -181,7 +182,7 @@ fun ReportPhoneScreen(
                     .padding(paddingValues)
                     .imePadding()
                     .padding(horizontal = 16.dp),
-                contentPadding = PaddingValues(bottom = 32.dp), // thêm khoảng dưới nếu cần
+                contentPadding = PaddingValues(bottom = 32.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
 

@@ -2,46 +2,46 @@ package com.f19.filtered_call_list.ui.view
 
 import android.os.Build
 import androidx.annotation.RequiresApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.BottomSheetScaffold
 import androidx.compose.material.BottomSheetValue
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material.rememberBottomSheetScaffoldState
 import androidx.compose.material.rememberBottomSheetState
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,52 +49,54 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.DisposableEffect
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavController
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.f19.call.extensions.formatDayCode
 import com.f19.call.model.CallLogItem
+import com.f19.call.model.Events
 import com.f19.call.model.RecentCall
 import com.f19.call_ui_handle.view.CallUiHandle
-import com.f19.common.constants.Destination
-import com.f19.common.snackbarhost.AppSnackbarViewModel
+import com.f19.common.LocalBottomNavigationVisibility
+import com.f19.common.constants.ViewProfile
 import com.f19.designsystem.components.action_bar.ContextualActionBar
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.components.textfield.SearchMenuItem
 import com.f19.diler_screen.ui.view.compose.DialPad
 import com.f19.diler_screen.ui.view.compose.DialerContactCard
 import com.f19.filtered_call_list.ui.viewmodel.FilteredCallListViewModel
+import com.f19.model.ViewProfileArgs
 import com.f19.phone.ui.state.ProfileLoadingState
 import com.f19.phone.ui.view.component.ConfirmBlockDialog
 import com.f19.phone.ui.view.component.call_log.CallLogItemCard
 import com.f19.resource.R
 import fzPoppins
+import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
-import com.f19.call.model.Events
 
-@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilteredCallListScreen(
-    navController: NavController,
     page: String = "",
-    viewModel: FilteredCallListViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
+    onBackPressed: () -> Unit,
+    navigateToViewProfile: (ViewProfileArgs) -> Unit,
+    navigateToAddContact: (String) -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<FilteredCallListViewModel>()
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     var menuExpanded by remember { mutableStateOf(false) }
@@ -140,7 +142,8 @@ fun FilteredCallListScreen(
                 // Xử lý
                 viewModel.initCallLogIfPermissionGranted()
                 // Dọn sticky nếu muốn chỉ nhận 1 lần
-                EventBus.getDefault().removeStickyEvent(Events.InitCallLogIfPermissionGranted::class.java)
+                EventBus.getDefault()
+                    .removeStickyEvent(Events.InitCallLogIfPermissionGranted::class.java)
             }
 
             @Subscribe(threadMode = ThreadMode.MAIN)
@@ -184,7 +187,10 @@ fun FilteredCallListScreen(
             },
             text = {
                 Text(
-                    text = stringResource(com.f19.l10n.R.string.filteredCallListScreen_deleteSelectedDialog_message, state.selectedItems.size),
+                    text = stringResource(
+                        com.f19.l10n.R.string.filteredCallListScreen_deleteSelectedDialog_message,
+                        state.selectedItems.size
+                    ),
                     style = TextStyle(
                         fontSize = 12.sp,
                         fontFamily = fzPoppins,
@@ -224,7 +230,10 @@ fun FilteredCallListScreen(
         )
     }
 
-    LoadingOverlay(isLoading = state.isLoading, title = stringResource(com.f19.l10n.R.string.filteredCallListScreen_loading)) {
+    LoadingOverlay(
+        isLoading = state.isLoading,
+        title = stringResource(com.f19.l10n.R.string.filteredCallListScreen_loading)
+    ) {
         BottomSheetScaffold(
             scaffoldState = scaffoldState,
             sheetPeekHeight = 0.dp,
@@ -250,7 +259,7 @@ fun FilteredCallListScreen(
                             viewModel.onDialPadCall()
                         },
                         onAddContact = {
-                            navController.navigate(Destination.AddContact.withArgs(searchPhoneNumber,"false"))
+                            navigateToAddContact(searchPhoneNumber)
                         },
                         onTextChange = { newText ->
                             viewModel.updateSearchPhoneNumber(newText)
@@ -315,9 +324,7 @@ fun FilteredCallListScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             IconButton(
-                                onClick = {
-                                    navController.navigateUp()
-                                },
+                                onClick = onBackPressed,
                                 modifier = Modifier.size(12.dp)
                             ) {
                                 Image(
@@ -422,7 +429,7 @@ fun FilteredCallListScreen(
                                     when (item) {
                                         is CallLogItem.Date -> {
                                             Text(
-                                                text = formatDayCode(item.timestamp,context),
+                                                text = formatDayCode(item.timestamp, context),
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .padding(
@@ -462,10 +469,11 @@ fun FilteredCallListScreen(
                                                     if (state.selectionMode) {
                                                         viewModel.toggleSelect(item)
                                                     } else {
-                                                        navController.navigate(
-                                                            Destination.ViewProfile.withArgs(
-                                                                item.phoneNumber,item.contactId.toString(),
-                                                                "false"
+                                                        navigateToViewProfile(
+                                                            ViewProfileArgs(
+                                                                item.phoneNumber,
+                                                                item.contactId.toString(),
+                                                                false
                                                             )
                                                         )
                                                     }
@@ -517,14 +525,15 @@ fun FilteredCallListScreen(
                             }
                         }
                     } else if (scaffoldState.bottomSheetState.currentValue == BottomSheetValue.Expanded && state.searchPhoneNumber.isNotEmpty()) {
-                        Column(modifier = Modifier
-                            .padding(horizontal = 20.dp)
-                            .clickable {
-                                scope.launch {
-                                    scaffoldState.bottomSheetState.collapse()
-                                    viewModel.clearSearchPhoneNumber()
-                                }
-                            }) {
+                        Column(
+                            modifier = Modifier
+                                .padding(horizontal = 20.dp)
+                                .clickable {
+                                    scope.launch {
+                                        scaffoldState.bottomSheetState.collapse()
+                                        viewModel.clearSearchPhoneNumber()
+                                    }
+                                }) {
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
                                 text = stringResource(com.f19.l10n.R.string.filteredCallListScreen_section_contacts),
@@ -549,10 +558,11 @@ fun FilteredCallListScreen(
                                             viewModel.callHandle(log.phoneNumbers[0].value)
                                         },
                                         onSelect = {
-                                            navController.navigate(
-                                                Destination.ViewProfile.withArgs(
-                                                    log.phoneNumbers[0].value,log.contactId.toString(),
-                                                    "false"
+                                            navigateToViewProfile(
+                                                ViewProfileArgs(
+                                                    log.phoneNumbers[0].value,
+                                                    log.contactId.toString(),
+                                                    false
                                                 )
                                             )
                                         }

@@ -1,6 +1,5 @@
 package com.f19.general_setting.block_manage.ui.view
 
-import android.util.Log
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -11,8 +10,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.TabRowDefaults.Divider
 import androidx.compose.material.icons.Icons
@@ -21,19 +18,11 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
@@ -43,15 +32,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavController
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.MaxSizeColumn
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
-import com.f19.designsystem.constants.DeviceUtils
+import com.f19.general_setting.advanced_blocking.ui.state.Page
 import com.f19.general_setting.block_manage.ui.event.BlockManageEvent
 import com.f19.general_setting.block_manage.ui.view.widget.CustomIOSSwitch
 import com.f19.general_setting.block_manage.ui.viewmodel.BlockManageViewModel
@@ -61,10 +50,15 @@ import fzPoppins
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BlockManageScreen(
-    navController: NavController,
-    viewModel: BlockManageViewModel,
-    snackbarViewModel: AppSnackbarViewModel,
-) {
+    onBackPress: () -> Unit,
+    navigateBlockCountry: (String) -> Unit,
+    navigateBlockSerial: (String) -> Unit,
+    navigateBlockList: () -> Unit
+){
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<BlockManageViewModel>()
+    val snackbarViewModel = hiltViewModel<AppSnackbarViewModel>()
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     var selectedTabIndex by remember { mutableStateOf(0) }
@@ -178,7 +172,7 @@ fun BlockManageScreen(
                         .align(Alignment.Center)
                 )
                 IconButton(
-                    onClick = navController::navigateUp,
+                    onClick = onBackPress,
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(start = 16.dp, top = 32.dp)
@@ -443,10 +437,7 @@ fun BlockManageScreen(
                                 rightIconResId = R.drawable.ic_arrow_right,
                                 text = stringResource(com.f19.l10n.R.string.blockManage_blockByCountry),
                                 onClick = {
-                                    viewModel.onEvent(
-                                        BlockManageEvent.BlockByCountryClicked,
-                                        navController
-                                    )
+                                    navigateBlockCountry(Page.BLOCK_BY_COUNTRY.value)
                                 },
                             )
                             Divider(
@@ -459,10 +450,7 @@ fun BlockManageScreen(
                                 rightIconResId = R.drawable.ic_arrow_right,
                                 text = stringResource(com.f19.l10n.R.string.blockManage_blockBySerial),
                                 onClick = {
-                                    viewModel.onEvent(
-                                        BlockManageEvent.BlockBySerialClicked,
-                                        navController
-                                    )
+                                   navigateBlockSerial(Page.BLOCK_BY_SERIAL.value)
                                 },
                             )
                             Divider(
@@ -474,12 +462,7 @@ fun BlockManageScreen(
                                 leftIconResId = R.drawable.ic_default_block,
                                 rightIconResId = R.drawable.ic_arrow_right,
                                 text = stringResource(com.f19.l10n.R.string.blockManage_manageBlockList),
-                                onClick = {
-                                    viewModel.onEvent(
-                                        BlockManageEvent.ManageBlockListClicked,
-                                        navController
-                                    )
-                                }
+                                onClick = navigateBlockList
                             )
                         }
                     }

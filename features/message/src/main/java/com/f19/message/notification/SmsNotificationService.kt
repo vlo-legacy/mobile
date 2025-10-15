@@ -19,7 +19,6 @@ import androidx.core.app.RemoteInput
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.net.toUri
-import com.f19.common.constants.Destination
 import com.f19.common.utils.ContactUtils.getContactNameFromPhoneNumber
 import com.f19.message.sms.DirectReplyReceiver
 import com.f19.message.sms.MarkAsReadReceiver
@@ -70,7 +69,7 @@ class SmsNotificationService @Inject constructor(
 
         val displayName = contactName ?: getContactNameFromPhoneNumber(context, address) ?: address
 
-        val deepLinkUri = "vlo_app://${Destination.HomeContainer.path}/${address}"
+        val deepLinkUri = "vlo_app://HomeContainer/${address}"
         val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
             setPackage(context.packageName)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK

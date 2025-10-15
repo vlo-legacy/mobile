@@ -4,7 +4,9 @@ import android.content.Context
 import android.widget.Toast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.f19.common.constants.Destination
+import com.f19.common.constants.AddBlackList
+import com.f19.common.constants.DetailBlackList
+import com.f19.common.constants.EditBlackList
 import com.f19.domain.di.ErrorMessages
 import com.f19.domain.usecase.user.impl.DeleteItemBlackListUseCase
 import com.f19.domain.usecase.user.impl.GetBlackListUseCase
@@ -62,17 +64,17 @@ class BlackListViewModel @Inject constructor(
                 loadMore()
             }
             is BlackListEvent.AddBlackList -> {
-                event.navController.navigate(Destination.AddBlackList.path)
+                event.navController.navigate(AddBlackList)
             }
             is BlackListEvent.DeleteAccount -> {
                 deleteAccount(event.id)
             }
             is BlackListEvent.DetailAccount -> {
-                event.navController.navigate(Destination.DetailBlackList.path)
+                event.navController.navigate(DetailBlackList)
             }
             is BlackListEvent.OnEditClick -> {
                 event.navController.navigate(
-                    Destination.EditBlackList.withArgs(
+                    EditBlackList(
                         event.id,
                         event.bankCode,
                         event.accountName,

@@ -78,9 +78,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.PopupProperties
 import androidx.core.net.toUri
-import androidx.navigation.NavController
+import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-import com.f19.common.constants.Destination
 import com.f19.common.constants.NavRoute
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.call_ui_handle.view.CallUiHandle
@@ -93,20 +92,34 @@ import com.f19.view_profile.ui.view.components.ProfileActionButton
 import com.f19.view_profile.ui.view.components.RemoveSpamDialog
 import com.f19.view_profile.ui.viewmodel.ViewProfileScreenViewModel
 import com.f19.call.extensions.orDots
+import com.f19.common.LocalBottomNavigationVisibility
+import com.f19.common.constants.AddContact
+import com.f19.common.constants.CallLogAll
+import com.f19.common.constants.EditContact
+import com.f19.common.constants.MessageDetail
+import com.f19.common.constants.ReportPhone
+import com.f19.common.constants.ReportPhoneLog
 import com.f19.message.presentation.chat.MessageDetailScreen
 import fzPoppins
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ViewProfileScreen(
-    navController: NavController,
-    viewModel: ViewProfileScreenViewModel,
     phoneNumber: String = "",
     contactId: String = "",
     fromDialog: Boolean = false,
     isInActivity: Boolean = false,
+    onBackPressed: () -> Unit,
+    navigateToAddContact: (String) -> Unit,
+    navigateToEditContact: (String) -> Unit,
+    navigateToDetailMessage: (Long, String, String) -> Unit,
+    navigateToReportPhone: (String) -> Unit,
+    navigateToReportPhoneLog: (String) -> Unit,
+    navigateToCallLog: (String) -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
 
+    val viewModel = hiltViewModel<ViewProfileScreenViewModel>()
     LaunchedEffect(phoneNumber) {
         if (phoneNumber.isNotEmpty()) {
             viewModel.setPhoneNumber(phoneNumber)
@@ -146,14 +159,7 @@ fun ViewProfileScreen(
                 Log.e("ViewProfileScreen", "Error finishing activity in BackHandler: ${e.message}")
             }
         } else {
-            // Nếu đang chạy trong navigation graph, sử dụng navigation
-            if (fromDialog) {
-                navController.navigate(NavRoute.HomeRoute.route) {
-                    popUpTo(0) { inclusive = true }
-                }
-            } else {
-                navController.navigateUp()
-            }
+            onBackPressed()
         }
     }
 
@@ -218,7 +224,10 @@ fun ViewProfileScreen(
         2, 3, 4, 5 -> R.drawable.view_profile_spam
         else -> R.drawable.ic_call_test
     }
-    LoadingOverlay(isLoading = state.isLoading, title = stringResource(com.f19.l10n.R.string.viewProfileScreen_loading)) {
+    LoadingOverlay(
+        isLoading = state.isLoading,
+        title = stringResource(com.f19.l10n.R.string.viewProfileScreen_loading)
+    ) {
         // Dialog xác nhận xóa liên hệ
         if (showDeleteContactConfirmDialog) {
             AlertDialog(
@@ -302,13 +311,6 @@ fun ViewProfileScreen(
                             .fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-//                    IconButton(onClick = { navController.navigateUp() }) {
-//                        Icon(
-//                            painter = painterResource(id = R.drawable.ic_back),
-//                            contentDescription = "Back",
-//                            tint = Color.White
-//                        )
-//                    }
                         IconButton(onClick = {
                             if (isInActivity) {
                                 // Nếu đang chạy trong ViewProfileActivity, finish activity một cách an toàn
@@ -324,14 +326,7 @@ fun ViewProfileScreen(
                                     )
                                 }
                             } else {
-                                // Nếu đang chạy trong navigation graph, sử dụng navigation
-                                if (fromDialog) {
-                                    navController.navigate(NavRoute.HomeRoute.route) {
-                                        popUpTo(0) { inclusive = true }
-                                    }
-                                } else {
-                                    navController.navigateUp()
-                                }
+                                onBackPressed()
                             }
                         }) {
                             Icon(
@@ -386,11 +381,7 @@ fun ViewProfileScreen(
                                         stringResource(com.f19.l10n.R.string.viewProfileScreen_addContact),
                                         iconColor = Color.Black
                                     ) {
-                                        navController.navigate(
-                                            Destination.AddContact.withArgs(
-                                                phoneNumber, "false"
-                                            )
-                                        )
+                                        navigateToAddContact(phoneNumber)
                                         menuExpanded = false
                                     }
                                 }
@@ -399,7 +390,7 @@ fun ViewProfileScreen(
                                     stringResource(com.f19.l10n.R.string.viewProfileScreen_share),
                                     iconColor = Color.Black
                                 ) {
-                                    shareApp(context,phoneNumber)
+                                    shareApp(context, phoneNumber)
                                     menuExpanded = false
                                 }
                                 if (state.isInContacts) SearchMenuItem(
@@ -408,12 +399,8 @@ fun ViewProfileScreen(
                                     iconColor = Color.Black
                                 ) {
                                     menuExpanded = false
-                                    navController.navigate(
-                                        Destination.EditContact.withArgs(
-                                            state.dataInContact?.phoneNumber ?: "",
-                                            state.dataInContact?.name ?: "",
-                                            ""
-                                        )
+                                    navigateToEditContact(
+                                        state.dataInContact?.phoneNumber ?: "",
                                     )
                                 }
                                 SearchMenuItem(
@@ -493,7 +480,7 @@ fun ViewProfileScreen(
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        val inlineContentEditIconId = remember {"editIcon"}
+                                        val inlineContentEditIconId = remember { "editIcon" }
 
                                         Text(
                                             text = buildAnnotatedString {
@@ -501,11 +488,12 @@ fun ViewProfileScreen(
                                                     state.dataInContact?.name ?: phoneNumber
                                                 } else {
                                                     (if (state.dataViewProfile?.givenName?.isNotEmpty()
-                                                            ==true
+                                                        == true
                                                     ) {
                                                         state.dataViewProfile?.givenName
-                                                    }else if(state.dataViewProfile?.name?.isNotEmpty()
-                                                        ==true){
+                                                    } else if (state.dataViewProfile?.name?.isNotEmpty()
+                                                        == true
+                                                    ) {
                                                         state.dataViewProfile?.name
                                                     } else {
                                                         phoneNumber
@@ -513,7 +501,10 @@ fun ViewProfileScreen(
                                                 }
                                                 append(displayText)
                                                 append(" ")
-                                                appendInlineContent(inlineContentEditIconId, "[edit]")
+                                                appendInlineContent(
+                                                    inlineContentEditIconId,
+                                                    "[edit]"
+                                                )
                                             },
                                             inlineContent = mapOf(
                                                 inlineContentEditIconId to InlineTextContent(
@@ -524,12 +515,16 @@ fun ViewProfileScreen(
                                                     ),
                                                     children = {
                                                         IconButton(
-                                                            onClick = { showSetPrivateNameSheet = true },
+                                                            onClick = {
+                                                                showSetPrivateNameSheet = true
+                                                            },
                                                             modifier = Modifier.size(24.dp)
                                                         ) {
                                                             Icon(
                                                                 painter = painterResource(id = R.drawable.ic_edit),
-                                                                contentDescription = stringResource(com.f19.l10n.R.string.viewProfileScreen_editIcon),
+                                                                contentDescription = stringResource(
+                                                                    com.f19.l10n.R.string.viewProfileScreen_editIcon
+                                                                ),
                                                                 tint = Color(0xff4253F0),
                                                                 modifier = Modifier.size(18.dp)
                                                             )
@@ -568,7 +563,9 @@ fun ViewProfileScreen(
                                             modifier = Modifier.size(width = 16.dp, height = 16.dp),
                                         )
                                         Text(
-                                            text = if (state.isInContacts) stringResource(com.f19.l10n.R.string.viewProfileScreen_inContacts) else stringResource(com.f19.l10n.R.string.viewProfileScreen_notInContacts),
+                                            text = if (state.isInContacts) stringResource(com.f19.l10n.R.string.viewProfileScreen_inContacts) else stringResource(
+                                                com.f19.l10n.R.string.viewProfileScreen_notInContacts
+                                            ),
                                             style = TextStyle(
                                                 fontSize = 14.sp,
                                                 lineHeight = 36.sp,
@@ -607,21 +604,13 @@ fun ViewProfileScreen(
                                                 viewModel.navigateToConversationWithCallback(
                                                     phoneNumber = phoneNumber,
                                                     onSuccess = { threadId ->
-                                                        navController.navigate(
-                                                            Destination.MessageDetail(
-                                                                threadId = threadId,
-                                                                contactAddress = phoneNumber,
-                                                                contactName = contactName
-                                                            )
-                                                        ) {
-                                                            popUpTo<Destination.MessageDetail> {
-                                                                inclusive = true
-                                                            }
-                                                            launchSingleTop = true
-                                                        }
+                                                        navigateToDetailMessage(
+                                                            threadId,
+                                                            phoneNumber,
+                                                            contactName ?: ""
+                                                        )
                                                     },
                                                     onError = { errorMessage ->
-                                                        // TODO: Hiển thị toast hoặc snackbar với error message
                                                         android.util.Log.e(
                                                             "ViewProfileScreen",
                                                             "Navigation error: $errorMessage"
@@ -642,11 +631,7 @@ fun ViewProfileScreen(
                                                 {
                                                     when (state.userHaveReported) {
                                                         false -> {
-                                                            navController.navigate(
-                                                                Destination.ReportPhone.withArgs(
-                                                                    phoneNumber
-                                                                )
-                                                            )
+                                                            navigateToReportPhone(phoneNumber)
                                                         }
 
                                                         true -> {
@@ -663,7 +648,9 @@ fun ViewProfileScreen(
                                         }
                                         if (state.isInContacts) ProfileActionButton(
                                             if (state.isFavourite) R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
-                                            if (state.isFavourite) stringResource(com.f19.l10n.R.string.viewProfileScreen_unlike) else stringResource(com.f19.l10n.R.string.viewProfileScreen_like),
+                                            if (state.isFavourite) stringResource(com.f19.l10n.R.string.viewProfileScreen_unlike) else stringResource(
+                                                com.f19.l10n.R.string.viewProfileScreen_like
+                                            ),
                                             {
                                                 if (state.isFavourite) {
                                                     viewModel.removeFavoriteVloContact(phoneNumber)
@@ -678,7 +665,9 @@ fun ViewProfileScreen(
                                         )
                                         ProfileActionButton(
                                             R.drawable.ic_profile_block,
-                                            if (state.isBlock) stringResource(com.f19.l10n.R.string.viewProfileScreen_unblock) else stringResource(com.f19.l10n.R.string.viewProfileScreen_block),
+                                            if (state.isBlock) stringResource(com.f19.l10n.R.string.viewProfileScreen_unblock) else stringResource(
+                                                com.f19.l10n.R.string.viewProfileScreen_block
+                                            ),
                                             {
                                                 if (state.isBlock) {
                                                     viewModel.removeBlockedContact(phoneNumber)
@@ -686,7 +675,8 @@ fun ViewProfileScreen(
                                                     viewModel.createBlockedVloContact(
                                                         phone = phoneNumber,
                                                         name = state.dataInContact?.name
-                                                            ?: state.dataViewProfile?.name ?: phoneNumber
+                                                            ?: state.dataViewProfile?.name
+                                                            ?: phoneNumber
 
                                                     )
 
@@ -741,11 +731,7 @@ fun ViewProfileScreen(
                                             modifier = Modifier
                                                 .padding(horizontal = 20.dp)
                                                 .clickable {
-                                                    navController.navigate(
-                                                        Destination.ReportPhoneLog.withArgs(
-                                                            phoneNumber,
-                                                        )
-                                                    )
+                                                    navigateToReportPhoneLog(phoneNumber)
                                                 }
                                                 .fillMaxWidth(),
                                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -753,7 +739,8 @@ fun ViewProfileScreen(
                                         ) {
                                             Column {
                                                 Text(
-                                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_report), style = TextStyle(
+                                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_report),
+                                                    style = TextStyle(
                                                         fontSize = 16.sp,
                                                         fontFamily = fzPoppins,
                                                         fontWeight = FontWeight(500),
@@ -763,7 +750,10 @@ fun ViewProfileScreen(
                                                 )
                                                 Spacer(Modifier.height(8.dp))
                                                 Text(
-                                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_reportCount, state.reportCount),
+                                                    stringResource(
+                                                        com.f19.l10n.R.string.viewProfileScreen_reportCount,
+                                                        state.reportCount
+                                                    ),
                                                     style = TextStyle(
                                                         fontSize = 14.sp,
                                                         lineHeight = 24.sp,
@@ -826,11 +816,7 @@ fun ViewProfileScreen(
                                                 modifier = Modifier
                                                     .align(Alignment.CenterHorizontally)
                                                     .clickable {
-                                                        navController.navigate(
-                                                            Destination.CallLogAll.withArgs(
-                                                                phoneNumber,
-                                                            )
-                                                        )
+                                                        navigateToCallLog(phoneNumber)
                                                     },
                                                 style = TextStyle(
                                                     fontSize = 14.sp,
@@ -946,7 +932,6 @@ fun ViewProfileScreen(
         }
     }
 }
-
 
 
 @OptIn(ExperimentalMaterial3Api::class)

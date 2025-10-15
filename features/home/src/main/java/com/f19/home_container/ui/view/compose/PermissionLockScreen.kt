@@ -1,5 +1,11 @@
 package com.f19.home_container.ui.view.compose
 
+import android.app.role.RoleManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -11,9 +17,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -27,27 +35,93 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.f19.common.LocalBottomNavigationVisibility
+import com.f19.common.utils.checkCallScreeningRole
 import com.f19.designsystem.components.button.OutlinedCommonButton
+import com.f19.designsystem.components.rememberSavableState
 import com.f19.resource.R
 import fzPoppins
 import com.f19.l10n.R as L10nR
 
 @Composable
 fun PermissionLockScreen(
-    modifier: Modifier = Modifier,
-    onContinue: () -> Unit,
+    permissions: List<String>,
+    onPermissionsGranted: () -> Unit,
     privacyPolicyUrl: String,
     eulaUrl: String,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     val uriHandler = LocalUriHandler.current
 
+    val context = LocalContext.current
+
+    val hasAllPermissions = remember {
+        permissions.all { permission ->
+            ContextCompat.checkSelfPermission(
+                context,
+                permission
+            ) == PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    var hasCallScreeningRole = rememberSavableState {checkCallScreeningRole(context)}
+
+    LaunchedEffect(hasAllPermissions, hasCallScreeningRole) {
+        if (hasAllPermissions && hasCallScreeningRole.value) {
+            onPermissionsGranted()
+        }
+    }
+
+
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissionsMap ->
+        val allGranted = permissionsMap.values.all { it }
+        if (allGranted) {
+            onPermissionsGranted()
+        }
+    }
+
+    val callScreeningRoleLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = context.getSystemService(Context.ROLE_SERVICE) as? RoleManager
+            hasCallScreeningRole.value = roleManager?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == true
+        }
+
+        if (hasCallScreeningRole.value) {
+            permissionLauncher.launch(permissions.toTypedArray())
+        }
+    }
+
+    val handleRequestPermissions = {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val roleManager = context.getSystemService(Context.ROLE_SERVICE) as? RoleManager
+
+            if (roleManager?.isRoleHeld(RoleManager.ROLE_CALL_SCREENING) == false) {
+                val intent = roleManager.createRequestRoleIntent(RoleManager.ROLE_CALL_SCREENING)
+                callScreeningRoleLauncher.launch(intent)
+            } else {
+                hasCallScreeningRole.value = true
+                permissionLauncher.launch(permissions.toTypedArray())
+            }
+        } else {
+            hasCallScreeningRole.value = true
+            permissionLauncher.launch(permissions.toTypedArray())
+        }
+    }
+
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .background(color = Color.White),
     ) {
         Column(
-            modifier = modifier.padding(horizontal = 24.dp),
+            modifier = Modifier.padding(horizontal = 24.dp),
         ) {
             Spacer(modifier = Modifier.height(72.dp))
             Image(
@@ -77,7 +151,7 @@ fun PermissionLockScreen(
             )
             Spacer(modifier = Modifier.weight(1f))
             OutlinedCommonButton(
-                onClick = onContinue,
+                onClick = handleRequestPermissions,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
@@ -97,7 +171,6 @@ fun PermissionLockScreen(
             )
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Dòng cuối với clickable spans
             TermsAndPolicyText(
                 onEulaClick = {
                     try {
