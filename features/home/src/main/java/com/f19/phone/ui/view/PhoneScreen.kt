@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +28,8 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -83,6 +86,7 @@ import org.greenrobot.eventbus.ThreadMode
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PhoneScreen(
+    onBackPressed: () -> Unit,
     navigateToBlockScreen: () -> Unit,
     navigateToAddFavouriteScreen: () -> Unit,
     navigateToFilterCall: (String) -> Unit,
@@ -91,7 +95,7 @@ fun PhoneScreen(
     navigateToDetailMessage: (Long, String, String) -> Unit,
     navigateToDialer: () -> Unit
 ) {
-    LocalBottomNavigationVisibility.current.value = true
+    LocalBottomNavigationVisibility.current.value = false
 
     val context = LocalContext.current
     val viewModel = hiltViewModel<PhoneScreenViewModel>()
@@ -99,8 +103,6 @@ fun PhoneScreen(
     val layoutDirection = LocalLayoutDirection.current
 
     val state by viewModel.state.collectAsState()
-    var filterMenu by remember { mutableStateOf(false) }
-
     val selectedItems by viewModel.selectedItems.collectAsState()
     val selectionMode by viewModel.selectionMode.collectAsState()
 
@@ -126,9 +128,6 @@ fun PhoneScreen(
             EventBus.getDefault().post(Events.InitCallLogIfPermissionGranted)
         }
     }
-
-    var showKeyBoard by remember { mutableStateOf(false) }
-
 
     DisposableEffect(Unit) {
         val subscriber = object {
@@ -331,6 +330,36 @@ fun PhoneScreen(
     }
 
     Scaffold(
+        topBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    onClick = onBackPressed,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_back),
+                        contentDescription = "Back",
+                        tint = Color(0xFF000000)
+                    )
+                }
+                Text(
+                    text = stringResource(id = com.f19.l10n.R.string.phoneScreen_title),
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(600),
+                        color = Color(0xFF000000),
+                    ),
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+            }
+        },
         modifier = Modifier.fillMaxSize(),
         containerColor = Color.White,
         floatingActionButton = {
@@ -340,7 +369,7 @@ fun PhoneScreen(
                         onClick = navigateToDialer,
                         shape = CircleShape,
                         containerColor = Color(0xff24A85D),
-                        modifier = Modifier.size(51.dp).offset(y = (-90).dp),
+                        modifier = Modifier.size(51.dp),
                         elevation = FloatingActionButtonDefaults.elevation()
                     ) {
                         Image(
@@ -357,7 +386,7 @@ fun PhoneScreen(
                         onClick = { navigateToBlockScreen },
                         shape = CircleShape,
                         containerColor = Color(0xff24A85D),
-                        modifier = Modifier.size(51.dp).offset(y = (-90).dp),
+                        modifier = Modifier.size(51.dp),
                         elevation = FloatingActionButtonDefaults.elevation()
                     ) {
                         Image(
@@ -376,7 +405,7 @@ fun PhoneScreen(
                         },
                         shape = CircleShape,
                         containerColor = Color(0xff24A85D),
-                        modifier = Modifier.size(51.dp).offset(y = (-90).dp),
+                        modifier = Modifier.size(51.dp),
                         elevation = FloatingActionButtonDefaults.elevation()
                     ) {
                         Image(

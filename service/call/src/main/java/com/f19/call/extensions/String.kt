@@ -75,7 +75,6 @@ fun String.isBlockedNumberPattern() = contains("*")
 
 fun String.getNameLetter() = normalizeString().toCharArray().getOrNull(0)?.toString()?.uppercase(Locale.getDefault()) ?: "A"
 
-@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 fun formatDayCode(timestamp: Long, context: Context): String {
     val inputDate = LocalDate.ofInstant(
         Instant.ofEpochMilli(timestamp),

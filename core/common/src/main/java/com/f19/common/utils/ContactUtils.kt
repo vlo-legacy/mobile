@@ -1,10 +1,13 @@
 package com.f19.common.utils
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.ContactsContract.PhoneLookup
 import android.provider.Telephony
+import androidx.core.content.ContextCompat
 
 /**
  * Utility function để lấy tên danh bạ từ số điện thoại
@@ -13,6 +16,20 @@ import android.provider.Telephony
  * @return Tên danh bạ hoặc null nếu không tìm thấy
  */
 object ContactUtils{
+
+    fun hasContactPermission(context: Context): Boolean {
+        val hasReadPermission = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.READ_CONTACTS
+        ) == PackageManager.PERMISSION_GRANTED
+
+        val hasWritePermission = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.WRITE_CONTACTS
+        ) == PackageManager.PERMISSION_GRANTED
+
+        return hasReadPermission && hasWritePermission
+    }
 
     fun isDefaultDialerApp(context: Context): Boolean {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

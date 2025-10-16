@@ -67,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -113,11 +114,14 @@ import com.f19.common.constants.ChangeLanguage
 import com.f19.common.constants.ChatGraph
 import com.f19.common.constants.CheckPhone
 import com.f19.common.constants.ContactToFavourite
+import com.f19.common.constants.Contacts
 import com.f19.common.constants.CreateName
 import com.f19.common.constants.DialerScreen
 import com.f19.common.constants.EditContact
 import com.f19.common.constants.FilteredCallList
 import com.f19.common.constants.GeneralSetting
+import com.f19.common.constants.HomeScreen
+import com.f19.common.constants.ListBlacklistBankAccountScreen
 import com.f19.common.constants.ListBlock
 import com.f19.common.constants.ListReportOfBankAccountScreen
 import com.f19.common.constants.MessageDetail
@@ -143,6 +147,7 @@ import com.f19.common.snackbarhost.AppSnackbarMessage
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.common.utils.checkCallScreeningRole
 import com.f19.contact_to_favourite.ui.view.ContactToFavouriteScreen
+import com.f19.contacts.ui.view.ContactsScreen
 import com.f19.delete_contact.ui.view.EditContactScreen
 import com.f19.designsystem.components.rememberState
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
@@ -160,10 +165,12 @@ import com.f19.general_setting.setting_notification.ui.view.SettingNotificationS
 import com.f19.general_setting.terms_of_service.ui.view.TermsOfServiceScreen
 import com.f19.general_setting.user_guide.ui.view.UserGuideScreen
 import com.f19.general_setting.viewed_me.ui.view.ViewedMeScreen
+import com.f19.home_container.ui.view.compose.HomeScreen
 import com.f19.home_container.ui.view.compose.PermissionLockScreen
 import com.f19.message.navigation.messageGraph
 import com.f19.phone.ui.view.PhoneScreen
 import com.f19.report_bank_account.detail_blacklisted_bank_account.BankAccountDetailScreen
+import com.f19.report_bank_account.list_blacklist_bank_account.ListBlacklistBankAccountScreen
 import com.f19.report_bank_account.list_report.ListReportOfBankAccountScreen
 import com.f19.report_bank_account.report.ReportBankScreen
 import com.f19.report_phone.ui.view.ReportPhoneScreen
@@ -254,8 +261,8 @@ class MainActivity : AppCompatActivity() {
                     Manifest.permission.CALL_PHONE,
                     Manifest.permission.READ_CALL_LOG,
                     Manifest.permission.WRITE_CALL_LOG,
-                    Manifest.permission.READ_CONTACTS,
-                    Manifest.permission.WRITE_CONTACTS,
+//                    Manifest.permission.READ_CONTACTS,
+//                    Manifest.permission.WRITE_CONTACTS,
                     Manifest.permission.READ_PHONE_STATE,
                     Manifest.permission.READ_PHONE_NUMBERS,
                 )
@@ -489,10 +496,42 @@ class MainActivity : AppCompatActivity() {
         navController: NavController,
     ) {
         navigation<CallGraph>(
-            startDestination = PhoneScreen,
+            startDestination = HomeScreen,
         ) {
+            composable<HomeScreen> {
+                HomeScreen(
+                    navigateToCallLog = {
+                        navController.navigate(PhoneScreen)
+                    },
+                    navigateToContact = {
+                        navController.navigate(Contacts)
+                    },
+                    navigateToSearch = {
+                        navController.navigate(Search)
+                    },
+                    navigateToBlockPhone = {
+                        navController.navigate(BlockPhoneVlo)
+                    },
+                    navigateToReportBank = {
+                        navController.navigate(ListBlacklistBankAccountScreen)
+                    },
+                    navigateToViewProfile = { viewProfileArgs ->
+                        navController.navigate(
+                            ViewProfile(
+                                viewProfileArgs.phoneNumber,
+                                viewProfileArgs.contactId,
+                                viewProfileArgs.fromDialog
+                            )
+                        )
+                    },
+                    navigateToAdvancedBlock = {
+                        navController.navigate(BlockManage)
+                    }
+                )
+            }
             composable<PhoneScreen> {
                 PhoneScreen(
+                    onBackPressed = navController::navigateUp,
                     navigateToBlockScreen = { navController.navigate(BlockPhoneVlo) },
                     navigateToAddFavouriteScreen = { navController.navigate(ContactToFavourite) },
                     navigateToFilterCall = { type ->
@@ -708,6 +747,27 @@ class MainActivity : AppCompatActivity() {
                     },
                 )
             }
+            composable<Contacts> {
+                ContactsScreen(
+                    onBackPressed = navController::navigateUp,
+                    navigateToAddContact = { phoneNumber ->
+                        navController.navigate(AddContact(phoneNumber, false))
+                    },
+                    navigateToBlockPhone = {
+                        navController.navigate(BlockPhoneVlo)
+                    },
+                    navigateToViewProfile = { viewProfileArgs ->
+                        navController.navigate(
+                            ViewProfile(
+                                viewProfileArgs.phoneNumber,
+                                viewProfileArgs.contactId,
+                                viewProfileArgs.fromDialog
+                            )
+                        )
+                    },
+                )
+            }
+
             composable<AddContact> {
                 val args = it.toRoute<AddContact>()
                 AddContactScreen(
@@ -776,6 +836,22 @@ class MainActivity : AppCompatActivity() {
                     bankId = args.bankId,
                     accountNumber = args.accountNumber,
                     onClickBack = navController::navigateUp,
+                )
+            }
+            composable<ListBlacklistBankAccountScreen> {
+                ListBlacklistBankAccountScreen(
+                    onBackPressed = navController::navigateUp,
+                    navigateToBlacklistBankAccountDetail = { bankAccount ->
+                        navController.navigate(
+                            BlacklistBankAccountDetailScreen(
+                                bankId = bankAccount.bankId,
+                                accountNumber = bankAccount.accountNumber
+                            )
+                        )
+                    },
+                    navigateToCreateReport = {
+                        navController.navigate(AddBlacklistBankAccountScreen())
+                    }
                 )
             }
         }
@@ -983,19 +1059,19 @@ class MainActivity : AppCompatActivity() {
                 screen = CallGraph,
                 iconResId = R.drawable.ic_nav_call,
                 iconResIdSelected = R.drawable.ic_nav_call_selected,
-                label = "Trang chủ"
+                label = stringResource(com.f19.l10n.R.string.navgiation_home)
             ),
             BottomNavItem(
                 screen = ChatGraph,
                 iconResId = R.drawable.ic_nav_chat,
                 iconResIdSelected = R.drawable.ic_nav_chat_selected,
-                label = "Tin nhắn"
+                label = stringResource(com.f19.l10n.R.string.navgiation_message)
             ),
             BottomNavItem(
                 screen = ProfileGraph,
                 iconResId = R.drawable.ic_nav_profile,
                 iconResIdSelected = R.drawable.ic_nav_profile_selected,
-                label = "Tài khoản"
+                label = stringResource(com.f19.l10n.R.string.navgiation_profile)
             ),
         )
         val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -1045,9 +1121,10 @@ class MainActivity : AppCompatActivity() {
                 .height(72.dp)
                 .clip(RoundedCornerShape(size = 100.dp))
                 .background(
-                    color = Color(0xFFf5f5f5),
+                    color = Color(0xFFF5F5F5).copy(alpha = 0.8f),
                     shape = RoundedCornerShape(size = 100.dp)
                 )
+
         ) {
             if (items.isNotEmpty()) {
                 val maxWidth = this.maxWidth

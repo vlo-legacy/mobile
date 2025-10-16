@@ -39,6 +39,9 @@ data object PermissionLockScreen
 // ============================================
 
 @Serializable
+data object HomeScreen
+
+@Serializable
 data object PhoneScreen
 
 @Serializable
@@ -226,6 +229,8 @@ data class ListReportOfBankAccountScreen(
     val bankId: String,
     val accountNumber: String
 )
+@Serializable
+data object ListBlacklistBankAccountScreen
 
 // Search Features
 @Serializable

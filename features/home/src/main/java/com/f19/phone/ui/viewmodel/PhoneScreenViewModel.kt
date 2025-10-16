@@ -223,37 +223,6 @@ class PhoneScreenViewModel @Inject constructor(
      * Quan sát call logs từ database
      */
     private fun observeCallLogsFromDatabase() {
-//        viewModelScope.launch {
-//
-//            // Sử dụng CallLogManager để lấy và chuyển đổi dữ liệu
-//            val callLogItems = callLogManager.getRecentCallsFromDatabase()
-//
-//            // Lọc ra RecentCall từ CallLogItem
-//            val recentCalls = callLogItems.filterIsInstance<RecentCall>()
-//
-//            _uiState.update {
-//                it.copy(
-//                    recentCalls = recentCalls,
-//                    allLogs = callLogItems
-//                )
-//            }
-//
-//            // Sau khi call logs đã load, trigger merge với profile data
-//            viewModelScope.launch {
-//                try {
-//                    val profiles = profileLocalRepository.getAllProfiles().first()
-//                    if (profiles.isNotEmpty() && callLogItems.isNotEmpty()) {
-//                        Log.d(
-//                            "ProfileDB",
-//                            "Call logs loaded, triggering merge with ${profiles.size} profiles"
-//                        )
-//                        mergeProfileDataWithCallLogs(profiles)
-//                    }
-//                } catch (e: Exception) {
-//                    Log.e("ProfileDB", "Error getting profiles for initial merge", e)
-//                }
-//            }
-//        }
         viewModelScope.launch {
             callLogManager.observeRecentCallsFromDatabase()
                 .collect { callLogItems ->
