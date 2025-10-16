@@ -4,22 +4,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -29,13 +26,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,9 +47,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -68,41 +60,34 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.navigation.NavController
-import androidx.paging.LoadState
-import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemKey
-import coil.compose.AsyncImage
 import com.f19.call.model.Events
-import com.f19.common.constants.AddContact
-import com.f19.common.constants.BlockPhoneVlo
-import com.f19.common.constants.ViewProfile
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.contacts.ui.state.Seg
-import com.f19.contacts.ui.view.components.AlphabetSidebar
 import com.f19.contacts.ui.view.components.ContactCard
 import com.f19.contacts.ui.viewmodel.ContactsScreenViewModel
 import com.f19.designsystem.components.badge.NumberBadge
-import com.f19.designsystem.components.rememberDerivedState
 import com.f19.designsystem.extensions.outsideClickHideKeyboard
-import com.f19.model.response.ReportedBankAccountDomainEntity
-import com.f19.phone.ui.view.component.ConfirmBlockDialog
+import com.f19.model.ViewProfileArgs
 import com.f19.phone.ui.view.component.UnBlockDialog
 import com.f19.phone.ui.view.component.blocked_contacts.BlockContactCard
-import com.f19.report_bank_account.list_blacklist_bank_account.ListBlacklistBankAccountViewModel
 import com.f19.resource.R
 import fzPoppins
-import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import com.f19.l10n.R as L10nR
 
 @Composable
 fun ContactsScreen(
-    navController: NavController,
-    viewModel: ContactsScreenViewModel,
-    snackbarViewModel: AppSnackbarViewModel
+    onBackPressed: () -> Unit,
+    navigateToAddContact: (String) -> Unit,
+    navigateToBlockPhone: () -> Unit,
+    navigateToViewProfile: (ViewProfileArgs) -> Unit
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
+    val viewModel = hiltViewModel<ContactsScreenViewModel>()
+    val snackbarViewModel = hiltViewModel<AppSnackbarViewModel>()
     val context = LocalContext.current
     val state by viewModel.state.collectAsState()
     val selectedSeg = state.segFilter
@@ -184,17 +169,42 @@ fun ContactsScreen(
     }
 
     Scaffold(
+        topBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    onClick = onBackPressed,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_back),
+                        contentDescription = "Back",
+                        tint = Color(0xFF000000)
+                    )
+                }
+                Text(
+                    text = stringResource(id = L10nR.string.contactScreen_title),
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(600),
+                        color = Color(0xFF000000),
+                    ),
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+            }
+        },
         floatingActionButton = {
             FloatingActionButton(
                 onClick = {
                     when (selectedSeg) {
-                        Seg.BLOCK_CONTACT -> navController.navigate(BlockPhoneVlo)
-                        Seg.MY_CONTACT -> navController.navigate(
-                            AddContact(
-                                "",
-                                false
-                            )
-                        )
+                        Seg.BLOCK_CONTACT -> navigateToBlockPhone()
+                        Seg.MY_CONTACT -> navigateToAddContact("")
                     }
 
                 },
@@ -321,13 +331,15 @@ fun ContactsScreen(
                                             color = if (isSelected) Color(0xFFFFFFFF) else Color.Black,
                                         )
                                     )
-                                    if (seg == Seg.BLOCK_CONTACT&& state.blockContactsVlo.isNotEmpty()) {
+                                    if (seg == Seg.BLOCK_CONTACT && state.blockContactsVlo.isNotEmpty()) {
                                         NumberBadge(
                                             number = number,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight(500),
                                             contentColor = Color(0xFFFFFFFF),
-                                            backgroundColor = if (isSelected) Color(0xFF6BC090) else Color(0xFFE23744),
+                                            backgroundColor = if (isSelected) Color(0xFF6BC090) else Color(
+                                                0xFFE23744
+                                            ),
                                         )
                                     }
                                 }
@@ -479,8 +491,8 @@ fun ContactsScreen(
                                             ContactCard(
                                                 contact,
                                                 {
-                                                    navController.navigate(
-                                                        ViewProfile(
+                                                    navigateToViewProfile(
+                                                        ViewProfileArgs(
                                                             contact.phoneNumbers[0].value,
                                                             contact.contactId.toString(),
                                                             false
@@ -507,7 +519,7 @@ fun ContactsScreen(
                                         )
                                         Spacer(modifier = Modifier.height(40.dp))
                                         Text(
-                                            text = stringResource(id = L10nR.string.contactScreen_searchResult_emptyTitle ),
+                                            text = stringResource(id = L10nR.string.contactScreen_searchResult_emptyTitle),
                                             style = TextStyle(
                                                 fontSize = 18.sp,
                                                 fontFamily = fzPoppins,
@@ -518,7 +530,7 @@ fun ContactsScreen(
                                         )
                                         Spacer(modifier = Modifier.height(8.dp))
                                         Text(
-                                            text = stringResource(id = L10nR.string.contactScreen_searchResult_emptySubtitle ),
+                                            text = stringResource(id = L10nR.string.contactScreen_searchResult_emptySubtitle),
                                             style = TextStyle(
                                                 fontSize = 14.sp,
                                                 fontFamily = fzPoppins,

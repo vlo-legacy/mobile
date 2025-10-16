@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.with
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,7 @@ import fzPoppins
 import kotlinx.coroutines.delay
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.res.stringResource
@@ -86,7 +88,9 @@ fun AnimatedSearchField(
             singleLine = true,
 
             modifier = Modifier
-                .matchParentSize(),
+                .matchParentSize()
+                .clip(shape = RoundedCornerShape(100.dp))
+                .background(Color.White),
 
             placeholder = {
                 // AnimatedContent tự động animate khi targetState thay đổi

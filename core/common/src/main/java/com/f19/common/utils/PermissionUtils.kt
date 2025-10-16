@@ -25,6 +25,30 @@ fun requestReadSmsPermission(
     launcher.launch(Manifest.permission.READ_SMS)
 }
 
+fun requestContactPermission(
+    activity: Activity?,
+    launcher: ActivityResultLauncher<Array<String>>,
+    onShowRationale: () -> Unit
+) {
+    val shouldShowReadRationale = activity?.shouldShowRequestPermissionRationale(
+        Manifest.permission.READ_CONTACTS
+    ) == true
+
+    val shouldShowWriteRationale = activity?.shouldShowRequestPermissionRationale(
+        Manifest.permission.WRITE_CONTACTS
+    ) == true
+
+    if (shouldShowReadRationale || shouldShowWriteRationale) {
+        onShowRationale()
+        return
+    }
+
+    launcher.launch(arrayOf(
+        Manifest.permission.READ_CONTACTS,
+        Manifest.permission.WRITE_CONTACTS
+    ))
+}
+
 fun Context.openPermissionSetting() {
     val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
         val uri = Uri.fromParts("package", packageName, null)

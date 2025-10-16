@@ -12,7 +12,9 @@
     <string name="all_toast_unexpectedError">Đã có lỗi xảy ra</string>
     <string name="all_errorMessage_invalidPhoneNumber">Số điện thoại không hợp lệ.</string>
     <string name="all_phoneNumberInputHint">Ví dụ: 0912345678</string>
-
+    <string name="navgiation_home">Trang chủ</string>
+    <string name="navgiation_message">Tin nhắn</string>
+    <string name="navgiation_profile">Tài khoản</string>
     <!-- End - Common -->
 
     <!-- Begin - Home Menu -->
@@ -22,6 +24,15 @@
     <string name="sessionExpiredDialog_title">Phiên đăng nhập hết hạn</string>
     <string name="sessionExpiredDialog_message">Tài khoản của bạn vừa đăng nhập trên thiết bị khác. Vui lòng đăng nhập lại để tiếp tục.</string>
     <string name="sessionExpiredDialog_confirmButton">OK</string>
+
+    <string name="homeScreen_featureCard_blockPhone">Chặn Số Điện Thoại</string>
+    <string name="homeScreen_featureCard_reportBank">Danh Sách Đen STK</string>
+    <string name="homeScreen_featureCard_advancedBlock">Chặn năng cao</string>
+    <string name="homeScreen_recentCalls_title">Cuộc gọi gần đây</string>
+    <string name="homeScreen_viewAll">Xem tất cả</string>
+    <string name="homeScreen_contacts_title">Danh bạ của bạn</string>
+    <string name="homeScreen_contactPermission_message">Allow VLO to show your contacts. Data stays local and never be shared.</string>
+    <string name="homeScreen_contactPermission_button">Cấp quyền danh bạ</string>
     <!-- End - Home Menu -->
 
     <!-- Begin - Profile Menu -->
@@ -352,6 +363,8 @@
     <!--    End AdvancedBlock Screen-->
 
     <!--    Start Contact Screen-->
+    <string name="contactScreen_title">Danh bạ</string>
+    <string name="contactScreen_reportBank_title">Báo cáo số tài khoản ngân hàng</string>
     <string name="contactScreen_searchContact_textHint">Tìm kiếm tên, số điện thoại</string>
     <string name="contactScreen_searchBank_textHint">Tìm số tài khoản ngân hàng</string>
     <string name="contactScreen_filterCriteria_contact">Liên hệ đã lưu</string>
@@ -457,6 +470,7 @@
     <!--    End Auth Screen-->
 
     <!--    Begin Phone Screen-->
+    <string name="phoneScreen_title">Lịch sử cuộc gọi</string>
     <string name="phoneScreen_deleteAllCallsDialog_title">Xóa tất cả cuộc gọi</string>
     <string name="phoneScreen_deleteAllCallsDialog_message">Bạn có chắc chắn muốn xóa tất cả cuộc gọi?</string>
     <string name="phoneScreen_deleteSelectedCallsDialog_title">Xóa cuộc gọi đã chọn</string>

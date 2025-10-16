@@ -12,8 +12,11 @@
     <string name="all_toast_unexpectedError">Unexpected error occur</string>
     <string name="all_errorMessage_invalidPhoneNumber">Invalid phone number.</string>
     <string name="all_phoneNumberInputHint">E.g: 0912345678</string>
+    <string name="navgiation_home">Home</string>
+    <string name="navgiation_message">Message</string>
+    <string name="navgiation_profile">Account</string>
 
-    <!-- Begin - Common -->
+    <!-- End - Common -->
 
     <!-- Begin - Home Menu -->
     <string name="mn_home">Home</string>
@@ -24,6 +27,16 @@
     <string name="sessionExpiredDialog_confirmButton">OK</string>
 
     <!-- End - Home Menu -->
+
+    <!-- Home Screen -->
+    <string name="homeScreen_featureCard_blockPhone">Block Phone Number</string>
+    <string name="homeScreen_featureCard_reportBank">Blacklist Bank Account</string>
+    <string name="homeScreen_featureCard_advancedBlock">Advanced Block</string>
+    <string name="homeScreen_recentCalls_title">Recent Calls</string>
+    <string name="homeScreen_viewAll">View All</string>
+    <string name="homeScreen_contacts_title">Your Contacts</string>
+    <string name="homeScreen_contactPermission_message">Allow VLO to show your contacts. \nData stays local and never be shared.</string>
+    <string name="homeScreen_contactPermission_button">Grant Contact Permission</string>
 
     <!-- Begin - Profile Menu -->
     <string name="profile_mn_updateProfile">Update Profile</string>
@@ -351,6 +364,8 @@
     <!--    End AdvancedBlock Screen-->
 
     <!--    Start Contact Screen-->
+    <string name="contactScreen_title">Contacts</string>
+    <string name="contactScreen_reportBank_title">Report Bank Account</string>
     <string name="contactScreen_searchContact_textHint">Search by name or phone number</string>
     <string name="contactScreen_searchBank_textHint">Search by bank account number</string>
     <string name="contactScreen_filterCriteria_contact">Saved contacts</string>
@@ -458,6 +473,7 @@
     <!--    End Auth Screen-->
 
     <!--    Begin Phone Screen-->
+    <string name="phoneScreen_title">Recent Calls</string>
     <string name="phoneScreen_deleteAllCallsDialog_title">Delete All Calls</string>
     <string name="phoneScreen_deleteAllCallsDialog_message">Are you sure you want to delete all calls?</string>
     <string name="phoneScreen_deleteSelectedCallsDialog_title">Delete Selected Calls</string>

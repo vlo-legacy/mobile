@@ -66,7 +66,6 @@ fun CallLogItemCard(
     simCount: Int
 ) {
 
-    // Trigger callback khi item được hiển thị
     LaunchedEffect(entry.phoneNumber) {
         onItemVisible(entry.phoneNumber)
     }

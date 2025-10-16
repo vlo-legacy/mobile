@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -56,6 +57,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import coil.compose.AsyncImage
+import com.f19.common.LocalBottomNavigationVisibility
 import com.f19.common.extensions.safeCollectFlow
 import com.f19.designsystem.components.MaxSizeColumn
 import com.f19.designsystem.components.pull_refresh.CustomPullToRefreshBox
@@ -69,9 +71,12 @@ import com.f19.l10n.R as L10nR
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ListBlacklistBankAccountScreen(
+    onBackPressed: () -> Unit,
     navigateToCreateReport: () -> Unit,
     navigateToBlacklistBankAccountDetail: (ReportedBankAccountDomainEntity) -> Unit,
 ) {
+    LocalBottomNavigationVisibility.current.value = false
+
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val viewModel = hiltViewModel<ListBlacklistBankAccountViewModel>()
@@ -94,6 +99,36 @@ fun ListBlacklistBankAccountScreen(
     }
 
     Scaffold(
+        topBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    onClick = onBackPressed,
+                    modifier = Modifier.size(32.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_back),
+                        contentDescription = "Back",
+                        tint = Color(0xFF000000)
+                    )
+                }
+                Text(
+                    text = stringResource(id = L10nR.string.contactScreen_reportBank_title),
+                    style = TextStyle(
+                        fontSize = 20.sp,
+                        fontFamily = fzPoppins,
+                        fontWeight = FontWeight(600),
+                        color = Color(0xFF000000),
+                    ),
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+            }
+        },
         floatingActionButton = {
             if (isEmpty.value.not()) {
                 FloatingActionButton(
