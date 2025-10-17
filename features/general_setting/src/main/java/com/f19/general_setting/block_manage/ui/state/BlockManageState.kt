@@ -8,5 +8,5 @@ data class BlockManageState(
     val isLoading: Boolean = false,
     val error: String? = null,
     val successMessage: String? = null,
-    val settingBlockResponse: SettingBlockEntity? = null,
+    val settingBlockResponse: SettingBlockEntity = SettingBlockEntity(),
 )

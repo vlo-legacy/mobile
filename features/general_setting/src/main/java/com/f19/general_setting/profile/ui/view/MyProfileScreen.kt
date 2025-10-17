@@ -1115,8 +1115,8 @@ fun MyProfileScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             CustomIOSSwitch(
                                 checked = state.userProfile?.privateView ?: false,
-                                onCheckedChange = { enabled ->
-                                    viewModel.onEvent(MyProfileEvent.UpdateAnonymous(enabled))
+                                onCheckedChange = {
+                                    viewModel.onEvent(MyProfileEvent.UpdateAnonymous(!(state.userProfile?.privateView ?: false)))
                                 }
                             )
                         }

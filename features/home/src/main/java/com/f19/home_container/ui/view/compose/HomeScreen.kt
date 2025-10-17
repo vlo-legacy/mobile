@@ -434,7 +434,7 @@ fun HomeScreen(
                                     )
                                 ) {
                                     Text(
-                                        text =  stringResource(id = L10nR.string.homeScreen_contactPermission_button),
+                                        text = stringResource(id = L10nR.string.homeScreen_contactPermission_button),
                                         fontSize = 14.sp,
                                         lineHeight = 20.sp,
                                         fontWeight = FontWeight.SemiBold
@@ -467,7 +467,7 @@ fun FeatureCard(
             containerColor = Color.White
         ),
         onClick = onClick
-        ) {
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -526,7 +526,7 @@ fun HomeCallLogItemCard(
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable{onClick()}
+            .clickable { onClick() }
             .padding(
                 start = 20.dp,
                 top = 12.dp,
@@ -712,15 +712,16 @@ fun HomeContactCard(
     contact: Contact,
     onDetail: () -> Unit,
     onCall: () -> Unit,
-    isInVlo :Boolean)
-{
-    Column(modifier = Modifier
-        .clickable { onDetail() }
-        .padding(horizontal = 20.dp, vertical = 16.dp)
+    isInVlo: Boolean
+) {
+    Column(
+        modifier = Modifier
+            .clickable { onDetail() }
+            .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
             if (contact.photoUri.isNotEmpty()) {
-                Box{
+                Box {
                     AsyncImage(
                         model = contact.photoUri,
                         contentDescription = null,
@@ -740,8 +741,8 @@ fun HomeContactCard(
                         )
                     }
                 }
-            }else{
-                Box{
+            } else {
+                Box {
                     val firstLetter = contact.name.firstOrNull() ?: '#'
                     val backgroundColor = AvatarColorUtils.getAvatarColorForLetter(firstLetter)
                     val textColor = AvatarColorUtils.getAvatarTextColorForLetter(firstLetter)
@@ -777,7 +778,9 @@ fun HomeContactCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = contact.name.ifBlank { contact.phoneNumbers.firstOrNull()?.value ?: "No Name" },
+                    text = contact.name.ifBlank {
+                        contact.phoneNumbers.firstOrNull()?.value ?: "No Name"
+                    },
                     style = TextStyle(
                         fontSize = 16.sp,
                         lineHeight = 24.sp,
