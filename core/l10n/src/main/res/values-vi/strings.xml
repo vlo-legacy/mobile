@@ -841,8 +841,8 @@
     <string name="blockManage_descriptionBasic">Chặn các cuộc gọi từ các số quảng cáo nhiều</string>
     <string name="blockManage_descriptionMaximum">Chặn tất cả các cuộc gọi từ các số quảng cáo</string>
     <string name="blockManage_tabOff">Tắt</string>
-    <string name="blockManage_tabBasic">Cơ bản</string>
-    <string name="blockManage_tabMaximum">Tối đa</string>
+    <string name="blockManage_tabBasic">Chặn Cơ bản</string>
+    <string name="blockManage_tabMaximum">Chặn năng cao</string>
     <string name="blockManage_sectionAutoBlock">Chặn tự động</string>
     <string name="blockManage_blockNonContacts">Số không có trong danh bạ</string>
     <string name="blockManage_blockForeignNumbers">Chặn số nước ngoài</string>
@@ -852,6 +852,7 @@
     <string name="blockManage_manageBlockList">Danh sách chặn</string>
     <string name="blockManage_blockSuccessMsg">Cập nhật cài đặt chặn thành công</string>
     <string name="blockManage_blockFailedMsg">Lỗi cập nhật trạng thái chặn</string>
+    <string name="blockManage_sectionAutoBlock_subtitle">Tự động chặn cuộc gọi từ các số điện thoại lừa đảo, quảng cáo, làm phiền...</string>
     <!-- End Block Manage Screen-->
 
     <!-- Begin List Block Screen-->
