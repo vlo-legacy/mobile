@@ -18,7 +18,7 @@ android {
         applicationId = "mobi.vlo.callerid"
         minSdk = 28
         targetSdk = 35
-        versionCode = 29
+        versionCode = 39
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -33,7 +33,7 @@ android {
     }
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release") // Liên kết signing config với bản release
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             isDebuggable = false

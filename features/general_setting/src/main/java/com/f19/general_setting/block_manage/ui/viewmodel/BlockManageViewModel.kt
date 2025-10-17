@@ -116,10 +116,10 @@ class BlockManageViewModel @Inject constructor(
     ) {
         val currentState = state.value.settingBlockResponse
         val update = UpdateBlockSettingRequest(
-            protectionLevel = protectionLevel ?: currentState?.protectionLevel,
-            blockNonContacts = blockNonContacts ?: currentState?.blockNonContacts ?: false,
-            blockForeignNumbers = blockForeignNumbers ?: currentState?.blockForeignNumbers ?: false,
-            blockUnknownNumbers = blockUnknownNumbers ?: currentState?.blockUnknownNumbers ?: false
+            protectionLevel = protectionLevel ?: currentState.protectionLevel,
+            blockNonContacts = blockNonContacts ?: currentState.blockNonContacts ,
+            blockForeignNumbers = blockForeignNumbers ?: currentState.blockForeignNumbers ,
+            blockUnknownNumbers = blockUnknownNumbers ?: currentState.blockUnknownNumbers
         )
         Log.d("BlockManageViewModel", "Updating block settings: $update")
         viewModelScope.launch {
@@ -168,15 +168,15 @@ class BlockManageViewModel @Inject constructor(
         blockUnknownNumbers: Boolean? = null
     ) {
         val currentState = state.value.settingBlockResponse
-        val newBlockNonContacts = blockNonContacts ?: currentState?.blockNonContacts ?: false
+        val newBlockNonContacts = blockNonContacts ?: currentState.blockNonContacts
         val newBlockUnknownNumbers =
-            blockUnknownNumbers ?: currentState?.blockUnknownNumbers ?: false
+            blockUnknownNumbers ?: currentState.blockUnknownNumbers
         val newBlockForeignNumbers =
-            blockForeignNumbers ?: currentState?.blockForeignNumbers ?: false
+            blockForeignNumbers ?: currentState.blockForeignNumbers
 
 
         updateBlockSetting(
-            protectionLevel = currentState?.protectionLevel,
+            protectionLevel = currentState.protectionLevel,
             blockNonContacts = newBlockNonContacts,
             blockUnknownNumbers = newBlockUnknownNumbers,
             blockForeignNumbers = newBlockForeignNumbers

@@ -16,7 +16,7 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "BASE_URL", "\"https://api6-vlo.osdev.cloud/\"")
+            buildConfigField("String", "BASE_URL", "\"https://api.vlo.mobi/\"")
         }
 
         create("qa") {
