@@ -855,6 +855,8 @@
     <string name="blockManage_manageBlockList">Block list</string>
     <string name="blockManage_blockSuccessMsg">Update block setting success</string>
     <string name="blockManage_blockFailedMsg">Fail to update block setting</string>
+    <string name="blockManage_sectionAutoBlock_subtitle">Tự động chặn cuộc gọi từ các số điện thoại lừa đảo, quảng cáo, làm phiền...</string>
+
     <!-- End Block Manage Screen-->
 
     <!-- Begin List Block Screen-->

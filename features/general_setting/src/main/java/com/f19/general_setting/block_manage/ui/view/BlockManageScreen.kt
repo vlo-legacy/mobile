@@ -70,8 +70,8 @@ fun BlockManageScreen(
     val state by viewModel.state.collectAsState()
     var autoBlockLevel by remember { mutableStateOf(0) }
 
-    LaunchedEffect(state.settingBlockResponse?.protectionLevel) {
-        val protectionLevel = state.settingBlockResponse?.protectionLevel
+    LaunchedEffect(state.settingBlockResponse.protectionLevel) {
+        val protectionLevel = state.settingBlockResponse.protectionLevel
         if (protectionLevel != "CUSTOM") {
             autoBlockLevel = when (protectionLevel) {
                 "OFF" -> 0
@@ -82,8 +82,8 @@ fun BlockManageScreen(
         }
     }
 
-    LaunchedEffect(state.settingBlockResponse?.protectionLevel) {
-        val protectionLevel = state.settingBlockResponse?.protectionLevel
+    LaunchedEffect(state.settingBlockResponse.protectionLevel) {
+        val protectionLevel = state.settingBlockResponse.protectionLevel
         if (protectionLevel == "CUSTOM") {
             // Khi protection level là CUSTOM, không thay đổi selectedTabIndex
             // nhưng có thể hiển thị một indicator nào đó
@@ -152,11 +152,11 @@ fun BlockManageScreen(
                 modifier = Modifier
                     .fillMaxSize()
             ) {
-                item(key = "spacer_after_title") {
+                item{
                     Spacer(modifier = Modifier.height(20.dp))
                 }
 
-                item(key = "auto_block_card") {
+                item{
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -179,7 +179,7 @@ fun BlockManageScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Chặn tự động",
+                                    text = stringResource(com.f19.l10n.R.string.blockManage_sectionAutoBlock),
                                     fontSize = 16.sp,
                                     lineHeight = 24.sp,
                                     color = Color.Black
@@ -236,7 +236,7 @@ fun BlockManageScreen(
                                 Spacer(modifier = Modifier.height(16.dp))
 
                                 Text(
-                                    text = "Chặn tự động",
+                                    text = stringResource(com.f19.l10n.R.string.blockManage_sectionAutoBlock),
                                     fontSize = 16.sp,
                                     lineHeight = 24.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -246,7 +246,7 @@ fun BlockManageScreen(
                                 Spacer(modifier = Modifier.height(8.dp))
 
                                 Text(
-                                    text = "Tự động chặn cuộc gọi từ các số điện thoại lừa đảo, quảng cáo, làm phiền...",
+                                    text = stringResource(com.f19.l10n.R.string.blockManage_sectionAutoBlock_subtitle),
                                     fontSize = 14.sp,
                                     color = Color.Gray,
                                     textAlign = TextAlign.Center,
@@ -284,7 +284,7 @@ fun BlockManageScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "Chặn cơ bản",
+                                            text = stringResource(com.f19.l10n.R.string.blockManage_tabBasic),
                                             fontSize = 16.sp,
                                             color = Color.Black
                                         )
@@ -319,7 +319,7 @@ fun BlockManageScreen(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "Chặn nâng cao",
+                                            text = stringResource(com.f19.l10n.R.string.blockManage_tabMaximum),
                                             fontSize = 16.sp,
                                             lineHeight = 24.sp,
                                             fontFamily = fzPoppins,
@@ -342,11 +342,11 @@ fun BlockManageScreen(
                     }
                 }
 
-                item(key = "spacer_after_card") {
+                item{
                     Spacer(modifier = Modifier.height(20.dp))
                 }
 
-                item(key = "auto_block_section") {
+                item{
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -378,8 +378,6 @@ fun BlockManageScreen(
                                         textAlign = TextAlign.Center,
                                     )
                                 )
-                                Log.d("TEST","state.settingBlockResponse.blockNonContacts: ${state.settingBlockResponse.blockNonContacts}")
-
                                 CustomIOSSwitch(
                                     checked = state.settingBlockResponse.blockNonContacts,
                                     onCheckedChange = {
@@ -425,11 +423,11 @@ fun BlockManageScreen(
                     }
                 }
 
-                item(key = "spacer_1") {
+                item {
                     Spacer(modifier = Modifier.height(17.dp))
                 }
 
-                item(key = "advanced_block_section") {
+                item{
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -496,7 +494,7 @@ fun BlockManageScreen(
                         }
                     }
                 }
-                item(key = "bottom_padding") {
+                item{
                     Spacer(modifier = Modifier.height(40.dp))
                 }
             }
