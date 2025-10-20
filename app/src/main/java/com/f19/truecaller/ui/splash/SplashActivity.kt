@@ -12,7 +12,6 @@ class SplashActivity : ComponentActivity() {
         setContent {
             MyAppTheme {
                 SplashScreen {
-                    // Khi timeout xong, chuyển qua MainActivity
                     startActivity(Intent(this, MainActivity::class.java))
                     finish()
                 }
