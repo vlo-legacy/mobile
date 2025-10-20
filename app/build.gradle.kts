@@ -18,7 +18,7 @@ android {
         applicationId = "mobi.vlo.callerid"
         minSdk = 28
         targetSdk = 35
-        versionCode = 39
+        versionCode = 40
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
