@@ -1,0 +1,18 @@
+query SearchBankAccounts($accountNumber: String!, $page: Int, $pageSize: Int) {
+  searchBankAccounts(
+    accountNumber: $accountNumber
+    page: $page
+    pageSize: $pageSize
+  ) {
+    data {
+      accountNumber
+      bankName
+      accountHolder
+      accountType
+    }
+    total
+    page
+    size
+    totalPages
+  }
+}

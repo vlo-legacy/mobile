@@ -1,0 +1,45 @@
+query SearchAll($keySearch: String!, $pageSize: Int, $page: Int) {
+  searchAll(keySearch: $keySearch, pageSize: $pageSize, page: $page) {
+    phones {
+      phoneId
+      number
+      userId
+      name
+      avatar
+      classification
+      phoneType
+      spamScore
+      type
+      identificationId
+    }
+    accounts {
+      accountNumber
+      bankName
+      accountHolder
+      accountType
+    }
+    hotlines {
+      number
+      name
+      description
+      category
+    }
+    tax {
+      person {
+        id
+        name
+        taxCode
+        address
+        phone
+      }
+      business {
+        id
+        name
+        taxCode
+        address
+        phone
+        businessType
+      }
+    }
+  }
+}

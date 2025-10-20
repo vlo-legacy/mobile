@@ -1,0 +1,24 @@
+query GetMySearchHistories($entityType: String, $page: Int, $pageSize: Int) {
+  mySearchHistories(entityType: $entityType, page: $page, pageSize: $pageSize) {
+    data {
+      id
+      userId
+      entityType
+      searchEntryId
+      createdAt
+      searchEntry {
+        id
+        entityId
+        entityType
+        name
+        number
+        avatar
+        metadata
+      }
+    }
+    total
+    page
+    size
+    totalPages
+  }
+}

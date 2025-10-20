@@ -126,7 +126,7 @@ class SearchScreenViewModel @Inject constructor(
                 val profileDeferred = async {
                     val request = SearchHistoryRequest(
                         entityType = "profile",
-                        page = 0,
+                        page = 1,
                         pageSize = 10
                     )
                     getSearchHistoriesUseCase.execute(request)
@@ -135,7 +135,7 @@ class SearchScreenViewModel @Inject constructor(
                 val personalTaxDeferred = async {
                     val request = SearchHistoryRequest(
                         entityType = "personalTaxProfile",
-                        page = 0,
+                        page = 1,
                         pageSize = 10
                     )
                     getSearchHistoriesUseCase.execute(request)
@@ -144,7 +144,7 @@ class SearchScreenViewModel @Inject constructor(
                 val businessTaxDeferred = async {
                     val request = SearchHistoryRequest(
                         entityType = "businessTaxProfile",
-                        page = 0,
+                        page = 1,
                         pageSize = 10
                     )
                     getSearchHistoriesUseCase.execute(request)
@@ -153,7 +153,7 @@ class SearchScreenViewModel @Inject constructor(
                 val bankAccountDeferred = async {
                     val request = SearchHistoryRequest(
                         entityType = "bankAccount",
-                        page = 0,
+                        page = 1,
                         pageSize = 10
                     )
                     getSearchHistoriesUseCase.execute(request)
@@ -162,7 +162,7 @@ class SearchScreenViewModel @Inject constructor(
                 val hotlineDeferred = async {
                     val request = SearchHistoryRequest(
                         entityType = "hotline",
-                        page = 0,
+                        page = 1,
                         pageSize = 10
                     )
                     getSearchHistoriesUseCase.execute(request)
@@ -796,14 +796,14 @@ class SearchScreenViewModel @Inject constructor(
                 // Nếu là chuỗi số (có thể chứa ký tự đặc biệt của số điện thoại)
                 SearchHotlineRequest(
                     phoneNumber = currentState.searchQuery,
-                    page = 0,
+                    page = 1,
                     pageSize = 10
                 )
             } else {
                 // Nếu là chuỗi ký tự (tên hotline)
                 SearchHotlineRequest(
                     name = currentState.searchQuery,
-                    page = 0,
+                    page = 1,
                     pageSize = 10
                 )
             }

@@ -1,0 +1,9 @@
+mutation CreateSearchHistory($input: CreateSearchHistoryInput!) {
+  createSearchHistory(input: $input) {
+    id
+    userId
+    entityType
+    searchEntryId
+    createdAt
+  }
+}

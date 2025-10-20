@@ -1,0 +1,18 @@
+query SearchHotlines($phoneNumber: String, $page: Int, $pageSize: Int) {
+  searchHotlines(
+    phoneNumber: $phoneNumber
+    page: $page
+    pageSize: $pageSize
+  ) {
+    data {
+      number
+      name
+      description
+      category
+    }
+    total
+    page
+    size
+    totalPages
+  }
+}

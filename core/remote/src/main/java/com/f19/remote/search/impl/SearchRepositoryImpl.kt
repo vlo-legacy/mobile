@@ -20,61 +20,96 @@ import com.f19.model.response.SearchHotlineDomainEntity
 import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.SearchApi
+import com.f19.network.graphql.api.SearchGraphQLApi
 import com.f19.remote.search.SearchRepository
 import javax.inject.Inject
 
 class SearchRepositoryImpl @Inject constructor(
     private val searchApi: SearchApi,
+    private val searchGraphQLApi: SearchGraphQLApi,
 ) : SearchRepository {
     override suspend fun searchAll(keySearch: String, pageSize: Int): Resource<SearchAllDomainEntity> =
-        searchApi.searchAll(keySearch, pageSize).map { it.toDomainEntity() }
+        searchGraphQLApi.searchAll(keySearch, pageSize).map { it.toDomainEntity() }
 
     override suspend fun searchPhoneNumbers(
         request: SearchPhoneNumberRequest,
     ): Resource<SearchPhoneNumberDomainEntity> {
-        return searchApi.searchPhoneNumbers(request.toQueryMap()).map { it.toDomainEntity() }
+        return searchGraphQLApi.searchPhoneNumbers(
+            phoneNumber = request.phoneNumber,
+            searchType = request.searchType,
+            page = request.page,
+            pageSize = request.pageSize
+        )
     }
 
     override suspend fun searchBankAccounts(
         request: SearchBankAccountRequest,
     ): Resource<SearchBankAccountDomainEntity> {
-        return searchApi.searchBankAccounts(request.toQueryMap()).map { it.toDomainEntity() }
+        return searchGraphQLApi.searchBankAccounts(
+            accountNumber = request.accountNumber,
+            page = request.page,
+            pageSize = request.pageSize
+        )
     }
 
     override suspend fun getSearchHistories(
         request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse> {
-        return searchApi.getSearchHistories(request.toQueryMap())
+        return searchGraphQLApi.getMySearchHistories(
+            entityType = request.entityType,
+            page = request.page,
+            pageSize = request.pageSize
+        )
     }
 
     override suspend fun getProfileSearchHistories(
         request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse> {
-        return searchApi.getProfileSearchHistories(request.toQueryMap())
+        return searchGraphQLApi.getMySearchHistories(
+            entityType = "PROFILE",
+            page = request.page,
+            pageSize = request.pageSize
+        )
     }
 
     override suspend fun getBankAccountSearchHistories(
         request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse> {
-        return searchApi.getBankAccountSearchHistories(request.toQueryMap())
+        return searchGraphQLApi.getMySearchHistories(
+            entityType = "BANK",
+            page = request.page,
+            pageSize = request.pageSize
+        )
     }
 
     override suspend fun getPersonalTaxSearchHistories(
         request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse> {
-        return searchApi.getPersonalTaxSearchHistories(request.toQueryMap())
+        return searchGraphQLApi.getMySearchHistories(
+            entityType = "TAX_PERSONAL",
+            page = request.page,
+            pageSize = request.pageSize
+        )
     }
 
     override suspend fun getBusinessTaxSearchHistories(
         request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse> {
-        return searchApi.getBusinessTaxSearchHistories(request.toQueryMap())
+        return searchGraphQLApi.getMySearchHistories(
+            entityType = "TAX_BUSINESS",
+            page = request.page,
+            pageSize = request.pageSize
+        )
     }
 
     override suspend fun getHotlineSearchHistories(
         request: SearchHistoryRequest,
     ): Resource<SearchHistoryResponse> {
-        return searchApi.getHotlineSearchHistories(request.toQueryMap())
+        return searchGraphQLApi.getMySearchHistories(
+            entityType = "HOTLINE",
+            page = request.page,
+            pageSize = request.pageSize
+        )
     }
 
     override suspend fun searchPersonalTax(request: SearchPersonalTaxRequest) =
@@ -90,11 +125,15 @@ class SearchRepositoryImpl @Inject constructor(
         searchApi.getBusinessTaxById(id).map { it.data?.toDomainEntity() ?: BusinessTaxInfoDomainEntity() }
 
     override suspend fun searchHotlines(request: SearchHotlineRequest): Resource<SearchHotlineDomainEntity> {
-        return searchApi.searchHotlines(request.toQueryMap()).map { it.toDomainEntity() }
+        return searchGraphQLApi.searchHotlines(
+            phoneNumber = request.phoneNumber,
+            page = request.page,
+            pageSize = request.pageSize
+        )
     }
 
     override suspend fun createSearchHistory(request: CreateSearchHistoryRequest): Resource<Unit> {
-        return searchApi.createSearchHistory(request)
+        return searchGraphQLApi.createSearchHistory(request)
     }
 
     override suspend fun getContactRequest(page: Int, size: Int) =
@@ -115,5 +154,5 @@ class SearchRepositoryImpl @Inject constructor(
 
     override suspend fun getProfilesBasicInfo(phoneNumbers: List<String>) = searchApi.getProfilesBasicInfo(phoneNumbers)
 
-    override suspend fun deleteAllSearchHistories() = searchApi.deleteAllSearchHistories()
+    override suspend fun deleteAllSearchHistories() = searchGraphQLApi.deleteAllSearchHistories()
 }
