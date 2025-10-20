@@ -11,22 +11,21 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
-import android.view.WindowInsets
 import android.view.animation.AnticipateInterpolator
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -37,12 +36,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -54,7 +50,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,7 +57,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -86,7 +80,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
@@ -191,14 +184,8 @@ import com.f19.truecaller.viewmodel.MainViewModel
 import com.f19.view_profile.ui.view.ViewProfileScreen
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.AndroidEntryPoint
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.HazeStyle
-import dev.chrisbanes.haze.hazeEffect
-import dev.chrisbanes.haze.hazeSource
 import fzPoppins
 import java.util.Locale
-import kotlin.text.get
-import com.f19.l10n.R as l10nR
 
 
 @AndroidEntryPoint
@@ -249,9 +236,6 @@ class MainActivity : AppCompatActivity() {
 
             val authState = viewModel.authState.collectAsState().value
             val shouldLogout = viewModel.shouldLogout.collectAsState().value
-            val pendingContact by viewModel.pendingContact.collectAsStateWithLifecycle()
-
-            val hazeState = remember { HazeState() }
 
             val bottomNavigationItems = listOf(
                 BottomNavItem(
@@ -400,8 +384,7 @@ class MainActivity : AppCompatActivity() {
                                 .padding(
                                     start = it.calculateStartPadding(layoutDirection),
                                     end = it.calculateEndPadding(layoutDirection),
-                                )
-                                .hazeSource(state = hazeState),
+                                ),
                             enterTransition = {
                                 fadeIn(animationSpec = tween(0))
                             },
@@ -446,19 +429,15 @@ class MainActivity : AppCompatActivity() {
                                 .padding(start = 16.dp, end = 16.dp)
                                 .navigationBarsPadding()
                                 .clip(RoundedCornerShape(size = 100.dp))
-                                .hazeEffect(
-                                    state = hazeState,
-                                    style = HazeStyle.Unspecified,
-                                    block = {
-                                        backgroundColor = Color(0xFFF5F5F5).copy(alpha = 0.5f)
-                                        blurRadius = 24.dp
-                                    }),
+                                .background(Color(0xFFF5F5F5)),
                             selectedIndex = currentTabIndex,
                             items = bottomNavigationItems,
                             onSelectionChange = { index ->
-                                navController.navigate(bottomNavigationItems[index].screen) {
-                                    popUpTo(navController.graph.startDestinationId)
-                                    launchSingleTop = true
+                                if (currentTabIndex != index) {
+                                    navController.navigate(bottomNavigationItems[index].screen) {
+                                        popUpTo(navController.graph.startDestinationId)
+                                        launchSingleTop = true
+                                    }
                                 }
                             }
                         )
@@ -1126,9 +1105,9 @@ class MainActivity : AppCompatActivity() {
             modifier
         ) {
             if (items.isNotEmpty()) {
-                val maxWidth = this.maxWidth - 16.dp
-                val tabWidth = maxWidth / items.size
                 val padding = 8.dp
+                val maxWidth = this.maxWidth - padding * 2
+                val tabWidth = maxWidth / items.size
 
                 val indicatorOffset by animateDpAsState(
                     targetValue = (tabWidth * selectedIndex) + padding,
@@ -1169,11 +1148,6 @@ class MainActivity : AppCompatActivity() {
                 ) {
                     items.forEachIndexed { index, navItem ->
                         val isSelected = selectedIndex == index
-                        val iconAlpha by animateFloatAsState(
-                            targetValue = if (isSelected) 1f else 0f,
-                            animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
-                            label = ""
-                        )
 
                         Box(
                             modifier = Modifier
@@ -1194,19 +1168,20 @@ class MainActivity : AppCompatActivity() {
                                 modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Box {
-                                    Icon(
-                                        painter = painterResource(id = navItem.iconResId),
-                                        contentDescription = null,
-                                        tint = Color(0xFF595959),
-                                        modifier = Modifier.alpha(1f - iconAlpha)
-                                    )
-                                    Icon(
-                                        painter = painterResource(id = navItem.iconResIdSelected),
-                                        contentDescription = null,
-                                        tint = Color(0xFF595959),
-                                        modifier = Modifier.alpha(iconAlpha)
-                                    )
+                                Crossfade(targetState = isSelected) { isSelected ->
+                                    if(isSelected) {
+                                        Icon(
+                                            painter = painterResource(id = navItem.iconResIdSelected),
+                                            contentDescription = null,
+                                            tint = Color(0xFF595959),
+                                        )
+                                    } else {
+                                        Icon(
+                                            painter = painterResource(id = navItem.iconResId),
+                                            contentDescription = null,
+                                            tint = Color(0xFF595959),
+                                        )
+                                    }
                                 }
 
                                 Spacer(modifier = Modifier.width(4.dp))
