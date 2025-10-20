@@ -1,0 +1,9 @@
+query GetMyViewHistory($page: Int, $pageSize: Int) {
+  myViewHistory(pagination: { page: $page, pageSize: $pageSize }) {
+    userId
+    name
+    phone
+    avatarUrl
+    viewedAt
+  }
+}

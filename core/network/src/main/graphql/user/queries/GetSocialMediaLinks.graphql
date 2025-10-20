@@ -1,0 +1,15 @@
+# Query to get all available social media link types
+# Returns the master list of supported social platforms
+# Maps to the existing REST API: UserApi.getSocialMedia()
+query GetSocialMediaLinks {
+  socialMediaLinks {
+    id
+    name
+    code
+    status
+    description
+    iconURL
+    createdAt
+    updatedAt
+  }
+}

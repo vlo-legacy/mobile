@@ -1,0 +1,54 @@
+# Mutation to update the current authenticated user's profile
+# This maps to the existing REST API: UserApi.updateProfile()
+# Requires authentication via X-Identity-Id header
+# Note: Relationships and social networks are managed through separate mutations
+mutation UpdateMyProfile($input: ProfileInput!) {
+  updateMyProfile(input: $input) {
+    id
+    userId
+    phoneNumber
+    name
+    gender
+    description
+    address
+    birthDate
+    website
+    email
+    companyName
+    avatarURL
+    position
+    isPrivate
+    companyAddress
+    companyWebsite
+    status
+    createdAt
+    updatedAt
+
+    relationships {
+      id
+      familyRelationshipId
+      userId
+      name
+      phoneNumber
+      status
+      familyRelationship {
+        id
+        name
+        description
+      }
+    }
+
+    socialNetworks {
+      id
+      socialMediaLinkId
+      link
+      status
+      socialMediaLink {
+        id
+        name
+        code
+        iconURL
+      }
+    }
+  }
+}

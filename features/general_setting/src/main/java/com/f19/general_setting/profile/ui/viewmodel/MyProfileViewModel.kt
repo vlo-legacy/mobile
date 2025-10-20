@@ -263,6 +263,7 @@ class MyProfileViewModel @Inject constructor(
 
         val request = UpdateProfileRequest(
             name = profile.name,
+            phoneNumber = profile.phoneNumber,
             description = profile.description,
             address = profile.address,
             birthDate = formattedBirthDate,

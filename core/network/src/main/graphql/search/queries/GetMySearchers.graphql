@@ -1,0 +1,15 @@
+query GetMySearchers($page: Int, $pageSize: Int) {
+  mySearchers(page: $page, pageSize: $pageSize) {
+    data {
+      id
+      searcherUserId
+      searchedUserId
+      isAnonymous
+      createdAt
+    }
+    total
+    page
+    size
+    totalPages
+  }
+}

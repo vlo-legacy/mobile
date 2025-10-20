@@ -1,7 +1,8 @@
 package com.f19.model.request
 
 data class UpdateProfileRequest(
-    val name: String? = null,
+    val name: String,
+    val phoneNumber: String,
     val description: String? = null,
     val address: String? = null,
     val birthDate: String? = null,

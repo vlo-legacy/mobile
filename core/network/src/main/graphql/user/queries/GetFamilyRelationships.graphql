@@ -1,0 +1,13 @@
+# Query to get all available family relationship types
+# Returns the master list of supported relationship categories
+# Used for displaying relationship options in the UI
+query GetFamilyRelationships {
+  familyRelationships {
+    id
+    name
+    description
+    status
+    createdAt
+    updatedAt
+  }
+}

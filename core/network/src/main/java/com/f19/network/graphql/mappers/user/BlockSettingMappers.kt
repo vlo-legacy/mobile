@@ -1,4 +1,4 @@
-package com.f19.network.graphql.mappers
+package com.f19.network.graphql.mappers.user
 
 import com.f19.model.response.SettingBlockData
 import com.f19.model.response.SettingBlockResponse

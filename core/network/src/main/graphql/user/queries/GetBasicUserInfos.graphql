@@ -1,0 +1,26 @@
+# Query to get basic user information for multiple phone numbers
+# Optimized for bulk contact lookup operations
+# Maps to the existing REST API: SearchApi.getProfilesBasicInfo()
+query GetBasicUserInfos($phones: [String!]!) {
+  basicUserInfos(phones: $phones) {
+    id
+    userId
+    phoneNumber
+    name
+    gender
+    description
+    address
+    birthDate
+    website
+    email
+    companyName
+    avatarURL
+    position
+    isPrivate
+    companyAddress
+    companyWebsite
+    status
+    createdAt
+    updatedAt
+  }
+}

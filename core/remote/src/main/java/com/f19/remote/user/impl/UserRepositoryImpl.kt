@@ -36,6 +36,7 @@ import com.f19.model.response.VerifyOtpResponse
 import com.f19.model.response.ViewerItemDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.UserApi
+import com.f19.network.graphql.api.SearchGraphQLApi
 import com.f19.network.graphql.api.UserGraphQLApi
 import com.f19.remote.user.UserRepository
 import com.f19.remote.user.UserViewedMePagingSource
@@ -49,6 +50,7 @@ import javax.inject.Inject
 class UserRepositoryImpl @Inject constructor(
     private val userApi: UserApi,
     private val userGraphQlApi: UserGraphQLApi,
+    private val searchGraphQLApi: SearchGraphQLApi,
 ) : UserRepository {
 
     override suspend fun login(request: LoginRequest): VerifyOtpResponse =
@@ -97,19 +99,19 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getBlockSetting(): Resource<SettingBlockEntity> =
-        userApi.getBlockSetting().map { it.toDomainEntity() }
+        userGraphQlApi.getMyBlockSettings().map { it.toDomainEntity() }
 
     override suspend fun updateBlockSetting(request: UpdateBlockSettingRequest): Resource<SettingBlockEntity> =
-        userApi.updateBlockSetting(request).map { it.toDomainEntity() }
+        userGraphQlApi.updateMyBlockSettings(request).map { it.toDomainEntity() }
 
     override suspend fun getProfile(): Resource<UserProfileDomainEntity> =
         userGraphQlApi.getMyProfile()
 
     override suspend fun updateProfile(request: UpdateProfileRequest): Resource<UserProfileDomainEntity> =
-        userApi.updateProfile(request).map { it.toDomainEntity() }
+        userGraphQlApi.updateMyProfile(request)
 
     override suspend fun getSocialMedia(): Resource<SocialMediaDomainEntity> =
-        userApi.getSocialMedia().map { it.toDomainEntity() }
+        userGraphQlApi.getSocialMediaLinks()
 
     override suspend fun updateAvatar(imageFile: File): Resource<UpdateAvatarDomainEntity> {
         if (!imageFile.exists()) {
@@ -123,7 +125,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateUpdatePrivateMode(private: Boolean): Resource<Unit> =
-        userApi.updatePrivateMode(private.toString().uppercase())
+        userGraphQlApi.updatePrivateMode(private.toString().uppercase()).map { }
 
     override fun getViewedUserPaginated(): Flow<PagingData<ViewerItemDomainEntity>> = Pager(
         config = PagingConfig(
@@ -132,7 +134,11 @@ class UserRepositoryImpl @Inject constructor(
             initialLoadSize = 20,
         ),
         pagingSourceFactory = {
-            UserViewedMePagingSource(remoteDataSource = userApi)
+            UserViewedMePagingSource(
+                userGraphQLApi = userGraphQlApi,
+                searchGraphQLApi = searchGraphQLApi,
+                type = UserViewedMePagingSource.Type.VIEWED_ME
+            )
         }
     ).flow
 
@@ -144,7 +150,8 @@ class UserRepositoryImpl @Inject constructor(
         ),
         pagingSourceFactory = {
             UserViewedMePagingSource(
-                remoteDataSource = userApi,
+                userGraphQLApi = userGraphQlApi,
+                searchGraphQLApi = searchGraphQLApi,
                 type = UserViewedMePagingSource.Type.SEARCHED_ME
             )
         }

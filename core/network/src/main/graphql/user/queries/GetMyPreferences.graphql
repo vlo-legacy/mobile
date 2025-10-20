@@ -1,0 +1,14 @@
+# Query to get the current authenticated user's preferences
+# Includes theme, language, and other personal settings
+# Requires authentication via X-Identity-Id header
+query GetMyPreferences {
+  myPreferences {
+    id
+    userId
+    theme
+    language
+    status
+    createdAt
+    updatedAt
+  }
+}
