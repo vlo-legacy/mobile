@@ -20,6 +20,7 @@ import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -53,12 +54,15 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -193,6 +197,7 @@ import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import fzPoppins
 import java.util.Locale
+import kotlin.text.get
 import com.f19.l10n.R as l10nR
 
 
@@ -248,6 +253,27 @@ class MainActivity : AppCompatActivity() {
 
             val hazeState = remember { HazeState() }
 
+            val bottomNavigationItems = listOf(
+                BottomNavItem(
+                    screen = CallGraph,
+                    iconResId = R.drawable.ic_nav_call,
+                    iconResIdSelected = R.drawable.ic_nav_call_selected,
+                    label = stringResource(com.f19.l10n.R.string.navgiation_home)
+                ),
+                BottomNavItem(
+                    screen = ChatGraph,
+                    iconResId = R.drawable.ic_nav_chat,
+                    iconResIdSelected = R.drawable.ic_nav_chat_selected,
+                    label = stringResource(com.f19.l10n.R.string.navgiation_message)
+                ),
+                BottomNavItem(
+                    screen = ProfileGraph,
+                    iconResId = R.drawable.ic_nav_profile,
+                    iconResIdSelected = R.drawable.ic_nav_profile_selected,
+                    label = stringResource(com.f19.l10n.R.string.navgiation_profile)
+                ),
+            )
+
             LaunchedEffect(shouldLogout) {
                 if (shouldLogout) {
                     navController.navigate(AuthGraph) {
@@ -291,6 +317,27 @@ class MainActivity : AppCompatActivity() {
                     }
                     hasCallScreeningRole = checkCallScreeningRole(context)
                 }
+            }
+
+            var currentTabIndex by rememberSaveable { mutableStateOf(0) }
+            val navBackStackEntry by navController.currentBackStackEntryAsState()
+
+            LaunchedEffect(navBackStackEntry?.destination) {
+                val destination = navBackStackEntry?.destination
+                val newIndex = when (destination?.route) {
+                    CallGraph::class.qualifiedName -> 0
+                    ChatGraph::class.qualifiedName -> 1
+                    ProfileGraph::class.qualifiedName -> 2
+                    else -> {
+                        when (destination?.parent?.route) {
+                            CallGraph::class.qualifiedName -> 0
+                            ChatGraph::class.qualifiedName -> 1
+                            ProfileGraph::class.qualifiedName -> 2
+                            else -> currentTabIndex
+                        }
+                    }
+                }
+                currentTabIndex = newIndex
             }
 
             DisposableEffect(lifecycleOwner) {
@@ -394,12 +441,26 @@ class MainActivity : AppCompatActivity() {
                     }
                     if (LocalBottomNavigationVisibility.current.value) {
                         BottomNavigationBar(
-                            navController = navController,
-                            hazeState = hazeState,
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
                                 .padding(start = 16.dp, end = 16.dp)
                                 .navigationBarsPadding()
+                                .clip(RoundedCornerShape(size = 100.dp))
+                                .hazeEffect(
+                                    state = hazeState,
+                                    style = HazeStyle.Unspecified,
+                                    block = {
+                                        backgroundColor = Color(0xFFF5F5F5).copy(alpha = 0.5f)
+                                        blurRadius = 24.dp
+                                    }),
+                            selectedIndex = currentTabIndex,
+                            items = bottomNavigationItems,
+                            onSelectionChange = { index ->
+                                navController.navigate(bottomNavigationItems[index].screen) {
+                                    popUpTo(navController.graph.startDestinationId)
+                                    launchSingleTop = true
+                                }
+                            }
                         )
                     }
                 }
@@ -1054,78 +1115,8 @@ class MainActivity : AppCompatActivity() {
         setIntent(intent)
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun BottomNavigationBar(
-        navController: NavController,
-        hazeState: HazeState,
-        modifier: Modifier
-    ) {
-        val bottomNavigationItems = listOf(
-            BottomNavItem(
-                screen = CallGraph,
-                iconResId = R.drawable.ic_nav_call,
-                iconResIdSelected = R.drawable.ic_nav_call_selected,
-                label = stringResource(com.f19.l10n.R.string.navgiation_home)
-            ),
-            BottomNavItem(
-                screen = ChatGraph,
-                iconResId = R.drawable.ic_nav_chat,
-                iconResIdSelected = R.drawable.ic_nav_chat_selected,
-                label = stringResource(com.f19.l10n.R.string.navgiation_message)
-            ),
-            BottomNavItem(
-                screen = ProfileGraph,
-                iconResId = R.drawable.ic_nav_profile,
-                iconResIdSelected = R.drawable.ic_nav_profile_selected,
-                label = stringResource(com.f19.l10n.R.string.navgiation_profile)
-            ),
-        )
-        val navBackStackEntry by navController.currentBackStackEntryAsState()
-        val currentDestination = navBackStackEntry?.destination
-
-        val selectedTabIndex = remember(currentDestination) {
-            when (currentDestination?.route) {
-                CallGraph::class.qualifiedName -> 0
-                ChatGraph::class.qualifiedName -> 1
-                ProfileGraph::class.qualifiedName -> 2
-                else -> {
-                    when {
-                        currentDestination?.parent?.route == CallGraph::class.qualifiedName -> 0
-                        currentDestination?.parent?.route == ChatGraph::class.qualifiedName -> 1
-                        currentDestination?.parent?.route == ProfileGraph::class.qualifiedName -> 2
-                        else -> 0
-                    }
-                }
-            }
-        }
-
-        TextSwitch(
-            modifier = modifier
-                .clip(RoundedCornerShape(size = 100.dp))
-                .hazeEffect(
-                    state = hazeState,
-                    style = HazeStyle.Unspecified,
-                    block = {
-                        backgroundColor = Color(0xFFF5F5F5).copy(alpha = 0.5f)
-                        blurRadius = 48.dp
-                    }),
-            selectedIndex = selectedTabIndex,
-            items = bottomNavigationItems,
-            onSelectionChange = {
-                navController.navigate(bottomNavigationItems[it].screen) {
-                    popUpTo(navController.graph.startDestinationId) {
-                        saveState = true
-                    }
-                    launchSingleTop = true
-                    restoreState = true
-                }
-            }
-        )
-    }
-
-    @Composable
-    private fun TextSwitch(
         modifier: Modifier = Modifier,
         selectedIndex: Int,
         items: List<BottomNavItem>,
@@ -1177,6 +1168,13 @@ class MainActivity : AppCompatActivity() {
                         }
                 ) {
                     items.forEachIndexed { index, navItem ->
+                        val isSelected = selectedIndex == index
+                        val iconAlpha by animateFloatAsState(
+                            targetValue = if (isSelected) 1f else 0f,
+                            animationSpec = tween(durationMillis = 350, easing = FastOutSlowInEasing),
+                            label = ""
+                        )
+
                         Box(
                             modifier = Modifier
                                 .weight(1f)
@@ -1195,14 +1193,24 @@ class MainActivity : AppCompatActivity() {
                             Row(
                                 modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center
                             ) {
-                                Icon(
-                                    painter = painterResource(id = if (selectedIndex == index) navItem.iconResIdSelected else navItem.iconResId),
-                                    contentDescription = null,
-                                    tint = Color(0xFF595959)
-                                )
+                                Box {
+                                    Icon(
+                                        painter = painterResource(id = navItem.iconResId),
+                                        contentDescription = null,
+                                        tint = Color(0xFF595959),
+                                        modifier = Modifier.alpha(1f - iconAlpha)
+                                    )
+                                    Icon(
+                                        painter = painterResource(id = navItem.iconResIdSelected),
+                                        contentDescription = null,
+                                        tint = Color(0xFF595959),
+                                        modifier = Modifier.alpha(iconAlpha)
+                                    )
+                                }
+
                                 Spacer(modifier = Modifier.width(4.dp))
+
                                 Text(
                                     text = navItem.label,
                                     fontSize = 12.sp,
