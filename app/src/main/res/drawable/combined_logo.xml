@@ -4,7 +4,7 @@
     android:height="240dp"
     android:viewportWidth="240"
     android:viewportHeight="240">
-    
+
     <!-- Logo group - căn giữa và scale phù hợp cho Android 12+ -->
     <group
         android:name="logoGroup"
@@ -12,9 +12,7 @@
         android:pivotY="120"
         android:scaleX="0.0"
         android:scaleY="0.0">
-        <!-- Logo căn giữa màn hình vuông 240x240 -->
-        <group android:translateX="50" android:translateY="100" android:scaleX="0.6" android:scaleY="0.6">
-            <!-- Transform từ viewBox 87x100 về 56.2x61 -->
+        <group android:translateX="75" android:translateY="90" android:scaleX="0.6" android:scaleY="0.6">
             <group android:scaleX="0.646" android:scaleY="0.61">
                 <path
                     android:pathData="M42.98,0.15C22.45,19.66 3.44,24.12 0.42,24.73C0.3,24.75 0.19,24.82 0.12,24.91C0.04,25 0,25.12 0,25.24C-0.11,88.25 40.72,99.36 43.22,99.98C43.3,100 43.38,100 43.46,99.98C45.96,99.36 86.79,88.25 86.68,25.24C86.68,25.12 86.64,25 86.56,24.91C86.49,24.82 86.38,24.75 86.26,24.73C83.24,24.12 64.23,19.66 43.71,0.15C43.61,0.05 43.48,0 43.34,0C43.2,0 43.07,0.05 42.98,0.15Z"
@@ -35,14 +33,11 @@
             </group>
         </group>
     </group>
-    
-    <!-- Text group - vị trí bên phải logo trong khung vuông 240x240 -->
+
     <group
         android:name="textGroup"
         android:translateX="240">
-        <!-- Text cách logo một khoảng vừa phải, cao hơn một chút -->
-        <group android:translateX="90" android:translateY="110" android:scaleX="0.7" android:scaleY="0.8">
-            <!-- Transform từ viewBox 156x59 về 95.95x30.81 -->
+        <group android:translateX="110" android:translateY="100" android:scaleX="0.7" android:scaleY="0.7">
             <group android:scaleX="0.615" android:scaleY="0.522">
                 <path
                     android:pathData="M58.12,0.48L37.81,50.34H24.31L4,0.48H15.9L31.14,40.12L46.3,0.48H58.12ZM75.9,40.46H96.64V50.26H64.79V0.4H75.9V40.46ZM126.77,50.5C122.32,50.54 117.94,49.42 114.06,47.25C110.24,45.13 107.07,42.02 104.87,38.25C102.61,34.41 101.48,30.07 101.48,25.21C101.48,20.41 102.61,16.09 104.87,12.25C107.07,8.48 110.24,5.37 114.06,3.25C117.96,1.12 122.34,0 126.79,0C131.24,0 135.61,1.12 139.52,3.25C143.31,5.37 146.46,8.48 148.63,12.25C150.87,16.09 151.98,20.41 151.98,25.21C151.98,30.06 150.87,34.41 148.63,38.25C146.45,42.02 143.29,45.14 139.48,47.25C135.6,49.42 131.22,50.54 126.77,50.5ZM126.77,41.67C129.74,41.67 132.35,41 134.61,39.66C136.89,38.29 138.73,36.29 139.91,33.9C141.18,31.41 141.81,28.51 141.81,25.21C141.81,21.92 141.18,19.03 139.91,16.56C138.73,14.19 136.89,12.22 134.61,10.88C132.35,9.56 129.74,8.9 126.77,8.9C124.01,8.85 121.3,9.53 118.89,10.88C116.6,12.21 114.74,14.19 113.56,16.56C112.29,19.03 111.65,21.92 111.65,25.21C111.65,28.51 112.29,31.41 113.56,33.9C114.74,36.3 116.59,38.3 118.89,39.66C121.29,41.03 124.01,41.73 126.77,41.67Z"
@@ -50,4 +45,4 @@
             </group>
         </group>
     </group>
-</vector> 
+</vector>
