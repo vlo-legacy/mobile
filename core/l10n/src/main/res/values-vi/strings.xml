@@ -90,7 +90,7 @@
     <string name="gs_lang">Ngôn ngữ</string>
     <string name="gs_user_manual">Hướng dẫn sử dụng VLO</string>
     <string name="gs_contact_support">Liên hệ hỗ trợ</string>
-    <string name="gs_share_with_friends">Chia sẻ với bạn bè</string>
+    <string name="gs_share_with_friends">Chia sẻ cho bạn bè</string>
     <string name="gs_privac_policy">Chính sách bảo mật</string>
     <string name="gs_terms_of_use">Điều khoản sử dụng</string>
     <string name="gs_undetermined">Chưa xác định</string>
@@ -189,7 +189,7 @@
     <string name="search_searchSms_noPermissionCTA_action">Cấp quyền</string>
     <string name="search_noResult_title">Không tìm thấy kết quả nào</string>
     <string name="search_noResult_subtitle">Hãy thử lại với từ khoá khác</string>
-    <string name="gs_app_review">Đánh giá ứng dụng trên cửa hàng</string>
+    <string name="gs_app_review">Đánh giá trên cửa hàng</string>
     <!--    End Search Screen-->
 
     <!--    Start List Conversation Screen-->
@@ -436,6 +436,10 @@
     <string name="settingScreen_requestDialerPermisstionCard_title">Đặt VLO làm ứng dụng gọi mặc định</string>
     <string name="settingScreen_requestDialerPermisstionCard_subtitle">Cho phép bạn thực hiện các cuộc gọi ngay trên ứng dụng VLO.</string>
     <string name="settingScreen_requestDialerPermisstionCard_button">Cấp quyền</string>
+    <string name="settingScreen_changeThemeSetting">Chế độ giao diện</string>
+    <string name="settingScreen_viewProfile">Thông tin cá nhân</string>
+    <string name="settingScreen_whoViewMe">Ai đã xem hồ sơ của bạn</string>
+    <string name="settingScreen_whoSearchMe">Ai đã tìm kiếm bạn</string>
     <!--    End Setting Screen-->
 
     <!--    Start Auth Screen-->

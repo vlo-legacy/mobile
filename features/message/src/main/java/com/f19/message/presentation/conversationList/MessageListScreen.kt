@@ -775,7 +775,7 @@ fun MessageListScreenV2(
                                 }
                             }
                             item {
-                                Spacer(modifier = Modifier.height(90.dp))
+                                Spacer(modifier = Modifier.height(120.dp))
                             }
                         }
 

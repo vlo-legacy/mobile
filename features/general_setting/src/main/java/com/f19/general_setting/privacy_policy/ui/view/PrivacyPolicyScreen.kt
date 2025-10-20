@@ -54,7 +54,7 @@ fun PrivacyPolicyScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onBackPressed }) {
+                    IconButton(onClick = onBackPressed) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(com.f19.l10n.R.string.privacyPolicyScreen_contentDescription_back)

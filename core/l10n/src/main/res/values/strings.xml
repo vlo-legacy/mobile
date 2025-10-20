@@ -438,6 +438,10 @@
     <string name="settingScreen_requestDialerPermisstionCard_title">Set VLO as the default calling app</string>
     <string name="settingScreen_requestDialerPermisstionCard_subtitle">Allows you to make calls directly within the VLO app.</string>
     <string name="settingScreen_requestDialerPermisstionCard_button">Grant permission</string>
+    <string name="settingScreen_changeThemeSetting">Change theme</string>
+    <string name="settingScreen_viewProfile">Personal information</string>
+    <string name="settingScreen_whoViewMe">Who viewed your profile</string>
+    <string name="settingScreen_whoSearchMe">Who searched for you</string>
     <!--    End Setting Screen-->
 
     <!--    Start Auth Screen-->
@@ -795,7 +799,7 @@
     <string name="filteredCallListScreen_deleteSelectedDialog_message">Are you sure you want to delete %1$d selected calls?</string>
     <string name="filteredCallListScreen_deleteSelectedDialog_confirm">Delete</string>
     <string name="filteredCallListScreen_deleteSelectedDialog_cancel">Cancel</string>
-    <string name="filteredCallListScreen_loading">Loading ...</string>
+    <string name="filteredCallListScreen_loading">Loading…</string>
     <string name="filteredCallListScreen_contentDescription_dialPad">Dial Pad</string>
     <string name="filteredCallListScreen_contentDescription_moreOptions">More options</string>
     <string name="filteredCallListScreen_menu_outgoingCalls">Outgoing calls</string>
@@ -826,13 +830,13 @@
     <!-- End Block Contact Card-->
 
     <!-- Begin Contact To Favourite Screen-->
-    <string name="contactToFavouriteScreen_loading">Loading ...</string>
+    <string name="contactToFavouriteScreen_loading">Loading…</string>
     <string name="contactToFavouriteScreen_contentDescription_back">Back</string>
     <string name="contactToFavouriteScreen_contentDescription_search">Search</string>
     <string name="contactToFavouriteScreen_contentDescription_close">Close</string>
     <string name="contactToFavouriteScreen_contentDescription_clear">Clear</string>
     <string name="contactToFavouriteScreen_title">Select Contact</string>
-    <string name="contactToFavouriteScreen_searchPlaceholder">Search contacts...</string>
+    <string name="contactToFavouriteScreen_searchPlaceholder">Search contacts…</string>
     <!-- End Contact To Favourite Screen-->
 
     <!-- Begin Block Manage Screen-->
@@ -855,8 +859,7 @@
     <string name="blockManage_manageBlockList">Block list</string>
     <string name="blockManage_blockSuccessMsg">Update block setting success</string>
     <string name="blockManage_blockFailedMsg">Fail to update block setting</string>
-    <string name="blockManage_sectionAutoBlock_subtitle">Tự động chặn cuộc gọi từ các số điện thoại lừa đảo, quảng cáo, làm phiền...</string>
-
+    <string name="blockManage_sectionAutoBlock_subtitle">Automatically block calls from spam, advertising, and nuisance phone numbers…</string>
     <!-- End Block Manage Screen-->
 
     <!-- Begin List Block Screen-->
