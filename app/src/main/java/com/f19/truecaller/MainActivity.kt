@@ -372,7 +372,8 @@ class MainActivity : AppCompatActivity() {
                                     .padding(
                                         start = it.calculateStartPadding(layoutDirection),
                                         end = it.calculateEndPadding(layoutDirection),
-                                    ),
+                                    )
+                                    ,
                                 enterTransition = {
                                     fadeIn(animationSpec = tween(0))
                                 },
@@ -423,19 +424,18 @@ class MainActivity : AppCompatActivity() {
                                 selectedIndex = currentTabIndex,
                                 items = bottomNavigationItems,
                                 onSelectionChange = { index ->
-                                    if (currentTabIndex != index) {
-                                        navController.navigate(bottomNavigationItems[index].screen) {
-                                            popUpTo(navController.graph.startDestinationId)
-                                            launchSingleTop = true
-                                        }
+                                    if (currentTabIndex != index) {navController.navigate(bottomNavigationItems[index].screen) {
+                                        popUpTo(navController.graph.startDestinationId)
+                                        launchSingleTop = true
                                     }
                                 }
-                            )
-                        }
+                            }
+                        )
                     }
                     SessionExpiredHandler(
                         mainViewModel = viewModel
                     )
+                }
                 }
             }
         }

@@ -23,11 +23,11 @@ android {
 
     buildTypes {
         debug {
-            buildConfigField("String", "BASE_URL", "\"https://api.f19services.dev/\"")
+            buildConfigField("String", "BASE_URL", "\"https://api6-vlo.osdev.cloud/\"")
         }
 
         create("qa") {
-            buildConfigField("String", "BASE_URL", "\"https://api.f19services.dev/\"")
+            buildConfigField("String", "BASE_URL", "\"https://api6-vlo.osdev.cloud/\"")
             matchingFallbacks.add("release")
         }
 
