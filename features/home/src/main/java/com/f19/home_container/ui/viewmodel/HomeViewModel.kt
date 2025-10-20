@@ -107,9 +107,13 @@ class HomeViewModel @Inject constructor(
                 }
             }
 
+            val contactsWithPhoneNumbers = allContacts.filter {
+                it.phoneNumbers.isNotEmpty()
+            }
+
             _uiState.update {
                 it.copy(
-                    contacts = allContacts.take(3),
+                    contacts = contactsWithPhoneNumbers.take(3),
                 )
             }
         }

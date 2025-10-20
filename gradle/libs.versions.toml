@@ -19,7 +19,6 @@ featureDelivery = "2.1.0"
 firebaseBom = "34.0.0"
 firebaseBomVersion = "34.0.0"
 firebaseMessaging = "24.1.1"
-hazeVersion = "1.6.10"
 hiltAndroid = "2.56"
 hiltNavigationCompose = "1.2.0"
 kotlin = "2.1.10"
@@ -119,7 +118,6 @@ firebase-config-ktx = { module = "com.google.firebase:firebase-config-ktx", vers
 firebase-analytics = { module = "com.google.firebase:firebase-analytics"}
 firebase-crashlytics-ndk = { module = "com.google.firebase:firebase-crashlytics-ndk" }
 firebase-vertexai = { module = "com.google.firebase:firebase-vertexai" }
-haze = { module = "dev.chrisbanes.haze:haze", version.ref = "hazeVersion" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
