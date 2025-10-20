@@ -53,7 +53,7 @@ fun TermsOfServiceScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onBackPressed }) {
+                    IconButton(onClick = onBackPressed ) {
                         Icon(
                             Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(com.f19.l10n.R.string.termsOfServiceScreen_contentDescription_back)

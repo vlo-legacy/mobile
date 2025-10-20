@@ -1,71 +1,94 @@
 package com.f19.general_setting.setting.ui.view
 
+import android.content.Context
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
+import androidx.compose.material.Divider
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
-import com.f19.common.extensions.getFirstCharacterCapitalized
-import com.f19.common.utils.requestDefaultDialer
-import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
-import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
-import com.f19.general_setting.setting.ui.view.widget.SettingItem
-import com.f19.general_setting.setting.ui.viewmodel.GeneralSettingViewModel
-import com.f19.resource.R
-import fzPoppins
-import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
-import com.f19.local.key.AppKey
-import android.content.Context
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import coil.compose.AsyncImage
 import com.f19.common.LocalBottomNavigationVisibility
+import com.f19.common.extensions.getFirstCharacterCapitalized
 import com.f19.common.utils.ContactUtils.isDefaultDialerApp
 import com.f19.common.utils.PhoneUtil
-import com.f19.common.utils.SmsUtils.hasReadSmsPermission
-import com.f19.common.utils.SmsUtils.isDefaultSmsApp
+import com.f19.common.utils.requestDefaultDialer
+import com.f19.designsystem.components.MaxSizeColumn
 import com.f19.designsystem.components.MaxWidthColumn
 import com.f19.designsystem.components.MaxWidthRow
 import com.f19.designsystem.components.rememberSavableState
+import com.f19.general_setting.setting.ui.event.GeneralSettingEvent
+import com.f19.general_setting.setting.ui.view.widget.FBottomSheetContent
+import com.f19.general_setting.setting.ui.viewmodel.GeneralSettingViewModel
+import com.f19.local.key.AppKey
+import com.f19.resource.R
+import fzPoppins
+import kotlinx.coroutines.launch
+import com.f19.l10n.R as L10nR
 
 private enum class SheetType { Logout }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GeneralSettingScreen(
-    onNavigateToBlockManage: () -> Unit,
     onNavigateToMyProfile: () -> Unit,
     onNavigateToChangeLanguage: () -> Unit,
-    onNavigateToSettingNotification: () -> Unit,
     onNavigateToUserGuide: () -> Unit,
     onNavigateToViewedMe: () -> Unit,
     onNavigateToPrivacyPolicy: () -> Unit,
@@ -87,13 +110,16 @@ fun GeneralSettingScreen(
         }
     }
 
-    // 1 sheet cho mọi trường hợp
+    val appVersion = remember {
+        val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+        packageInfo.versionName ?: "Unknown"
+    }
+
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var activeSheet by remember { mutableStateOf<SheetType?>(null) }
 
     val isDefaultDialerRole = rememberSavableState { isDefaultDialerApp(context) }
 
-    // Launcher cho request default dialer
     val defaultDialerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val granted = isDefaultDialerApp(context)
         isDefaultDialerRole.value = granted
@@ -148,384 +174,410 @@ fun GeneralSettingScreen(
     // ====== NỘI DUNG CHÍNH ======
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = Color.White
+        containerColor = Color(0xFFf2f3f5)
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(
-                    start = padding.calculateStartPadding(layoutDirection),
-                    end = padding.calculateStartPadding(layoutDirection),
-                    top = padding.calculateTopPadding(),
-                )
-        ) {
-            Row(
+        Box(modifier = Modifier.fillMaxSize()) {
+            Image(
+                painter = painterResource(id = R.drawable.home_background),
+                contentDescription = "",
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFFFFFFFF))
-                    .padding(horizontal = 20.dp, vertical = 12.dp)
-                    .height(IntrinsicSize.Min),
-                verticalAlignment = Alignment.CenterVertically
+                    .align(Alignment.TopCenter)
+            )
+            MaxSizeColumn(
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .padding(
+                        start = padding.calculateStartPadding(layoutDirection),
+                        end = padding.calculateEndPadding(layoutDirection),
+                    )
+                    .align(Alignment.TopStart)
             ) {
                 Text(
-                    text = stringResource(id = com.f19.l10n.R.string.gs_gsetting),
-                    style = TextStyle(
-                        fontSize = 18.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(500),
-                        color = Color(0xFF333333),
-                        letterSpacing = 0.25.sp,
-                    )
+                    text = "Tài khoản",
+                    fontSize = 28.sp,
+                    lineHeight = 36.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
                 )
-            }
-            HorizontalDivider(
-                color = Color(0xfff5f5f5)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .weight(1f),
-            ) {
-                item {
-
-                    if (!isDefaultDialerRole.value) {
-                        Box(
-                            modifier = Modifier
-                                .padding(horizontal = 20.dp)
-                                .border(
-                                    width = 2.dp,
-                                    color = Color(0xFFF68511),
-                                    shape = RoundedCornerShape(10.dp)
-                                )
-                        ) {
-                            MaxWidthColumn(
-                                modifier = Modifier.padding(
-                                    vertical = 20.dp,
-                                    horizontal = 20.dp
-                                )
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize(),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                )  {
+                    item {
+                        if (!isDefaultDialerRole.value) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(horizontal = 20.dp)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .border(
+                                        width = 2.dp,
+                                        color = Color(0xFFF68511),
+                                        shape = RoundedCornerShape(10.dp)
+                                    )
+                                    .background(Color.White)
                             ) {
-                                MaxWidthRow(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_default_dialer),
-                                        contentDescription = "Search",
-                                        tint = Color.Unspecified,
-                                    )
-                                    Spacer(modifier = Modifier.size(10.dp))
-                                    Text(
-                                        text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_title),
-                                        style = TextStyle(
-                                            fontSize = 14.sp,
-                                            lineHeight = 22.sp,
-                                            fontFamily = fzPoppins,
-                                            fontWeight = FontWeight(600),
-                                            color = Color(0xFF000000),
-
-                                            )
-                                    )
-                                }
-
-                                Spacer(modifier = Modifier.size(10.dp))
-
-                                Text(
-                                    text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_subtitle),
-                                    style = TextStyle(
-                                        fontSize = 12.sp,
-                                        lineHeight = 18.sp,
-                                        fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(400),
-                                        color = Color(0xE56B6B6B),
-
-                                        )
-                                )
-
-                                Spacer(modifier = Modifier.size(10.dp))
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.End
+                                MaxWidthColumn(
+                                    modifier = Modifier
+                                        .padding(vertical = 20.dp, horizontal = 20.dp)
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .clip(shape = RoundedCornerShape(size = 27.dp))
-                                            .clickable {
-                                                requestDefaultDialer(
-                                                    context = context,
-                                                    launcher = defaultDialerLauncher
-                                                ) { isGranted ->
-                                                    isDefaultDialerRole.value = isGranted
-                                                }
-                                            }
-                                            .background(color = Color(0xFF24A85D))
-                                            .padding(vertical = 8.dp, horizontal = 16.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
+                                    MaxWidthRow(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            painter = painterResource(id = R.drawable.ic_default_dialer),
+                                            contentDescription = "Search",
+                                            tint = Color.Unspecified,
+                                        )
+                                        Spacer(modifier = Modifier.size(10.dp))
                                         Text(
-                                            text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_button),
+                                            text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_title),
                                             style = TextStyle(
                                                 fontSize = 14.sp,
                                                 lineHeight = 22.sp,
                                                 fontFamily = fzPoppins,
-                                                fontWeight = FontWeight(500),
-                                                color = Color(0xFFFFFFFF),
-                                            )
+                                                fontWeight = FontWeight(600),
+                                                color = Color(0xFF000000),
+
+                                                )
                                         )
                                     }
-                                }
-                            }
-                        }
-                        Spacer(modifier = Modifier.size(16.dp))
-                    }
 
-                    Box(
-                        modifier = Modifier
-                            .clickable {
-                                onNavigateToMyProfile()
-                            }
-                            .padding(horizontal = 20.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .border(
-                                    width = 1.dp,
-                                    color = Color(0x1A000000),
-                                    shape = RoundedCornerShape(size = 15.dp)
-                                )
-                                .fillMaxWidth()
-                                .height(88.dp)
-                                .padding(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(17.dp, Alignment.Start),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(56.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (state.userProfileResponse?.avatarUrl?.isNotEmpty() == true) {
-                                    AsyncImage(
-                                        model = "${state.userProfileResponse?.avatarUrl}",
-                                        contentDescription = "Avatar",
-                                        contentScale = ContentScale.Fit,
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .clip(CircleShape)
-                                            .border(
-                                                width = 2.dp,
-                                                color = Color(0xFF24A85D),
-                                                shape = CircleShape
-                                            )
-                                    )
-                                } else {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxSize()
-                                            .background(
-                                                color = Color(0xFF24A85D),
-                                                shape = CircleShape
-                                            )
-                                            .clip(CircleShape),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = (state.userProfileResponse?.name
-                                                ?: "").getFirstCharacterCapitalized(),
-                                            style = TextStyle(
-                                                fontSize = with(LocalDensity.current) { (90.dp.toPx() / 2.5f).toSp() },
-                                                fontFamily = fzPoppins,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color.White,
-                                                textAlign = TextAlign.Center
-                                            ),
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-                            }
-                            Column {
+                                    Spacer(modifier = Modifier.size(10.dp))
 
-                                Text(
-                                    text = state.userProfileResponse?.name ?: "",
-                                    style = TextStyle(
-                                        fontSize = 20.sp,
-                                        lineHeight = 26.sp,
-                                        fontFamily = fzPoppins,
-                                        fontWeight = FontWeight(600),
-                                        color = Color(0xFF131313),
-
-                                        )
-                                )
-
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    val prefs = context.getSharedPreferences(
-                                        AppKey.Key,
-                                        Context.MODE_PRIVATE
-                                    )
-                                    val countryCode =
-                                        prefs.getString(AppKey.COUNTRY_CODE, "VN") ?: "VN"
                                     Text(
-                                        text = PhoneUtil.formatPhoneToLocal(
-                                            state.userProfileResponse?.phoneNumber ?: "",
-                                            countryCode,
-                                        )
-                                            ?: "Chưa xác định",
+                                        text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_subtitle),
                                         style = TextStyle(
-                                            fontSize = 14.sp,
-                                            lineHeight = 20.sp,
+                                            fontSize = 12.sp,
+                                            lineHeight = 18.sp,
                                             fontFamily = fzPoppins,
                                             fontWeight = FontWeight(400),
-                                            color = Color(0xFF595959),
-                                        )
+                                            color = Color(0xE56B6B6B),
+
+                                            )
                                     )
-                                    Image(
-                                        modifier = Modifier
-                                            .padding(start = 8.dp)
-                                            .width(12.dp)
-                                            .height(14.dp),
-                                        painter = painterResource(id = R.drawable.ic_shield_tick),
-                                        contentDescription = "",
-                                    )
+
+                                    Spacer(modifier = Modifier.size(10.dp))
+
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.End
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(shape = RoundedCornerShape(size = 27.dp))
+                                                .clickable {
+                                                    requestDefaultDialer(
+                                                        context = context,
+                                                        launcher = defaultDialerLauncher
+                                                    ) { isGranted ->
+                                                        isDefaultDialerRole.value = isGranted
+                                                    }
+                                                }
+                                                .background(color = Color(0xFF24A85D))
+                                                .padding(vertical = 8.dp, horizontal = 16.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_button),
+                                                style = TextStyle(
+                                                    fontSize = 14.sp,
+                                                    lineHeight = 22.sp,
+                                                    fontFamily = fzPoppins,
+                                                    fontWeight = FontWeight(500),
+                                                    color = Color(0xFFFFFFFF),
+                                                )
+                                            )
+                                        }
+                                    }
                                 }
                             }
-                            Spacer(modifier = Modifier.weight(1f))
-                            Image(
-                                painter = painterResource(id = R.drawable.ic_arrow_right),
-                                contentDescription = "",
+                            Spacer(modifier = Modifier.size(16.dp))
+                        }
+
+                        SettingsSection(modifier = Modifier.padding(horizontal = 20.dp)){
+                            Column(
                                 modifier = Modifier
-                                    .height(16.dp)
-                                    .width(8.dp),
-                                colorFilter = ColorFilter.tint(Color(0xff131313))
+                                    .fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(
+                                        17.dp,
+                                        Alignment.Start
+                                    ),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(56.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (state.userProfileResponse?.avatarUrl?.isNotEmpty() == true) {
+                                            AsyncImage(
+                                                model = "${state.userProfileResponse?.avatarUrl}",
+                                                contentDescription = "Avatar",
+                                                contentScale = ContentScale.Fit,
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .clip(CircleShape)
+                                                    .border(
+                                                        width = 2.dp,
+                                                        color = Color(0xFF24A85D),
+                                                        shape = CircleShape
+                                                    )
+                                            )
+                                        } else {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .background(
+                                                        color = Color(0xFF24A85D),
+                                                        shape = CircleShape
+                                                    )
+                                                    .clip(CircleShape),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Text(
+                                                    text = (state.userProfileResponse?.name
+                                                        ?: "").getFirstCharacterCapitalized(),
+                                                    style = TextStyle(
+                                                        fontSize = with(LocalDensity.current) { (90.dp.toPx() / 2.5f).toSp() },
+                                                        fontFamily = fzPoppins,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color.White,
+                                                        textAlign = TextAlign.Center
+                                                    ),
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Column {
+
+                                        Text(
+                                            text = state.userProfileResponse?.name ?: "",
+                                            style = TextStyle(
+                                                fontSize = 20.sp,
+                                                lineHeight = 26.sp,
+                                                fontFamily = fzPoppins,
+                                                fontWeight = FontWeight(600),
+                                                color = Color(0xFF131313),
+
+                                                )
+                                        )
+
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            val prefs = context.getSharedPreferences(
+                                                AppKey.Key,
+                                                Context.MODE_PRIVATE
+                                            )
+                                            val countryCode =
+                                                prefs.getString(AppKey.COUNTRY_CODE, "VN") ?: "VN"
+                                            Text(
+                                                text = PhoneUtil.formatPhoneToLocal(
+                                                    state.userProfileResponse?.phoneNumber ?: "",
+                                                    countryCode,
+                                                )
+                                                    ?: "Chưa xác định",
+                                                style = TextStyle(
+                                                    fontSize = 14.sp,
+                                                    lineHeight = 20.sp,
+                                                    fontFamily = fzPoppins,
+                                                    fontWeight = FontWeight(400),
+                                                    color = Color(0xFF595959),
+                                                )
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+
+                                SettingsOption(
+                                    iconResId = R.drawable.ic_nav_profile,
+                                    label = stringResource(L10nR.string.settingScreen_viewProfile),
+                                    onClick = onNavigateToMyProfile
+                                )
+                            }
+                        }
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                    item {
+                        SettingsSection(modifier = Modifier.padding(horizontal = 20.dp)) {
+                            SettingsOption(
+                                iconResId = R.drawable.ic_person_search,
+                                label = stringResource(L10nR.string.settingScreen_whoSearchMe),
+                                onClick = onNavigateToViewedMe
+                            )
+                            SettingsDivider()
+                            SettingsOption(
+                                iconResId = R.drawable.ic_eye,
+                                label = stringResource(L10nR.string.settingScreen_whoViewMe),
+                                onClick = onNavigateToViewedMe
                             )
                         }
                     }
-                }
-                item {
-                    Spacer(modifier = Modifier.height(16.dp))
-                }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_call_blocking),
-                        R.drawable.ic_block_call
-                    ) { onNavigateToBlockManage() }
-                }
-//                item { SettingItem(stringResource(id = com.f19.l10n.R.string.gs_message),R.drawable.messages) { viewModel.onEvent(GeneralSettingEvent.MessageClicked, navController) } }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_notification),
-                        R.drawable.ic_bell
-                    ) { onNavigateToSettingNotification() }
-                }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_volume_ringtone),
-                        R.drawable.ic_volume
-                    ) { viewModel.onEvent(GeneralSettingEvent.VolumeClicked) }
-                }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_who_is_looking),
-                        R.drawable.ic_eye
-                    ) {
-                        onNavigateToViewedMe()
-                    }
-                }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_lang),
-                        R.drawable.ic_language
-                    ) {
-                        onNavigateToChangeLanguage()
-                    }
-                }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_app_review),
-                        R.drawable.ic_rate_app
-                    ) {
-                        viewModel.onEvent(GeneralSettingEvent.RateAppClicked)
-                    }
-                }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_user_manual),
-                        R.drawable.ic_user_manual
-                    ) { onNavigateToUserGuide() }
-                }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_contact_support),
-                        R.drawable.ic_support
-                    ) { viewModel.onEvent(GeneralSettingEvent.SupportClicked) }
-                }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_share_with_friends),
-                        R.drawable.ic_share_3
-                    ) { viewModel.onEvent(GeneralSettingEvent.ShareClicked) }
-                }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_privac_policy),
-                        R.drawable.ic_sercurity
-                    ) { onNavigateToPrivacyPolicy() }
-                }
-                item {
-                    SettingItem(
-                        stringResource(id = com.f19.l10n.R.string.gs_terms_of_use),
-                        R.drawable.ic_book
-                    ) { onNavigateToTermsOfService() }
-                }
 
-                item { Spacer(modifier = Modifier.height(16.dp)) }
+                    item { Spacer(modifier = Modifier.height(16.dp)) }
 
-                // Mở sheet ĐĂNG XUẤT
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { activeSheet = SheetType.Logout }
-                            .height(56.dp)
-                            .padding(horizontal = 20.dp)
-                            .background(
-                                color = Color(0xFFEFEFEF),
-                                shape = RoundedCornerShape(size = 100.dp)
+                    item {
+                        SettingsSection(modifier = Modifier.padding(horizontal = 20.dp)) {
+                            SettingsOption(
+                                iconResId = R.drawable.ic_share_2,
+                                label = stringResource(L10nR.string.gs_share_with_friends),
+                                onClick = {shareApp(context)}
                             )
-                            .padding(vertical = 16.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(id = com.f19.l10n.R.string.gs_logout),
-                                style = TextStyle(
-                                    fontSize = 16.sp,
-                                    lineHeight = 24.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(600),
-                                    color = Color(0xFF212121),
-
-                                    )
+                            SettingsDivider()
+                            SettingsOption(
+                                iconResId = R.drawable.ic_language,
+                                label = stringResource(L10nR.string.profile_mn_language),
+                                onClick = onNavigateToChangeLanguage
                             )
-                            Image(
-                                modifier = Modifier
-                                    .padding(start = 8.dp)
-                                    .size(16.dp),
-                                painter = painterResource(id = R.drawable.ic_log_out),
-                                contentDescription = "",
+                            SettingsDivider()
+                            SettingsOption(
+                                iconResId = R.drawable.ic_theme,
+                                label = stringResource(L10nR.string.settingScreen_changeThemeSetting),
+                                onClick = { /* Handle click */ }
                             )
                         }
                     }
-                }
 
-                item { Spacer(modifier = Modifier.height(100.dp)) }
+                    item { Spacer(modifier = Modifier.height(16.dp)) }
+
+                    item {
+                        SettingsSection(modifier = Modifier.padding(horizontal = 20.dp)) {
+                            SettingsOption(
+                                iconResId = R.drawable.ic_rate_app,
+                                label = stringResource(L10nR.string.gs_app_review),
+                                onClick = {viewModel.onEvent(GeneralSettingEvent.RateAppClicked)}
+                            )
+                            SettingsDivider()
+                            SettingsOption(
+                                iconResId = R.drawable.ic_user_manual,
+                                label = stringResource(L10nR.string.gs_user_manual),
+                                onClick = onNavigateToUserGuide
+                            )
+                            SettingsDivider()
+                            SettingsOption(
+                                iconResId = R.drawable.ic_support,
+                                label = stringResource(L10nR.string.gs_contact_support),
+                                onClick = {viewModel.onEvent(GeneralSettingEvent.SupportClicked)}
+                            )
+                            SettingsDivider()
+                            SettingsOption(
+                                iconResId = R.drawable.ic_term,
+                                label = stringResource(L10nR.string.all_terms_of_service),
+                                onClick = onNavigateToTermsOfService
+                            )
+                            SettingsDivider()
+                            SettingsOption(
+                                iconResId = R.drawable.ic_policy,
+                                label = stringResource(L10nR.string.profile_mn_privacyPolicy),
+                                onClick = onNavigateToPrivacyPolicy
+                            )
+                        }
+                    }
+
+                    item { Spacer(modifier = Modifier.height(34.dp)) }
+
+                    item{
+                        Text(
+                            text = stringResource(L10nR.string.profile_mn_version,appVersion),
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp,
+                            color = Color(0xFF969696),
+                        )
+                    }
+                    item { Spacer(modifier = Modifier.height(120.dp)) }
+                }
             }
         }
     }
+}
+
+@Composable
+fun SettingsOption(
+    iconResId: Int,
+    label: String,
+    showChevron: Boolean = true,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(iconResId),
+                contentDescription = null,
+                tint = Color(0xFF131313),
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = label,
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                color = Color(0xFF131313)
+            )
+        }
+        if (showChevron) {
+            Icon(
+                painter = painterResource(R.drawable.ic_right_arrow),
+                contentDescription = null,
+                tint = Color(0xFF969696),
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun SettingsSection(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFFFF)),
+    ) {
+        Column {
+            content()
+        }
+    }
+}
+
+@Composable
+fun SettingsDivider() {
+    Divider(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        color = Color(0xFFF3F4F6),
+        thickness = 1.dp
+    )
+}
+
+fun shareApp(context: Context) {
+    val shareText = "Hãy thử ứng dụng tuyệt vời này: https://play.google.com/apps/internaltest/4701124257506423472"
+
+    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, shareText)
+    }
+
+    context.startActivity(Intent.createChooser(shareIntent, ""))
 }
