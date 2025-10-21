@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -49,7 +50,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -186,10 +189,24 @@ fun HomeScreen(
                     .padding(
                         start = padding.calculateStartPadding(layoutDirection),
                         end = padding.calculateEndPadding(layoutDirection),
-                        top = padding.calculateTopPadding(),
-                    ),
+
+                    )
+                    .statusBarsPadding(),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                item {
+                        Icon(
+                            painter = painterResource(id = R.drawable.home_screen_logo),
+                            contentDescription = "",
+                            tint = Color.Unspecified,
+                            modifier = Modifier.width(120.dp)
+                        )
+                }
+
+                item {
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
                 item {
                     AnimatedSearchField(
                         searchQuery = "",
