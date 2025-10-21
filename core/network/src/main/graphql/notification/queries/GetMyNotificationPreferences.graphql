@@ -1,0 +1,13 @@
+# Query to get the current user's notification preferences
+# Maps to the existing REST API: UserApi.getNotificationSetting() (if exists)
+query GetMyNotificationPreferences {
+  notifyPreference {
+    id
+    userId
+    viewMeNotifications
+    searchMeNotifications
+    status
+    createdAt
+    updatedAt
+  }
+}

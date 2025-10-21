@@ -1,0 +1,13 @@
+# Mutation to update the user's notification preferences
+# Maps to the existing REST API: UserApi.updateNotificationSetting()
+mutation UpdateNotificationPreferences($input: UpdateNotifyPreferenceInput!) {
+  updateNotifyPreference(input: $input) {
+    id
+    userId
+    viewMeNotifications
+    searchMeNotifications
+    status
+    createdAt
+    updatedAt
+  }
+}

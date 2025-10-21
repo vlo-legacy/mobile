@@ -28,6 +28,7 @@ import com.f19.model.response.GetListBankDomainEntity
 import com.f19.model.response.InputAbout
 import com.f19.model.response.NotificationDomainEntity
 import com.f19.model.response.SendOtpDomainEntity
+import com.f19.network.graphql.api.NotificationGraphQLApi
 import com.f19.model.response.SettingBlockEntity
 import com.f19.model.response.SocialMediaDomainEntity
 import com.f19.model.response.UpdateAvatarDomainEntity
@@ -51,6 +52,7 @@ class UserRepositoryImpl @Inject constructor(
     private val userApi: UserApi,
     private val userGraphQlApi: UserGraphQLApi,
     private val searchGraphQLApi: SearchGraphQLApi,
+    private val notificationGraphQLApi: NotificationGraphQLApi,
 ) : UserRepository {
 
     override suspend fun login(request: LoginRequest): VerifyOtpResponse =
@@ -190,7 +192,7 @@ class UserRepositoryImpl @Inject constructor(
         userApi.deleteAccount(deleteAccountParam.userId)
 
     override suspend fun getNotification(fcmParam: FCMParam): Resource<Unit> =
-        userApi.notification(fcmParam)
+        notificationGraphQLApi.subscribeDevice(fcmParam)
 
     override suspend fun getAbout(inputAbout: InputAbout,languageCode: String): Resource<String> {
         val section = when (inputAbout) {
@@ -202,8 +204,23 @@ class UserRepositoryImpl @Inject constructor(
         return userApi.getAbout(section)
     }
 
-    override suspend fun updateNotificationSetting(notificationType: String, status: String): Resource<NotificationDomainEntity> =
-        userApi.updateNotificationSetting(notificationType, status).map { it.toDomainEntity() }
+    override suspend fun updateNotificationSetting(notificationType: String, status: String): Resource<NotificationDomainEntity> {
+        val isEnabled = status == "ON"
+        return when (notificationType) {
+            "VIEW_ME" -> notificationGraphQLApi.updateNotificationPreferences(
+                viewMeNotifications = isEnabled,
+                searchMeNotifications = null
+            )
+            "SEARCH_ME" -> notificationGraphQLApi.updateNotificationPreferences(
+                viewMeNotifications = null,
+                searchMeNotifications = isEnabled
+            )
+            else -> notificationGraphQLApi.updateNotificationPreferences(
+                viewMeNotifications = null,
+                searchMeNotifications = null
+            )
+        }
+    }
 
     override suspend fun logout(): Resource<Unit> =
         userApi.logout()

@@ -1,0 +1,5 @@
+# Mutation to subscribe/register a device for push notifications
+# Maps to the existing REST API: UserApi.notification()
+mutation SubscribeDevice($input: SubscribeDeviceInput!) {
+  subscribeDevice(input: $input)
+}
