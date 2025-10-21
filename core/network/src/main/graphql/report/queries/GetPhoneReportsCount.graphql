@@ -1,0 +1,3 @@
+query GetPhoneReportsCount($phone: String!) {
+  phoneReportsCount(phone: $phone)
+}

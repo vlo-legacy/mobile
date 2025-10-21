@@ -13,11 +13,15 @@ import com.f19.model.response.GetGivenNameDomainEntity
 import com.f19.model.response.NotSpamFeedbackDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.CallApi
+import com.f19.network.graphql.api.ReportGraphQLApi
+import com.f19.network.graphql.api.UserGraphQLApi
 import com.f19.remote.call.CallRepository
 import javax.inject.Inject
 
 class CallRepositoryImpl @Inject constructor(
     private val callApi: CallApi,
+    private val userGraphQLApi: UserGraphQLApi,
+    private val reportGraphQLApi: ReportGraphQLApi,
 ) : CallRepository {
     override suspend fun getServerPublicKey(request: GetServerPublicKeyRequest) =
         callApi.getServerPublicKey(request).map { it.toDomainEntity() }
@@ -37,7 +41,7 @@ class CallRepositoryImpl @Inject constructor(
     ).map { it.toDomainEntity() }
 
     override suspend fun viewProfile(phoneNumber: String, view: Boolean) =
-        callApi.viewProfile(phoneNumber = phoneNumber, view).map { it.toDomainEntity() }
+        userGraphQLApi.getProfileByPhone(phoneNumber)
 
     override suspend fun blockBySerialPhoneNumber(
         serialType: SerialType,
@@ -60,7 +64,7 @@ class CallRepositoryImpl @Inject constructor(
     override suspend fun deleteBlockBySerialPhoneNumber(serialId: String) = callApi.deleteBlockBySerialPhoneNumber(serialId)
 
     override suspend fun getProfileByUserId(userId: String) =
-        callApi.getProfileByUserId(userId).map { it.toDomainEntity() }
+        userGraphQLApi.getProfileByUserId(userId)
 
     override suspend fun getGivenName(phoneNumber: String) =
         callApi.getGivenName(phoneNumber).map { it.toDomainEntity() }
@@ -72,6 +76,6 @@ class CallRepositoryImpl @Inject constructor(
         callApi.getBlockedSerialPhoneNumbers(page, size).map { it.toDomainEntity() }
 
     override suspend fun getNotSpamFeedback(phoneNumber: String): Resource<NotSpamFeedbackDomainEntity> =
-        callApi.getNotSpamFeedback(phoneNumber).map { it.toDomainEntity() }
+        reportGraphQLApi.getNotSpamFeedbacks(phoneNumber)
 
 }

@@ -1,0 +1,17 @@
+query GetNotSpamFeedbacks($phone: String!, $page: Int, $pageSize: Int) {
+  notSpamFeedbacks(phone: $phone, pagination: { page: $page, pageSize: $pageSize }) {
+    feedbacks {
+      id
+      phone
+      userId
+      reason
+      description
+      createdAt
+      updatedAt
+    }
+    total
+    page
+    size
+    totalPages
+  }
+}

@@ -1,5 +1,11 @@
 package com.f19.remote.di
 
+import com.f19.remote.bankReport.BankReportRepository
+import com.f19.remote.bankReport.BankReportRepositoryImpl
+import com.f19.remote.call.CallRepository
+import com.f19.remote.call.impl.CallRepositoryImpl
+import com.f19.remote.repository.ContactVloRepository
+import com.f19.remote.repository.impl.ContactVloRepositoryImpl
 import com.f19.remote.search.SearchRepository
 import com.f19.remote.search.impl.SearchRepositoryImpl
 import com.f19.remote.user.UserRepository
@@ -21,4 +27,16 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSearchRepository(impl: SearchRepositoryImpl): SearchRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindContactVloRepository(impl: ContactVloRepositoryImpl): ContactVloRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCallRepository(impl: CallRepositoryImpl): CallRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBankReportRepository(impl: BankReportRepositoryImpl): BankReportRepository
 }

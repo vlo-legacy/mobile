@@ -1,0 +1,18 @@
+mutation CreatePhoneReport($phone: String!, $input: CreatePhoneReportInput!) {
+  createPhoneReport(phone: $phone, input: $input) {
+    success
+    message
+    code
+    data {
+      id
+      phone
+      annoyanceLevelId
+      suggestName
+      reportType
+      description
+      reporterUserId
+      createdAt
+      updatedAt
+    }
+  }
+}

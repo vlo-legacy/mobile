@@ -1,0 +1,25 @@
+# Query to get a user profile by phone number
+# Maps to the existing REST API: CallApi.viewProfile()
+query GetProfileByPhone($phoneNumber: String!) {
+  profileByPhone(phoneNumber: $phoneNumber) {
+    id
+    userId
+    phoneNumber
+    name
+    gender
+    description
+    address
+    birthDate
+    website
+    email
+    companyName
+    avatarURL
+    position
+    isPrivate
+    companyAddress
+    companyWebsite
+    status
+    createdAt
+    updatedAt
+  }
+}

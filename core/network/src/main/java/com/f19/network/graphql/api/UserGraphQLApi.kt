@@ -7,9 +7,11 @@ import com.f19.model.common.map
 import com.f19.model.request.UpdateBlockSettingRequest
 import com.f19.model.request.UpdateProfileRequest
 import com.f19.model.response.GetProfilesBasicInfoResponse
+import com.f19.model.response.ProfileByUserIdDomainEntity
 import com.f19.model.response.SettingBlockResponse
 import com.f19.model.response.SocialMediaDomainEntity
 import com.f19.model.response.UserProfileDomainEntity
+import com.f19.model.response.ViewProfileDomainEntity
 import com.f19.model.response.ViewerDomainEntity
 import com.f19.network.graphql.executeAsResource
 import com.f19.network.graphql.mappers.user.getFamilyRelationships
@@ -22,6 +24,8 @@ import com.f19.network.user.graphql.GetMyBlockSettingsQuery
 import com.f19.network.user.graphql.GetMyPreferencesQuery
 import com.f19.network.user.graphql.GetMyProfileQuery
 import com.f19.network.user.graphql.GetMyViewHistoryQuery
+import com.f19.network.user.graphql.GetProfileByPhoneQuery
+import com.f19.network.user.graphql.GetProfileByUserIdQuery
 import com.f19.network.user.graphql.GetSocialMediaLinksQuery
 import com.f19.network.user.graphql.UpdateMyBlockSettingsMutation
 import com.f19.network.user.graphql.UpdateMyPreferencesMutation
@@ -290,5 +294,35 @@ class UserGraphQLApi @Inject constructor(
             ))
             .executeAsResource()
             .map { it.toDomainEntity(page, size) }
+    }
+
+    /**
+     * Retrieves a user profile by phone number
+     *
+     * **GraphQL equivalent of:** `CallApi.viewProfile()`
+     *
+     * @param phoneNumber Phone number to look up
+     * @return Resource<ViewProfileDomainEntity> containing the user's profile
+     */
+    suspend fun getProfileByPhone(phoneNumber: String): Resource<ViewProfileDomainEntity> {
+        return apolloClient
+            .query(GetProfileByPhoneQuery(phoneNumber))
+            .executeAsResource()
+            .map { it.profileByPhone?.toDomainEntity() ?: ViewProfileDomainEntity() }
+    }
+
+    /**
+     * Retrieves a user profile by user ID
+     *
+     * **GraphQL equivalent of:** `CallApi.getProfileByUserId()`
+     *
+     * @param userId User ID to look up
+     * @return Resource<ProfileByUserIdDomainEntity> containing the user's profile
+     */
+    suspend fun getProfileByUserId(userId: String): Resource<ProfileByUserIdDomainEntity> {
+        return apolloClient
+            .query(GetProfileByUserIdQuery(userId))
+            .executeAsResource()
+            .map { it.profileByUserId?.toDomainEntity() ?: ProfileByUserIdDomainEntity() }
     }
 }

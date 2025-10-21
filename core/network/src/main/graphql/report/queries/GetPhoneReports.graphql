@@ -1,0 +1,19 @@
+query GetPhoneReports($phone: String!, $page: Int, $pageSize: Int) {
+  phoneReports(phone: $phone, pagination: { page: $page, pageSize: $pageSize }) {
+    reports {
+      id
+      phone
+      annoyanceLevelId
+      suggestName
+      reportType
+      description
+      reporterUserId
+      createdAt
+      updatedAt
+    }
+    total
+    page
+    size
+    totalPages
+  }
+}

@@ -222,7 +222,7 @@ class SearchScreenViewModel @Inject constructor(
     }
 
     // Lấy lịch sử tìm kiếm số điện thoại
-    fun getPhoneSearchHistories(page: Int = 0, pageSize: Int = 10) {
+    fun getPhoneSearchHistories(page: Int = 1, pageSize: Int = 10) {
         viewModelScope.launch {
             val request = SearchHistoryRequest(
                 entityType = "profile",
@@ -247,7 +247,7 @@ class SearchScreenViewModel @Inject constructor(
     }
 
     // Lấy lịch sử tìm kiếm tài khoản ngân hàng
-    fun getBankAccountSearchHistories(page: Int = 0, pageSize: Int = 10) {
+    fun getBankAccountSearchHistories(page: Int = 1, pageSize: Int = 10) {
         viewModelScope.launch {
             val request = SearchHistoryRequest(
                 entityType = "bankAccount",
@@ -272,7 +272,7 @@ class SearchScreenViewModel @Inject constructor(
     }
 
     // Lấy lịch sử tìm kiếm hotline
-    fun getHotlineSearchHistories(page: Int = 0, pageSize: Int = 10) {
+    fun getHotlineSearchHistories(page: Int = 1, pageSize: Int = 10) {
         viewModelScope.launch {
             val request = SearchHistoryRequest(
                 entityType = "hotline",
@@ -297,7 +297,7 @@ class SearchScreenViewModel @Inject constructor(
     }
 
     // Lấy lịch sử tìm kiếm MST cá nhân
-    fun getPersonalTaxSearchHistories(page: Int = 0, pageSize: Int = 10) {
+    fun getPersonalTaxSearchHistories(page: Int = 1, pageSize: Int = 10) {
         viewModelScope.launch {
             val request = SearchHistoryRequest(
                 entityType = "personalTaxProfile",
@@ -322,7 +322,7 @@ class SearchScreenViewModel @Inject constructor(
     }
 
     // Lấy lịch sử tìm kiếm MST doanh nghiệp
-    fun getBusinessTaxSearchHistories(page: Int = 0, pageSize: Int = 10) {
+    fun getBusinessTaxSearchHistories(page: Int = 1, pageSize: Int = 10) {
         viewModelScope.launch {
             val request = SearchHistoryRequest(
                 entityType = "businessTaxProfile",

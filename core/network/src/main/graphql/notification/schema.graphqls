@@ -52,6 +52,8 @@ type Mutation {
   subscribeDevice(input: SubscribeDeviceInput!): Boolean!
 
   updateNotifyPreference(input: UpdateNotifyPreferenceInput!): NotifyPreference!
+
+  testFirebaseNotification(deviceToken: String!, title: String!, message: String!): Boolean!
 }
 
 type NotifyPreference {

@@ -1,0 +1,8 @@
+query GetPhoneSpamScore($phone: String!) {
+  phoneSpamScore(phone: $phone) {
+    phone
+    score
+    metadata
+    updatedAt
+  }
+}

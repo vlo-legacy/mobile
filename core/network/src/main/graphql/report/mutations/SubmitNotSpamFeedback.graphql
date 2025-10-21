@@ -1,0 +1,16 @@
+mutation SubmitNotSpamFeedback($phone: String!, $input: CreatePhoneNotSpamFeedbackInput!) {
+  submitNotSpamFeedback(phone: $phone, input: $input) {
+    success
+    message
+    code
+    data {
+      id
+      phone
+      userId
+      reason
+      description
+      createdAt
+      updatedAt
+    }
+  }
+}

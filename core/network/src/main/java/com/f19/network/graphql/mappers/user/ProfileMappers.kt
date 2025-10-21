@@ -1,10 +1,14 @@
 package com.f19.network.graphql.mappers.user
 
+import com.f19.model.response.ProfileByUserIdDomainEntity
 import com.f19.model.response.RelationshipDomainEntity
 import com.f19.model.response.SocialNetworkDomainEntity
 import com.f19.model.response.UserProfileDataDomainEntity
 import com.f19.model.response.UserProfileDomainEntity
+import com.f19.model.response.ViewProfileDomainEntity
 import com.f19.network.user.graphql.GetMyProfileQuery
+import com.f19.network.user.graphql.GetProfileByPhoneQuery
+import com.f19.network.user.graphql.GetProfileByUserIdQuery
 import com.f19.network.user.graphql.UpdateMyProfileMutation
 import com.f19.network.user.graphql.UpdatePrivateModeMutation
 
@@ -191,5 +195,57 @@ fun UpdatePrivateModeMutation.SocialNetwork.toDomainEntity(): SocialNetworkDomai
         link = this.link,
         socialMediaLinkCode = this.socialMediaLink?.code ?: "",
         socialMediaLinkName = this.socialMediaLink?.name ?: ""
+    )
+}
+
+/**
+ * Maps GraphQL Profile (from profileByPhone) to ViewProfileDomainEntity
+ */
+fun GetProfileByPhoneQuery.ProfileByPhone.toDomainEntity(): ViewProfileDomainEntity {
+    return ViewProfileDomainEntity(
+        id = this.id,
+        userId = this.userId,
+        name = this.name,
+        phoneNumber = this.phoneNumber,
+        verified = false, // Not available in GraphQL
+        type = "", // Not available in GraphQL
+        classification = "", // Not available in GraphQL
+        description = this.description.orEmpty(),
+        address = this.address.orEmpty(),
+        birthDate = this.birthDate?.toString().orEmpty(),
+        website = this.website.orEmpty(),
+        email = this.email.orEmpty(),
+        companyName = this.companyName.orEmpty(),
+        avatarUrl = this.avatarURL.orEmpty(),
+        position = this.position.orEmpty(),
+        companyAddress = this.companyAddress.orEmpty(),
+        companyWebsite = this.companyWebsite.orEmpty(),
+        givenName = "" // Not available in GraphQL
+    )
+}
+
+/**
+ * Maps GraphQL Profile (from profileByUserId) to ProfileByUserIdDomainEntity
+ */
+fun GetProfileByUserIdQuery.ProfileByUserId.toDomainEntity(): ProfileByUserIdDomainEntity {
+    return ProfileByUserIdDomainEntity(
+        id = this.id,
+        userId = this.userId,
+        name = this.name,
+        phoneNumber = this.phoneNumber,
+        verified = false, // Not available in GraphQL
+        type = "", // Not available in GraphQL
+        classification = "", // Not available in GraphQL
+        description = this.description.orEmpty(),
+        address = this.address.orEmpty(),
+        birthDate = this.birthDate?.toString().orEmpty(),
+        website = this.website.orEmpty(),
+        email = this.email.orEmpty(),
+        companyName = this.companyName.orEmpty(),
+        avatarUrl = this.avatarURL.orEmpty(),
+        position = this.position.orEmpty(),
+        companyAddress = this.companyAddress.orEmpty(),
+        companyWebsite = this.companyWebsite.orEmpty(),
+        requestStatus = "" // Not available in GraphQL
     )
 }

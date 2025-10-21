@@ -21,12 +21,14 @@ import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.SearchApi
 import com.f19.network.graphql.api.SearchGraphQLApi
+import com.f19.network.graphql.api.UserGraphQLApi
 import com.f19.remote.search.SearchRepository
 import javax.inject.Inject
 
 class SearchRepositoryImpl @Inject constructor(
     private val searchApi: SearchApi,
     private val searchGraphQLApi: SearchGraphQLApi,
+    private val userGraphQLApi: UserGraphQLApi,
 ) : SearchRepository {
     override suspend fun searchAll(keySearch: String, pageSize: Int): Resource<SearchAllDomainEntity> =
         searchGraphQLApi.searchAll(keySearch, pageSize).map { it.toDomainEntity() }
@@ -152,7 +154,7 @@ class SearchRepositoryImpl @Inject constructor(
 
     override suspend fun acceptContactRequest(requestId: String) = searchApi.acceptContactRequest(requestId)
 
-    override suspend fun getProfilesBasicInfo(phoneNumbers: List<String>) = searchApi.getProfilesBasicInfo(phoneNumbers)
+    override suspend fun getProfilesBasicInfo(phoneNumbers: List<String>) = userGraphQLApi.getBasicUserInfos(phoneNumbers)
 
     override suspend fun deleteAllSearchHistories() = searchGraphQLApi.deleteAllSearchHistories()
 }

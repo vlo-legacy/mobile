@@ -1,0 +1,25 @@
+# Query to get a user profile by user ID
+# Maps to the existing REST API: CallApi.getProfileByUserId()
+query GetProfileByUserId($userId: ID!) {
+  profileByUserId(userId: $userId) {
+    id
+    userId
+    phoneNumber
+    name
+    gender
+    description
+    address
+    birthDate
+    website
+    email
+    companyName
+    avatarURL
+    position
+    isPrivate
+    companyAddress
+    companyWebsite
+    status
+    createdAt
+    updatedAt
+  }
+}
