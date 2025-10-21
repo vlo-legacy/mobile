@@ -260,7 +260,6 @@ val unspecified_scheme = ColorFamily(
 @Composable
 fun TrueCallerAppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
     dynamicColor: Boolean = false,
     content: @Composable() () -> Unit
 ) {
@@ -274,7 +273,6 @@ fun TrueCallerAppTheme(
         else -> lightScheme
     }
 
-    // Add primary status bar color from chosen color scheme.
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {

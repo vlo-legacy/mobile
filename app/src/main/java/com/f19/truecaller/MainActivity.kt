@@ -150,6 +150,7 @@ import com.f19.contacts.ui.view.ContactsScreen
 import com.f19.delete_contact.ui.view.EditContactScreen
 import com.f19.designsystem.components.rememberState
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
+import com.f19.designsystem.theme.TrueCallerAppTheme
 import com.f19.diler_screen.ui.view.DialerScreen
 import com.f19.filtered_call_list.ui.view.FilteredCallListScreen
 import com.f19.general_setting.advanced_blocking.ui.view.AdvancedBlockingScreen
@@ -370,82 +371,84 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
-            CompositionLocalProvider(
-                LocalBottomNavigationVisibility provides rememberState { true },
-            ) {
-                Box(
-                    modifier = Modifier.fillMaxSize()
+            TrueCallerAppTheme {
+                CompositionLocalProvider(
+                    LocalBottomNavigationVisibility provides rememberState { true },
                 ) {
-                    Scaffold {
-                        NavHost(
-                            navController = navController,
-                            startDestination = startDestination,
-                            modifier = Modifier
-                                .padding(
-                                    start = it.calculateStartPadding(layoutDirection),
-                                    end = it.calculateEndPadding(layoutDirection),
-                                ),
-                            enterTransition = {
-                                fadeIn(animationSpec = tween(0))
-                            },
-                            exitTransition = {
-                                fadeOut(animationSpec = tween(0))
-                            },
-                            popExitTransition = {
-                                fadeOut(animationSpec = tween(0))
-                            },
-                            popEnterTransition = {
-                                fadeIn(animationSpec = tween(0))
-                            }
-                        ) {
-                            authGraph(navController)
-                            callGraph(navController)
-                            messageGraph(navController)
-                            profileGraph(navController)
+                    Box(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        Scaffold {
+                            NavHost(
+                                navController = navController,
+                                startDestination = startDestination,
+                                modifier = Modifier
+                                    .padding(
+                                        start = it.calculateStartPadding(layoutDirection),
+                                        end = it.calculateEndPadding(layoutDirection),
+                                    ),
+                                enterTransition = {
+                                    fadeIn(animationSpec = tween(0))
+                                },
+                                exitTransition = {
+                                    fadeOut(animationSpec = tween(0))
+                                },
+                                popExitTransition = {
+                                    fadeOut(animationSpec = tween(0))
+                                },
+                                popEnterTransition = {
+                                    fadeIn(animationSpec = tween(0))
+                                }
+                            ) {
+                                authGraph(navController)
+                                callGraph(navController)
+                                messageGraph(navController)
+                                profileGraph(navController)
 
-                            composable<TermsOfService> {
-                                TermsOfServiceScreen(navController::navigateUp)
-                            }
+                                composable<TermsOfService> {
+                                    TermsOfServiceScreen(navController::navigateUp)
+                                }
 
-                            composable<PrivacyPolicy> {
-                                PrivacyPolicyScreen(navController::navigateUp)
-                            }
-                            composable<PermissionLockScreen> {
-                                PermissionLockScreen(
-                                    permissions = mandatoryPermissions,
-                                    onPermissionsGranted = {
-                                        navController.navigate(CallGraph)
-                                    },
-                                    privacyPolicyUrl = "",
-                                    eulaUrl = "",
-                                )
-                            }
-                        }
-                    }
-                    if (LocalBottomNavigationVisibility.current.value) {
-                        BottomNavigationBar(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(start = 16.dp, end = 16.dp)
-                                .navigationBarsPadding()
-                                .clip(RoundedCornerShape(size = 100.dp))
-                                .background(Color(0xFFF5F5F5)),
-                            selectedIndex = currentTabIndex,
-                            items = bottomNavigationItems,
-                            onSelectionChange = { index ->
-                                if (currentTabIndex != index) {
-                                    navController.navigate(bottomNavigationItems[index].screen) {
-                                        popUpTo(navController.graph.startDestinationId)
-                                        launchSingleTop = true
-                                    }
+                                composable<PrivacyPolicy> {
+                                    PrivacyPolicyScreen(navController::navigateUp)
+                                }
+                                composable<PermissionLockScreen> {
+                                    PermissionLockScreen(
+                                        permissions = mandatoryPermissions,
+                                        onPermissionsGranted = {
+                                            navController.navigate(CallGraph)
+                                        },
+                                        privacyPolicyUrl = "",
+                                        eulaUrl = "",
+                                    )
                                 }
                             }
-                        )
+                        }
+                        if (LocalBottomNavigationVisibility.current.value) {
+                            BottomNavigationBar(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(start = 16.dp, end = 16.dp)
+                                    .navigationBarsPadding()
+                                    .clip(RoundedCornerShape(size = 100.dp))
+                                    .background(Color(0xFFF5F5F5)),
+                                selectedIndex = currentTabIndex,
+                                items = bottomNavigationItems,
+                                onSelectionChange = { index ->
+                                    if (currentTabIndex != index) {
+                                        navController.navigate(bottomNavigationItems[index].screen) {
+                                            popUpTo(navController.graph.startDestinationId)
+                                            launchSingleTop = true
+                                        }
+                                    }
+                                }
+                            )
+                        }
                     }
+                    SessionExpiredHandler(
+                        mainViewModel = viewModel
+                    )
                 }
-                SessionExpiredHandler(
-                    mainViewModel = viewModel
-                )
             }
         }
     }
@@ -1165,7 +1168,7 @@ class MainActivity : AppCompatActivity() {
                             contentAlignment = Alignment.Center
                         ) {
                             Row(
-                                modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
+                                modifier = Modifier.padding(vertical = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Crossfade(targetState = isSelected) { isSelected ->
