@@ -90,7 +90,7 @@ data class ReportPhoneLog(
 )
 
 @Serializable
-data object ContactRequestDetail
+data object BlockContactListScreen
 
 @Serializable
 data class AdvancedBlocking(
