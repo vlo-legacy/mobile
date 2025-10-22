@@ -383,17 +383,18 @@ fun PhoneScreen(
 
                 Seg.BLOCKED -> {
                     FloatingActionButton(
-                        onClick = { navigateToBlockScreen },
+                        onClick = navigateToBlockScreen,
                         shape = CircleShape,
                         containerColor = Color(0xff24A85D),
                         modifier = Modifier.size(51.dp),
                         elevation = FloatingActionButtonDefaults.elevation()
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_add),
-                            contentDescription = stringResource(com.f19.l10n.R.string.phoneScreen_contentDescription_addBlockedContact),
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_add2),
+                            contentDescription = stringResource(com.f19.l10n.R.string.phoneScreen_contentDescription_addFavoriteContact),
                             modifier = Modifier
-                                .size(width = 48.dp, height = 48.dp)
+                                .size(22.dp),
+                            tint = Color.White
                         )
                     }
                 }
@@ -408,11 +409,12 @@ fun PhoneScreen(
                         modifier = Modifier.size(51.dp),
                         elevation = FloatingActionButtonDefaults.elevation()
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_add),
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_add2),
                             contentDescription = stringResource(com.f19.l10n.R.string.phoneScreen_contentDescription_addFavoriteContact),
                             modifier = Modifier
-                                .size(width = 48.dp, height = 48.dp)
+                                .size(22.dp),
+                            tint = Color.White
                         )
                     }
                 }
@@ -726,14 +728,18 @@ fun PhoneScreen(
                         )
                     )
                 } else {
-                    LazyColumn(
-                    ) {
-                        items(state.blockContactsVlo, key = { it.primaryPhone!! }) { log ->
+                    LazyColumn {
+                        items(state.blockContactsVlo, key = { it.primaryPhone }) { log ->
                             BlockContactCard(
                                 blockedNumber = log,
                                 actionClick = {
-                                    showUnBlocDialog = true
-                                    viewModel.selectBlock(log)
+                                    navigateToViewProfile(
+                                        ViewProfileArgs(
+                                            log.primaryPhone,
+                                            contactId = "",
+                                            false
+                                        )
+                                    )
                                 }
                             )
                         }

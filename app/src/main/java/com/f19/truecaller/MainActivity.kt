@@ -94,6 +94,7 @@ import com.f19.auth.check_otp_screen.ui.view.OtpCheckScreen
 import com.f19.auth.check_phone.ui.view.CheckPhoneScreen
 import com.f19.auth.create_name_screen.ui.view.CreateNameScreen
 import com.f19.auth.otp_spam_screen.OtpSpamScreen
+import com.f19.block_phone_vlo.ui.view.BlockContactListScreen
 import com.f19.block_phone_vlo.ui.view.BlockPhoneVloScreen
 import com.f19.call.extensions.baseConfig
 import com.f19.call_log_all.ui.view.CallLogAllScreen
@@ -142,6 +143,7 @@ import com.f19.common.constants.TermsOfService
 import com.f19.common.constants.UserGuide
 import com.f19.common.constants.ViewProfile
 import com.f19.common.constants.ViewedMe
+import com.f19.common.constants.BlockContactListScreen
 import com.f19.common.snackbarhost.AppSnackbarMessage
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.common.utils.checkCallScreeningRole
@@ -566,7 +568,7 @@ class MainActivity : AppCompatActivity() {
                         navController.navigate(Search)
                     },
                     navigateToBlockPhone = {
-                        navController.navigate(BlockPhoneVlo)
+                        navController.navigate(BlockContactListScreen)
                     },
                     navigateToReportBank = {
                         navController.navigate(ListBlacklistBankAccountScreen)
@@ -721,6 +723,21 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
+            composable<BlockContactListScreen> {
+                BlockContactListScreen(
+                    onBackPress = navController::navigateUp,
+                    navigateToViewProfile = { viewProfileArgs ->
+                        navController.navigate(ViewProfile(
+                            viewProfileArgs.phoneNumber,
+                            viewProfileArgs.contactId,
+                            viewProfileArgs.fromDialog
+                        ))
+                    },
+                    navigateToAddBlockContact = {
+                        navController.navigate(BlockPhoneVlo)
+                    }
+                )
+            }
             composable<BlockPhoneVlo> {
                 BlockPhoneVloScreen(
                     onBackPressed = navController::navigateUp,

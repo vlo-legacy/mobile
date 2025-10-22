@@ -172,7 +172,7 @@ fun SearchPhoneDetailScreen(
                             {
                                 viewModel.callHandle(uiState.dataViewProfile?.phoneNumber.toString())
                             },
-                            type != null && type > 1
+                            Color(0xFFE23744)
                         )
                         ProfileActionButton(
                             R.drawable.ic_messages,
@@ -202,7 +202,7 @@ fun SearchPhoneDetailScreen(
                                     }
                                 )
                             },
-                            type != null && type > 1
+                            Color(0xFFE23744)
                         )
                         ProfileActionButton(
                             R.drawable.ic_flag,
@@ -226,7 +226,7 @@ fun SearchPhoneDetailScreen(
                                     }
                                 }
                             },
-                            type != null && type > 1
+                            Color(0xFFE23744)
                         )
 //                        ProfileActionButton(
 //                            if (uiState.isFavourite) R.drawable.ic_profile_block_tym else R.drawable.ic_profile_tym,
@@ -258,7 +258,7 @@ fun SearchPhoneDetailScreen(
 
                                 }
                             },
-                            type != null && type > 1
+                            Color(0xFFE23744)
                         )
                     }
 

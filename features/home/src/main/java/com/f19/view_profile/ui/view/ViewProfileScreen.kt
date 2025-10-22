@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.res.painterResource
@@ -305,10 +306,10 @@ fun ViewProfileScreen(
                 )
 
                 Column(modifier = Modifier.fillMaxSize()) {
-                    Spacer(modifier = Modifier.height(32.dp))
                     Row(
                         modifier = Modifier
-                            .fillMaxWidth(),
+                            .fillMaxWidth()
+                            .statusBarsPadding(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         IconButton(onClick = {
@@ -589,7 +590,7 @@ fun ViewProfileScreen(
                                             {
                                                 viewModel.callHandle(phoneNumber)
                                             },
-                                            type != null && type > 1
+                                            Color(0xFF333333)
                                         )
                                         ProfileActionButton(
                                             R.drawable.ic_profile_message,
@@ -618,7 +619,7 @@ fun ViewProfileScreen(
                                                     }
                                                 )
                                             },
-                                            type != null && type > 1
+                                            Color(0xFF333333)
                                         )
                                         // Chỉ hiển thị button nếu user chưa gỡ spam
                                         if (!state.hasRemovedSpam) {
@@ -643,7 +644,7 @@ fun ViewProfileScreen(
                                                         }
                                                     }
                                                 },
-                                                type != null && type > 1
+                                                if (state.userHaveReported) Color(0xFFFD840B) else Color(0xFFE23744)
                                             )
                                         }
                                         if (state.isInContacts) ProfileActionButton(
@@ -661,7 +662,7 @@ fun ViewProfileScreen(
 
                                                 }
                                             },
-                                            type != null && type > 1
+                                            Color.Unspecified
                                         )
                                         ProfileActionButton(
                                             R.drawable.ic_profile_block,
@@ -682,7 +683,7 @@ fun ViewProfileScreen(
 
                                                 }
                                             },
-                                            type != null && type > 1
+                                            Color(0xFFE23744)
                                         )
                                     }
                                     Spacer(Modifier.height(20.dp))

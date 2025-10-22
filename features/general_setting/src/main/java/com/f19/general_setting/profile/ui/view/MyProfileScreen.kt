@@ -25,10 +25,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -148,7 +150,7 @@ fun MyProfileScreen(
     }
     var currentEditingIndex by remember { mutableStateOf<Int?>(null) }
     var showDeleteAccountSheet by remember { mutableStateOf(false) }
-    // TextField Controllers (tương tự Flutter)
+
     var nameController by remember { mutableStateOf(TextFieldValue("")) }
     var addressController by remember { mutableStateOf(TextFieldValue("")) }
     var descriptionController by remember { mutableStateOf(TextFieldValue("")) }
@@ -157,7 +159,6 @@ fun MyProfileScreen(
     var companyAddressController by remember { mutableStateOf(TextFieldValue("")) }
     var companyWebsiteController by remember { mutableStateOf(TextFieldValue("")) }
 
-    // Khởi tạo controllers từ state hiện tại
     LaunchedEffect(state.userProfile) {
         nameController = TextFieldValue(state.userProfile?.name ?: "")
         addressController = TextFieldValue(state.userProfile?.address ?: "")
@@ -319,14 +320,12 @@ fun MyProfileScreen(
                     onDismiss = { scope.launch { sheetState.hide() } },
                     onSocialMediaSelected = { selectedItem ->
                         if (currentEditingIndex != null) {
-                            // Replace existing social media at currentEditingIndex
                             selectedSocialMediaList =
                                 selectedSocialMediaList.toMutableList().apply {
                                     set(currentEditingIndex!!, Pair(selectedItem, ""))
                                 }
                             currentEditingIndex = null
                         } else {
-                            // Add new social media to the list
                             selectedSocialMediaList =
                                 selectedSocialMediaList + Pair(selectedItem, "")
                         }
@@ -340,6 +339,7 @@ fun MyProfileScreen(
             }
         ) {
             Scaffold(
+                modifier = Modifier.imePadding(),
                 topBar = {
                     TopAppBar(
                         title = {
@@ -616,17 +616,12 @@ fun MyProfileScreen(
                             keyboardOptions = KeyboardOptions.Default,
                             enabled = false,
                             suffixIcon = {
-                                Box(
-                                    modifier = Modifier
-                                        .clickable { showDatePickerDialog = true }
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.calendar),
-                                        contentDescription = "Chọn ngày sinh",
-                                        tint = Color(0xFF595959),
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
+                                Icon(
+                                    painter = painterResource(id = R.drawable.calendar),
+                                    contentDescription = "Chọn ngày sinh",
+                                    tint = Color(0xFF595959),
+                                    modifier = Modifier.size(20.dp)
+                                )
                             },
                             onTap = {
                                 showDatePickerDialog = true
@@ -1116,7 +1111,11 @@ fun MyProfileScreen(
                             CustomIOSSwitch(
                                 checked = state.userProfile?.privateView ?: false,
                                 onCheckedChange = {
-                                    viewModel.onEvent(MyProfileEvent.UpdateAnonymous(!(state.userProfile?.privateView ?: false)))
+                                    viewModel.onEvent(
+                                        MyProfileEvent.UpdateAnonymous(
+                                            !(state.userProfile?.privateView ?: false)
+                                        )
+                                    )
                                 }
                             )
                         }
@@ -1246,7 +1245,6 @@ fun MyProfileScreen(
                         buttonIcon = R.drawable.ic_delete_user,
                         buttonColor = Color(0xFFE53935),
                         onConfirm = {
-                            // Call the actual delete account logic from ViewModel
                             viewModel.onEvent(MyProfileEvent.DeleteAccount)
                             showDeleteAccountSheet = false
                         },
@@ -1295,7 +1293,6 @@ fun SocialMediaSheetContent(
         modifier = Modifier
             .fillMaxWidth()
             .height(sheetHeight)
-            .verticalScroll(scrollState)
             .padding(horizontal = 20.dp)
     ) {
         Spacer(Modifier.height(24.dp))
@@ -1358,35 +1355,34 @@ fun SocialMediaSheetContent(
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(8.dp))
-        if (filteredItems.isEmpty()) {
-            Text(
-                text = stringResource(id = com.f19.l10n.R.string.mp_emty_search_social_network),
-                style = TextStyle(
-                    fontSize = 14.sp,
-                    fontFamily = fzPoppins,
-                    color = Color.Red
-                ),
-                modifier = Modifier.align(Alignment.CenterHorizontally)
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color.White)
-            ) {
-                Column {
-                    filteredItems.forEach { item ->
-                        SocialMediaOption(
-                            imageUrl = "${item.iconUrl}",
-                            socialMediaName = item.name,
-                            isSelected = false,
-                            onClick = {
-                                onSocialMediaSelected(item)
-                            },
-                            imageLoader = imageLoader
-                        )
-                    }
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ){
+            if (filteredItems.isEmpty()) {
+               item {
+                   Text(
+                       text = stringResource(id = com.f19.l10n.R.string.mp_emty_search_social_network),
+                       style = TextStyle(
+                           fontSize = 14.sp,
+                           fontFamily = fzPoppins,
+                           color = Color.Red
+                       ),
+                       modifier = Modifier.align(Alignment.CenterHorizontally)
+                   )
+               }
+            } else {
+                items(filteredItems.size){ index ->
+                    SocialMediaOption(
+                        imageUrl = "${filteredItems[index].iconUrl}",
+                        socialMediaName = filteredItems[index].name,
+                        isSelected = false,
+                        onClick = {
+                            onSocialMediaSelected(filteredItems[index])
+                        },
+                        imageLoader = imageLoader
+                    )
                 }
             }
         }
