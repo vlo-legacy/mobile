@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.f19.resource.R
 
 @Composable
-fun ProfileActionButton(icon: Int, label: String, onClick: () -> Unit,isSpam: Boolean) {
+fun ProfileActionButton(icon: Int, label: String, onClick: () -> Unit,color: Color) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -38,7 +38,7 @@ fun ProfileActionButton(icon: Int, label: String, onClick: () -> Unit,isSpam: Bo
             Icon(
                 painter = painterResource(id = icon),
                 contentDescription = null,
-                tint = if(isSpam)Color(0xffE23744) else{Color(0xff333333)}
+                tint = color
             )
         }
         Spacer(Modifier.height(4.dp))

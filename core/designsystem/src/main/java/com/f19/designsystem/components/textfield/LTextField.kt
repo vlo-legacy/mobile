@@ -57,7 +57,7 @@ fun LTextField(
     enabled: Boolean = true,
     prefixIcon: (@Composable () -> Unit)? = null,
     suffixIcon: (@Composable () -> Unit)? = null,
-    onTap: (() -> Unit)? = null,
+    onTap: (() -> Unit) = {},
     maxLines: Int = 1
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -76,19 +76,12 @@ fun LTextField(
                 color = if (isFocused && enabled) Color(0xFF24A85D) else Color(0x0D000000),
                 shape = RoundedCornerShape(24.dp)
             )
-            .combinedClickable(
-                enabled = enabled, // Disable clicks when not enabled
+            .clickable(
                 onClick = {
-                    if (enabled) {
-                        onTap?.invoke()
-                        focusRequester.requestFocus()
-                        Log.d("LTextField", "Tapped on text field, value: $value")
-                    }
-                },
-                onLongClick = null,
-                indication = null,
-                interactionSource = remember { MutableInteractionSource() }
-            )
+                onTap()
+                focusRequester.requestFocus()
+                Log.d("LTextField", "Tapped on text field, value: $value")
+            },)
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -120,8 +113,8 @@ fun LTextField(
                     fontWeight = FontWeight(400),
                 ),
                 keyboardOptions = keyboardOptions,
-                readOnly = !enabled, // Prevent editing when disabled
-                enabled = enabled, // Disable input interactions
+                readOnly = !enabled,
+                enabled = enabled,
                 singleLine = maxLines == 1,
                 maxLines = maxLines,
                 decorationBox = { innerTextField ->
