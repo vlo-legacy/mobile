@@ -1,0 +1,41 @@
+# Query to get list of blocked contacts
+# Maps to REST API: ContactVloApi.getBlockedContacts()
+query GetBlockedContacts($page: Int, $limit: Int) {
+  blockedContacts(page: $page, limit: $limit) {
+    data {
+      id
+      userId
+      contactId
+      primaryPhone
+      firstName
+      lastName
+      middleName
+      namePrefix
+      nameSuffix
+      nickname
+      company
+      department
+      title
+      birthday
+      nonGregorianBirthday
+      photo
+      phoneticFirstName
+      phoneticMiddleName
+      phoneticLastName
+      website
+      notes
+      fileAs
+      isOrganization
+      blocked
+      favorite
+      favoriteRating
+      createdAt
+      updatedAt
+      deletedAt
+    }
+    page
+    limit
+    total
+    totalPages
+  }
+}

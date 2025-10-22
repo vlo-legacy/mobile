@@ -2,7 +2,6 @@ package com.f19.remote.search.impl
 
 import com.f19.model.common.Resource
 import com.f19.model.common.map
-import com.f19.model.request.CancelContactRequestRequest
 import com.f19.model.request.CreateSearchHistoryRequest
 import com.f19.model.request.SearchBankAccountRequest
 import com.f19.model.request.SearchBusinessTaxRequest
@@ -10,25 +9,24 @@ import com.f19.model.request.SearchHistoryRequest
 import com.f19.model.request.SearchHotlineRequest
 import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
-import com.f19.model.request.SendContactRequestRequest
-import com.f19.model.response.BusinessTaxInfoDomainEntity
-import com.f19.model.response.PersonalTaxInfoDomainEntity
 import com.f19.model.response.SearchAllDomainEntity
 import com.f19.model.response.SearchBankAccountDomainEntity
+import com.f19.model.response.SearchBusinessTaxDomainEntity
 import com.f19.model.response.SearchHistoryResponse
 import com.f19.model.response.SearchHotlineDomainEntity
+import com.f19.model.response.SearchPersonalTaxDomainEntity
 import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.model.response.toDomainEntity
-import com.f19.network.api.SearchApi
+import com.f19.network.graphql.api.InfoGraphQLApi
 import com.f19.network.graphql.api.SearchGraphQLApi
 import com.f19.network.graphql.api.UserGraphQLApi
 import com.f19.remote.search.SearchRepository
 import javax.inject.Inject
 
 class SearchRepositoryImpl @Inject constructor(
-    private val searchApi: SearchApi,
     private val searchGraphQLApi: SearchGraphQLApi,
     private val userGraphQLApi: UserGraphQLApi,
+    private val infoGraphQLApi: InfoGraphQLApi,
 ) : SearchRepository {
     override suspend fun searchAll(keySearch: String, pageSize: Int): Resource<SearchAllDomainEntity> =
         searchGraphQLApi.searchAll(keySearch, pageSize).map { it.toDomainEntity() }
@@ -115,16 +113,32 @@ class SearchRepositoryImpl @Inject constructor(
     }
 
     override suspend fun searchPersonalTax(request: SearchPersonalTaxRequest) =
-        searchApi.searchPersonalTax(request.toQueryMap()).map { it.toDomainEntity() }
+        infoGraphQLApi.getPersonalTaxInfo(request.keySearch).map { taxInfo ->
+            SearchPersonalTaxDomainEntity(
+                content = listOf(taxInfo),
+                total = 1,
+                page = request.page,
+                size = 1,
+                totalPages = 1
+            )
+        }
 
     override suspend fun searchBusinessTax(request: SearchBusinessTaxRequest) =
-        searchApi.searchBusinessTax(request.toQueryMap()).map { it.toDomainEntity() }
+        infoGraphQLApi.getBusinessTaxInfo(request.keySearch).map { taxInfo ->
+            SearchBusinessTaxDomainEntity(
+                content = listOf(taxInfo),
+                total = 1,
+                page = request.page,
+                size = 1,
+                totalPages = 1
+            )
+        }
 
     override suspend fun getPersonalTaxById(id: String) =
-        searchApi.getPersonalTaxById(id).map { it.data?.toDomainEntity() ?: PersonalTaxInfoDomainEntity() }
+        infoGraphQLApi.getPersonalTaxInfo(id)
 
     override suspend fun getBusinessTaxById(id: String) =
-        searchApi.getBusinessTaxById(id).map { it.data?.toDomainEntity() ?: BusinessTaxInfoDomainEntity() }
+        infoGraphQLApi.getBusinessTaxInfo(id)
 
     override suspend fun searchHotlines(request: SearchHotlineRequest): Resource<SearchHotlineDomainEntity> {
         return searchGraphQLApi.searchHotlines(
@@ -139,20 +153,24 @@ class SearchRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getContactRequest(page: Int, size: Int) =
-        searchApi.getContactRequest(page, size).map { it.toDomainEntity() }
+        infoGraphQLApi.getContactRequests(page, size)
 
     override suspend fun getContactHistoryRequest(
         page: Int,
         size: Int,
-    ) = searchApi.getContactHistoryRequest(page, size).map { it.toDomainEntity() }
+    ) = infoGraphQLApi.getContactRequestHistories(page, size)
 
-    override suspend fun sendContactRequest(targetId: String) = searchApi.sendContactRequest(SendContactRequestRequest(targetId = targetId))
+    override suspend fun sendContactRequest(targetId: String) =
+        infoGraphQLApi.sendContactRequest(targetId)
 
-    override suspend fun cancelContactRequest(targetId: String) = searchApi.cancelContactRequest(CancelContactRequestRequest(targetId = targetId))
+    override suspend fun cancelContactRequest(targetId: String) =
+        infoGraphQLApi.cancelContactRequest(targetId)
 
-    override suspend fun rejectContactRequest(requestId: String) = searchApi.rejectContactRequest(requestId)
+    override suspend fun rejectContactRequest(requestId: String) =
+        infoGraphQLApi.rejectContactRequest(requestId)
 
-    override suspend fun acceptContactRequest(requestId: String) = searchApi.acceptContactRequest(requestId)
+    override suspend fun acceptContactRequest(requestId: String) =
+        infoGraphQLApi.acceptContactRequest(requestId)
 
     override suspend fun getProfilesBasicInfo(phoneNumbers: List<String>) = userGraphQLApi.getBasicUserInfos(phoneNumbers)
 

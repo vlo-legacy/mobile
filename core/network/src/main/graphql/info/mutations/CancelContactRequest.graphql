@@ -1,0 +1,5 @@
+# Mutation to cancel a contact request
+# Maps to REST API: SearchApi.cancelContactRequest()
+mutation CancelContactRequest($input: CancelContactRequestInput!) {
+  cancelContactRequest(input: $input)
+}

@@ -1,0 +1,41 @@
+# Query to get list of favorite contacts
+# Maps to REST API: ContactVloApi.getFavoriteContacts()
+query GetFavoriteContacts($page: Int, $limit: Int) {
+  favoriteContacts(page: $page, limit: $limit) {
+    data {
+      id
+      userId
+      contactId
+      primaryPhone
+      firstName
+      lastName
+      middleName
+      namePrefix
+      nameSuffix
+      nickname
+      company
+      department
+      title
+      birthday
+      nonGregorianBirthday
+      photo
+      phoneticFirstName
+      phoneticMiddleName
+      phoneticLastName
+      website
+      notes
+      fileAs
+      isOrganization
+      blocked
+      favorite
+      favoriteRating
+      createdAt
+      updatedAt
+      deletedAt
+    }
+    page
+    limit
+    total
+    totalPages
+  }
+}

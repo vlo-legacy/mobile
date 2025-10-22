@@ -1,0 +1,5 @@
+# Mutation to unblock a contact
+# Maps to REST API: ContactVloApi.removeBlockedContact()
+mutation UnblockContact($id: String!) {
+  unblockContact(id: $id)
+}

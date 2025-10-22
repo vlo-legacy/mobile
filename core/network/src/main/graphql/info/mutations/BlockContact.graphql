@@ -1,0 +1,5 @@
+# Mutation to block a contact
+# Maps to REST API: ContactVloApi.createBlockedContact()
+mutation BlockContact($id: String!) {
+  blockContact(id: $id)
+}

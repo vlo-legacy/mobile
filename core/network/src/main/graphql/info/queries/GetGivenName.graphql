@@ -1,0 +1,5 @@
+# Query to get given name for a phone number
+# Maps to REST API: CallApi.getGivenName()
+query GetGivenName($phone: String!) {
+  givenName(phone: $phone)
+}

@@ -1,0 +1,5 @@
+# Mutation to remove a contact from favorites
+# Maps to REST API: ContactVloApi.removeFavoriteContact()
+mutation RemoveFromFavorites($id: String!) {
+  removeFromFavorites(id: $id)
+}

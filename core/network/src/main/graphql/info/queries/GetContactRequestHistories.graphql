@@ -1,0 +1,20 @@
+# Query to get contact request histories
+# Maps to REST API: SearchApi.getContactHistoryRequest()
+query GetContactRequestHistories($page: Int, $limit: Int) {
+  contactRequestHistories(page: $page, limit: $limit) {
+    data {
+      id
+      requesterId
+      requesterName
+      requesterPhone
+      targetId
+      status
+      createdAt
+      updatedAt
+    }
+    page
+    limit
+    total
+    totalPages
+  }
+}

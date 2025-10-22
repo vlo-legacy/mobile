@@ -36,6 +36,9 @@ import javax.inject.Singleton
  *
  * Replaces REST API calls from SearchApi.kt with GraphQL equivalents.
  *
+ * **NOTE:** Backend has merged search service into info service.
+ * This API now points to /info/graphql endpoint but uses search schema definitions.
+ *
  * @property apolloClient Apollo GraphQL client instance
  */
 @Singleton
@@ -44,7 +47,7 @@ class SearchGraphQLApi @Inject constructor(
 ) {
     private val apolloClient: ApolloClient = apolloClient
         .newBuilder()
-        .serverUrl("${NetworkBuildConfig.BASE_URL}/search/graphql")
+        .serverUrl("${NetworkBuildConfig.BASE_URL}/info/graphql") // Backend merged search into info service
         .build()
 
     /**

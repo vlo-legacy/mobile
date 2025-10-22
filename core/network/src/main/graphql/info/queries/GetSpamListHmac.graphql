@@ -1,0 +1,13 @@
+# Query to get encrypted spam list with HMAC
+# Maps to REST API: CallApi.getSpamList()
+query GetSpamListHmac {
+  spamListHmac {
+    userId
+    version
+    totalCount
+    data {
+      keyId
+      data
+    }
+  }
+}

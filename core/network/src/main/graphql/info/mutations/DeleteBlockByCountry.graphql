@@ -1,0 +1,5 @@
+# Mutation to unblock a country
+# Maps to REST API: CallApi.deleteBlockCountries()
+mutation DeleteBlockByCountry($countryCode: String!) {
+  deleteBlockByCountry(countryCode: $countryCode)
+}

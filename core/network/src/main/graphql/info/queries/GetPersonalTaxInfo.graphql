@@ -1,0 +1,15 @@
+# Query to get personal tax information by tax code
+# Maps to REST API: SearchApi.searchPersonalTax() and getPersonalTaxById()
+query GetPersonalTaxInfo($taxCode: String!) {
+  personalTaxInfo(taxCode: $taxCode) {
+    id
+    fullName
+    taxCode
+    phone
+    email
+    address
+    status
+    createdAt
+    updatedAt
+  }
+}

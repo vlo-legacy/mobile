@@ -1,0 +1,5 @@
+# Mutation to set a given name for a phone number
+# Maps to REST API: ContactVloApi.setGivenName()
+mutation SetGivenName($input: SetGivenNameInput!) {
+  setGivenName(input: $input)
+}

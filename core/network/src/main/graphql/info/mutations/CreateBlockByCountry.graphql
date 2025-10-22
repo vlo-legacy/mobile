@@ -1,0 +1,12 @@
+# Mutation to block a country
+# Maps to REST API: CallApi.blockCountries()
+mutation CreateBlockByCountry($input: BlockByCountryInput!) {
+  createBlockByCountry(input: $input) {
+    id
+    userId
+    countryCode
+    countryName
+    createdAt
+    updatedAt
+  }
+}

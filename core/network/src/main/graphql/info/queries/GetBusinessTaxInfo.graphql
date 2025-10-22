@@ -1,0 +1,15 @@
+# Query to get business tax information by tax code
+# Maps to REST API: SearchApi.searchBusinessTax() and getBusinessTaxById()
+query GetBusinessTaxInfo($taxCode: String!) {
+  businessTaxInfo(taxCode: $taxCode) {
+    id
+    companyName
+    taxCode
+    phone
+    email
+    address
+    status
+    createdAt
+    updatedAt
+  }
+}
