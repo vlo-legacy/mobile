@@ -1,9 +1,12 @@
 mutation CreateSearchHistory($input: CreateSearchHistoryInput!) {
   createSearchHistory(input: $input) {
     id
-    userId
+    entityId
     entityType
-    searchEntryId
+    name
+    number
+    avatar
+    metadata
     createdAt
   }
 }

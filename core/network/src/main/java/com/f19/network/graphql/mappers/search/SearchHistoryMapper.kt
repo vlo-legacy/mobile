@@ -3,21 +3,23 @@ package com.f19.network.graphql.mappers.search
 import com.f19.model.response.ViewerDataDomainEntity
 import com.f19.model.response.ViewerDomainEntity
 import com.f19.model.response.ViewerItemDomainEntity
-import com.f19.network.search.graphql.GetMySearchersQuery
+import com.f19.network.info.graphql.MySearchersQuery
 
 /**
- * Maps GetMySearchersQuery response to ViewerDomainEntity
+ * Maps MySearchersQuery response to ViewerDomainEntity
  */
-internal fun GetMySearchersQuery.Data.toDomainEntity(): ViewerDomainEntity {
-    val viewers = this.mySearchers.data.map { userSearch ->
-        ViewerItemDomainEntity(
-            userId = userSearch.searcherUserId,
-            phone = "",
-            name = "",
-            avatarUrl = "",
-            timestamp = userSearch.createdAt
-        )
-    }
+internal fun MySearchersQuery.Data.toDomainEntity(): ViewerDomainEntity {
+    val viewers = this.mySearchers?.data?.mapNotNull { userSearch ->
+        userSearch?.let {
+            ViewerItemDomainEntity(
+                userId = it.searcherUserId ?: "",
+                phone = "",
+                name = "",
+                avatarUrl = "",
+                timestamp = it.createdAt?.toString() ?: ""
+            )
+        }
+    }.orEmpty()
 
     return ViewerDomainEntity(
         code = 200,
@@ -25,10 +27,10 @@ internal fun GetMySearchersQuery.Data.toDomainEntity(): ViewerDomainEntity {
         success = true,
         data = ViewerDataDomainEntity(
             content = viewers,
-            total = this.mySearchers.total,
-            page = this.mySearchers.page,
-            size = this.mySearchers.size,
-            totalPages = this.mySearchers.totalPages
+            total = this.mySearchers?.total ?: 0,
+            page = this.mySearchers?.page ?: 0,
+            size = this.mySearchers?.size ?: 0,
+            totalPages = this.mySearchers?.totalPages ?: 0
         )
     )
 }

@@ -5,7 +5,7 @@ package com.f19.model.request
  */
 data class SearchHistoryRequest(
     val entityType: String = "profile",
-    val page: Int = 1,
+    val page: Int = 0,
     val pageSize: Int = 10
 ) {
     fun toQueryMap(): Map<String, String> = buildMap {

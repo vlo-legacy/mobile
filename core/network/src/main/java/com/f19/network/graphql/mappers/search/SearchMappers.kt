@@ -2,46 +2,51 @@ package com.f19.network.graphql.mappers.search
 
 import com.f19.model.response.BankAccountInfo
 import com.f19.model.response.BusinessTaxInfo
+import com.f19.model.response.BusinessTaxInfoDomainEntity
 import com.f19.model.response.HotlineInfo
+import com.f19.model.response.PersonalTaxInfoDomainEntity
 import com.f19.model.response.PersonalTaxInfoRemoteDto
 import com.f19.model.response.PhoneNumberInfo
 import com.f19.model.response.SearchAllResponse
 import com.f19.model.response.SearchBankAccountDomainEntity
+import com.f19.model.response.SearchBusinessTaxDomainEntity
 import com.f19.model.response.SearchHistoryData
 import com.f19.model.response.SearchHistoryItem
 import com.f19.model.response.SearchHistoryResponse
 import com.f19.model.response.SearchHotlineDomainEntity
+import com.f19.model.response.SearchPersonalTaxDomainEntity
 import com.f19.model.response.SearchPhoneNumberDomainEntity
-import com.f19.network.search.graphql.CreateSearchHistoryMutation
-import com.f19.network.search.graphql.GetMySearchHistoriesQuery
-import com.f19.network.search.graphql.SearchAllQuery
-import com.f19.network.search.graphql.SearchBankAccountsQuery
-import com.f19.network.search.graphql.SearchHotlinesQuery
-import com.f19.network.search.graphql.SearchPhoneNumbersQuery
+import com.f19.network.info.graphql.MySearchHistoriesQuery
+import com.f19.network.info.graphql.SearchAllQuery
 
 /**
  * Mappers for search GraphQL operations
  *
  * Maps search GraphQL query responses to domain entities
+ *
+ * **Backend Update:** All search operations now use searchAll query with type parameter.
+ * Individual search queries (searchPhoneNumbers, searchBankAccounts, searchHotlines) are deprecated.
  */
 
 /**
- * Maps SearchPhoneNumbers response to SearchPhoneNumberDomainEntity
+ * Maps SearchAll response (with type="phone") to SearchPhoneNumberDomainEntity
+ *
+ * Extracts phone results from searchAll query when filtered by type="phone"
  */
-fun SearchPhoneNumbersQuery.Data.toDomainEntity(): SearchPhoneNumberDomainEntity {
+fun SearchAllQuery.Data.toPhoneNumberDomainEntity(): SearchPhoneNumberDomainEntity {
     return SearchPhoneNumberDomainEntity(
-        content = this.searchPhoneNumbers.data.map { it.toDomainEntity() },
-        total = this.searchPhoneNumbers.total,
-        page = this.searchPhoneNumbers.page,
-        size = this.searchPhoneNumbers.size,
-        totalPages = this.searchPhoneNumbers.totalPages
+        content = this.searchAll?.phones?.mapNotNull { it?.toPhoneNumberInfoDomainEntity() }.orEmpty(),
+        total = this.searchAll?.phones?.size ?: 0,
+        page = 0, // SearchAll doesn't return pagination info for filtered types
+        size = this.searchAll?.phones?.size ?: 0,
+        totalPages = 1
     )
 }
 
 /**
- * Maps PhoneSearchItem to PhoneNumberInfoDomainEntity
+ * Maps SearchAll Phone to PhoneNumberInfoDomainEntity
  */
-fun SearchPhoneNumbersQuery.Data1.toDomainEntity(): SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity {
+private fun SearchAllQuery.Phone.toPhoneNumberInfoDomainEntity(): SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity {
     return SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity(
         classification = this.classification.orEmpty(),
         avatar = this.avatar.orEmpty(),
@@ -52,30 +57,32 @@ fun SearchPhoneNumbersQuery.Data1.toDomainEntity(): SearchPhoneNumberDomainEntit
         phone_type = this.phoneType.orEmpty(),
         profile_id = this.identificationId.orEmpty(),
         spam_type = this.type.orEmpty(),
-        type = this.spamScore ?: 0,
+        type = 0,
         updated_at = 0L, // Not available in GraphQL
         user_id = this.userId.orEmpty(),
-        spam_score = this.spamScore?.toDouble() ?: 0.0
+        spam_score = this.spamScore ?: 0.0
     )
 }
 
 /**
- * Maps SearchBankAccounts response to SearchBankAccountDomainEntity
+ * Maps SearchAll response (with type="bank") to SearchBankAccountDomainEntity
+ *
+ * Extracts bank account results from searchAll query when filtered by type="bank"
  */
-fun SearchBankAccountsQuery.Data.toDomainEntity(): SearchBankAccountDomainEntity {
+fun SearchAllQuery.Data.toBankAccountDomainEntity(): SearchBankAccountDomainEntity {
     return SearchBankAccountDomainEntity(
-        content = this.searchBankAccounts.data.map { it.toDomainEntity() },
-        total = this.searchBankAccounts.total,
-        page = this.searchBankAccounts.page,
-        size = this.searchBankAccounts.size,
-        totalPages = this.searchBankAccounts.totalPages
+        content = this.searchAll?.accounts?.mapNotNull { it?.toBankAccountInfoDomainEntity() }.orEmpty(),
+        total = this.searchAll?.accounts?.size ?: 0,
+        page = 0, // SearchAll doesn't return pagination info for filtered types
+        size = this.searchAll?.accounts?.size ?: 0,
+        totalPages = 1
     )
 }
 
 /**
- * Maps BankAccountSearchItem to BankAccountInfoDomainEntity
+ * Maps SearchAll Account to BankAccountInfoDomainEntity
  */
-fun SearchBankAccountsQuery.Data1.toDomainEntity(): SearchBankAccountDomainEntity.BankAccountInfoDomainEntity {
+private fun SearchAllQuery.Account.toBankAccountInfoDomainEntity(): SearchBankAccountDomainEntity.BankAccountInfoDomainEntity {
     return SearchBankAccountDomainEntity.BankAccountInfoDomainEntity(
         bank_account_id = "", // Not available in GraphQL
         bank_code = "", // Not available in GraphQL
@@ -89,22 +96,24 @@ fun SearchBankAccountsQuery.Data1.toDomainEntity(): SearchBankAccountDomainEntit
 }
 
 /**
- * Maps SearchHotlines response to SearchHotlineDomainEntity
+ * Maps SearchAll response (with type="hotline") to SearchHotlineDomainEntity
+ *
+ * Extracts hotline results from searchAll query when filtered by type="hotline"
  */
-fun SearchHotlinesQuery.Data.toDomainEntity(): SearchHotlineDomainEntity {
+fun SearchAllQuery.Data.toHotlineDomainEntity(): SearchHotlineDomainEntity {
     return SearchHotlineDomainEntity(
-        content = this.searchHotlines.data.map { it.toDomainEntity() },
-        total = this.searchHotlines.total,
-        page = this.searchHotlines.page,
-        size = this.searchHotlines.size,
-        totalPages = this.searchHotlines.totalPages
+        content = this.searchAll?.hotlines?.mapNotNull { it?.toHotlineInfoDomainEntity() }.orEmpty(),
+        total = this.searchAll?.hotlines?.size ?: 0,
+        page = 0, // SearchAll doesn't return pagination info for filtered types
+        size = this.searchAll?.hotlines?.size ?: 0,
+        totalPages = 1
     )
 }
 
 /**
- * Maps HotlineSearchItem to HotlineInfoDomainEntity
+ * Maps SearchAll Hotline to HotlineInfoDomainEntity
  */
-fun SearchHotlinesQuery.Data1.toDomainEntity(): SearchHotlineDomainEntity.HotlineInfoDomainEntity {
+private fun SearchAllQuery.Hotline.toHotlineInfoDomainEntity(): SearchHotlineDomainEntity.HotlineInfoDomainEntity {
     return SearchHotlineDomainEntity.HotlineInfoDomainEntity(
         classification = this.category.orEmpty(),
         name = this.name,
@@ -118,18 +127,99 @@ fun SearchHotlinesQuery.Data1.toDomainEntity(): SearchHotlineDomainEntity.Hotlin
 }
 
 /**
+ * Maps SearchAll response (with type="tax") to SearchPersonalTaxDomainEntity
+ *
+ * Extracts personal tax results from searchAll query when filtered by type="tax"
+ */
+fun SearchAllQuery.Data.toPersonalTaxDomainEntity(): SearchPersonalTaxDomainEntity {
+    val personalTaxList = this.searchAll?.taxs?.firstOrNull()?.person?.mapNotNull {
+        it?.toPersonalTaxInfoDomainEntity()
+    }.orEmpty()
+
+    return SearchPersonalTaxDomainEntity(
+        content = personalTaxList,
+        total = personalTaxList.size,
+        page = 0, // SearchAll doesn't return pagination info for filtered types
+        size = personalTaxList.size,
+        totalPages = 1
+    )
+}
+
+/**
+ * Maps SearchAll Person to PersonalTaxInfoDomainEntity
+ */
+private fun SearchAllQuery.Person.toPersonalTaxInfoDomainEntity(): PersonalTaxInfoDomainEntity {
+    return PersonalTaxInfoDomainEntity(
+        registeredAddress = this.address.orEmpty(),
+        contactEmail = "",
+        contactPhone = this.phone.orEmpty(),
+        taxOffice = "",
+        status = "",
+        createdAt = "",
+        updatedAt = "",
+        id = this.id,
+        fullName = this.name.orEmpty(),
+        taxNumber = this.taxCode.orEmpty(),
+        identityNumber = "",
+        birthDate = "",
+        gender = 0,
+        address = this.address.orEmpty()
+    )
+}
+
+/**
+ * Maps SearchAll response (with type="tax") to SearchBusinessTaxDomainEntity
+ *
+ * Extracts business tax results from searchAll query when filtered by type="tax"
+ */
+fun SearchAllQuery.Data.toBusinessTaxDomainEntity(): SearchBusinessTaxDomainEntity {
+    val businessTaxList = this.searchAll?.taxs?.firstOrNull()?.business?.mapNotNull {
+        it?.toBusinessTaxInfoDomainEntity()
+    }.orEmpty()
+
+    return SearchBusinessTaxDomainEntity(
+        content = businessTaxList,
+        total = businessTaxList.size,
+        page = 0, // SearchAll doesn't return pagination info for filtered types
+        size = businessTaxList.size,
+        totalPages = 1
+    )
+}
+
+/**
+ * Maps SearchAll Business to BusinessTaxInfoDomainEntity
+ */
+private fun SearchAllQuery.Business.toBusinessTaxInfoDomainEntity(): BusinessTaxInfoDomainEntity {
+    return BusinessTaxInfoDomainEntity(
+        registeredAddress = this.address.orEmpty(),
+        contactEmail = "",
+        contactPhone = this.phone.orEmpty(),
+        taxOffice = "",
+        status = "",
+        createdAt = "",
+        updatedAt = "",
+        id = this.id,
+        businessName = this.name.orEmpty(),
+        taxNumber = this.taxCode.orEmpty(),
+        businessType = this.businessType.orEmpty(),
+        legalRepresentative = "",
+        establishmentDate = ""
+    )
+}
+
+/**
  * Maps SearchAll response to SearchAllResponse
  */
 fun SearchAllQuery.Data.toResponse(): SearchAllResponse {
     return SearchAllResponse(
         data = SearchAllResponse.SearchAllData(
-            accounts = this.searchAll.accounts?.map { it.toBankAccountInfo() },
-            hotlines = this.searchAll.hotlines?.map { it.toHotlineInfo() },
-            phones = this.searchAll.phones?.map { it.toPhoneNumberInfo() },
-            taxs = this.searchAll.tax?.let {
+            accounts = this.searchAll?.accounts?.mapNotNull { it?.toBankAccountInfo() },
+            hotlines = this.searchAll?.hotlines?.mapNotNull { it?.toHotlineInfo() },
+            phones = this.searchAll?.phones?.mapNotNull { it?.toPhoneNumberInfo() },
+            taxs = this.searchAll?.taxs?.firstOrNull()?.let { tax ->
                 SearchAllResponse.TaxData(
-                    business = it.business.map { business -> business.toBusinessTaxInfo() },
-                    person = it.person.map { person -> person.toPersonTaxInfo() }
+                    business = tax.business?.mapNotNull { it?.toBusinessTaxInfo() }.orEmpty(),
+                    person = tax.person?.mapNotNull { it?.toPersonTaxInfo() }.orEmpty()
                 )
             }
         )
@@ -218,16 +308,16 @@ private fun SearchAllQuery.Business.toBusinessTaxInfo(): BusinessTaxInfo {
 }
 
 /**
- * Maps GetMySearchHistories response to SearchHistoryResponse
+ * Maps MySearchHistories response to SearchHistoryResponse
  */
-fun GetMySearchHistoriesQuery.Data.toSearchHistoryResponse(): SearchHistoryResponse {
+fun MySearchHistoriesQuery.Data.toSearchHistoryResponse(): SearchHistoryResponse {
     return SearchHistoryResponse(
         data = SearchHistoryData(
-            content = this.mySearchHistories.data.map { it.toSearchHistoryItem() },
-            total = this.mySearchHistories.total,
-            page = this.mySearchHistories.page,
-            size = this.mySearchHistories.size,
-            totalPages = this.mySearchHistories.totalPages
+            content = this.mySearchHistories?.data?.mapNotNull { it?.toSearchHistoryItem() }.orEmpty(),
+            total = this.mySearchHistories?.total ?: 0,
+            page = this.mySearchHistories?.page ?: 0,
+            size = this.mySearchHistories?.size ?: 0,
+            totalPages = this.mySearchHistories?.totalPages ?: 0
         ),
         code = 200,
         message = "Success",
@@ -236,12 +326,11 @@ fun GetMySearchHistoriesQuery.Data.toSearchHistoryResponse(): SearchHistoryRespo
 }
 
 /**
- * Maps SearchHistoryWithEntry to SearchHistoryItem
- * Flattens the searchEntry fields into the parent SearchHistoryItem
+ * Maps SearchHistory to SearchHistoryItem
  */
-fun GetMySearchHistoriesQuery.Data1.toSearchHistoryItem(): SearchHistoryItem {
+fun MySearchHistoriesQuery.Data1.toSearchHistoryItem(): SearchHistoryItem {
     // Parse metadata JSON string to Map
-    val metadataMap = this.searchEntry.metadata?.let { jsonString ->
+    val metadataMap = this.metadata?.let { jsonString ->
         try {
             @Suppress("UNCHECKED_CAST")
             com.google.gson.Gson().fromJson(jsonString, Map::class.java) as? Map<String, Any>
@@ -251,14 +340,14 @@ fun GetMySearchHistoriesQuery.Data1.toSearchHistoryItem(): SearchHistoryItem {
     }
 
     return SearchHistoryItem(
-        id = this.id,
-        userId = this.userId,
-        entityType = this.entityType,
-        createdAt = this.createdAt,
-        entityId = this.searchEntry.entityId,
-        name = this.searchEntry.name,
-        number = this.searchEntry.number,
-        avatar = this.searchEntry.avatar,
+        id = this.id ?: "",
+        userId = "", // Not available in the flat structure
+        entityType = this.entityType ?: "",
+        createdAt = this.createdAt?.toString() ?: "",
+        entityId = this.entityId,
+        name = this.name ?: "",
+        number = this.number ?: "",
+        avatar = this.avatar,
         metadata = metadataMap
     )
 }

@@ -188,7 +188,7 @@ fun GetContactRequestsQuery.Data1.toContactRequestItemDomainEntity(): GetContact
         requesterPhone = this.requesterPhone.orEmpty(),
         status = this.status.orEmpty(),
         requesterImg = "", // Not available in GraphQL
-        updatedAt = this.updatedAt.orEmpty()
+        updatedAt = this.updatedAt?.toString().orEmpty()
     )
 }
 
@@ -220,7 +220,7 @@ fun GetContactRequestHistoriesQuery.Data1.toContactHistoryRequestItemDomainEntit
         targetName = "", // Not available in GraphQL
         targetPhone = "", // Not available in GraphQL
         targetImg = "", // Not available in GraphQL
-        updatedAt = this.updatedAt.orEmpty(),
+        updatedAt = this.updatedAt?.toString().orEmpty(),
         status = this.status.orEmpty(),
         direction = "" // Not available in GraphQL
     )
@@ -259,8 +259,8 @@ fun GetBlockedCountriesQuery.Data1.toBlockedCountryItemDomainEntity(): BlockedCo
         countryCode = this.countryCode ?: "",
         phoneCode = "", // Not available in GraphQL
         countryName = this.countryName ?: "",
-        createdAt = this.createdAt ?: "",
-        updatedAt = this.updatedAt ?: ""
+        createdAt = this.createdAt?.toString() ?: "",
+        updatedAt = this.updatedAt?.toString() ?: ""
     )
 }
 
@@ -275,8 +275,8 @@ fun CreateBlockByCountryMutation.Data.toDomainEntity(): BlockedCountryItemDomain
         countryCode = blockByCountry?.countryCode ?: "",
         phoneCode = "", // Not available in GraphQL
         countryName = blockByCountry?.countryName ?: "",
-        createdAt = blockByCountry?.createdAt ?: "",
-        updatedAt = blockByCountry?.updatedAt ?: ""
+        createdAt = blockByCountry?.createdAt?.toString() ?: "",
+        updatedAt = blockByCountry?.updatedAt?.toString() ?: ""
     )
 }
 

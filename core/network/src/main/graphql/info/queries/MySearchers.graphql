@@ -1,4 +1,4 @@
-query GetMySearchers($page: Int, $pageSize: Int) {
+query MySearchers($page: Int, $pageSize: Int) {
   mySearchers(page: $page, pageSize: $pageSize) {
     data {
       id
@@ -7,9 +7,9 @@ query GetMySearchers($page: Int, $pageSize: Int) {
       isAnonymous
       createdAt
     }
-    total
     page
     size
+    total
     totalPages
   }
 }

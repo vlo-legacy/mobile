@@ -96,18 +96,6 @@ apollo {
         }
     }
 
-    // search-svc
-    service("search") {
-        packageName.set("com.f19.network.search.graphql")
-        srcDir("src/main/graphql/search")
-
-        introspection {
-            endpointUrl.set("https://api6-vlo.osdev.cloud/search/graphql")
-            schemaFile.set(file("src/main/graphql/search/schema.graphqls"))
-            headers.put("Authorization", "Bearer $accessToken")
-        }
-    }
-
     // notification-svc
     service("notification") {
         packageName.set("com.f19.network.notification.graphql")
@@ -140,7 +128,6 @@ tasks.register("downloadAllApolloSchemas") {
     dependsOn(
         "downloadInfoApolloSchemaFromIntrospection",
         "downloadUserApolloSchemaFromIntrospection",
-        "downloadSearchApolloSchemaFromIntrospection",
         "downloadNotificationApolloSchemaFromIntrospection",
         "downloadReportApolloSchemaFromIntrospection"
     )
@@ -153,7 +140,6 @@ tasks.register("generateAllApolloSources") {
     dependsOn(
         "generateInfoApolloSources",
         "generateUserApolloSources",
-        "generateSearchApolloSources",
         "generateNotificationApolloSources",
         "generateReportApolloSources"
     )

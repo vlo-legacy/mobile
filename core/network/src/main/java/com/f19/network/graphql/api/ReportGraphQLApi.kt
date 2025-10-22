@@ -8,6 +8,7 @@ import com.f19.model.request.CreateNotSpamFeedbackRequest
 import com.f19.model.request.CreatePhoneReportRequest
 import com.f19.model.response.NotSpamFeedbackDomainEntity
 import com.f19.model.response.PhoneReportCountDomainEntity
+import com.f19.model.response.PhoneReportMeDomainEntity
 import com.f19.model.response.PhoneReportsDomainEntity
 import com.f19.network.BuildConfig as NetworkBuildConfig
 import com.f19.network.graphql.executeAsResource
@@ -16,6 +17,7 @@ import com.f19.network.report.graphql.CreatePhoneReportMutation
 import com.f19.network.report.graphql.GetNotSpamFeedbacksQuery
 import com.f19.network.report.graphql.GetPhoneReportsCountQuery
 import com.f19.network.report.graphql.GetPhoneReportsQuery
+import com.f19.network.report.graphql.MyPhoneReportQuery
 import com.f19.network.report.graphql.SubmitNotSpamFeedbackMutation
 import com.f19.network.report.graphql.type.CreatePhoneNotSpamFeedbackInput
 import com.f19.network.report.graphql.type.CreatePhoneReportInput
@@ -158,6 +160,23 @@ class ReportGraphQLApi @Inject constructor(
                     pageSize = Optional.presentIfNotNull(pageSize)
                 )
             )
+            .executeAsResource()
+            .map { it.toDomainEntity() }
+    }
+
+    /**
+     * Get current user's report for a phone number
+     *
+     * **GraphQL equivalent of:** `ContactVloApi.getMyPhoneReport()`
+     *
+     * Returns the current user's report for the specified phone number if it exists.
+     *
+     * @param phone Phone number to get report for
+     * @return Resource<PhoneReportMeDomainEntity> containing the user's report
+     */
+    suspend fun getMyPhoneReport(phone: String): Resource<PhoneReportMeDomainEntity> {
+        return apolloClient
+            .query(MyPhoneReportQuery(phone))
             .executeAsResource()
             .map { it.toDomainEntity() }
     }

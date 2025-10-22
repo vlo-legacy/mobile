@@ -7,7 +7,7 @@ data class SearchPhoneNumberRequest(
     val name: String? = null,
     val phoneNumber: String? = null,
     val searchType: String = "manual",
-    val page: Int = 1,
+    val page: Int = 0,
     val pageSize: Int = 10
 ) {
     fun toQueryMap(): Map<String, String> = buildMap {

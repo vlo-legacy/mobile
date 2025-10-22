@@ -45,7 +45,7 @@ class ReportPhoneLogScreenViewModel @Inject constructor(
         }
     }
 
-    fun loadPhoneReports(phone: String = state.value.phone, page: Int = 1, pageSize: Int = state.value.size) {
+    fun loadPhoneReports(phone: String = state.value.phone, page: Int = 0, pageSize: Int = state.value.size) {
         if (phone.isBlank()) return
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null, success = null) }

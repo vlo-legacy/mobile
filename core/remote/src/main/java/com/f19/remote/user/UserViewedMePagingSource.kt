@@ -15,7 +15,7 @@ class UserViewedMePagingSource(
     override fun getRefreshKey(state: PagingState<Int, ViewerItemDomainEntity>): Int? = null
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, ViewerItemDomainEntity> {
-        val start = params.key ?: 1
+        val start = params.key ?: 0
 
         return try {
             val resource = when (type) {
@@ -40,7 +40,7 @@ class UserViewedMePagingSource(
 
                     LoadResult.Page(
                         data = data,
-                        prevKey = if (start == 1) null else start - params.loadSize,
+                        prevKey = if (start == 0) null else start - params.loadSize,
                         nextKey = if (data.isEmpty() || data.size < params.loadSize) null else start + params.loadSize
                     )
                 }

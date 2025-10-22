@@ -11,10 +11,8 @@ import com.f19.model.request.SearchPersonalTaxRequest
 import com.f19.model.request.SearchPhoneNumberRequest
 import com.f19.model.response.SearchAllDomainEntity
 import com.f19.model.response.SearchBankAccountDomainEntity
-import com.f19.model.response.SearchBusinessTaxDomainEntity
 import com.f19.model.response.SearchHistoryResponse
 import com.f19.model.response.SearchHotlineDomainEntity
-import com.f19.model.response.SearchPersonalTaxDomainEntity
 import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.graphql.api.InfoGraphQLApi
@@ -113,26 +111,18 @@ class SearchRepositoryImpl @Inject constructor(
     }
 
     override suspend fun searchPersonalTax(request: SearchPersonalTaxRequest) =
-        infoGraphQLApi.getPersonalTaxInfo(request.keySearch).map { taxInfo ->
-            SearchPersonalTaxDomainEntity(
-                content = listOf(taxInfo),
-                total = 1,
-                page = request.page,
-                size = 1,
-                totalPages = 1
-            )
-        }
+        searchGraphQLApi.searchPersonalTax(
+            taxCode = request.keySearch,
+            page = request.page,
+            pageSize = request.size
+        )
 
     override suspend fun searchBusinessTax(request: SearchBusinessTaxRequest) =
-        infoGraphQLApi.getBusinessTaxInfo(request.keySearch).map { taxInfo ->
-            SearchBusinessTaxDomainEntity(
-                content = listOf(taxInfo),
-                total = 1,
-                page = request.page,
-                size = 1,
-                totalPages = 1
-            )
-        }
+        searchGraphQLApi.searchBusinessTax(
+            taxCode = request.keySearch,
+            page = request.page,
+            pageSize = request.size
+        )
 
     override suspend fun getPersonalTaxById(id: String) =
         infoGraphQLApi.getPersonalTaxInfo(id)

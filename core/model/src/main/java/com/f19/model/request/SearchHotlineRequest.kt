@@ -6,7 +6,7 @@ package com.f19.model.request
 data class SearchHotlineRequest(
     val name: String? = null,
     val phoneNumber: String? = null,
-    val page: Int = 1,
+    val page: Int = 0,
     val pageSize: Int = 10
 ) {
     fun toQueryMap(): Map<String, String> = buildMap {

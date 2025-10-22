@@ -1,0 +1,13 @@
+query MyPhoneReport($phone: String!) {
+  myPhoneReport(phone: $phone) {
+    id
+    phone
+    annoyanceLevelId
+    suggestName
+    reportType
+    description
+    reporterUserId
+    createdAt
+    updatedAt
+  }
+}

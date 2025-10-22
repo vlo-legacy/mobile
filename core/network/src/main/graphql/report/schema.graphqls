@@ -171,6 +171,8 @@ type Query {
 
   phoneReportsCount(phone: String!): Int!
 
+  myPhoneReport(phone: String!): PhoneReport
+
   notSpamFeedbacks(phone: String!, pagination: PaginationInput): NotSpamFeedbackConnection!
 
   spamModerations(phone: String!, pagination: PaginationInput): SpamModerationConnection!

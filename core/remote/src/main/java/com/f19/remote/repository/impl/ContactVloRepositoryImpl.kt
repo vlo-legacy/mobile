@@ -100,7 +100,7 @@ class ContactVloRepositoryImpl @Inject constructor(
         reportGraphQLApi.getPhoneReports(phone, page, pageSize)
 
     override suspend fun getMyPhoneReport(phone: String): Resource<PhoneReportMeDomainEntity> =
-        contactVloApi.getMyPhoneReport(phone).map { it.toDomainEntity() }
+        reportGraphQLApi.getMyPhoneReport(phone)
 
     override suspend fun setGivenName(request: SetGivenNameRequest): Resource<Unit> =
         infoGraphQLApi.setGivenName(request)
