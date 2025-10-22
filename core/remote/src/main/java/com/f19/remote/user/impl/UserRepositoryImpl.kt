@@ -127,7 +127,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun updateUpdatePrivateMode(private: Boolean): Resource<Unit> =
-        userGraphQlApi.updatePrivateMode(private.toString().uppercase()).map { }
+        userGraphQlApi.updatePrivateMode(private.toString()).map { }
 
     override fun getViewedUserPaginated(): Flow<PagingData<ViewerItemDomainEntity>> = Pager(
         config = PagingConfig(

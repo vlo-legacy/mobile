@@ -4,50 +4,7 @@
 mutation UpdatePrivateMode($privateMode: String!) {
   updatePrivateMode(privateMode: $privateMode) {
     id
-    userId
-    phoneNumber
     name
-    gender
-    description
-    address
-    birthDate
-    website
-    email
-    companyName
-    avatarURL
-    position
     isPrivate
-    companyAddress
-    companyWebsite
-    status
-    createdAt
-    updatedAt
-
-    relationships {
-      id
-      familyRelationshipId
-      userId
-      name
-      phoneNumber
-      status
-      familyRelationship {
-        id
-        name
-        description
-      }
-    }
-
-    socialNetworks {
-      id
-      socialMediaLinkId
-      link
-      status
-      socialMediaLink {
-        id
-        name
-        code
-        iconURL
-      }
-    }
   }
 }

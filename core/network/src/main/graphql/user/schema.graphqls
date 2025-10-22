@@ -125,7 +125,7 @@ type Mutation {
   Updates the privacy mode for the current user's profile.
   Requires authentication via X-Identity-Id header.
   """
-  updatePrivateMode(privateMode: String!): Profile!
+  updatePrivateMode(privateMode: String!): ProfileShort!
 
   """
   Creates a new social media link type.
@@ -385,6 +385,38 @@ input ProfileInput {
   companyAddress: String
 
   companyWebsite: String
+}
+
+type ProfileShort {
+  """
+  Unique identifier for the profile
+  """
+  id: ID!
+
+  """
+  ID of the user this profile belongs to
+  """
+  userId: String!
+
+  """
+  Profile's phone number (may differ from user's primary phone)
+  """
+  phoneNumber: String!
+
+  """
+  Profile's display name
+  """
+  name: String!
+
+  """
+  Whether this profile is private (not visible to others)
+  """
+  isPrivate: Boolean!
+
+  """
+  Timestamp when the profile was last updated
+  """
+  updatedAt: Time!
 }
 
 """

@@ -157,44 +157,8 @@ fun UpdatePrivateModeMutation.Data.toDomainEntity(): UserProfileDomainEntity {
 fun UpdatePrivateModeMutation.UpdatePrivateMode.toDomainEntity(): UserProfileDataDomainEntity {
     return UserProfileDataDomainEntity(
         id = this.id,
-        phoneNumber = this.phoneNumber,
         name = this.name,
-        userId = this.userId,
-        verified = false,
-        description = this.description ?: "",
-        address = this.address ?: "",
-        birthDate = this.birthDate?.toString() ?: "",
-        website = this.website ?: "",
-        email = this.email ?: "",
-        companyName = this.companyName ?: "",
-        avatarUrl = this.avatarURL ?: "",
-        position = this.position ?: "",
-        companyAddress = this.companyAddress ?: "",
-        companyWebsite = this.companyWebsite ?: "",
-        voteCount = 0,
-        lastVotedAt = "",
-        relationships = this.relationships?.mapNotNull { it.toDomainEntity() } ?: emptyList(),
-        socialNetworks = this.socialNetworks?.mapNotNull { it.toDomainEntity() } ?: emptyList(),
         privateView = this.isPrivate
-    )
-}
-
-fun UpdatePrivateModeMutation.Relationship.toDomainEntity(): RelationshipDomainEntity {
-    return RelationshipDomainEntity(
-        id = this.id,
-        name = this.name,
-        phone = this.phoneNumber,
-        familyRelationshipCode = this.familyRelationshipId,
-        familyRelationshipName = this.familyRelationship?.name ?: ""
-    )
-}
-
-fun UpdatePrivateModeMutation.SocialNetwork.toDomainEntity(): SocialNetworkDomainEntity {
-    return SocialNetworkDomainEntity(
-        id = this.id,
-        link = this.link,
-        socialMediaLinkCode = this.socialMediaLink?.code ?: "",
-        socialMediaLinkName = this.socialMediaLink?.name ?: ""
     )
 }
 
