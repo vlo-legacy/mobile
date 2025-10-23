@@ -1,0 +1,18 @@
+mutation CreateBankAccountBlacklist($input: BankAccountCreateInput!) {
+  createBankAccountBlacklistSimple(input: $input) {
+    id
+    accountNumber
+    accountName
+    bankId
+    bankCode
+    classification
+    countryCode
+    createdAt
+    updatedAt
+    reason
+    spamScore
+    status
+    typeEnum
+    verified
+  }
+}

@@ -1,0 +1,20 @@
+query GetBanks($keyword: String, $page: Int, $limit: Int) {
+  getBanks(keyword: $keyword, page: $page, limit: $limit) {
+    data {
+      id
+      name
+      code
+      swiftCode
+      description
+      hotline
+      imageUrl
+      status
+      createdAt
+      updatedAt
+    }
+    limit
+    page
+    total
+    totalPages
+  }
+}

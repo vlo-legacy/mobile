@@ -1,0 +1,24 @@
+query GetBankAccountReports($accountNumber: String!, $bankId: String, $bankCode: String, $page: Int, $limit: Int) {
+  bankAccountReports(accountNumber: $accountNumber, bankId: $bankId, bankCode: $bankCode, page: $page, limit: $limit) {
+    data {
+      id
+      accountNumber
+      accountName
+      bankId
+      bankCode
+      classification
+      countryCode
+      createdAt
+      updatedAt
+      reason
+      spamScore
+      status
+      typeEnum
+      verified
+    }
+    page
+    limit
+    total
+    totalPages
+  }
+}

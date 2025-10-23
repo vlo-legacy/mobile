@@ -17,7 +17,7 @@ import com.f19.network.user.graphql.UpdateMyBlockSettingsMutation
 fun GetMyBlockSettingsQuery.Data.toDomainEntity(): SettingBlockResponse {
     val blockSettingsData = this.myBlockSettings?.toDomainEntity()
     return SettingBlockResponse(
-        code = 200, // GraphQL successful response
+        code = 200,
         message = "Success",
         success = true,
         data = blockSettingsData
@@ -47,7 +47,7 @@ fun GetMyBlockSettingsQuery.MyBlockSettings.toDomainEntity(): SettingBlockData {
 fun UpdateMyBlockSettingsMutation.Data.toDomainEntity(): SettingBlockResponse {
     val blockSettingsData = this.updateMyBlockSettings.toDomainEntity()
     return SettingBlockResponse(
-        code = 200, // GraphQL successful response
+        code = 200,
         message = "Success",
         success = true,
         data = blockSettingsData

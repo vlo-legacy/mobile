@@ -51,8 +51,8 @@ fun GetPhoneReportsQuery.Report.toDomainEntity(): PhoneReportItemDomainEntity {
         description = this.description,
         reporterUserId = this.reporterUserId,
         createdAt = this.createdAt.toString(),
-        annoyanceCode = this.annoyanceLevelId.orEmpty(),
-        annoyanceSeverity = 0 // Not available in GraphQL
+        annoyanceCode = this.annoyanceCode.orEmpty(),
+        annoyanceSeverity = this.annoyanceSeverity ?: 0
     )
 }
 
@@ -118,7 +118,7 @@ fun MyPhoneReportQuery.MyPhoneReport.toDomainEntity(): PhoneReportItemDomainEnti
         description = this.description,
         reporterUserId = this.reporterUserId,
         createdAt = this.createdAt.toString(),
-        annoyanceCode = this.annoyanceLevelId.orEmpty(),
-        annoyanceSeverity = 0 // Not available in GraphQL
+        annoyanceCode = this.annoyanceCode.orEmpty(),
+        annoyanceSeverity = this.annoyanceSeverity ?: 0
     )
 }

@@ -18,6 +18,7 @@ import com.f19.model.response.SearchPersonalTaxDomainEntity
 import com.f19.model.response.SearchPhoneNumberDomainEntity
 import com.f19.network.info.graphql.MySearchHistoriesQuery
 import com.f19.network.info.graphql.SearchAllQuery
+import com.google.gson.Gson
 
 /**
  * Mappers for search GraphQL operations
@@ -327,26 +328,29 @@ fun MySearchHistoriesQuery.Data.toSearchHistoryResponse(): SearchHistoryResponse
 
 /**
  * Maps SearchHistory to SearchHistoryItem
+ *
+ * IMPORTANT: Maintains nullability contract - all fields remain nullable as per SearchHistoryItem.
+ * Empty strings are NOT used as defaults to preserve proper null semantics for UI/business logic.
  */
 fun MySearchHistoriesQuery.Data1.toSearchHistoryItem(): SearchHistoryItem {
     // Parse metadata JSON string to Map
     val metadataMap = this.metadata?.let { jsonString ->
         try {
             @Suppress("UNCHECKED_CAST")
-            com.google.gson.Gson().fromJson(jsonString, Map::class.java) as? Map<String, Any>
+            Gson().fromJson(jsonString, Map::class.java) as? Map<String, Any>
         } catch (e: Exception) {
             null
         }
     }
 
     return SearchHistoryItem(
-        id = this.id ?: "",
-        userId = "", // Not available in the flat structure
-        entityType = this.entityType ?: "",
-        createdAt = this.createdAt?.toString() ?: "",
+        id = this.id,
+        userId = null, // Not available in GraphQL schema
+        entityType = this.entityType,
+        createdAt = this.createdAt?.toString(),
         entityId = this.entityId,
-        name = this.name ?: "",
-        number = this.number ?: "",
+        name = this.name,
+        number = this.number,
         avatar = this.avatar,
         metadata = metadataMap
     )

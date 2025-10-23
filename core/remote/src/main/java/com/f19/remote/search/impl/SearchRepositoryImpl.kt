@@ -150,17 +150,19 @@ class SearchRepositoryImpl @Inject constructor(
         size: Int,
     ) = infoGraphQLApi.getContactRequestHistories(page, size)
 
+    // Note: Contact request mutations (send, accept, reject, cancel) have been removed from backend GraphQL schema
+    // These methods no longer have GraphQL implementations and should be removed from the interface
     override suspend fun sendContactRequest(targetId: String) =
-        infoGraphQLApi.sendContactRequest(targetId)
+        throw UnsupportedOperationException("sendContactRequest is no longer supported by backend")
 
     override suspend fun cancelContactRequest(targetId: String) =
-        infoGraphQLApi.cancelContactRequest(targetId)
+        throw UnsupportedOperationException("cancelContactRequest is no longer supported by backend")
 
     override suspend fun rejectContactRequest(requestId: String) =
-        infoGraphQLApi.rejectContactRequest(requestId)
+        throw UnsupportedOperationException("rejectContactRequest is no longer supported by backend")
 
     override suspend fun acceptContactRequest(requestId: String) =
-        infoGraphQLApi.acceptContactRequest(requestId)
+        throw UnsupportedOperationException("acceptContactRequest is no longer supported by backend")
 
     override suspend fun getProfilesBasicInfo(phoneNumbers: List<String>) = userGraphQLApi.getBasicUserInfos(phoneNumbers)
 

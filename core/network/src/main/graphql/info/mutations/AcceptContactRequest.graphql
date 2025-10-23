@@ -1,5 +1,0 @@
-# Mutation to accept a contact request
-# Maps to REST API: SearchApi.acceptContactRequest()
-mutation AcceptContactRequest($id: String!) {
-  acceptContactRequest(id: $id)
-}

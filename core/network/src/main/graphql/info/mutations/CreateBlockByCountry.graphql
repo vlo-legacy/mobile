@@ -3,9 +3,7 @@
 mutation CreateBlockByCountry($input: BlockByCountryInput!) {
   createBlockByCountry(input: $input) {
     id
-    userId
     countryCode
-    countryName
     createdAt
     updatedAt
   }

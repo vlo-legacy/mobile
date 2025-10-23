@@ -117,6 +117,8 @@ type PhoneNotSpamFeedback {
 
   description: String!
 
+  reporterName: String
+
   createdAt: Time!
 
   updatedAt: Time!
@@ -136,6 +138,12 @@ type PhoneReport {
   description: String!
 
   reporterUserId: String!
+
+  reporterName: String
+
+  annoyanceCode: String
+
+  annoyanceSeverity: Int
 
   createdAt: Time!
 
@@ -175,11 +183,15 @@ type Query {
 
   notSpamFeedbacks(phone: String!, pagination: PaginationInput): NotSpamFeedbackConnection!
 
+  myNotSpamFeedback(phone: String!): PhoneNotSpamFeedback!
+
   spamModerations(phone: String!, pagination: PaginationInput): SpamModerationConnection!
 
   latestSpamLabel(phone: String!): SpamModeration
 
   reportStatistics: ReportStatistics!
+
+  suggestNameStatistics(phone: String!, pagination: PaginationInput): SuggestNameConnection!
 }
 
 type RecomputeSpamScoreResponse {
@@ -236,6 +248,24 @@ type SpamModerationConnection {
 The `String`scalar type represents textual data, represented as UTF-8 character sequences. The String type is most often used by GraphQL to represent free-form human-readable text.
 """
 scalar String
+
+type SuggestNameConnection {
+  SuggestName: [SuggestNameStat!]!
+
+  total: Int!
+
+  page: Int!
+
+  size: Int!
+
+  totalPages: Int!
+}
+
+type SuggestNameStat {
+  SuggestName: String!
+
+  Count: Int!
+}
 
 scalar Time
 

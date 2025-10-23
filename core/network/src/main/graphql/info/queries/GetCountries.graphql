@@ -1,0 +1,18 @@
+query GetCountries($page: Int, $limit: Int, $keyword: String) {
+  getCountries(page: $page, limit: $limit, keyword: $keyword) {
+    data {
+      id
+      name
+      code
+      phoneCode
+      imageUrl
+      status
+      createdAt
+      updatedAt
+    }
+    limit
+    page
+    total
+    totalPages
+  }
+}

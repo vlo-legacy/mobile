@@ -56,7 +56,7 @@ class ContactVloRepositoryImpl @Inject constructor(
         }
 
     override suspend fun createFavoriteContact(request: CreateContactRequest): Resource<CreateFavoriteContactDomainEntity> =
-        infoGraphQLApi.addToFavorites(request.contactId ?: "").map {
+        infoGraphQLApi.addToFavorites(request.primaryPhone ?: "").map {
             CreateFavoriteContactDomainEntity(
                 data = FavoriteContactDomainEntity(
                     id = request.contactId ?: "",

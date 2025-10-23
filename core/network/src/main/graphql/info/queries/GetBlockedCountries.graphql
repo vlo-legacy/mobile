@@ -4,9 +4,7 @@ query GetBlockedCountries($page: Int, $limit: Int) {
   blockedCountries(page: $page, limit: $limit) {
     data {
       id
-      userId
       countryCode
-      countryName
       createdAt
       updatedAt
     }

@@ -24,7 +24,7 @@ import com.f19.network.user.graphql.UpdatePrivateModeMutation
 fun GetMyProfileQuery.Data.toDomainEntity(): UserProfileDomainEntity {
     val profileData = this.myProfile?.toDomainEntity()
     return UserProfileDomainEntity(
-        code = 200, // GraphQL successful response
+        code = 200,
         message = "Success",
         success = true,
         data = profileData
@@ -47,15 +47,15 @@ fun GetMyProfileQuery.MyProfile.toDomainEntity(): UserProfileDataDomainEntity {
         website = this.website ?: "",
         email = this.email ?: "",
         companyName = this.companyName ?: "",
-        avatarUrl = this.avatarURL ?: "", // Note: GraphQL uses avatarURL, domain uses avatarUrl
+        avatarUrl = this.avatarURL ?: "",
         position = this.position ?: "",
         companyAddress = this.companyAddress ?: "",
         companyWebsite = this.companyWebsite ?: "",
         voteCount = 0, // Note: not in GraphQL schema, default to 0
         lastVotedAt = "", // Note: not in GraphQL schema, default to empty
-        relationships = this.relationships?.mapNotNull { it.toDomainEntity() } ?: emptyList(),
-        socialNetworks = this.socialNetworks?.mapNotNull { it.toDomainEntity() } ?: emptyList(),
-        privateView = this.isPrivate // Note: GraphQL uses isPrivate, domain uses privateView
+        relationships = this.relationships?.map { it.toDomainEntity() } ?: emptyList(),
+        socialNetworks = this.socialNetworks?.map { it.toDomainEntity() } ?: emptyList(),
+        privateView = this.isPrivate
     )
 }
 
@@ -66,8 +66,8 @@ fun GetMyProfileQuery.Relationship.toDomainEntity(): RelationshipDomainEntity {
     return RelationshipDomainEntity(
         id = this.id,
         name = this.name,
-        phone = this.phoneNumber, // Note: GraphQL uses phoneNumber, domain uses phone
-        familyRelationshipCode = this.familyRelationshipId, // Using familyRelationshipId as code
+        phone = this.phoneNumber,
+        familyRelationshipCode = this.familyRelationshipId,
         familyRelationshipName = this.familyRelationship?.name ?: ""
     )
 }
@@ -79,7 +79,7 @@ fun GetMyProfileQuery.SocialNetwork.toDomainEntity(): SocialNetworkDomainEntity 
     return SocialNetworkDomainEntity(
         id = this.id,
         link = this.link,
-        socialMediaLinkCode = this.socialMediaLink?.code ?: "", // Using socialMediaLink.code as code
+        socialMediaLinkCode = this.socialMediaLink?.code ?: "",
         socialMediaLinkName = this.socialMediaLink?.name ?: ""
     )
 }
@@ -116,8 +116,8 @@ fun UpdateMyProfileMutation.UpdateMyProfile.toDomainEntity(): UserProfileDataDom
         companyWebsite = this.companyWebsite ?: "",
         voteCount = 0,
         lastVotedAt = "",
-        relationships = this.relationships?.mapNotNull { it.toDomainEntity() } ?: emptyList(),
-        socialNetworks = this.socialNetworks?.mapNotNull { it.toDomainEntity() } ?: emptyList(),
+        relationships = this.relationships?.map { it.toDomainEntity() } ?: emptyList(),
+        socialNetworks = this.socialNetworks?.map { it.toDomainEntity() } ?: emptyList(),
         privateView = this.isPrivate
     )
 }

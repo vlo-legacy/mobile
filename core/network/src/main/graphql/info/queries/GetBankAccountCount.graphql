@@ -1,0 +1,3 @@
+query GetBankAccountCount($accountNumber: String!, $bankId: String, $bankCode: String) {
+  bankAccountCount(accountNumber: $accountNumber, bankId: $bankId, bankCode: $bankCode)
+}

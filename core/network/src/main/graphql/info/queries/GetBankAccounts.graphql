@@ -1,0 +1,24 @@
+query GetBankAccounts($limit: Int, $bankId: String, $countryCode: String, $typeEnum: String, $page: Int) {
+  bankAccounts(limit: $limit, bankId: $bankId, countryCode: $countryCode, typeEnum: $typeEnum, page: $page) {
+    data {
+      id
+      accountNumber
+      accountName
+      bankId
+      bankCode
+      classification
+      countryCode
+      createdAt
+      updatedAt
+      reason
+      spamScore
+      status
+      typeEnum
+      verified
+    }
+    page
+    limit
+    total
+    totalPages
+  }
+}

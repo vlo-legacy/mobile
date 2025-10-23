@@ -21,7 +21,7 @@ fun GetMyNotificationPreferencesQuery.Data.toDomainEntity(): NotificationDomainE
         } else {
             ""
         },
-        code = 200, // GraphQL successful response
+        code = 200,
         message = "Success",
         success = true
     )

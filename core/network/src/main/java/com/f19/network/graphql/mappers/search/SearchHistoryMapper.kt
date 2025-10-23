@@ -12,7 +12,7 @@ internal fun MySearchersQuery.Data.toDomainEntity(): ViewerDomainEntity {
     val viewers = this.mySearchers?.data?.mapNotNull { userSearch ->
         userSearch?.let {
             ViewerItemDomainEntity(
-                userId = it.searcherUserId ?: "",
+                userId = it.searcherUserId,
                 phone = "",
                 name = "",
                 avatarUrl = "",

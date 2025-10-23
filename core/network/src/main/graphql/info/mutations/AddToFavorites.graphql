@@ -1,5 +1,5 @@
 # Mutation to add a contact to favorites
 # Maps to REST API: ContactVloApi.createFavoriteContact()
-mutation AddToFavorites($id: String!, $rating: Int) {
-  addToFavorites(id: $id, rating: $rating)
+mutation AddToFavorites($primaryPhone: String!) {
+  addToFavorites(primaryPhone: $primaryPhone)
 }

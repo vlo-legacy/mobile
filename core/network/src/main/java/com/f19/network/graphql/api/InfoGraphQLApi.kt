@@ -5,6 +5,7 @@ import com.apollographql.apollo.api.Optional
 import com.f19.model.common.Resource
 import com.f19.model.common.map
 import com.f19.model.request.SetGivenNameRequest
+import com.f19.model.response.BlockBySerialPhoneNumberDomainEntity
 import com.f19.model.response.BusinessTaxInfoDomainEntity
 import com.f19.model.response.GetBlockedContactsDomainEntity
 import com.f19.model.response.GetBlockedCountriesDomainEntity
@@ -14,15 +15,17 @@ import com.f19.model.response.GetFavoriteContactsDomainEntity
 import com.f19.model.response.GetGivenNameDomainEntity
 import com.f19.model.response.PersonalTaxInfoDomainEntity
 import com.f19.model.response.SpamListDomainEntity
+import com.f19.model.response.GetCountryDomainEntity
+import com.f19.model.response.GetListBankDomainEntity
 import com.f19.network.graphql.executeAsResource
 import com.f19.network.graphql.mappers.info.toDomainEntity
 import com.f19.network.graphql.mappers.info.toGetGivenNameDomainEntity
-import com.f19.network.info.graphql.AcceptContactRequestMutation
 import com.f19.network.info.graphql.AddToFavoritesMutation
 import com.f19.network.info.graphql.BlockContactMutation
-import com.f19.network.info.graphql.CancelContactRequestMutation
 import com.f19.network.info.graphql.CreateBlockByCountryMutation
+import com.f19.network.info.graphql.CreateBlockBySerialMutation
 import com.f19.network.info.graphql.DeleteBlockByCountryMutation
+import com.f19.network.info.graphql.DeleteBlockBySerialMutation
 import com.f19.network.info.graphql.GetBlockedContactsQuery
 import com.f19.network.info.graphql.GetBlockedCountriesQuery
 import com.f19.network.info.graphql.GetBusinessTaxInfoQuery
@@ -32,14 +35,13 @@ import com.f19.network.info.graphql.GetFavoriteContactsQuery
 import com.f19.network.info.graphql.GetGivenNameQuery
 import com.f19.network.info.graphql.GetPersonalTaxInfoQuery
 import com.f19.network.info.graphql.GetSpamListHmacQuery
-import com.f19.network.info.graphql.RejectContactRequestMutation
+import com.f19.network.info.graphql.GetCountriesQuery
+import com.f19.network.info.graphql.GetBanksQuery
 import com.f19.network.info.graphql.RemoveFromFavoritesMutation
-import com.f19.network.info.graphql.SendContactRequestMutation
 import com.f19.network.info.graphql.SetGivenNameMutation
 import com.f19.network.info.graphql.UnblockContactMutation
 import com.f19.network.info.graphql.type.BlockByCountryInput
-import com.f19.network.info.graphql.type.CancelContactRequestInput
-import com.f19.network.info.graphql.type.SendContactRequestInput
+import com.f19.network.info.graphql.type.BlockBySerialInput
 import com.f19.network.info.graphql.type.SetGivenNameInput
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -93,16 +95,16 @@ class InfoGraphQLApi @Inject constructor(
             .map { it.toDomainEntity() }
     }
 
-    suspend fun blockContact(id: String): Resource<Unit> {
+    suspend fun blockContact(primaryPhone: String, fileAs: String? = null): Resource<Unit> {
         return apolloClient
-            .mutation(BlockContactMutation(id))
+            .mutation(BlockContactMutation(primaryPhone, Optional.presentIfNotNull(fileAs)))
             .executeAsResource()
             .map { }
     }
 
-    suspend fun unblockContact(id: String): Resource<Unit> {
+    suspend fun unblockContact(primaryPhone: String): Resource<Unit> {
         return apolloClient
-            .mutation(UnblockContactMutation(id))
+            .mutation(UnblockContactMutation(primaryPhone))
             .executeAsResource()
             .map { }
     }
@@ -119,21 +121,16 @@ class InfoGraphQLApi @Inject constructor(
             .map { it.toDomainEntity() }
     }
 
-    suspend fun addToFavorites(id: String): Resource<Unit> {
+    suspend fun addToFavorites(primaryPhone: String): Resource<Unit> {
         return apolloClient
-            .mutation(
-                AddToFavoritesMutation(
-                    id = id,
-                    rating = Optional.absent()
-                )
-            )
+            .mutation(AddToFavoritesMutation(primaryPhone))
             .executeAsResource()
             .map { }
     }
 
-    suspend fun removeFromFavorites(id: String): Resource<Unit> {
+    suspend fun removeFromFavorites(primaryPhone: String): Resource<Unit> {
         return apolloClient
-            .mutation(RemoveFromFavoritesMutation(id))
+            .mutation(RemoveFromFavoritesMutation(primaryPhone))
             .executeAsResource()
             .map { }
     }
@@ -182,44 +179,6 @@ class InfoGraphQLApi @Inject constructor(
             .map { it.toDomainEntity() }
     }
 
-    // TODO: requesterPhone and requesterName should come from user session/profile
-    // For now using empty strings - backend may fill from auth token
-    suspend fun sendContactRequest(targetId: String, requesterPhone: String = "", requesterName: String = ""): Resource<Unit> {
-        val input = SendContactRequestInput(
-            targetId = targetId,
-            requesterPhone = requesterPhone,
-            requesterName = requesterName
-        )
-        return apolloClient
-            .mutation(SendContactRequestMutation(input))
-            .executeAsResource()
-            .map { }
-    }
-
-    suspend fun acceptContactRequest(requestId: String): Resource<Unit> {
-        return apolloClient
-            .mutation(AcceptContactRequestMutation(requestId))
-            .executeAsResource()
-            .map { }
-    }
-
-    suspend fun rejectContactRequest(requestId: String): Resource<Unit> {
-        return apolloClient
-            .mutation(RejectContactRequestMutation(requestId))
-            .executeAsResource()
-            .map { }
-    }
-
-    // Note: Repository uses 'targetId' parameter name, but GraphQL uses 'requestId'
-    // They refer to the same thing - the ID of the contact request to cancel
-    suspend fun cancelContactRequest(targetId: String): Resource<Unit> {
-        val input = CancelContactRequestInput(requestId = targetId)
-        return apolloClient
-            .mutation(CancelContactRequestMutation(input))
-            .executeAsResource()
-            .map { }
-    }
-
     // BLOCK BY COUNTRY
     suspend fun getBlockedCountries(page: Int, limit: Int): Resource<GetBlockedCountriesDomainEntity> {
         return apolloClient
@@ -236,7 +195,6 @@ class InfoGraphQLApi @Inject constructor(
     suspend fun createBlockByCountry(countryCode: String, countryName: String): Resource<Unit> {
         val input = BlockByCountryInput(
             countryCode = countryCode,
-            countryName = countryName
         )
         return apolloClient
             .mutation(CreateBlockByCountryMutation(input))
@@ -251,10 +209,65 @@ class InfoGraphQLApi @Inject constructor(
             .map { }
     }
 
+    // BLOCK BY SERIAL
+    suspend fun createBlockBySerial(serial: String, type: String?): Resource<BlockBySerialPhoneNumberDomainEntity> {
+        val input = BlockBySerialInput(
+            serial = serial,
+            type = Optional.presentIfNotNull(type)
+        )
+        return apolloClient
+            .mutation(CreateBlockBySerialMutation(input))
+            .executeAsResource()
+            .map { it.toDomainEntity() }
+    }
+
+    suspend fun deleteBlockBySerial(serial: String): Resource<Unit> {
+        return apolloClient
+            .mutation(DeleteBlockBySerialMutation(serial))
+            .executeAsResource()
+            .map { }
+    }
+
     // SPAM LIST
     suspend fun getSpamListHmac(): Resource<SpamListDomainEntity> {
         return apolloClient
             .query(GetSpamListHmacQuery())
+            .executeAsResource()
+            .map { it.toDomainEntity() }
+    }
+
+    // COUNTRIES
+    suspend fun getCountries(
+        page: Int? = null,
+        limit: Int? = null,
+        keyword: String? = null
+    ): Resource<GetCountryDomainEntity> {
+        return apolloClient
+            .query(
+                GetCountriesQuery(
+                    page = Optional.presentIfNotNull(page),
+                    limit = Optional.presentIfNotNull(limit),
+                    keyword = Optional.presentIfNotNull(keyword)
+                )
+            )
+            .executeAsResource()
+            .map { it.toDomainEntity() }
+    }
+
+    // BANKS
+    suspend fun getBanks(
+        keyword: String? = null,
+        page: Int? = null,
+        limit: Int? = null
+    ): Resource<GetListBankDomainEntity> {
+        return apolloClient
+            .query(
+                GetBanksQuery(
+                    keyword = Optional.presentIfNotNull(keyword),
+                    page = Optional.presentIfNotNull(page),
+                    limit = Optional.presentIfNotNull(limit)
+                )
+            )
             .executeAsResource()
             .map { it.toDomainEntity() }
     }

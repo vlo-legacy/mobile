@@ -1,0 +1,5 @@
+mutation CreateBlockBySerial($input: BlockBySerialInput!) {
+  createBlockBySerial(input: $input) {
+    id
+  }
+}

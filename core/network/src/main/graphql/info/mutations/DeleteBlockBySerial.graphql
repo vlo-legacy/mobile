@@ -1,0 +1,3 @@
+mutation DeleteBlockBySerial($serial: String!) {
+  deleteBlockBySerial(serial: $serial)
+}

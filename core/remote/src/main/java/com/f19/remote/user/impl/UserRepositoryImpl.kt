@@ -37,6 +37,7 @@ import com.f19.model.response.VerifyOtpResponse
 import com.f19.model.response.ViewerItemDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.UserApi
+import com.f19.network.graphql.api.InfoGraphQLApi
 import com.f19.network.graphql.api.SearchGraphQLApi
 import com.f19.network.graphql.api.UserGraphQLApi
 import com.f19.remote.user.UserRepository
@@ -53,6 +54,7 @@ class UserRepositoryImpl @Inject constructor(
     private val userGraphQlApi: UserGraphQLApi,
     private val searchGraphQLApi: SearchGraphQLApi,
     private val notificationGraphQLApi: NotificationGraphQLApi,
+    private val infoGraphQLApi: InfoGraphQLApi,
 ) : UserRepository {
 
     override suspend fun login(request: LoginRequest): VerifyOtpResponse =
@@ -76,7 +78,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getCountry(): Resource<GetCountryDomainEntity> =
-        userApi.getCountry().map { it.toDomainEntity() }
+        infoGraphQLApi.getCountries()
 
     override suspend fun createLoginFlow(): Resource<CreateFlowDomainEntity> =
         userApi.createLoginFlow().map { it.toDomainEntity() }
@@ -172,7 +174,7 @@ class UserRepositoryImpl @Inject constructor(
         page: Int,
         size: Int,
     ): Resource<GetListBankDomainEntity> =
-        userApi.getListBank(page, size).map { it.toDomainEntity() }
+        infoGraphQLApi.getBanks(page = page, limit = size)
 
     override suspend fun getAddItemListBank(addItemListBankParam: AddItemListBankParam): Resource<AddItemListBankEntity> =
         userApi.addItemToBankList(addItemListBankParam).map { it.toDomainEntity() }

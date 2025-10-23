@@ -1,5 +1,6 @@
 package com.f19.network.graphql.mappers.info
 
+import com.f19.model.response.BlockBySerialPhoneNumberDomainEntity
 import com.f19.model.response.BlockedContactDomainEntity
 import com.f19.model.response.BlockedContactsDataDomainEntity
 import com.f19.model.response.BlockedCountriesDataDomainEntity
@@ -16,7 +17,14 @@ import com.f19.model.response.GetGivenNameDomainEntity
 import com.f19.model.response.PersonalTaxInfoDomainEntity
 import com.f19.model.response.SpamItemDomainEntity
 import com.f19.model.response.SpamListDomainEntity
+import com.f19.model.response.GetCountryDomainEntity
+import com.f19.model.response.GetCountryDomainData
+import com.f19.model.response.CountryDomainEntity
+import com.f19.model.response.GetListBankDomainEntity
+import com.f19.model.response.BankListDataDomainEntity
+import com.f19.model.response.BankInfoDomainEntity
 import com.f19.network.info.graphql.CreateBlockByCountryMutation
+import com.f19.network.info.graphql.CreateBlockBySerialMutation
 import com.f19.network.info.graphql.GetBlockedContactsQuery
 import com.f19.network.info.graphql.GetBlockedCountriesQuery
 import com.f19.network.info.graphql.GetBusinessTaxInfoQuery
@@ -25,6 +33,8 @@ import com.f19.network.info.graphql.GetContactRequestsQuery
 import com.f19.network.info.graphql.GetFavoriteContactsQuery
 import com.f19.network.info.graphql.GetPersonalTaxInfoQuery
 import com.f19.network.info.graphql.GetSpamListHmacQuery
+import com.f19.network.info.graphql.GetCountriesQuery
+import com.f19.network.info.graphql.GetBanksQuery
 
 /**
  * Mappers for Info GraphQL Service
@@ -258,7 +268,7 @@ fun GetBlockedCountriesQuery.Data1.toBlockedCountryItemDomainEntity(): BlockedCo
         id = this.id ?: "",
         countryCode = this.countryCode ?: "",
         phoneCode = "", // Not available in GraphQL
-        countryName = this.countryName ?: "",
+        countryName = "",
         createdAt = this.createdAt?.toString() ?: "",
         updatedAt = this.updatedAt?.toString() ?: ""
     )
@@ -274,7 +284,7 @@ fun CreateBlockByCountryMutation.Data.toDomainEntity(): BlockedCountryItemDomain
         id = blockByCountry?.id ?: "",
         countryCode = blockByCountry?.countryCode ?: "",
         phoneCode = "", // Not available in GraphQL
-        countryName = blockByCountry?.countryName ?: "",
+        countryName = "",
         createdAt = blockByCountry?.createdAt?.toString() ?: "",
         updatedAt = blockByCountry?.updatedAt?.toString() ?: ""
     )
@@ -328,5 +338,82 @@ fun GetSpamListHmacQuery.Data.toDomainEntity(): SpamListDomainEntity {
 fun GetSpamListHmacQuery.Data1.toSpamItemDomainEntity(): SpamItemDomainEntity {
     return SpamItemDomainEntity(
         encryptedData = this.data.orEmpty()
+    )
+}
+
+// ====================================================================================
+// BLOCK BY SERIAL MAPPERS
+// ====================================================================================
+
+/**
+ * Maps CreateBlockBySerial mutation response to BlockBySerialPhoneNumberDomainEntity
+ * Returns the created item's ID as the data field
+ */
+fun CreateBlockBySerialMutation.Data.toDomainEntity(): BlockBySerialPhoneNumberDomainEntity {
+    return BlockBySerialPhoneNumberDomainEntity(
+        data = this.createBlockBySerial?.id.orEmpty()
+    )
+}
+
+// ====================================================================================
+// COUNTRY AND BANK MAPPERS
+// ====================================================================================
+
+/**
+ * Maps GetCountries GraphQL response to GetCountryDomainEntity
+ */
+fun GetCountriesQuery.Data.toDomainEntity(): GetCountryDomainEntity {
+    val countriesResponse = this.getCountries
+    return GetCountryDomainEntity(
+        data = GetCountryDomainData(
+            content = countriesResponse?.data?.mapNotNull { it?.toCountryDomainEntity() }.orEmpty(),
+            total = countriesResponse?.total ?: 0,
+            page = countriesResponse?.page ?: 0,
+            size = countriesResponse?.limit ?: 0,
+            totalPages = countriesResponse?.totalPages ?: 0
+        )
+    )
+}
+
+/**
+ * Maps GraphQL Country to CountryDomainEntity
+ */
+private fun GetCountriesQuery.Data1.toCountryDomainEntity(): CountryDomainEntity {
+    return CountryDomainEntity(
+        id = this.id.orEmpty(),
+        name = this.name.orEmpty(),
+        code = this.code.orEmpty(),
+        phoneCode = this.phoneCode.orEmpty(),
+        imageUrl = this.imageUrl.orEmpty(),
+        status = this.status?.toString().orEmpty()
+    )
+}
+
+/**
+ * Maps GetBanks GraphQL response to GetListBankDomainEntity
+ */
+fun GetBanksQuery.Data.toDomainEntity(): GetListBankDomainEntity {
+    val banksResponse = this.getBanks
+    return GetListBankDomainEntity(
+        code = 200,
+        message = "Success",
+        success = true,
+        data = BankListDataDomainEntity(
+            content = banksResponse?.data?.mapNotNull { it?.toBankInfoDomainEntity() }.orEmpty()
+        )
+    )
+}
+
+/**
+ * Maps GraphQL Bank to BankInfoDomainEntity
+ */
+private fun GetBanksQuery.Data1.toBankInfoDomainEntity(): BankInfoDomainEntity {
+    return BankInfoDomainEntity(
+        id = this.id.orEmpty(),
+        name = this.name.orEmpty(),
+        code = this.code.orEmpty(),
+        swiftCode = this.swiftCode.orEmpty(),
+        imageUrl = this.imageUrl.orEmpty(),
+        status = this.status?.toString().orEmpty()
     )
 }

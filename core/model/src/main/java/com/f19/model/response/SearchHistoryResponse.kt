@@ -63,11 +63,17 @@ fun SearchHistoryItem.getPhoneNumberMetadata(): SearchHistoryMetadata.PhoneNumbe
             val gson = Gson()
             val jsonString = gson.toJson(map)
             val data = gson.fromJson(jsonString, PhoneNumberInfo::class.java)
-            SearchHistoryMetadata.PhoneNumberMetadata(data.toDomainEntity())
+            SearchHistoryMetadata.PhoneNumberMetadata(data.toDomainEntity().copy(number = this.number ?: "", name = this.name ?: ""))
         } catch (e: Exception) {
             null
         }
-    }
+    } ?: SearchHistoryMetadata.PhoneNumberMetadata(
+        SearchPhoneNumberDomainEntity.PhoneNumberInfoDomainEntity(
+            name = this.name ?: "",
+            number = this.number ?: "",
+            avatar = this.avatar ?: "",
+        )
+    )
 }
 
 fun SearchHistoryItem.getBankAccountMetadata(): SearchHistoryMetadata.BankAccountMetadata? {
@@ -123,5 +129,10 @@ fun SearchHistoryItem.getHotlineMetadata(): SearchHistoryMetadata.HotlineMetadat
         } catch (e: Exception) {
             null
         }
-    }
+    } ?: SearchHistoryMetadata.HotlineMetadata(
+        SearchHotlineDomainEntity.HotlineInfoDomainEntity(
+            name = this.name ?: "",
+            number = this.number ?: "",
+        )
+    )
 }

@@ -41,7 +41,7 @@ fun GetSocialMediaLinksQuery.SocialMediaLink.toDomainEntity(): SocialMediaItemDo
         name = this.name,
         code = this.code,
         description = this.description ?: "",
-        iconUrl = this.iconURL ?: "", // Note: GraphQL uses iconURL, domain uses iconUrl
+        iconUrl = this.iconURL ?: "",
         status = this.status
     )
 }

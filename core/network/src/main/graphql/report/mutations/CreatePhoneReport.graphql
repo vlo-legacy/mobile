@@ -11,6 +11,9 @@ mutation CreatePhoneReport($phone: String!, $input: CreatePhoneReportInput!) {
       reportType
       description
       reporterUserId
+      reporterName
+      annoyanceCode
+      annoyanceSeverity
       createdAt
       updatedAt
     }

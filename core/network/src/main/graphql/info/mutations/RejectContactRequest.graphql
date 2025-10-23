@@ -1,5 +1,0 @@
-# Mutation to reject a contact request
-# Maps to REST API: SearchApi.rejectContactRequest()
-mutation RejectContactRequest($id: String!) {
-  rejectContactRequest(id: $id)
-}

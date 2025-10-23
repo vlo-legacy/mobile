@@ -5,14 +5,14 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.f19.model.common.Resource
 import com.f19.model.common.map
-import com.f19.model.request.ReportBankAccountRequestDTO
 import com.f19.model.response.ReportedBankAccountDomainEntity
-import com.f19.model.response.toDomainEntity
 import com.f19.network.api.BankReportApi
+import com.f19.network.graphql.api.BankReportGraphQLApi
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 class BankReportRepositoryImpl @Inject constructor(
+    private val bankReportGraphQLApi: BankReportGraphQLApi,
     private val bankReportApi: BankReportApi,
 ) : BankReportRepository {
     override fun listReportedBankAccountPaginated(accountNumber: String?): Flow<PagingData<ReportedBankAccountDomainEntity>> = Pager(
@@ -23,7 +23,7 @@ class BankReportRepositoryImpl @Inject constructor(
         ),
         pagingSourceFactory = {
             ReportedBankAccountPagingSource(
-                remoteDataSource = bankReportApi,
+                remoteDataSource = bankReportGraphQLApi,
                 accountNumber = accountNumber,
             )
         }
@@ -34,25 +34,23 @@ class BankReportRepositoryImpl @Inject constructor(
         accountName: String,
         bankId: String,
         description: String,
-    ) = bankReportApi.reportBankAccount(
-        ReportBankAccountRequestDTO(
-            accountNumber = accountNumber,
-            accountName = accountName,
-            bankId = bankId,
-            description = description,
-            countryCode = "vn"
-        )
-    )
+    ) = bankReportGraphQLApi.createBankAccountBlacklist(
+        accountNumber = accountNumber,
+        accountName = accountName,
+        bankCode = "",  // Note: bankCode is not available from REST API params
+        bankId = bankId,
+        countryCode = "vn"
+    ).map { }
 
     override suspend fun getTotalReportedBankAccountCount(
         accountNumber: String,
         bankId: String,
         bankCode: String,
-    ) = bankReportApi.getTotalReportedBankAccountCount(
+    ) = bankReportGraphQLApi.getBankAccountCount(
         accountNumber = accountNumber,
         bankId = bankId.takeIf { it.isNotBlank() },
         bankCode = bankCode.takeIf { it.isNotBlank() }
-    ).map { it.toDomainEntity() }
+    )
 
     override fun listReportByBankIdPaginated(
         accountNumber: String,
@@ -76,9 +74,7 @@ class BankReportRepositoryImpl @Inject constructor(
         accountNumber: String,
         bankId: String,
         bankCode: String,
-    ): Resource<ReportedBankAccountDomainEntity> = bankReportApi.getReportedBankAccountDetail(
-        accountNumber = accountNumber,
-        bankId = bankId.takeIf { it.isNotBlank() },
-        bankCode = bankCode.takeIf { it.isNotBlank() }
-    ).map { it.toDomainEntity() }
+    ): Resource<ReportedBankAccountDomainEntity> = bankReportGraphQLApi.getBankAccount(
+        accountNumber = accountNumber
+    )
 }

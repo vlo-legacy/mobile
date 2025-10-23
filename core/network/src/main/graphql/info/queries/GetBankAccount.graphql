@@ -1,0 +1,18 @@
+query GetBankAccount($accountNumber: String!) {
+  bankAccount(accountNumber: $accountNumber) {
+    id
+    accountNumber
+    accountName
+    bankId
+    bankCode
+    classification
+    countryCode
+    createdAt
+    updatedAt
+    reason
+    spamScore
+    status
+    typeEnum
+    verified
+  }
+}

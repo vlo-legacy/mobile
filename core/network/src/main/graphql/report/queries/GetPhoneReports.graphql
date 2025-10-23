@@ -8,6 +8,9 @@ query GetPhoneReports($phone: String!, $page: Int, $pageSize: Int) {
       reportType
       description
       reporterUserId
+      reporterName
+      annoyanceCode
+      annoyanceSeverity
       createdAt
       updatedAt
     }

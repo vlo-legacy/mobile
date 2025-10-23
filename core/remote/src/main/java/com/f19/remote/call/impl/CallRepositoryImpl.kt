@@ -3,7 +3,6 @@ package com.f19.remote.call.impl
 import com.f19.model.SerialType
 import com.f19.model.common.Resource
 import com.f19.model.common.map
-import com.f19.model.request.BlockBySerialPhoneNumberRequest
 import com.f19.model.request.GetServerPublicKeyRequest
 import com.f19.model.response.BlockBySerialPhoneNumberDomainEntity
 import com.f19.model.response.NotSpamFeedbackDomainEntity
@@ -39,11 +38,10 @@ class CallRepositoryImpl @Inject constructor(
         serialType: SerialType,
         phoneNumberValid: String,
     ): Resource<BlockBySerialPhoneNumberDomainEntity> {
-        val request = BlockBySerialPhoneNumberRequest(
-            serialType = serialType,
-            phoneNumberValid = phoneNumberValid
+        return infoGraphQLApi.createBlockBySerial(
+            serial = phoneNumberValid,
+            type = serialType.name
         )
-        return callApi.blockBySerialPhoneNumber(request).map { it.toDomainEntity() }
     }
 
     override suspend fun blockCountries(countryCode: String): Resource<Unit> {
@@ -53,7 +51,8 @@ class CallRepositoryImpl @Inject constructor(
     override suspend fun deleteBlockCountries(countryCode: String) =
         infoGraphQLApi.deleteBlockByCountry(countryCode)
 
-    override suspend fun deleteBlockBySerialPhoneNumber(serialId: String) = callApi.deleteBlockBySerialPhoneNumber(serialId)
+    override suspend fun deleteBlockBySerialPhoneNumber(serialId: String) =
+        infoGraphQLApi.deleteBlockBySerial(serialId)
 
     override suspend fun getProfileByUserId(userId: String) =
         userGraphQLApi.getProfileByUserId(userId)
