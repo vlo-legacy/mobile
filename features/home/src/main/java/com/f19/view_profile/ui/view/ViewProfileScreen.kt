@@ -62,10 +62,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.Placeholder
@@ -100,6 +103,9 @@ import com.f19.common.constants.EditContact
 import com.f19.common.constants.MessageDetail
 import com.f19.common.constants.ReportPhone
 import com.f19.common.constants.ReportPhoneLog
+import com.f19.common.utils.PhoneUtil
+import com.f19.common.utils.containsLinks
+import com.f19.designsystem.components.MaxWidthRow
 import com.f19.message.presentation.chat.MessageDetailScreen
 import fzPoppins
 
@@ -394,59 +400,6 @@ fun ViewProfileScreen(
                                     shareApp(context, phoneNumber)
                                     menuExpanded = false
                                 }
-                                if (state.isInContacts) SearchMenuItem(
-                                    R.drawable.ic_edit_2,
-                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_edit),
-                                    iconColor = Color.Black
-                                ) {
-                                    menuExpanded = false
-                                    navigateToEditContact(
-                                        state.dataInContact?.phoneNumber ?: "",
-                                    )
-                                }
-                                SearchMenuItem(
-                                    R.drawable.ic_copy_message,
-                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_copyName),
-                                    iconColor = Color.Black
-                                ) {
-                                    viewModel.copyContactName()
-                                    menuExpanded = false
-                                }
-                                SearchMenuItem(
-                                    R.drawable.ic_web_search,
-                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_searchOnWeb),
-                                    iconColor = Color.Black
-                                ) {
-                                    searchPhoneOnWeb(context, phoneNumber)
-                                    menuExpanded = false
-                                }
-                                SearchMenuItem(
-                                    R.drawable.ic_copy_message,
-                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_copyPhoneNumber),
-                                    iconColor = Color.Black
-                                ) {
-                                    viewModel.copyPhoneNumber()
-                                    menuExpanded = false
-                                }
-                                SearchMenuItem(
-                                    R.drawable.ic_copy_message,
-                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_copyContact),
-                                    iconColor = Color.Black
-                                ) {
-                                    viewModel.copyContactInfo()
-                                    menuExpanded = false
-                                }
-                                // Chỉ hiển thị nút "Xóa bỏ liên hệ" khi số có trong danh bạ
-                                if (state.isInContacts) {
-                                    SearchMenuItem(
-                                        R.drawable.ic_delete_user,
-                                        stringResource(com.f19.l10n.R.string.viewProfileScreen_removeContact),
-                                        iconColor = Color.Black
-                                    ) {
-                                        showDeleteContactConfirmDialog = true
-                                        menuExpanded = false
-                                    }
-                                }
                             }
                         }
 
@@ -458,7 +411,7 @@ fun ViewProfileScreen(
                         contentAlignment = Alignment.TopCenter
                     ) {
                         androidx.compose.material.Card(
-                            backgroundColor = Color.White,
+                            backgroundColor = Color(0xFFf2f3f5),
                             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
                             elevation = 4.dp,
                             modifier = Modifier
@@ -577,7 +530,9 @@ fun ViewProfileScreen(
                                             )
                                         )
                                     }
+
                                     Spacer(Modifier.height(20.dp))
+
                                     Row(
                                         horizontalArrangement = Arrangement.SpaceEvenly,
                                         modifier = Modifier
@@ -692,143 +647,174 @@ fun ViewProfileScreen(
                                             horizontal = 16.dp
                                         )
                                     ) {
-                                        DetailItem(
-                                            icon = R.drawable.ic_phone_profile,
-                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_phoneNumber),
-                                            value = phoneNumber,
-                                        )
-                                        DetailItem(
-                                            icon = R.drawable.calendar,
-                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_birthDate),
-                                            value = state.dataViewProfile?.birthDate.orDots()
-                                        )
-                                        DetailItem(
-                                            icon = R.drawable.ic_briefcase,
-                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_occupation),
-                                            value = state.dataViewProfile?.position.orDots()
-                                        )
-                                        DetailItem(
-                                            icon = R.drawable.ic_building,
-                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_company),
-                                            value = state.dataViewProfile?.companyName.orDots()
-                                        )
-                                        DetailItem(
-                                            icon = R.drawable.ic_house,
-                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_address),
-                                            value = state.dataViewProfile?.address.orDots()
-                                        )
-                                        DetailItem(
-                                            icon = R.drawable.ic_user_edit,
-                                            label = stringResource(com.f19.l10n.R.string.viewProfileScreen_description),
-                                            value = state.dataViewProfile?.description.orDots()
-                                        )
-                                        HorizontalDivider(
-                                            modifier = Modifier
-                                                .padding(horizontal = 20.dp),
-                                            color = Color(0x0D000000)
-                                        )
-                                        Spacer(Modifier.height(20.dp))
-                                        Row(
-                                            modifier = Modifier
-                                                .padding(horizontal = 20.dp)
-                                                .clickable {
-                                                    navigateToReportPhoneLog(phoneNumber)
-                                                }
-                                                .fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Column {
-                                                Text(
-                                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_report),
-                                                    style = TextStyle(
-                                                        fontSize = 16.sp,
-                                                        fontFamily = fzPoppins,
-                                                        fontWeight = FontWeight(500),
-                                                        color = Color(0xFF333333),
-
-                                                        )
-                                                )
-                                                Spacer(Modifier.height(8.dp))
-                                                Text(
-                                                    stringResource(
-                                                        com.f19.l10n.R.string.viewProfileScreen_reportCount,
-                                                        state.reportCount
-                                                    ),
-                                                    style = TextStyle(
-                                                        fontSize = 14.sp,
-                                                        lineHeight = 24.sp,
-                                                        fontFamily = fzPoppins,
-                                                        fontWeight = FontWeight(400),
-                                                        color = Color(0xFF595959),
-
-                                                        )
-                                                )
-                                            }
-                                            Icon(
-                                                painter = painterResource(id = R.drawable.ic_arrow_left),
-                                                contentDescription = null,
-                                                tint = Color.Black,
+                                        ProfileSection{
+                                            DetailItem(
+                                                label = stringResource(com.f19.l10n.R.string.viewProfileScreen_phoneNumber),
+                                                value = phoneNumber,
+                                            )
+                                            HorizontalDivider(
+                                                color = Color(0xFFf5f5f5)
+                                            )
+                                            DetailItem(
+                                                label = stringResource(com.f19.l10n.R.string.viewProfileScreen_givenName),
+                                                value = state.dataViewProfile.givenName.ifBlank { stringResource(id = com.f19.l10n.R.string.viewProfileScreen_givenName_empty) }
+                                            )
+                                            HorizontalDivider(
+                                                color = Color(0xFFf5f5f5)
+                                            )
+                                            DetailItem(
+                                                label = stringResource(com.f19.l10n.R.string.viewProfileScreen_type),
+                                                value = state.dataViewProfile?.type.orDots()
+                                            )
+                                            HorizontalDivider(
+                                                color = Color(0xFFf5f5f5)
+                                            )
+                                            DetailItem(
+                                                label = stringResource(com.f19.l10n.R.string.viewProfileScreen_location),
+                                                value = PhoneUtil.getCountryNameFromPhone(phoneNumber).orDots()
                                             )
                                         }
+
                                         Spacer(Modifier.height(20.dp))
-//                                        HorizontalDivider(
-//                                            modifier = Modifier
-//                                                .padding(horizontal = 20.dp),
-//                                            color = Color(0x0D000000)
-//                                        )
-//                                        Spacer(Modifier.height(20.dp))
-                                    }
 
-//                                Spacer(Modifier.height(24.dp))
-                                    Box(
-                                        modifier = Modifier
-                                            .padding(horizontal = 20.dp)
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(20.dp))
-                                            .border(
-                                                width = 1.dp,
-                                                color = Color(0x1A000000),
-                                                shape = RoundedCornerShape(20.dp)
-                                            )
-                                            .background(Color.White)
-                                    ) {
-                                        Column(modifier = Modifier.padding(20.dp)) {
-                                            Text(
-                                                stringResource(com.f19.l10n.R.string.viewProfileScreen_callHistory),
-                                                style = TextStyle(
-                                                    fontSize = 14.sp,
-                                                    lineHeight = 36.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(400),
-                                                    color = Color(0x99333333),
-
-                                                    textAlign = TextAlign.Center,
-                                                )
-                                            )
-                                            Spacer(Modifier.height(8.dp))
-                                            CallHistorySection(
-                                                callLogs = state.callHistory,
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                            Spacer(Modifier.height(12.dp))
-                                            Text(
-                                                text = stringResource(com.f19.l10n.R.string.viewProfileScreen_viewAll),
+                                        ProfileSection{
+                                            Row(
                                                 modifier = Modifier
-                                                    .align(Alignment.CenterHorizontally)
+                                                    .fillMaxWidth()
                                                     .clickable {
-                                                        navigateToCallLog(phoneNumber)
-                                                    },
-                                                style = TextStyle(
-                                                    fontSize = 14.sp,
-                                                    lineHeight = 20.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(500),
-                                                    color = Color(0xFF24A85D),
+                                                        navigateToReportPhoneLog(phoneNumber)
+                                                    }
+                                                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Column {
+                                                    Text(
+                                                        stringResource(com.f19.l10n.R.string.viewProfileScreen_report),
+                                                        style = TextStyle(
+                                                            fontSize = 12.sp,
+                                                            lineHeight = 16.sp,
+                                                            fontFamily = fzPoppins,
+                                                            color = Color(0xFF595959),
 
-                                                    textAlign = TextAlign.Center,
+                                                            )
+                                                    )
+                                                    Spacer(Modifier.height(8.dp))
+                                                    Text(
+                                                        stringResource(
+                                                            com.f19.l10n.R.string.viewProfileScreen_reportCount,
+                                                            state.reportCount
+                                                        ),
+                                                        style = TextStyle(
+                                                            fontSize = 16.sp,
+                                                            lineHeight = 24.sp,
+                                                            fontFamily = fzPoppins,
+                                                            fontWeight = FontWeight.Medium,
+                                                            color = Color(0xFF131313),
+                                                            )
+                                                    )
+                                                }
+                                            }
+                                        }
+
+                                        Spacer(Modifier.height(20.dp))
+
+                                        ProfileSection{
+                                            MaxWidthRow(
+                                                modifier = Modifier
+                                                    .clickable { searchPhoneOnWeb(context, phoneNumber) }
+                                                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                                            ){
+                                                Icon(
+                                                    painter = painterResource(id = R.drawable.ic_chrome),
+                                                    contentDescription = null,
+                                                    tint = Color(0xFF131313),
                                                 )
+
+                                                Spacer(Modifier.width(12.dp))
+
+                                                Text(
+                                                    text = stringResource(id = com.f19.l10n.R.string.searchBusinessTaxDetailScreen_searchOnWeb),
+                                                    fontSize = 16.sp,
+                                                    lineHeight = 24.sp,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = Color(0xFF131313),
+                                                )
+                                            }
+                                            HorizontalDivider(
+                                                color = Color(0xFFf5f5f5)
                                             )
+                                            MaxWidthRow(
+                                                modifier = Modifier
+                                                    .clickable{shareApp(context, phoneNumber)}
+                                                    .padding(horizontal = 16.dp, vertical = 16.dp)
+
+                                            ){
+                                                Icon(
+                                                    painter = painterResource(id = R.drawable.ic_share_2),
+                                                    contentDescription = null,
+                                                    tint = Color(0xFF131313),
+                                                )
+
+                                                Spacer(Modifier.width(12.dp))
+
+                                                Text(
+                                                    text = stringResource(id = com.f19.l10n.R.string.viewProfileScreen_sharePhoneNumber),
+                                                    fontSize = 16.sp,
+                                                    lineHeight = 24.sp,
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = Color(0xFF131313),
+                                                )
+                                            }
+                                        }
+                                        Spacer(Modifier.height(20.dp))
+
+                                        ProfileSection{
+                                            Column(modifier = Modifier.padding(20.dp)) {
+                                                Text(
+                                                    stringResource(com.f19.l10n.R.string.viewProfileScreen_callHistory),
+                                                    style = TextStyle(
+                                                        fontSize = 14.sp,
+                                                        lineHeight = 36.sp,
+                                                        fontFamily = fzPoppins,
+                                                        fontWeight = FontWeight(400),
+                                                        color = Color(0x99333333),
+
+                                                        textAlign = TextAlign.Center,
+                                                    )
+                                                )
+                                                Spacer(Modifier.height(8.dp))
+
+                                                CallHistorySection(
+                                                    callLogs = state.callHistory,
+                                                    modifier = Modifier.fillMaxWidth()
+                                                )
+
+
+
+                                                if(state.callHistory.isNotEmpty()){
+
+                                                    Spacer(Modifier.height(12.dp))
+
+                                                    Text(
+                                                        text = stringResource(com.f19.l10n.R.string.viewProfileScreen_viewAll),
+                                                        modifier = Modifier
+                                                            .align(Alignment.CenterHorizontally)
+                                                            .clickable {
+                                                                navigateToCallLog(phoneNumber)
+                                                            },
+                                                        style = TextStyle(
+                                                            fontSize = 14.sp,
+                                                            lineHeight = 20.sp,
+                                                            fontFamily = fzPoppins,
+                                                            fontWeight = FontWeight(500),
+                                                            color = Color(0xFF24A85D),
+
+                                                            textAlign = TextAlign.Center,
+                                                        )
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
 
@@ -1077,7 +1063,21 @@ fun SetPrivateNameSheet(
         }
     }
 }
-
+@Composable
+fun ProfileSection(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFFFFFFF)),
+    ) {
+        Column {
+            content()
+        }
+    }
+}
 fun shareApp(context: Context, phoneNumber: String) {
 
     val shareIntent = Intent(Intent.ACTION_SEND).apply {
