@@ -31,6 +31,7 @@ import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.designsystem.components.loadingcard.LoadingOverlay
 import com.f19.designsystem.constants.DeviceUtils
 import com.f19.general_setting.list_block.ui.event.ListBlockEvent
+import com.f19.general_setting.list_block.ui.state.BlockFilterCriteriaChip
 import com.f19.general_setting.list_block.ui.viewmodel.ListBlockViewModel
 import com.f19.local.model.BlockByCountryEntity
 import com.f19.local.model.BlockBySerialEntity
@@ -51,16 +52,9 @@ fun ListBlockScreen(
     val snackbarViewModel = hiltViewModel<AppSnackbarViewModel>()
     val state by viewModel.state.collectAsState()
     var showUnBlocDialog by remember { mutableStateOf(false) }
-    // State cho tab được chọn
-    val tabs = listOf(
-        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedNumbers),
-        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedSerials),
-        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedCountries)
-    )
 
-    // Lọc danh sách dựa trên tab được chọn
     val currentList = when (state.selectedTab) {
-        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedNumbers) -> state.blockedContacts.map { contact ->
+        BlockFilterCriteriaChip.NUMBER -> state.blockedContacts.map { contact ->
             BlockedNumber(
                 number = contact.primaryPhone.toString(),
                 date = formatDate(contact.updatedAt),
@@ -69,7 +63,7 @@ fun ListBlockScreen(
                 entity = contact
             )
         }
-        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedSerials) -> state.blockedSerials.map { serial ->
+        BlockFilterCriteriaChip.SERIAL -> state.blockedSerials.map { serial ->
             BlockedNumber(
                 number = serial.blockValue,
                 date = formatDate(serial.createdAt),
@@ -78,7 +72,7 @@ fun ListBlockScreen(
                 entity = serial
             )
         }
-        stringResource(com.f19.l10n.R.string.listBlockScreen_tab_blockedCountries) -> state.blockedCountries.map { country ->
+        BlockFilterCriteriaChip.COUNTRY -> state.blockedCountries.map { country ->
             BlockedNumber(
                 number = country.phoneCode,
                 date = formatDate(country.createdAt),
@@ -159,13 +153,12 @@ fun ListBlockScreen(
                         .height(IntrinsicSize.Min),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
+                    IconButton(
+                        onClick = onBackPress,
                         modifier = Modifier
                             .size(32.dp)
-                            .clickable { onBackPress() },
-                        contentAlignment = Alignment.Center
                     ) {
-                        Image(
+                        Icon(
                             painter = painterResource(id = R.drawable.arrow_back),
                             contentDescription = stringResource(com.f19.l10n.R.string.listBlockScreen_contentDescription_back),
                             modifier = Modifier.size(16.dp)
@@ -191,14 +184,20 @@ fun ListBlockScreen(
                     .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp)
             ) {
-                tabs.forEach { tab ->
+                BlockFilterCriteriaChip.entries.forEach { tab ->
                     val isSelected = state.selectedTab == tab
                     FilterChip(
                         selected = isSelected,
                         onClick = { viewModel.onEvent(ListBlockEvent.TabChanged(tab)) },
                         label = {
                             Text(
-                                text = tab,
+                                text = stringResource(
+                                    when (tab) {
+                                        BlockFilterCriteriaChip.NUMBER -> com.f19.l10n.R.string.listBlockScreen_tab_blockedNumbers
+                                        BlockFilterCriteriaChip.SERIAL -> com.f19.l10n.R.string.listBlockScreen_tab_blockedSerials
+                                        BlockFilterCriteriaChip.COUNTRY -> com.f19.l10n.R.string.listBlockScreen_tab_blockedCountries
+                                    }
+                                ),
                                 style = TextStyle(
                                     fontSize = 14.sp,
                                     fontWeight = FontWeight(400),

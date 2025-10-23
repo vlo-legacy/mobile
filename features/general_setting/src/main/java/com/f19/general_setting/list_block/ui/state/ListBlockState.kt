@@ -20,9 +20,13 @@ data class ListBlockState(
     val selectBlockedSerial:BlockBySerialEntity?=null,
     
     // Tab được chọn
-    val selectedTab: String = "Các số bị chặn",
+    val selectedTab: BlockFilterCriteriaChip = BlockFilterCriteriaChip.NUMBER,
 
     val success: String? = null,
 
     val selectEntity: Any? = null
 )
+
+enum class BlockFilterCriteriaChip{
+    NUMBER, SERIAL, COUNTRY
+}

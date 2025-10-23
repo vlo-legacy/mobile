@@ -30,6 +30,7 @@ import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,7 +69,8 @@ import com.f19.l10n.R as L10nR
 @Composable
 fun ViewedMeScreen(
     onBackPress: () -> Unit,
-    navigateToViewProfile: (ViewProfileArgs) -> Unit
+    navigateToViewProfile: (ViewProfileArgs) -> Unit,
+    isSearchMe: Boolean,
 ) {
     LocalBottomNavigationVisibility.current.value = false
 
@@ -93,6 +95,10 @@ fun ViewedMeScreen(
             val tab = ViewedMeTab.entries.getOrNull(index) ?: ViewedMeTab.VIEWED
             viewModel.onSelectTab(tab)
         }
+    }
+
+    LaunchedEffect(Unit){
+        viewModel.setupTab(isSearchMe)
     }
 
     CustomPullToRefreshBox(

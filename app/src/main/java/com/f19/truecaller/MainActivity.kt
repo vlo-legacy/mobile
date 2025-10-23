@@ -25,6 +25,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -64,6 +65,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -170,6 +172,7 @@ import com.f19.general_setting.viewed_me.ui.view.ViewedMeScreen
 import com.f19.home_container.ui.view.compose.HomeScreen
 import com.f19.home_container.ui.view.compose.PermissionLockScreen
 import com.f19.message.navigation.messageGraph
+import com.f19.model.response.SearchHotlineDomainEntity
 import com.f19.phone.ui.view.PhoneScreen
 import com.f19.report_bank_account.detail_blacklisted_bank_account.BankAccountDetailScreen
 import com.f19.report_bank_account.list_blacklist_bank_account.ListBlacklistBankAccountScreen
@@ -433,7 +436,10 @@ class MainActivity : AppCompatActivity() {
                                     .padding(start = 16.dp, end = 16.dp)
                                     .navigationBarsPadding()
                                     .clip(RoundedCornerShape(size = 100.dp))
-                                    .background(Color(0xFFF5F5F5)),
+                                    .background(Color(0xFFF5F5F5))
+                                    .pointerInput(Unit) {
+                                        detectTapGestures {  }
+                                    },
                                 selectedIndex = currentTabIndex,
                                 items = bottomNavigationItems,
                                 onSelectionChange = { index ->
@@ -687,8 +693,17 @@ class MainActivity : AppCompatActivity() {
                             )
                         )
                     },
-                    navigateToHotline = {
-                        navController.navigate(SearchHotlineDetail)
+                    navigateToHotline = { hotlineInfo ->
+                        navController.navigate(SearchHotlineDetail(
+                            name = hotlineInfo.name,
+                            number = hotlineInfo.number,
+                            classification = hotlineInfo.classification,
+                            phoneType = hotlineInfo.phone_type,
+                            type = hotlineInfo.type,
+                            spamScore = hotlineInfo.spam_score,
+                            phoneId = hotlineInfo.phone_id,
+                            userId = hotlineInfo.user_id
+                        ))
                     },
                     navigateToViewProfile = { viewProfileArgs ->
                         navController.navigate(
@@ -787,8 +802,19 @@ class MainActivity : AppCompatActivity() {
             composable<SearchHotlineDetail> {
                 val args = it.toRoute<SearchHotlineDetail>()
 
+                val hotlineInfo = SearchHotlineDomainEntity.HotlineInfoDomainEntity(
+                    name = args.name,
+                    number = args.number,
+                    classification = args.classification,
+                    phone_type = args.phoneType,
+                    type = args.type,
+                    spam_score = args.spamScore,
+                    phone_id = args.phoneId,
+                    user_id = args.userId
+                )
+
                 SearchHotlineDetailScreen(
-                    null,
+                    hotlineInfo = hotlineInfo,
                     onBackPressed = navController::navigateUp
                 )
             }
@@ -948,8 +974,8 @@ class MainActivity : AppCompatActivity() {
                         navController.navigate(UserGuide)
 
                     },
-                    onNavigateToViewedMe = {
-                        navController.navigate(ViewedMe)
+                    onNavigateToViewedMe = { isSearchMe ->
+                        navController.navigate(ViewedMe(isSearchMe))
 
                     },
                     onNavigateToPrivacyPolicy = {
@@ -1010,6 +1036,8 @@ class MainActivity : AppCompatActivity() {
             }
 
             composable<ViewedMe> {
+                val args = it.toRoute<ViewedMe>()
+
                 ViewedMeScreen(
                     onBackPress = navController::navigateUp,
                     navigateToViewProfile = { viewProfileArgs ->
@@ -1020,7 +1048,8 @@ class MainActivity : AppCompatActivity() {
                                 viewProfileArgs.fromDialog
                             )
                         )
-                    }
+                    },
+                    isSearchMe = args.isSearched
                 )
             }
 

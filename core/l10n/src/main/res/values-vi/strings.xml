@@ -95,7 +95,6 @@
     <string name="gs_terms_of_use">Điều khoản sử dụng</string>
     <string name="gs_undetermined">Chưa xác định</string>
     <string name="gs_logout">Đăng xuất</string>
-    <string name="gs_logout_title">Đăng xuất khỏi tài khoản này?</string>
     <string name="gs_logout_subtitile">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản này?</string>
     <string name="vm_who_is_following_me">Ai đang theo dõi tôi</string>
     <string name="vm_watched_me">Đã xem tôi</string>
@@ -149,9 +148,11 @@
     <string name="mp_message_upload_image_success">Tải lên ảnh đại diện thành công</string>
     <string name="mp_message_save_profile_success">Lưu hồ sơ thành công</string>
     <string name="mp_enter_full_information">Vui lòng nhập đủ thông tin</string>
-    <string name="mp_title_delete_account">Xóa tài khoản này?</string>
-    <string name="mp_subtitle1_delete_account">Các dữ liệu cài đặt, danh sách chặn, lịch sử tìm kiếm của bạn sẽ bị xoá. Tuy nhiên, báo cáo hay hồ sơ của bạn vẫn hiển thị trên ứng dụng.</string>
+    <string name="mp_title_delete_account">Xoá tài khoản</string>
+    <string name="mp_subtitle1_delete_account">Dữ liệu hồ sơ, cài đặt, danh sách chặn và lịch sử tìm kiếm của bạn sẽ bị xóa, tuy nhiên các báo cáo từ cộng đồng vẫn sẽ hiển thị trên hồ sơ của bạn.</string>
     <string name="mp_subtitle2_delete_account">Bạn có chắc muốn xoá tài khoản này?</string>
+    <string name="mp_cancel">Hủy</string>
+    <string name="mp_confirm">Xóa</string>
     <string name="mp_button_delete">Xóa tài khoản</string>
     <string name="sn_setting_notification">Cài đặt thông báo</string>
     <string name="sn_call">CUỘC GỌI</string>
@@ -377,9 +378,9 @@
     <string name="contactScreen_blockedContactButton">Thêm vào mục chặn</string>
     <string name="contactScreen_noContactPermissionTitle">Không thể truy cập danh bạ của bạn</string>
     <string name="contactScreen_requestContactPermissionButton">Yêu cầu quyền truy cập</string>
-    <string name="contactScreen_reportBankFilter_emptyStateTitle">Trải nghiệm tính năng báo cáo số tài khoản lừa đảo</string>
-    <string name="contactScreen_reportBankFilter_emptyStateSubtitle">Bạn có thể gửi báo cáo và chia sẻ với cộng đồng về các tài khoản ngân hàng lừa đảo tại đây</string>
-    <string name="contactScreen_reportBankFilter_emptyState_cta">Khám phá ngay</string>
+    <string name="contactScreen_reportBankFilter_emptyStateTitle">Báo cáo tài khoản lừa đảo</string>
+    <string name="contactScreen_reportBankFilter_emptyStateSubtitle">Bạn có thể tạo báo cáo các số tài khoản ngân hàng lừa đảo tại đây</string>
+    <string name="contactScreen_reportBankFilter_emptyState_cta">Thêm báo cáo</string>
     <string name="contactScreen_reportBankStatus_pending">Chờ duyệt</string>
     <string name="contactScreen_reportBankStatus_approved">Lừa đảo</string>
 
@@ -493,8 +494,9 @@
     <string name="phoneScreen_emptyState_noCalls_subtitle">Để gọi cho ai đó hãy nhấn vào danh bạ</string>
     <string name="phoneScreen_emptyState_noPermission_title">Không vào được lịch sử cuộc gọi</string>
     <string name="phoneScreen_emptyState_noPermission_subtitle">Yêu cầu quyền truy cập</string>
-    <string name="phoneScreen_emptyState_noBlocked_title">Bạn chưa chặn số điện thoại nào</string>
-    <string name="phoneScreen_emptyState_noBlocked_subtitle">Bắt đầu trải nghiệm chặn ai đó trên VLO</string>
+    <string name="phoneScreen_emptyState_noBlocked_title">Thêm vào danh sách chặn</string>
+    <string name="phoneScreen_emptyState_noBlocked_subtitle">Bạn có thể thêm và quản lí các số điện thoại đã chặn tại đây</string>
+    <string name="phoneScreen_emptyState_noBlocked_addButton">Thêm số điện thoại</string>
     <string name="phoneScreen_emptyState_noFavorites_title">Thêm vào các liên hệ yêu thích của bạn</string>
     <!--    End Phone Screen-->
 

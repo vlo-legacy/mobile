@@ -150,8 +150,10 @@
     <string name="mp_message_upload_image_success">Avatar upload successful</string>
     <string name="mp_message_save_profile_success">Save profile success</string>
     <string name="mp_enter_full_information">Please enter complete information</string>
-    <string name="mp_title_delete_account">Delete this account?</string>
-    <string name="mp_subtitle1_delete_account">Your settings, block lists, and search history will be deleted. However, your reports and profile will still be visible on the app.</string>
+    <string name="mp_title_delete_account">Delete account</string>
+    <string name="mp_subtitle1_delete_account">Your profile data, settings, block list, and search history will be deleted; however, reports from the community will still be visible on your profile.</string>
+    <string name="mp_cancel">Cancel</string>
+    <string name="mp_confirm">Delete</string>
     <string name="mp_subtitle2_delete_account">Are you sure you want to delete this account?</string>
     <string name="mp_button_delete">Delete account</string>
     <string name="sn_setting_notification">Setting notification</string>
@@ -378,9 +380,9 @@
     <string name="contactScreen_blockedContactButton">Add to block list</string>
     <string name="contactScreen_noContactPermissionTitle">Unable to access your contacts</string>
     <string name="contactScreen_requestContactPermissionButton">Request access</string>
-    <string name="contactScreen_reportBankFilter_emptyStateTitle">Experience the feature of reporting fraudulent account numbers</string>
-    <string name="contactScreen_reportBankFilter_emptyStateSubtitle">You can submit reports and share with the community about fraudulent bank accounts here</string>
-    <string name="contactScreen_reportBankFilter_emptyState_cta">Try it now</string>
+    <string name="contactScreen_reportBankFilter_emptyStateTitle">Report fraudulent account</string>
+    <string name="contactScreen_reportBankFilter_emptyStateSubtitle">You can report and manage fraudulent bank account numbers here</string>
+    <string name="contactScreen_reportBankFilter_emptyState_cta">Add report</string>
     <string name="contactScreen_reportBankStatus_pending">Pending review</string>
     <string name="contactScreen_reportBankStatus_approved">Scam</string>
 
@@ -496,8 +498,9 @@
     <string name="phoneScreen_emptyState_noCalls_subtitle">To call someone, tap on contacts</string>
     <string name="phoneScreen_emptyState_noPermission_title">Cannot access call history</string>
     <string name="phoneScreen_emptyState_noPermission_subtitle">Request access permission</string>
-    <string name="phoneScreen_emptyState_noBlocked_title">You haven\'t blocked any phone numbers</string>
-    <string name="phoneScreen_emptyState_noBlocked_subtitle">Start experiencing blocking someone on VLO</string>
+    <string name="phoneScreen_emptyState_noBlocked_title">Add to block list</string>
+    <string name="phoneScreen_emptyState_noBlocked_subtitle">You can add and manage blocked phone numbers here</string>
+    <string name="phoneScreen_emptyState_noBlocked_addButton">Add phone number</string>
     <string name="phoneScreen_emptyState_noFavorites_title">Add to your favorite contacts</string>
     <!--    End Phone Screen-->
 
