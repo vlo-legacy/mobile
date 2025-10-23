@@ -30,10 +30,11 @@ fun ProfileActionButton(icon: Int, label: String, onClick: () -> Unit,color: Col
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(56.dp).clickable(onClick = onClick)
+                .size(56.dp)
                 .background(Color.White, shape = CircleShape)
-                .border(1.dp, Color(0x0D000000), shape = CircleShape)
                 .clip(CircleShape)
+                .clickable(onClick = onClick)
+
         ) {
             Icon(
                 painter = painterResource(id = icon),
