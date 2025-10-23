@@ -3,6 +3,7 @@ package com.f19.report_bank_account.list_blacklist_bank_account
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -81,9 +82,11 @@ fun ListBlacklistBankAccountScreen(
 
     val viewModel = hiltViewModel<ListBlacklistBankAccountViewModel>()
     val uiModel = viewModel.uiModel.collectAsStateWithLifecycle()
-    val reportedBankAccountPaginated = viewModel.reportedBankAccountPaginated.collectAsLazyPagingItems()
+    val reportedBankAccountPaginated =
+        viewModel.reportedBankAccountPaginated.collectAsLazyPagingItems()
 
-    val isRefreshing = rememberDerivedState { reportedBankAccountPaginated.loadState.refresh is LoadState.Loading }
+    val isRefreshing =
+        rememberDerivedState { reportedBankAccountPaginated.loadState.refresh is LoadState.Loading }
     val isEmpty = rememberDerivedState {
         reportedBankAccountPaginated.itemCount == 0 && isRefreshing.value.not()
     }
@@ -104,7 +107,8 @@ fun ListBlacklistBankAccountScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconButton(
@@ -117,32 +121,17 @@ fun ListBlacklistBankAccountScreen(
                         tint = Color(0xFF000000)
                     )
                 }
-                Text(
-                    text = stringResource(id = L10nR.string.contactScreen_reportBank_title),
-                    style = TextStyle(
-                        fontSize = 20.sp,
-                        fontFamily = fzPoppins,
-                        fontWeight = FontWeight(600),
-                        color = Color(0xFF000000),
-                    ),
-                    modifier = Modifier.padding(start = 8.dp)
-                )
-            }
-        },
-        floatingActionButton = {
-            if (isEmpty.value.not()) {
-                FloatingActionButton(
-                    onClick = navigateToCreateReport,
-                    shape = CircleShape,
-                    containerColor = Color(0xff24A85D),
-                    modifier = Modifier.size(51.dp),
-                    elevation = FloatingActionButtonDefaults.elevation()
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_plus),
-                        contentDescription = "",
-                        tint = Color.White,
-                    )
+                if (!(isEmpty.value)){
+                    IconButton(
+                        onClick = navigateToCreateReport,
+                        modifier = Modifier.size(32.dp)
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_add),
+                            contentDescription = "Add",
+                            tint = Color.Unspecified
+                        )
+                    }
                 }
             }
         }
@@ -154,88 +143,108 @@ fun ListBlacklistBankAccountScreen(
                 .outsideClickHideKeyboard()
                 .padding(innerPadding)
         ) {
-            MaxSizeColumn {
-                Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = uiModel.value.queryString,
-                    onValueChange = viewModel::onSearchQueryChange,
-                    singleLine = true,
-                    placeholder = {
+            Spacer(modifier = Modifier.height(16.dp))
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                if (isEmpty.value) {
+                    item {
+                        EmptyReportedBankAccountBackground(onClickCTA = navigateToCreateReport)
+                    }
+                } else {
+                    item {
                         Text(
-                            maxLines = 1,
-                            text = stringResource(id = L10nR.string.contactScreen_searchBank_textHint),
-                            overflow = TextOverflow.Ellipsis,
+                            text = stringResource(id = L10nR.string.contactScreen_reportBank_title),
                             style = TextStyle(
-                                fontSize = 16.sp,
-                                lineHeight = 24.sp,
+                                fontSize = 20.sp,
                                 fontFamily = fzPoppins,
-                                fontWeight = FontWeight(400),
-                                color = Color(0x66000000),
+                                fontWeight = FontWeight(600),
+                                color = Color(0xFF000000),
+                            ),
+                            modifier = Modifier.padding(horizontal = 20.dp)
+                        )
+                    }
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                    item {
+                        OutlinedTextField(
+                            value = uiModel.value.queryString,
+                            onValueChange = viewModel::onSearchQueryChange,
+                            singleLine = true,
+                            placeholder = {
+                                Text(
+                                    maxLines = 1,
+                                    text = stringResource(id = L10nR.string.contactScreen_searchBank_textHint),
+                                    overflow = TextOverflow.Ellipsis,
+                                    style = TextStyle(
+                                        fontSize = 16.sp,
+                                        lineHeight = 24.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
+                                        color = Color(0x66000000),
 
+                                        )
                                 )
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_search),
-                            contentDescription = null,
-                            modifier = Modifier.size(17.dp)
-                        )
-                    },
-                    keyboardOptions = KeyboardOptions(
-                        imeAction = ImeAction.Search
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 20.dp),
-                    trailingIcon = {
-                        if (uiModel.value.queryString.isNotEmpty()) {
-                            IconButton(
-                                onClick = {
-                                    viewModel.onSearchQueryChange("")
-                                },
-                                modifier = Modifier.size(32.dp)
-                            ) {
+                            },
+                            leadingIcon = {
                                 Icon(
-                                    painter = painterResource(id = R.drawable.ic_clear_text),
-                                    contentDescription = "Clear",
-                                    tint = Color.Unspecified,
+                                    painter = painterResource(id = R.drawable.ic_search),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(17.dp)
                                 )
-                            }
-                        }
-                    },
-
-                    shape = RoundedCornerShape(100.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Color(0xFF24A85D),
-                        unfocusedBorderColor = Color(0x0A000000),
-                    )
-                )
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(vertical = 4.dp),
-                ) {
-                    if (isEmpty.value) {
-                        item {
-                            EmptyReportedBankAccountBackground(onClickCTA = navigateToCreateReport)
-                        }
-                    } else {
-                        items(
-                            count = reportedBankAccountPaginated.itemCount,
-                            key = reportedBankAccountPaginated.itemKey { it.id }
-                        ) { index ->
-                            val shouldShowDivider = rememberDerivedState(index) {
-                                reportedBankAccountPaginated.itemCount > 1 && index != 0
-                            }
-                            reportedBankAccountPaginated[index]?.let { bankAccount ->
-                                BankAccountItem(
-                                    bankAccount = bankAccount,
-                                    shouldShowDivider = shouldShowDivider.value,
-                                    onClick = {
-                                        navigateToBlacklistBankAccountDetail(bankAccount)
+                            },
+                            keyboardOptions = KeyboardOptions(
+                                imeAction = ImeAction.Search
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp),
+                            trailingIcon = {
+                                if (uiModel.value.queryString.isNotEmpty()) {
+                                    IconButton(
+                                        onClick = {
+                                            viewModel.onSearchQueryChange("")
+                                        },
+                                        modifier = Modifier.size(32.dp)
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(id = R.drawable.ic_clear_text),
+                                            contentDescription = "Clear",
+                                            tint = Color.Unspecified,
+                                        )
                                     }
-                                )
-                            }
+                                }
+                            },
+
+                            shape = RoundedCornerShape(100.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = Color(0xFF24A85D),
+                                unfocusedBorderColor = Color(0x0A000000),
+                            )
+                        )
+                    }
+
+                    item {
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+
+                    items(
+                        count = reportedBankAccountPaginated.itemCount,
+                        key = reportedBankAccountPaginated.itemKey { it.id }
+                    ) { index ->
+                        val shouldShowDivider = rememberDerivedState(index) {
+                            reportedBankAccountPaginated.itemCount > 1 && index != 0
+                        }
+                        reportedBankAccountPaginated[index]?.let { bankAccount ->
+                            BankAccountItem(
+                                bankAccount = bankAccount,
+                                shouldShowDivider = shouldShowDivider.value,
+                                onClick = {
+                                    navigateToBlacklistBankAccountDetail(bankAccount)
+                                }
+                            )
                         }
                     }
                 }
@@ -292,9 +301,19 @@ private fun EmptyReportedBankAccountBackground(onClickCTA: () -> Unit) {
                 contentColor = Color.White,
             ),
         ) {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_add2),
+                contentDescription = "",
+                tint = Color.White,
+                modifier = Modifier.size(16.dp)
+            )
+
+            Spacer(modifier = Modifier.width(16.dp))
+
             Text(
                 text = stringResource(L10nR.string.contactScreen_reportBankFilter_emptyState_cta),
                 fontSize = 16.sp,
+                lineHeight = 24.sp,
                 fontWeight = FontWeight.SemiBold,
             )
         }

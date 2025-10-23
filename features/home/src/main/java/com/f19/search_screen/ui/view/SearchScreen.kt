@@ -79,7 +79,7 @@ import org.greenrobot.eventbus.Subscribe
 fun SearchScreen(
     onBackPress: () -> Unit,
     navigateToBlackListAccount: (String, String) -> Unit,
-    navigateToHotline: () -> Unit,
+    navigateToHotline: (SearchHotlineDomainEntity.HotlineInfoDomainEntity) -> Unit,
     navigateToViewProfile: (ViewProfileArgs) -> Unit,
     navigateToTaxBusinessHistory: (String) -> Unit,
     navigateToTaxPersonalHistory: (String) -> Unit,
@@ -309,7 +309,7 @@ fun SearchScreen(
                                 onDetailHotline = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.HotlineDetail) {
                                         val hotlineInfo = detailInfo.info
-                                        navigateToHotline()
+                                        navigateToHotline(hotlineInfo)
                                     }
                                 },
                                 onDetailProfile = { detailInfo ->
@@ -425,7 +425,7 @@ fun SearchScreen(
                                 onDetail = { detailInfo ->
                                     if (detailInfo is SearchDetailInfo.HotlineDetail) {
                                         val hotlineInfo = detailInfo.info
-                                        navigateToHotline()
+                                        navigateToHotline(hotlineInfo)
                                     }
                                 },
                                 onSearchHotline = {
