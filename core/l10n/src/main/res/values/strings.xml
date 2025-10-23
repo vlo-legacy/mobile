@@ -734,9 +734,10 @@
     <string name="viewProfileScreen_block">Block</string>
     <string name="viewProfileScreen_unblock">Unblock</string>
     <string name="viewProfileScreen_phoneNumber">Phone Number</string>
-    <string name="viewProfileScreen_birthDate">Birth Date</string>
-    <string name="viewProfileScreen_occupation">Occupation</string>
-    <string name="viewProfileScreen_company">Company</string>
+    <string name="viewProfileScreen_givenName">Given Name</string>
+    <string name="viewProfileScreen_givenName_empty">None</string>
+    <string name="viewProfileScreen_type">Account Type</string>
+    <string name="viewProfileScreen_location">Country</string>
     <string name="viewProfileScreen_address">Current Address</string>
     <string name="viewProfileScreen_description">Self Introduction</string>
     <string name="viewProfileScreen_reportCount">%1$d reports</string>
