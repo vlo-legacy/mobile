@@ -85,7 +85,8 @@ class GeneralSettingViewModel @Inject constructor(
                     _state.update {
                         it.copy(
                             isLoading = false,
-                            error = exception.message ?: "Có lỗi xảy ra khi lấy danh sách yêu cầu liên lạc"
+                            error = exception.message
+                                ?: "Có lỗi xảy ra khi lấy danh sách yêu cầu liên lạc"
                         )
                     }
                 }
@@ -251,7 +252,8 @@ class GeneralSettingViewModel @Inject constructor(
                         Log.d("GeneralSettingViewModel", "Deleting account for userId: $userId")
 
                         // Call API delete account với userId từ repository
-                        deleteAccountUseCase.execute(DeleteAccountParam(userId)).onSuccess { response ->
+                        deleteAccountUseCase.execute(DeleteAccountParam(userId))
+                            .onSuccess { response ->
 
                                 userSettingRepository.clearUserSetting()
                                 ProfileManager.clearProfile()
@@ -264,7 +266,7 @@ class GeneralSettingViewModel @Inject constructor(
                                     )
                                 }
 
-                        }.onError { error ->
+                            }.onError { error ->
                             Log.e("GeneralSettingViewModel", "Delete account error: $error")
                             _state.update {
                                 it.copy(
@@ -304,7 +306,8 @@ class GeneralSettingViewModel @Inject constructor(
                     } else {
                         // Nếu không có Google Play Store, mở trình duyệt web
                         val webIntent = Intent(Intent.ACTION_VIEW).apply {
-                            data = Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}")
+                            data =
+                                Uri.parse("https://play.google.com/store/apps/details?id=${context.packageName}")
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         }
                         context.startActivity(webIntent)
@@ -317,7 +320,7 @@ class GeneralSettingViewModel @Inject constructor(
         }
     }
 
-    private fun logout(){
+    private fun logout() {
         _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             try {
@@ -339,15 +342,15 @@ class GeneralSettingViewModel @Inject constructor(
         }
     }
 
-    private suspend fun clearCache(){
+    private suspend fun clearCache() {
         context.blockBySerialDB.deleteAll()
         context.blockByCountryDB.deleteAll()
         context.contactVloBlockDB.deleteAll()
         context.favouriteLocalDB.deleteAllFavoriteContacts()
-        context.baseConfig.isBlockForeignNumbersVlo=false
-        context.baseConfig.isBlockUnknownNumbersVlo=false
-        context.baseConfig.blockStatusVlo=null
-        context.baseConfig.userSetLanguage=null
+        context.baseConfig.isBlockForeignNumbersVlo = false
+        context.baseConfig.isBlockUnknownNumbersVlo = false
+        context.baseConfig.blockStatusVlo = null
+        context.baseConfig.userSetLanguage = null
         val prefs = context.getSharedPreferences(AppKey.Key, Context.MODE_PRIVATE)
         prefs.edit { putBoolean(AppKey.NOTIFICATION_FCM, false) }
     }
@@ -356,18 +359,18 @@ class GeneralSettingViewModel @Inject constructor(
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             getProfileUseCase.execute().onSuccess { response ->
-                    val country = context.getRegionAuto(response.data?.phoneNumber.toString())
-                    context.baseConfig.userCountryVlo = country
-                    response.data?.let { data ->
-                        ProfileManager.updateProfile(data)
-                    }
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            userProfileResponse = response.data,
-                            successMessage = "Tải hồ sơ thành công"
-                        )
-                    }
+                val country = context.getRegionAuto(response.data?.phoneNumber.toString())
+                context.baseConfig.userCountryVlo = country
+                response.data?.let { data ->
+                    ProfileManager.updateProfile(data)
+                }
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        userProfileResponse = response.data,
+                        successMessage = "Tải hồ sơ thành công"
+                    )
+                }
             }.onError { err ->
                 _state.update {
                     it.copy(

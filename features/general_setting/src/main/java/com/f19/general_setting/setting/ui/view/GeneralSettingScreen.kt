@@ -90,7 +90,7 @@ fun GeneralSettingScreen(
     onNavigateToMyProfile: () -> Unit,
     onNavigateToChangeLanguage: () -> Unit,
     onNavigateToUserGuide: () -> Unit,
-    onNavigateToViewedMe: () -> Unit,
+    onNavigateToViewedMe: (Boolean) -> Unit,
     onNavigateToPrivacyPolicy: () -> Unit,
     onNavigateToTermsOfService: () -> Unit,
     onNavigateToAuth: () -> Unit
@@ -147,9 +147,9 @@ fun GeneralSettingScreen(
         ) {
             when (activeSheet) {
                 SheetType.Logout -> FBottomSheetContent(
-                    title = stringResource(id = com.f19.l10n.R.string.gs_logout_title),
-                    description1 = stringResource(id = com.f19.l10n.R.string.gs_logout_subtitile),
-                    buttonText = stringResource(id = com.f19.l10n.R.string.gs_logout),
+                    title = stringResource(id = L10nR.string.gs_logout_title),
+                    description1 = stringResource(id = L10nR.string.gs_logout_subtitile),
+                    buttonText = stringResource(id = L10nR.string.gs_logout),
                     buttonIcon = R.drawable.ic_log_out,
                     buttonColor = Color(0xFFE53935),
                     onConfirm = {
@@ -195,7 +195,7 @@ fun GeneralSettingScreen(
                     .align(Alignment.TopStart)
             ) {
                 Text(
-                    text = "Tài khoản",
+                    text = stringResource(id = L10nR.string.navgiation_profile),
                     fontSize = 28.sp,
                     lineHeight = 36.sp,
                     fontWeight = FontWeight.Bold,
@@ -231,7 +231,7 @@ fun GeneralSettingScreen(
                                         )
                                         Spacer(modifier = Modifier.size(10.dp))
                                         Text(
-                                            text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_title),
+                                            text = stringResource(id = L10nR.string.settingScreen_requestDialerPermisstionCard_title),
                                             style = TextStyle(
                                                 fontSize = 14.sp,
                                                 lineHeight = 22.sp,
@@ -246,7 +246,7 @@ fun GeneralSettingScreen(
                                     Spacer(modifier = Modifier.size(10.dp))
 
                                     Text(
-                                        text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_subtitle),
+                                        text = stringResource(id = L10nR.string.settingScreen_requestDialerPermisstionCard_subtitle),
                                         style = TextStyle(
                                             fontSize = 12.sp,
                                             lineHeight = 18.sp,
@@ -279,7 +279,7 @@ fun GeneralSettingScreen(
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(
-                                                text = stringResource(id = com.f19.l10n.R.string.settingScreen_requestDialerPermisstionCard_button),
+                                                text = stringResource(id = L10nR.string.settingScreen_requestDialerPermisstionCard_button),
                                                 style = TextStyle(
                                                     fontSize = 14.sp,
                                                     lineHeight = 22.sp,
@@ -415,13 +415,13 @@ fun GeneralSettingScreen(
                             SettingsOption(
                                 iconResId = R.drawable.ic_person_search,
                                 label = stringResource(L10nR.string.settingScreen_whoSearchMe),
-                                onClick = onNavigateToViewedMe
+                                onClick = {onNavigateToViewedMe(true)}
                             )
                             SettingsDivider()
                             SettingsOption(
                                 iconResId = R.drawable.ic_eye,
                                 label = stringResource(L10nR.string.settingScreen_whoViewMe),
-                                onClick = onNavigateToViewedMe
+                                onClick = {onNavigateToViewedMe(false)}
                             )
                         }
                     }

@@ -183,7 +183,9 @@ data object PrivacyPolicy
 data object SettingNotification
 
 @Serializable
-data object ViewedMe
+data class ViewedMe(
+    val isSearched: Boolean = false
+)
 
 @Serializable
 data object ChangeLanguage
@@ -237,7 +239,16 @@ data object ListBlacklistBankAccountScreen
 data object SearchBankAccountDetail
 
 @Serializable
-data object SearchHotlineDetail
+data class SearchHotlineDetail(
+    val name: String,
+    val number: String,
+    val classification: String = "",
+    val phoneType: String = "",
+    val type: String = "",
+    val spamScore: Double = 0.0,
+    val phoneId: String = "",
+    val userId: String = ""
+)
 
 @Serializable
 data class SearchPhoneDetail(

@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,8 +12,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -124,6 +128,33 @@ fun BlockContactListScreen(
                         textAlign = TextAlign.Center,
                     )
                 )
+
+                Spacer(modifier = Modifier.height(22.dp))
+
+                Button(
+                    onClick = navigateToAddBlockContact,
+                    contentPadding = PaddingValues(vertical = 16.dp, horizontal = 25.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFF24A85D),
+                        contentColor = Color.White,
+                    ),
+                ) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_add2),
+                        contentDescription = "",
+                        tint = Color.White,
+                        modifier = Modifier.size(16.dp)
+                    )
+
+                    Spacer(modifier = Modifier.width(16.dp))
+
+                    Text(
+                        text = stringResource(com.f19.l10n.R.string.phoneScreen_emptyState_noBlocked_addButton),
+                        fontSize = 16.sp,
+                        lineHeight = 24.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
             }
         } else {
             Text(

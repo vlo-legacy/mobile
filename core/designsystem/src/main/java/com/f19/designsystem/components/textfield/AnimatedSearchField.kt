@@ -50,7 +50,8 @@ fun AnimatedSearchField(
     modifier: Modifier = Modifier,
     onMenuAction: (SearchMenuAction) -> Unit = {},
     isSearchAll: Boolean,
-    simCount: Int = 0
+    simCount: Int = 0,
+    hasFilter: Boolean = true
 ) {
     // Tạo danh sách placeholders từ string resources
     val defaultPlaceholders = listOf(
@@ -123,58 +124,63 @@ fun AnimatedSearchField(
                 )
             },
             trailingIcon = {
-                if (isSearchAll)
-                    Box {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_filter_icon),
-                            contentDescription = stringResource(com.f19.l10n.R.string.animatedSearchField_contentDescription_filter),
-                            modifier = Modifier
-                                .size(17.dp)
-                                .clickable { menuExpanded = true }
-                        )
+                if (hasFilter) {
+                    if (isSearchAll)
+                        Box {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_filter_icon),
+                                contentDescription = stringResource(com.f19.l10n.R.string.animatedSearchField_contentDescription_filter),
+                                modifier = Modifier
+                                    .size(17.dp)
+                                    .clickable { menuExpanded = true }
+                            )
 
-                        // Dropdown giống ảnh
-                        DropdownMenu(
-                            containerColor = Color.White,
-                            expanded = menuExpanded,
-                            onDismissRequest = { menuExpanded = false },
-                            // đẩy nhẹ xuống cho đúng vị trí
-                            offset = DpOffset(x = 0.dp, y = 8.dp)
-                        ) {
-                            SearchMenuItem(
-                                icon = R.drawable.ic_outgoing_call, // mũi tên lên xanh
-                                text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_outgoingCalls),
-                            ) { onMenuAction(SearchMenuAction.Outgoing); menuExpanded = false }
-
-                            SearchMenuItem(
-                                icon = R.drawable.ic_incoming_call, // mũi tên xuống xanh
-                                text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_incomingCalls)
-                            ) { onMenuAction(SearchMenuAction.Incoming); menuExpanded = false }
-
-                            SearchMenuItem(
-                                icon = R.drawable.ic_missed_call, // tick đỏ
-                                text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_missedCalls)
-                            ) { onMenuAction(SearchMenuAction.Missed); menuExpanded = false }
-
-                            SearchMenuItem(
-                                icon = R.drawable.ic_number_has_been_blocked, // biển cấm
-                                text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_blockedCalls)
-                            ) { onMenuAction(SearchMenuAction.Blocked); menuExpanded = false }
-
-                            SearchMenuItem(
-                                icon = R.drawable.ic_delete,  // thùng rác
-                                text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_deleteAllCalls)
-                            ) { onMenuAction(SearchMenuAction.DeleteAll); menuExpanded = false }
-
-                            // Chỉ hiển thị menu "Đặt SIM mặc định" khi có từ 2 SIM trở lên
-                            if (simCount >= 2) {
+                            // Dropdown giống ảnh
+                            DropdownMenu(
+                                containerColor = Color.White,
+                                expanded = menuExpanded,
+                                onDismissRequest = { menuExpanded = false },
+                                // đẩy nhẹ xuống cho đúng vị trí
+                                offset = DpOffset(x = 0.dp, y = 8.dp)
+                            ) {
                                 SearchMenuItem(
-                                    icon = com.f19.designsystem.R.drawable.ic_sim, // SIM
-                                    text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_setDefaultSim)
-                                ) { onMenuAction(SearchMenuAction.DefaultSim); menuExpanded = false }
+                                    icon = R.drawable.ic_outgoing_call, // mũi tên lên xanh
+                                    text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_outgoingCalls),
+                                ) { onMenuAction(SearchMenuAction.Outgoing); menuExpanded = false }
+
+                                SearchMenuItem(
+                                    icon = R.drawable.ic_incoming_call, // mũi tên xuống xanh
+                                    text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_incomingCalls)
+                                ) { onMenuAction(SearchMenuAction.Incoming); menuExpanded = false }
+
+                                SearchMenuItem(
+                                    icon = R.drawable.ic_missed_call, // tick đỏ
+                                    text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_missedCalls)
+                                ) { onMenuAction(SearchMenuAction.Missed); menuExpanded = false }
+
+                                SearchMenuItem(
+                                    icon = R.drawable.ic_number_has_been_blocked, // biển cấm
+                                    text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_blockedCalls)
+                                ) { onMenuAction(SearchMenuAction.Blocked); menuExpanded = false }
+
+                                SearchMenuItem(
+                                    icon = R.drawable.ic_delete,  // thùng rác
+                                    text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_deleteAllCalls)
+                                ) { onMenuAction(SearchMenuAction.DeleteAll); menuExpanded = false }
+
+                                // Chỉ hiển thị menu "Đặt SIM mặc định" khi có từ 2 SIM trở lên
+                                if (simCount >= 2) {
+                                    SearchMenuItem(
+                                        icon = com.f19.designsystem.R.drawable.ic_sim, // SIM
+                                        text = stringResource(com.f19.l10n.R.string.animatedSearchField_menu_setDefaultSim)
+                                    ) {
+                                        onMenuAction(SearchMenuAction.DefaultSim); menuExpanded =
+                                        false
+                                    }
+                                }
                             }
                         }
-                    }
+                }else null
             },
 
             shape = RoundedCornerShape(100.dp),

@@ -124,6 +124,7 @@ fun BlockManageScreen(
             modifier = Modifier
                 .background(Color(0xFFf2f3f5))
                 .statusBarsPadding()
+                .navigationBarsPadding()
         ) {
             IconButton(
                 onClick = onBackPress,
@@ -141,7 +142,7 @@ fun BlockManageScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Chặn nâng cao",
+                text = stringResource(com.f19.l10n.R.string.blockManage_sectionAdvancedBlock),
                 fontSize = 28.sp,
                 lineHeight = 36.sp,
                 fontWeight = FontWeight.Bold,
