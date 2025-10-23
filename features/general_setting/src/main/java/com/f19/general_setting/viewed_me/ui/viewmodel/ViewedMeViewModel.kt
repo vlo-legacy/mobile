@@ -35,4 +35,8 @@ class ViewedMeViewModel @Inject constructor(
     fun onSelectTab(tab: ViewedMeTab) {
         _selectedTab.update { tab }
     }
+
+    fun setupTab(searchMe: Boolean) {
+        _selectedTab.value = if (searchMe) ViewedMeTab.SEARCHED else ViewedMeTab.VIEWED
+    }
 }

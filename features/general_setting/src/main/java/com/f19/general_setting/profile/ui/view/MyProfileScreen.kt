@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.rememberDismissState
 import androidx.compose.material.rememberModalBottomSheetState
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -125,6 +126,10 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -149,7 +154,8 @@ fun MyProfileScreen(
         )
     }
     var currentEditingIndex by remember { mutableStateOf<Int?>(null) }
-    var showDeleteAccountSheet by remember { mutableStateOf(false) }
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
+    var showLogoutDialog by remember { mutableStateOf(false) }
 
     var nameController by remember { mutableStateOf(TextFieldValue("")) }
     var addressController by remember { mutableStateOf(TextFieldValue("")) }
@@ -308,6 +314,29 @@ fun MyProfileScreen(
         .crossfade(true)
         .build()
 
+    if (showDeleteAccountDialog) {
+        DeleteAccountDialog(
+            onDismiss = {
+                showDeleteAccountDialog = false
+            },
+            onConfirm = {
+                viewModel.onEvent(MyProfileEvent.DeleteAccount)
+                showDeleteAccountDialog = false
+            }
+        )
+    }
+
+    if (showLogoutDialog) {
+        LogoutDialog(
+            onDismiss = {
+                showLogoutDialog = false
+            },
+            onConfirm = {
+                viewModel.logout()
+                showLogoutDialog = false
+            }
+        )
+    }
 
     LoadingOverlay(isLoading = state.isLoading, title = "Loading ...") {
         ModalBottomSheetLayout(
@@ -363,48 +392,6 @@ fun MyProfileScreen(
                                     contentDescription = "Back",
                                     tint = Color(0xFF333333)
                                 )
-                            }
-                        },
-                        actions = {
-                            var expanded by remember { mutableStateOf(false) }
-
-                            Box {
-                                IconButton(
-                                    onClick = { expanded = true }
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.ic_delete_user_2),
-                                        contentDescription = "Xoá tài khoản",
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                }
-
-                                DropdownMenu(
-                                    expanded = expanded,
-                                    onDismissRequest = { expanded = false },
-                                    modifier = Modifier
-                                        .background(Color.White)
-                                        .border(1.dp, Color(0xFFE0E0E0))
-                                ) {
-                                    DropdownMenuItem(
-                                        text = {
-                                            Text(
-                                                text = stringResource(id = com.f19.l10n.R.string.mp_button_delete),
-                                                style = TextStyle(
-                                                    fontSize = 14.sp,
-                                                    fontFamily = fzPoppins,
-                                                    fontWeight = FontWeight(400),
-                                                    color = Color(0xFFE82B2E)
-                                                )
-                                            )
-                                        },
-                                        onClick = {
-                                            expanded = false
-                                            showDeleteAccountSheet = true
-                                        },
-                                        modifier = Modifier.background(Color.White)
-                                    )
-                                }
                             }
                         },
                         colors = TopAppBarDefaults.topAppBarColors(
@@ -1120,6 +1107,41 @@ fun MyProfileScreen(
                             )
                         }
                         Spacer(modifier = Modifier.height(24.dp))
+
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            TextButton(
+                                onClick = { showLogoutDialog = true }
+                            ) {
+                                Text(
+                                    text = stringResource(id = com.f19.l10n.R.string.gs_logout),
+                                    textAlign = TextAlign.Center,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    lineHeight = 20.sp,
+                                    color = Color(0xFF595959)
+                                )
+                            }
+
+
+                            TextButton(
+                                onClick = { showDeleteAccountDialog = true }
+                            ) {
+                                Text(
+                                    text = stringResource(id = com.f19.l10n.R.string.mp_button_delete),
+                                    textAlign = TextAlign.Center,
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    lineHeight = 20.sp,
+                                    color = Color(0xFF595959)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(24.dp))
+
                         GradientButton(
                             text = stringResource(id = com.f19.l10n.R.string.abl_save),
                             gradient = Brush.horizontalGradient(
@@ -1230,30 +1252,6 @@ fun MyProfileScreen(
                     }
                 }
             }
-            if (showDeleteAccountSheet) {
-                ModalBottomSheet(
-                    onDismissRequest = { showDeleteAccountSheet = false },
-                    containerColor = Color.White,
-                    shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-                    dragHandle = { BottomSheetDefaults.DragHandle() }
-                ) {
-                    FBottomSheetContent(
-                        title = stringResource(id = com.f19.l10n.R.string.mp_title_delete_account),
-                        description1 = stringResource(id = com.f19.l10n.R.string.mp_subtitle1_delete_account),
-                        description2 = stringResource(id = com.f19.l10n.R.string.mp_subtitle2_delete_account),
-                        buttonText = stringResource(id = com.f19.l10n.R.string.mp_button_delete),
-                        buttonIcon = R.drawable.ic_delete_user,
-                        buttonColor = Color(0xFFE53935),
-                        onConfirm = {
-                            viewModel.onEvent(MyProfileEvent.DeleteAccount)
-                            showDeleteAccountSheet = false
-                        },
-                        onClose = {
-                            showDeleteAccountSheet = false
-                        }
-                    )
-                }
-            }
         }
     }
 }
@@ -1359,21 +1357,21 @@ fun SocialMediaSheetContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-        ){
+        ) {
             if (filteredItems.isEmpty()) {
-               item {
-                   Text(
-                       text = stringResource(id = com.f19.l10n.R.string.mp_emty_search_social_network),
-                       style = TextStyle(
-                           fontSize = 14.sp,
-                           fontFamily = fzPoppins,
-                           color = Color.Red
-                       ),
-                       modifier = Modifier.align(Alignment.CenterHorizontally)
-                   )
-               }
+                item {
+                    Text(
+                        text = stringResource(id = com.f19.l10n.R.string.mp_emty_search_social_network),
+                        style = TextStyle(
+                            fontSize = 14.sp,
+                            fontFamily = fzPoppins,
+                            color = Color.Red
+                        ),
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    )
+                }
             } else {
-                items(filteredItems.size){ index ->
+                items(filteredItems.size) { index ->
                     SocialMediaOption(
                         imageUrl = "${filteredItems[index].iconUrl}",
                         socialMediaName = filteredItems[index].name,

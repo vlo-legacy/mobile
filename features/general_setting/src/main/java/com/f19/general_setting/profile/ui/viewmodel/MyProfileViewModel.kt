@@ -220,6 +220,27 @@ class MyProfileViewModel @Inject constructor(
         }
     }
 
+    fun logout(){
+        _state.update { it.copy(isLoading = true) }
+        viewModelScope.launch {
+            try {
+                userSettingRepository.clearSessionToken()
+                clearCache()
+                _state.update {
+                    it.copy(
+                        isLoading = false,
+                        successMessage = "Đăng xuất thành công",
+                        isLogoutConfirmed = true
+                    )
+                }
+
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(isLoading = false, error = "Lỗi đăng xuất: ${e.message}")
+                }
+            }
+        }
+    }
     private fun updateProfile(transform: (UserProfileDataDomainEntity) -> UserProfileDataDomainEntity) {
         val currentProfile = state.value.userProfile
         val newProfile = transform(currentProfile)

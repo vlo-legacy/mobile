@@ -213,7 +213,8 @@ fun HomeScreen(
                         onClick = navigateToSearch,
                         onMenuAction = {},
                         isSearchAll = true,
-                        simCount = 1
+                        simCount = 1,
+                        hasFilter = false
                     )
                 }
 
@@ -254,146 +255,85 @@ fun HomeScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
 
-                item {
-                    Text(
-                        text = stringResource(id = L10nR.string.homeScreen_recentCalls_title),
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        textAlign = TextAlign.Start,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+                if(state.allLogs.isNotEmpty()) {
 
-                val maxRecentCalls = 3
-                var recentCallCount = 0
+                    val maxRecentCalls = 3
+                    var recentCallCount = 0
 
-                items(state.allLogs.takeWhile {
-                    when (it) {
-                        is RecentCall -> {
-                            recentCallCount++
-                            recentCallCount <= maxRecentCalls
-                        }
-
-                        else -> recentCallCount < maxRecentCalls
-                    }
-                }) { item ->
-                    when (item) {
-                        is CallLogItem.Date -> {
-                            Text(
-                                text = formatDayCode(item.timestamp, context),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp, horizontal = 16.dp),
-                                style = TextStyle(
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp,
-                                    fontFamily = fzPoppins,
-                                    fontWeight = FontWeight(400),
-                                )
-                            )
-                        }
-
-                        is RecentCall -> {
-                            val profileLoadingState =
-                                remember(item.phoneNumber, state.profileLoadingStates) {
-                                    state.profileLoadingStates[item.phoneNumber]
-                                        ?: ProfileLoadingState.IDLE
-                                }
-                            val isItemLoading = profileLoadingState == ProfileLoadingState.LOADING
-
-                            HomeCallLogItemCard(
-                                item,
-                                onClick = {
-                                    navigateToViewProfile(
-                                        ViewProfileArgs(
-                                            item.phoneNumber,
-                                            item.contactId.toString(),
-                                            false
-                                        )
-                                    )
-                                },
-                                isLoading = isItemLoading,
-                                onCall = {
-                                    phoneNumberToCall = item.phoneNumber
-                                    showCallDialog = true
-                                },
-                                simCount = 1
-                            )
-                        }
-                    }
-                }
-
-                item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { navigateToCallLog() }
-                            .padding(vertical = 12.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    item {
                         Text(
-                            text = stringResource(id = L10nR.string.homeScreen_viewAll),
-                            fontSize = 14.sp,
-                            lineHeight = 20.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF24A85D)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_arrow_down),
-                            contentDescription = null,
-                            tint = Color(0xFF24A85D),
-                            modifier = Modifier.size(16.dp)
+                            text = stringResource(id = L10nR.string.homeScreen_recentCalls_title),
+                            fontSize = 16.sp,
+                            lineHeight = 24.sp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            textAlign = TextAlign.Start,
+                            fontWeight = FontWeight.Medium
                         )
                     }
-                }
 
-                item {
-                    Text(
-                        text = stringResource(id = L10nR.string.homeScreen_contacts_title),
-                        fontSize = 16.sp,
-                        lineHeight = 24.sp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp),
-                        textAlign = TextAlign.Start,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+                    items(state.allLogs.takeWhile {
+                        when (it) {
+                            is RecentCall -> {
+                                recentCallCount++
+                                recentCallCount <= maxRecentCalls
+                            }
 
-                if (hasContactPermission.value) {
-                    items(state.contacts) { contact ->
-                        val hasProfile =
-                            state.profileLoadingStates[contact.phoneNumbers.firstOrNull()?.value]
-                                ?.let { it == ProfileLoadingState.SUCCESS } ?: false
-
-                        HomeContactCard(
-                            contact,
-                            onDetail = {
-                                navigateToViewProfile(
-                                    ViewProfileArgs(
-                                        contact.phoneNumbers[0].value,
-                                        contact.contactId.toString(),
-                                        false
+                            else -> recentCallCount < maxRecentCalls
+                        }
+                    }) { item ->
+                        when (item) {
+                            is CallLogItem.Date -> {
+                                Text(
+                                    text = formatDayCode(item.timestamp, context),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = 8.dp, horizontal = 16.dp),
+                                    style = TextStyle(
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp,
+                                        fontFamily = fzPoppins,
+                                        fontWeight = FontWeight(400),
                                     )
                                 )
-                            },
-                            onCall = {
-                                phoneNumberToCall = contact.phoneNumbers[0].value
-                                showCallDialog = true
-                            },
-                            isInVlo = hasProfile
-                        )
+                            }
+
+                            is RecentCall -> {
+                                val profileLoadingState =
+                                    remember(item.phoneNumber, state.profileLoadingStates) {
+                                        state.profileLoadingStates[item.phoneNumber]
+                                            ?: ProfileLoadingState.IDLE
+                                    }
+                                val isItemLoading =
+                                    profileLoadingState == ProfileLoadingState.LOADING
+
+                                HomeCallLogItemCard(
+                                    item,
+                                    onClick = {
+                                        navigateToViewProfile(
+                                            ViewProfileArgs(
+                                                item.phoneNumber,
+                                                item.contactId.toString(),
+                                                false
+                                            )
+                                        )
+                                    },
+                                    isLoading = isItemLoading,
+                                    onCall = {
+                                        phoneNumberToCall = item.phoneNumber
+                                        showCallDialog = true
+                                    },
+                                    simCount = 1
+                                )
+                            }
+                        }
                     }
                     item {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable { navigateToContact() }
+                                .clickable { navigateToCallLog() }
                                 .padding(vertical = 12.dp),
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
@@ -414,51 +354,116 @@ fun HomeScreen(
                             )
                         }
                     }
-                } else {
+                }
+                if(state.contacts.isNotEmpty()) {
                     item {
-                        Box(
+                        Text(
+                            text = stringResource(id = L10nR.string.homeScreen_contacts_title),
+                            fontSize = 16.sp,
+                            lineHeight = 24.sp,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp)
-                        ) {
-                            Image(
-                                painter = painterResource(id = R.drawable.contact_background),
-                                contentDescription = "",
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
+                                .padding(horizontal = 16.dp),
+                            textAlign = TextAlign.Start,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
 
-                            Column(
-                                modifier = Modifier.align(Alignment.Center),
-                                horizontalAlignment = Alignment.CenterHorizontally
+                    if (hasContactPermission.value) {
+                        items(state.contacts) { contact ->
+                            val hasProfile =
+                                state.profileLoadingStates[contact.phoneNumbers.firstOrNull()?.value]
+                                    ?.let { it == ProfileLoadingState.SUCCESS } ?: false
+
+                            HomeContactCard(
+                                contact,
+                                onDetail = {
+                                    navigateToViewProfile(
+                                        ViewProfileArgs(
+                                            contact.phoneNumbers[0].value,
+                                            contact.contactId.toString(),
+                                            false
+                                        )
+                                    )
+                                },
+                                onCall = {
+                                    phoneNumberToCall = contact.phoneNumbers[0].value
+                                    showCallDialog = true
+                                },
+                                isInVlo = hasProfile
+                            )
+                        }
+                        item {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { navigateToContact() }
+                                    .padding(vertical = 12.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = stringResource(id = L10nR.string.homeScreen_contactPermission_message),
+                                    text = stringResource(id = L10nR.string.homeScreen_viewAll),
                                     fontSize = 14.sp,
                                     lineHeight = 20.sp,
-                                    textAlign = TextAlign.Center
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color(0xFF24A85D)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_arrow_down),
+                                    contentDescription = null,
+                                    tint = Color(0xFF24A85D),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    } else {
+                        item {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp)
+                            ) {
+                                Image(
+                                    painter = painterResource(id = R.drawable.contact_background),
+                                    contentDescription = "",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxWidth(),
                                 )
 
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                Button(
-                                    onClick = {
-                                        requestContactPermission(
-                                            activity = activity,
-                                            launcher = contactPermissionLauncher,
-                                            onShowRationale = context::openPermissionSetting
-                                        )
-                                    },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = Color(0xFF24A85D)
-                                    )
+                                Column(
+                                    modifier = Modifier.align(Alignment.Center),
+                                    horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Text(
-                                        text = stringResource(id = L10nR.string.homeScreen_contactPermission_button),
+                                        text = stringResource(id = L10nR.string.homeScreen_contactPermission_message),
                                         fontSize = 14.sp,
                                         lineHeight = 20.sp,
-                                        fontWeight = FontWeight.SemiBold
+                                        textAlign = TextAlign.Center
                                     )
+
+                                    Spacer(modifier = Modifier.height(16.dp))
+
+                                    Button(
+                                        onClick = {
+                                            requestContactPermission(
+                                                activity = activity,
+                                                launcher = contactPermissionLauncher,
+                                                onShowRationale = context::openPermissionSetting
+                                            )
+                                        },
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = Color(0xFF24A85D)
+                                        )
+                                    ) {
+                                        Text(
+                                            text = stringResource(id = L10nR.string.homeScreen_contactPermission_button),
+                                            fontSize = 14.sp,
+                                            lineHeight = 20.sp,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+                                    }
                                 }
                             }
                         }
