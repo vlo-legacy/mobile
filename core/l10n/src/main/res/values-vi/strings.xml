@@ -730,9 +730,10 @@
     <string name="viewProfileScreen_block">Chặn</string>
     <string name="viewProfileScreen_unblock">Bỏ chặn</string>
     <string name="viewProfileScreen_phoneNumber">Số điện thoại</string>
-    <string name="viewProfileScreen_birthDate">Ngày tháng Năm sinh</string>
-    <string name="viewProfileScreen_occupation">Nghề nghiệp</string>
-    <string name="viewProfileScreen_company">Cơ quan</string>
+    <string name="viewProfileScreen_givenName">Tên riêng</string>
+    <string name="viewProfileScreen_givenName_empty">Chưa có</string>
+    <string name="viewProfileScreen_type">Phân loại</string>
+    <string name="viewProfileScreen_location">Quốc gia</string>
     <string name="viewProfileScreen_address">Nơi ở hiện nay</string>
     <string name="viewProfileScreen_description">Giới thiệu bản thân</string>
     <string name="viewProfileScreen_reportCount">%1$d lượt báo cáo</string>

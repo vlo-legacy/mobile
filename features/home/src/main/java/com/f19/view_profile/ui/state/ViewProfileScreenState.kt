@@ -6,7 +6,7 @@ import com.f19.model.SIMInfo
 import com.f19.model.response.ViewProfileDomainEntity
 
 data class ViewProfileScreenState(
-    val dataViewProfile: ViewProfileDomainEntity? = null,
+    val dataViewProfile: ViewProfileDomainEntity = ViewProfileDomainEntity(),
     val callHistory: List<CallLogEntry> = emptyList(),
     val isLoading: Boolean = false,
     val success: String? = null,
