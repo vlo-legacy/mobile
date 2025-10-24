@@ -99,7 +99,23 @@ class MyProfileViewModel @Inject constructor(
     private fun updateAvatar(file: File) {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
-            updateAvatarUseCase.execute(file).onSuccess { response ->
+
+            val currentProfile = state.value.userProfile
+            if (currentProfile == null) {
+                _state.update {
+                    it.copy(
+                        error = ErrorMessages.UNKNOWN_ERROR,
+                        isLoading = false
+                    )
+                }
+                return@launch
+            }
+
+            updateAvatarUseCase.execute(
+                imageFile = file,
+                name = currentProfile.name,
+                phoneNumber = currentProfile.phoneNumber
+            ).onSuccess { response ->
                 response.data.let { avatarUrl ->
                     updateProfile { it.copy(avatarUrl = avatarUrl) }
                     _state.update {

@@ -54,7 +54,11 @@ interface UserRepository {
     suspend fun updateProfile(request: UpdateProfileRequest): Resource<UserProfileDomainEntity>
 
     suspend fun getSocialMedia(): Resource<SocialMediaDomainEntity>
-    suspend fun updateAvatar(imageFile: File): Resource<UpdateAvatarDomainEntity>
+    suspend fun updateAvatar(
+        imageFile: File,
+        name: String,
+        phoneNumber: String
+    ): Resource<UpdateAvatarDomainEntity>
     suspend fun updateUpdatePrivateMode(private: Boolean): Resource<Unit>
     fun getViewedUserPaginated(): Flow<PagingData<ViewerItemDomainEntity>>
     fun getSearchedUserPaginated(): Flow<PagingData<ViewerItemDomainEntity>>

@@ -1,0 +1,10 @@
+mutation UploadAvatar($image: Upload!) {
+  uploadAvatar(image: $image) {
+    success
+    file {
+      id
+      url
+    }
+    error
+  }
+}

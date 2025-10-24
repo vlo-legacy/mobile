@@ -164,7 +164,7 @@ class UserGraphQLApi @Inject constructor(
             website = Optional.presentIfNotNull(request.website?.ifBlank { null }),
             email = Optional.presentIfNotNull(request.email?.ifBlank { null }),
             companyName = Optional.presentIfNotNull(request.companyName?.ifBlank { null }),
-            avatarURL = Optional.Absent, // Managed separately via file upload
+            avatarURL = Optional.presentIfNotNull(request.avatarURL?.ifBlank { null }),
             position = Optional.presentIfNotNull(request.position?.ifBlank { null }),
             isPrivate = Optional.Absent, // Managed separately via updatePrivateMode
             companyAddress = Optional.presentIfNotNull(request.companyAddress?.ifBlank { null }),

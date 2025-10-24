@@ -1,3 +1,389 @@
+type BankAccountSearchItem {
+  accountHolder: String
+
+  accountNumber: String!
+
+  accountType: String
+
+  bankName: String
+}
+
+type BankAccountPagingResponse {
+  data: [BankAccount]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type ContactRequestPagingResponse {
+  data: [ContactRequest]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+input FavoriteContactInput {
+  favoriteRating: Int
+
+  primaryPhone: String!
+
+  contactId: String
+
+  fileAs: String
+}
+
+input CreateSearchHistoryInput {
+  number: String!
+
+  avatar: String
+
+  metadata: String
+
+  entityId: String
+
+  entityType: String!
+
+  name: String!
+}
+
+input BlockBySerialInput {
+  type: String
+
+  serial: String!
+}
+
+type BusinessTaxInfo {
+  address: String
+
+  companyName: String
+
+  createdAt: DateTime
+
+  email: String
+
+  id: String
+
+  phone: String
+
+  status: String
+
+  taxCode: String
+
+  updatedAt: DateTime
+}
+
+type Mutation {
+  addMultipleToFavorites("" inputs: [FavoriteContactInput]): Int
+
+  addToFavorites("" primaryPhone: String): Boolean
+
+  blockContact("" primaryPhone: String, "" fileAs: String): Boolean
+
+  blockMultipleContacts("" inputs: [BlockContactInput]!): Int
+
+  createBank("" input: BankInput!): Bank
+
+  createBankAccountBlacklistSimple("" input: BankAccountCreateInput!): BankAccount
+
+  createBlockByCountry("" input: BlockByCountryInput!): BlockByCountry
+
+  createBlockBySerial("" input: BlockBySerialInput!): BlockBySerial
+
+  createKeyExchange("" input: KeyExchangeInput!): KeyExchange
+
+  createProvider("" input: ProviderInput!): Provider
+
+  createSearchHistory("" input: CreateSearchHistoryInput!): SearchEntry
+
+  deleteBank("" id: String!): Boolean
+
+  deleteBlockByCountry("" countryCode: String!): Boolean
+
+  deleteBlockBySerial("" serial: String!): Boolean
+
+  deleteKeyExchange: Boolean
+
+  deleteMySearchHistories: Boolean
+
+  deleteProvider("" id: String!): Boolean
+
+  removeFromFavorites("" primaryPhone: String): Boolean
+
+  setGivenName("" input: SetGivenNameInput!): Boolean
+
+  unblockContact("" primaryPhone: String): Boolean
+
+  updateBank("" input: BankInput!, "" id: String!): Bank
+
+  updateName("" input: NameUpdateInput!): NameUpdateResponse
+
+  updateProvider("" id: String!, "" input: ProviderInput!): Provider
+}
+
+input BlockContactInput {
+  fileAs: String
+
+  primaryPhone: String!
+
+  contactId: String
+}
+
+"""
+Arguments provided to Fields or Directives and the input fields of an InputObject are represented as Input Values which describe their type and optionally a default value.
+"""
+type __InputValue {
+  """
+  A GraphQL-formatted string representing the default value for this input value.
+  """
+  defaultValue: String
+
+  description: String
+
+  name: String!
+
+  type: __Type!
+}
+
+type Contact {
+  birthday: String
+
+  blocked: Boolean
+
+  company: String
+
+  contactId: String
+
+  createdAt: String
+
+  deletedAt: String
+
+  department: String
+
+  favorite: Boolean
+
+  favoriteRating: Int
+
+  fileAs: String
+
+  firstName: String
+
+  id: String
+
+  isOrganization: Boolean
+
+  lastName: String
+
+  middleName: String
+
+  namePrefix: String
+
+  nameSuffix: String
+
+  nickname: String
+
+  nonGregorianBirthday: String
+
+  notes: String
+
+  phoneticFirstName: String
+
+  phoneticLastName: String
+
+  phoneticMiddleName: String
+
+  photo: String
+
+  primaryPhone: String
+
+  title: String
+
+  updatedAt: String
+
+  userId: String
+
+  website: String
+}
+
+type ProviderPagingResponse {
+  data: [Provider]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type BankAccount {
+  accountName: String
+
+  accountNumber: String
+
+  bankCode: String
+
+  bankId: String
+
+  classification: String
+
+  countryCode: String
+
+  createdAt: DateTime
+
+  id: String
+
+  reason: String
+
+  spamScore: Float
+
+  status: Int
+
+  typeEnum: String
+
+  updatedAt: DateTime
+
+  verified: Boolean
+}
+
+type Bank {
+  code: String
+
+  createdAt: DateTime
+
+  description: String
+
+  hotline: String
+
+  id: String
+
+  imageUrl: String
+
+  name: String
+
+  status: Int
+
+  swiftCode: String
+
+  updatedAt: DateTime
+}
+
+input SetGivenNameInput {
+  givenName: String!
+
+  phone: String!
+}
+
+"""
+A GraphQL Schema defines the capabilities of a GraphQL server. It exposes all available types and directives on the server, as well as the entry points for query, mutation, and subscription operations.
+"""
+type __Schema {
+  """
+  A list of all directives supported by this server.
+  """
+  directives: [__Directive!]!
+
+  """
+  If this server supports mutation, the type that mutation operations will be rooted at.
+  """
+  mutationType: __Type
+
+  """
+  The type that query operations will be rooted at.
+  """
+  queryType: __Type!
+
+  """
+  If this server supports subscription, the type that subscription operations will be rooted at.
+  """
+  subscriptionType: __Type
+
+  """
+  A list of all types supported by this server.
+  """
+  types: [__Type!]!
+}
+
+type PhoneSearchItem {
+  avatar: String
+
+  classification: String
+
+  identificationId: String
+
+  name: String
+
+  number: String
+
+  phoneId: String
+
+  phoneType: String
+
+  spamScore: Float
+
+  type: String
+
+  userId: String
+}
+
+type SearchEntry {
+  avatar: String
+
+  createdAt: DateTime
+
+  entityId: String
+
+  entityType: String!
+
+  id: String!
+
+  metadata: String
+
+  name: String!
+
+  number: String!
+}
+
+type KeyExchangePagingResponse {
+  data: [KeyExchange]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+input ProviderInput {
+  description: String
+
+  name: String!
+
+  code: String!
+}
+
+type NameUpdateResponse {
+  newName: String
+
+  oldName: String
+
+  phone: String
+
+  updatedAt: DateTime
+}
+
 type HotlineSearchItem {
   category: String
 
@@ -505,12 +891,6 @@ type BlockBySerial {
 }
 
 input BankAccountCreateInput {
-  accountNumber: String!
-
-  bankId: String!
-
-  countryCode: String!
-
   spamScore: Float
 
   typeEnum: Int
@@ -522,6 +902,12 @@ input BankAccountCreateInput {
   accountName: String!
 
   verified: Boolean
+
+  accountNumber: String!
+
+  bankId: String!
+
+  countryCode: String!
 }
 
 """
@@ -577,9 +963,9 @@ type KeyExchange {
 }
 
 input NameUpdateInput {
-  phone: String!
-
   newName: String!
+
+  phone: String!
 }
 
 """
@@ -632,10 +1018,6 @@ type TaxBusiness {
 }
 
 input BankInput {
-  swiftCode: String
-
-  hotline: String
-
   imageUrl: String
 
   status: Int
@@ -645,6 +1027,10 @@ input BankInput {
   name: String!
 
   code: String!
+
+  swiftCode: String
+
+  hotline: String
 }
 
 type Query {
@@ -743,392 +1129,6 @@ type SearchHistoryResult {
   total: Int
 
   totalPages: Int
-}
-
-type BankAccountSearchItem {
-  accountHolder: String
-
-  accountNumber: String!
-
-  accountType: String
-
-  bankName: String
-}
-
-type BankAccountPagingResponse {
-  data: [BankAccount]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-type ContactRequestPagingResponse {
-  data: [ContactRequest]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-input FavoriteContactInput {
-  primaryPhone: String!
-
-  contactId: String
-
-  fileAs: String
-
-  favoriteRating: Int
-}
-
-input CreateSearchHistoryInput {
-  entityType: String!
-
-  name: String!
-
-  number: String!
-
-  avatar: String
-
-  metadata: String
-
-  entityId: String
-}
-
-input BlockBySerialInput {
-  serial: String!
-
-  type: String
-}
-
-type BusinessTaxInfo {
-  address: String
-
-  companyName: String
-
-  createdAt: DateTime
-
-  email: String
-
-  id: String
-
-  phone: String
-
-  status: String
-
-  taxCode: String
-
-  updatedAt: DateTime
-}
-
-type Mutation {
-  addMultipleToFavorites("" inputs: [FavoriteContactInput]): Int
-
-  addToFavorites("" primaryPhone: String): Boolean
-
-  blockContact("" primaryPhone: String, "" fileAs: String): Boolean
-
-  blockMultipleContacts("" inputs: [BlockContactInput]!): Int
-
-  createBank("" input: BankInput!): Bank
-
-  createBankAccountBlacklistSimple("" input: BankAccountCreateInput!): BankAccount
-
-  createBlockByCountry("" input: BlockByCountryInput!): BlockByCountry
-
-  createBlockBySerial("" input: BlockBySerialInput!): BlockBySerial
-
-  createKeyExchange("" input: KeyExchangeInput!): KeyExchange
-
-  createProvider("" input: ProviderInput!): Provider
-
-  createSearchHistory("" input: CreateSearchHistoryInput!): SearchEntry
-
-  deleteBank("" id: String!): Boolean
-
-  deleteBlockByCountry("" countryCode: String!): Boolean
-
-  deleteBlockBySerial("" serial: String!): Boolean
-
-  deleteKeyExchange: Boolean
-
-  deleteMySearchHistories: Boolean
-
-  deleteProvider("" id: String!): Boolean
-
-  removeFromFavorites("" primaryPhone: String): Boolean
-
-  setGivenName("" input: SetGivenNameInput!): Boolean
-
-  unblockContact("" primaryPhone: String): Boolean
-
-  updateBank("" input: BankInput!, "" id: String!): Bank
-
-  updateName("" input: NameUpdateInput!): NameUpdateResponse
-
-  updateProvider("" id: String!, "" input: ProviderInput!): Provider
-}
-
-input BlockContactInput {
-  primaryPhone: String!
-
-  contactId: String
-
-  fileAs: String
-}
-
-"""
-Arguments provided to Fields or Directives and the input fields of an InputObject are represented as Input Values which describe their type and optionally a default value.
-"""
-type __InputValue {
-  """
-  A GraphQL-formatted string representing the default value for this input value.
-  """
-  defaultValue: String
-
-  description: String
-
-  name: String!
-
-  type: __Type!
-}
-
-type Contact {
-  birthday: String
-
-  blocked: Boolean
-
-  company: String
-
-  contactId: String
-
-  createdAt: String
-
-  deletedAt: String
-
-  department: String
-
-  favorite: Boolean
-
-  favoriteRating: Int
-
-  fileAs: String
-
-  firstName: String
-
-  id: String
-
-  isOrganization: Boolean
-
-  lastName: String
-
-  middleName: String
-
-  namePrefix: String
-
-  nameSuffix: String
-
-  nickname: String
-
-  nonGregorianBirthday: String
-
-  notes: String
-
-  phoneticFirstName: String
-
-  phoneticLastName: String
-
-  phoneticMiddleName: String
-
-  photo: String
-
-  primaryPhone: String
-
-  title: String
-
-  updatedAt: String
-
-  userId: String
-
-  website: String
-}
-
-type ProviderPagingResponse {
-  data: [Provider]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-type BankAccount {
-  accountName: String
-
-  accountNumber: String
-
-  bankCode: String
-
-  bankId: String
-
-  classification: String
-
-  countryCode: String
-
-  createdAt: DateTime
-
-  id: String
-
-  reason: String
-
-  spamScore: Float
-
-  status: Int
-
-  typeEnum: String
-
-  updatedAt: DateTime
-
-  verified: Boolean
-}
-
-type Bank {
-  code: String
-
-  createdAt: DateTime
-
-  description: String
-
-  hotline: String
-
-  id: String
-
-  imageUrl: String
-
-  name: String
-
-  status: Int
-
-  swiftCode: String
-
-  updatedAt: DateTime
-}
-
-input SetGivenNameInput {
-  givenName: String!
-
-  phone: String!
-}
-
-"""
-A GraphQL Schema defines the capabilities of a GraphQL server. It exposes all available types and directives on the server, as well as the entry points for query, mutation, and subscription operations.
-"""
-type __Schema {
-  """
-  A list of all directives supported by this server.
-  """
-  directives: [__Directive!]!
-
-  """
-  If this server supports mutation, the type that mutation operations will be rooted at.
-  """
-  mutationType: __Type
-
-  """
-  The type that query operations will be rooted at.
-  """
-  queryType: __Type!
-
-  """
-  If this server supports subscription, the type that subscription operations will be rooted at.
-  """
-  subscriptionType: __Type
-
-  """
-  A list of all types supported by this server.
-  """
-  types: [__Type!]!
-}
-
-type PhoneSearchItem {
-  avatar: String
-
-  classification: String
-
-  identificationId: String
-
-  name: String
-
-  number: String
-
-  phoneId: String
-
-  phoneType: String
-
-  spamScore: Float
-
-  type: String
-
-  userId: String
-}
-
-type SearchEntry {
-  avatar: String
-
-  createdAt: DateTime
-
-  entityId: String
-
-  entityType: String!
-
-  id: String!
-
-  metadata: String
-
-  name: String!
-
-  number: String!
-}
-
-type KeyExchangePagingResponse {
-  data: [KeyExchange]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-input ProviderInput {
-  description: String
-
-  name: String!
-
-  code: String!
-}
-
-type NameUpdateResponse {
-  newName: String
-
-  oldName: String
-
-  phone: String
-
-  updatedAt: DateTime
 }
 
 """

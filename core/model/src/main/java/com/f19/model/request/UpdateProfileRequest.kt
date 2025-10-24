@@ -9,6 +9,7 @@ data class UpdateProfileRequest(
     val website: String? = null,
     val email: String? = null,
     val companyName: String? = null,
+    val avatarURL: String? = null,
     val position: String? = null,
     val companyAddress: String? = null,
     val companyWebsite: String? = null,

@@ -4,6 +4,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import com.f19.model.common.Resource
+import com.f19.model.common.UnknownException
 import com.f19.model.common.map
 import com.f19.model.request.CheckPhoneRequest
 import com.f19.model.request.CreateNameRequest
@@ -37,15 +38,13 @@ import com.f19.model.response.VerifyOtpResponse
 import com.f19.model.response.ViewerItemDomainEntity
 import com.f19.model.response.toDomainEntity
 import com.f19.network.api.UserApi
+import com.f19.network.graphql.api.FileGraphQLApi
 import com.f19.network.graphql.api.InfoGraphQLApi
 import com.f19.network.graphql.api.SearchGraphQLApi
 import com.f19.network.graphql.api.UserGraphQLApi
 import com.f19.remote.user.UserRepository
 import com.f19.remote.user.UserViewedMePagingSource
 import kotlinx.coroutines.flow.Flow
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
-import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.asRequestBody
 import java.io.File
 import javax.inject.Inject
 
@@ -55,6 +54,7 @@ class UserRepositoryImpl @Inject constructor(
     private val searchGraphQLApi: SearchGraphQLApi,
     private val notificationGraphQLApi: NotificationGraphQLApi,
     private val infoGraphQLApi: InfoGraphQLApi,
+    private val fileGraphQLApi: FileGraphQLApi,
 ) : UserRepository {
 
     override suspend fun login(request: LoginRequest): VerifyOtpResponse =
@@ -117,15 +117,54 @@ class UserRepositoryImpl @Inject constructor(
     override suspend fun getSocialMedia(): Resource<SocialMediaDomainEntity> =
         userGraphQlApi.getSocialMediaLinks()
 
-    override suspend fun updateAvatar(imageFile: File): Resource<UpdateAvatarDomainEntity> {
+    override suspend fun updateAvatar(
+        imageFile: File,
+        name: String,
+        phoneNumber: String
+    ): Resource<UpdateAvatarDomainEntity> {
         if (!imageFile.exists()) {
             throw Exception("File does not exist")
         }
 
-        val requestFile = imageFile.asRequestBody("image/*".toMediaTypeOrNull())
-        val imagePart = MultipartBody.Part.createFormData("image", imageFile.name, requestFile)
+        return when (val uploadResult = fileGraphQLApi.uploadAvatar(imageFile)) {
+            is Resource.Success -> {
+                val uploadResponse = uploadResult.data
 
-        return userApi.changeAvatar(imagePart).map { it.toDomainEntity() }
+                val fileUrl = uploadResponse.file?.url
+                if (!uploadResponse.success || fileUrl == null) {
+                    Resource.Error(
+                        UnknownException(
+                            error = null,
+                            message = uploadResponse.error ?: "Upload failed: No URL returned",
+                            requestUrl = "file/graphql"
+                        )
+                    )
+                } else {
+                    val updateRequest = UpdateProfileRequest(
+                        name = name,
+                        phoneNumber = phoneNumber,
+                        avatarURL = fileUrl
+                    )
+
+                    userGraphQlApi.updateMyProfile(updateRequest).map {
+                        UpdateAvatarDomainEntity(
+                            code = 200,
+                            message = "Avatar updated successfully",
+                            success = true,
+                            data = fileUrl
+                        )
+                    }
+                }
+            }
+            is Resource.Error -> Resource.Error(uploadResult.error)
+            else -> Resource.Error(
+                UnknownException(
+                    error = null,
+                    message = "Unexpected state when uploading avatar",
+                    requestUrl = "file/graphql"
+                )
+            )
+        }
     }
 
     override suspend fun updateUpdatePrivateMode(private: Boolean): Resource<Unit> =

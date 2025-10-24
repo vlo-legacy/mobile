@@ -119,6 +119,19 @@ apollo {
             headers.put("Authorization", "Bearer $accessToken")
         }
     }
+
+    // file-svc
+    service("file") {
+        packageName.set("com.f19.network.file.graphql")
+        srcDir("src/main/graphql/file")
+        mapScalarToUpload("Upload")
+
+        introspection {
+            endpointUrl.set("https://api6-vlo.osdev.cloud/file/graphql")
+            schemaFile.set(file("src/main/graphql/file/schema.graphqls"))
+            headers.put("Authorization", "Bearer $accessToken")
+        }
+    }
 }
 
 tasks.register("downloadAllApolloSchemas") {
@@ -129,7 +142,8 @@ tasks.register("downloadAllApolloSchemas") {
         "downloadInfoApolloSchemaFromIntrospection",
         "downloadUserApolloSchemaFromIntrospection",
         "downloadNotificationApolloSchemaFromIntrospection",
-        "downloadReportApolloSchemaFromIntrospection"
+        "downloadReportApolloSchemaFromIntrospection",
+        "downloadFileApolloSchemaFromIntrospection"
     )
 }
 
@@ -141,7 +155,8 @@ tasks.register("generateAllApolloSources") {
         "generateInfoApolloSources",
         "generateUserApolloSources",
         "generateNotificationApolloSources",
-        "generateReportApolloSources"
+        "generateReportApolloSources",
+        "generateFileApolloSources"
     )
 }
 
