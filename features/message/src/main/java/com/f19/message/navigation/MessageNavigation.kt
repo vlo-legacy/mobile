@@ -3,6 +3,7 @@ package com.f19.message.navigation
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.navDeepLink
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.f19.common.constants.AddContact
@@ -29,9 +30,16 @@ fun NavGraphBuilder.messageGraph(
     navController: NavController,
 ) {
     navigation<ChatGraph>(
-        startDestination = MessageCollection,
+        startDestination = MessageCollection(),
     ) {
-        composable<MessageCollection> { backStackEntry ->
+        composable<MessageCollection>(
+            deepLinks = listOf(
+                navDeepLink {
+                    uriPattern = "vlo_app://view_chat/{phoneNumber}"
+                }
+            )
+        ) { backStackEntry ->
+            val args = backStackEntry.toRoute<MessageCollection>()
             MessageListScreenV2(
                 onNavigateToMessageDetail = { conversation ->
                     navController.navigate(
@@ -52,7 +60,7 @@ fun NavGraphBuilder.messageGraph(
                 navigateToSettingMessageLock = {
                     navController.navigate(SettingMessageLockDestination)
                 },
-                contact = ""
+                contact = args.phoneNumber
             )
         }
 

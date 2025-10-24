@@ -69,7 +69,7 @@ class SmsNotificationService @Inject constructor(
 
         val displayName = contactName ?: getContactNameFromPhoneNumber(context, address) ?: address
 
-        val deepLinkUri = "vlo_app://HomeContainer/${address}"
+        val deepLinkUri = "vlo_app://view_chat/${address}"
         val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
             setPackage(context.packageName)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK

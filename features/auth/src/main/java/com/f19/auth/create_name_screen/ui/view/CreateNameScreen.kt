@@ -63,7 +63,6 @@ fun CreateNameScreen(
     otp: String,
     flow: String,
     navigateToHomeScreen: () -> Unit,
-    navigateToPermission: () -> Unit,
     onBackPressed: () -> Unit
 ) {
     LocalBottomNavigationVisibility.current.value = false
@@ -74,45 +73,15 @@ fun CreateNameScreen(
     val focusManager = LocalFocusManager.current
     var errorMessage by remember { mutableStateOf("") }
 
-    var hasAllPermissions by remember { mutableStateOf(false) }
-    var hasCallScreeningRole by remember { mutableStateOf(false) }
-
-    val mandatoryPermissions = remember {
-        listOf(
-            Manifest.permission.CALL_PHONE,
-            Manifest.permission.READ_CALL_LOG,
-            Manifest.permission.WRITE_CALL_LOG,
-            Manifest.permission.READ_CONTACTS,
-            Manifest.permission.WRITE_CONTACTS,
-            Manifest.permission.READ_PHONE_STATE,
-            Manifest.permission.READ_PHONE_NUMBERS,
-        )
-    }
-    val checkPermissions: () -> Unit = {
-        hasAllPermissions = mandatoryPermissions.all { permission ->
-            ContextCompat.checkSelfPermission(
-                context,
-                permission
-            ) == PackageManager.PERMISSION_GRANTED
-        }
-        hasCallScreeningRole = checkCallScreeningRole(context)
-    }
-
-    LaunchedEffect(Unit) {
-        checkPermissions()
-    }
-
     LaunchedEffect(state.response) {
-        state.response?.let{
-            if(state.errorCode!=null){
-                errorMessage = context.getString(getErrorMessage(state.errorCode)?: com.f19.l10n.R.string.authScreen_errorMessage_unkownError)
-            }
-            else{
-                if(hasAllPermissions && hasCallScreeningRole){
-                    navigateToHomeScreen()
-                }else {
-                    navigateToPermission()
-                }
+        state.response?.let {
+            if (state.errorCode != null) {
+                errorMessage = context.getString(
+                    getErrorMessage(state.errorCode)
+                        ?: com.f19.l10n.R.string.authScreen_errorMessage_unkownError
+                )
+            } else {
+                navigateToHomeScreen()
                 viewModel.clearCreateNameData()
             }
         }
@@ -139,7 +108,8 @@ fun CreateNameScreen(
                         onClick = { focusManager.clearFocus() },
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() }),
-                horizontalAlignment = Alignment.Start) {
+                horizontalAlignment = Alignment.Start
+            ) {
                 Box(
                     modifier = Modifier
                         .height(56.dp)
@@ -206,8 +176,8 @@ fun CreateNameScreen(
                             viewModel.createName(
                                 phoneNumber = phoneNumber ?: "",
                                 fullName = state.name,
-                                flow=flow?: "",
-                                otp=otp?: "",
+                                flow = flow ?: "",
+                                otp = otp ?: "",
                             )
                         },
                         enabled = state.name.isNotBlank() && !state.isLoading,

@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface UserSettingLocalRepository {
     fun getUserSetting(): Flow<UserSetting?>
+    suspend fun isLogin(): Boolean
 
     suspend fun saveUserSetting(setting: UserSetting)
     suspend fun clearUserSetting()

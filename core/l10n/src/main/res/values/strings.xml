@@ -30,7 +30,7 @@
 
     <!-- Home Screen -->
     <string name="homeScreen_featureCard_blockPhone">Block Phone Number</string>
-    <string name="homeScreen_featureCard_reportBank">Blacklist Bank Account</string>
+    <string name="homeScreen_featureCard_reportBank">Report Bank Account Number</string>
     <string name="homeScreen_featureCard_advancedBlock">Advanced Block</string>
     <string name="homeScreen_recentCalls_title">Recent Calls</string>
     <string name="homeScreen_viewAll">View All</string>

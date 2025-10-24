@@ -436,7 +436,7 @@ class CallViewModel @Inject constructor(
             if (_state.value.isLogin) {
                 if(context.hasReadSmsPermission()){
 
-                    val deepLinkUri = "vlo_app://HomeContainer/${phoneNumber}"
+                    val deepLinkUri = "vlo_app://view_chat/${phoneNumber}"
                     val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
                         setPackage(context.packageName)
                         flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -473,7 +473,7 @@ class CallViewModel @Inject constructor(
 
         if (_state.value.isLogin) {
             try {
-                val deepLinkUri = "vlo_app://${AddContact}/${phoneNumber}/${true}"
+                val deepLinkUri = "vlo_app://add_contact/${phoneNumber}/${true}"
                 val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
                     setPackage(context.packageName)
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK

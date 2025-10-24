@@ -1,17 +1,13 @@
 package com.f19.truecaller
 
 import android.Manifest
-import android.animation.ObjectAnimator
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.view.View
-import android.view.animation.AnticipateInterpolator
+import android.util.Log
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -39,7 +35,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
@@ -51,6 +46,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,10 +69,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.animation.doOnEnd
 import androidx.core.content.ContextCompat
-import androidx.core.splashscreen.SplashScreen
-import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -88,14 +81,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navDeepLink
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import com.f19.add_contact.ui.view.AddContactScreen
 import com.f19.add_favorite_contact.ui.view.AddFavoriteContactScreen
-import com.f19.auth.check_otp_screen.ui.view.OtpCheckScreen
-import com.f19.auth.check_phone.ui.view.CheckPhoneScreen
-import com.f19.auth.create_name_screen.ui.view.CreateNameScreen
-import com.f19.auth.otp_spam_screen.OtpSpamScreen
 import com.f19.block_phone_vlo.ui.view.BlockContactListScreen
 import com.f19.block_phone_vlo.ui.view.BlockPhoneVloScreen
 import com.f19.call.extensions.baseConfig
@@ -105,8 +95,8 @@ import com.f19.common.constants.AddBlacklistBankAccountScreen
 import com.f19.common.constants.AddContact
 import com.f19.common.constants.AddFavoriteContact
 import com.f19.common.constants.AdvancedBlocking
-import com.f19.common.constants.AuthGraph
 import com.f19.common.constants.BlacklistBankAccountDetailScreen
+import com.f19.common.constants.BlockContactListScreen
 import com.f19.common.constants.BlockManage
 import com.f19.common.constants.BlockPhoneVlo
 import com.f19.common.constants.BottomNavItem
@@ -114,10 +104,8 @@ import com.f19.common.constants.CallGraph
 import com.f19.common.constants.CallLogAll
 import com.f19.common.constants.ChangeLanguage
 import com.f19.common.constants.ChatGraph
-import com.f19.common.constants.CheckPhone
 import com.f19.common.constants.ContactToFavourite
 import com.f19.common.constants.Contacts
-import com.f19.common.constants.CreateName
 import com.f19.common.constants.DialerScreen
 import com.f19.common.constants.EditContact
 import com.f19.common.constants.FilteredCallList
@@ -126,10 +114,9 @@ import com.f19.common.constants.HomeScreen
 import com.f19.common.constants.ListBlacklistBankAccountScreen
 import com.f19.common.constants.ListBlock
 import com.f19.common.constants.ListReportOfBankAccountScreen
+import com.f19.common.constants.MessageCollection
 import com.f19.common.constants.MessageDetail
 import com.f19.common.constants.MyProfile
-import com.f19.common.constants.OtpCheck
-import com.f19.common.constants.OtpSpamScreen
 import com.f19.common.constants.PermissionLockScreen
 import com.f19.common.constants.PhoneScreen
 import com.f19.common.constants.PrivacyPolicy
@@ -145,13 +132,13 @@ import com.f19.common.constants.TermsOfService
 import com.f19.common.constants.UserGuide
 import com.f19.common.constants.ViewProfile
 import com.f19.common.constants.ViewedMe
-import com.f19.common.constants.BlockContactListScreen
 import com.f19.common.snackbarhost.AppSnackbarMessage
 import com.f19.common.snackbarhost.AppSnackbarViewModel
 import com.f19.common.utils.checkCallScreeningRole
 import com.f19.contact_to_favourite.ui.view.ContactToFavouriteScreen
 import com.f19.contacts.ui.view.ContactsScreen
 import com.f19.delete_contact.ui.view.EditContactScreen
+import com.f19.designsystem.components.rememberSavableState
 import com.f19.designsystem.components.rememberState
 import com.f19.designsystem.constants.AppConstants.FIREBASE_TOKEN
 import com.f19.designsystem.theme.TrueCallerAppTheme
@@ -196,9 +183,6 @@ import java.util.Locale
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
-    private var splashScreen: SplashScreen? = null
-    private var keepSplashOnScreen = true
-    private val delay = 800L // 3 seconds delay
     private val viewModel: MainViewModel by viewModels()
 
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -207,15 +191,6 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
 
         super.onCreate(savedInstanceState)
-        // Install splash screen
-        splashScreen = installSplashScreen()
-
-        // Keep splash screen on until animation is done
-        splashScreen?.setKeepOnScreenCondition { keepSplashOnScreen }
-
-        // Set up exit animation
-        setupSplashScreenExitAnimation()
-
 
         FirebaseMessaging.getInstance().token
             .addOnCompleteListener { task ->
@@ -225,12 +200,9 @@ class MainActivity : AppCompatActivity() {
                 val token = task.result
                 FIREBASE_TOKEN = token
             }
-        handleIncomingIntent(intent)
 
-        // Start a timer to dismiss splash screen after delay
-        Handler(Looper.getMainLooper()).postDelayed({
-            keepSplashOnScreen = false
-        }, delay)
+
+        handleIncomingIntent(intent)
 
         setContent {
             val navController = rememberNavController()
@@ -240,8 +212,8 @@ class MainActivity : AppCompatActivity() {
             val snackbarViewModel: AppSnackbarViewModel = hiltViewModel()
             val lifecycleOwner = LocalLifecycleOwner.current
 
-            val authState = viewModel.authState.collectAsState().value
             val shouldLogout = viewModel.shouldLogout.collectAsState().value
+            val pendingContact = viewModel.pendingContact.collectAsState().value
 
             val bottomNavigationItems = listOf(
                 BottomNavItem(
@@ -266,21 +238,22 @@ class MainActivity : AppCompatActivity() {
 
             LaunchedEffect(shouldLogout) {
                 if (shouldLogout) {
-                    navController.navigate(AuthGraph) {
-                        popUpTo(0) { inclusive = true }
-                    }
                     viewModel.onLogoutHandled()
+
+                    val intent = Intent(this@MainActivity, AuthActivity::class.java)
+
+                    startActivity(intent)
+                    finish()
                 }
             }
 
-            if (authState == null) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
+            LaunchedEffect(pendingContact) {
+                if(pendingContact.isNotEmpty()){
+                    navController.navigate(MessageCollection(pendingContact))
+                    viewModel.setPendingContact("")
                 }
             }
+
 
             val mandatoryPermissions = remember {
                 listOf(
@@ -294,19 +267,20 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
-            var hasAllPermissions by remember { mutableStateOf(false) }
-            var hasCallScreeningRole by remember { mutableStateOf(false) }
-
-            val checkPermissions: () -> Unit = {
-                if (authState == MainViewModel.AuthState.AUTHENTICATED) {
-                    hasAllPermissions = mandatoryPermissions.all { permission ->
-                        ContextCompat.checkSelfPermission(
-                            this@MainActivity,
-                            permission
-                        ) == PackageManager.PERMISSION_GRANTED
-                    }
-                    hasCallScreeningRole = checkCallScreeningRole(context)
-                }
+            var hasAllPermissions by rememberSavableState {
+                mutableStateOf(mandatoryPermissions.all { permission ->
+                    ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        permission
+                    ) == PackageManager.PERMISSION_GRANTED
+                })
+            }
+            var hasCallScreeningRole by rememberSavableState {
+                mutableStateOf(
+                    checkCallScreeningRole(
+                        context
+                    )
+                )
             }
 
             var currentTabIndex by rememberSaveable { mutableStateOf(0) }
@@ -333,7 +307,13 @@ class MainActivity : AppCompatActivity() {
             DisposableEffect(lifecycleOwner) {
                 val observer = LifecycleEventObserver { _, event ->
                     if (event == Lifecycle.Event.ON_RESUME) {
-                        checkPermissions()
+                        hasAllPermissions.value = mandatoryPermissions.all { permission ->
+                            ContextCompat.checkSelfPermission(
+                                this@MainActivity,
+                                permission
+                            ) == PackageManager.PERMISSION_GRANTED
+                        }
+                        hasCallScreeningRole.value = checkCallScreeningRole(context)
                     }
                 }
                 lifecycleOwner.lifecycle.addObserver(observer)
@@ -341,19 +321,6 @@ class MainActivity : AppCompatActivity() {
                 onDispose {
                     lifecycleOwner.lifecycle.removeObserver(observer)
                 }
-            }
-
-            LaunchedEffect(authState) {
-                if (authState == MainViewModel.AuthState.AUTHENTICATED) {
-                    checkPermissions()
-                }
-            }
-
-            val startDestination = when {
-                authState == MainViewModel.AuthState.UNAUTHENTICATED -> AuthGraph
-                authState == MainViewModel.AuthState.AUTHENTICATED && (!hasAllPermissions || !hasCallScreeningRole) -> PermissionLockScreen
-                authState == MainViewModel.AuthState.AUTHENTICATED -> CallGraph
-                else -> AuthGraph
             }
 
             LaunchedEffect(Unit) {
@@ -376,6 +343,14 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             }
+
+            LaunchedEffect(hasAllPermissions,hasCallScreeningRole) {
+                if(!hasCallScreeningRole.value || !hasAllPermissions.value){
+                    navController.navigate(PermissionLockScreen)
+                }
+            }
+
+
             TrueCallerAppTheme {
                 CompositionLocalProvider(
                     LocalBottomNavigationVisibility provides rememberState { true },
@@ -386,7 +361,7 @@ class MainActivity : AppCompatActivity() {
                         Scaffold {
                             NavHost(
                                 navController = navController,
-                                startDestination = startDestination,
+                                startDestination = CallGraph,
                                 modifier = Modifier
                                     .padding(
                                         start = it.calculateStartPadding(layoutDirection),
@@ -405,7 +380,6 @@ class MainActivity : AppCompatActivity() {
                                     fadeIn(animationSpec = tween(0))
                                 }
                             ) {
-                                authGraph(navController)
                                 callGraph(navController)
                                 messageGraph(navController)
                                 profileGraph(navController)
@@ -438,7 +412,7 @@ class MainActivity : AppCompatActivity() {
                                     .clip(RoundedCornerShape(size = 100.dp))
                                     .background(Color(0xFFF5F5F5))
                                     .pointerInput(Unit) {
-                                        detectTapGestures {  }
+                                        detectTapGestures { }
                                     },
                                 selectedIndex = currentTabIndex,
                                 items = bottomNavigationItems,
@@ -457,101 +431,6 @@ class MainActivity : AppCompatActivity() {
                         mainViewModel = viewModel
                     )
                 }
-            }
-        }
-    }
-
-    fun NavGraphBuilder.authGraph(
-        navController: NavController,
-    ) {
-        navigation<AuthGraph>(
-            startDestination = CheckPhone,
-        ) {
-            composable<CheckPhone> {
-                CheckPhoneScreen(
-                    navigateToOtpCheck = { otpVerificationArgs ->
-                        navController.navigate(
-                            OtpCheck(
-                                otpVerificationArgs.phoneNumber,
-                                otpVerificationArgs.flowId,
-                                otpVerificationArgs.authType.name
-                            )
-                        )
-                    },
-                    navigateToOtpSpam = { expiredAt ->
-                        navController.navigate(OtpSpamScreen(expiredAt))
-                    },
-                    navigateToTerms = {
-                        navController.navigate(TermsOfService)
-                    },
-                    navigateToPolicy = {
-                        navController.navigate(PrivacyPolicy)
-                    }
-                )
-            }
-
-            composable<OtpCheck> { backStackEntry ->
-                val otpVerificationArgs = backStackEntry.toRoute<OtpCheck>()
-
-                OtpCheckScreen(
-                    phoneNumber = otpVerificationArgs.phoneNumber,
-                    flow = otpVerificationArgs.flow,
-                    step = otpVerificationArgs.step,
-                    navigateRegister = { registerArgs ->
-                        navController.navigate(
-                            CreateName(
-                                registerArgs.phoneNumber,
-                                registerArgs.otp,
-                                registerArgs.flowId
-                            )
-                        ) {
-                            popUpTo<OtpCheck> { inclusive = true }
-                        }
-                    },
-                    onBackPressed = navController::navigateUp,
-                    navigateToHomeScreen = {
-                        navController.navigate(CallGraph) {
-                            popUpTo(0) { inclusive = true }
-                            launchSingleTop = true
-                        }
-                    },
-                    navigateToOtpSpam = { expiredAt ->
-                        navController.navigate(OtpSpamScreen(expiredAt))
-                    },
-                    navigateToPermission = {
-                        navController.navigate(PermissionLockScreen)
-                    }
-                )
-            }
-
-            composable<CreateName> {
-                val args = it.toRoute<CreateName>()
-
-                CreateNameScreen(
-                    phoneNumber = args.phoneNum,
-                    otp = args.otp,
-                    flow = args.flow,
-                    navigateToHomeScreen = {
-                        navController.navigate(CallGraph) {
-                            popUpTo(0) { inclusive = true }
-                            launchSingleTop = true
-                        }
-                    },
-                    onBackPressed = navController::navigateUp,
-
-                    navigateToPermission = {
-                        navController.navigate(PermissionLockScreen)
-                    }
-                )
-            }
-
-            composable<OtpSpamScreen> {
-                val args = it.toRoute<OtpSpamScreen>()
-
-                OtpSpamScreen(
-                    expiredAt = args.expiredAt,
-                    onBackPress = navController::navigateUp
-                )
             }
         }
     }
@@ -642,8 +521,16 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
-            composable<ViewProfile> {
-                val args = it.toRoute<ViewProfile>()
+            composable<ViewProfile>(
+                deepLinks = listOf(
+                    navDeepLink {
+                        uriPattern = "vlo_app://view_profile/{phoneNumber}/{contactId}/{fromDialog}"
+                    }
+                )
+
+            ) { backStackEntry ->
+                val args = backStackEntry.toRoute<ViewProfile>()
+
                 ViewProfileScreen(
                     args.phoneNumber,
                     args.contactId,
@@ -694,16 +581,18 @@ class MainActivity : AppCompatActivity() {
                         )
                     },
                     navigateToHotline = { hotlineInfo ->
-                        navController.navigate(SearchHotlineDetail(
-                            name = hotlineInfo.name,
-                            number = hotlineInfo.number,
-                            classification = hotlineInfo.classification,
-                            phoneType = hotlineInfo.phone_type,
-                            type = hotlineInfo.type,
-                            spamScore = hotlineInfo.spam_score,
-                            phoneId = hotlineInfo.phone_id,
-                            userId = hotlineInfo.user_id
-                        ))
+                        navController.navigate(
+                            SearchHotlineDetail(
+                                name = hotlineInfo.name,
+                                number = hotlineInfo.number,
+                                classification = hotlineInfo.classification,
+                                phoneType = hotlineInfo.phone_type,
+                                type = hotlineInfo.type,
+                                spamScore = hotlineInfo.spam_score,
+                                phoneId = hotlineInfo.phone_id,
+                                userId = hotlineInfo.user_id
+                            )
+                        )
                     },
                     navigateToViewProfile = { viewProfileArgs ->
                         navController.navigate(
@@ -742,11 +631,13 @@ class MainActivity : AppCompatActivity() {
                 BlockContactListScreen(
                     onBackPress = navController::navigateUp,
                     navigateToViewProfile = { viewProfileArgs ->
-                        navController.navigate(ViewProfile(
-                            viewProfileArgs.phoneNumber,
-                            viewProfileArgs.contactId,
-                            viewProfileArgs.fromDialog
-                        ))
+                        navController.navigate(
+                            ViewProfile(
+                                viewProfileArgs.phoneNumber,
+                                viewProfileArgs.contactId,
+                                viewProfileArgs.fromDialog
+                            )
+                        )
                     },
                     navigateToAddBlockContact = {
                         navController.navigate(BlockPhoneVlo)
@@ -867,7 +758,13 @@ class MainActivity : AppCompatActivity() {
                 )
             }
 
-            composable<AddContact> {
+            composable<AddContact>(
+                deepLinks = listOf(
+                    navDeepLink {
+                        uriPattern = "vlo_app://add_contact/{phoneNumber}/{fromDialog}"
+                    }
+                )
+            )  {
                 val args = it.toRoute<AddContact>()
                 AddContactScreen(
                     fromDialog = args.fromDialog,
@@ -987,10 +884,10 @@ class MainActivity : AppCompatActivity() {
 
                     },
                     onNavigateToAuth = {
-                        navController.navigate(AuthGraph) {
-                            popUpTo(0) { inclusive = true }
-                            launchSingleTop
-                        }
+                        val intent = Intent(this@MainActivity, AuthActivity::class.java)
+
+                        startActivity(intent)
+                        finish()
                     },
                 )
             }
@@ -1027,10 +924,10 @@ class MainActivity : AppCompatActivity() {
                 MyProfileScreen(
                     onBackPress = navController::navigateUp,
                     onDeleteAccount = {
-                        navController.navigate(AuthGraph) {
-                            popUpTo(0) { inclusive = true }
-                            launchSingleTop
-                        }
+                        val intent = Intent(this@MainActivity, AuthActivity::class.java)
+
+                        startActivity(intent)
+                        finish()
                     },
                 )
             }
@@ -1092,7 +989,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        handleIncomingIntent(intent)
+       handleIncomingIntent(intent)
     }
 
     private fun handleIncomingIntent(intent: Intent?) {
@@ -1116,27 +1013,27 @@ class MainActivity : AppCompatActivity() {
         recreate()
     }
 
-    private fun setupSplashScreenExitAnimation() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            splashScreen?.setOnExitAnimationListener { splashScreenView ->
-                val slideOut = ObjectAnimator.ofFloat(
-                    splashScreenView.view,
-                    View.TRANSLATION_X,
-                    0f,
-                    splashScreenView.view.width.toFloat()
-                )
-
-                slideOut.interpolator = AnticipateInterpolator()
-                slideOut.duration = 300L
-
-                slideOut.doOnEnd {
-                    splashScreenView.remove()
-                }
-
-                slideOut.start()
-            }
-        }
-    }
+//    private fun setupSplashScreenExitAnimation() {
+//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+//            splashScreen?.setOnExitAnimationListener { splashScreenView ->
+//                val slideOut = ObjectAnimator.ofFloat(
+//                    splashScreenView.view,
+//                    View.TRANSLATION_X,
+//                    0f,
+//                    splashScreenView.view.width.toFloat()
+//                )
+//
+//                slideOut.interpolator = AnticipateInterpolator()
+//                slideOut.duration = 300L
+//
+//                slideOut.doOnEnd {
+//                    splashScreenView.remove()
+//                }
+//
+//                slideOut.start()
+//            }
+//        }
+//    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -1218,7 +1115,7 @@ class MainActivity : AppCompatActivity() {
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Crossfade(targetState = isSelected) { isSelected ->
-                                    if(isSelected) {
+                                    if (isSelected) {
                                         Icon(
                                             painter = painterResource(id = navItem.iconResIdSelected),
                                             contentDescription = null,
