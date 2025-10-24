@@ -6,8 +6,10 @@ import com.f19.local.mapper.toModel
 import com.f19.local.model.UserSettingEntity
 import com.f19.local.repository.UserSettingLocalRepository
 import com.f19.model.UserSetting
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class UserSettingLocalRepositoryImpl @Inject constructor(
@@ -16,6 +18,11 @@ class UserSettingLocalRepositoryImpl @Inject constructor(
 
     override fun getUserSetting(): Flow<UserSetting?> {
         return userSettingDao.getUserSetting().map { it?.toModel() }
+    }
+
+    override suspend fun isLogin(): Boolean = withContext(Dispatchers.IO) {
+        val userSetting = userSettingDao.getUserSettingSynchronous()
+        userSetting?.sessionToken?.isNotEmpty() == true
     }
 
     override suspend fun saveUserSetting(setting: UserSetting) {

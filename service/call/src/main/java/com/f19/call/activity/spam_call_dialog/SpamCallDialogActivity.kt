@@ -209,7 +209,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
         binding.btnViewProfile.setOnClickListener {
             if (spamResult?.blockContact?.phone?.isNotBlank() ?: false) {
                 if(isLogin){
-                    val deepLinkUri = "vlo_app://${ViewProfile}/${spamResult.blockContact.phone}/${contactInfo?.id?:""}/$fromDialog"
+                    val deepLinkUri = "vlo_app://view_profile/${spamResult.blockContact.phone}/${contactInfo?.id?:""}/$fromDialog"
                     val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
                     intent.setPackage(packageName)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -468,7 +468,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
                         data = "sms:$phoneNumber".toUri()
                     }
                     if(hasReadSmsPermission()){
-                        val deepLinkUri = "vlo_app://HomeContainer/${phoneNumber}"
+                        val deepLinkUri = "vlo_app://view_chat/${phoneNumber}"
                         val messageIntent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri()).apply {
                             setPackage(packageName)
                             flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -500,7 +500,7 @@ class SpamCallDialogActivity : AppCompatActivity(){
     private fun handleSaveButtonClick(phoneNumber: String?) {
         if (phoneNumber?.isNotBlank() ?: false) {
             if(isLogin){
-                val deepLinkUri = "vlo_app://${AddContact}/${phoneNumber}/${true}"
+                val deepLinkUri = "vlo_app://add_contact/${phoneNumber}/${true}"
                 val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
                 intent.setPackage(packageName)
                 intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or

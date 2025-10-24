@@ -63,8 +63,8 @@ class MainViewModel @Inject constructor(
     private val _shouldLogout = MutableStateFlow(false)
     val shouldLogout: StateFlow<Boolean> = _shouldLogout
 
-    private val _pendingContact = MutableStateFlow<String?>(null)
-    val pendingContact: StateFlow<String?> = _pendingContact
+    private val _pendingContact = MutableStateFlow("")
+    val pendingContact = _pendingContact
 
     init {
         loadConfig()
@@ -187,10 +187,6 @@ class MainViewModel @Inject constructor(
     // Methods để xử lý pending contact từ external intent
     fun setPendingContact(phoneNumber: String) {
         _pendingContact.value = phoneNumber
-    }
-
-    fun clearPendingContact() {
-        _pendingContact.value = null
     }
 
     override fun onPause(owner: LifecycleOwner) {
