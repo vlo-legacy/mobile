@@ -39,12 +39,14 @@ object PhoneUtil {
         }
     }
 
-    fun getCountryNameFromPhone(phone: String, defaultRegion: String = "VN"): String? {
+    fun getCountryNameFromPhone(phone: String): String? {
         return try {
-            val numberProto = phoneNumberUtil.parse(phone, defaultRegion)
-            if (phoneNumberUtil.isValidNumber(numberProto)) {
-                val regionCode = phoneNumberUtil.getRegionCodeForNumber(numberProto) // ví dụ: "VN"
-                regionCode?.let { Locale("", it).displayCountry } // trả về "Vietnam"
+            val number = phoneNumberUtil.parse(phone, null)
+            val regionCode = phoneNumberUtil.getRegionCodeForNumber(number)
+
+            if (regionCode != null) {
+                val locale = Locale("", regionCode)
+                locale.displayCountry
             } else {
                 null
             }

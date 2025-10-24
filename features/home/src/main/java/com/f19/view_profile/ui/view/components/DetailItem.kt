@@ -24,36 +24,31 @@ import androidx.compose.ui.unit.sp
 import fzPoppins
 
 @Composable
-fun DetailItem(icon: Int, label: String, value: String) {
+fun DetailItem(label: String, value: String) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.padding(20.dp)
             .fillMaxWidth()
     ) {
-        Icon(
-            painter = painterResource(id = icon),
-            contentDescription = "",
-            tint = Color(0xFF818181)
-        )
-        Spacer(Modifier.width(28.dp))
         Column {
             Text(
                 label, style = TextStyle(
-                    fontSize = 16.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
                     fontFamily = fzPoppins,
-                    fontWeight = FontWeight(500),
-                    color = Color(0xFF333333),
+                    color = Color(0xFF595959),
 
                     )
             )
+
+            Spacer(Modifier.height(8.dp))
+
             Text(
                 value, style = TextStyle(
-                    fontSize = 14.sp,
+                    fontSize = 16.sp,
                     lineHeight = 24.sp,
                     fontFamily = fzPoppins,
-                    fontWeight = FontWeight(400),
-                    color = Color(0xFF595959),
-
+                    color = Color(0xFF131313),
                     )
             )
         }
