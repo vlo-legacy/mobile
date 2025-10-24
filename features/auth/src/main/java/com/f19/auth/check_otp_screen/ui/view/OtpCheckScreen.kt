@@ -66,7 +66,6 @@ fun OtpCheckScreen(
     onBackPressed: () -> Unit,
     navigateToHomeScreen: () -> Unit,
     navigateToOtpSpam: (String) -> Unit,
-    navigateToPermission: () -> Unit
 ) {
     LocalBottomNavigationVisibility.current.value = false
 
@@ -80,35 +79,6 @@ fun OtpCheckScreen(
     var resendTimer by remember { mutableStateOf(180) }
     var isTimerActive by remember { mutableStateOf(true) }
     var isError by remember { mutableStateOf(false) }
-
-    val mandatoryPermissions = remember {
-        listOf(
-            Manifest.permission.CALL_PHONE,
-            Manifest.permission.READ_CALL_LOG,
-            Manifest.permission.WRITE_CALL_LOG,
-            Manifest.permission.READ_CONTACTS,
-            Manifest.permission.WRITE_CONTACTS,
-            Manifest.permission.READ_PHONE_STATE,
-            Manifest.permission.READ_PHONE_NUMBERS,
-        )
-    }
-
-    var hasAllPermissions by remember { mutableStateOf(false) }
-    var hasCallScreeningRole by remember { mutableStateOf(false) }
-
-    val checkPermissions: () -> Unit = {
-        hasAllPermissions = mandatoryPermissions.all { permission ->
-            ContextCompat.checkSelfPermission(
-                context,
-                permission
-            ) == PackageManager.PERMISSION_GRANTED
-        }
-        hasCallScreeningRole = checkCallScreeningRole(context)
-    }
-
-    LaunchedEffect(Unit) {
-        checkPermissions()
-    }
 
     LaunchedEffect(state.focusedIndex) {
         state.focusedIndex?.let { index ->
@@ -134,11 +104,7 @@ fun OtpCheckScreen(
     }
     LaunchedEffect(state.checkOtpLoginResponse, state.successMessage) {
         if (state.successMessage != null && step == "LOGIN") {
-            if(hasAllPermissions && hasCallScreeningRole){
-                navigateToHomeScreen()
-            }else {
-                navigateToPermission()
-            }
+            navigateToHomeScreen()
             viewModel.clearMessage()
         }
     }
@@ -191,7 +157,7 @@ fun OtpCheckScreen(
                     modifier = Modifier
                         .height(56.dp)
                         .padding(end = 10.dp)
-                        .clickable { onBackPressed },
+                        .clickable { onBackPressed() },
                     contentAlignment = Alignment.CenterStart
                 ) {
                     Image(

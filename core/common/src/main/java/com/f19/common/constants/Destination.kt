@@ -125,7 +125,9 @@ data object MessageScreen
 data object SearchMessageScreenV2
 
 @Serializable
-data object MessageCollection
+data class MessageCollection(
+    val phoneNumber: String = ""
+)
 
 @Serializable
 data object MessageCreate
