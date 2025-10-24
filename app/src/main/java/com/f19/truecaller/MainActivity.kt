@@ -344,13 +344,19 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            LaunchedEffect(hasAllPermissions,hasCallScreeningRole) {
-                if(!hasCallScreeningRole.value || !hasAllPermissions.value){
-                    navController.navigate(PermissionLockScreen)
+            val startDestination = remember {
+                if (!hasCallScreeningRole.value || !hasAllPermissions.value) {
+                    PermissionLockScreen
+                } else {
+                    CallGraph
                 }
             }
 
-
+            LaunchedEffect(hasAllPermissions,hasCallScreeningRole) {
+                if(!hasCallScreeningRole.value || !hasAllPermissions.value) {
+                    navController.navigate(PermissionLockScreen)
+                }}
+            
             TrueCallerAppTheme {
                 CompositionLocalProvider(
                     LocalBottomNavigationVisibility provides rememberState { true },
@@ -361,7 +367,7 @@ class MainActivity : AppCompatActivity() {
                         Scaffold {
                             NavHost(
                                 navController = navController,
-                                startDestination = CallGraph,
+                                startDestination = startDestination,
                                 modifier = Modifier
                                     .padding(
                                         start = it.calculateStartPadding(layoutDirection),

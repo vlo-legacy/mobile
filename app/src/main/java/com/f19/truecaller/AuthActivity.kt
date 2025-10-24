@@ -48,7 +48,6 @@ class AuthActivity : ComponentActivity() {
                 containerColor = Color.White,
                 modifier = Modifier
                     .navigationBarsPadding()
-                    .imePadding()
             ) {
                 NavHost(
                     navController = navController,
