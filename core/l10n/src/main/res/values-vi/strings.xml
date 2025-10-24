@@ -26,7 +26,7 @@
     <string name="sessionExpiredDialog_confirmButton">OK</string>
 
     <string name="homeScreen_featureCard_blockPhone">Chặn Số Điện Thoại</string>
-    <string name="homeScreen_featureCard_reportBank">Danh Sách Đen STK</string>
+    <string name="homeScreen_featureCard_reportBank">Báo cáo TK ngân hàng</string>
     <string name="homeScreen_featureCard_advancedBlock">Chặn năng cao</string>
     <string name="homeScreen_recentCalls_title">Cuộc gọi gần đây</string>
     <string name="homeScreen_viewAll">Xem tất cả</string>

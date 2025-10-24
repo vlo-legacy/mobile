@@ -90,7 +90,7 @@ class DialpadActivity : ComponentActivity() {
     }
 
     private fun navigateViewProfile(phoneNumber: String,contactId: String){
-        val deepLinkUri = "vlo_app://${ViewProfile}/${phoneNumber}/${contactId}/${true}"
+        val deepLinkUri = "vlo_app://view_profile/${phoneNumber}/${contactId}/${true}"
         val intent = Intent(Intent.ACTION_VIEW, deepLinkUri.toUri())
         intent.setPackage(packageName)
         startActivity(intent)
