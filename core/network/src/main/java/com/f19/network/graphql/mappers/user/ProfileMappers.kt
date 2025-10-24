@@ -53,34 +53,23 @@ fun GetMyProfileQuery.MyProfile.toDomainEntity(): UserProfileDataDomainEntity {
         companyWebsite = this.companyWebsite ?: "",
         voteCount = 0, // Note: not in GraphQL schema, default to 0
         lastVotedAt = "", // Note: not in GraphQL schema, default to empty
-        relationships = this.relationships?.map { it.toDomainEntity() } ?: emptyList(),
+        relationships = emptyList(), // Relationships removed from GraphQL schema
         socialNetworks = this.socialNetworks?.map { it.toDomainEntity() } ?: emptyList(),
         privateView = this.isPrivate
     )
 }
 
 /**
- * Maps Relationship GraphQL type to RelationshipDomainEntity
- */
-fun GetMyProfileQuery.Relationship.toDomainEntity(): RelationshipDomainEntity {
-    return RelationshipDomainEntity(
-        id = this.id,
-        name = this.name,
-        phone = this.phoneNumber,
-        familyRelationshipCode = this.familyRelationshipId,
-        familyRelationshipName = this.familyRelationship?.name ?: ""
-    )
-}
-
-/**
- * Maps SocialNetwork GraphQL type to SocialNetworkDomainEntity
+ * Maps Social GraphQL type (simplified structure) to SocialNetworkDomainEntity
+ * Note: The new GraphQL schema uses a simplified Social type without IDs or metadata
  */
 fun GetMyProfileQuery.SocialNetwork.toDomainEntity(): SocialNetworkDomainEntity {
     return SocialNetworkDomainEntity(
-        id = this.id,
-        link = this.link,
-        socialMediaLinkCode = this.socialMediaLink?.code ?: "",
-        socialMediaLinkName = this.socialMediaLink?.name ?: ""
+        id = "", // No longer provided in GraphQL schema
+        code = this.code,
+        name = this.name,
+        iconURL = this.iconURL,
+        link = this.link
     )
 }
 
@@ -116,28 +105,23 @@ fun UpdateMyProfileMutation.UpdateMyProfile.toDomainEntity(): UserProfileDataDom
         companyWebsite = this.companyWebsite ?: "",
         voteCount = 0,
         lastVotedAt = "",
-        relationships = this.relationships?.map { it.toDomainEntity() } ?: emptyList(),
+        relationships = emptyList(), // Relationships removed from GraphQL schema
         socialNetworks = this.socialNetworks?.map { it.toDomainEntity() } ?: emptyList(),
         privateView = this.isPrivate
     )
 }
 
-fun UpdateMyProfileMutation.Relationship.toDomainEntity(): RelationshipDomainEntity {
-    return RelationshipDomainEntity(
-        id = this.id,
-        name = this.name,
-        phone = this.phoneNumber,
-        familyRelationshipCode = this.familyRelationshipId,
-        familyRelationshipName = this.familyRelationship?.name ?: ""
-    )
-}
-
+/**
+ * Maps Social GraphQL type (simplified structure) to SocialNetworkDomainEntity
+ * Note: The new GraphQL schema uses a simplified Social type without IDs or metadata
+ */
 fun UpdateMyProfileMutation.SocialNetwork.toDomainEntity(): SocialNetworkDomainEntity {
     return SocialNetworkDomainEntity(
-        id = this.id,
-        link = this.link,
-        socialMediaLinkCode = this.socialMediaLink?.code ?: "",
-        socialMediaLinkName = this.socialMediaLink?.name ?: ""
+        id = "", // No longer provided in GraphQL schema
+        code = this.code,
+        name = this.name,
+        iconURL = this.iconURL,
+        link = this.link
     )
 }
 

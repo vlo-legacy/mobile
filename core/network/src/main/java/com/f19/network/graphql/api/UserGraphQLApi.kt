@@ -33,6 +33,7 @@ import com.f19.network.user.graphql.UpdateMyProfileMutation
 import com.f19.network.user.graphql.UpdatePrivateModeMutation
 import com.f19.network.user.graphql.type.BlockSettingInput
 import com.f19.network.user.graphql.type.ProfileInput
+import com.f19.network.user.graphql.type.SocialInput
 import com.f19.network.user.graphql.type.UserPreferencesInput
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -167,6 +168,16 @@ class UserGraphQLApi @Inject constructor(
             avatarURL = Optional.presentIfNotNull(request.avatarURL?.ifBlank { null }),
             position = Optional.presentIfNotNull(request.position?.ifBlank { null }),
             isPrivate = Optional.Absent, // Managed separately via updatePrivateMode
+            socialNetworks = Optional.presentIfNotNull(
+                request.socialNetworks?.map { social ->
+                    SocialInput(
+                        code = social.code ?: "",
+                        name = social.name ?: "",
+                        iconURL = social.iconURL ?: "",
+                        link = social.link ?: ""
+                    )
+                }
+            ),
             companyAddress = Optional.presentIfNotNull(request.companyAddress?.ifBlank { null }),
             companyWebsite = Optional.presentIfNotNull(request.companyWebsite?.ifBlank { null })
         )

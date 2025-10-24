@@ -1,11 +1,11 @@
 query MySearchers($page: Int, $pageSize: Int) {
   mySearchers(page: $page, pageSize: $pageSize) {
     data {
-      id
-      searcherUserId
-      searchedUserId
-      isAnonymous
-      createdAt
+      userId
+      name
+      phone
+      avatarUrl
+      searchedAt
     }
     page
     size

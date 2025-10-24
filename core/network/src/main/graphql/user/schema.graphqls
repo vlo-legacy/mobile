@@ -341,14 +341,9 @@ type Profile {
   updatedAt: Time!
 
   """
-  List of family relationships for this profile
-  """
-  relationships: [Relationship!]
-
-  """
   List of social network links for this profile
   """
-  socialNetworks: [SocialNetwork!]
+  socialNetworks: [Social!]
 }
 
 type ProfileConnection {
@@ -381,6 +376,8 @@ input ProfileInput {
   position: String
 
   isPrivate: Boolean
+
+  socialNetworks: [SocialInput]
 
   companyAddress: String
 
@@ -570,6 +567,26 @@ input RelationshipInput {
   name: String!
 
   phoneNumber: String!
+}
+
+type Social {
+  code: String!
+
+  name: String!
+
+  iconURL: String!
+
+  link: String!
+}
+
+input SocialInput {
+  code: String!
+
+  name: String!
+
+  iconURL: String!
+
+  link: String!
 }
 
 type SocialMediaLink {

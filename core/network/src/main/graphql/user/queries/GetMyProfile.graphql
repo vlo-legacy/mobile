@@ -23,33 +23,12 @@ query GetMyProfile {
     createdAt
     updatedAt
 
-    # Nested relationships
-    relationships {
-      id
-      familyRelationshipId
-      userId
-      name
-      phoneNumber
-      status
-      familyRelationship {
-        id
-        name
-        description
-      }
-    }
-
-    # Nested social networks
+    # Nested social networks (simplified structure)
     socialNetworks {
-      id
-      socialMediaLinkId
+      code
+      name
+      iconURL
       link
-      status
-      socialMediaLink {
-        id
-        name
-        code
-        iconURL
-      }
     }
   }
 }

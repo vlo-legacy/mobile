@@ -7,16 +7,17 @@ import com.f19.network.info.graphql.MySearchersQuery
 
 /**
  * Maps MySearchersQuery response to ViewerDomainEntity
+ * Updated for new GraphQL schema with simplified UserSearch type
  */
 internal fun MySearchersQuery.Data.toDomainEntity(): ViewerDomainEntity {
     val viewers = this.mySearchers?.data?.mapNotNull { userSearch ->
         userSearch?.let {
             ViewerItemDomainEntity(
-                userId = it.searcherUserId,
-                phone = "",
-                name = "",
-                avatarUrl = "",
-                timestamp = it.createdAt?.toString() ?: ""
+                userId = it.userId,
+                phone = it.phone ?: "",
+                name = it.name ?: "",
+                avatarUrl = it.avatarUrl ?: "",
+                timestamp = it.searchedAt?.toString() ?: ""
             )
         }
     }.orEmpty()

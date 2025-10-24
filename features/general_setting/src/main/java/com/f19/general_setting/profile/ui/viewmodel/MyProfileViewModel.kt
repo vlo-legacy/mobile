@@ -291,8 +291,10 @@ class MyProfileViewModel @Inject constructor(
             companyWebsite = profile.companyWebsite,
             socialNetworks = profile.socialNetworks.map { net ->
                 SocialNetworkRequest(
-                    link = net.link,
-                    socialMediaLinkCode = net.socialMediaLinkCode
+                    code = net.code,
+                    name = net.name,
+                    iconURL = net.iconURL,
+                    link = net.link
                 )
             }
         )

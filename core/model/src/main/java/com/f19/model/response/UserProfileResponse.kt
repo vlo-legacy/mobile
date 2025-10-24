@@ -120,9 +120,13 @@ data class RelationshipDomainEntity(
 
 data class SocialNetworkDomainEntity(
     val id: String = "",
+    val code: String = "",
+    val name: String = "",
+    val iconURL: String = "",
     val link: String = "",
-    val socialMediaLinkCode: String = "",
-    val socialMediaLinkName: String = ""
+    // Legacy fields for backward compatibility
+    val socialMediaLinkCode: String = code.ifEmpty { "" },
+    val socialMediaLinkName: String = name.ifEmpty { "" }
 )
 
 fun UserProfileResponse.toDomainEntity(): UserProfileDomainEntity {

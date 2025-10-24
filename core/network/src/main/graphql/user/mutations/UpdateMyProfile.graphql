@@ -24,31 +24,11 @@ mutation UpdateMyProfile($input: ProfileInput!) {
     createdAt
     updatedAt
 
-    relationships {
-      id
-      familyRelationshipId
-      userId
-      name
-      phoneNumber
-      status
-      familyRelationship {
-        id
-        name
-        description
-      }
-    }
-
     socialNetworks {
-      id
-      socialMediaLinkId
+      code
+      name
+      iconURL
       link
-      status
-      socialMediaLink {
-        id
-        name
-        code
-        iconURL
-      }
     }
   }
 }

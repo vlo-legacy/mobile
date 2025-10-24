@@ -1,67 +1,3 @@
-type BankAccountSearchItem {
-  accountHolder: String
-
-  accountNumber: String!
-
-  accountType: String
-
-  bankName: String
-}
-
-type BankAccountPagingResponse {
-  data: [BankAccount]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-type ContactRequestPagingResponse {
-  data: [ContactRequest]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-input FavoriteContactInput {
-  favoriteRating: Int
-
-  primaryPhone: String!
-
-  contactId: String
-
-  fileAs: String
-}
-
-input CreateSearchHistoryInput {
-  number: String!
-
-  avatar: String
-
-  metadata: String
-
-  entityId: String
-
-  entityType: String!
-
-  name: String!
-}
-
-input BlockBySerialInput {
-  type: String
-
-  serial: String!
-}
-
 type BusinessTaxInfo {
   address: String
 
@@ -80,6 +16,274 @@ type BusinessTaxInfo {
   taxCode: String
 
   updatedAt: DateTime
+}
+
+type BankAccountSearchItem {
+  accountHolder: String
+
+  accountNumber: String!
+
+  accountType: String
+
+  bankName: String
+}
+
+input SetGivenNameInput {
+  givenName: String!
+
+  phone: String!
+}
+
+"""
+Object and Interface types are described by a list of Fields, each of which has a name, potentially a list of arguments, and a return type.
+"""
+type __Field {
+  args: [__InputValue!]!
+
+  deprecationReason: String
+
+  description: String
+
+  isDeprecated: Boolean!
+
+  name: String!
+
+  type: __Type!
+}
+
+type PhoneNumber {
+  createdAt: DateTime
+
+  givenName: String
+
+  id: String
+
+  name: String
+
+  phone: String
+
+  status: String
+
+  updatedAt: DateTime
+
+  userId: String
+}
+
+type Bank {
+  code: String
+
+  createdAt: DateTime
+
+  description: String
+
+  hotline: String
+
+  id: String
+
+  imageUrl: String
+
+  name: String
+
+  status: Int
+
+  swiftCode: String
+
+  updatedAt: DateTime
+}
+
+type Country {
+  code: String
+
+  createdAt: DateTime
+
+  id: String
+
+  imageUrl: String
+
+  name: String
+
+  phoneCode: String
+
+  status: Int
+
+  updatedAt: DateTime
+}
+
+input FavoriteContactInput {
+  fileAs: String
+
+  favoriteRating: Int
+
+  primaryPhone: String!
+
+  contactId: String
+}
+
+"""
+The `Boolean` scalar type represents `true` or `false`.
+"""
+scalar Boolean
+
+type BlockByCountry {
+  countryCode: String
+
+  createdAt: DateTime
+
+  id: String
+
+  updatedAt: DateTime
+}
+
+type NameUpdateResponse {
+  newName: String
+
+  oldName: String
+
+  phone: String
+
+  updatedAt: DateTime
+}
+
+input BankInput {
+  hotline: String
+
+  imageUrl: String
+
+  status: Int
+
+  description: String
+
+  name: String!
+
+  code: String!
+
+  swiftCode: String
+}
+
+input BlockByCountryInput {
+  countryCode: String!
+}
+
+"""
+An enum describing what kind of type a given `__Type` is
+"""
+enum __TypeKind {
+  """
+  Indicates this type is an object. `fields` and `interfaces` are valid fields.
+  """
+  OBJECT
+
+  """
+  Indicates this type is an interface. `fields` and `possibleTypes` are valid fields.
+  """
+  INTERFACE
+
+  """
+  Indicates this type is a union. `possibleTypes` is a valid field.
+  """
+  UNION
+
+  """
+  Indicates this type is an enum. `enumValues` is a valid field.
+  """
+  ENUM
+
+  """
+  Indicates this type is an input object. `inputFields` is a valid field.
+  """
+  INPUT_OBJECT
+
+  """
+  Indicates this type is a list. `ofType` is a valid field.
+  """
+  LIST
+
+  """
+  Indicates this type is a non-null. `ofType` is a valid field.
+  """
+  NON_NULL
+
+  """
+  Indicates this type is a scalar.
+  """
+  SCALAR
+}
+
+type PhoneSearchItem {
+  avatar: String
+
+  classification: String
+
+  identificationId: String
+
+  name: String
+
+  number: String
+
+  phoneId: String
+
+  phoneType: String
+
+  spamScore: Float
+
+  type: String
+
+  userId: String
+}
+
+type TaxPerson {
+  address: String
+
+  id: String!
+
+  name: String!
+
+  phone: String
+
+  taxCode: String!
+}
+
+type BankAccountSearchResult {
+  data: [BankAccountSearchItem]
+
+  page: Int
+
+  size: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+input BlockBySerialInput {
+  serial: String!
+
+  type: String
+}
+
+"""
+The fundamental unit of any GraphQL Schema is the type. There are many kinds of types in GraphQL as represented by the `__TypeKind` enum.
+
+Depending on the kind of a type, certain fields describe information about that type. Scalar types provide no information beyond a name and description, while Enum types provide their values. Object and Interface types provide the fields they describe. Abstract types, Union and Interface, provide the Object types possible at runtime. List and NonNull types compose other types.
+"""
+type __Type {
+  description: String
+
+  enumValues("" includeDeprecated: Boolean = false): [__EnumValue!]
+
+  fields("" includeDeprecated: Boolean = false): [__Field!]
+
+  inputFields: [__InputValue!]
+
+  interfaces: [__Type!]
+
+  kind: __TypeKind!
+
+  name: String
+
+  ofType: __Type
+
+  possibleTypes: [__Type!]
 }
 
 type Mutation {
@@ -123,35 +327,148 @@ type Mutation {
 
   unblockContact("" primaryPhone: String): Boolean
 
-  updateBank("" input: BankInput!, "" id: String!): Bank
+  updateBank("" id: String!, "" input: BankInput!): Bank
 
   updateName("" input: NameUpdateInput!): NameUpdateResponse
 
   updateProvider("" id: String!, "" input: ProviderInput!): Provider
 }
 
-input BlockContactInput {
-  fileAs: String
+type Provider {
+  code: String
 
-  primaryPhone: String!
-
-  contactId: String
-}
-
-"""
-Arguments provided to Fields or Directives and the input fields of an InputObject are represented as Input Values which describe their type and optionally a default value.
-"""
-type __InputValue {
-  """
-  A GraphQL-formatted string representing the default value for this input value.
-  """
-  defaultValue: String
+  createdAt: DateTime
 
   description: String
 
-  name: String!
+  id: String
 
-  type: __Type!
+  name: String
+
+  status: String
+
+  updatedAt: DateTime
+}
+
+"""
+The `DateTime` scalar type represents a DateTime. The DateTime is serialized as an RFC 3339 quoted string
+"""
+scalar DateTime
+
+type PhoneSearchResult {
+  data: [PhoneSearchItem]
+
+  page: Int
+
+  size: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type SearchLimit {
+  dataType: String!
+
+  maxPerDay: Int!
+}
+
+type BankPagingResponse {
+  data: [Bank]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type Query {
+  activeBanks: BankPagingResponse
+
+  activeProviders("" page: Int, "" limit: Int): ProviderPagingResponse
+
+  allKeyExchanges("" page: Int, "" limit: Int): KeyExchangePagingResponse
+
+  bank("" id: String, "" code: String): Bank
+
+  bankAccount("" accountNumber: String!): BankAccount
+
+  bankAccountCount("" bankId: String, "" bankCode: String, "" accountNumber: String!): Int
+
+  bankAccountReports("" limit: Int, "" accountNumber: String!, "" bankId: String, "" bankCode: String, "" page: Int): BankAccountPagingResponse
+
+  bankAccounts("" countryCode: String, "" typeEnum: String, "" page: Int, "" limit: Int, "" bankId: String): BankAccountPagingResponse
+
+  blockedContacts("" page: Int, "" limit: Int): ContactPagingResponse
+
+  blockedCountries("" page: Int, "" limit: Int): BlockByCountryPagingResponse
+
+  businessTaxInfo("" taxCode: String): BusinessTaxInfo
+
+  cmsSearchPhoneNumbers("" phoneNumber: String, "" type: String, "" page: Int, "" pageSize: Int): PhoneSearchResult
+
+  contact("" id: String!): Contact
+
+  contactRequestHistories("" page: Int, "" limit: Int): ContactRequestPagingResponse
+
+  contactRequests("" page: Int, "" limit: Int): ContactRequestPagingResponse
+
+  contacts("" page: Int, "" limit: Int): ContactPagingResponse
+
+  favoriteContacts("" page: Int, "" limit: Int): ContactPagingResponse
+
+  getBanks("" page: Int, "" limit: Int, "" keyword: String): BankPagingResponse
+
+  getCountries("" keyword: String, "" page: Int, "" limit: Int): CountryPagingResponse
+
+  givenName("" phone: String!): String
+
+  hasUserEncryptionKey: Boolean
+
+  isCountryBlocked("" countryCode: String!): Boolean
+
+  keyExchange: KeyExchange
+
+  mySearchHistories("" entityType: String, "" page: Int, "" pageSize: Int): SearchHistoryResult
+
+  mySearchers("" page: Int, "" pageSize: Int): UserSearchResult
+
+  nameHistoryByPhone("" phone: String!, "" page: Int, "" limit: Int): NameHistoryPagingResponse
+
+  nameHistoryByUser("" userId: String!, "" page: Int, "" limit: Int): NameHistoryPagingResponse
+
+  personalTaxInfo("" taxCode: String): PersonalTaxInfo
+
+  phoneNumbers("" page: Int, "" limit: Int): PhoneNumberPagingResponse
+
+  provider("" id: String, "" code: String): Provider
+
+  providers("" page: Int, "" limit: Int): ProviderPagingResponse
+
+  searchAll("" keySearch: String!, "" type: String, "" pageSize: Int, "" page: Int): AllSearchResult
+
+  searchBankAccounts("" accountNumber: String!, "" page: Int, "" pageSize: Int): BankAccountSearchResult
+
+  searchHotlines("" phoneNumber: String, "" page: Int, "" pageSize: Int): HotlineSearchResult
+
+  searchLimit("" dataType: String!): SearchLimit
+
+  searchLimits: [SearchLimit]
+
+  searchNameHistory("" query: String, "" page: Int, "" limit: Int): NameHistoryPagingResponse
+
+  searchPhoneNumbers("" phoneNumber: String, "" searchType: String, "" page: Int, "" pageSize: Int): PhoneSearchResult
+
+  searchProviders("" query: String, "" page: Int, "" limit: Int): ProviderPagingResponse
+
+  spamList: EncryptedSpamListResponse
+
+  spamListHmac: EncryptedSpamListResponse
+
+  spamListWithCursor("" cursor: String, "" limit: Int): CursorPaginationResponse
 }
 
 type Contact {
@@ -214,8 +531,27 @@ type Contact {
   website: String
 }
 
-type ProviderPagingResponse {
-  data: [Provider]
+type BlockBySerial {
+  createdAt: DateTime
+
+  id: String
+
+  serial: String
+
+  status: Int
+
+  type: String
+
+  updatedAt: DateTime
+}
+
+"""
+The `Int` scalar type represents non-fractional signed whole numeric values. Int can represent values between -(2^31) and 2^31 - 1. 
+"""
+scalar Int
+
+type ContactRequestPagingResponse {
+  data: [ContactRequest]
 
   limit: Int
 
@@ -224,6 +560,64 @@ type ProviderPagingResponse {
   total: Int
 
   totalPages: Int
+}
+
+type KeyExchangePagingResponse {
+  data: [KeyExchange]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+input CreateSearchHistoryInput {
+  entityId: String
+
+  entityType: String!
+
+  name: String!
+
+  number: String!
+
+  avatar: String
+
+  metadata: String
+}
+
+type ContactPagingResponse {
+  data: [Contact]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type PersonalTaxInfo {
+  address: String
+
+  createdAt: DateTime
+
+  email: String
+
+  fullName: String
+
+  id: String
+
+  phone: String
+
+  status: String
+
+  taxCode: String
+
+  updatedAt: DateTime
 }
 
 type BankAccount {
@@ -256,32 +650,436 @@ type BankAccount {
   verified: Boolean
 }
 
-type Bank {
-  code: String
+type CursorPaginationResponse {
+  data: [EncryptedDataDto]
 
+  hasMore: Boolean
+
+  nextCursor: String
+
+  total: Int
+}
+
+type ContactRequest {
   createdAt: DateTime
-
-  description: String
-
-  hotline: String
 
   id: String
 
-  imageUrl: String
+  requesterId: String
 
-  name: String
+  requesterName: String
 
-  status: Int
+  requesterPhone: String
 
-  swiftCode: String
+  status: String
+
+  targetId: String
 
   updatedAt: DateTime
 }
 
-input SetGivenNameInput {
-  givenName: String!
-
+input NameUpdateInput {
   phone: String!
+
+  newName: String!
+}
+
+"""
+Arguments provided to Fields or Directives and the input fields of an InputObject are represented as Input Values which describe their type and optionally a default value.
+"""
+type __InputValue {
+  """
+  A GraphQL-formatted string representing the default value for this input value.
+  """
+  defaultValue: String
+
+  description: String
+
+  name: String!
+
+  type: __Type!
+}
+
+type TaxBusiness {
+  address: String
+
+  businessType: String
+
+  id: String!
+
+  name: String!
+
+  phone: String
+
+  taxCode: String!
+}
+
+type NameHistoryPagingResponse {
+  data: [NameHistory]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type BlockByCountryPagingResponse {
+  data: [BlockByCountry]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+input BlockContactInput {
+  primaryPhone: String!
+
+  contactId: String
+
+  fileAs: String
+}
+
+"""
+The `Float` scalar type represents signed double-precision fractional values as specified by [IEEE 754](http://en.wikipedia.org/wiki/IEEE_floating_point). 
+"""
+scalar Float
+
+type PhoneNumberPagingResponse {
+  data: [PhoneNumber]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type AllSearchResult {
+  accounts: [BankAccountSearchItem]
+
+  hotlines: [HotlineSearchItem]
+
+  phones: [PhoneSearchItem]
+
+  taxs: [TaxSearchResult]
+}
+
+type UserSearch {
+  avatarUrl: String
+
+  name: String
+
+  phone: String
+
+  searchedAt: DateTime
+
+  userId: String!
+}
+
+"""
+One possible value for a given Enum. Enum values are unique values, not a placeholder for a string or numeric value. However an Enum value is returned in a JSON response as a string.
+"""
+type __EnumValue {
+  deprecationReason: String
+
+  description: String
+
+  isDeprecated: Boolean!
+
+  name: String!
+}
+
+"""
+A Directive provides a way to describe alternate runtime execution and type validation behavior in a GraphQL document. 
+
+In some cases, you need to provide options to alter GraphQL's execution behavior in ways field arguments will not suffice, such as conditionally including or skipping a field. Directives provide this by describing additional information to the executor.
+"""
+type __Directive {
+  args: [__InputValue!]!
+
+  description: String
+
+  locations: [__DirectiveLocation!]!
+
+  name: String!
+
+  onField: Boolean! @deprecated(reason: "Use `locations`.")
+
+  onFragment: Boolean! @deprecated(reason: "Use `locations`.")
+
+  onOperation: Boolean! @deprecated(reason: "Use `locations`.")
+}
+
+type HotlineSearchItem {
+  category: String
+
+  description: String
+
+  name: String!
+
+  number: String!
+}
+
+type TaxSearchResult {
+  business: [TaxBusiness]
+
+  person: [TaxPerson]
+}
+
+type EncryptedDataDto {
+  data: String
+
+  keyId: String
+}
+
+type KeyExchange {
+  createdAt: DateTime
+
+  id: String
+
+  keyId: String
+
+  publicKey: String
+
+  updatedAt: DateTime
+
+  userId: String
+}
+
+type UserSearchResult {
+  data: [UserSearch]
+
+  page: Int
+
+  size: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type HotlineSearchResult {
+  data: [HotlineSearchItem]
+
+  page: Int
+
+  size: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type SearchEntry {
+  avatar: String
+
+  createdAt: DateTime
+
+  entityId: String
+
+  entityType: String!
+
+  id: String!
+
+  metadata: String
+
+  name: String!
+
+  number: String!
+}
+
+input KeyExchangeInput {
+  publicKey: String!
+}
+
+input BankAccountCreateInput {
+  classification: Int
+
+  bankId: String!
+
+  countryCode: String!
+
+  spamScore: Float
+
+  verified: Boolean
+
+  bankCode: String!
+
+  typeEnum: Int
+
+  accountNumber: String!
+
+  accountName: String!
+}
+
+type BankAccountPagingResponse {
+  data: [BankAccount]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type EncryptedSpamListResponse {
+  data: [EncryptedDataDto]
+
+  totalCount: Int
+
+  userId: String
+
+  version: String
+}
+
+input ProviderInput {
+  name: String!
+
+  code: String!
+
+  description: String
+}
+
+"""
+A Directive can be adjacent to many parts of the GraphQL language, a __DirectiveLocation describes one such possible adjacencies.
+"""
+enum __DirectiveLocation {
+  """
+  Location adjacent to a subscription operation.
+  """
+  SUBSCRIPTION
+
+  """
+  Location adjacent to a fragment definition.
+  """
+  FRAGMENT_DEFINITION
+
+  """
+  Location adjacent to a schema definition.
+  """
+  SCHEMA
+
+  """
+  Location adjacent to a scalar definition.
+  """
+  SCALAR
+
+  """
+  Location adjacent to an argument definition.
+  """
+  ARGUMENT_DEFINITION
+
+  """
+  Location adjacent to an interface definition.
+  """
+  INTERFACE
+
+  """
+  Location adjacent to a union definition.
+  """
+  UNION
+
+  """
+  Location adjacent to an enum definition.
+  """
+  ENUM
+
+  """
+  Location adjacent to a query operation.
+  """
+  QUERY
+
+  """
+  Location adjacent to a field.
+  """
+  FIELD
+
+  """
+  Location adjacent to a field definition.
+  """
+  FIELD_DEFINITION
+
+  """
+  Location adjacent to an input object field definition.
+  """
+  INPUT_FIELD_DEFINITION
+
+  """
+  Location adjacent to an enum value definition.
+  """
+  ENUM_VALUE
+
+  """
+  Location adjacent to a mutation operation.
+  """
+  MUTATION
+
+  """
+  Location adjacent to a fragment spread.
+  """
+  FRAGMENT_SPREAD
+
+  """
+  Location adjacent to an inline fragment.
+  """
+  INLINE_FRAGMENT
+
+  """
+  Location adjacent to a object definition.
+  """
+  OBJECT
+
+  """
+  Location adjacent to an input object type definition.
+  """
+  INPUT_OBJECT
+}
+
+type ProviderPagingResponse {
+  data: [Provider]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type CountryPagingResponse {
+  data: [Country]
+
+  limit: Int
+
+  page: Int
+
+  total: Int
+
+  totalPages: Int
+}
+
+type SearchHistoryResult {
+  data: [SearchEntry]
+
+  page: Int
+
+  size: Int
+
+  total: Int
+
+  totalPages: Int
 }
 
 """
@@ -314,497 +1112,10 @@ type __Schema {
   types: [__Type!]!
 }
 
-type PhoneSearchItem {
-  avatar: String
-
-  classification: String
-
-  identificationId: String
-
-  name: String
-
-  number: String
-
-  phoneId: String
-
-  phoneType: String
-
-  spamScore: Float
-
-  type: String
-
-  userId: String
-}
-
-type SearchEntry {
-  avatar: String
-
-  createdAt: DateTime
-
-  entityId: String
-
-  entityType: String!
-
-  id: String!
-
-  metadata: String
-
-  name: String!
-
-  number: String!
-}
-
-type KeyExchangePagingResponse {
-  data: [KeyExchange]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-input ProviderInput {
-  description: String
-
-  name: String!
-
-  code: String!
-}
-
-type NameUpdateResponse {
-  newName: String
-
-  oldName: String
-
-  phone: String
-
-  updatedAt: DateTime
-}
-
-type HotlineSearchItem {
-  category: String
-
-  description: String
-
-  name: String!
-
-  number: String!
-}
-
-type Country {
-  code: String
-
-  createdAt: DateTime
-
-  id: String
-
-  imageUrl: String
-
-  name: String
-
-  phoneCode: String
-
-  status: Int
-
-  updatedAt: DateTime
-}
-
-type AllSearchResult {
-  accounts: [BankAccountSearchItem]
-
-  hotlines: [HotlineSearchItem]
-
-  phones: [PhoneSearchItem]
-
-  taxs: [TaxSearchResult]
-}
-
-type BlockByCountry {
-  countryCode: String
-
-  createdAt: DateTime
-
-  id: String
-
-  updatedAt: DateTime
-}
-
-input BlockByCountryInput {
-  countryCode: String!
-}
-
-"""
-Object and Interface types are described by a list of Fields, each of which has a name, potentially a list of arguments, and a return type.
-"""
-type __Field {
-  args: [__InputValue!]!
-
-  deprecationReason: String
-
-  description: String
-
-  isDeprecated: Boolean!
-
-  name: String!
-
-  type: __Type!
-}
-
 """
 The `String` scalar type represents textual data, represented as UTF-8 character sequences. The String type is most often used by GraphQL to represent free-form human-readable text.
 """
 scalar String
-
-"""
-The `Float` scalar type represents signed double-precision fractional values as specified by [IEEE 754](http://en.wikipedia.org/wiki/IEEE_floating_point). 
-"""
-scalar Float
-
-type TaxSearchResult {
-  business: [TaxBusiness]
-
-  person: [TaxPerson]
-}
-
-type PhoneNumberPagingResponse {
-  data: [PhoneNumber]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-input KeyExchangeInput {
-  publicKey: String!
-}
-
-type Provider {
-  code: String
-
-  createdAt: DateTime
-
-  description: String
-
-  id: String
-
-  name: String
-
-  status: String
-
-  updatedAt: DateTime
-}
-
-type HotlineSearchResult {
-  data: [HotlineSearchItem]
-
-  page: Int
-
-  size: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-type UserSearchResult {
-  data: [UserSearch]
-
-  page: Int
-
-  size: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-"""
-A Directive can be adjacent to many parts of the GraphQL language, a __DirectiveLocation describes one such possible adjacencies.
-"""
-enum __DirectiveLocation {
-  """
-  Location adjacent to a fragment spread.
-  """
-  FRAGMENT_SPREAD
-
-  """
-  Location adjacent to a query operation.
-  """
-  QUERY
-
-  """
-  Location adjacent to a object definition.
-  """
-  OBJECT
-
-  """
-  Location adjacent to a field definition.
-  """
-  FIELD_DEFINITION
-
-  """
-  Location adjacent to a union definition.
-  """
-  UNION
-
-  """
-  Location adjacent to a subscription operation.
-  """
-  SUBSCRIPTION
-
-  """
-  Location adjacent to an inline fragment.
-  """
-  INLINE_FRAGMENT
-
-  """
-  Location adjacent to a schema definition.
-  """
-  SCHEMA
-
-  """
-  Location adjacent to a scalar definition.
-  """
-  SCALAR
-
-  """
-  Location adjacent to an interface definition.
-  """
-  INTERFACE
-
-  """
-  Location adjacent to an enum value definition.
-  """
-  ENUM_VALUE
-
-  """
-  Location adjacent to a mutation operation.
-  """
-  MUTATION
-
-  """
-  Location adjacent to a field.
-  """
-  FIELD
-
-  """
-  Location adjacent to a fragment definition.
-  """
-  FRAGMENT_DEFINITION
-
-  """
-  Location adjacent to an argument definition.
-  """
-  ARGUMENT_DEFINITION
-
-  """
-  Location adjacent to an enum definition.
-  """
-  ENUM
-
-  """
-  Location adjacent to an input object type definition.
-  """
-  INPUT_OBJECT
-
-  """
-  Location adjacent to an input object field definition.
-  """
-  INPUT_FIELD_DEFINITION
-}
-
-type ContactPagingResponse {
-  data: [Contact]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-type EncryptedSpamListResponse {
-  data: [EncryptedDataDto]
-
-  totalCount: Int
-
-  userId: String
-
-  version: String
-}
-
-type BankAccountSearchResult {
-  data: [BankAccountSearchItem]
-
-  page: Int
-
-  size: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-type BlockByCountryPagingResponse {
-  data: [BlockByCountry]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-"""
-An enum describing what kind of type a given `__Type` is
-"""
-enum __TypeKind {
-  """
-  Indicates this type is a scalar.
-  """
-  SCALAR
-
-  """
-  Indicates this type is an object. `fields` and `interfaces` are valid fields.
-  """
-  OBJECT
-
-  """
-  Indicates this type is an interface. `fields` and `possibleTypes` are valid fields.
-  """
-  INTERFACE
-
-  """
-  Indicates this type is a union. `possibleTypes` is a valid field.
-  """
-  UNION
-
-  """
-  Indicates this type is an enum. `enumValues` is a valid field.
-  """
-  ENUM
-
-  """
-  Indicates this type is an input object. `inputFields` is a valid field.
-  """
-  INPUT_OBJECT
-
-  """
-  Indicates this type is a list. `ofType` is a valid field.
-  """
-  LIST
-
-  """
-  Indicates this type is a non-null. `ofType` is a valid field.
-  """
-  NON_NULL
-}
-
-type TaxPerson {
-  address: String
-
-  id: String!
-
-  name: String!
-
-  phone: String
-
-  taxCode: String!
-}
-
-type PhoneNumber {
-  createdAt: DateTime
-
-  givenName: String
-
-  id: String
-
-  name: String
-
-  phone: String
-
-  status: String
-
-  updatedAt: DateTime
-
-  userId: String
-}
-
-type SearchLimit {
-  dataType: String!
-
-  maxPerDay: Int!
-}
-
-type UserSearch {
-  createdAt: DateTime
-
-  id: String!
-
-  isAnonymous: Boolean!
-
-  searchedUserId: String!
-
-  searcherUserId: String!
-}
-
-type CursorPaginationResponse {
-  data: [EncryptedDataDto]
-
-  hasMore: Boolean
-
-  nextCursor: String
-
-  total: Int
-}
-
-"""
-One possible value for a given Enum. Enum values are unique values, not a placeholder for a string or numeric value. However an Enum value is returned in a JSON response as a string.
-"""
-type __EnumValue {
-  deprecationReason: String
-
-  description: String
-
-  isDeprecated: Boolean!
-
-  name: String!
-}
-
-type PhoneSearchResult {
-  data: [PhoneSearchItem]
-
-  page: Int
-
-  size: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-type CountryPagingResponse {
-  data: [Country]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
 
 type NameHistory {
   createdAt: DateTime
@@ -818,317 +1129,6 @@ type NameHistory {
   phone: String
 
   userId: String
-}
-
-type EncryptedDataDto {
-  data: String
-
-  keyId: String
-}
-
-type BankPagingResponse {
-  data: [Bank]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-type ContactRequest {
-  createdAt: DateTime
-
-  id: String
-
-  requesterId: String
-
-  requesterName: String
-
-  requesterPhone: String
-
-  status: String
-
-  targetId: String
-
-  updatedAt: DateTime
-}
-
-type PersonalTaxInfo {
-  address: String
-
-  createdAt: DateTime
-
-  email: String
-
-  fullName: String
-
-  id: String
-
-  phone: String
-
-  status: String
-
-  taxCode: String
-
-  updatedAt: DateTime
-}
-
-type BlockBySerial {
-  createdAt: DateTime
-
-  id: String
-
-  serial: String
-
-  status: Int
-
-  type: String
-
-  updatedAt: DateTime
-}
-
-input BankAccountCreateInput {
-  spamScore: Float
-
-  typeEnum: Int
-
-  classification: Int
-
-  bankCode: String!
-
-  accountName: String!
-
-  verified: Boolean
-
-  accountNumber: String!
-
-  bankId: String!
-
-  countryCode: String!
-}
-
-"""
-A Directive provides a way to describe alternate runtime execution and type validation behavior in a GraphQL document. 
-
-In some cases, you need to provide options to alter GraphQL's execution behavior in ways field arguments will not suffice, such as conditionally including or skipping a field. Directives provide this by describing additional information to the executor.
-"""
-type __Directive {
-  args: [__InputValue!]!
-
-  description: String
-
-  locations: [__DirectiveLocation!]!
-
-  name: String!
-
-  onField: Boolean! @deprecated(reason: "Use `locations`.")
-
-  onFragment: Boolean! @deprecated(reason: "Use `locations`.")
-
-  onOperation: Boolean! @deprecated(reason: "Use `locations`.")
-}
-
-type NameHistoryPagingResponse {
-  data: [NameHistory]
-
-  limit: Int
-
-  page: Int
-
-  total: Int
-
-  totalPages: Int
-}
-
-"""
-The `Boolean` scalar type represents `true` or `false`.
-"""
-scalar Boolean
-
-type KeyExchange {
-  createdAt: DateTime
-
-  id: String
-
-  keyId: String
-
-  publicKey: String
-
-  updatedAt: DateTime
-
-  userId: String
-}
-
-input NameUpdateInput {
-  newName: String!
-
-  phone: String!
-}
-
-"""
-The fundamental unit of any GraphQL Schema is the type. There are many kinds of types in GraphQL as represented by the `__TypeKind` enum.
-
-Depending on the kind of a type, certain fields describe information about that type. Scalar types provide no information beyond a name and description, while Enum types provide their values. Object and Interface types provide the fields they describe. Abstract types, Union and Interface, provide the Object types possible at runtime. List and NonNull types compose other types.
-"""
-type __Type {
-  description: String
-
-  enumValues("" includeDeprecated: Boolean = false): [__EnumValue!]
-
-  fields("" includeDeprecated: Boolean = false): [__Field!]
-
-  inputFields: [__InputValue!]
-
-  interfaces: [__Type!]
-
-  kind: __TypeKind!
-
-  name: String
-
-  ofType: __Type
-
-  possibleTypes: [__Type!]
-}
-
-"""
-The `DateTime` scalar type represents a DateTime. The DateTime is serialized as an RFC 3339 quoted string
-"""
-scalar DateTime
-
-"""
-The `Int` scalar type represents non-fractional signed whole numeric values. Int can represent values between -(2^31) and 2^31 - 1. 
-"""
-scalar Int
-
-type TaxBusiness {
-  address: String
-
-  businessType: String
-
-  id: String!
-
-  name: String!
-
-  phone: String
-
-  taxCode: String!
-}
-
-input BankInput {
-  imageUrl: String
-
-  status: Int
-
-  description: String
-
-  name: String!
-
-  code: String!
-
-  swiftCode: String
-
-  hotline: String
-}
-
-type Query {
-  activeBanks: BankPagingResponse
-
-  activeProviders("" page: Int, "" limit: Int): ProviderPagingResponse
-
-  allKeyExchanges("" page: Int, "" limit: Int): KeyExchangePagingResponse
-
-  bank("" id: String, "" code: String): Bank
-
-  bankAccount("" accountNumber: String!): BankAccount
-
-  bankAccountCount("" accountNumber: String!, "" bankId: String, "" bankCode: String): Int
-
-  bankAccountReports("" bankId: String, "" bankCode: String, "" page: Int, "" limit: Int, "" accountNumber: String!): BankAccountPagingResponse
-
-  bankAccounts("" page: Int, "" limit: Int, "" bankId: String, "" countryCode: String, "" typeEnum: String): BankAccountPagingResponse
-
-  blockedContacts("" limit: Int, "" page: Int): ContactPagingResponse
-
-  blockedCountries("" page: Int, "" limit: Int): BlockByCountryPagingResponse
-
-  businessTaxInfo("" taxCode: String): BusinessTaxInfo
-
-  cmsSearchPhoneNumbers("" phoneNumber: String, "" type: String, "" page: Int, "" pageSize: Int): PhoneSearchResult
-
-  contact("" id: String!): Contact
-
-  contactRequestHistories("" page: Int, "" limit: Int): ContactRequestPagingResponse
-
-  contactRequests("" page: Int, "" limit: Int): ContactRequestPagingResponse
-
-  contacts("" page: Int, "" limit: Int): ContactPagingResponse
-
-  favoriteContacts("" page: Int, "" limit: Int): ContactPagingResponse
-
-  getBanks("" page: Int, "" limit: Int, "" keyword: String): BankPagingResponse
-
-  getCountries("" limit: Int, "" keyword: String, "" page: Int): CountryPagingResponse
-
-  givenName("" phone: String!): String
-
-  hasUserEncryptionKey: Boolean
-
-  isCountryBlocked("" countryCode: String!): Boolean
-
-  keyExchange: KeyExchange
-
-  mySearchHistories("" entityType: String, "" page: Int, "" pageSize: Int): SearchHistoryResult
-
-  mySearchers("" page: Int, "" pageSize: Int): UserSearchResult
-
-  nameHistoryByPhone("" phone: String!, "" page: Int, "" limit: Int): NameHistoryPagingResponse
-
-  nameHistoryByUser("" userId: String!, "" page: Int, "" limit: Int): NameHistoryPagingResponse
-
-  personalTaxInfo("" taxCode: String): PersonalTaxInfo
-
-  phoneNumbers("" limit: Int, "" page: Int): PhoneNumberPagingResponse
-
-  provider("" id: String, "" code: String): Provider
-
-  providers("" page: Int, "" limit: Int): ProviderPagingResponse
-
-  searchAll("" page: Int, "" keySearch: String!, "" type: String, "" pageSize: Int): AllSearchResult
-
-  searchBankAccounts("" accountNumber: String!, "" page: Int, "" pageSize: Int): BankAccountSearchResult
-
-  searchHotlines("" phoneNumber: String, "" page: Int, "" pageSize: Int): HotlineSearchResult
-
-  searchLimit("" dataType: String!): SearchLimit
-
-  searchLimits: [SearchLimit]
-
-  searchNameHistory("" query: String, "" page: Int, "" limit: Int): NameHistoryPagingResponse
-
-  searchPhoneNumbers("" phoneNumber: String, "" searchType: String, "" page: Int, "" pageSize: Int): PhoneSearchResult
-
-  searchProviders("" query: String, "" page: Int, "" limit: Int): ProviderPagingResponse
-
-  spamList: EncryptedSpamListResponse
-
-  spamListHmac: EncryptedSpamListResponse
-
-  spamListWithCursor("" cursor: String, "" limit: Int): CursorPaginationResponse
-}
-
-type SearchHistoryResult {
-  data: [SearchEntry]
-
-  page: Int
-
-  size: Int
-
-  total: Int
-
-  totalPages: Int
 }
 
 """

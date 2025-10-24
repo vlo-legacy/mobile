@@ -24,6 +24,8 @@ data class RelationshipRequest(
 )
 
 data class SocialNetworkRequest(
-    val link: String? = null,
-    val socialMediaLinkCode: String? = null
+    val code: String? = null,
+    val name: String? = null,
+    val iconURL: String? = null,
+    val link: String? = null
 )
